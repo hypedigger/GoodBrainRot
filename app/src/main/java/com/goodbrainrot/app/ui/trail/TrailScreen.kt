@@ -1,6 +1,6 @@
 package com.goodbrainrot.app.ui.trail
 
-import android.content.res.Configuration
+import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -73,11 +73,13 @@ import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
 import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.forest.forestPainting
 import com.goodbrainrot.app.ui.lab.LabGlView
 import com.goodbrainrot.app.ui.lab.LabRenderer
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.toy.Speaker
+import com.goodbrainrot.app.ui.toy.ToyView
 import com.goodbrainrot.app.ui.toybox.ToyEnd
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.delay
@@ -105,13 +107,17 @@ fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val conf = LocalConfiguration.current; val tablet = min(conf.screenWidthDp, conf.screenHeightDp) >= 600
     var seed by rememberSaveable { mutableLongStateOf(Random.nextLong(1L, 1_000_000_000L)) }; var at by rememberSaveable { mutableIntStateOf(0) }; var ended by rememberSaveable { mutableStateOf(false) }
     val stage = remember { TrailStage(plan(seed), at) }; val view = remember { LabGlView(context, LabRenderer(context, stage, { GardenRoom() }, { TrailProps.warm() })) }
-    var shown by remember { mutableStateOf(false) }; var line by remember { mutableStateOf(Line.PULL) }; var clock by remember { mutableFloatStateOf(0f) }
+    // les suspects ont leur scène à eux, avec les animaux de la forêt : elle se construit pendant qu'on cherche les chiffres
+    var friends by remember { mutableStateOf<SuspectsScene?>(null) }; var animals by remember { mutableStateOf(false) }
+    var shown by remember { mutableStateOf(false) }; var line by remember { mutableStateOf(Line.PULL) }; remember { stage.forest = true; 0 }; var clock by remember { mutableFloatStateOf(0f) }
     DarkEdges()
     fun tell(l: Line) { line = l; Tts.speak(context.getString(l.text)) }
     LaunchedEffect(stage) {
         var last = withFrameNanos { it }; var quiet = 0f; val wait = ArrayDeque<Line>()
         while (true) withFrameNanos { now ->
             val dt = (now - last) / 1e9f; last = now; clock += dt; quiet -= dt; shown = view.renderer.failed || view.renderer.shown; at = stage.at
+            if (at in TrailStage.LINEUP - 1..TrailStage.LINEUP && friends == null && stage.forest) friends = SuspectsScene(stage) { n -> forestPainting(context, n) }
+            friends?.let { s -> if (s.failed) { stage.forest = false; animals = false; friends = null; s.close() } else if (at == TrailStage.LINEUP && !s.done) animals = true else if (s.done && animals) { animals = false; stage.go() } else if (at > TrailStage.LINEUP) { friends = null; s.close() } }
             while (true) { val (n, v) = stage.takeNoise() ?: break; noise(n, v); if (n == Noise.CLICK || n == Noise.THUD || n == Noise.UNLOCK) Haptics.tap(context) }
             // le signe touché se nomme tout de suite ; la phrase attend qu'il soit dit
             stage.takeName()?.let { Tts.speak(it); quiet = 1.1f }
@@ -125,19 +131,20 @@ fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME && !animals) view.onResume() }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); friends?.close(); GameMusic.stop(); Tts.stop() }
     }
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(DUSK))
         BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
             val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val d = LocalDensity.current; val upright = h > w
-            stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(d) + with(d) { (if (upright) 62.dp else 8.dp).toPx() }) / h; stage.bottom = (WindowInsets.safeDrawing.getBottom(d) + with(d) { (if (upright) 20.dp else 0.dp).toPx() }) / h
+            stage.dp = 1f / maxWidth.value; val top = (WindowInsets.safeDrawing.getTop(d) + with(d) { (if (upright) 62.dp else 8.dp).toPx() }) / h; stage.top = top; stage.bottom = (WindowInsets.safeDrawing.getBottom(d) + with(d) { (if (upright) 20.dp else 0.dp).toPx() }) / h
             AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
+            val s = friends; if (animals && s != null) { s.room = floatArrayOf(0f, top, 1f, 1f - stage.bottom); Animals(s) { on -> if (on) { view.onPause(); view.visibility = View.INVISIBLE } else { view.visibility = View.VISIBLE; view.onResume() } } }
             Box(Modifier.fillMaxSize().pointerInput(stage, w, h) {
                 awaitEachGesture {
-                    val f = awaitFirstDown(); stage.down(f.position.x / w, f.position.y / h)
+                    val f = awaitFirstDown(); if (animals) { friends?.tap(f.position.x / w, f.position.y / h); f.consume(); return@awaitEachGesture }; stage.down(f.position.x / w, f.position.y / h)
                     while (true) { val c = awaitPointerEvent().changes.firstOrNull { it.id == f.id } ?: break; if (!c.pressed) break; stage.move(c.position.x / w, c.position.y / h); c.consume() }
                     stage.up()
                 }
@@ -152,6 +159,19 @@ fun TrailScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
 }
 private val DUSK = Brush.verticalGradient(listOf(Color(0xFF3B4A66), Color(0xFF8A6A5C), Color(0xFF3E4A26)))
+
+/** La scène des animaux par-dessus celle des objets, qui s'arrête pendant ce temps ([cover]) ; un voile cache le passage. */
+@Composable
+private fun Animals(scene: SuspectsScene, cover: (Boolean) -> Unit) {
+    val context = LocalContext.current; val view = remember(scene) { ToyView(context, scene).apply { setZOrderMediaOverlay(true) } }; val owner = LocalLifecycleOwner.current; var ready by remember(scene) { mutableStateOf(false) }
+    DisposableEffect(scene) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        owner.lifecycle.addObserver(obs); cover(true); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); cover(false) }
+    }
+    LaunchedEffect(scene) { while (!scene.failed && (scene.frames < 3 || scene.who.any { it.beast == null })) delay(30); ready = true }
+    AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+    val veil by animateFloatAsState(if (ready) 0f else 1f, tween(450), label = "forest"); if (veil > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Color(0xFF17130E)))
+}
 
 /** Des bruits que l'appli a déjà. Le grincement, le rouleau, l'encre et la vraie cloche sont nouveaux : muets tant qu'ils n'ont pas été écoutés. */
 private fun noise(n: Noise, v: Float) { fun one(name: String, k: Float, lo: Float = 0.94f) { Sfx.play("${name}_${1 + Random.nextInt(3)}", k * v, lo + 0.14f * Random.nextFloat()) }

@@ -68,6 +68,7 @@ internal class LabRenderer(ctx: Context, private val stage: Filmed, private val 
     }
     /** Temps d'une image, mesuré de temps en temps : la qualité descend vite, remonte prudemment. */
     private fun adapt(ms: Float) {
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "at ${stage.label}")      // (setprop log.tag.LabView DEBUG : pour les essais)
         sum += ms; worst = max(worst, ms); if (++count == 10) { Log.i(TAG, "frame %.1f ms (worst %.1f, scene %.1f), tier %d, %s, %d triangles, top %.3f bottom %.3f".format(sum / 10, worst, step, tier, stage.label, engine.tris, stage.top, stage.bottom)); sum = 0f; worst = 0f; count = 0 }
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && tier > 0) tier - 1 else if (quick >= 12 && tier < 3 && ups < 1) { ups++; tier + 1 } else return

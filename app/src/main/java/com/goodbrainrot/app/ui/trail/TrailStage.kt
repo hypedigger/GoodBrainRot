@@ -53,6 +53,8 @@ internal class TrailStage(plan: Plan, start: Int = 0) : Filmed {
     @Volatile var plan = plan; private set
     override val shot = Shot(); @Volatile override var aspect = 1f; @Volatile var dp = 1f / 400f; @Volatile override var top = 0f; @Volatile override var bottom = 0f; override val label get() = "${plan.case} $at" + (if (next < 0 && !over) place.next()?.let { " -> ${it.x} ${it.y} ${it.x2} ${it.y2} ${it.secs}" } ?: "" else ""); var time = 0f; private set
     val tall get() = aspect < 1f
+    /** Les suspects ont leur scène à eux : ici, l'endroit [LINEUP] reste sous le voile jusqu'à [go]. */
+    @Volatile var forest = false
     /** Combien de fois la voix a dû nommer un signe cherché : le palier suivant en dépend. */
     @Volatile var named = 0
     private val places: List<(TrailStage) -> Place> = listOf({ BellPlace(it) }, { InkPlace(it) }, { DoorsPlace(it) }, { LockPlace(it) }, { LineupPlace(it) }, { BellPlace(it, true) })
@@ -132,6 +134,7 @@ internal class TrailStage(plan: Plan, start: Int = 0) : Filmed {
     /** Un signe en relief, de hauteur [h], posé dans le repère [base]. */
     fun sign(base: FloatArray, sign: String, x: Float, y: Float, z: Float, h: Float, rgb: Int, glow: Float = 0f): Thing { val t = on(base, bold(sign), x, y, z, h, tint = rgb); if (glow > 0f) { t.glow[0] = 1f; t.glow[1] = 0.62f; t.glow[2] = 0.20f; t.glow[3] = glow }; return t }
     companion object {
+        const val LINEUP = 4
         /** Le trait épais des plaques, des roues et des étiquettes, hauteur 1. */
         fun bold(sign: String): Mesh = Relief.mesh(sign, "b") { look(0xFFFFFF, com.goodbrainrot.app.ui.lab.Mat.DUST, 0.45f, bump = 0.1f); with(Relief) { sign(sign, 0.86f, 0.072f) } }
         /** Une impulsion qui monte puis retombe, de durée [d]. */
