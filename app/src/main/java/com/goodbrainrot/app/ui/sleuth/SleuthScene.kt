@@ -150,7 +150,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
 
     }
     private fun site(b: MB, s: Site, a: Affair): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); Site.SNOW -> Snow(b); Site.ATTIC -> Attic(b); Site.GARDEN -> Garden(b); Site.POND -> Pond(b, a == Affair.GHOST) }
-    private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); Affair.CARROTS -> CarrotTale(b, p); Affair.LETTER -> LetterTale(b, p); Affair.SCARF -> ScarfTale(b, p); Affair.SNOWMAN -> GreenTale(b, p); else -> CakeTale(b, p) }
+    private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); Affair.CARROTS -> CarrotTale(b, p); Affair.LETTER -> LetterTale(b, p); Affair.SCARF -> ScarfTale(b, p); Affair.SNOWMAN -> GreenTale(b, p); Affair.TEDDY -> TeddyTale(b, p); Affair.LIBRARY -> LibraryTale(b, p); Affair.BELL -> BellTale(b, p); Affair.LANTERNS -> LanternTale(b, p); Affair.GHOST -> GhostTale(b, p); Affair.SOCKS -> SocksTale(b, p); Affair.PARTY -> PartyTale(b, p) }
     /** Le carnet, aux mesures de l'écran : couverture de cuir, tranche de feuilles, pages, et une fenêtre sombre sous chaque portrait. */
     private fun bind(hw: Float, hh: Float) {
         if (slots.isEmpty() || sheets.isEmpty() || (bound == sheets && slotted == slots.size)) return; bound = sheets; val pages = sheets; val cards = slots
