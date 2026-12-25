@@ -72,19 +72,30 @@ internal object MineTextures {
             }
         }
     }
-    private fun layer(l: Int): ByteBuffer {
-        val h = FloatArray(T * T); val tone = FloatArray(T * T); val cav = FloatArray(T * T); val o = FloatArray(3); val w = FloatArray(3)
-        for (y in 0 until T) for (x in 0 until T) { point(l, x / T.toFloat(), y / T.toFloat(), o, w); val i = y * T + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
-        val b = ByteBuffer.allocateDirect(T * T * 4).order(ByteOrder.nativeOrder()); fun p(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f).toInt().toByte()) }; val k = 0.55f
-        for (y in 0 until T) for (x in 0 until T) { val i = y * T + x; val dx = h[y * T + (x + 1) % T] - h[y * T + (x + T - 1) % T]; val dy = h[((y + 1) % T) * T + x] - h[((y + T - 1) % T) * T + x]; p(tone[i]); p(cav[i]); p(0.5f - dx * k); p(0.5f - dy * k) }
+    private fun layer(l: Int, n: Int): ByteBuffer {
+        val h = FloatArray(n * n); val tone = FloatArray(n * n); val cav = FloatArray(n * n); val o = FloatArray(3); val w = FloatArray(3)
+        for (y in 0 until n) for (x in 0 until n) { point(l, x / n.toFloat(), y / n.toFloat(), o, w); val i = y * n + x; tone[i] = o[0]; cav[i] = o[1]; h[i] = o[2] }
+        val b = ByteBuffer.allocateDirect(n * n * 4).order(ByteOrder.nativeOrder()); fun p(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f).toInt().toByte()) }; val k = 0.55f * n / T
+        for (y in 0 until n) for (x in 0 until n) { val i = y * n + x; val dx = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n]; val dy = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x]; p(tone[i]); p(cav[i]); p(0.5f - dx * k); p(0.5f - dy * k) }
         b.position(0); return b
     }
 
-    @Synchronized fun forget() { layers = null }
-    @Synchronized fun build() {
-        if (layers != null) return; val out = arrayOfNulls<ByteBuffer>(COUNT); val next = java.util.concurrent.atomic.AtomicInteger()
+    private var fine = false
+    @Synchronized fun forget() { layers = null; fine = false }
+    /** Une première version, plus douce et quatre fois plus vite faite : l'écran s'ouvre avec elle. */
+    @Synchronized fun build() { if (layers == null) layers = all(T / 2) }
+    /** Puis la version définitive, qui prend sa place dès qu'elle est prête. */
+    @Synchronized fun refine() { if (layers == null || fine) return; layers = all(T); fine = true }
+    private fun all(n: Int): Array<ByteBuffer> {
+        val out = arrayOfNulls<ByteBuffer>(COUNT); val next = java.util.concurrent.atomic.AtomicInteger()
         val from = mapOf(WOOD to Tex.WOOD, CLOTH to Tex.CLOTH, LEATHER to Tex.PAPER, SKIN to Tex.SKIN)
-        val th = List(min(4, max(2, Runtime.getRuntime().availableProcessors() - 2))) { k -> Thread({ while (true) { val l = next.getAndIncrement(); if (l >= COUNT) break; out[l] = from[l]?.let { BroomTextures.layer(it) } ?: layer(l) } }, "mine-tex-$k").apply { priority = Thread.NORM_PRIORITY - 1; start() } }
-        th.forEach { it.join() }; layers = Array(COUNT) { out[it]!! }
+        val th = List(min(4, max(2, Runtime.getRuntime().availableProcessors() - 2))) { k -> Thread({ while (true) { val l = next.getAndIncrement(); if (l >= COUNT) break; out[l] = grown(from[l]?.let { BroomTextures.layer(it, n) } ?: layer(l, n), n) } }, "mine-tex-$k").apply { priority = Thread.NORM_PRIORITY - 1; start() } }
+        th.forEach { it.join() }; return Array(COUNT) { out[it]!! }
+    }
+    /** Agrandit une trame de moitié de taille, en douceur. */
+    private fun grown(a: ByteBuffer, n: Int): ByteBuffer {
+        if (n == T) return a; val s = ByteArray(n * n * 4); a.position(0); a.get(s); val d = ByteArray(T * T * 4); var o = 0
+        for (y in 0 until T) { val y0 = y / 2; val y1 = (y0 + (y and 1)) % n; for (x in 0 until T) { val x0 = x / 2; val x1 = (x0 + (x and 1)) % n; for (c in 0..3) d[o++] = (((s[(y0 * n + x0) * 4 + c].toInt() and 255) + (s[(y0 * n + x1) * 4 + c].toInt() and 255) + (s[(y1 * n + x0) * 4 + c].toInt() and 255) + (s[(y1 * n + x1) * 4 + c].toInt() and 255) + 2) / 4).toByte() } }
+        return ByteBuffer.allocateDirect(d.size).order(ByteOrder.nativeOrder()).apply { put(d); position(0) }
     }
 }

@@ -261,7 +261,6 @@ fun AppNavHost() {
             SetupScreen(onDone = { navController.navigate(Routes.HOME) { popUpTo(Routes.SETUP) { inclusive = true }; launchSingleTop = true } })
         }
         composable(Routes.HOME) {
-            androidx.compose.runtime.LaunchedEffect(Unit) { if (com.goodbrainrot.app.ui.mine.devProp().isNotEmpty()) navController.navigate(Routes.MINE) }   // TEMP-MINE
             // (déjà lancé depuis l'avertissement, sauf si l'appli rouvre directement sur l'accueil ; sans effet si c'est prêt)
             androidx.compose.runtime.LaunchedEffect(Unit) { com.goodbrainrot.app.ui.mascot.MascotMeshes.prewarm(); com.goodbrainrot.app.ui.island.IslandModel.prewarm() }
             HomeScreen(
