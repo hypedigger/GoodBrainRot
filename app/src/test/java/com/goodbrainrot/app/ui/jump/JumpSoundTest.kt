@@ -13,17 +13,17 @@ import kotlin.random.Random
 
 /** Les sons de la grenouille : jamais deux fois le même saut, des notes justes, peu de flux, et rien ne reste allumé. */
 class JumpSoundTest {
-    private class Shot(val at: Float, val key: String, val volume: Float, val rate: Float, val loop: Boolean)
+    private class Shot(val at: Float, val key: String, val volume: Float, val rate: Float, val loop: Boolean, val id: Int) { var cut = Float.MAX_VALUE }
     private class Desk(var ready: Boolean = true) : JumpDesk {
         var now = 0f; var next = 1; val shots = ArrayList<Shot>(); val loops = HashMap<Int, Float>(); val open = HashMap<Int, String>(); var moves = 0
         override fun play(key: String, volume: Float, rate: Float, priority: Int, loop: Boolean): Int {
             assertTrue("$key $volume", volume in 0f..1f); assertTrue("$key $rate", rate in 0.5f..2f); assertTrue(key, "jp_$key" in FILES)
             if (!ready) return 0
-            shots.add(Shot(now, key, volume, rate, loop)); if (loop) { loops[next] = volume; assertFalse("$key deux fois", key in open.values); open[next] = key }; return next++
+            shots.add(Shot(now, key, volume, rate, loop, next)); if (loop) { loops[next] = volume; assertFalse("$key deux fois", key in open.values); open[next] = key }; return next++
         }
         override fun volume(id: Int, volume: Float) { moves++; if (id in loops) loops[id] = volume }
         override fun rate(id: Int, rate: Float) { moves++; assertTrue(rate in 0.5f..2f) }
-        override fun stop(id: Int) { loops.remove(id); open.remove(id) }
+        override fun stop(id: Int) { loops.remove(id); open.remove(id); shots.lastOrNull { it.id == id }?.let { it.cut = minOf(it.cut, now) } }
     }
     private class Game(band: AgeBand, seed: Long, val desk: Desk = Desk()) {
         val w = JumpWorld(AgeRules.of(band).jump, seed); val ear = JumpEar(desk, Random(seed)); val air = JumpAir(); var t = 0f; val told = ArrayList<Pair<Float, JumpEvent>>()
@@ -60,7 +60,7 @@ class JumpSoundTest {
     /** Une oreille de téléphone n'a que vingt flux : même au plus fort de la fusée, il en reste deux ; et le mélangeur n'est pas harcelé. */
     @Test fun few_streams_and_few_orders() {
         for (b in AgeBand.entries) for (seed in 1L..8L) { val g = Game(b, seed); g.run(100f) { if (it.clock % 23f < 2.5f) 4f else it.next?.x ?: it.homeCloud.x }
-            var worst = 0; val s = g.desk.shots; for (x in s) worst = maxOf(worst, s.count { !it.loop && it.at <= x.at && it.at + LENGTH.getValue(it.key.substringBefore('_')) / it.rate > x.at })
+            var worst = 0; val s = g.desk.shots; for (x in s) worst = maxOf(worst, s.count { !it.loop && it.at <= x.at && it.cut > x.at && it.at + LENGTH.getValue(it.key.substringBefore('_')) / it.rate > x.at })
             assertTrue("$b $seed $worst", worst + 4 <= POOL - 2); assertTrue("${g.desk.moves}", g.desk.moves < 100 * 25) }
     }
 
