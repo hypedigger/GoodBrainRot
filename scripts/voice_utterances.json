@@ -8634,6 +8634,606 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "1 plus 2?",
+  "say": "One plus two?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 minus 5?",
+  "say": "Ten minus five?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 4?",
+  "say": "Ten plus four?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 7?",
+  "say": "Ten plus seven?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus how many makes 13?",
+  "say": "Ten plus how many makes thirteen?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus how many makes 15?",
+  "say": "Ten plus how many makes fifteen?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 minus 2?",
+  "say": "Eleven minus two?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 minus 4?",
+  "say": "Twelve minus four?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 minus 6?",
+  "say": "Twelve minus six?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus 3?",
+  "say": "Twelve plus three?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus how many makes 15?",
+  "say": "Twelve plus how many makes fifteen?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 minus 3?",
+  "say": "Thirteen minus three?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 minus 7?",
+  "say": "Fourteen minus seven?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 minus 5?",
+  "say": "Fifteen minus five?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus 5?",
+  "say": "Fifteen plus five?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus how many makes 20?",
+  "say": "Fifteen plus how many makes twenty?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 minus 8?",
+  "say": "Sixteen minus eight?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 minus 3?",
+  "say": "Seventeen minus three?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 minus 9?",
+  "say": "Eighteen minus nine?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 1?",
+  "say": "Two plus one?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 2?",
+  "say": "Two plus two?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 minus 10?",
+  "say": "Twenty minus ten?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 minus 1?",
+  "say": "Three minus one?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 1?",
+  "say": "Three plus one?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 2?",
+  "say": "Three plus two?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 3?",
+  "say": "Three plus three?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 minus 1?",
+  "say": "Four minus one?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 minus 2?",
+  "say": "Four minus two?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 1?",
+  "say": "Four plus one?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 2?",
+  "say": "Four plus two?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 3?",
+  "say": "Four plus three?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 4?",
+  "say": "Four plus four?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 minus 1?",
+  "say": "Five minus one?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 minus 2?",
+  "say": "Five minus two?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 1?",
+  "say": "Five plus one?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 2?",
+  "say": "Five plus two?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 3?",
+  "say": "Five plus three?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 5?",
+  "say": "Five plus five?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus how many makes 7?",
+  "say": "Five plus how many makes seven?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus how many makes 8?",
+  "say": "Five plus how many makes eight?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 minus 3?",
+  "say": "Six minus three?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 2?",
+  "say": "Six plus two?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 6?",
+  "say": "Six plus six?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus how many makes 10?",
+  "say": "Six plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 minus 2?",
+  "say": "Seven minus two?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 3?",
+  "say": "Seven plus three?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 5?",
+  "say": "Seven plus five?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus how many makes 10?",
+  "say": "Seven plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus how many makes 14?",
+  "say": "Seven plus how many makes fourteen?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 minus 4?",
+  "say": "Eight minus four?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 3?",
+  "say": "Eight plus three?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 4?",
+  "say": "Eight plus four?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 8?",
+  "say": "Eight plus eight?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus how many makes 10?",
+  "say": "Eight plus how many makes ten?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus how many makes 12?",
+  "say": "Eight plus how many makes twelve?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 minus 3?",
+  "say": "Nine minus three?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 2?",
+  "say": "Nine plus two?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 5?",
+  "say": "Nine plus five?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 9?",
+  "say": "Nine plus nine?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus how many makes 11?",
+  "say": "Nine plus how many makes eleven?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A big whale comes up to say hello.",
   "say": "A big whale comes up to say hello.",
   "sources": [
@@ -29021,6 +29621,606 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿1 más 2?",
+  "say": "¿Uno más dos?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 menos 5?",
+  "say": "¿Diez menos cinco?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más 4?",
+  "say": "¿Diez más cuatro?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más 7?",
+  "say": "¿Diez más siete?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más cuánto son 13?",
+  "say": "¿Diez más cuánto son trece?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿10 más cuánto son 15?",
+  "say": "¿Diez más cuánto son quince?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿11 menos 2?",
+  "say": "¿Once menos dos?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 menos 4?",
+  "say": "¿Doce menos cuatro?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 menos 6?",
+  "say": "¿Doce menos seis?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 más 3?",
+  "say": "¿Doce más tres?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿12 más cuánto son 15?",
+  "say": "¿Doce más cuánto son quince?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿13 menos 3?",
+  "say": "¿Trece menos tres?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿14 menos 7?",
+  "say": "¿Catorce menos siete?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 menos 5?",
+  "say": "¿Quince menos cinco?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 más 5?",
+  "say": "¿Quince más cinco?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿15 más cuánto son 20?",
+  "say": "¿Quince más cuánto son veinte?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿16 menos 8?",
+  "say": "¿Dieciséis menos ocho?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿17 menos 3?",
+  "say": "¿Diecisiete menos tres?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿18 menos 9?",
+  "say": "¿Dieciocho menos nueve?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿2 más 1?",
+  "say": "¿Dos más uno?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿2 más 2?",
+  "say": "¿Dos más dos?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿20 menos 10?",
+  "say": "¿Veinte menos diez?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 menos 1?",
+  "say": "¿Tres menos uno?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 1?",
+  "say": "¿Tres más uno?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 2?",
+  "say": "¿Tres más dos?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿3 más 3?",
+  "say": "¿Tres más tres?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 menos 1?",
+  "say": "¿Cuatro menos uno?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 menos 2?",
+  "say": "¿Cuatro menos dos?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 1?",
+  "say": "¿Cuatro más uno?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 2?",
+  "say": "¿Cuatro más dos?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 3?",
+  "say": "¿Cuatro más tres?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿4 más 4?",
+  "say": "¿Cuatro más cuatro?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 menos 1?",
+  "say": "¿Cinco menos uno?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 menos 2?",
+  "say": "¿Cinco menos dos?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 1?",
+  "say": "¿Cinco más uno?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 2?",
+  "say": "¿Cinco más dos?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 3?",
+  "say": "¿Cinco más tres?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más 5?",
+  "say": "¿Cinco más cinco?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más cuánto son 7?",
+  "say": "¿Cinco más cuánto son siete?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿5 más cuánto son 8?",
+  "say": "¿Cinco más cuánto son ocho?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 menos 3?",
+  "say": "¿Seis menos tres?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más 2?",
+  "say": "¿Seis más dos?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más 6?",
+  "say": "¿Seis más seis?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿6 más cuánto son 10?",
+  "say": "¿Seis más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 menos 2?",
+  "say": "¿Siete menos dos?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más 3?",
+  "say": "¿Siete más tres?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más 5?",
+  "say": "¿Siete más cinco?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más cuánto son 10?",
+  "say": "¿Siete más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿7 más cuánto son 14?",
+  "say": "¿Siete más cuánto son catorce?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 menos 4?",
+  "say": "¿Ocho menos cuatro?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 3?",
+  "say": "¿Ocho más tres?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 4?",
+  "say": "¿Ocho más cuatro?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más 8?",
+  "say": "¿Ocho más ocho?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más cuánto son 10?",
+  "say": "¿Ocho más cuánto son diez?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿8 más cuánto son 12?",
+  "say": "¿Ocho más cuánto son doce?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 menos 3?",
+  "say": "¿Nueve menos tres?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 2?",
+  "say": "¿Nueve más dos?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 5?",
+  "say": "¿Nueve más cinco?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más 9?",
+  "say": "¿Nueve más nueve?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿9 más cuánto son 11?",
+  "say": "¿Nueve más cuánto son once?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Con un globo muy grande, o con todos tus amigos?",
   "say": "¿Con un globo muy grande, o con todos tus amigos?",
   "sources": [
@@ -37922,6 +39122,606 @@
   "say": "œillet.",
   "sources": [
    "flowers:carnation"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "1 plus 2 ?",
+  "say": "Un plus deux ?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 moins 5 ?",
+  "say": "Dix moins cinq ?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 4 ?",
+  "say": "Dix plus quatre ?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus 7 ?",
+  "say": "Dix plus sept ?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus combien font 13 ?",
+  "say": "Dix plus combien font treize ?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 plus combien font 15 ?",
+  "say": "Dix plus combien font quinze ?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 moins 2 ?",
+  "say": "Onze moins deux ?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 moins 4 ?",
+  "say": "Douze moins quatre ?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 moins 6 ?",
+  "say": "Douze moins six ?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus 3 ?",
+  "say": "Douze plus trois ?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 plus combien font 15 ?",
+  "say": "Douze plus combien font quinze ?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 moins 3 ?",
+  "say": "Treize moins trois ?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 moins 7 ?",
+  "say": "Quatorze moins sept ?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 moins 5 ?",
+  "say": "Quinze moins cinq ?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus 5 ?",
+  "say": "Quinze plus cinq ?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 plus combien font 20 ?",
+  "say": "Quinze plus combien font vingt ?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 moins 8 ?",
+  "say": "Seize moins huit ?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 moins 3 ?",
+  "say": "Dix-sept moins trois ?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 moins 9 ?",
+  "say": "Dix-huit moins neuf ?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 1 ?",
+  "say": "Deux plus un ?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 plus 2 ?",
+  "say": "Deux plus deux ?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 moins 10 ?",
+  "say": "Vingt moins dix ?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 moins 1 ?",
+  "say": "Trois moins un ?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 1 ?",
+  "say": "Trois plus un ?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 2 ?",
+  "say": "Trois plus deux ?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 plus 3 ?",
+  "say": "Trois plus trois ?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 moins 1 ?",
+  "say": "Quatre moins un ?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 moins 2 ?",
+  "say": "Quatre moins deux ?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 1 ?",
+  "say": "Quatre plus un ?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 2 ?",
+  "say": "Quatre plus deux ?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 3 ?",
+  "say": "Quatre plus trois ?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 plus 4 ?",
+  "say": "Quatre plus quatre ?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 moins 1 ?",
+  "say": "Cinq moins un ?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 moins 2 ?",
+  "say": "Cinq moins deux ?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 1 ?",
+  "say": "Cinq plus un ?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 2 ?",
+  "say": "Cinq plus deux ?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 3 ?",
+  "say": "Cinq plus trois ?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus 5 ?",
+  "say": "Cinq plus cinq ?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus combien font 7 ?",
+  "say": "Cinq plus combien font sept ?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 plus combien font 8 ?",
+  "say": "Cinq plus combien font huit ?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 moins 3 ?",
+  "say": "Six moins trois ?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 2 ?",
+  "say": "Six plus deux ?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus 6 ?",
+  "say": "Six plus six ?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 plus combien font 10 ?",
+  "say": "Six plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 moins 2 ?",
+  "say": "Sept moins deux ?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 3 ?",
+  "say": "Sept plus trois ?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus 5 ?",
+  "say": "Sept plus cinq ?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus combien font 10 ?",
+  "say": "Sept plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 plus combien font 14 ?",
+  "say": "Sept plus combien font quatorze ?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 moins 4 ?",
+  "say": "Huit moins quatre ?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 3 ?",
+  "say": "Huit plus trois ?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 4 ?",
+  "say": "Huit plus quatre ?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus 8 ?",
+  "say": "Huit plus huit ?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus combien font 10 ?",
+  "say": "Huit plus combien font dix ?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 plus combien font 12 ?",
+  "say": "Huit plus combien font douze ?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 moins 3 ?",
+  "say": "Neuf moins trois ?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 2 ?",
+  "say": "Neuf plus deux ?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 5 ?",
+  "say": "Neuf plus cinq ?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus 9 ?",
+  "say": "Neuf plus neuf ?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 plus combien font 11 ?",
+  "say": "Neuf plus combien font onze ?",
+  "sources": [
+   "broom_say_hole:9,11"
   ]
  },
  {
@@ -52525,6 +54325,606 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "1 più 2?",
+  "say": "Uno più due?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 meno 5?",
+  "say": "Dieci meno cinque?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più 4?",
+  "say": "Dieci più quattro?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più 7?",
+  "say": "Dieci più sette?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più quanto fa 13?",
+  "say": "Dieci più quanto fa tredici?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 più quanto fa 15?",
+  "say": "Dieci più quanto fa quindici?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "11 meno 2?",
+  "say": "Undici meno due?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 meno 4?",
+  "say": "Dodici meno quattro?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 meno 6?",
+  "say": "Dodici meno sei?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 più 3?",
+  "say": "Dodici più tre?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 più quanto fa 15?",
+  "say": "Dodici più quanto fa quindici?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "13 meno 3?",
+  "say": "Tredici meno tre?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "14 meno 7?",
+  "say": "Quattordici meno sette?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 meno 5?",
+  "say": "Quindici meno cinque?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 più 5?",
+  "say": "Quindici più cinque?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 più quanto fa 20?",
+  "say": "Quindici più quanto fa venti?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "16 meno 8?",
+  "say": "Sedici meno otto?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "17 meno 3?",
+  "say": "Diciassette meno tre?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "18 meno 9?",
+  "say": "Diciotto meno nove?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 più 1?",
+  "say": "Due più uno?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "2 più 2?",
+  "say": "Due più due?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "20 meno 10?",
+  "say": "Venti meno dieci?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 meno 1?",
+  "say": "Tre meno uno?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 1?",
+  "say": "Tre più uno?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 2?",
+  "say": "Tre più due?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "3 più 3?",
+  "say": "Tre più tre?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 meno 1?",
+  "say": "Quattro meno uno?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 meno 2?",
+  "say": "Quattro meno due?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 1?",
+  "say": "Quattro più uno?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 2?",
+  "say": "Quattro più due?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 3?",
+  "say": "Quattro più tre?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "4 più 4?",
+  "say": "Quattro più quattro?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 meno 1?",
+  "say": "Cinque meno uno?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 meno 2?",
+  "say": "Cinque meno due?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 1?",
+  "say": "Cinque più uno?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 2?",
+  "say": "Cinque più due?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 3?",
+  "say": "Cinque più tre?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più 5?",
+  "say": "Cinque più cinque?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più quanto fa 7?",
+  "say": "Cinque più quanto fa sette?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 più quanto fa 8?",
+  "say": "Cinque più quanto fa otto?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 meno 3?",
+  "say": "Sei meno tre?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più 2?",
+  "say": "Sei più due?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più 6?",
+  "say": "Sei più sei?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 più quanto fa 10?",
+  "say": "Sei più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 meno 2?",
+  "say": "Sette meno due?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più 3?",
+  "say": "Sette più tre?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più 5?",
+  "say": "Sette più cinque?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più quanto fa 10?",
+  "say": "Sette più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 più quanto fa 14?",
+  "say": "Sette più quanto fa quattordici?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 meno 4?",
+  "say": "Otto meno quattro?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 3?",
+  "say": "Otto più tre?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 4?",
+  "say": "Otto più quattro?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più 8?",
+  "say": "Otto più otto?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più quanto fa 10?",
+  "say": "Otto più quanto fa dieci?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 più quanto fa 12?",
+  "say": "Otto più quanto fa dodici?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 meno 3?",
+  "say": "Nove meno tre?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 2?",
+  "say": "Nove più due?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 5?",
+  "say": "Nove più cinque?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più 9?",
+  "say": "Nove più nove?",
+  "sources": [
+   "broom_say_plus:9,9"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 più quanto fa 11?",
+  "say": "Nove più quanto fa undici?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Accendi il grande fuoco!",
   "say": "Accendi il grande fuoco!",
   "sources": [
@@ -67104,6 +69504,126 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "10 плюс сколько будет 13?",
+  "say": "Десять плюс сколько будет тринадцать?",
+  "sources": [
+   "broom_say_hole:10,13"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "10 плюс сколько будет 15?",
+  "say": "Десять плюс сколько будет пятнадцать?",
+  "sources": [
+   "broom_say_hole:10,15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "12 плюс сколько будет 15?",
+  "say": "Двенадцать плюс сколько будет пятнадцать?",
+  "sources": [
+   "broom_say_hole:12,15"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "15 плюс сколько будет 20?",
+  "say": "Пятнадцать плюс сколько будет двадцать?",
+  "sources": [
+   "broom_say_hole:15,20"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 плюс сколько будет 7?",
+  "say": "Пять плюс сколько будет семь?",
+  "sources": [
+   "broom_say_hole:5,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "5 плюс сколько будет 8?",
+  "say": "Пять плюс сколько будет восемь?",
+  "sources": [
+   "broom_say_hole:5,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "6 плюс сколько будет 10?",
+  "say": "Шесть плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:6,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 плюс сколько будет 10?",
+  "say": "Семь плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:7,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "7 плюс сколько будет 14?",
+  "say": "Семь плюс сколько будет четырнадцать?",
+  "sources": [
+   "broom_say_hole:7,14"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 плюс сколько будет 10?",
+  "say": "Восемь плюс сколько будет десять?",
+  "sources": [
+   "broom_say_hole:8,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "8 плюс сколько будет 12?",
+  "say": "Восемь плюс сколько будет двенадцать?",
+  "sources": [
+   "broom_say_hole:8,12"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "9 плюс сколько будет 11?",
+  "say": "Девять плюс сколько будет одиннадцать?",
+  "sources": [
+   "broom_say_hole:9,11"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "«Его унесла сова, в башню. Или мышка, в подвал?»",
   "say": "«Его унесла сова, в башню. Или мышка, в подвал?».",
   "sources": [
@@ -71318,6 +73838,486 @@
   "say": "Сколько автобусов?",
   "sources": [
    "count_how_many_buses"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 1 плюс 2?",
+  "say": "Сколько будет один плюс два?",
+  "sources": [
+   "broom_say_plus:1,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 минус 5?",
+  "say": "Сколько будет десять минус пять?",
+  "sources": [
+   "broom_say_minus:10,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 плюс 4?",
+  "say": "Сколько будет десять плюс четыре?",
+  "sources": [
+   "broom_say_plus:10,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 10 плюс 7?",
+  "say": "Сколько будет десять плюс семь?",
+  "sources": [
+   "broom_say_plus:10,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 11 минус 2?",
+  "say": "Сколько будет одиннадцать минус два?",
+  "sources": [
+   "broom_say_minus:11,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 минус 4?",
+  "say": "Сколько будет двенадцать минус четыре?",
+  "sources": [
+   "broom_say_minus:12,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 минус 6?",
+  "say": "Сколько будет двенадцать минус шесть?",
+  "sources": [
+   "broom_say_minus:12,6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 12 плюс 3?",
+  "say": "Сколько будет двенадцать плюс три?",
+  "sources": [
+   "broom_say_plus:12,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 13 минус 3?",
+  "say": "Сколько будет тринадцать минус три?",
+  "sources": [
+   "broom_say_minus:13,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 14 минус 7?",
+  "say": "Сколько будет четырнадцать минус семь?",
+  "sources": [
+   "broom_say_minus:14,7"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 15 минус 5?",
+  "say": "Сколько будет пятнадцать минус пять?",
+  "sources": [
+   "broom_say_minus:15,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 15 плюс 5?",
+  "say": "Сколько будет пятнадцать плюс пять?",
+  "sources": [
+   "broom_say_plus:15,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 16 минус 8?",
+  "say": "Сколько будет шестнадцать минус восемь?",
+  "sources": [
+   "broom_say_minus:16,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 17 минус 3?",
+  "say": "Сколько будет семнадцать минус три?",
+  "sources": [
+   "broom_say_minus:17,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 18 минус 9?",
+  "say": "Сколько будет восемнадцать минус девять?",
+  "sources": [
+   "broom_say_minus:18,9"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 2 плюс 1?",
+  "say": "Сколько будет два плюс один?",
+  "sources": [
+   "broom_say_plus:2,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 2 плюс 2?",
+  "say": "Сколько будет два плюс два?",
+  "sources": [
+   "broom_say_plus:2,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 20 минус 10?",
+  "say": "Сколько будет двадцать минус десять?",
+  "sources": [
+   "broom_say_minus:20,10"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 минус 1?",
+  "say": "Сколько будет три минус один?",
+  "sources": [
+   "broom_say_minus:3,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 1?",
+  "say": "Сколько будет три плюс один?",
+  "sources": [
+   "broom_say_plus:3,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 2?",
+  "say": "Сколько будет три плюс два?",
+  "sources": [
+   "broom_say_plus:3,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 3 плюс 3?",
+  "say": "Сколько будет три плюс три?",
+  "sources": [
+   "broom_say_plus:3,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 минус 1?",
+  "say": "Сколько будет четыре минус один?",
+  "sources": [
+   "broom_say_minus:4,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 минус 2?",
+  "say": "Сколько будет четыре минус два?",
+  "sources": [
+   "broom_say_minus:4,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 1?",
+  "say": "Сколько будет четыре плюс один?",
+  "sources": [
+   "broom_say_plus:4,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 2?",
+  "say": "Сколько будет четыре плюс два?",
+  "sources": [
+   "broom_say_plus:4,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 3?",
+  "say": "Сколько будет четыре плюс три?",
+  "sources": [
+   "broom_say_plus:4,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 4 плюс 4?",
+  "say": "Сколько будет четыре плюс четыре?",
+  "sources": [
+   "broom_say_plus:4,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 минус 1?",
+  "say": "Сколько будет пять минус один?",
+  "sources": [
+   "broom_say_minus:5,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 минус 2?",
+  "say": "Сколько будет пять минус два?",
+  "sources": [
+   "broom_say_minus:5,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 1?",
+  "say": "Сколько будет пять плюс один?",
+  "sources": [
+   "broom_say_plus:5,1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 2?",
+  "say": "Сколько будет пять плюс два?",
+  "sources": [
+   "broom_say_plus:5,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 3?",
+  "say": "Сколько будет пять плюс три?",
+  "sources": [
+   "broom_say_plus:5,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 5 плюс 5?",
+  "say": "Сколько будет пять плюс пять?",
+  "sources": [
+   "broom_say_plus:5,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 минус 3?",
+  "say": "Сколько будет шесть минус три?",
+  "sources": [
+   "broom_say_minus:6,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 плюс 2?",
+  "say": "Сколько будет шесть плюс два?",
+  "sources": [
+   "broom_say_plus:6,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 6 плюс 6?",
+  "say": "Сколько будет шесть плюс шесть?",
+  "sources": [
+   "broom_say_plus:6,6"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 минус 2?",
+  "say": "Сколько будет семь минус два?",
+  "sources": [
+   "broom_say_minus:7,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 плюс 3?",
+  "say": "Сколько будет семь плюс три?",
+  "sources": [
+   "broom_say_plus:7,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 7 плюс 5?",
+  "say": "Сколько будет семь плюс пять?",
+  "sources": [
+   "broom_say_plus:7,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 минус 4?",
+  "say": "Сколько будет восемь минус четыре?",
+  "sources": [
+   "broom_say_minus:8,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 3?",
+  "say": "Сколько будет восемь плюс три?",
+  "sources": [
+   "broom_say_plus:8,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 4?",
+  "say": "Сколько будет восемь плюс четыре?",
+  "sources": [
+   "broom_say_plus:8,4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 8 плюс 8?",
+  "say": "Сколько будет восемь плюс восемь?",
+  "sources": [
+   "broom_say_plus:8,8"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 минус 3?",
+  "say": "Сколько будет девять минус три?",
+  "sources": [
+   "broom_say_minus:9,3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 2?",
+  "say": "Сколько будет девять плюс два?",
+  "sources": [
+   "broom_say_plus:9,2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 5?",
+  "say": "Сколько будет девять плюс пять?",
+  "sources": [
+   "broom_say_plus:9,5"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько будет 9 плюс 9?",
+  "say": "Сколько будет девять плюс девять?",
+  "sources": [
+   "broom_say_plus:9,9"
   ]
  },
  {
