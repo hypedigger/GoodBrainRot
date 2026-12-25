@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 8.2 — 2026-12-25
+- **Premier lancement :** tant qu'aucun enfant n'est enregistré, l'appli s'ouvre toujours sur le film, puis demande l'âge de l'enfant et sa date d'anniversaire. La date sert seulement à l'animation de son anniversaire et ne quitte jamais l'appareil.
+- **L'arène :** les objets tenus ne passent plus devant les visages, les écharpes tombent bien, et les textes sont plus grands sur tablette.
+- **Les trois îles :** la même mer, avec des reflets plus doux.
+
 ## 8.1 — 2026-12-25
 - **Le petit laboratoire :** quatre expériences à toucher, à rater et à recommencer. Le volcan de mousse, les aimants et la limaille de fer, l'arc-en-ciel du prisme, et ce qui flotte ou ce qui coule.
 - **À la maison :** une carte explique comment refaire certaines expériences pour de vrai, avec un grand.
