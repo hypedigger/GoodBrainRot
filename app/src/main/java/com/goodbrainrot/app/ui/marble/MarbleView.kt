@@ -2,7 +2,6 @@ package com.goodbrainrot.app.ui.marble
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Matrix
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.util.Log
@@ -51,7 +50,10 @@ internal class MarbleRenderer(ctx: Context, val stage: MarbleStage) : GLSurfaceV
     }
     private fun picture(): Boolean {
         val w = wants.poll() ?: return false; val s = if (w.part != null) 224 else 320; val f = if (w.part != null) MarbleStage.portrait(w.part, w.dial) else MarbleStage.photo(w.board!!); val px = engine.picture(f, s, s, w.part != null)
-        engine.restore(); val a = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888); a.copyPixelsFromBuffer(px); val b = Bitmap.createBitmap(a, 0, 0, s, s, Matrix().apply { setScale(1f, -1f) }, false); onPicture?.invoke(w.key, b); return true
+        engine.restore()
+        // l'image arrive à l'envers ; pour une machine entière, sa transparence sert à la mise au point : elle est opaque
+        val row = ByteArray(s * 4); val o = java.nio.ByteBuffer.allocateDirect(s * s * 4); for (y in s - 1 downTo 0) { px.position(y * s * 4); px.get(row); if (w.part == null) for (x in 3 until row.size step 4) row[x] = -1; o.put(row) }
+        o.position(0); val b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888); b.copyPixelsFromBuffer(o); onPicture?.invoke(w.key, b); return true
     }
     /** Temps d'une image, mesuré de temps en temps : la qualité descend vite, remonte prudemment. */
     private fun adapt(ms: Float) {

@@ -96,7 +96,7 @@ internal class Board(val w: Int = W, val h: Int = H) {
         fun hover(p: Part) = when (p) { Part.BELL -> 0.80f; Part.MILL -> 1.04f; else -> 0f }
         fun decode(s: String, w: Int = W, h: Int = H) = Board(w, h).apply { for (t in s.split(';')) if (t.isNotEmpty()) Piece.parse(t)?.let { pieces += it } }
         /** Le panneau d'une nouvelle machine : une réserve de billes en haut, un seau en bas. */
-        fun fresh() = Board().apply { add(Piece(Part.START, 20, 120)); add(Piece(Part.BUCKET, 88, 11)) }
+        fun fresh() = Board().apply { add(Piece(Part.START, 20, 120)); add(Piece(Part.BUCKET, 52, 11)) }
         fun span(b: Float, a: Float, c: Float) = min(c, max(a, b))
     }
 }
