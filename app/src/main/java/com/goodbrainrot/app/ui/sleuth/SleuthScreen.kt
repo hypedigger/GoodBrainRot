@@ -252,7 +252,7 @@ private fun Notebook(case: Case, talk: Speech, reader: Reader, colours: Boolean,
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) { val s = minOf(maxWidth, maxHeight * 1.12f)
                         Box(Modifier.size(s, minOf(maxHeight, s * 1.18f)).onGloballyPositioned { val b = frac(it.boundsInWindow()); slots[i] = floatArrayOf((b[0] + b[2]) / 2f, (b[1] + b[3]) / 2f, (b[2] - b[0]) / 2f, (b[3] - b[1]) / 2f); send() }.clickable(remember { TAPS }, null, role = Role.Button) { onCard(i) }.semantics { contentDescription = name }) }
                     val two = cell < 92.dp      // carte étroite : l'article au-dessus du nom, sur toutes
-                    Box(Modifier.heightIn(min = if (two) 46.dp else 0.dp), contentAlignment = Alignment.TopCenter) { ReadText(name, reader, colours, if (big) 26f else if (low || small) 17f else 19f, Modifier.alpha(if (down) 0.42f else 1f).padding(top = 1.dp), if (two) 16f else 13f, if (two) 2 else 1) } } } } } }
+                    Box(Modifier.heightIn(min = if (two) 40.dp else 0.dp), contentAlignment = Alignment.TopCenter) { ReadText(name, reader, colours, if (big) 26f else if (two) 14.5f else if (low || small) 17f else 19f, Modifier.alpha(if (down) 0.42f else 1f).padding(top = 1.dp), if (two) 13.5f else 13f, if (two) 2 else 1) } } } } } }
     val many = known >= 3 && (small || low)
     @Composable fun Clues(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (many) 3.dp else if (low) 5.dp else 8.dp, Alignment.CenterVertically)) {
         Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(if (big) 14.dp else if (many) 3.dp else if (low) 5.dp else 8.dp)) {

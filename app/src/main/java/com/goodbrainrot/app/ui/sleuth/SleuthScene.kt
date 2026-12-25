@@ -188,7 +188,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
             Act.SEEK -> focus?.let { val p = kitchen.spot(it); if (focusT > 0.35f) { ax = p[0] * 0.75f; ay = max(0.75f, p[1] * 0.7f + 0.35f); az = p[2] * 0.6f; wide = 2.6f; high = 1.9f } }
             Act.TALK -> who?.let { ax = it.x * 0.8f; ay = 0.75f; az = it.z * 0.6f; wide = 2.3f; high = 1.7f }
             Act.REVEAL -> { ax = 0.35f; ay = 0.80f; az = 0.2f; wide = 2.7f; high = 1.9f; follow = 3f }
-            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else min(4.5f, 8.2f * (room[2] - room[0])); high = if (tall) 2.4f else 2.75f }; follow = 3f }
+            Act.FEAST -> { if (cakeT < 1.0f) kitchen.spot(cakeAt ?: Spot.TABLE).let { p -> ax = p[0] * 0.7f; ay = 0.95f; az = -0.4f; wide = 3.2f; high = 2.4f } else { ax = 0.05f; ay = 0.95f; az = -0.2f; wide = if (tall) 3.55f else (room[2] - room[0]).let { r -> min(4.5f, 5.9f * r / (1f - r * 0.5f)) }      // pas plus loin que les arbres du bord
+                high = if (tall) 2.4f else if (room[2] < 0.7f) 2.3f else 2.75f }; follow = 3f }
         }
         wideNow = near(wideNow, wide, dt, follow); tallNow = near(tallNow, high, dt, follow); orbit.pace = follow; orbit.aim(ax, ay, az); if (act == Act.REVEAL || act == Act.FEAST) orbit.pose(0f, 11f)
         diorama(orbit, dt, wideNow, tallNow); shadowBox(0f, 1.0f, -0.4f, 3.0f)
