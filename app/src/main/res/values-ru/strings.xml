@@ -706,6 +706,16 @@
     <string name="arena_k_drop">Глюби</string>
     <string name="arena_k_astro">Астру</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Весёлые загадки</string>
+    <string name="sleuth_listen">Послушать</string>
+    <string name="sleuth_next">Дальше</string>
+    <string name="sleuth_notebook">Блокнот</string>
+    <string name="sleuth_colours">Цветные слоги</string>
+    <string name="sleuth_reread">Прочитай ещё раз</string>
+    <string name="sleuth_solved">Загадка разгадана!</string>
+    <string name="sleuth_again">Новая загадка</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>
     <string name="bedtime_title">Вечерняя сказка</string>

@@ -465,6 +465,7 @@ the Latin and Cyrillic alphabets, as static instances.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `rubik_black.ttf`, `rubik_black_italic.ttf`, `rubik_bold.ttf`, `rubik_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `ecole_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: school letter shapes for *a* and *l* (`scripts/make_school_font.py`) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `creepster.ttf` | [Creepster](https://fonts.google.com/specimen/Creepster) | Copyright (c) 2011, Font Diner, Inc, with Reserved Font Names "Creepster" | [OFL 1.1](https://scripts.sil.org/OFL) |
 
 ## Instrument samples ("realistic sound" option)
