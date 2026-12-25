@@ -1,5 +1,13 @@
 # Nouveautés — GoodBrainRot
 
+## 8.6 — 2026-12-25
+- **Les costumes de BrainRot s'achètent avec les pièces** gagnées dans n'importe quel jeu : plus besoin de reconnaître des animaux ou des chiffres que l'enfant connaît déjà. Les costumes déjà gagnés restent à lui.
+- **Reconnais les animaux, et Premiers mots :** une fois l'animal trouvé ou le mot écrit, on entend le cri de l'animal, ou juste le son de réussite s'il n'en a pas. Son nom n'est plus répété.
+- **Le musée vivant :** dans la vue des tailles, le nom de l'animal est toujours écrit et dit, avec la phrase sur sa taille dessous. Le bouton de la taille s'allume et s'éteint, et celui de tous les animaux ensemble est à part.
+- **Reconnais :** « Tout mélangé » est maintenant en bas à droite.
+- **Petites mains :** Gribouillis n'y est plus. Il reste dans « Crée ».
+- **Les couleurs :** une fois la couleur trouvée, on entend seulement le son de réussite. Son nom n'est plus répété.
+
 ## 8.5 — 2026-12-25
 - **Nouveau, Le concert :** dans Musique. L'enfant joue la mélodie sur scène, et cinq animaux l'accompagnent avec de vrais instruments enregistrés. La touche à jouer s'allume, l'orchestre attend toujours l'enfant, et tous les morceaux se jouent tout de suite, sans leçon à faire avant.
 - **Mine de rien :** ses propres bruits : les outils, la roche, les cristaux, le wagonnet, les coffres et les os. Les poutres de la galerie ne scintillent plus sur tablette.
