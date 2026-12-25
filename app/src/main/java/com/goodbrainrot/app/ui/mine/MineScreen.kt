@@ -173,7 +173,7 @@ private suspend fun follow(context: android.content.Context, stage: MineStage, h
                     MineSounds.found(e.a / 100 == Hide.CHEST); Haptics.success(context)
                 }
                 MineEvent.JEWEL -> MineSounds.jewel(e.a)
-                MineEvent.CLEAR -> { SoundEngine.playVvYahoo(); if (run.bones.isEmpty() && run.fossils.isEmpty()) Unit else stage.prepare("hall", ::hallScene) }
+                MineEvent.CLEAR -> { MineSounds.clear(); if (run.bones.isEmpty() && run.fossils.isEmpty()) Unit else stage.prepare("hall", ::hallScene) }
                 MineEvent.OPEN -> { MineSounds.opens(); Haptics.success(context) }
                 MineEvent.DONE -> {
                     val s = stage.scene?.sim; if (s != null) run.bank(s); streak = 0; ready = false; ChildData.put("mine_depth" to maxOf(run.depth, ChildData.int("mine_depth", 0))); SoundEngine.playWhoosh(); stage.release()

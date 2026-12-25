@@ -156,13 +156,13 @@ object Sfx {
         "gz_tick" to R.raw.sfx_gz_tick,
         "gz_coin" to R.raw.sfx_gz_coin,
         "gz_buy" to R.raw.sfx_gz_buy,
-        // « Mine de rien » : outils, roche, wagonnet, trouvailles (scripts/make_mine_sounds.py), voir MineSounds
-        "mi_tool_0" to R.raw.sfx_mi_tool_0, "mi_tool_1" to R.raw.sfx_mi_tool_1, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3, "mi_tool_4" to R.raw.sfx_mi_tool_4,
+        // « Mine de rien » : outils, roche, wagonnet, trouvailles (scripts/make_mine_sounds.py), voir MineSounds ; ce qui sert dès la première roche en tête
         "mi_soft_1" to R.raw.sfx_mi_soft_1, "mi_soft_2" to R.raw.sfx_mi_soft_2, "mi_soft_3" to R.raw.sfx_mi_soft_3, "mi_hard_1" to R.raw.sfx_mi_hard_1, "mi_hard_2" to R.raw.sfx_mi_hard_2,
-        "mi_crystal_1" to R.raw.sfx_mi_crystal_1, "mi_crystal_2" to R.raw.sfx_mi_crystal_2, "mi_nugget" to R.raw.sfx_mi_nugget, "mi_cart_1" to R.raw.sfx_mi_cart_1, "mi_cart_2" to R.raw.sfx_mi_cart_2,
-        "mi_cart_3" to R.raw.sfx_mi_cart_3, "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_chest" to R.raw.sfx_mi_chest, "mi_found" to R.raw.sfx_mi_found,
-        "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4, "mi_bone_5" to R.raw.sfx_mi_bone_5,
-        "mi_whole" to R.raw.sfx_mi_whole, "mi_open" to R.raw.sfx_mi_open,
+        "mi_tool_0" to R.raw.sfx_mi_tool_0, "mi_tool_1" to R.raw.sfx_mi_tool_1, "mi_cart_1" to R.raw.sfx_mi_cart_1, "mi_cart_2" to R.raw.sfx_mi_cart_2, "mi_cart_3" to R.raw.sfx_mi_cart_3,
+        "mi_crystal_1" to R.raw.sfx_mi_crystal_1, "mi_crystal_2" to R.raw.sfx_mi_crystal_2, "mi_nugget" to R.raw.sfx_mi_nugget, "mi_chest" to R.raw.sfx_mi_chest, "mi_found" to R.raw.sfx_mi_found,
+        "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_open" to R.raw.sfx_mi_open, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
+        "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
+        "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
         // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
         "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
         "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,

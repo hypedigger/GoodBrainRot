@@ -82,5 +82,7 @@ internal object MineSounds {
     /** Le [k]-ième morceau se pose dans la salle : un ton plus haut que le précédent. */
     fun lands(k: Int) { if (play("bone_${1 + k % 5}", 0.80f, 1f, 2) == 0) note(2 + k * 2, 0.45f, 420) }
     fun whole() { if (play("whole", 0.72f, 1f, 3) == 0) SoundEngine.playFanfare() }
+    /** Tout est cassé : le cri de joie de Vroum, ramené au niveau de la mine. */
+    fun clear() { if (!Sfx.play("vv_yahoo", 0.60f)) SoundEngine.playMagic() }
     fun opens() { if (play("open", 0.92f, 1f, 3) == 0) SoundEngine.playExplosion(true) }
 }
