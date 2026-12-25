@@ -8514,6 +8514,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A little dragon is trapped! Breathe fire to free it.",
+  "say": "A little dragon is trapped! Breathe fire to free it.",
+  "sources": [
+   "wing_cage"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A penguin is a bird that swims very well, but cannot fly.",
   "say": "A penguin is a bird that swims very well, but cannot fly.",
   "sources": [
@@ -9164,6 +9174,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Fly through the door…",
+  "say": "Fly through the door…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Forest",
   "say": "Forest.",
   "sources": [
@@ -9784,6 +9804,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It’s free! It’s coming with us.",
+  "say": "It’s free! It’s coming with us.",
+  "sources": [
+   "wing_free"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Jump!",
   "say": "Jump!",
   "sources": [
@@ -9814,6 +9844,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Keep your finger down: your dragon beats its wings. Slide to turn.",
+  "say": "Keep your finger down: your dragon beats its wings. Slide to turn.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Let's play and win some coins, then we'll come back!",
   "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
@@ -9828,6 +9868,16 @@
   "say": "Let's practice for your birthday!",
   "sources": [
    "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Light the great fire!",
+  "say": "Light the great fire!",
+  "sources": [
+   "wing_beacon"
   ]
  },
  {
@@ -12238,6 +12288,16 @@
   "say": "Tigers love water, and they swim very well.",
   "sources": [
    "dino_tig_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Touch the flame to light the fires.",
+  "say": "Touch the flame to light the fires.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -22411,6 +22471,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Deja el dedo puesto: tu dragón bate las alas. Desliza para girar.",
+  "say": "Deja el dedo puesto: tu dragón bate las alas. Desliza para girar.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Delante de su madriguera, una marmota no puede dormir. Está demasiado oscuro para ella.",
   "say": "Delante de su madriguera, una marmota no puede dormir. Está demasiado oscuro para ella.",
   "sources": [
@@ -24311,6 +24381,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pasa por la puerta…",
+  "say": "Pasa por la puerta…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pero el faro hace girar su luz, y te enseña el camino.",
   "say": "Pero el faro hace girar su luz, y te enseña el camino.",
   "sources": [
@@ -24535,6 +24615,16 @@
   "say": "Te sientas muy cerca, sin decir nada. A veces, con eso basta.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Toca la llama para encender los fuegos.",
+  "say": "Toca la llama para encender los fuegos.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -25591,6 +25681,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Enciende el gran fuego!",
+  "say": "¡Enciende el gran fuego!",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Encuentra a la mamá!",
   "say": "¡Encuentra a la mamá!",
   "sources": [
@@ -25615,6 +25715,16 @@
   "say": "¡Esta es mi casa!",
   "sources": [
    "mascot_say_house_hello"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Está libre! Se viene con nosotros.",
+  "say": "¡Está libre! Se viene con nosotros.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
@@ -26365,6 +26475,16 @@
   "say": "¡Tu música me hace bailar!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
+  "say": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
+  "sources": [
+   "wing_cage"
   ]
  },
  {
@@ -35248,6 +35368,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Allume le grand feu !",
+  "say": "Allume le grand feu !",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Au bout de la mer, un petit ours ouvre le colis.",
   "say": "Au bout de la mer, un petit ours ouvre le colis.",
   "sources": [
@@ -36322,6 +36452,16 @@
   "say": "Il avalait les feuilles sans les mâcher !",
   "sources": [
    "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il est libre ! Il vient avec nous.",
+  "say": "Il est libre ! Il vient avec nous.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
@@ -38178,6 +38318,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passe par la porte…",
+  "say": "Passe par la porte…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passe ton doigt sur les flammes !",
   "say": "Passe ton doigt sur les flammes !",
   "sources": [
@@ -38412,6 +38562,16 @@
   "say": "Plus fort ! Ventre géant.",
   "sources": [
    "arena_stronger:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
+  "say": "Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.",
+  "sources": [
+   "wing_how"
   ]
  },
  {
@@ -38988,6 +39148,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Touche la flamme pour allumer les feux.",
+  "say": "Touche la flamme pour allumer les feux.",
+  "sources": [
+   "wing_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Touche l’ami qui brille !",
   "say": "Touche l’ami qui brille !",
   "sources": [
@@ -39272,6 +39442,16 @@
   "say": "Un ourson cherche sa maman.",
   "sources": [
    "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
+  "say": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
+  "sources": [
+   "wing_cage"
   ]
  },
  {
@@ -48475,6 +48655,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Accendi il grande fuoco!",
+  "say": "Accendi il grande fuoco!",
+  "sources": [
+   "wing_beacon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Adesso hai una chiave, e degli amici per sempre.",
   "say": "Adesso hai una chiave, e degli amici per sempre.",
   "sources": [
@@ -51365,6 +51555,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passa per la porta…",
+  "say": "Passa per la porta…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Piuma",
   "say": "Piuma.",
   "sources": [
@@ -52265,10 +52465,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tieni giù il dito: il tuo drago batte le ali. Scorri per girare.",
+  "say": "Tieni giù il dito: il tuo drago batte le ali. Scorri per girare.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tieni premuto per svuotare la scatola",
   "say": "Tieni premuto per svuotare la scatola.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tocca la fiamma per accendere i fuochi.",
+  "say": "Tocca la fiamma per accendere i fuochi.",
+  "sources": [
+   "wing_fire"
   ]
  },
  {
@@ -52459,6 +52679,16 @@
   "say": "Un cucciolo dorme tanto: fino a diciotto ore al giorno!",
   "sources": [
    "dino_pup_4"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un draghetto è intrappolato! Sputa fuoco per liberarlo.",
+  "say": "Un draghetto è intrappolato! Sputa fuoco per liberarlo.",
+  "sources": [
+   "wing_cage"
   ]
  },
  {
@@ -53279,6 +53509,16 @@
   "say": "È cresciuto!",
   "sources": [
    "arena_grown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "È libero! Viene con noi.",
+  "say": "È libero! Viene con noi.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
@@ -62467,6 +62707,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Держи палец на экране: дракон машет крыльями. Веди пальцем, чтобы повернуть.",
+  "say": "Держи палец на экране: дракон машет крыльями. Веди пальцем, чтобы повернуть.",
+  "sources": [
+   "wing_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Держи палец, чтобы опустошить коробку",
   "say": "Держи палец, чтобы опустошить коробку.",
   "sources": [
@@ -62761,6 +63011,16 @@
   "say": "Желудок месит яблоко, как тесто.",
   "sources": [
    "body_say_stomach"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Зажги большой огонь!",
+  "say": "Зажги большой огонь!",
+  "sources": [
+   "wing_beacon"
   ]
  },
  {
@@ -63147,6 +63407,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Лети в ворота…",
+  "say": "Лети в ворота…",
+  "sources": [
+   "wing_door"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Лисичка",
   "say": "Лисичка.",
   "sources": [
@@ -63311,6 +63581,16 @@
   "say": "Маленькая лампа горит. В комнате тепло, и вокруг всё спокойно.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.",
+  "say": "Маленький дракон попал в ловушку! Дохни огнём, чтобы его освободить.",
+  "sources": [
+   "wing_cage"
   ]
  },
  {
@@ -63847,6 +64127,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Нажми на пламя, чтобы зажечь огни.",
+  "say": "Нажми на пламя, чтобы зажечь огни.",
+  "sources": [
+   "wing_fire"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Нажми на сияющего друга!",
   "say": "Нажми на сияющего друга!",
   "sources": [
@@ -64311,6 +64601,16 @@
   "say": "Он подрос!",
   "sources": [
    "arena_grown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он свободен! Он летит с нами.",
+  "say": "Он свободен! Он летит с нами.",
+  "sources": [
+   "wing_free"
   ]
  },
  {
