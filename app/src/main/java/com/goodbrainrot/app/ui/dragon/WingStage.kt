@@ -55,7 +55,7 @@ internal class WingStage {
         val d = dragon ?: Flight(b).also { dragon = it }
         var q = dt; while (q > 1e-5f) { val h = min(q, 0.02f); s.step(h); q -= h }
         if (s.show && s.t > s.plan.post[1] && r == null) ready = WingSim(s.plan, s.land, s.band, true, 1).also { it.index = s.index }
-        d.pos.set(s.x, s.y, -s.t); d.yaw = approach(d.yaw, s.yaw(), 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
+        d.pos.set(s.x, s.y, -s.t); d.yaw = approach(d.yaw, s.yaw(), 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = if (s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) 0.75f else s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
         val g = s.asking; d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) d.lookX = ((aim.x - s.x) / (aim.t - s.t + 4f)).coerceIn(-1.2f, 1.2f)
         val rings = s.ringN + s.hardN; if (rings > wasRing) d.cheer(); wasRing = rings; if (s.state == WingSim.State.WAIT && s.since < 1.2f) d.cheer(0.3f)
         if (s.lightN > wasLight) d.turnBack(if (s.targets.lastOrNull { it.kind == Target.TORCH && it.done }.let { (it?.x ?: s.x) >= s.x }) 1f else -1f); wasLight = s.lightN
