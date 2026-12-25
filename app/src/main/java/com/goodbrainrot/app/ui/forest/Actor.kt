@@ -8,7 +8,7 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Couleurs choisies pour les vêtements (0xRRGGBB) ; null : celles de l'animal. [scarfless] : pas d'écharpe du tout. */
+/** Couleurs choisies pour les vêtements (0xRRGGBB) ; null : celles de l'animal. [hat] colore les chapeaux COOK et WIZARD, et la monture des lunettes. [scarfless] : pas d'écharpe du tout. */
 internal data class Dress(val scarf: Long? = null, val hat: Long? = null, val scarfless: Boolean = false)
 
 /**
