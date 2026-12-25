@@ -151,7 +151,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         if (!s.beaten) { if (swell != 0 && !over) { out.stop(swell); swell = 0 }; swelling = false; over = false }
     }
 
-    /** L'élastique : il ne craque que si le doigt bouge, de plus en plus serré et aigu ; à fond, il râle en tremblant. */
+    /** L'élastique : il ne craque que si le doigt bouge, de plus en plus serré et aigu ; tenu tendu, il râle, et tremble à fond. */
     private fun pulling(now: Long, s: SlingScene, dt: Float) {
         if (s.pulling) {
             if (!wasPulling) { travel = 0.03f; lastPull = 0f; loosed = false }
@@ -161,7 +161,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
                 travel = 0f; val back = if (d < 0f) 0.55f else 1f
                 shot(now, pick("pull", 8), (0.34f + 0.52f * s.pull) * back, (0.80f + 0.42f * s.pull) * near(0.04f), P_MID)
             }
-            taut.to("taut", if (s.pull > 0.72f) 0.75f * (s.pull - 0.72f) / 0.28f else 0f, 0.88f + 0.22f * s.pull, dt)
+            taut.to("taut", if (s.pull > 0.42f) 0.78f * ((s.pull - 0.42f) / 0.58f).pow(1.4f) else 0f, 0.88f + 0.22f * s.pull, dt)
         } else {
             taut.to("taut", 0f, 1f, dt)
             if (wasPulling && !loosed && lastPull > 0.12f) shot(now, "slack", 0.35f + 0.45f * lastPull, near(), P_MID)
