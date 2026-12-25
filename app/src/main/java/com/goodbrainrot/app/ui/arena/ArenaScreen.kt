@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
@@ -184,7 +186,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             scene.petX = if (wide) (if (page == Page.BOOK) -0.62f else if (page == Page.END && w < 700.dp) -0.56f else -0.46f) else 0f
             scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> if (h < 700.dp) 0.46f else 0.62f; else -> 0.22f }
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> if (h < 700.dp) 2.0f else 2.6f; else -> 1.12f }
-            scene.fightY = if (wide) -0.14f else if (page == Page.END && h < 700.dp) 0.30f else -0.02f      // petit écran : le vainqueur remonte au-dessus du titre
+            scene.fightY = if (wide) -0.14f else -0.02f; if (page != Page.END) scene.sill = 0f
         }
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF16343A), Color(0xFF3E5A48), Color(0xFF9A7A4E))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
@@ -195,15 +197,16 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         }
         if (!ready) Box(Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.BottomCenter) { Bouncing() }
 
+        val k = (minOf(w, h) / 480.dp).coerceIn(1f, 1.5f)      // tablette : cartes, noms et jauges grandissent avec l'écran
         when (page) {
-            Page.MATCH -> ArenaHud(scene, buddy, foe, help.oneButton, games < 2, wide, if (wide) h else w)
+            Page.MATCH -> Larger(k) { ArenaHud(scene, buddy, foe, help.oneButton, games < 2, wide, (if (wide) h else w) / k, k) }
             Page.HOME -> Home(wide, h, learning, boss = ArenaProgress.boss, onFight = { start() }, onDress = { page = Page.DRESS }, onBook = { page = Page.BOOK }, onQuiz = onOpenActivity)
-            Page.DRESS -> Dress(wide, h < 380.dp, buddy, games) { buddy = it; ArenaProgress.buddy = it }
+            Page.DRESS -> Larger(k) { Dress(wide, h < 380.dp, buddy, games) { buddy = it; ArenaProgress.buddy = it } }
             Page.BOOK -> Book(wide, h, learning, ArenaRules.carried(learning, order), onPick = { p ->
                 val now = ArenaRules.carried(learning, order); val next = if (p in now) listOf(p) + now.filter { it != p } else listOf(p) + now.dropLast(if (now.size >= ArenaRules.CARRIED) 1 else 0)
                 order = next; ArenaProgress.order = next; Sfx.play("vv_pick3", 0.6f); scene.twirl()
             }, onQuiz = onOpenActivity)
-            Page.END -> done?.let { End(it, learning, wide, onAgain = { start() }, onHome = { home() }, onOpenReward = onOpenReward, onQuiz = onOpenActivity) }
+            Page.END -> done?.let { End(it, learning, wide, { y -> scene.sill = y }, onAgain = { start() }, onHome = { home() }, onOpenReward = onOpenReward, onQuiz = onOpenActivity) }
         }
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BackButton(onBack = { if (playing) pause.show() else if (page == Page.HOME) onBack() else if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME })
@@ -217,6 +220,13 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         if (p != null && ready && page == Page.HOME) PartyCard(p, wide) { party = parties.removeFirstOrNull(); if (party == null) ArenaProgress.celebrated(learning); scene.poke() }
     }
     LaunchedEffect(ready) { if (ready && party == null) { ArenaProgress.celebrated(learning); Tts.speak(title) } }
+}
+
+/** Tout ce que dessine [content], [k] fois plus grand. */
+@Composable
+private fun Larger(k: Float, content: @Composable () -> Unit) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density * k, d.fontScale), content = content)
 }
 
 /** Ce qui change quand l'enfant apprend : relu à chaque retour d'un quiz. */
@@ -347,7 +357,7 @@ private fun PowerCard(l: Learning, p: Power, on: Boolean, onClick: () -> Unit) {
 // Fin de match, cadeaux
 // ---------------------------------------------------------------------------
 @Composable
-private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome: () -> Unit, onOpenReward: (String) -> Unit, onQuiz: (String) -> Unit) {
+private fun End(d: Done, l: Learning, wide: Boolean, onTop: (Float) -> Unit, onAgain: () -> Unit, onHome: () -> Unit, onOpenReward: (String) -> Unit, onQuiz: (String) -> Unit) {
     val title = stringResource(if (d.won) R.string.arena_won else R.string.arena_lost); val next = remember(l) { l.nearest { ArenaProgress.shown(it) } }
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - d.coins, now) } }
     val prize = remember(d) { com.goodbrainrot.app.ui.RewardParty(d.coins, goal, emptyList(), if (d.won) com.goodbrainrot.app.ui.fx.Party.MEDIUM else com.goodbrainrot.app.ui.fx.Party.SMALL) }
@@ -355,8 +365,8 @@ private fun End(d: Done, l: Learning, wide: Boolean, onAgain: () -> Unit, onHome
     LaunchedEffect(Unit) { Sfx.play(if (d.won) "vv_victory" else "vv_success", 0.8f); delay(500); Tts.speak(title) }
     if (d.won) PaperRain(Modifier.bleed().fillMaxSize())
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
-        val low = maxHeight < 400.dp
-        Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.67f else 0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
+        val low = maxHeight < 400.dp; val view = androidx.compose.ui.platform.LocalView.current
+        Column(Modifier.onGloballyPositioned { val all = view.height; if (all > 0) onTop(it.boundsInWindow().top / all) }.then(if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.67f else 0.52f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 6.dp else 11.dp)) {
             PaperTitle(title, Modifier.fillMaxWidth().height(if (low) 52.dp else 80.dp))
             Row(Modifier.quizPaper(101, 20.dp, lift = 5.dp).padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Canvas(Modifier.size(30.dp)) { clap() }; QuizText(stringResource(R.string.arena_bravos), maxSp = 17f, color = ArenaInk, modifier = Modifier.weight(1f, fill = false)); QuizText("${d.bravos}", maxSp = 25f, color = Color(0xFFA94E22))
