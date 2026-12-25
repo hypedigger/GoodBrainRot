@@ -520,7 +520,7 @@ def power():
                 (rate(hit("204026", [3.81, 6.23][i], .8), .66), .012, .8), (rate(cut("204026", [4.2, 1.95][i], .9, .05, .6), .75), .22, .55), (hit("352207", [.40, 1.88][i], .3), .005, .30))
         for j in range(7):
             p += mix(1.9, (dec(rate(hit("85604", [.12, .72][j % 2], .25), .8 + .06 * j), .06), .32 + .13 * j + .03 * rng(150, i, j).random(), .30 * .86 ** j))
-        put(f"bomb_{i + 1}", tail(snap(bell(sat(p, 3.0), 450, 4.5, .8), .62, .9, .05), .7, .12, 2200, seed=150 + i), -10, 7000, 55, .4, ceil=.94, q=5)
+        put(f"bomb_{i + 1}", tail(snap(bell(sat(p, 3.4), 480, 6.5, .7), .62, .9, .05), .7, .12, 2200, seed=150 + i), -10, 7000, 55, .4, ceil=.94, q=5)
     # l'ananas perce : une vraie mèche, ralentie, dans du bois qui s'effrite (une seconde, comme à l'écran)
     m = rate(cut("387694", .05, .95, .01, .01), .60)[:n_(1.15)]
     m = m * (1 + .35 * signal.sawtooth(2 * np.pi * 23 * np.arange(len(m)) / SR, .3))

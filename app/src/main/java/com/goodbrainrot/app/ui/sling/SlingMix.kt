@@ -94,7 +94,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     private var hold = 0L; private var duck = 1f; private var lastNow = 0L; private var ducked = false
 
     private fun shot(now: Long, key: String, volume: Float, rate: Float = 1f, priority: Int = P_LOW, over: Boolean = false): Int {
-        val v = volume.coerceIn(0f, 1f) * MASTER; if (v < 0.015f) return 0
+        val v = (volume * MASTER).coerceIn(0f, 1f); if (v < 0.015f) return 0
         val r = rate.coerceIn(0.5f, 2f)
         val id = out.play(PREFIX + key, if (over) v else v * duck, r, priority, false)
         if (id != 0) { val s = shots[shotI]; shotI = (shotI + 1) % shots.size; s.id = id; s.volume = v; s.rate = r; s.at = now; s.over = over }
@@ -214,12 +214,12 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         for (s in shots) if (s.id != 0 && !s.over && now - s.at in 0..24) { s.volume *= 0.5f; out.set(s.id, s.volume, s.rate) }
         if (strong) duck(now)
         if (k < LIGHT) shot(now, pick("thump", 4), 0.45f + 0.6f * k, w, P_BIG, true)
-        else shot(now, pick("punch", 4), (0.30f + 0.56f * k) * (if (soft) 0.75f else 1f), w * (if (soft) 0.88f else 1f) * near(0.03f), P_BIG, true)
+        else shot(now, pick("punch", 4), (0.30f + 0.56f * k) * (if (soft) 0.95f else 1f), w * (if (soft) 0.88f else 1f) * near(0.03f), P_BIG, true)
         shot(now, pick("juice", 5), JUICY[fruit] * (0.20f + 0.42f * k), w * near(), P_BIG, true)
         if (k >= LIGHT) when (mat) {
             Mat.WOOD -> { shot(now, pick("beam", 5), 0.12f + 0.30f * k, near(), P_MID, true); if (strong) shot(now, pick("split", 4), 0.38f * k, near(0.08f), P_MID, true) }
             Mat.ICE -> if (strong) shot(now, pick("icelean", 2), 0.40f, 1.25f * near(), P_MID, true)
-            Mat.JELLY -> shot(now, pick("jelly", 6), 0.15f + 0.45f * k, 0.80f * near(), P_MID, true)
+            Mat.JELLY -> shot(now, pick("jelly", 6), 0.34f + 0.45f * k, 0.80f * near(), P_MID, true)
         }
         if (fruit == Fruit.COCONUT) shot(now, pick("bounce", 3), 0.45f, 0.92f, P_MID, true)
         if (strong) shot(now, "space_$world", 0.20f + 0.45f * k, 1f, P_MID, true)
@@ -271,7 +271,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     fun shatter(now: Long) { val more = last["shatter"]?.let { now - it < 220 } ?: false; if (last["shatter"] == now && burstN < 2) { burstN++; shot(now, pick("shatter", 5), 0.45f, 0.84f * near(0.05f), P_MID, true) }
         else if (gap("shatter", now, 38)) { burstN = 1; shot(now, pick("shatter", 5), if (more) 0.55f else 0.95f, (if (more) 1.16f else 1f) * near(0.07f), if (more) P_MID else P_BIG, true) } }
     fun pop(now: Long) { val more = last["pop"]?.let { now - it < 160 } ?: false; if (gap("pop", now, 34)) shot(now, pick("pop", 5), if (more) 0.62f else 0.9f, near(0.11f), P_MID, true) }
-    fun burst(now: Long) { duck(now); shot(now, pick("bomb", 2), 1f, near(0.03f), P_BIG, true); shot(now, "space_$world", 0.9f, 0.92f, P_MID, true) }
+    fun burst(now: Long) { duck(now); shot(now, pick("bomb", 2), 1.22f, near(0.03f), P_BIG, true); shot(now, "space_$world", 0.9f, 0.92f, P_MID, true) }
     fun split(now: Long) { shot(now, "grapes", 0.85f, near(), P_BIG, true) }
     fun drill(now: Long) { shot(now, "drill", 0.92f, 1f, P_BIG, true) }
     fun turn(now: Long) { shot(now, "turn", 0.85f, 1f, P_BIG, true) }
