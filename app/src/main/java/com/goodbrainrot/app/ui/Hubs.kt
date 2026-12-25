@@ -146,12 +146,14 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     )
     // « Découvre » : ce qu'on explore ou qu'on écoute, sans question ni score (les quiz sont dans Reconnais et Devine)
     Routes.HUB_LISTEN -> listOf(
+        MenuEntry(Routes.MUSEUM, "", R.string.activity_museum, iconRes = R.drawable.ic_museum),
         MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
+        MenuEntry(Routes.HUNT, "", R.string.activity_hunt, iconRes = R.drawable.ic_hunt),
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
-        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot_game),
+        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
     ).filter { PARROT_OPEN || it.route != Routes.PARROT }

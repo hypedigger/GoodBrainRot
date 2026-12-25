@@ -125,7 +125,7 @@ internal class MarbleStage {
         while (true) (asks.poll() ?: break)(); t += dt; fadeIn = max(0f, fadeIn - dt * 2.2f); hintK = min(1f, hintK + dt)
         val s = sim; if (s != null) { runT += dt; frac = s.advance(dt); for (e in s.events) { react(e); if (mode == Mode.RUN) news.add(Told(News.SIM, e = e)) }; s.events.clear(); if (s.over && !told && mode == Mode.RUN && runT > 0.5f) { told = true; news.add(Told(News.OVER, s.home)) }; if (mode == Mode.SHOW && s.over && s.t > 4f) { sim = MarbleSim(board); follow = -1 } }
         for ((k, v) in kick) { v[1] += (-260f * v[0] - 13f * v[1]) * dt; v[0] += v[1] * dt; if (k < 0) continue }
-        var i = 0; while (i < bits.size) { val b = bits[i]; b.age += dt; if (b.age > b.life) { bits[i] = bits[bits.size - 1]; bits.removeAt(bits.size - 1); continue }; if (b.kind == 2f) { b.vy -= 5.5f * dt; b.vx *= 1f - 1.6f * dt; b.vy *= 1f - 1.4f * dt; b.a += dt * 5f } else if (b.kind != 1f) { b.vx *= 1f - 2.5f * dt; b.vy *= 1f - 2.5f * dt }; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; i++ }
+        var i = 0; while (i < bits.size) { val b = bits[i]; b.age += dt; if (b.age < 0f) { i++; continue }; if (b.age > b.life) { bits[i] = bits[bits.size - 1]; bits.removeAt(bits.size - 1); continue }; if (b.kind == 2f) { b.vy -= 5.5f * dt; b.vx *= 1f - 1.6f * dt; b.vy *= 1f - 1.4f * dt; b.a += dt * 5f } else if (b.kind != 1f) { b.vx *= 1f - 2.5f * dt; b.vy *= 1f - 2.5f * dt }; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; i++ }
         if (held != null) { if (pushX != 0f || pushY != 0f) { cx += pushX * dt * 3f; cy += pushY * dt * 3f; clampView() }; val g = spot?.piece; val tx = g?.x ?: hx; val ty = g?.y ?: hy; val f = 1f - exp(-dt * 22f); sx += (tx - sx) * f; sy += (ty - sy) * f }
         camera(dt, s); if (board.stamp != stampSaved && held == null) { stampSaved = board.stamp; saved = Saved(name, board.encode()) }; canUndo = board.canUndo; canRedo = board.canRedo
         chosen?.let { p -> val b = p.plan; val q = project(p.wx((b.x0 + b.x1) / 2f), p.wy(b.y0) - 0.15f); val q2 = project(p.wx((b.x0 + b.x1) / 2f), p.wy(b.y1) + 0.2f); chosenX = q[0]; chosenY = if (q[1] > h * (1f - padB) - h * 0.13f) -q2[1] else q[1] }
@@ -148,7 +148,10 @@ internal class MarbleStage {
     private fun spark(x: Float, y: Float, z: Float, rgb: Int, kind: Float) { if (bits.size > 260) return; val a = rnd() * 2f * PIF; val v = 0.7f + 1.4f * rnd(); bits += Bit(x, y, z, sn(a) * v, cs(a) * v + 0.4f, 0.4f * rnd(), rgb, kind, 0.10f + 0.10f * rnd(), 0.45f + 0.35f * rnd()) }
     private fun puff(x: Float, y: Float, n: Int = 5) { bits += Bit(x, y, 0.45f, 0f, 0f, 0f, 0xFFE9B0, 1f, 0.55f, 0.35f); for (k in 0 until n) spark(x, y, 0.4f, 0xFFE9B0, 3f) }
     /** La fête : des papiers de couleur tombent devant la machine. */
-    fun party() { val s = sim; val b = s?.pieces?.firstOrNull { it.part == Part.BUCKET }; val x = b?.x ?: at[0]; val y = (b?.y ?: at[1]) + 0.5f; for (k in 0 until 90) { val a = (rnd() - 0.5f) * 1.7f; val v = 4.5f + 4.5f * rnd(); bits += Bit(x, y, 0.4f, sn(a) * v, cs(a) * v, 0.6f + 1.5f * rnd(), Looks.NOTE[k % 8], 2f, 0.055f + 0.035f * rnd(), 2.2f + rnd()) } }
+    fun party() { val s = sim; val b = s?.pieces?.firstOrNull { it.part == Part.BUCKET }; val x = b?.x ?: at[0]; val y = (b?.y ?: at[1]) + 0.5f; for (k in 0 until 90) {
+        // en gerbe, tout de suite ouverte : chaque papier part d'un point déjà avancé sur sa route, et pas tous à la fois
+        val a = (rnd() - 0.5f) * 2.3f; val v = 3.2f + 6.2f * rnd(); val go = 0.10f + 0.95f * rnd(); bits += Bit(x + sn(a) * go + (rnd() - 0.5f) * 0.6f, y + cs(a) * go, 0.4f + 0.4f * rnd(), sn(a) * v, cs(a) * v, 0.6f + 1.5f * rnd(), Looks.NOTE[k % 8], 2f, 0.045f + 0.035f * rnd(), 2.2f + rnd()).also { it.age = -0.32f * k / 90f; it.a = 6f * rnd() } }
+    }
 
     // ------------------------------------------------------------------ caméra
     /** Distance pour voir [ww] sur [hh] unités dans la partie libre de l'écran. */
@@ -201,7 +204,7 @@ internal class MarbleStage {
         // la poussière dans le soleil
         for (k in 0 until 26) { val u = k * 0.618034f % 1f; val v = k * 0.754877f % 1f; val x = u * board.w + sn(t * 0.21f + k) * 0.5f; val y = ((v * board.h + t * 0.10f + k) % board.h); val z = 0.6f + 1.8f * ((k * 0.37f) % 1f)
             val far = ((kotlin.math.sqrt((x - f.eye[0]) * (x - f.eye[0]) + (y - f.eye[1]) * (y - f.eye[1]) + (z - f.eye[2]) * (z - f.eye[2])) - 3f) / 3f).coerceIn(0f, 1f); if (far > 0f) f.spark(x, y, z, 0.03f, 0xFFF1CF, 0.35f * far * (0.5f + 0.5f * sn(t * 0.7f + k * 2f)), 0f) }  // (trop près de l'œil, un grain ferait une grosse tache)
-        for (b in bits) { val q = b.age / b.life; val al = when (b.kind) { 1f -> (1f - q) * 0.9f; 2f -> min(1f, (1f - q) * 4f); else -> (1f - q) }; val sz = when (b.kind) { 1f -> b.size * (0.5f + 0.9f * q); 0f -> b.size * (0.7f + 0.8f * q); else -> b.size }; f.spark(b.x, b.y, b.z, sz, b.rgb, al, b.kind, if (b.kind == 2f) b.a + b.size * 90f else 0f, if (b.kind == 2f) abs(sn(b.a * 1.3f + b.size * 50f)) * 0.8f + 0.2f else 1f) }
+        for (b in bits) { if (b.age < 0f) continue; val q = b.age / b.life; val al = when (b.kind) { 1f -> (1f - q) * 0.9f; 2f -> min(1f, (1f - q) * 4f); else -> (1f - q) }; val sz = when (b.kind) { 1f -> b.size * (0.5f + 0.9f * q); 0f -> b.size * (0.7f + 0.8f * q); else -> b.size }; f.spark(b.x, b.y, b.z, sz, b.rgb, al, b.kind, if (b.kind == 2f) b.a + b.size * 90f else 0f, if (b.kind == 2f) abs(sn(b.a * 1.3f + b.size * 50f)) * 0.8f + 0.2f else 1f) }
         if (run) Unit
     }
     private fun still(f: Frame, x: Float, y: Float, n: Int) { val b = f.ball(); b.x = x; b.y = y; b.z = 0f; b.look = n % MarbleSim.LOOKS; val a = 0.6f + n * 0.9f; b.q[0] = sn(a) * 0.5f; b.q[1] = sn(a * 1.7f) * 0.5f; b.q[2] = cs(a) * 0.4f; b.q[3] = sqrt(max(0f, 1f - b.q[0] * b.q[0] - b.q[1] * b.q[1] - b.q[2] * b.q[2])) }

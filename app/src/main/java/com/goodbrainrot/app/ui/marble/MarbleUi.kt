@@ -93,6 +93,7 @@ import com.goodbrainrot.app.ui.RewardParty
 import com.goodbrainrot.app.ui.RewardStrip
 import com.goodbrainrot.app.ui.Routes
 import com.goodbrainrot.app.ui.RunRewardParty
+import com.goodbrainrot.app.ui.binIcon
 import com.goodbrainrot.app.ui.ball.finger
 import com.goodbrainrot.app.ui.fx.Party
 import com.goodbrainrot.app.ui.fx.partyStage
@@ -162,22 +163,35 @@ private fun Shelf(title: String, side: (Boolean) -> Dp, start: Int = 0, fill: La
     }
 }
 
-/** Les machines de l'enfant : six étagères. */
+/** Une carte à remplir : un grand plus. */
+@Composable
+private fun NewCard(big: Boolean, modifier: Modifier, onClick: () -> Unit) = PhotoCard(0, stringResource(R.string.marble_new), null, big, modifier, onClick) {
+    Canvas(Modifier.fillMaxSize()) { val r = size.minDimension * 0.20f; drawCircle(Color.White.copy(alpha = 0.75f), r * 1.55f); drawLine(TEAL, center - Offset(r * 0.8f, 0f), center + Offset(r * 0.8f, 0f), r * 0.36f, StrokeCap.Round); drawLine(TEAL, center - Offset(0f, r * 0.8f), center + Offset(0f, r * 0.8f), r * 0.36f, StrokeCap.Round) }
+}
+
+/** Les machines de l'enfant : d'abord une nouvelle, puis les siennes, la dernière touchée en tête. La première fois, une seule grande carte. */
 @Composable
 internal fun MarbleMine(pics: Map<String, ImageBitmap>, onOpen: (Int) -> Unit, onForget: (Int) -> Unit) {
-    var ask by remember { mutableIntStateOf(-1) }; var tick by remember { mutableIntStateOf(0) }; val has = remember(tick) { List(MarbleStore.SLOTS) { MarbleStore.code("$it") != null } }; val fresh = stringResource(R.string.marble_new)
-    Shelf(stringResource(R.string.marble_mine), { if (it) 230.dp else 140.dp }) { s, big ->
-        items((0 until MarbleStore.SLOTS).toList(), key = { it }) { i ->
+    var ask by remember { mutableIntStateOf(-1) }; var tick by remember { mutableIntStateOf(0) }; val mine = remember(tick) { MarbleStore.mine }; val free = remember(tick) { (0 until MarbleStore.SLOTS).firstOrNull { it !in mine } }
+    if (mine.isEmpty()) BoxWithConstraints(Modifier.fillMaxSize().veil(Color(0x4D3A2A1C))) {
+        val big = minOf(maxWidth, maxHeight) >= 560.dp; val head = if (big) 100.dp else if (maxWidth > maxHeight) 54.dp else 72.dp; val s = minOf(maxWidth * 0.72f, (maxHeight - head) * 0.80f, 400.dp)
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            PaperTitle(stringResource(R.string.marble_mine), Modifier.padding(start = 62.dp, end = 62.dp, top = 4.dp).fillMaxWidth().height(head))
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { NewCard(true, Modifier.size(s * 1.08f, s)) { onOpen(free ?: 0) } }
+        }
+    } else Shelf(stringResource(R.string.marble_mine), { if (it) 230.dp else 140.dp }) { s, big ->
+        if (free != null) item(key = "new") { NewCard(big, Modifier.fillMaxWidth().height(s * 1.12f)) { onOpen(free) } }
+        items(mine, key = { it }) { i ->
             Box(Modifier.fillMaxWidth().height(s * 1.12f)) {
-                PhotoCard(i, if (has[i]) stringResource(R.string.marble_mine_n, i + 1) else fresh, if (has[i]) pics["m$i"] else null, big, Modifier.fillMaxSize(), { onOpen(i) }) { if (!has[i]) Canvas(Modifier.fillMaxSize()) { val r = size.minDimension * 0.20f; drawCircle(Color.White.copy(alpha = 0.75f), r * 1.55f); drawLine(TEAL, center - Offset(r * 0.8f, 0f), center + Offset(r * 0.8f, 0f), r * 0.36f, StrokeCap.Round); drawLine(TEAL, center - Offset(0f, r * 0.8f), center + Offset(0f, r * 0.8f), r * 0.36f, StrokeCap.Round) } }
-                if (has[i]) Press(stringResource(R.string.marble_throw), { MarbleSound.ui(); ask = i }, Modifier.align(Alignment.TopEnd).padding(3.dp).size(if (big) 56.dp else 48.dp)) { Canvas(Modifier.size(if (big) 42.dp else 34.dp).menuGlass(20.dp).padding(7.dp)) { binIcon(QuizInk) } }
+                PhotoCard(1 + mine.indexOf(i), stringResource(R.string.marble_mine_n, i + 1), pics["m$i"], big, Modifier.fillMaxSize(), { onOpen(i) })
+                Press(stringResource(R.string.marble_throw), { MarbleSound.ui(); ask = i }, Modifier.align(Alignment.TopEnd).padding(3.dp).size(if (big) 56.dp else 48.dp)) { Canvas(Modifier.size(if (big) 42.dp else 34.dp).menuGlass(20.dp).padding(7.dp)) { binIcon(QuizInk) } }
             }
         }
     }
     if (ask >= 0) Box(Modifier.fillMaxSize().veil(Color(0x80302418)).clickable(remember { MutableInteractionSource() }, null) { ask = -1 }, contentAlignment = Alignment.Center) {
         Column(Modifier.padding(20.dp).widthIn(max = 400.dp).quizPaper(83, 26.dp, lift = 9.dp).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             pics["m$ask"]?.let { Image(it, null, Modifier.size(104.dp).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop) }; QuizText(stringResource(R.string.marble_throw_ask), maxSp = 20f, maxLines = 3)
-            Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.marble_keep), true, 0L, Modifier.weight(0.5f).fillMaxHeight(), EndIcon.BACK) { ask = -1 }; EndButton(stringResource(R.string.marble_throw), false, 60L, Modifier.weight(0.5f).fillMaxHeight(), EndIcon.REPLAY) { val i = ask; ask = -1; onForget(i); tick++ } }
+            Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.marble_keep), true, 0L, Modifier.weight(0.5f).fillMaxHeight(), EndIcon.BACK) { ask = -1 }; EndButton(stringResource(R.string.marble_throw), false, 60L, Modifier.weight(0.5f).fillMaxHeight(), EndIcon.BIN) { val i = ask; ask = -1; onForget(i); tick++ } }
         }
     }
 }
@@ -205,9 +219,6 @@ internal fun MarbleMachines(pics: Map<String, ImageBitmap>, onPick: (Machine) ->
 
 // ------------------------------------------------------------------ dessins des boutons
 private fun DrawScope.playIcon(c: Color, k: Float) { val r = size.minDimension * k * 0.5f; val o = center + Offset(r * 0.16f, 0f); drawPath(Path().apply { moveTo(o.x - r * 0.72f, o.y - r * 0.9f); lineTo(o.x + r * 0.9f, o.y); lineTo(o.x - r * 0.72f, o.y + r * 0.9f); close() }, c); drawPath(Path().apply { moveTo(o.x - r * 0.72f, o.y - r * 0.9f); lineTo(o.x + r * 0.9f, o.y); lineTo(o.x - r * 0.72f, o.y + r * 0.9f); close() }, c, style = Stroke(r * 0.36f, join = StrokeJoin.Round)) }
-private fun DrawScope.binIcon(c: Color) { val w = size.minDimension; val o = Offset((size.width - w) / 2f, (size.height - w) / 2f); val s = Stroke(w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round); fun p(x: Float, y: Float) = Offset(o.x + x * w, o.y + y * w)
-    drawLine(c, p(0.14f, 0.26f), p(0.86f, 0.26f), w * 0.09f, StrokeCap.Round); drawPath(Path().apply { moveTo(p(0.38f, 0.24f).x, p(0f, 0.24f).y); lineTo(p(0.40f, 0f).x, p(0f, 0.12f).y); lineTo(p(0.60f, 0f).x, p(0f, 0.12f).y); lineTo(p(0.62f, 0f).x, p(0f, 0.24f).y) }, c, style = s)
-    drawPath(Path().apply { moveTo(p(0.23f, 0f).x, p(0f, 0.28f).y); lineTo(p(0.29f, 0f).x, p(0f, 0.90f).y); lineTo(p(0.71f, 0f).x, p(0f, 0.90f).y); lineTo(p(0.77f, 0f).x, p(0f, 0.28f).y) }, c, style = s); for (x in floatArrayOf(0.42f, 0.58f)) drawLine(c, p(x, 0.42f), p(x, 0.75f), w * 0.075f, StrokeCap.Round) }
 /** Deux flèches qui se croisent : la pièce se retourne. */
 private fun DrawScope.flipIcon(c: Color) { val w = size.minDimension; val r = w * 0.30f; val s = Stroke(w * 0.10f, cap = StrokeCap.Round); for (k in 0..1) { val a0 = 200f + 180f * k; drawArc(c, a0, 125f, false, Offset(center.x - r, center.y - r), Size(2 * r, 2 * r), style = s); val a = Math.toRadians((a0 + 125f).toDouble()); val q = Offset(center.x + r * cos(a).toFloat(), center.y + r * sin(a).toFloat()); val t = Offset(-sin(a).toFloat(), cos(a).toFloat()); val n = Offset(cos(a).toFloat(), sin(a).toFloat()); val h = w * 0.17f; drawPath(Path().apply { moveTo(q.x + t.x * h, q.y + t.y * h); lineTo(q.x + n.x * h, q.y + n.y * h); lineTo(q.x - n.x * h, q.y - n.y * h); close() }, c) } }
 private fun DrawScope.eyeIcon(c: Color) { val w = size.minDimension; val a = w * 0.36f; drawPath(Path().apply { moveTo(center.x - a, center.y); quadraticTo(center.x, center.y - a * 1.15f, center.x + a, center.y); quadraticTo(center.x, center.y + a * 1.15f, center.x - a, center.y); close() }, c, style = Stroke(w * 0.075f, join = StrokeJoin.Round)); drawCircle(c, w * 0.115f) }
