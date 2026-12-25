@@ -886,10 +886,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             if (k == 1) cam.project(o.X + o.LK_X0, 0.5f, o.Z + o.LK_Z0, w, h, shore, 0, upright = true) else cam.project(e.X + e.BR_X0, 0.5f, e.Z + e.BR_Z, w, h, shore, 0, upright = true)
                             labelYs[arrow + 1] = shore[1]; colR[nr++] = arrow + 1
                         }
-                        stackColumnInPlace(labelYs, colL, nl, order, gap, areaT + (if (k > 0) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
+                        // (un peu plus d'air autour des flèches, s'il y a la place)
+                        fun air(n: Int, y0: Float, y1: Float) = if (k == 0 || n < 2) gap else (gap + 9f * px).coerceAtMost(maxOf(gap, (y1 - y0) / (n - 1)))
+                        stackColumnInPlace(labelYs, colL, nl, order, air(nl, areaT + 98f * px + half, areaB - half - 4f * px), areaT + (if (k > 0) (if (w / px < 720f) 76f else 98f) else 58f) * px + half, areaB - half - 4f * px)
                         // (loin de la première île, une étiquette qui atteindrait la montgolfière s'arrête au-dessus de sa zone de toucher)
                         val clear = k > 0 && rightEdge + 180f * px * pillScale > balloonX - 56f * px
-                        stackColumnInPlace(labelYs, colR, nr, order, gap, areaT + half + 6f * px, if (clear) balloonY - 56f * px - half else areaB - half - 4f * px)
+                        val low = if (clear) balloonY - 56f * px - half else areaB - half - 4f * px
+                        stackColumnInPlace(labelYs, colR, nr, order, air(nr, areaT + half + 6f * px, low), areaT + half + 6f * px, low)
                     }
                     // étiquettes posées sur l'île : de la plus proche à la plus lointaine, chacune monte au-dessus de celles
                     // déjà placées qu'elle recouvrirait ; le soulèvement affiché suit en douceur
@@ -1226,7 +1229,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                 val k = if (conf.screenWidthDp > conf.screenHeightDp && conf.screenWidthDp < 720) 0.76f else 1f
                 androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(dn.density * k, dn.fontScale)) {
                     val far = if (here >= 0) here else trip.goal.roundToInt().coerceIn(0, 2)
-                    androidx.compose.runtime.key(far) { IslandTitle(bob, Modifier.weight(1f, fill = false), ISLE_TITLES[far], if (far > 0 && landscape) 16 else 21) }
+                    androidx.compose.runtime.key(far) { IslandTitle(bob, Modifier.weight(1f, fill = false), ISLE_TITLES[far], if (far > 0 && landscape) (if (w / px < 700f) 14 else 16) else 21) }
                 }
             }
         }
