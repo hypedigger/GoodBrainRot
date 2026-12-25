@@ -32,7 +32,7 @@ float shade(vec3 wp, vec3 n) {
   float nl = dot(n, uKey.xyz); vec3 p = (uSh * vec4(wp + n * (0.012 + 0.02 * (1.0 - clamp(nl, 0.0, 1.0))), 1.0)).xyz * 0.5 + 0.5; if (p.x < 0.01 || p.y < 0.01 || p.x > 0.99 || p.y > 0.99) return 1.0; p.z = min(p.z, 0.9995) - 0.0004;
   float an = ign(gl_FragCoord.xy) * 6.2832; vec2 r = vec2(cos(an), sin(an));
 #ifdef SOFT
-  float s = 0.0, k = 0.0; for (int i = 0; i < 10; i++) { float a = float(i) * 2.399963; float q = sqrt((float(i) + 0.5) / 10.0) * uPool.w; vec2 o = vec2(cos(a), sin(a)) * q; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); float z = textureLod(uShD, p.xy + o, 0.0).r; if (z < p.z) { s += z; k += 1.0; } }
+  float s = 0.0, k = 0.0, z0 = textureLod(uShD, p.xy, 0.0).r; if (z0 < p.z) { s = z0; k = 1.0; } for (int i = 0; i < 10; i++) { float a = float(i) * 2.399963; float q = sqrt((float(i) + 0.5) / 10.0) * uPool.w; vec2 o = vec2(cos(a), sin(a)) * q; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); float z = textureLod(uShD, p.xy + o, 0.0).r; if (z < p.z) { s += z; k += 1.0; } }
   if (k < 0.5) return 1.0; float w = clamp((p.z - s / k) * uPool.z, 0.0012, uPool.w); float t = 0.0;
   for (int i = 0; i < 14; i++) { float a = float(i) * 2.399963 + 1.0; float q = sqrt((float(i) + 0.5) / 14.0) * w; vec2 o = vec2(cos(a), sin(a)) * q; o = vec2(o.x * r.x - o.y * r.y, o.x * r.y + o.y * r.x); t += texture(uShT, vec3(p.xy + o, p.z)); } return t / 14.0;
 #else
@@ -201,6 +201,18 @@ void main() {
   else if (k == 5) { float t = texture(uMat, vec3(vP * 0.22 + vK.w, 6.0)).b; float g = smoothstep(1.0, 0.1, r + (t - 0.5) * 0.35); g *= g * vC.a; vec3 c = col * (sky(vec3(0.0, 1.0, 0.0)) + uKeyC * 0.42); o = vec4(film(c) * g, g); }   // nuage de poudre
   else { float g = exp(-r * r * 4.0) - 0.0183; o = vec4(vC.rgb * g * vC.a, 0.0); }                                                                                                                 // lueur
 }
+"""
+    // ------------------------------------------------------------------ la limaille : des brindilles, larges au milieu, face à l'œil
+    /** [uFlat].w : 1 pour l'ombre, couchée sur le papier. */
+    const val FUZZ_VS = HEAD + """
+layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aD; uniform mat4 uVP; uniform vec3 uEye; uniform vec4 uFlat; out vec3 vW; out vec3 vT; out vec2 vK;
+void main() { int i = gl_VertexID / 2; float t = float(i) - 1.0; float s = float(gl_VertexID % 2) * 2.0 - 1.0; vec3 ax = aD.xyz; vec3 p = aP.xyz + ax * t * 0.5; if (uFlat.w > 0.5) { float h = max(p.y - uFlat.z, 0.0) + 0.004; p = vec3(p.x - uFlat.x * h, uFlat.z + 0.001, p.z - uFlat.y * h); ax.y = 0.0; }
+  vec3 V = normalize(uEye - p); vec3 sd = normalize(cross(ax + vec3(1e-4, 0.0, 0.0), V)); float w = aP.w * (i == 1 ? 1.0 : 0.35) * (uFlat.w > 0.5 ? 1.5 : 1.0); p += sd * s * w; vW = p; vT = normalize(ax + vec3(1e-4, 0.0, 0.0)); vK = vec2(aD.w, s); gl_Position = uVP * vec4(p, 1.0); }
+"""
+    const val FUZZ_FS = HEAD + FRAME + ENV + LIT + """
+uniform vec4 uFlat; in vec3 vW; in vec3 vT; in vec2 vK; out vec4 o;
+void main() { if (uFlat.w > 0.5) { o = vec4(0.0, 0.0, 0.0, 0.34 * (1.0 - abs(vK.y))); return; }
+  vec3 V = normalize(uEye - vW); vec3 T = normalize(vT); vec3 N = normalize(V - T * dot(V, T) + cross(T, V) * vK.y * 0.7); vec3 L = uKey.xyz; vec3 H = normalize(L + V); float th = dot(T, H); float sp = pow(max(1.0 - th * th, 0.0), 24.0); vec3 key = uKeyC * pool(vW) * shade(vW, vec3(0.0, 1.0, 0.0)); vec3 alb = vec3(0.030, 0.031, 0.035) * (0.6 + 1.1 * vK.x); vec3 c = alb * (key * max(dot(N, L), 0.0) + sky(N)) + key * sp * 0.10 * vK.x + env(reflect(-V, N), 0.4) * 0.05; o = vec4(film(c), coc(vW)); }
 """
     // ------------------------------------------------------------------ la photo
     const val HALF_FS = HEAD + """

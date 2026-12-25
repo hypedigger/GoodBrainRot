@@ -147,6 +147,8 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     // « Découvre » : ce qu'on explore ou qu'on écoute, sans question ni score (les quiz sont dans Reconnais et Devine)
     Routes.HUB_LISTEN -> listOf(
         MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
+        MenuEntry(Routes.LAB, "", R.string.activity_lab, iconRes = R.drawable.ic_lab),
+        MenuEntry(Routes.LAB, "", R.string.activity_lab, iconRes = R.drawable.ic_lab),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),

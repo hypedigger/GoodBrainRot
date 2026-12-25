@@ -50,7 +50,7 @@ import kotlin.math.sin
 // ===========================================================================
 
 @Composable
-private fun Speaker() = Canvas(Modifier.size(20.dp)) {
+internal fun Speaker() = Canvas(Modifier.size(20.dp)) {
     val u = size.width; val c = Color(0xFFE8702A)
     drawPath(Path().apply { moveTo(u * 0.06f, u * 0.36f); lineTo(u * 0.26f, u * 0.36f); lineTo(u * 0.52f, u * 0.12f); lineTo(u * 0.52f, u * 0.88f); lineTo(u * 0.26f, u * 0.64f); lineTo(u * 0.06f, u * 0.64f); close() }, c)
     for (k in 1..2) drawArc(c, -45f, 90f, false, Offset(u * (0.52f - 0.17f * k), u * (0.5f - 0.19f * k)), Size(u * 0.38f * k, u * 0.38f * k), style = Stroke(u * 0.09f, cap = StrokeCap.Round))
