@@ -103,7 +103,10 @@ internal fun ReadText(text: String, reader: Reader, colours: Boolean, maxSp: Flo
     key(fresh) { Text(rich, fontSize = size.sp, lineHeight = (size * 1.30f).sp, letterSpacing = 0.02f.sp * size, fontFamily = SchoolFont, textAlign = align, maxLines = lines, modifier = modifier.then(tap).alpha(if (fits) 1f else 0f),
         onTextLayout = { l -> layout = l; val broken = (0 until l.lineCount - 1).any { val e = l.getLineEnd(it); e in 1 until text.length && text[e - 1].isLetter() && text[e].isLetter() }; 
             // jamais un mot de moins : plus petit jusqu'à [minSp], puis une ligne de plus, puis plus petit encore
-            if (!l.hasVisualOverflow && !broken) fits = true
+            // un petit mot tout seul entre deux lignes se lit mal : un peu plus petit, il rejoint les autres
+            val lone = size > 24f && l.lineCount >= 3 && (1 until l.lineCount - 1).any { l.layoutInput.text.text.substring(l.getLineStart(it), l.getLineEnd(it)).trim().length <= 3 }
+            if (lone) size = (size * 0.94f).coerceAtLeast(24f)
+            else if (!l.hasVisualOverflow && !broken) fits = true
             else if (size > minSp) size = (size * 0.94f).coerceAtLeast(minSp)
             else if (!broken && lines < maxLines + 2) lines++
             else if (size > 11f) size *= 0.94f
