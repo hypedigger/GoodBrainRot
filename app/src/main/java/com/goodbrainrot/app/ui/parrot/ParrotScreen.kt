@@ -9,6 +9,12 @@ import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
+import com.goodbrainrot.app.ui.ball.finger
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -52,6 +58,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -76,6 +83,7 @@ import com.goodbrainrot.app.ui.ParentSheet
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.audio.FunPlayer
+import com.goodbrainrot.app.audio.VoiceMask
 import com.goodbrainrot.app.data.Animal
 import com.goodbrainrot.app.data.Animals
 import com.goodbrainrot.app.data.animalsWithSound
@@ -104,8 +112,8 @@ private enum class Sheet { NONE, ASK, BLOCKED }
 private fun micAllowed(c: Context) = ContextCompat.checkSelfPermission(c, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
 /**
- * Le perroquet farceur : l'enfant parle, BrainRot tend l'oreille, puis répète avec la voix de l'enfant, telle quelle. Rien à
- * réussir. Sans micro (refusé, coupé ou absent), on la touche et elle dit des phrases que l'appli sait déjà dire.
+ * Le perroquet farceur : l'enfant parle, BrainRot tend l'oreille, puis répète avec la voix de l'enfant, telle quelle ou
+ * déguisée (souris, géant, robot…) : un bouton passe d'une voix à l'autre. Rien à réussir. Sans micro (refusé, coupé ou absent), on la touche et elle dit des phrases que l'appli sait déjà dire.
  */
 @Composable
 internal fun ParrotScreen(onBack: () -> Unit) {
@@ -150,7 +158,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
         onDispose { owner.lifecycle.removeObserver(watch); brain.close(); view.onPause() }
     }
     LaunchedEffect(listening, front) { if (listening && front) brain.ear.start() else brain.ear.stop() }
-    remember { stage.ear = { if (brain.ear.open) brain.ear.level else -1f }; stage.hearing = { brain.ear.speaking }; true }
+    remember { stage.ear = { if (brain.ear.open) brain.ear.level else -1f }; stage.hearing = { brain.ear.speaking }; stage.hers = { brain.herTurn }; true }
 
     // ---- le petit jeu : un animal à imiter
     val pool = remember { val s = animalsWithSound(context); Animals.ALL.filter { it.key in s }.shuffled() }
@@ -161,7 +169,7 @@ internal fun ParrotScreen(onBack: () -> Unit) {
     // ---- la vie du studio : quand elle a fini de parler, une bêtise ; quand il ne se passe rien, une grimace
     LaunchedEffect(Unit) {
         delay(700); stage.mascot.act(Mascot.Act.WAVE)
-        var free = 0L; var idle = 0; var was = false; var face = 0
+        var free = 0L; var idle = 0; var was = false; var face = 0; var quiet = 0; var calls = 0
         while (true) {
             delay(50)
             val now = SystemClock.uptimeMillis(); val busy = brain.busy
@@ -169,6 +177,9 @@ internal fun ParrotScreen(onBack: () -> Unit) {
             brain.ear.deaf = now < free
             hearing = brain.ear.speaking; talking = FunPlayer.playing
             if (hearing || busy || MascotFinger.idle() < 1_500) idle = 0 else idle += 50
+            // « À toi ! » : à l'arrivée, puis si personne ne dit rien ; trois fois au plus, ensuite la lumière suffit
+            if (hearing) { quiet = 0; calls = 3 } else if (listening && front && sheet == Sheet.NONE && !busy && card < 0) quiet += 50 else if (busy) quiet = 0
+            if (quiet > (if (calls == 0) 1_200 else 9_000) && calls < 3) { calls++; quiet = 0; brain.invite() }
             if (was && !talking && !busy) {
                 if (Random.nextInt(3) == 0) repeat(4) { stage.mascot.tickle(1f) } else stage.mascot.act((ParrotBrain.FACES + Mascot.Act.CLAP + Mascot.Act.HOP).random())
                 if (card >= 0 && brain.lastWasChild) { delay(1_500); if (!brain.ear.speaking && !brain.busy) next() }
@@ -195,11 +206,12 @@ internal fun ParrotScreen(onBack: () -> Unit) {
             val land = maxWidth > maxHeight; val wide = maxWidth; val high = maxHeight; val low = maxHeight < 480.dp || maxWidth < 380.dp && maxHeight < 680.dp
             // deux grands boutons : redire, et le jeu des animaux ; côte à côte debout, l'un sous l'autre couché (refaits quand la place change : leur texte se remesure)
             val again: @Composable (Modifier) -> Unit = { m -> key(wide, high) { WideKey(stringResource(R.string.parrot_again), Color(0xFF3FB673), 41, brain.canRepeat, false, m, { againIcon() }) { touched = true; brain.again() } } }
+            // un doigt : la voix suivante, et la dernière phrase redite avec elle
+            val voice: @Composable (Modifier) -> Unit = { m -> if (VoiceMask.KEPT.size > 1) key(wide, high, brain.mask) { WideKey(stringResource(voiceName(brain.mask)), voiceColor(brain.mask), 23, true, brain.mask != VoiceMask.PLAIN, m, { voiceIcon(brain.mask) }) { touched = true; brain.nextMask() } } }
             val game: @Composable (Modifier) -> Unit = { m -> key(wide, high) { WideKey(stringResource(R.string.parrot_game), if (card >= 0) Color(0xFFE0742E) else Color(0xFFFF9A5C), 57, true, card >= 0, m, { paw(Color.White) }) { touched = true; if (card >= 0) { card = -1; brain.hush() } else next() } } }
             val scene: @Composable (Modifier) -> Unit = { mod ->
-                // (couché, une bande reste libre en haut pour le mot : il ne couvre pas la huppe)
                 Box(mod) {
-                    BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (land) 50.dp else 0.dp).onGloballyPositioned { room = it.boundsInWindow() }) {
+                    BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (land) 8.dp else 0.dp).onGloballyPositioned { room = it.boundsInWindow() }) {
                         val tall = ParrotStage.tall(maxWidth / maxHeight); val u = maxHeight / tall
                         MascotTouch(stage.mascot, Modifier.offset(maxWidth / 2 + u * (ParrotStage.BODY_X - 1.25f), maxHeight * (1f - ParrotStage.floor(tall)) - u * 2.35f).size(u * 2.5f, u * 2.4f)) { tickled ->
                             touched = true
@@ -210,25 +222,8 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                         }
                         if (card >= 0 && !land) AnimalCard(pool[card % pool.size], minOf(maxWidth * 0.30f, maxHeight * (if (low) 0.21f else 0.26f), 190.dp), Modifier.align(Alignment.TopEnd).padding(top = 62.dp, end = 10.dp), { play(card) }, { next() })
                     }
-                    // à qui le tour : vert, c'est à l'enfant ; rose, c'est à elle (les lampes du casque et du micro disent la même chose)
-                    val hint = when {
-                        sheet != Sheet.NONE -> 0
-                        hearing -> R.string.parrot_listening
-                        talking -> R.string.parrot_mine
-                        listening && card < 0 && brain.repeated < 2 -> R.string.parrot_hint
-                        listening -> R.string.parrot_turn
-                        !listening && !touched -> R.string.parrot_hint_touch
-                        else -> 0
-                    }
-                    if (hint != 0) {
-                        Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, bottom = 8.dp, start = if (land && hasMic) 122.dp else 62.dp, end = if (land) 12.dp else 62.dp).menuGlass(24.dp).height(48.dp).padding(start = 12.dp, end = 18.dp), contentAlignment = Alignment.Center) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                val beat by animateFloatAsState(if (hearing || talking) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "beat")
-                                Canvas(Modifier.size(30.dp)) { drawCircle(if (talking) Color(0xFFE85C9A) else if (listening) Color(0xFF2E9C68) else Color(0xFF9A8FA8), size.minDimension * (0.43f + 0.07f * beat)); scale(0.58f) { if (talking) wavesIcon() else micGlyph(Color.White) } }
-                                QuizText(stringResource(hint), maxSp = 21f, modifier = Modifier.weight(1f, fill = false))
-                            }
-                        }
-                    }
+                    // sans micro : un doigt montre qu'on peut la toucher
+                    if (!listening && !touched && sheet == Sheet.NONE) TapHint(Modifier.fillMaxSize())
                 }
             }
             if (land) Row(Modifier.fillMaxSize()) {
@@ -236,12 +231,16 @@ internal fun ParrotScreen(onBack: () -> Unit) {
                 // (couché, la carte est au-dessus des boutons : elle ne cache jamais BrainRot)
                 Column(Modifier.width(minOf(wide * 0.27f, 260.dp)).fillMaxHeight().padding(end = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (card >= 0) 10.dp else 14.dp, Alignment.CenterVertically)) {
                     if (card >= 0) AnimalCard(pool[card % pool.size], minOf(wide * 0.20f, high * 0.33f, 190.dp), Modifier, { play(card) }, { next() })
-                    val tall = minOf(high * (if (card >= 0) 0.20f else 0.30f), 130.dp); again(Modifier.fillMaxWidth().height(tall)); if (pool.isNotEmpty()) game(Modifier.fillMaxWidth().height(tall))
+                    val tall = minOf(high * (if (card >= 0) 0.20f else 0.24f), 130.dp)
+                    // (avec la carte, il y a moins de place : redire et la voix se partagent une rangée)
+                    if (card >= 0) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { again(Modifier.weight(1f).height(tall)); voice(Modifier.weight(1f).height(tall)) }
+                    else { again(Modifier.fillMaxWidth().height(tall)); voice(Modifier.fillMaxWidth().height(tall)) }
+                    if (pool.isNotEmpty()) game(Modifier.fillMaxWidth().height(tall))
                 }
             } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 scene(Modifier.weight(1f).fillMaxWidth())
                 Row(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 16.dp).height(if (low) 84.dp else minOf(high * 0.13f, 120.dp)), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    again(Modifier.weight(1f).fillMaxHeight()); if (pool.isNotEmpty()) game(Modifier.weight(1f).fillMaxHeight())
+                    again(Modifier.weight(1f).fillMaxHeight()); voice(Modifier.weight(1f).fillMaxHeight()); if (pool.isNotEmpty()) game(Modifier.weight(1f).fillMaxHeight())
                 }
             }
             BackButton(onBack = onBack)
@@ -308,6 +307,69 @@ private fun AnimalCard(a: Animal, side: Dp, modifier: Modifier, onHear: () -> Un
         Box(Modifier.align(Alignment.BottomEnd).size(maxOf(side * 0.32f, 42.dp)).quizPaper(12, 30.dp, color = Color(0xFFFF9A5C), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onNext).semantics { contentDescription = more }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize(0.42f)) { val p = Path().apply { moveTo(size.width * 0.30f, 0f); lineTo(size.width * 0.80f, size.height / 2f); lineTo(size.width * 0.30f, size.height) }; drawPath(p, Color.White, style = Stroke(size.width * 0.24f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
         }
+    }
+}
+
+/** Un doigt qui tapote la mascotte, encore et encore : rien à lire. */
+@Composable
+private fun TapHint(modifier: Modifier) {
+    val beat = rememberInfiniteTransition(label = "tap").animateFloat(0f, 1f, infiniteRepeatable(tween(1_300, easing = LinearEasing)), label = "tap")
+    val say = stringResource(R.string.parrot_hint_touch)
+    Canvas(modifier.semantics { contentDescription = say }) {
+        val t = beat.value; val down = if (t < 0.35f) t / 0.35f else if (t < 0.5f) 1f else 1f - (t - 0.5f) / 0.5f; val k = down * down * (3f - 2f * down)
+        val s = minOf(size.width, size.height) * 0.16f; val tip = Offset(size.width * 0.60f, size.height * 0.56f + s * 0.55f * (1f - k))
+        val r = ((t - 0.38f) / 0.5f).coerceIn(0f, 1f); if (r > 0f && r < 1f) drawCircle(Color.White.copy(alpha = 0.8f * (1f - r)), s * (0.25f + 0.9f * r), Offset(tip.x, size.height * 0.56f), style = Stroke(s * 0.10f * (1f - r) + 1f))
+        finger(tip, s, 1f)
+    }
+}
+
+// ------------------------------------------------------------------ les voix
+private fun voiceName(m: VoiceMask): Int = when (m) {
+    VoiceMask.PLAIN -> R.string.parrot_voice_plain; VoiceMask.MOUSE -> R.string.parrot_voice_mouse; VoiceMask.GIANT -> R.string.parrot_voice_giant
+    VoiceMask.ROBOT -> R.string.parrot_voice_robot; VoiceMask.CAVE -> R.string.parrot_voice_cave; VoiceMask.ALIEN -> R.string.parrot_voice_alien
+    VoiceMask.BACKWARDS -> R.string.parrot_voice_backwards
+}
+private fun voiceColor(m: VoiceMask) = Color(when (m) {
+    VoiceMask.PLAIN -> 0xFF5B7FE0; VoiceMask.MOUSE -> 0xFFE0609A; VoiceMask.GIANT -> 0xFF9A6A3C; VoiceMask.ROBOT -> 0xFF5D7383
+    VoiceMask.CAVE -> 0xFF6A5AA8; VoiceMask.ALIEN -> 0xFF3E9A5A; VoiceMask.BACKWARDS -> 0xFFD0562E
+})
+
+/** Qui parle, en blanc : une bouche et ses ondes, une souris, un géant, un robot, une grotte, un extraterrestre, un retour en arrière. */
+private fun DrawScope.voiceIcon(m: VoiceMask) {
+    val u = size.minDimension; val o = Offset((size.width - u) / 2f, (size.height - u) / 2f); val w = Color.White; val hole = voiceColor(m)
+    fun p(x: Float, y: Float) = Offset(o.x + x * u, o.y + y * u)
+    fun dot(x: Float, y: Float, r: Float, c: Color = w) = drawCircle(c, r * u, p(x, y))
+    fun box(x: Float, y: Float, a: Float, b: Float, r: Float, c: Color = w) = drawRoundRect(c, p(x, y), Size(a * u, b * u), androidx.compose.ui.geometry.CornerRadius(r * u))
+    fun smile(x: Float, y: Float, a: Float, c: Color) = drawArc(c, 20f, 140f, false, p(x - a, y - a), Size(2 * a * u, 2 * a * u), style = Stroke(0.07f * u, cap = StrokeCap.Round))
+    when (m) {
+        VoiceMask.PLAIN -> {
+            dot(0.36f, 0.50f, 0.30f); dot(0.27f, 0.42f, 0.042f, hole); dot(0.45f, 0.42f, 0.042f, hole); smile(0.36f, 0.48f, 0.15f, hole)
+            for (k in 0..1) { val r = 0.42f + 0.15f * k; drawArc(w, -32f, 64f, false, p(0.36f - r, 0.50f - r), Size(2 * r * u, 2 * r * u), style = Stroke(0.075f * u, cap = StrokeCap.Round)) }
+        }
+        VoiceMask.MOUSE -> {
+            dot(0.22f, 0.29f, 0.19f); dot(0.78f, 0.29f, 0.19f); dot(0.22f, 0.29f, 0.10f, hole); dot(0.78f, 0.29f, 0.10f, hole)
+            dot(0.50f, 0.60f, 0.31f); dot(0.39f, 0.54f, 0.045f, hole); dot(0.61f, 0.54f, 0.045f, hole); dot(0.50f, 0.69f, 0.060f, hole)
+        }
+        VoiceMask.GIANT -> {
+            // un géant, et un tout petit à ses pieds
+            dot(0.40f, 0.17f, 0.15f); box(0.18f, 0.35f, 0.44f, 0.38f, 0.12f); box(0.20f, 0.62f, 0.17f, 0.34f, 0.05f); box(0.43f, 0.62f, 0.17f, 0.34f, 0.05f)
+            dot(0.84f, 0.72f, 0.065f); box(0.775f, 0.80f, 0.13f, 0.16f, 0.05f)
+        }
+        VoiceMask.ROBOT -> {
+            drawLine(w, p(0.5f, 0.12f), p(0.5f, 0.30f), 0.07f * u); dot(0.5f, 0.11f, 0.08f); box(0.16f, 0.27f, 0.68f, 0.58f, 0.12f); box(0.04f, 0.45f, 0.09f, 0.22f, 0.04f); box(0.87f, 0.45f, 0.09f, 0.22f, 0.04f)
+            dot(0.35f, 0.47f, 0.085f, hole); dot(0.65f, 0.47f, 0.085f, hole); box(0.30f, 0.66f, 0.40f, 0.08f, 0.02f, hole)
+        }
+        VoiceMask.CAVE -> {
+            fun arch(l: Float, t: Float, c: Color) = drawPath(Path().apply { moveTo(p(l, 0.92f).x, p(l, 0.92f).y); cubicTo(p(l, t).x, p(l, t).y, p(1f - l, t).x, p(1f - l, t).y, p(1f - l, 0.92f).x, p(1f - l, 0.92f).y); close() }, c)
+            arch(0.02f, -0.17f, w); arch(0.17f, 0.12f, hole); arch(0.29f, 0.36f, w); arch(0.40f, 0.58f, hole)
+        }
+        VoiceMask.ALIEN -> {
+            drawLine(w, p(0.36f, 0.24f), p(0.26f, 0.08f), 0.055f * u); drawLine(w, p(0.64f, 0.24f), p(0.74f, 0.08f), 0.055f * u); dot(0.25f, 0.08f, 0.06f); dot(0.75f, 0.08f, 0.06f)
+            drawPath(Path().apply { moveTo(p(0.5f, 0.96f).x, p(0.5f, 0.96f).y); cubicTo(p(0.24f, 0.90f).x, p(0.24f, 0.90f).y, p(0.02f, 0.18f).x, p(0.02f, 0.18f).y, p(0.5f, 0.18f).x, p(0.5f, 0.18f).y); cubicTo(p(0.98f, 0.18f).x, p(0.98f, 0.18f).y, p(0.76f, 0.90f).x, p(0.76f, 0.90f).y, p(0.5f, 0.96f).x, p(0.5f, 0.96f).y); close() }, w)
+            for (s in intArrayOf(-1, 1)) rotate(s * -28f, p(0.5f + s * 0.15f, 0.52f)) { drawOval(hole, p(0.5f + s * 0.15f - 0.075f, 0.41f), Size(0.15f * u, 0.22f * u)) }
+            smile(0.5f, 0.70f, 0.07f, hole)
+        }
+        VoiceMask.BACKWARDS -> for (x in floatArrayOf(0.06f, 0.48f)) drawPath(Path().apply { moveTo(p(x, 0.5f).x, p(x, 0.5f).y); lineTo(p(x + 0.42f, 0.18f).x, p(x + 0.42f, 0.18f).y); lineTo(p(x + 0.42f, 0.82f).x, p(x + 0.42f, 0.82f).y); close() }, w)
     }
 }
 

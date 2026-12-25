@@ -394,6 +394,7 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mu_") and k not in ("mu_call", "mu_size", "mu_everyone")):   # « Le musée vivant » : chaque animal, sa taille, un secret par partie touchée
             add(lang, "soft", "name" if r.count("_") == 1 or r == "mu_polar_bear" else "prompt", s[r], source=r)
+        add(lang, "soft", "prompt", s["parrot_say_turn"], source="parrot_say_turn")     # le perroquet : « À toi ! »
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : les mots du match, et chaque pouvoir gagné ou renforcé

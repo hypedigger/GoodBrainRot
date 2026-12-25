@@ -16365,6 +16365,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Your turn! Talk to me!",
+  "say": "Your turn! Talk to me!",
+  "sources": [
+   "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "eight o’clock",
   "say": "Eight o’clock.",
   "sources": [
@@ -32747,6 +32757,16 @@
   "say": "¡Se tragaba las hojas sin masticarlas!",
   "sources": [
    "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Te toca! ¡Háblame!",
+  "say": "¡Te toca! ¡Háblame!",
+  "sources": [
+   "parrot_say_turn"
   ]
  },
  {
@@ -50651,6 +50671,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "À toi ! Parle-moi !",
+  "say": "À toi ! Parle-moi !",
+  "sources": [
+   "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
   "say": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
   "sources": [
@@ -66012,6 +66042,16 @@
   "say": "Tieni premuto per svuotare la scatola.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tocca a te! Parlami!",
+  "say": "Tocca a te! Parlami!",
+  "sources": [
+   "parrot_say_turn"
   ]
  },
  {
@@ -82906,6 +82946,16 @@
   "say": "Твоя музыка зовёт танцевать!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Твоя очередь! Скажи мне что-нибудь!",
+  "say": "Твоя очередь! Скажи мне что-нибудь!",
+  "sources": [
+   "parrot_say_turn"
   ]
  },
  {
