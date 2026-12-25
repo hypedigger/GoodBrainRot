@@ -189,7 +189,7 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == MarblePhase.MENU -> MarbleMenu(pics) { MarbleSound.ui(); list(arrayOf(MarblePhase.MINE, MarblePhase.PUZZLES, MarblePhase.MACHINES)[it]) }
+                phase == MarblePhase.MENU -> MarbleMenu(stage, pics) { MarbleSound.ui(); list(arrayOf(MarblePhase.MINE, MarblePhase.PUZZLES, MarblePhase.MACHINES)[it]) }
                 phase == MarblePhase.MINE -> MarbleMine(pics, onOpen = { MarbleSound.ui(); play(Opened(slot = it)) }) { i -> MarbleStore.forget("$i"); pics.remove("m$i"); round++ }
                 phase == MarblePhase.PUZZLES -> MarblePuzzles(pics, MarbleStore.open(rules.kit)) { MarbleSound.ui(); play(Opened(puzzle = it)) }
                 phase == MarblePhase.MACHINES -> MarbleMachines(pics) { MarbleSound.ui(); ChildData.put("marble_show" to Machines.ALL.indexOf(it)); play(Opened(machine = it)) }
