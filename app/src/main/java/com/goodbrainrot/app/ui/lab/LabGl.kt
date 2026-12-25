@@ -22,9 +22,10 @@ internal class Pic(val w: Int, val h: Int, val rgb: ByteBuffer)
 internal fun interface LabFiles { fun get(name: String): Pic }
 
 /** Comment un objet se dessine. */
-internal enum class How { SOLID, BENCH, GLASS, CLEAR, BEAM }
+/** MASK : ne se voit pas, mais cache le liquide qui serait derrière (le creux d'un bateau). */
+internal enum class How { SOLID, BENCH, GLASS, CLEAR, BEAM, MASK, WATER }
 
-internal class Thing { lateinit var mesh: Mesh; var how = How.SOLID; val m = FloatArray(16); val tint = FloatArray(4); val glow = FloatArray(4); /** Plan de coupe (normale, distance) : ce qui dépasse n'est pas montré ; vu de dos, c'est la surface d'un liquide ou d'une poudre. */ val cut = FloatArray(4); var cast = 1f; var depth = 0f }
+internal class Thing { lateinit var mesh: Mesh; var how = How.SOLID; val m = FloatArray(16); val tint = FloatArray(4); val glow = FloatArray(4); /** Plan de coupe (normale, distance) : ce qui dépasse n'est pas montré ; vu de dos, c'est la surface d'un liquide ou d'une poudre. */ val cut = FloatArray(4); var cast = 1f; var depth = 0f; /** Posée sur l'eau : la surface ne la montre que si elle est derrière. */ var afloat = 0f; /** -1 : le socle et son sable ; 1 : au sec bien que sous le niveau de l'eau (à bord) ; 2 : une coque, sèche en dedans, mouillée au dehors. */ var air = 0f }
 
 /** Ce qu'il faut dessiner, et d'où on le regarde. */
 internal class Shot {
@@ -32,15 +33,17 @@ internal class Shot {
     /** Lampe : vers elle, sa couleur ; le milieu de sa flaque. */
     val key = floatArrayOf(-0.66f, 0.66f, 0.30f); val keyC = floatArrayOf(3.00f, 2.28f, 1.54f); val pool = floatArrayOf(0f, 0.2f); val shAt = floatArrayOf(0f, 0.5f, 0.3f); var shR = 3.6f; var dim = 1f; var room = 1f
     val lampP = FloatArray(12); val lampC = FloatArray(12)
+    /** L'aquarium : milieu et demi-tailles ; fond, niveau, agitation, présence ; ronds dans l'eau (place, âge, force). Les [deep] premières vignettes sont sous l'eau. */
+    val pondA = FloatArray(4); val pondB = FloatArray(4); val rings = FloatArray(48); var deep = 0
     val things = Array(420) { Thing() }; var n = 0
     /** Vignettes : place et taille, couleur et force, sorte / angle / étirement. */
     val bits = FloatArray(MAXB * 12); var nb = 0
     var foam: Foam? = null; var spectrum: Spectrum? = null; /** Des éclats, posés après les verres. */ var spark: Spectrum? = null; var fuzz: Fuzz? = null
-    fun clear() { dim = 1f; room = 1f; n = 0; nb = 0; foam = null; spectrum = null; spark = null; fuzz = null; lampP.fill(0f); lampC.fill(0f) }
-    fun put(mesh: Mesh, how: How = How.SOLID, tint: Int = 0xFFFFFF, cast: Float = 1f): Thing { val t = things[min(n, things.size - 1)]; if (n < things.size) n++; t.mesh = mesh; t.how = how; t.cast = cast; for (k in 0..2) t.tint[k] = ((tint shr (16 - 8 * k)) and 255) / 255f; t.tint[3] = 1f; t.glow.fill(0f); t.cut.fill(0f); t.cut[3] = 1f; if (how == How.CLEAR) { t.glow[0] = 1.33f; t.tint[3] = 0.5f }; return t }
+    fun clear() { dim = 1f; room = 1f; pondB.fill(0f); rings.fill(0f); deep = 0; n = 0; nb = 0; foam = null; spectrum = null; spark = null; fuzz = null; lampP.fill(0f); lampC.fill(0f) }
+    fun put(mesh: Mesh, how: How = How.SOLID, tint: Int = 0xFFFFFF, cast: Float = 1f): Thing { val t = things[min(n, things.size - 1)]; if (n < things.size) n++; t.mesh = mesh; t.how = how; t.cast = cast; for (k in 0..2) t.tint[k] = ((tint shr (16 - 8 * k)) and 255) / 255f; t.tint[3] = 1f; t.glow.fill(0f); t.cut.fill(0f); t.cut[3] = 1f; t.afloat = 0f; t.air = 0f; if (how == How.CLEAR) { t.glow[0] = 1.33f; t.tint[3] = 0.5f }; return t }
     fun lamp(i: Int, x: Float, y: Float, z: Float, reach: Float, r: Float, g: Float, b: Float) { val o = i * 4; lampP[o] = x; lampP[o + 1] = y; lampP[o + 2] = z; lampP[o + 3] = 1f / (reach * reach); lampC[o] = r; lampC[o + 1] = g; lampC[o + 2] = b }
     fun bit(kind: Int, x: Float, y: Float, z: Float, s: Float, rgb: Int, a: Float, angle: Float = 0f, long: Float = 1f, seed: Float = 0f) { if (nb >= MAXB || a <= 0.003f) return; val o = nb++ * 12; bits[o] = x; bits[o + 1] = y; bits[o + 2] = z; bits[o + 3] = s; for (k in 0..2) bits[o + 4 + k] = ((rgb shr (16 - 8 * k)) and 255) / 255f; bits[o + 7] = a; bits[o + 8] = kind.toFloat(); bits[o + 9] = angle; bits[o + 10] = long; bits[o + 11] = seed }
-    companion object { const val MAXB = 1600; const val GRAIN = 0; const val DROP = 1; const val BUBBLE = 2; const val HALO = 3; const val FROTH = 4; const val CLOUD = 5 }
+    companion object { const val MAXB = 1600; const val GRAIN = 0; const val DROP = 1; const val BUBBLE = 2; const val HALO = 3; const val FROTH = 4; const val CLOUD = 5; const val AIR = 6; const val WATER = 7 }
 }
 /** De la lumière qui s'ajoute, en triangles : place (x, y, z), bord (de -1 à 1, la lumière s'éteint vers ±1), couleur, force. */
 internal class Spectrum(val max: Int) { val v: java.nio.FloatBuffer = ByteBuffer.allocateDirect(max * 32).order(ByteOrder.nativeOrder()).asFloatBuffer(); var n = 0 }
@@ -132,12 +135,12 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         // 1. ombre
         GLES30.glDisable(GLES30.GL_BLEND); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_CULL_FACE)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, shFb); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.5f, 3f); pShadow.use(); pShadow.m4("uVP", shM)
-        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast < 0.9f || t.how == How.GLASS || t.how == How.CLEAR || t.how == How.BEAM || t.how == How.BENCH) continue; pShadow.m4("uM", t.m); draw(t.mesh) }
+        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast < 0.9f || t.how == How.GLASS || t.how == How.CLEAR || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER) continue; pShadow.m4("uM", t.m); draw(t.mesh) }
         if (fg != null) { pFoamSh.use(); pFoamSh.m4("uVP", shM); fg.bindTo(pFoamSh, 8); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoamSh.i("uBillow", 13); pFoamSh.f1("uTime", s.time); fg.draw() }; GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2. vue de dessous : l'axe z de la carte est la hauteur, le plus bas gagne
         val ax = s.shAt[0] - AOW / 2; val az = -3.0f; aoM.fill(0f); aoM[0] = 2f / AOW; aoM[12] = -1f - ax * 2f / AOW; aoM[9] = 2f / AOH; aoM[13] = -1f - az * 2f / AOH; aoM[6] = 0.4f; aoM[14] = -0.9f; aoM[15] = 1f
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, ao0.fb); GLES30.glViewport(0, 0, ao0.w, ao0.h); GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendEquation(GLES30.GL_MAX); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE); pAo.use(); pAo.m4("uVP", aoM)
-        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast <= 0f || t.how == How.BEAM || t.how == How.BENCH) continue; pAo.m4("uM", t.m); val g = if (t.how == How.GLASS || t.how == How.CLEAR) 0.45f else 1f; pAo.f4("uTint", t.tint[0], t.tint[1], t.tint[2], t.cast.coerceAtMost(1f) * g); draw(t.mesh) }
+        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast <= 0f || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER) continue; pAo.m4("uM", t.m); val g = if (t.how == How.GLASS || t.how == How.CLEAR) 0.45f else 1f; pAo.f4("uTint", t.tint[0], t.tint[1], t.tint[2], t.cast.coerceAtMost(1f) * g); draw(t.mesh) }
         GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glBindVertexArray(quadVao); pGlow.use(); pGlow.i("uSrc", 0); pGlow.f1("uCut", 0f); blurA(ao0, aoT, ao1, 1f, 1f); blurA(ao1, aoS, ao2, 2.0f, 2.0f)
         // 3. la scène
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, msFb); GLES30.glViewport(0, 0, w, h); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
@@ -145,20 +148,23 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         common(pThing, s, ax, az, kx, ky, kz); foamInto(pThing, fg); for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.SOLID) one(pThing, t) }
         common(pBench, s, ax, az, kx, ky, kz); foamInto(pBench, fg); pBench.i("uTop", 6); pBench.i("uTopN", 7); for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.BENCH) one(pBench, t) }
         if (fg != null) { common(pFoam, s, ax, az, kx, ky, kz); fg.bindTo(pFoam, 8); bind(12, GLES30.GL_TEXTURE_2D, tFroth); pFoam.i("uFroth", 12); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoam.i("uBillow", 13); pFoam.f4("uFoamK", fg.foam.edge, 0f, 0f, 1f); fg.draw(); tris += fg.count / 3 }
-        val th = tan(s.fov * 0.5f * (Math.PI / 180).toFloat()); val asp = w / h.toFloat(); pBack.use(); for (k in 0..2) { face[k] = fw[k]; face[4 + k] = rt[k] * th * asp; face[8 + k] = up[k] * th }; pBack.v4("uFace", face, 3); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tBack); pBack.i("uEnv", 1); pBack.f1("uRoom", s.room); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tEnv)
+        val th = tan(s.fov * 0.5f * (Math.PI / 180).toFloat()); val asp = w / h.toFloat(); pBack.use(); for (k in 0..2) { face[k] = fw[k]; face[4 + k] = rt[k] * th * asp; face[8 + k] = up[k] * th }; pBack.v4("uFace", face, 3); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tBack); pBack.i("uEnv", 1); pBack.f3("uEye", s.eye[0], s.eye[1], s.eye[2]); pondTo(pBack, s); pBack.f1("uRoom", s.room); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tEnv)
         s.fuzz?.let { needles(it, s, ax, az, kx, ky, kz) }
         s.spectrum?.let { rays(it, s, ax, az, kx, ky, kz) }
+        if (s.deep > 0) motes(s, 0, s.deep, ax, az, kx, ky, kz); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true)
         // ce qu'on voit au travers
         no = 0; for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.CLEAR || t.how == How.GLASS) { val dx = t.m[12] - s.eye[0]; val dy = t.m[13] - s.eye[1]; val dz = t.m[14] - s.eye[2]; t.depth = dx * fw[0] + dy * fw[1] + dz * fw[2] - (if (t.how == How.GLASS) 0.01f else 0f); var k = no++; while (k > 0 && order[k - 1]!!.depth < t.depth) { order[k] = order[k - 1]; k-- }; order[k] = t } }
         if (no > 0) {
-            var any = false; for (i in 0 until no) if (order[i]!!.how == How.CLEAR) any = true
-            if (any) { resolve(sc); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, msFb); bind(9, GLES30.GL_TEXTURE_2D, sc.tex); common(pClear, s, ax, az, kx, ky, kz); pClear.i("uScene", 9) }; common(pGlass, s, ax, az, kx, ky, kz)
+            var any = false; for (i in 0 until no) if (order[i]!!.how == How.CLEAR) any = true; for (i in 0 until s.n) if (s.things[i].how == How.WATER) any = true
+            if (any) { resolve(sc); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, msFb); bind(9, GLES30.GL_TEXTURE_2D, sc.tex); common(pClear, s, ax, az, kx, ky, kz); pClear.i("uScene", 9); parched = dry(sc, s, ax, az, kx, ky, kz); pClear.f1("uDry", if (parched) 1f else 0f) }; common(pGlass, s, ax, az, kx, ky, kz)
+            for (i in 0 until s.n) { val t = s.things[i]; if (t.how != How.MASK) continue; GLES30.glColorMask(false, false, false, false); GLES30.glDepthMask(true); one(pGlass, t); GLES30.glColorMask(true, true, true, true) }
+            for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.WATER) water(t, s, ax, az, kx, ky, kz) }
             for (i in 0 until no) { val t = order[i]!!
                 if (t.how == How.CLEAR) { GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true); val open = t.cut[1] != 0f || t.cut[0] != 0f; if (!open) { GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK) }; pClear.use(); one(pClear, t); GLES30.glDisable(GLES30.GL_CULL_FACE) }
                 else { GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glColorMask(true, true, true, false); GLES30.glDepthMask(false); pGlass.use(); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_FRONT); one(pGlass, t); GLES30.glCullFace(GLES30.GL_BACK); one(pGlass, t); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glColorMask(true, true, true, true) } }
         }
         s.spark?.let { rays(it, s, ax, az, kx, ky, kz) }
-        if (s.nb > 0) { GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glColorMask(true, true, true, false); GLES30.glDepthMask(false); common(pBit, s, ax, az, kx, ky, kz); pBit.f3("uRt", rt[0], rt[1], rt[2]); pBit.f3("uUp", up[0], up[1], up[2]); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, bitBuf); bitData.position(0); bitData.put(s.bits, 0, s.nb * 12); bitData.position(0); GLES30.glBufferSubData(GLES30.GL_ARRAY_BUFFER, 0, s.nb * 48, bitData); GLES30.glBindVertexArray(bitVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, s.nb); GLES30.glColorMask(true, true, true, true) }
+        motes(s, s.deep, s.nb - s.deep, ax, az, kx, ky, kz)
         GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true); GLES30.glBindSampler(2, 0); GLES30.glBindSampler(3, 0); resolve(sc); GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, msFb); GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, gone, 0)
         // 4. la photo
         GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glBindVertexArray(quadVao); val hf = half!!; val ln = lens!!
@@ -176,6 +182,23 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glColorMask(true, true, true, false); GLES30.glDepthMask(false); p.f4("uFlat", kx / ky, kz / ky, f.floor, 1f); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 6, f.n)
         GLES30.glColorMask(true, true, true, true); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND); p.f4("uFlat", 0f, 0f, f.floor, 0f); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 6, f.n); GLES30.glDepthMask(false); tris += f.n * 8
     }
+    private fun motes(s: Shot, from: Int, n: Int, ax: Float, az: Float, kx: Float, ky: Float, kz: Float) {
+        if (n <= 0) return; GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glColorMask(true, true, true, false); GLES30.glDepthMask(false); common(pBit, s, ax, az, kx, ky, kz); pBit.f3("uRt", rt[0], rt[1], rt[2]); pBit.f3("uUp", up[0], up[1], up[2]); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, bitBuf); bitData.position(0); bitData.put(s.bits, from * 12, n * 12); bitData.position(0); GLES30.glBufferSubData(GLES30.GL_ARRAY_BUFFER, 0, n * 48, bitData); GLES30.glBindVertexArray(bitVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, n); GLES30.glColorMask(true, true, true, true)
+    }
+    // ------------------------------------------------------------------ l'eau de l'aquarium
+    private var pWater: Prog? = null; private var waterGen = 0; private var parched = false
+    private fun water(t: Thing, s: Shot, ax: Float, az: Float, kx: Float, ky: Float, kz: Float) {
+        if (waterGen != gen) { waterGen = gen; pWater = link(LabShaders.WATER_VS, LabShaders.waterFs()) }; val p = pWater!!; GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDepthMask(true); common(p, s, ax, az, kx, ky, kz); p.i("uScene", 9); p.f1("uDry", if (parched) 1f else 0f); draw(t.mesh); pGlass.use()
+    }
+    // ------------------------------------------------------------------ ce qui dépasse de l'eau
+    private var pDry: Prog? = null; private var dryGen = 0
+    /** Garde, dans la copie de la scène, la profondeur de ce qui trempe : la surface ne montre que ce qui est derrière elle. */
+    private fun dry(sc: Target, s: Shot, ax: Float, az: Float, kx: Float, ky: Float, kz: Float): Boolean {
+        var any = false; for (i in 0 until s.n) if (s.things[i].afloat > 0f) any = true; if (!any) return false; if (dryGen != gen) { dryGen = gen; pDry = link(LabShaders.VS, LabShaders.DRY_FS) }
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, sc.fb); GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glColorMask(false, false, false, true); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendEquation(GLES30.GL_MAX); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE)
+        val p = pDry!!; common(p, s, ax, az, kx, ky, kz); for (i in 0 until s.n) { val t = s.things[i]; if (t.afloat <= 0f) continue; one(p, t) }; GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glDisable(GLES30.GL_BLEND)
+        GLES30.glColorMask(true, true, true, true); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, msFb); pClear.use(); return true
+    }
     // ------------------------------------------------------------------ les faisceaux
     private var pRays: Prog? = null; private var raysGen = 0; private var raysVao = 0; private var raysBuf = 0
     private fun rays(q: Spectrum, s: Shot, ax: Float, az: Float, kx: Float, ky: Float, kz: Float) {
@@ -192,9 +215,10 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
     private fun common(p: Prog, s: Shot, ax: Float, az: Float, kx: Float, ky: Float, kz: Float) {
         p.use(); p.m4("uVP", vp); p.m4("uSh", shM); p.f3("uEye", s.eye[0], s.eye[1], s.eye[2]); p.f4("uKey", kx, ky, kz, 0f); p.f3("uKeyC", s.keyC[0] * s.dim, s.keyC[1] * s.dim, s.keyC[2] * s.dim); p.f4("uPool", s.pool[0], s.pool[1], 0.21f, 0.020f)
         p.f4("uFocus", fw[0], fw[1], fw[2], s.focus); p.f4("uCoc", s.free, s.farBlur, s.nearBlur, 0f); p.f1("uTime", s.time); p.v4("uLampP", s.lampP, 3); p.v4("uLampC", s.lampC, 3); p.f4("uAoBox", ax, -3.0f, 1f / AOW, 1f / AOH)
-        p.f1("uRoom", s.room); p.i("uMat", 0); p.i("uEnv", 1); p.i("uShT", 2); p.i("uShD", 3); p.i("uAoN", 4); p.i("uAoW", 5); val l = p["uSH"]; if (l >= 0) GLES30.glUniform4fv(l, 9, sh9, 0)
+        pondTo(p, s); p.f1("uRoom", s.room); p.i("uMat", 0); p.i("uEnv", 1); p.i("uShT", 2); p.i("uShD", 3); p.i("uAoN", 4); p.i("uAoW", 5); val l = p["uSH"]; if (l >= 0) GLES30.glUniform4fv(l, 9, sh9, 0)
     }
-    private fun one(p: Prog, t: Thing) { p.m4("uM", t.m); p.v4("uTint", t.tint); p.v4("uGlow", t.glow); p.v4("uCut", t.cut); draw(t.mesh) }
+    private fun pondTo(p: Prog, s: Shot) { p.v4("uPondB", s.pondB); if (s.pondB[3] > 0.5f) { p.v4("uPondA", s.pondA); p.v4("uRing", s.rings, 12) } }
+    private fun one(p: Prog, t: Thing) { p.f1("uAir", t.air); p.m4("uM", t.m); p.v4("uTint", t.tint); p.v4("uGlow", t.glow); p.v4("uCut", t.cut); draw(t.mesh) }
 
     // ------------------------------------------------------------------ la mousse sur la carte graphique
     private inner class FoamGl(val foam: Foam) {

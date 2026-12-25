@@ -27,10 +27,22 @@
     <string name="lab_say_no_foil">L’aluminium brille comme le fer, mais il ne colle pas !</string>
     <string name="lab_say_no_glass">Le verre ne colle pas.</string>
     <string name="lab_say_home_magnet">Pour de vrai, avec un grand : prends un aimant de frigo, et cherche ce qui colle dans la maison !</string>
-    <string name="lab_say_rainbow">Fais tourner le prisme de verre dans la lumière. Trouves-tu l’arc-en-ciel ?</string>
+    <string name="lab_say_rainbow">La lumière blanche traverse le verre, et voilà des couleurs. Tourne le prisme pour les faire danser !</string>
     <string name="lab_say_colours">Un arc-en-ciel ! Toutes ces couleurs se cachaient dans la lumière blanche.</string>
     <string name="lab_say_water">L’eau aussi fait tourner la lumière, et des couleurs apparaissent au bord.</string>
     <string name="lab_say_mix">Deux lumières ensemble font une nouvelle couleur !</string>
     <string name="lab_say_white">Le rouge, le vert et le bleu ensemble font de la lumière blanche !</string>
     <string name="lab_say_home_rainbow">Pour de vrai, avec un grand : pose un verre d’eau au soleil, sur une feuille blanche, et cherche les couleurs !</string>
+    <string name="lab_say_tank">Qu’est-ce qui flotte, qu’est-ce qui coule ? Mets tout dans l’eau !</string>
+    <string name="lab_say_cork">Le bouchon de liège flotte, il est très léger.</string>
+    <string name="lab_say_apple">La pomme flotte : il y a de l’air dedans.</string>
+    <string name="lab_say_block">Le morceau de bois flotte.</string>
+    <string name="lab_say_pebble">Le caillou coule.</string>
+    <string name="lab_say_iron_key">La clé en fer coule.</string>
+    <string name="lab_say_ball">La bille est petite, mais elle coule !</string>
+    <string name="lab_say_lump">La boule de pâte à modeler coule. Touche-la pour en faire un bateau !</string>
+    <string name="lab_say_boat">La même pâte flotte ! Un bateau creux pousse beaucoup d’eau, et l’eau le porte.</string>
+    <string name="lab_say_overload">Trop de billes : l’eau entre et le bateau coule !</string>
+    <string name="lab_say_all_wet">Bravo, tu as tout essayé !</string>
+    <string name="lab_say_home_tank">Pour de vrai, avec un grand : remplis un saladier d’eau, et fais un bateau en pâte à modeler !</string>
 </resources>

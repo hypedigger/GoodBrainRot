@@ -98,14 +98,16 @@ import kotlin.random.Random
 internal const val LAB_SEEN = "lab_seen"
 
 /** Ce qu'on dit en arrivant devant une expérience ; ce qu'on dit et montre pour la refaire à la maison. */
-private val Lab.intro: Int get() = when (this) { Lab.VOLCANO -> R.string.lab_say_volcano; Lab.MAGNET -> R.string.lab_say_magnet; Lab.RAINBOW -> R.string.lab_say_rainbow }
-private val Lab.home: Int get() = when (this) { Lab.VOLCANO -> R.string.lab_say_home_volcano; Lab.MAGNET -> R.string.lab_say_home_magnet; Lab.RAINBOW -> R.string.lab_say_home_rainbow }
-private val Lab.picture: Int get() = when (this) { Lab.VOLCANO -> R.drawable.lab_home_volcano; Lab.MAGNET -> R.drawable.lab_home_magnet; Lab.RAINBOW -> R.drawable.lab_home_rainbow }
+private val Lab.intro: Int get() = when (this) { Lab.VOLCANO -> R.string.lab_say_volcano; Lab.MAGNET -> R.string.lab_say_magnet; Lab.RAINBOW -> R.string.lab_say_rainbow; Lab.TANK -> R.string.lab_say_tank }
+private val Lab.home: Int get() = when (this) { Lab.VOLCANO -> R.string.lab_say_home_volcano; Lab.MAGNET -> R.string.lab_say_home_magnet; Lab.RAINBOW -> R.string.lab_say_home_rainbow; Lab.TANK -> R.string.lab_say_home_tank }
+private val Lab.picture: Int get() = when (this) { Lab.VOLCANO -> R.drawable.lab_home_volcano; Lab.MAGNET -> R.drawable.lab_home_magnet; Lab.RAINBOW -> R.drawable.lab_home_rainbow; Lab.TANK -> R.drawable.lab_home_tank }
 private val Find.say: Int get() = when (this) { Find.BURP -> R.string.lab_say_burp; Find.VOLCANO -> R.string.lab_say_full; Find.FLOOD -> R.string.lab_say_flood; Find.FIZZ -> R.string.lab_say_fizz
     Find.IRON -> R.string.lab_say_iron; Find.CHAIN -> R.string.lab_say_chain; Find.ALL_IRON -> R.string.lab_say_all_iron; Find.FIELD -> R.string.lab_say_field
-    Find.RAINBOW -> R.string.lab_say_colours; Find.WATER -> R.string.lab_say_water; Find.MIX -> R.string.lab_say_mix; Find.WHITE -> R.string.lab_say_white }
+    Find.RAINBOW -> R.string.lab_say_colours; Find.WATER -> R.string.lab_say_water; Find.MIX -> R.string.lab_say_mix; Find.WHITE -> R.string.lab_say_white
+    Find.CLAY_BOAT -> R.string.lab_say_boat; Find.OVERLOAD -> R.string.lab_say_overload; Find.ALL_WET -> R.string.lab_say_all_wet }
 private val Word.say: Int get() = when (this) { Word.CLIP -> R.string.lab_say_clip; Word.KEY -> R.string.lab_say_key; Word.NAIL -> R.string.lab_say_nail; Word.NUT -> R.string.lab_say_nut; Word.TOP -> R.string.lab_say_top; Word.CAP -> R.string.lab_say_cap; Word.FOIL -> R.string.lab_say_foil; Word.MARBLE -> R.string.lab_say_marble
-    Word.NO_WOOD -> R.string.lab_say_no_wood; Word.NO_PLASTIC -> R.string.lab_say_no_plastic; Word.NO_FOIL -> R.string.lab_say_no_foil; Word.NO_GLASS -> R.string.lab_say_no_glass }
+    Word.NO_WOOD -> R.string.lab_say_no_wood; Word.NO_PLASTIC -> R.string.lab_say_no_plastic; Word.NO_FOIL -> R.string.lab_say_no_foil; Word.NO_GLASS -> R.string.lab_say_no_glass
+    Word.CORK -> R.string.lab_say_cork; Word.APPLE -> R.string.lab_say_apple; Word.BLOCK -> R.string.lab_say_block; Word.PEBBLE -> R.string.lab_say_pebble; Word.IRON_KEY -> R.string.lab_say_iron_key; Word.BALL -> R.string.lab_say_ball; Word.LUMP -> R.string.lab_say_lump }
 /** Les découvertes après lesquelles on propose de recommencer en vrai. */
 private val Find.whole: Boolean get() = this != Find.BURP && this != Find.IRON && this != Find.MIX
 

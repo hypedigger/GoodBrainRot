@@ -18,19 +18,20 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
     private val tall = st.tall; private val cz = if (tall) 1.12f else 0.90f; private val R = RainbowProps.R
     // ---- le faisceau blanc
     private val sx = if (tall) -1.42f else -1.72f; private val sz = cz + (if (tall) 1.22f else 0.92f); private val dx: Float; private val dz: Float
-    private val fan = Fan(40, 4); private val sp = Spectrum(9000); private val prism = Optic(false); private val glass = Optic(true); private var round = false
+    private val fan = Fan(40, 5); private val sp = Spectrum(9000); private val prism = Optic(false); private val glass = Optic(true); private var round = false
     /** 0 : à sa place de repos ; 1 : dans la lumière. */
     private var kp = 1f; private var kg = 0f; private var slide = 0f; private val parkX = if (tall) -0.62f else -2.95f; private val parkZ = if (tall) 3.06f else 0.60f; private var rest = 0f
     private var push = 0f; private var drawnTurn = 0f; private var reach = 0f; private var got = 0f; private var used = false
     // ---- les lampes de couleur : ronds sur l'écran, en (angle, hauteur)
     private val on = BooleanArray(3); private val glow = FloatArray(3); private val ang = floatArrayOf(-0.62f, 0.02f, 0.66f); private val high = floatArrayOf(1.10f, 1.10f, 1.10f); private val flat = FloatArray(3); private var mixed = 0
     private val tx = FloatArray(3) { if (tall) 0.46f + it * 0.62f else 2.42f + it * 0.62f }; private val tz = if (tall) 3.10f else 1.35f
-    private var grab = NONE; private var which = 0; private var fx = 0f; private var fy = 0f; private var ox = 0f; private var oy = 0f; private val o3 = FloatArray(3); private val was = FloatArray(12) { 99f }; private var last = false
+    private var grab = NONE; private var which = 0; private var fx = 0f; private var fy = 0f; private var ox = 0f; private var oy = 0f; private val o3 = FloatArray(3); private val was = FloatArray(12) { 99f }; private var last = false; private val keep = FloatArray(40); private val hat = FloatArray(40); private val mids = Array(40) { FloatArray(5) }
 
     init {
         val l = hypot(sx, sz - cz); dx = -sx / l; dz = (cz - sz) / l
-        // on commence là où la lumière traverse sans s'ouvrir : l'arc-en-ciel est à trouver
-        var best = 9f; for (k in 0 until 80) { prism.x = 0f; prism.z = cz; prism.turn = k * TAU / 240; fan.trace(prism, sx, sz, dx, dz, WIDE, 0f, cz, R); val s = spread() + (if (fan.bright < 0.55f) 5f else 0f) + abs(k - 40) * 0.0004f; if (s < best) { best = s; rest = prism.turn } }
+        // on commence avec un large arc-en-ciel bien clair, au milieu de l'écran
+        var best = -9f; for (k in 0 until 360) { prism.x = 0f; prism.z = cz; prism.turn = k * TAU / 360; fan.trace(prism, sx, sz, dx, dz, WIDE, 0f, cz, R); var on = 0; var mid = 0f; val m = fan.rays / 2; for (c in 0 until fan.colours) { val p = fan.paths[c][m]; val a = angle(p.x[p.n - 1], p.z[p.n - 1]); if (p.n == 4 && p.power > 0.35f && abs(a) < 0.95f && fan.paths[c][0].n == 4 && fan.paths[c][fan.rays - 1].n == 4) { on++; mid += a / fan.colours } }
+            if (on < fan.colours) continue; val q = min(spread(), 0.62f) + 0.30f * fan.bright - 0.12f * abs(mid); if (q > best) { best = q; rest = prism.turn } }
         prism.turn = rest; light()
     }
     override val messy: Boolean get() = on.any { it } || round
@@ -79,8 +80,8 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
 
     // ------------------------------------------------------------------ la lumière, morceau par morceau
     private fun v(x: Float, y: Float, z: Float, e: Float, r: Float, g: Float, b: Float, s: Float) { val o = sp.v; if (sp.n >= sp.max) return; o.put(x); o.put(y); o.put(z); o.put(e); o.put(r); o.put(g); o.put(b); o.put(s); sp.n++ }
-    private fun floor(p: Path, q: Path, i: Int, e0: Float, e1: Float, r: Float, g: Float, b: Float, s0: Float, s1: Float) {
-        val y = 0.014f; v(p.x[i], y, p.z[i], e0, r, g, b, s0); v(q.x[i], y, q.z[i], e1, r, g, b, s0); v(q.x[i + 1], y, q.z[i + 1], e1, r, g, b, s1); v(p.x[i], y, p.z[i], e0, r, g, b, s0); v(q.x[i + 1], y, q.z[i + 1], e1, r, g, b, s1); v(p.x[i + 1], y, p.z[i + 1], e0, r, g, b, s1)
+    private fun floor(p: Path, q: Path, i: Int, e0: Float, e1: Float, r: Float, g: Float, b: Float, s0: Float, s1: Float, f0: Float = e0, f1: Float = e1) {
+        val y = 0.014f; v(p.x[i], y, p.z[i], e0, r, g, b, s0); v(q.x[i], y, q.z[i], e1, r, g, b, s0); v(q.x[i + 1], y, q.z[i + 1], f1, r, g, b, s1); v(p.x[i], y, p.z[i], e0, r, g, b, s0); v(q.x[i + 1], y, q.z[i + 1], f1, r, g, b, s1); v(p.x[i + 1], y, p.z[i + 1], f0, r, g, b, s1)
     }
     /** Le faisceau dans l'air : à peine visible, de la table jusqu'à sa hauteur. */
     private fun air(p: Path, i: Int, r: Float, g: Float, b: Float, s0: Float, s1: Float) {
@@ -97,12 +98,15 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
     private fun light() {
         // rien n'a bougé : la lumière d'avant sert encore
         val o = if (round) glass else prism; var k0 = same(0, o.x) and same(1, o.z) and same(2, o.turn); for (k in 0..2) k0 = k0 and same(3 + k * 3, ang[k]) and same(4 + k * 3, high[k]) and same(5 + k * 3, glow[k]); if (k0 && was[2] == o.turn && sp.n > 0 && last == round) return; last = round; fan.trace(o, sx + dx * 0.02f, sz + dz * 0.02f, dx, dz, WIDE, 0f, cz, R); reach = spread(); sp.v.clear(); sp.n = 0; val end1 = fan.rays - 1; val m = fan.rays / 2; val gain = min(4.2f, 1f + reach * R / WIDE * 0.42f)
+        for (c in 0 until fan.colours) { val p = fan.paths[c][m]; val o = mids[c]; o[0] = p.x[p.n - 1]; o[1] = p.z[p.n - 1]; o[2] = p.n.toFloat(); o[3] = p.dx; o[4] = p.dz }; for (c in 0 until fan.colours) join(c)
+        // une couleur seule qui rebondit dans le verre s'éteint : on ne montre un chemin que si presque toutes les couleurs le suivent
+        for (c in 0 until fan.colours) { val a = fan.paths[c][m]; var with = 0; for (d in 0 until fan.colours) { val b = fan.paths[d][m]; if (b.n == a.n && a.dx * b.dx + a.dz * b.dz > 0.3f) with++ }; keep[c] = ss(0.40f, 0.75f, with / fan.colours.toFloat()) }; for (c in 0 until fan.colours) for (p in fan.paths[c]) p.power *= keep[c]
         for (c in 0 until fan.colours) { val ps = fan.paths[c]; val r = fan.tints[c * 3]; val g = fan.tints[c * 3 + 1]; val b = fan.tints[c * 3 + 2]
-            for (k in 0 until end1) { val p = ps[k]; val q = ps[k + 1]; val e0 = 2f * k / end1 - 1; val e1 = 2f * (k + 1) / end1 - 1; val same = p.n == q.n && p.dx * q.dx + p.dz * q.dz > (if (round) 0.80f else 0.985f)
+            for (k in 0 until end1) { val p = ps[k]; val q = ps[k + 1]; val e0 = 2f * k / end1 - 1; val e1 = 2f * (k + 1) / end1 - 1; val f0 = mixf(e0, 0.62f + 0.38f * abs(e0), hat[c]); val f1 = mixf(e1, 0.62f + 0.38f * abs(e1), hat[c]); val same = p.n == q.n && p.dx * q.dx + p.dz * q.dz > (if (round) 0.80f else 0.985f)
                 // deux rayons voisins restent une bande tant qu'ils suivent le même chemin
                 for (i in 0 until min(p.n, q.n) - 1) { val end = i == p.n - 2 || i == q.n - 2; if (i > 0 && (if (end) !same else hypot(p.x[i + 1] - q.x[i + 1], p.z[i + 1] - q.z[i + 1]) > 0.30f)) break
-                    val w = if (end && p.through) sat(WIDE / end1 / max(1e-3f, hypot(p.x[i + 1] - q.x[i + 1], p.z[i + 1] - q.z[i + 1]))) else 1f; val s = 0.80f * (if (i == 0) 1f else p.power); floor(p, q, i, e0, e1, r, g, b, s, s * (if (end && p.through) gain * mixf(0.45f, 1f, w) else 1f) * (if (end) out(p.x[i + 1], p.z[i + 1]) else 1f)) }
-                if (same && p.power > 0.02f) { var a0 = angle(p.x[p.n - 1], p.z[p.n - 1]); var a1 = angle(q.x[q.n - 1], q.z[q.n - 1]); if (abs(a1 - a0) < 0.6f) { val w = abs(a1 - a0); if (w < 0.012f) { val c1 = (a0 + a1) / 2; a0 = c1 - 0.006f; a1 = c1 + 0.006f }; wall(a0, a1, e0, e1, r, g, b, 0.95f * p.power * gain * mixf(0.40f, 1f, sat(WIDE / end1 / (w * R + 1e-3f)))) } } }
+                    val w = if (end && p.through) sat(WIDE / end1 / max(1e-3f, hypot(p.x[i + 1] - q.x[i + 1], p.z[i + 1] - q.z[i + 1]))) else 1f; val s = 0.80f * (if (i == 0) 1f else p.power); floor(p, q, i, e0, e1, r, g, b, s, s * (if (end && p.through) gain * mixf(0.45f, 1f, w) else 1f) * (if (end) out(p.x[i + 1], p.z[i + 1]) else 1f), if (end) f0 else e0, if (end) f1 else e1) }
+                if (same && p.power > 0.02f) { var a0 = angle(p.x[p.n - 1], p.z[p.n - 1]); var a1 = angle(q.x[q.n - 1], q.z[q.n - 1]); if (abs(a1 - a0) < 0.6f) { val w = abs(a1 - a0); if (w < 0.003f && hat[c] < 0.01f) { val c1 = (a0 + a1) / 2; a0 = c1 - 0.0015f; a1 = c1 + 0.0015f }; wall(a0, a1, f0, f1, r, g, b, 0.95f * p.power * gain * mixf(0.40f, 1f, sat(WIDE / end1 / (w * R + 1e-3f)))) } } }
             val p = ps[m]; for (i in 0 until p.n - 1) { if (i > 0 && i < p.n - 2) continue; val s = 0.10f * (if (i == 0) 1f else p.power); air(p, i, r, g, b, s, s * (if (i > 0) gain else 1f)) } }
         val p = fan.mirror[0]; val q = fan.mirror[1]; if (p.power > 0f && q.power > 0f && p.n == 3 && q.n == 3 && p.dx * q.dx + p.dz * q.dz > 0.9f) { val s = min(0.55f, p.power * 1.6f); floor(p, q, 1, -1f, 1f, 1f, 1f, 1f, s, s * 0.8f * out(p.x[2], p.z[2])); wall(angle(p.x[2], p.z[2]), angle(q.x[2], q.z[2]), -1f, 1f, 1f, 1f, 1f, s) }
         for (k in 0..2) if (glow[k] > 0.01f) { val r = if (k == 0) 1f else 0.02f; val g = if (k == 1) 1f else if (k == 2) 0.10f else 0.02f; val b = if (k == 2) 1f else 0.02f; val s = 0.90f * glow[k]; val n = 40; val f = R - 0.010f
@@ -110,6 +114,18 @@ internal class RainbowPlay(st: LabStage) : Play(st) {
                 // le cône dans l'air
                 if (i % 2 == 0) { val t = nose(k); v(t[0], t[1], t[2], 0f, r, g, b, 0.030f * glow[k]); v(sn(u) * f, high[k] + sn(a) * SPOT, cz - cs(u) * f, 0f, r, g, b, 0.012f * glow[k]); val a2 = (i + 2) * TAU / n; val w2 = ang[k] + cs(a2) * SPOT / R; v(sn(w2) * f, high[k] + sn(a2) * SPOT, cz - cs(w2) * f, 0f, r, g, b, 0.012f * glow[k]) } } }
         sp.v.clear()
+    }
+    /**
+     * Deux couleurs voisines qui s'écartent : chaque bande devient une bosse douce qui va jusqu'au milieu de ses voisines (ou un
+     * nombre rond de fois plus loin). Leur somme est alors égale partout, et l'arc-en-ciel reste continu quelle que soit sa largeur.
+     */
+    private fun join(c: Int) {
+        val ps = fan.paths[c]; val e = fan.rays - 1; val m = e / 2; val mid = ps[m]; hat[c] = 0f; if (!mid.through) return; val a = if (ps[0].n == mid.n) ps[0] else mid; val b = if (ps[e].n == mid.n) ps[e] else mid; val wide = if (a === mid || b === mid) 1f else 2f; if (a === b) return; val l = mid.n - 1; val x = mids[c][0]; val z = mids[c][1]; val sx = a.x[l] - b.x[l]; val sz = a.z[l] - b.z[l]
+        // vers la voisine de chaque côté ; au bout de l'arc-en-ciel, le même écart de l'autre côté
+        var ux = 0f; var uz = 0f; var vx = 0f; var vz = 0f; var n = 0
+        for (d in intArrayOf(-1, 1)) { val o = mids.getOrNull(c + d) ?: continue; if (o[2] != a.n.toFloat() || o[3] * a.dx + o[4] * a.dz < 0.9f) continue; val gx = o[0] - x; val gz = o[1] - z; if (hypot(gx, gz) > 0.5f) continue; if (gx * sx + gz * sz > 0f) { ux = gx; uz = gz; n = n or 1 } else { vx = gx; vz = gz; n = n or 2 } }
+        if (n == 0) return; if (n == 2) { ux = -vx; uz = -vz } else if (n == 1) { vx = -ux; vz = -uz }; val half = hypot(sx, sz) / wide; val g = (hypot(ux, uz) + hypot(vx, vz)) / 2; if (g < 1e-5f) return; hat[c] = ss(0.06f, 0.20f, g / max(half, 1e-5f)); if (hat[c] <= 0f) return
+        val times = max(1f, kotlin.math.ceil(half / g - 0.02f)); for (k in 0..e) { if (ps[k].n != mid.n) { if (hat[c] < 0.5f) continue; for (j in 0 until l) { ps[k].x[j] = if (j == 0) ps[k].x[0] else mid.x[j]; ps[k].z[j] = if (j == 0) ps[k].z[0] else mid.z[j] }; ps[k].x[l] = x; ps[k].z[l] = z; ps[k].n = mid.n; ps[k].power = mid.power; ps[k].dx = mid.dx; ps[k].dz = mid.dz; ps[k].through = true }; val t = (2f * k / e - 1); val q = abs(t) * times; ps[k].x[l] = mixf(ps[k].x[l], x + (if (t < 0f) ux else vx) * q, hat[c]); ps[k].z[l] = mixf(ps[k].z[l], z + (if (t < 0f) uz else vz) * q, hat[c]) }
     }
     /** Les arêtes du cristal accrochent la lumière. */
     private val shine = Spectrum(400); private val top = FloatArray(6)

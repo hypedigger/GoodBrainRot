@@ -27,10 +27,22 @@
     <string name="lab_say_no_foil">L’alluminio brilla come il ferro, ma non si attacca!</string>
     <string name="lab_say_no_glass">Il vetro non si attacca.</string>
     <string name="lab_say_home_magnet">Per davvero, con un grande: prendi una calamita del frigo e cerca che cosa si attacca in casa!</string>
-    <string name="lab_say_rainbow">Gira il prisma di vetro nella luce. Trovi l’arcobaleno?</string>
+    <string name="lab_say_rainbow">La luce bianca attraversa il vetro ed ecco i colori. Gira il prisma per farli ballare!</string>
     <string name="lab_say_colours">Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.</string>
     <string name="lab_say_water">Anche l’acqua piega la luce, e sul bordo appaiono dei colori.</string>
     <string name="lab_say_mix">Due luci insieme fanno un nuovo colore!</string>
     <string name="lab_say_white">Rosso, verde e blu insieme fanno la luce bianca!</string>
     <string name="lab_say_home_rainbow">Per davvero, con un grande: metti un bicchiere d’acqua al sole, su un foglio bianco, e cerca i colori!</string>
+    <string name="lab_say_tank">Che cosa galleggia e che cosa affonda? Metti tutto nell’acqua!</string>
+    <string name="lab_say_cork">Il tappo di sughero galleggia, è molto leggero.</string>
+    <string name="lab_say_apple">La mela galleggia: dentro c’è dell’aria.</string>
+    <string name="lab_say_block">Il pezzo di legno galleggia.</string>
+    <string name="lab_say_pebble">Il sasso affonda.</string>
+    <string name="lab_say_iron_key">La chiave di ferro affonda.</string>
+    <string name="lab_say_ball">La biglia è piccola, ma affonda!</string>
+    <string name="lab_say_lump">La palla di plastilina affonda. Toccala per farne una barca!</string>
+    <string name="lab_say_boat">La stessa plastilina galleggia! Una barca cava sposta tanta acqua, e l’acqua la sostiene.</string>
+    <string name="lab_say_overload">Troppe biglie: l’acqua entra e la barca affonda!</string>
+    <string name="lab_say_all_wet">Bravo, hai provato tutto!</string>
+    <string name="lab_say_home_tank">Per davvero, con un grande: riempi una ciotola d’acqua e fai una barca di plastilina!</string>
 </resources>

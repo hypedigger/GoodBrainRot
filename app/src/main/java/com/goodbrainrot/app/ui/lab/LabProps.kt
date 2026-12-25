@@ -158,5 +158,5 @@ internal object Props {
     /** Un filet qui tombe : largeur 1 en haut, plus mince en bas, de 0 à 1 le long de y. */
     val stream by lz { crease = -1f; look(0xFFFFFF, Mat.DUST, 0.05f); val p = FloatArray(26); for (k in 0..12) { val v = k / 12f; p[2 * k] = (1f - 0.55f * ss(0f, 0.7f, v)) * (1f + 0.03f * sn(v * 11f)); p[2 * k + 1] = v }; lathe(*p, seg = 14) }
 
-    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rackLow; rackTall; MagnetProps.warm(); RainbowProps.warm(); mound; sponge; blob; pool }
+    fun warm() { front; shelfLow; shelfTall; cap; pond; stream; benchLow; benchTall; volcano; tree; pebble; cup; carafe; flask; spout; vial; cork; rackLow; rackTall; MagnetProps.warm(); RainbowProps.warm(); TankProps.warm(); mound; sponge; blob; pool }
 }
