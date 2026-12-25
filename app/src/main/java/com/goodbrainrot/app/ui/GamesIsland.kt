@@ -899,13 +899,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
                             if (!moved) break
                         }
                         bottom = maxOf(bottom, topLimit + ph).let { if (landscape) it.coerceAtMost(base) else it }
-                        // plus de place sous l'enseigne : elle passe sous celles qu'elle recouvrirait
+                        // plus de place sous l'enseigne : elle passe juste sous celles qu'elle recouvrirait (celles d'en bas ne comptent pas)
                         var down = bottom
                         for (pass in 0 until 5) {
                             var moved = false
                             for (q in 0 until np) {
-                                val qy1 = placed[q * 4 + 3]
-                                if (x0 < placed[q * 4 + 2] + gapPx && x1 > placed[q * 4] - gapPx && down - ph < qy1 + gapPx && down > placed[q * 4 + 1] - gapPx) { down = qy1 + gapPx + ph; moved = true }
+                                val qy1 = placed[q * 4 + 3]; if (placed[q * 4 + 1] > base - ph * 0.5f) continue
+                                if (x0 < placed[q * 4 + 2] + gapPx && x1 > placed[q * 4] - gapPx && down - ph < qy1 && down > placed[q * 4 + 1]) { down = qy1 + px + ph; moved = true }
                             }
                             if (!moved) break
                         }
