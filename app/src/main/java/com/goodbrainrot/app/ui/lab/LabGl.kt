@@ -70,7 +70,7 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
 
     // ------------------------------------------------------------------ mise en route
     fun create(tier: Int, room: LabRoom) {
-        gen++; this.tier = tier; own = emptyList(); scene = null; foamGl = null; val t0 = System.nanoTime()
+        gen = GENS.incrementAndGet(); live.clear(); texs.clear(); progs.clear(); shown = 0; this.tier = tier; own = emptyList(); scene = null; foamGl = null; val t0 = System.nanoTime()
         programs(); val sh = LabShaders
         pShadow = link(sh.VS, sh.SHADOW_FS); pAo = link(sh.VS, sh.AO_FS); pFoamSh = link(sh.FOAM_VS, sh.SHADOW_FS); pGlass = link(sh.VS_EDGE, sh.glassFs()); pClear = link(sh.VS_EDGE, sh.clearFs()); pBack = link(sh.BACK_VS, sh.BACK_FS); pBit = link(sh.BIT_VS, sh.BIT_FS); pHalf = link(sh.QUAD_VS, sh.HALF_FS); pLens = link(sh.QUAD_VS, sh.LENS_FS); pGlow = link(sh.QUAD_VS, sh.GLOW_FS); pLast = link(sh.QUAD_VS, sh.LAST_FS)
         val q = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()); for (f in floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)) q.putFloat(f); q.flip(); quad = buffer(GLES30.GL_ARRAY_BUFFER, q, 32); quadVao = vao(); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
@@ -87,7 +87,7 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
     private fun shadowMap() { shSize = if (tier >= 2) 2048 else 1024; if (shFb == 0 || gen != shGen) { shGen = gen; GLES30.glGenFramebuffers(1, tmp, 0); shFb = tmp[0]; shTex = 0 }; if (shTex != 0) { tmp[0] = shTex; GLES30.glDeleteTextures(1, tmp, 0) }; shTex = tex(GLES30.GL_TEXTURE_2D); GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, 1, GLES30.GL_DEPTH_COMPONENT24, shSize, shSize); wrap(GLES30.GL_TEXTURE_2D, GLES30.GL_CLAMP_TO_EDGE, false); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, shFb); GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_DEPTH_ATTACHMENT, GLES30.GL_TEXTURE_2D, shTex, 0); GLES30.glDrawBuffers(1, intArrayOf(GLES30.GL_NONE), 0); GLES30.glReadBuffer(GLES30.GL_NONE); check("shadow") }
     private var shGen = 0
     /** Niveau de qualité : 0 (petit appareil) à 3. */
-    fun quality(t: Int) { if (t == tier) return; val soft = (tier >= 1) != (t >= 1); val sh = (tier >= 2) != (t >= 2); tier = t; if (soft) programs(); if (sh) shadowMap(); resize(fullW, fullH) }
+    fun quality(t: Int) { if (t == tier) return; val soft = (tier >= 1) != (t >= 1); val sh = (tier >= 2) != (t >= 2); tier = t; free(); if (soft) programs(); if (sh) shadowMap(); resize(fullW, fullH) }
     private var fullW = 1; private var fullH = 1
     fun resize(fw: Int, fh: Int) {
         fullW = max(1, fw); fullH = max(1, fh); val cap = intArrayOf(620, 820, 1080, 1440)[tier]; val k = min(1f, cap / min(fullW, fullH).toFloat()); w = max(8, (fullW * k).toInt()); h = max(8, (fullH * k).toInt())
@@ -119,7 +119,7 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
             for (j in 0..7) for (i in 0..7) { val a = (i + 0.5) / 4 - 1; val b = (j + 0.5) / 4 - 1; var x = d[0] + d[3] * a + d[6] * b; var y = d[1] + d[4] * a + d[7] * b; var z = d[2] + d[5] * a + d[8] * b; val l = sqrt(x * x + y * y + z * z); x /= l; y /= l; z /= l; val wt = 1.0 / (l * l * l); tot += wt
                 val bs = doubleArrayOf(0.282095, 0.488603 * y, 0.488603 * z, 0.488603 * x, 1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3 * z * z - 1), 1.092548 * x * z, 0.546274 * (x * x - y * y)); for (k in 0..2) { val s = (px.get((j * 8 + i) * 4 + k).toInt() and 255) / 255.0; val e = s * s * LabShaders.ENV_MAX * wt; for (q in 0..8) c[q][k] += e * bs[q] } } }
         val band = doubleArrayOf(1.0, 2.0 / 3, 2.0 / 3, 2.0 / 3, 0.25, 0.25, 0.25, 0.25, 0.25); val bas = doubleArrayOf(0.282095, 0.488603, 0.488603, 0.488603, 1.092548, 1.092548, 0.315392, 1.092548, 0.546274); for (q in 0..8) for (k in 0..2) sh9[q * 4 + k] = (c[q][k] * 4 * Math.PI / tot * band[q] * bas[q]).toFloat() * room.lift * room.cool[k]
-        tmp[0] = raw; GLES30.glDeleteTextures(1, tmp, 0); tmp[0] = fb; GLES30.glDeleteFramebuffers(1, tmp, 0); tmp[0] = dep; GLES30.glDeleteRenderbuffers(1, tmp, 0); GLES30.glDeleteProgram(p.id); GLES30.glDeleteProgram(sm.id); for (t in room.things) drop(t.mesh)
+        tmp[0] = raw; GLES30.glDeleteTextures(1, tmp, 0); tmp[0] = fb; GLES30.glDeleteFramebuffers(1, tmp, 0); tmp[0] = dep; GLES30.glDeleteRenderbuffers(1, tmp, 0); GLES30.glDeleteProgram(p.id); GLES30.glDeleteProgram(sm.id); for (t in room.things) { drop(t.mesh); live.remove(t.mesh) }
         say("room light %.3f %.3f %.3f".format(sh9[0], sh9[1], sh9[2]))
     }
 
@@ -127,28 +127,28 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
     /** Prépare le regard (sert aussi à savoir ce que le doigt touche). */
     fun aim(s: Shot, asp: Float) { camera(s, asp, proj, view, vp) }
     fun draw(s: Shot) {
-        val sc = scene ?: return; aim(s, w / h.toFloat()); tris = 0
+        val sc = scene ?: return; aim(s, w / h.toFloat()); tris = 0; if (++shown % 60 == 0) sweep(); if (s.foam == null) free()
         for (k in 0..2) { fw[k] = -view[2 + 4 * k]; rt[k] = view[4 * k]; up[k] = view[1 + 4 * k] }
         val kl = 1f / sqrt(s.key[0] * s.key[0] + s.key[1] * s.key[1] + s.key[2] * s.key[2]); val kx = s.key[0] * kl; val ky = s.key[1] * kl; val kz = s.key[2] * kl
         Matrix.setLookAtM(shV, 0, s.shAt[0] + kx * 9f, s.shAt[1] + ky * 9f, s.shAt[2] + kz * 9f, s.shAt[0], s.shAt[1], s.shAt[2], 0f, 0f, -1f); Matrix.orthoM(shP, 0, -s.shR, s.shR, -s.shR, s.shR, 2f, 17f); Matrix.multiplyMM(shM, 0, shP, 0, shV, 0)
-        val fg = s.foam?.let { f -> (foamGl?.takeIf { it.foam === f } ?: FoamGl(f).also { foamGl = it }).also { it.send() } }
+        val fg = s.foam?.let { f -> (foamGl?.takeIf { it.foam === f } ?: run { free(); FoamGl(f).also { foamGl = it } }).also { it.send() } }
         val froth = fg != null && fg.foam.live > 0   // sans mousse, rien à dessiner
         // 1. ombre
         GLES30.glDisable(GLES30.GL_BLEND); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_CULL_FACE)
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, shFb); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.5f, 3f); pShadow.use(); pShadow.m4("uVP", shM)
-        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast < 0.9f || t.how == How.GLASS || t.how == How.CLEAR || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER) continue; pShadow.m4("uM", t.m); draw(t.mesh) }
+        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast < 0.9f || t.how == How.GLASS || t.how == How.CLEAR || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER) continue; pShadow.m4("uM", t.m); draw(kind(t.mesh)) }
         if (froth && fg != null) { pFoamSh.use(); pFoamSh.m4("uVP", shM); fg.bindTo(pFoamSh, 8); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoamSh.i("uBillow", 13); pFoamSh.f1("uTime", s.time); fg.draw() }; GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
         // 2. vue de dessous : l'axe z de la carte est la hauteur, le plus bas gagne
         val ax = s.shAt[0] - AOW / 2; val az = -3.0f; aoM.fill(0f); aoM[0] = 2f / AOW; aoM[12] = -1f - ax * 2f / AOW; aoM[9] = 2f / AOH; aoM[13] = -1f - az * 2f / AOH; aoM[6] = 0.4f; aoM[14] = -0.9f; aoM[15] = 1f
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, ao0.fb); GLES30.glViewport(0, 0, ao0.w, ao0.h); GLES30.glDisable(GLES30.GL_DEPTH_TEST); GLES30.glClearColor(0f, 0f, 0f, 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendEquation(GLES30.GL_MAX); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE); pAo.use(); pAo.m4("uVP", aoM)
-        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast <= 0f || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER || t.m[14] < -1.8f && t.m[13] > 1.5f) continue; pAo.m4("uM", t.m); val g = if (t.how == How.GLASS || t.how == How.CLEAR) 0.45f else 1f; pAo.f4("uTint", t.tint[0], t.tint[1], t.tint[2], t.cast.coerceAtMost(1f) * g); draw(t.mesh) }
+        for (i in 0 until s.n) { val t = s.things[i]; if (t.cast <= 0f || t.how == How.BEAM || t.how == How.BENCH || t.how == How.MASK || t.how == How.WATER || t.m[14] < -1.8f && t.m[13] > 1.5f) continue; pAo.m4("uM", t.m); val g = if (t.how == How.GLASS || t.how == How.CLEAR) 0.45f else 1f; pAo.f4("uTint", t.tint[0], t.tint[1], t.tint[2], t.cast.coerceAtMost(1f) * g); draw(t.mesh.light()) }
         GLES30.glBlendEquation(GLES30.GL_FUNC_ADD); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glBindVertexArray(quadVao); pGlow.use(); pGlow.i("uSrc", 0); pGlow.f1("uCut", 0f); blurA(ao0, aoT, ao1, 1f, 1f); blurA(ao1, aoS, ao2, 2.0f, 2.0f)
         // 3. la scène
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, msFb); GLES30.glViewport(0, 0, w, h); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         bind(0, GLES30.GL_TEXTURE_2D_ARRAY, tMat); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tEnv); bind(2, GLES30.GL_TEXTURE_2D, shTex); GLES30.glBindSampler(2, sampCmp); bind(3, GLES30.GL_TEXTURE_2D, shTex); GLES30.glBindSampler(3, sampRaw); bind(4, GLES30.GL_TEXTURE_2D, ao1.tex); bind(5, GLES30.GL_TEXTURE_2D, ao2.tex); bind(6, GLES30.GL_TEXTURE_2D, tTop); bind(7, GLES30.GL_TEXTURE_2D, tTopN)
         common(pThing, s, ax, az, kx, ky, kz); foamInto(pThing, fg); for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.SOLID) one(pThing, t) }
         common(pBench, s, ax, az, kx, ky, kz); foamInto(pBench, fg); pBench.i("uTop", 6); pBench.i("uTopN", 7); for (i in 0 until s.n) { val t = s.things[i]; if (t.how == How.BENCH) one(pBench, t) }
-        if (froth && fg != null) { common(pFoam, s, ax, az, kx, ky, kz); fg.bindTo(pFoam, 8); bind(12, GLES30.GL_TEXTURE_2D, tFroth); pFoam.i("uFroth", 12); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoam.i("uBillow", 13); pFoam.f4("uFoamK", fg.foam.edge, 0f, 0f, 1f); fg.draw(); tris += fg.count / 3 }
+        if (froth && fg != null) { common(pFoam, s, ax, az, kx, ky, kz); fg.bindTo(pFoam, 8); bind(12, GLES30.GL_TEXTURE_2D, tFroth); pFoam.i("uFroth", 12); bind(13, GLES30.GL_TEXTURE_2D, tBillow); pFoam.i("uBillow", 13); pFoam.f4("uFoamK", fg.foam.edge, 0f, 0f, 1f); fg.draw() }
         val th = tan(s.fov * 0.5f * (Math.PI / 180).toFloat()); val asp = w / h.toFloat(); pBack.use(); for (k in 0..2) { face[k] = fw[k]; face[4 + k] = rt[k] * th * asp; face[8 + k] = up[k] * th }; pBack.v4("uFace", face, 3); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tBack); pBack.i("uEnv", 1); pBack.f3("uEye", s.eye[0], s.eye[1], s.eye[2]); pondTo(pBack, s); pBack.f1("uRoom", s.room); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); bind(1, GLES30.GL_TEXTURE_CUBE_MAP, tEnv)
         s.fuzz?.let { needles(it, s, ax, az, kx, ky, kz) }
         s.spectrum?.let { rays(it, s, ax, az, kx, ky, kz) }
@@ -219,43 +219,59 @@ internal class LabEngine(private val files: LabFiles, private val say: (String) 
         pondTo(p, s); p.f1("uRoom", s.room); p.i("uMat", 0); p.i("uEnv", 1); p.i("uShT", 2); p.i("uShD", 3); p.i("uAoN", 4); p.i("uAoW", 5); val l = p["uSH"]; if (l >= 0) GLES30.glUniform4fv(l, 9, sh9, 0)
     }
     private fun pondTo(p: Prog, s: Shot) { p.v4("uPondB", s.pondB); if (s.pondB[3] > 0.5f) { p.v4("uPondA", s.pondA); p.v4("uRing", s.rings, 12) } }
-    private fun one(p: Prog, t: Thing) { p.f1("uAir", t.air); p.m4("uM", t.m); p.v4("uTint", t.tint); p.v4("uGlow", t.glow); p.v4("uCut", t.cut); draw(t.mesh) }
+    private fun one(p: Prog, t: Thing) { p.f1("uAir", t.air); p.m4("uM", t.m); p.v4("uTint", t.tint); p.v4("uGlow", t.glow); p.v4("uCut", t.cut); draw(kind(t.mesh)) }
 
     // ------------------------------------------------------------------ la mousse sur la carte graphique
     private inner class FoamGl(val foam: Foam) {
-        val tH: Int; val tC: Int; val tV: Int; val tB: Int; val v: Int; val count: Int; private var seen = -1; private var base = -1
+        val tH: Int; val tC: Int; val tV: Int; val tB: Int; val v: Int; private val bv: Int; private val bi: Int; val count: Int; private var seen = -1; private var base = -1
         init {
             fun t(): Int { val a = tex(GLES30.GL_TEXTURE_2D); wrap(GLES30.GL_TEXTURE_2D, GLES30.GL_CLAMP_TO_EDGE, false); return a }; tH = t(); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA16F, foam.nx, foam.nz, 0, GLES30.GL_RGBA, GLES30.GL_FLOAT, null); tC = t(); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA8, foam.nx, foam.nz, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, null); tV = t(); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA8, foam.nx, foam.nz, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, null); tB = t()
-            val gx = foam.nx * 3 / 2; val gz = foam.nz * 3 / 2; val a = ByteBuffer.allocateDirect((gx + 1) * (gz + 1) * 8).order(ByteOrder.nativeOrder()); for (j in 0..gz) for (i in 0..gx) { a.putFloat(i / gx.toFloat()); a.putFloat(j / gz.toFloat()) }; a.flip(); val e = ByteBuffer.allocateDirect(gx * gz * 24).order(ByteOrder.nativeOrder()); for (j in 0 until gz) for (i in 0 until gx) { val p = j * (gx + 1) + i; e.putInt(p); e.putInt(p + gx + 1); e.putInt(p + 1); e.putInt(p + 1); e.putInt(p + gx + 1); e.putInt(p + gx + 2) }; e.flip()
-            v = vao(); buffer(GLES30.GL_ARRAY_BUFFER, a, a.limit()); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); buffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, e, e.limit()); count = gx * gz * 6; GLES30.glBindVertexArray(0)
+            val k = if (tier >= 2) 3 else 2; val gx = foam.nx * k / 2; val gz = foam.nz * k / 2; val a = ByteBuffer.allocateDirect((gx + 1) * (gz + 1) * 8).order(ByteOrder.nativeOrder()); for (j in 0..gz) for (i in 0..gx) { a.putFloat(i / gx.toFloat()); a.putFloat(j / gz.toFloat()) }; a.flip(); val e = ByteBuffer.allocateDirect(gx * gz * 24).order(ByteOrder.nativeOrder()); for (j in 0 until gz) for (i in 0 until gx) { val p = j * (gx + 1) + i; e.putInt(p); e.putInt(p + gx + 1); e.putInt(p + 1); e.putInt(p + 1); e.putInt(p + gx + 1); e.putInt(p + gx + 2) }; e.flip()
+            v = vao(); bv = buffer(GLES30.GL_ARRAY_BUFFER, a, a.limit()); GLES30.glEnableVertexAttribArray(0); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0); bi = buffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, e, e.limit()); count = gx * gz * 6; GLES30.glBindVertexArray(0)
         }
         fun send() {
             GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + 8); if (base != foam.baseRev) { base = foam.baseRev; GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tB); foam.outB.position(0); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA16F, foam.nx, foam.nz, 0, GLES30.GL_RGBA, GLES30.GL_FLOAT, foam.outB) }
             if (seen == foam.rev) return; seen = foam.rev; foam.export(); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tH); GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, foam.nx, foam.nz, GLES30.GL_RGBA, GLES30.GL_FLOAT, foam.outH); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tC); GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, foam.nx, foam.nz, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, foam.outC); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tV); GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, foam.nx, foam.nz, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, foam.outV)
         }
         fun bindTo(p: Prog, at: Int) { bind(at, GLES30.GL_TEXTURE_2D, tH); bind(at + 1, GLES30.GL_TEXTURE_2D, tC); bind(at + 2, GLES30.GL_TEXTURE_2D, tV); bind(at + 3, GLES30.GL_TEXTURE_2D, tB); p.i("uFoam", at); p.i("uDye", at + 1); p.i("uFlow", at + 2); p.i("uBase", at + 3); p.f4("uGrid", foam.x0, foam.z0, 1f / (foam.nx * foam.dx), 1f / (foam.nz * foam.dx)); p.f4("uFoamK", foam.edge, 0f, 0f, 1f) }
-        fun draw() { GLES30.glBindVertexArray(v); GLES30.glDrawElements(GLES30.GL_TRIANGLES, count, GLES30.GL_UNSIGNED_INT, 0) }
+        fun draw() { GLES30.glBindVertexArray(v); GLES30.glDrawElements(GLES30.GL_TRIANGLES, count, GLES30.GL_UNSIGNED_INT, 0); tris += count / 3 }
+        fun free() { tmp[0] = v; GLES30.glDeleteVertexArrays(1, tmp, 0); tmp[0] = bv; tmp[1] = bi; GLES30.glDeleteBuffers(2, tmp, 0); tmp[0] = tH; tmp[1] = tC; tmp[2] = tV; tmp[3] = tB; GLES30.glDeleteTextures(4, tmp, 0) }
     }
 
     // ------------------------------------------------------------------ petits outils
+    /** Aux deux niveaux du bas, les modèles légers. */
+    private fun kind(m: Mesh) = if (tier <= 1) m.light() else m
+    private val live = ArrayList<Mesh>(); private var shown = 0
+    /** Rend la place de ce que l'expérience d'avant montrait : plus servi depuis quatre secondes. */
+    private fun sweep() { var k = 0; for (m in live) if (shown - m.used > 240) drop(m) else live[k++] = m; while (live.size > k) live.removeAt(live.size - 1) }
+    private fun free() { foamGl?.free(); foamGl = null }
+    private val texs = HashSet<Int>(); private val progs = ArrayList<Int>()
+    /** En partant, tout rendre à la main : laisser le contexte s'en charger gardait une dizaine de Mo à chaque ouverture. */
+    fun release() {
+        for (m in live) drop(m); live.clear(); free(); for (t in own) { tmp[0] = t.fb; GLES30.glDeleteFramebuffers(1, tmp, 0) }; own = emptyList(); scene = null; for (t in texs) { tmp[0] = t; GLES30.glDeleteTextures(1, tmp, 0) }; texs.clear(); for (p in progs) GLES30.glDeleteProgram(p); progs.clear()
+        if (msFb != 0 && msGen == gen) { tmp[0] = msFb; GLES30.glDeleteFramebuffers(1, tmp, 0); tmp[0] = msCol; tmp[1] = msDep; GLES30.glDeleteRenderbuffers(2, tmp, 0); msFb = 0 }
+        tmp[0] = quad; tmp[1] = bitBuf; tmp[2] = if (fuzzGen == gen) fuzzBuf else 0; tmp[3] = if (raysGen == gen) raysBuf else 0; GLES30.glDeleteBuffers(4, tmp, 0)
+    }
     private fun draw(m: Mesh) {
-        if (m.gen != gen) { m.gen = gen; m.vao = vao(); m.v.position(0); m.i.position(0); buffer(GLES30.GL_ARRAY_BUFFER, m.v, m.v.limit()); val s = Mesh.STRIDE; for (k in 0..4) GLES30.glEnableVertexAttribArray(k); GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, s, 0); GLES30.glVertexAttribPointer(1, 4, GLES30.GL_INT_2_10_10_10_REV, true, s, 12); GLES30.glVertexAttribPointer(2, 2, GLES30.GL_FLOAT, false, s, 16); GLES30.glVertexAttribPointer(3, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 24); GLES30.glVertexAttribPointer(4, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 28); buffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, m.i, m.i.limit()) }
+        m.used = shown; if (m.gen != gen) { m.gen = gen; live.add(m); m.vao = vao(); m.v.position(0); m.i.position(0); m.buf[0] = buffer(GLES30.GL_ARRAY_BUFFER, m.v, m.v.limit()); val s = Mesh.STRIDE; for (k in 0..4) GLES30.glEnableVertexAttribArray(k); GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, s, 0); GLES30.glVertexAttribPointer(1, 4, GLES30.GL_INT_2_10_10_10_REV, true, s, 12); GLES30.glVertexAttribPointer(2, 2, GLES30.GL_FLOAT, false, s, 16); GLES30.glVertexAttribPointer(3, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 24); GLES30.glVertexAttribPointer(4, 4, GLES30.GL_UNSIGNED_BYTE, true, s, 28); m.buf[1] = buffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, m.i, m.i.limit()) }
         GLES30.glBindVertexArray(m.vao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, m.ni, GLES30.GL_UNSIGNED_INT, 0); tris += m.ni / 3
     }
-    private fun drop(m: Mesh) { if (m.gen == gen) { tmp[0] = m.vao; GLES30.glDeleteVertexArrays(1, tmp, 0); m.gen = -1 } }
+    private fun drop(m: Mesh) { if (m.gen == gen) { tmp[0] = m.vao; GLES30.glDeleteVertexArrays(1, tmp, 0); GLES30.glDeleteBuffers(2, m.buf, 0); m.gen = -1 } }
     private fun vao(): Int { GLES30.glGenVertexArrays(1, tmp, 0); GLES30.glBindVertexArray(tmp[0]); return tmp[0] }
     private fun buffer(t: Int, b: ByteBuffer, n: Int): Int { GLES30.glGenBuffers(1, tmp, 0); GLES30.glBindBuffer(t, tmp[0]); GLES30.glBufferData(t, n, b, GLES30.GL_STATIC_DRAW); return tmp[0] }
     private fun bind(u: Int, t: Int, id: Int) { GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + u); GLES30.glBindTexture(t, id) }
-    private fun tex(t: Int): Int { GLES30.glGenTextures(1, tmp, 0); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(t, tmp[0]); return tmp[0] }
+    private fun tex(t: Int): Int { GLES30.glGenTextures(1, tmp, 0); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(t, tmp[0]); texs.add(tmp[0]); return tmp[0] }
     private fun wrap(t: Int, m: Int, mip: Boolean) { GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_WRAP_S, m); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_WRAP_T, m); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_MIN_FILTER, if (mip) GLES30.GL_LINEAR_MIPMAP_LINEAR else GLES30.GL_LINEAR); GLES30.glTexParameteri(t, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR) }
     private fun picture(n: String): Int { val p = files.get(n); val t = tex(GLES30.GL_TEXTURE_2D); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGB8, p.w, p.h, 0, GLES30.GL_RGB, GLES30.GL_UNSIGNED_BYTE, p.rgb); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D); wrap(GLES30.GL_TEXTURE_2D, GLES30.GL_MIRRORED_REPEAT, true); aniso(GLES30.GL_TEXTURE_2D); return t }
     private fun aniso(t: Int) { if (GLES30.glGetString(GLES30.GL_EXTENSIONS)?.contains("texture_filter_anisotropic") == true) GLES30.glTexParameterf(t, 0x84FE, 6f) }
     private fun target(w0: Int, h0: Int): Target { val a = max(1, w0); val b = max(1, h0); val t = tex(GLES30.GL_TEXTURE_2D); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA8, a, b, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, null); wrap(GLES30.GL_TEXTURE_2D, GLES30.GL_CLAMP_TO_EDGE, false); GLES30.glGenFramebuffers(1, tmp, 0); val f = tmp[0]; GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, f); GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, t, 0); check("target"); return Target(f, t, a, b) }
     private fun check(n: String) { val s = GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER); if (s != GLES30.GL_FRAMEBUFFER_COMPLETE) throw IllegalStateException("$n framebuffer 0x${Integer.toHexString(s)}") }
     private fun shader(type: Int, src: String): Int { val s = GLES30.glCreateShader(type); GLES30.glShaderSource(s, src); GLES30.glCompileShader(s); GLES30.glGetShaderiv(s, GLES30.GL_COMPILE_STATUS, tmp, 0); if (tmp[0] == 0) throw IllegalStateException("shader: ${GLES30.glGetShaderInfoLog(s)}"); return s }
-    private fun link(v: String, f: String): Prog { val p = GLES30.glCreateProgram(); val a = shader(GLES30.GL_VERTEX_SHADER, v); val b = shader(GLES30.GL_FRAGMENT_SHADER, f); GLES30.glAttachShader(p, a); GLES30.glAttachShader(p, b); GLES30.glLinkProgram(p); GLES30.glGetProgramiv(p, GLES30.GL_LINK_STATUS, tmp, 0); if (tmp[0] == 0) throw IllegalStateException("link: ${GLES30.glGetProgramInfoLog(p)}"); GLES30.glDeleteShader(a); GLES30.glDeleteShader(b); return Prog(p) }
+    private fun link(v: String, f: String): Prog { val p = GLES30.glCreateProgram(); val a = shader(GLES30.GL_VERTEX_SHADER, v); val b = shader(GLES30.GL_FRAGMENT_SHADER, f); GLES30.glAttachShader(p, a); GLES30.glAttachShader(p, b); GLES30.glLinkProgram(p); GLES30.glGetProgramiv(p, GLES30.GL_LINK_STATUS, tmp, 0); if (tmp[0] == 0) throw IllegalStateException("link: ${GLES30.glGetProgramInfoLog(p)}"); GLES30.glDeleteShader(a); GLES30.glDeleteShader(b); progs.add(p); return Prog(p) }
 
     companion object {
+        /** Un numéro par contexte, commun à tous les moteurs : les modèles restent en mémoire d'une ouverture à l'autre, leurs numéros sur la carte non. */
+        private val GENS = java.util.concurrent.atomic.AtomicInteger()
         /** Largeur et profondeur de la carte vue de dessous. */
         const val AOW = 10f; const val AOH = 6.25f
         private const val SOFT = LabShaders.HEAD + "in vec2 vUv; uniform sampler2D uSrc; uniform vec2 uPx; out vec4 o; void main() { vec4 s = vec4(0.0); float w = 0.0; for (int i = -5; i <= 5; i++) { float g = exp(-float(i * i) * 0.12); s += texture(uSrc, vUv + uPx * float(i)) * g; w += g; } o = s / w; }"

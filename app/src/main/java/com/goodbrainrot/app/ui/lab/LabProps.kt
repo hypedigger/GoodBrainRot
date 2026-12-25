@@ -42,10 +42,9 @@ internal object Props {
     }
     /** Le devant de l'établi, qu'on voit écran debout. */
     val front by lz {
-        // devant : un bandeau à trois tiroirs, avec leurs boutons de laiton
+        // devant : un bandeau à tiroirs ; sans bouton, celui du milieu porte la phrase
         val z = EDGE_TALL - 0.16f; ao = { _, y, _ -> 0.70f + 0.30f * ss(-0.45f, -0.9f, y) }; look(0x7E5233, Mat.WOOD, 0.62f, bump = 0.6f, tile = 0.5f); keep { move(0f, -1.55f, z - 0.12f); box(20.4f, 2.2f, 0.2f, 0.02f) }
-        for (k in -2..2) { look(0x98663F, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z); box(2.72f, 1.16f, 0.12f, 0.045f) }; look(0xA87349, Mat.WOOD, 0.5f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z + 0.06f); box(2.36f, 0.82f, 0.06f, 0.028f) }
-            look(0xC79A4B, Mat.STEEL, 0.30f, 1f, 0.2f, 1.4f); keep { move(k * 3.05f, -1.22f, z + 0.08f); rotX(PI.toFloat() / 2); lathe(0f, 0f, 0.17f, 0f, 0.175f, 0.018f, 0.075f, 0.035f, 0.06f, 0.10f, 0.115f, 0.15f, 0.135f, 0.21f, 0.10f, 0.262f, 0f, 0.275f, seg = 32) } }
+        for (k in -2..2) { look(0x98663F, Mat.WOOD, 0.55f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z); box(2.72f, 1.16f, 0.12f, 0.045f) }; look(0xA87349, Mat.WOOD, 0.5f, bump = 0.6f, tile = 0.62f); keep { move(k * 3.05f, -1.22f, z + 0.06f); box(2.36f, 0.82f, 0.06f, 0.028f) } }
         look(0x6A432A, Mat.WOOD, 0.62f, bump = 0.6f, tile = 0.5f); keep { move(0f, -2.05f, z); box(20.4f, 0.22f, 0.16f, 0.03f) }; ao = null
     }
     // ------------------------------------------------------------------ l'étagère des expériences
@@ -61,7 +60,8 @@ internal object Props {
     val volcano by lz { mountain(190, 52) }
     /** Le même, en miniature sur l'étagère : bien moins de facettes. */
     val volcanoMini by lz { mountain(76, 18) }
-    private fun Shaper.mountain(round: Int, down: Int) {
+    private fun Shaper.mountain(round0: Int, down0: Int) {
+        val round = cut(round0, 54, 0.62f); val down = cut(down0, 13, 0.62f)
         crease = 0.2f; look(0x7B5A45, Mat.ROCK, 0.92f, bump = 0.95f, tile = 0.55f)
         paint = { x, y, z ->
             val r = hypot(x, z); val a = kotlin.math.atan2(x, z); val f = fbm(x * 2.1f, z * 2.1f + y, 4, 61); val t = (y - Cone.BOARD) / (Cone.TOP - Cone.BOARD)
@@ -97,7 +97,7 @@ internal object Props {
         }, shape { look(0xFBF9F4, Mat.FIBRE, 0.95f, bump = 0.45f, tile = 1.3f); lathe(*inn.shrink(0.003f), 0f, inn.last(), seg = 48) }, inn, 0.40f, 0.58f)
     }
     /** Le petit tas de poudre qui dépasse de la tasse ; au ras du bord il est à zéro. */
-    val mound by lz { crease = -1f; look(0xFDFBF6, Mat.FIBRE, 0.95f, bump = 0.55f, tile = 1.6f); sheet(48, 14) { u, v, o -> val a = u * TAU; val r = 0.361f * (1f - v); val x = sn(a) * r; val z = cs(a) * r; val k = r / 0.361f; o[0] = x; o[2] = z; o[1] = 0.022f + 0.115f * (1f - k * k) * (1f + 0.5f * fbm(x * 5f + 2f, z * 5f, 3, 9)) + 0.010f * fbm(x * 22f, z * 22f, 2, 5) * (1f - k); o[3] = x; o[4] = z } }
+    val mound by lz { crease = -1f; look(0xFDFBF6, Mat.FIBRE, 0.95f, bump = 0.55f, tile = 1.6f); sheet(cut(48, 30), cut(14, 10)) { u, v, o -> val a = u * TAU; val r = 0.361f * (1f - v); val x = sn(a) * r; val z = cs(a) * r; val k = r / 0.361f; o[0] = x; o[2] = z; o[1] = 0.022f + 0.115f * (1f - k * k) * (1f + 0.5f * fbm(x * 5f + 2f, z * 5f, 3, 9)) + 0.010f * fbm(x * 22f, z * 22f, 2, 5) * (1f - k); o[3] = x; o[4] = z } }
     /** Adoucit un profil : quatre points pour un, par une courbe qui passe par tous ; le premier et le dernier tronçon restent droits. */
     private fun soft(vararg p: Float): FloatArray { val n = p.size / 2; val o = ArrayList<Float>(); fun q(k: Int, c: Int) = p[2 * k.coerceIn(0, n - 1) + c]
         for (k in 0 until n - 1) for (s in 0..3) { val f = s / 4f; for (c in 0..1) { val a = q(k - 1, c); val b = q(k, c); val d = q(k + 1, c); val e = q(k + 2, c); val g = 0.35f; val v = b + f * (g * (d - a) + f * (2 * g * a + (g - 3) * b + (3 - 2 * g) * d - g * e + f * (-g * a + (2 - g) * b + (g - 2) * d + g * e))); o.add(if (c == 0) max(0f, v) else v) } }; o.add(p[2 * n - 2]); o.add(p[2 * n - 1]); return o.toFloatArray() }
@@ -148,7 +148,7 @@ internal object Props {
 
     /** Une calotte de mousse, pour la miniature. */
     val cap by lz { crease = -1f; look(0xF4F6FA, Mat.FOAM, 0.5f, bump = 0.5f, tile = 0.9f); val n = 34; paint = { x, y, z -> val a = kotlin.math.atan2(x, z); blend(0xF6F8FC, 0xE0244E, ss(-0.1f, 0.25f, sn(a * 5f + 1.5f * noise(y * 2f, a, 4)) + 0.3f) * ss(0.35f, 1.0f, y)) }
-        sheet(72, n) { u, v, o -> val a = u * TAU; val far = 1.02f + 0.36f * noise(cs(a) * 2.3f, sn(a) * 2.3f, 6) + 0.16f * sn(a * 6f); val r = far * v; val h = Cone.skin(-sn(a) * r, cs(a) * r); val y = if (r < Cone.HOLE * 1.2f) Cone.TOP + 0.10f else h; val t = 0.13f * sqrt(max(0f, 1f - v * v * v)) * (1f + 0.5f * noise(r * 5f, a * 4f, 8)); o[0] = -sn(a) * (r + t * 0.6f * v); o[1] = y + t - 0.02f; o[2] = cs(a) * (r + t * 0.6f * v); o[3] = o[0]; o[4] = o[2] + y }; paint = null }
+        sheet(cut(72, 48), cut(n, 22)) { u, v, o -> val a = u * TAU; val far = 1.02f + 0.36f * noise(cs(a) * 2.3f, sn(a) * 2.3f, 6) + 0.16f * sn(a * 6f); val r = far * v; val h = Cone.skin(-sn(a) * r, cs(a) * r); val y = if (r < Cone.HOLE * 1.2f) Cone.TOP + 0.10f else h; val t = 0.13f * sqrt(max(0f, 1f - v * v * v)) * (1f + 0.5f * noise(r * 5f, a * 4f, 8)); o[0] = -sn(a) * (r + t * 0.6f * v); o[1] = y + t - 0.02f; o[2] = cs(a) * (r + t * 0.6f * v); o[3] = o[0]; o[4] = o[2] + y }; paint = null }
     /** Le liquide au fond du cratère. */
     val pond by lz { look(0xFFFFFF, Mat.DUST, 0.10f, bump = 0.05f); lathe(Cone.HOLE, 0f, 0f, 0.004f, seg = 40) }
     /** L'éponge : pour tout recommencer. Mate, des trous de toutes les tailles. */

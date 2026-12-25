@@ -1,8 +1,10 @@
 package com.goodbrainrot.app.ui.lab
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.opengl.EGL14
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.util.Log
@@ -10,9 +12,12 @@ import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.max
+import kotlin.math.min
 
 // ===========================================================================
 // Le moteur ([LabEngine]) dans une vue Android : fichiers, horloge, et la qualité qui suit ce que l'appareil sait faire.
@@ -20,27 +25,38 @@ import kotlin.math.max
 internal class LabAssets(private val ctx: Context) : LabFiles {
     override fun get(name: String): Pic {
         val b = ctx.assets.open("lab/$name.jpg").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888; inPremultiplied = false }) } ?: throw RuntimeException("image $name")
-        val w = b.width; val h = b.height; val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h); b.recycle(); val a = ByteArray(px.size * 3); var o = 0
-        for (c in px) { a[o++] = (c shr 16).toByte(); a[o++] = (c shr 8).toByte(); a[o++] = c.toByte() }
-        return Pic(w, h, ByteBuffer.allocateDirect(a.size).order(ByteOrder.nativeOrder()).put(a).also { it.position(0) })
+        // par bandes, et toujours dans le même tampon : décoder d'un bloc demandait 20 Mo d'un coup, pour chaque grande image
+        val w = b.width; val h = b.height; val n = w * h * 3; val out = room?.takeIf { it.capacity() >= n } ?: ByteBuffer.allocateDirect(n).order(ByteOrder.nativeOrder()).also { room = it }; out.clear(); val band = 32; val px = IntArray(w * band); val a = ByteArray(w * band * 3); var y = 0
+        while (y < h) { val k = min(band, h - y); b.getPixels(px, 0, w, 0, y, w, k); var o = 0; for (i in 0 until w * k) { val c = px[i]; a[o++] = (c shr 16).toByte(); a[o++] = (c shr 8).toByte(); a[o++] = c.toByte() }; out.put(a, 0, o); y += k }
+        b.recycle(); out.flip(); return Pic(w, h, out)
     }
+    /** Une image à la fois : la suivante écrase la précédente, déjà partie sur la carte. */
+    private var room: ByteBuffer? = null
+    fun free() { room = null }
 }
 
 internal class LabGlView(ctx: Context, val renderer: LabRenderer) : PacedGlView(ctx) {
     init { setEGLContextClientVersion(3); setEGLConfigChooser(8, 8, 8, 8, 0, 0); setPreserveEGLContextOnPause(true); setRenderer(renderer); renderMode = RENDERMODE_CONTINUOUSLY }
+    /** On quitte le laboratoire : le fil de l'image rend ses objets. À appeler avant [onPause], qui lui retire le contexte. */
+    fun leave() { val done = CountDownLatch(1); queueEvent { renderer.release(); done.countDown() }; done.await(400, TimeUnit.MILLISECONDS) }
+    override fun onDetachedFromWindow() { leave(); super.onDetachedFromWindow() }
 }
 
 internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Renderer {
     @Volatile var failed = false; private set
+    private var gone = false
     /** Une première image de l'établi est à l'écran. */
     @Volatile var shown = false; private set
-    private val prefs = ctx.getSharedPreferences("lab_gl", Context.MODE_PRIVATE); private val engine = LabEngine(LabAssets(ctx.applicationContext)) { Log.i(TAG, it) }; private var tier = prefs.getInt("tier", 2).coerceIn(0, 3)
+    private val prefs = ctx.getSharedPreferences("lab_gl", Context.MODE_PRIVATE); private val files = LabAssets(ctx.applicationContext); private val engine = LabEngine(files) { Log.i(TAG, it) }; private var tier = prefs.getInt("tier", if (modest(ctx)) 1 else 2).coerceIn(0, 3)
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var warm = 0; private var sum = 0f; private var worst = 0f; private var step = 0f; private var count = 0
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { Props.warm(); val t1 = System.nanoTime(); engine.create(tier, LabRoom()); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; gone = false; shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { Props.warm(); val t1 = System.nanoTime(); engine.create(tier, LabRoom()); files.free(); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    /** Sans contexte en cours (l'appli était cachée), il n'y a rien à rendre. */
+    fun release() { if (gone || failed) return; if (EGL14.eglGetCurrentContext() == EGL14.EGL_NO_CONTEXT) { Log.i(TAG, "no context to release"); return }; gone = true; engine.release(); Log.i(TAG, "released") }
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { stage.aspect = w / max(1, h).toFloat(); if (!failed) try { engine.resize(w, h) } catch (e: Throwable) { Log.e(TAG, "targets", e); failed = true } }
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.05f); lastNs = now
+        if (gone) return
         if (failed) { GLES30.glClearColor(0.16f, 0.09f, 0.06f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
         val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
         try { stage.update(dt); if (sample) step = (System.nanoTime() - t0) / 1e6f; engine.draw(stage.shot); if (++warm > 3) shown = true } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
@@ -53,5 +69,9 @@ internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Re
         val to = if (slow >= 4 && tier > 0) tier - 1 else if (quick >= 12 && tier < 3 && ups < 1) { ups++; tier + 1 } else return
         slow = 0; quick = 0; Log.i(TAG, "quality $tier -> $to ($ms ms)"); tier = to; engine.quality(to); prefs.edit().putInt("tier", to).apply()
     }
-    private companion object { const val TAG = "LabView" }
+    private companion object {
+        const val TAG = "LabView"
+        /** Peu de mémoire (3 Go ou moins) : on commence un cran plus bas. */
+        fun modest(ctx: Context): Boolean { val a = ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false; val i = ActivityManager.MemoryInfo(); a.getMemoryInfo(i); return a.isLowRamDevice || i.totalMem < 3_300_000_000L }
+    }
 }

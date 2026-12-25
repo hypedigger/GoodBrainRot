@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,11 +54,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -94,6 +91,16 @@ import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.toy.Speaker
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.Text
+import kotlin.math.max
+import com.goodbrainrot.app.ui.QuizFont
+import com.goodbrainrot.app.ui.QuizInk
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -151,14 +158,14 @@ fun LabScreen(onBack: () -> Unit) {
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); noise.water.stop() }; if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); noise.water.start() } }
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); noise.water.stop(); GameMusic.stop(); Tts.stop() }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.leave(); view.onPause(); noise.water.stop(); GameMusic.stop(); Tts.stop() }
     }
     BackHandler(card) { card = false }
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(ROOM))
         BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
-            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(LocalDensity.current) + with(LocalDensity.current) { (if (w > h) 54.dp else 80.dp).toPx() }) / h; stage.bottom = if (w > h && !tablet) 0f else WindowInsets.safeDrawing.getBottom(LocalDensity.current) / h
+            val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); stage.dp = 1f / maxWidth.value; stage.top = (WindowInsets.safeDrawing.getTop(LocalDensity.current) + with(LocalDensity.current) { (if (w > h) 54.dp else if (tablet) 76.dp else 66.dp).toPx() }) / h; stage.bottom = if (w > h && !tablet) 0f else (WindowInsets.safeDrawing.getBottom(LocalDensity.current) + if (w > h) 0f else with(LocalDensity.current) { (DRAWER + 4.dp).toPx() }) / h
             if (!flat) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) else Image(painterResource(lab.picture), null, Modifier.align(Alignment.Center).widthIn(max = 620.dp).fillMaxWidth(0.9f).aspectRatio(1.6f).clip(RoundedCornerShape(28.dp)), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().pointerInput(stage, w, h) {
                 awaitEachGesture {
@@ -174,12 +181,15 @@ fun LabScreen(onBack: () -> Unit) {
         BackButton(onBack = onBack)
         if (shown) {
             val side = if (land) (if (tablet) 420.dp else 470.dp) else if (tablet) 520.dp else 430.dp
-            Row(Modifier.align(Alignment.TopCenter).padding(horizontal = 70.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) { Banner(stringResource(line), open, won, tablet, land || tablet, if (land && !tablet) 2 else 4, Modifier.widthIn(max = side)) { tell(line) } }
+            // couché, la phrase tient entre les boutons ; debout, elle cacherait l'étagère : elle se pose sur le tiroir, sous la scène
+            Box(if (land) Modifier.align(Alignment.TopCenter).padding(horizontal = 70.dp).heightIn(min = 56.dp) else Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp).height(DRAWER), contentAlignment = Alignment.Center) { Banner(stringResource(line), open, won, tablet, land || tablet, if (land && !tablet) 2 else 3, Modifier.widthIn(max = side)) { tell(line) } }
             AnimatedVisibility(seen.any { s -> Find.entries.any { it.name == s && it.lab == lab && it.whole } }, Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 10.dp), enter = scaleIn() + fadeIn(), exit = fadeOut()) { HomeButton(call, tablet) { call = -1f; card = true; Haptics.tap(context); Tts.speak(context.getString(lab.home)) } }
         }
         AnimatedVisibility(card, enter = fadeIn(), exit = fadeOut()) { HomeCard(lab, land, tablet) { card = false; Tts.stop() } }
     }
 }
+/** Écran debout : la hauteur gardée à la phrase, sur le tiroir de l'établi. */
+private val DRAWER = 112.dp
 private val ROOM = Brush.verticalGradient(listOf(Color(0xFF3A1E12), Color(0xFF5E3318), Color(0xFF2C160C)))
 
 /** Ce qui vient d'être dit, écrit ; replié en haut-parleur au bout d'un moment. Un toucher redit la phrase. */
@@ -191,22 +201,29 @@ private fun Banner(text: String, open: Boolean, won: Int, tablet: Boolean, wide:
         // debout sur un téléphone, les pièces passent sous la phrase : à côté, elles ne lui laissaient plus la place
         val under = won > 0 && open && !wide
         if (open) Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            QuizText(text, maxSp = if (tablet) 21f else 16f, maxLines = lines); if (under) CoinChip(won, plus = true, dark = false)
+            Said(text, if (tablet) 21f else 16f, lines); if (under) CoinChip(won, plus = true, dark = false)
         }
         if (won > 0 && !under) CoinChip(won, plus = true, dark = false)
     }
 }
 
-/** La petite maison : « refais-le pour de vrai ». Elle saute un peu quand une expérience vient de réussir. */
+/** La phrase, à la plus grande taille qui tient en [lines] lignes, mesurée avant d'être montrée : [QuizText] la cherche d'image en image, et la bulle restait vide sur un appareil lent. */
+@Composable
+private fun Said(text: String, maxSp: Float, lines: Int) {
+    val measurer = rememberTextMeasurer(); fun style(sp: Float) = TextStyle(fontSize = sp.sp, lineHeight = (sp * 1.12f).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, textAlign = TextAlign.Center)
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val room = constraints.maxWidth
+        val sp = remember(text, maxSp, lines, room, LocalDensity.current) { var s = maxSp; while (s > 10f) { val r = measurer.measure(text, style(s), maxLines = lines, constraints = Constraints(maxWidth = room))
+            val broken = (0 until r.lineCount - 1).any { val e = r.getLineEnd(it); e in 1 until text.length && text[e - 1].isLetterOrDigit() && text[e].isLetterOrDigit() }; if (!r.hasVisualOverflow && !broken) break; s = max(10f, s * 0.95f) }; s }
+        Text(text, style = style(sp), maxLines = lines)
+    }
+}
+
+/** Un grand et un petit : « refais-le pour de vrai, à deux ». Le bouton saute un peu quand une expérience vient de réussir. */
 @Composable
 private fun HomeButton(call: Float, tablet: Boolean, onClick: () -> Unit) {
     val label = stringResource(R.string.lab_home)
-    Box(Modifier.size(if (tablet) 66.dp else 56.dp).graphicsLayer { val k = if (call < 0f) 0f else abs(sin(call * 3.6f)) * min(1f, (6f - call) / 2f).coerceAtLeast(0f); scaleX = 1f + 0.16f * k; scaleY = scaleX; translationY = 5.dp.toPx() * k }.menuGlass(33.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Canvas(Modifier.size(if (tablet) 38.dp else 32.dp)) { house() } }
-}
-private fun DrawScope.house() {
-    val u = size.width; val roof = Path().apply { moveTo(u * 0.08f, u * 0.50f); lineTo(u * 0.5f, u * 0.12f); lineTo(u * 0.92f, u * 0.50f) }
-    drawRoundRect(Color(0xFFFFF1D6), Offset(u * 0.20f, u * 0.42f), Size(u * 0.60f, u * 0.48f), CornerRadius(u * 0.06f)); drawPath(Path().apply { addPath(roof); close() }, Color(0xFFFFF1D6))
-    drawPath(roof, Color(0xFFE4573D), style = Stroke(u * 0.13f, cap = StrokeCap.Round, join = StrokeJoin.Round)); drawRoundRect(Color(0xFF3F8FA8), Offset(u * 0.40f, u * 0.58f), Size(u * 0.20f, u * 0.32f), CornerRadius(u * 0.08f))
+    Box(Modifier.size(if (tablet) 66.dp else 56.dp).graphicsLayer { val k = if (call < 0f) 0f else abs(sin(call * 3.6f)) * min(1f, (6f - call) / 2f).coerceAtLeast(0f); scaleX = 1f + 0.16f * k; scaleY = scaleX; translationY = 5.dp.toPx() * k }.menuGlass(33.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) { Canvas(Modifier.size(if (tablet) 46.dp else 38.dp)) { pair() } }
 }
 
 /** Un grand et un petit, main dans la main : cela se fait à deux. */
