@@ -56,7 +56,9 @@ internal interface ToySink : MascotSink {
     /** Ne dessine plus que dans ce cadre (parts de la vue, depuis le haut à gauche), comme par une fenêtre ; (0, 0, 1, 1) : partout. La profondeur y repart de zéro. */
     fun window(left: Float, top: Float, right: Float, bottom: Float) {}
 
-    companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7 }
+    companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7
+        /** Une vitre ou de l'eau : un rectangle, voir [ToyShaders.PANE_FRAG]. */
+        const val PANE = 8 }
 }
 
 /** Une scène, sans rien savoir d'OpenGL. */
@@ -165,7 +167,7 @@ internal class ToyGl : MascotGl(), ToySink {
 
     override fun programs() = super.programs() + listOf(
         Triple(ToySink.TOY, ToyShaders.VERT, ToyShaders.FRAG), Triple(ToySink.DECAL, ToyShaders.DECAL_VERT, ToyShaders.DECAL_FRAG),
-        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG)
+        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG), Triple(ToySink.PANE, ToyShaders.PANE_VERT, ToyShaders.PANE_FRAG)
     )
     override fun same(kind: Int) = if (kind == ToySink.CLEAR) ToySink.TOY else kind
     override fun create() { super.create(); quads = 0; buf = null }
