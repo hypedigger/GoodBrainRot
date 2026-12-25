@@ -1,5 +1,23 @@
 # Nouveautés — GoodBrainRot
 
+## 7.6 — 2026-12-25
+- **Nouveau, « Le musée vivant », dans Découvre : quatorze animaux en 3D**, de l'éléphant à la baleine, avec deux dinosaures. On les fait tourner du doigt, on s'approche, et chacun respire, bouge et réagit quand on le touche.
+- **On touche une oreille, une trompe, une patte :** l'animal la bouge et la voix raconte à quoi elle sert.
+- **« Sa taille »** pose l'animal à côté d'un enfant et d'une voiture, à la vraie échelle. On peut aussi les voir tous ensemble.
+
+## 7.5 — 2026-12-25
+- **Nouveau jeu, « Ailes de braise » : l'enfant vole sur le dos d'un dragon.** Huit pays à traverser, d'une vallée de grands ponts à une nuit d'îles volantes, avec leurs cascades, leur volcan, leur forêt géante et leur cité sous l'orage. Un doigt posé : il bat des ailes. On glisse : il tourne. On ne peut pas perdre.
+- **On vole et on apprend :** des portes portent un nombre ou une lettre, et la bonne donne un élan. En chemin, on allume des feux, on passe dans des anneaux et on libère un petit dragon qui vient voler avec nous.
+- **Les étoiles gagnées ouvrent** quatre autres dragons et les pays suivants. Le nid du dragon apparaît sur l'île des jeux.
+
+## 7.4 — 2026-12-24
+- **« Un dinosaure à la maison » devient « Un ami à la maison » : quatre nouveaux compagnons.** Un chiot secouriste en uniforme, un chat, un manchot et un bébé tigre rejoignent les deux dinosaures. Ils sortent d'un carton ou d'un œuf, marchent dans la pièce, jouent, mangent ce qu'ils aiment et racontent un secret sur leur vie, avec la voix de l'appli.
+
+## 7.3 — 2026-12-24
+- **Miroir magique : douze animaux.** Dix nouveaux rejoignent le lion et le renard : éléphant, panda, singe, hibou, loup, grenouille, et quatre dinosaures. Chacun copie les grimaces de l'enfant.
+- **Nouveau, « Le perroquet farceur », dans Découvre :** BrainRot, déguisé en perroquet sur scène, répète ce que dit l'enfant, avec sa vraie voix. Rien n'est enregistré ni envoyé.
+- **41 dessins refaits** dans le style des plus récents : les animaux des quiz, les dinosaures, le vélo et le tracteur. Le perroquet n'apparaît plus comme un micro.
+
 ## 7.2 — 2026-12-24
 - **Roulacolle, chaque objet a son bruit :** bois, fruit, peluche, verre, métal… Quand on en ramasse plusieurs d'affilée, les notes montent comme une petite mélodie. Un nouveau son salue le moment où l'on grandit.
 - **Roulacolle, plus propre à l'image :** plus d'anneaux quand un gros objet passe devant la boule, ce qui est collé reste bien plein, et un objet qui frôle la caméra s'efface au lieu de former un fantôme.

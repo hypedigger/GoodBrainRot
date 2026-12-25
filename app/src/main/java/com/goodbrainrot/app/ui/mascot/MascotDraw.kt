@@ -20,8 +20,8 @@ internal interface MascotSink {
 /** Une pièce sculptée autour du corps au repos, qui se déforme avec lui (oreilles, nez, antenne…). */
 internal class MascotExtra(val mesh: String, val palette: FloatArray)
 
-/** Ce qu'un jeu lui fait porter : une couleur de peau ([metal] : 0 peau, 1 acier), des pièces, et de quoi flotter ou gonfler. */
-internal class Disguise(val skin: FloatArray? = null, val metal: Float = 0f, val extras: Array<MascotExtra> = emptyArray(), val hover: Float = 0f, val puff: Float = 0f)
+/** Ce qu'un jeu lui fait porter. */
+internal class Disguise(val extras: Array<MascotExtra>)
 
 /** De l'état d'un [Mascot] à ses morceaux posés dans la scène. Ne crée aucun objet pendant le dessin. */
 internal class MascotDraw {
@@ -40,8 +40,8 @@ internal class MascotDraw {
         val look = c.costume.look
         val here = c.presence
         if (here <= 0.01f) return@synchronized
-        val sq = q[Mascot.SQUASH] * (0.35f + 0.65f * here); val wide = 1f / sqrt(max(0.3f, sq)) * here * (1f + 0.10f * c.puff)
-        val lift = c.air + c.hover
+        val sq = q[Mascot.SQUASH] * (0.35f + 0.65f * here); val wide = 1f / sqrt(max(0.3f, sq)) * here
+        val lift = c.air
 
         // ---- le corps : pivote autour du bas du ventre
         id(body); translate(body, q[Mascot.BODY_X], (REST_Y - 0.9f) * here + lift - (1f - sq) * 0.10f, 0f)
@@ -62,8 +62,6 @@ internal class MascotDraw {
         if (lamp != null) { s.vec("uLamp", lamp[0], lamp[1], lamp[2], lamp[3]); s.vec("uLampC", lamp[4], lamp[5], lamp[6], lamp[7]) } else s.vec("uLampC", 0f)
         s.vec("uSq", wide, sq, wide); s.vec("uBend", q[Mascot.LEAN], 0f, q[Mascot.TWIST])
         s.vec("uWob", c.wobble, c.time * 21f, c.breath)
-
-        s.vec("uCoat", c.coat[0], c.coat[1], c.coat[2], c.coat[3]); s.vec("uShell", c.coat[4])
 
         // ---- les bras (leurs mains font de l'ombre sur le corps : on les calcule d'abord)
         s.vec("uFace", 0f)

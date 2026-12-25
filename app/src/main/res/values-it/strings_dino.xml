@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="activity_dino">Un dinosauro in casa</string>
-    <string name="dino_parent">Per il genitore: la fotocamera mostra la stanza dietro il dinosauro. L’immagine non lascia mai questo dispositivo.</string>
+    <string name="activity_dino">Un amico in casa</string>
+    <string name="dino_parent">Per il genitore: la fotocamera mostra la stanza dietro l’animale. L’immagine non lascia mai questo dispositivo.</string>
     <string name="dino_use_camera">Usa la fotocamera</string>
     <string name="dino_room">Salotto disegnato</string>
     <string name="dino_watch">Guarda dove metti i piedi!</string>
@@ -13,10 +13,10 @@
     <string name="dino_photo">Scatta una foto</string>
     <string name="dino_photos">Le mie foto</string>
     <string name="dino_no_photo">Le tue foto saranno qui</string>
-    <string name="dino_new_egg">Un nuovo uovo</string>
+    <string name="dino_new_egg">Scegli un altro amico</string>
     <string name="dino_hold">Tieni premuto per cancellare</string>
     <string name="dino_find">È da quella parte!</string>
-    <string name="dino_no_gl">Questo dispositivo non può mostrare il dinosauro.</string>
+    <string name="dino_no_gl">Questo dispositivo non può mostrare gli animali.</string>
     <string name="dino_tri">Triceratopo</string>
     <string name="dino_dip">Diplodoco</string>
     <string name="dino_egg">I piccoli dinosauri uscivano dalle uova, come i pulcini!</string>
@@ -34,4 +34,30 @@
     <string name="dino_dip_5">Da grande era lungo come due autobus.</string>
     <string name="dino_dip_6">La sua testa era piccolissima per un corpo così grande.</string>
     <string name="dino_dip_7">Viveva 150 milioni di anni fa, molto prima del triceratopo.</string>
+    <string name="dino_tap_box">Tocca per posare la scatola</string>
+    <string name="dino_knock_box">Bussa sulla scatola!</string>
+    <string name="dino_biscuit">Dai un biscotto</string>
+    <string name="dino_fish">Dai il pesce</string>
+    <string name="dino_meat">Dai la carne</string>
+    <string name="dino_play">Gioca</string>
+    <string name="dino_pup">Cagnolino</string>
+    <string name="dino_cat">Gatto</string>
+    <string name="dino_pen">Pinguino</string>
+    <string name="dino_tig">Tigrotto</string>
+    <string name="dino_pup_1">Quando un cane scodinzola, spesso è contento.</string>
+    <string name="dino_pup_2">Il cane ha un super naso: può seguire un odore molto lontano.</string>
+    <string name="dino_pup_3">Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.</string>
+    <string name="dino_pup_4">Un cucciolo dorme tanto: fino a diciotto ore al giorno!</string>
+    <string name="dino_cat_1">Il gatto spesso fa le fusa quando sta bene.</string>
+    <string name="dino_cat_2">I baffi lo aiutano a trovare la strada al buio.</string>
+    <string name="dino_cat_3">Il gatto salta molto in alto: cinque volte la sua altezza!</string>
+    <string name="dino_cat_4">Il gatto si lava con la lingua, ruvida come una spazzolina.</string>
+    <string name="dino_pen_1">Il pinguino è un uccello che nuota molto bene, ma non vola.</string>
+    <string name="dino_pen_2">Sul ghiaccio il pinguino scivola sulla pancia per andare più veloce.</string>
+    <string name="dino_pen_3">I pinguini più grandi tengono l’uovo al caldo sulle zampe.</string>
+    <string name="dino_pen_4">Quando fa molto freddo, i pinguini si stringono tutti insieme.</string>
+    <string name="dino_tig_1">La tigre è il felino più grande del mondo.</string>
+    <string name="dino_tig_2">Ogni tigre ha le sue strisce. Non ce ne sono due uguali!</string>
+    <string name="dino_tig_3">La tigre adora l’acqua e nuota molto bene.</string>
+    <string name="dino_tig_4">Il tigrotto resta con la mamma per circa due anni.</string>
 </resources>
