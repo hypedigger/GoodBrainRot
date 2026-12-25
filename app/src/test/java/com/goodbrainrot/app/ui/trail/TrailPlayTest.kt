@@ -38,5 +38,12 @@ class TrailPlayTest {
         for (f in forms) for (lv in 1..2) { val d = stage(f, 3, lv, at = 2); d.run(0.5f); val n = if (lv == 1) 3 else 4; val step = if (n > 3) 1.34f else 1.52f; assertTrue("${f.name} portes $n", (d.tap(step, 1f, 0f).x - d.tap(0f, 1f, 0f).x) * f.wide > 60f)
             val l = stage(f, 3, lv, at = 3); l.run(0.5f); val k = if (n > 3) 0.96f else 1.16f; assertTrue("${f.name} roues", (l.tap(TrailProps.PITCH * k, 0.8f, 0.9f).x - l.tap(0f, 0.8f, 0.9f).x) * f.wide > 56f) }
     }
+    /** Sur un appareil lent, chaque objet se refaçonne en plus léger : même taille, et la recette tient encore debout. */
+    @Test fun everyThingCanBeMadeLighter() {
+        val seen = HashSet<com.goodbrainrot.app.ui.lab.Mesh>()
+        for (at in 0..5) for (lv in intArrayOf(1, 4)) { val st = stage(forms[0], 3, lv, at = at); st.run(0.5f); repeat(60) { st.place.next()?.let { g -> st.touch(g) }; st.run(0.4f); st.shot.let { s -> for (k in 0 until s.n) seen += s.things[k].mesh } } }
+        assertTrue("${seen.size}", seen.size > 40)
+        for (m in seen) { val f = m.recipe ?: continue; val s = com.goodbrainrot.app.ui.lab.Shaper(0.70f, m.offs); s.f(); val q = s.build(); for (c in 0..2) { val size = m.hi[c] - m.lo[c]; assertEquals("${m.lo.toList()} ${m.hi.toList()}", size, q.hi[c] - q.lo[c], 0.03f + 0.12f * size) } }
+    }
     private fun over(a: FloatArray, b: FloatArray) = minOf(a[2], b[2]) - maxOf(a[0], b[0]) > 0.012f && minOf(a[3], b[3]) - maxOf(a[1], b[1]) > 0.012f
 }

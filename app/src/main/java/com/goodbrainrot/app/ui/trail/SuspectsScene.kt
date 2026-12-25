@@ -95,7 +95,7 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
         ForestLight.golden(light, camD); back[3] = 1f; light.focusNear = 0f; light.blurNear = 0f; light.focusFar = camD + 1.6f; light.blurFar = 0.14f; light.blurMax = 0.5f
         if (age > 0.8f && !told) { told = true; st.say(Line.HANKY) }
         val hx = if (w) -1.95f else 0f; val hy = if (w) 1.92f else 2.86f; val hz = if (w) 0.05f else -0.55f; val hk = if (w) 1.10f else 1.12f; val cx = if (w) 0.75f else 0f
-        orbit.pose(0f, 7f); orbit.aim(0f, if (w) 0.94f else 1.42f, 0f); if (age <= dt) orbit.jump(); diorama(orbit, dt, if (w) 5.0f else 3.02f, if (w) 2.35f else 3.3f); shadowBox(0f, 0.9f, 0f, 3.6f)
+        orbit.pose(0f, 7f); orbit.aim(0f, if (w) 0.94f else 1.42f, 0f); if (age <= dt) orbit.jump(); diorama(orbit, dt, if (w) 5.9f else 3.02f, if (w) 2.35f else 3.3f); shadowBox(0f, 0.9f, 0f, 3.6f)
         while (true) { val t = taps.poll() ?: break; if (won >= 0f || age < 0.8f) continue; if (where(hx, hy - 0.5f * hk, hz, out) && abs(out[0] - t[0]) * viewW < 0.09f * viewH.coerceAtMost(viewW * 2) && abs(out[1] - t[1]) < 0.09f) { st.name(letter); continue }
             val i = under(t[0], t[1]); if (i < 0) continue; if (choice.pick(i)) { who[i].startle(); hop[i] = 0f } else { hop[i] = 0f; who[i].play(Actor.Do.NOPE, 1.7f); who[i].laugh(1.2f) } }
         choice.step(dt); reveal(dt)
@@ -105,7 +105,7 @@ internal class SuspectsScene(private val st: TrailStage, pic: (String) -> STex?)
         // le mouchoir et la pelote : les deux indices restent sous les yeux
         val glow = if (choice.glow) 0.5f + 0.5f * sin(clock * 4f) else 0f; put(line, at(hx, hy, hz, hk), 0f, true, false); val sway = 2.5f * sin(clock * 1.2f); put(hanky, at(hx, hy, hz + 0.01f, hk, 0f, sway), 0.5f, true, false)
         Matrix.translateM(m, 0, 0f, -0.52f, 0.045f); put(sign, m, 0.2f, false, false).glow = 0.55f * glow
-        val sx = if (w) hx + 0.05f else 0f; val sz = if (w) 0.75f else 2.10f; val sk = if (w) 1.1f else 0.74f; put(stump, at(sx, 0f, sz, sk), 0f, true, false).closed = true; val c = rgb(plan.clue.rgb.toLong()); put(yarn, at(sx - 0.03f, 0.51f * sk, sz, sk, 24f), 0.3f, true, false).let { it.tint[0] = c[0]; it.tint[1] = c[1]; it.tint[2] = c[2] }
+        val sx = if (w) hx + 0.05f else 0f; val sz = if (w) 0.75f else 2.45f; val sk = if (w) 1.1f else 0.74f; put(stump, at(sx, 0f, sz, sk), 0f, true, false).closed = true; val c = rgb(plan.clue.rgb.toLong()); put(yarn, at(sx - 0.03f, 0.51f * sk, sz, sk, 24f), 0.3f, true, false).let { it.tint[0] = c[0]; it.tint[1] = c[1]; it.tint[2] = c[2] }
         land.draw(this, clock, false, w); dusts(dt)
     }
     private fun tag(i: Int, a: Actor) { val r = a.rig; val s = if (wide) 1.24f else 1.04f; val z = r.chest[2] + r.trunkR * 0.98f + 0.16f + 0.10f * push[i]; val y = max(0.24f, r.chest[1] - 0.10f); at(r.chest[0], y, z, s, a.yaw * 0.5f, -7f, 2f * sin(clock * 1.5f + i) + 5f * sin(hop[i] * 16f) * kotlin.math.exp(-hop[i] * 3f)); put(badge, m, 0f, true, false)
