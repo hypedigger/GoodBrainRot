@@ -33,15 +33,6 @@
     <string name="costume_graduate">Scholar\'s hat</string>
     <string name="costume_astronaut">Space suit</string>
     <string name="costume_crown">Golden crown</string>
-    <string name="costume_how_colors">Learn 4 colors</string>
-    <string name="costume_how_flowers">Learn 4 flowers</string>
-    <string name="costume_how_songs">Play 2 songs to the end</string>
-    <string name="costume_how_jobs">Learn 4 jobs</string>
-    <string name="costume_how_numbers">Learn 5 numbers</string>
-    <string name="costume_how_animals">Learn 6 animals</string>
-    <string name="costume_how_dinos">Learn 5 dinosaurs</string>
-    <string name="costume_how_letters">Learn 8 letters</string>
-    <string name="costume_how_all">Learn 50 things in all the quizzes</string>
     <string name="costume_how_crown">Win all the other costumes</string>
     <string name="mascot_say_evening1">Good evening! I am a little sleepy.</string>
     <string name="mascot_say_wake">Oh! I was dreaming!</string>

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,9 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
@@ -53,6 +56,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.Haptics
+import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.data.Profiles
@@ -60,25 +65,27 @@ import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.MenuTheme
 import com.goodbrainrot.app.ui.PaperScenery
-import com.goodbrainrot.app.ui.PlayPill
+import com.goodbrainrot.app.ui.PurseChip
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.fitGrid
+import com.goodbrainrot.app.ui.goldCoin
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import kotlinx.coroutines.launch
 
 /**
- * La garde-robe : la mascotte en grand, à tourner en bourrique, et ses costumes. Un costume gagné s'essaie d'un doigt ;
- * les autres montrent leur silhouette, ce qu'il faut apprendre, et le chemin pour y aller.
+ * La garde-robe : la mascotte en grand, à tourner en bourrique, et ses costumes. Un costume à lui s'essaie d'un doigt ;
+ * les autres montrent leur silhouette et leur prix, dans les pièces de tous les jeux.
  */
 @Composable
-internal fun WardrobeScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
+internal fun WardrobeScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val profile by Profiles.version; val stats = Stats.version.intValue; val change = Wardrobe.version.intValue
     val worn = remember(profile, stats, change) { Wardrobe.worn }
-    val mine = remember(profile, stats) { Costume.entries.filter { Wardrobe.owns(it) }.toSet() }
+    val mine = remember(profile, stats, change) { Costume.entries.filter { Wardrobe.owns(it) }.toSet() }
     val fresh = remember(profile, stats, change) { Wardrobe.fresh() }
+    val coins by Settings.coins
     var shown by remember(profile) { mutableStateOf(Wardrobe.worn) }
     val m = rememberMascot()
     LaunchedEffect(worn) { m.costume = worn }
@@ -93,6 +100,12 @@ internal fun WardrobeScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit
             m.mood = Mascot.Mood.HAPPY; m.act(Mascot.Act.SHOW_OFF)
             if (c != Costume.NONE) m.say(context, MascotLines.COSTUME)
         } else { SoundEngine.playXylo(784.0, 160, 0.4f); m.act(Mascot.Act.THINK) }
+    }
+
+    var nudge by remember { mutableStateOf(0) }
+    fun buy(r: CostumeRule) {
+        if (Wardrobe.buy(r)) { Haptics.success(context); SoundEngine.playVictory(); m.mood = Mascot.Mood.HAPPY; m.act(Mascot.Act.SHOW_OFF); m.say(context, MascotLines.COSTUME) }
+        else { nudge++; SoundEngine.playXylo(392.0, 160, 0.4f); m.act(Mascot.Act.THINK) }
     }
 
     PaperScenery(MenuTheme.CREATE) {
@@ -111,7 +124,7 @@ internal fun WardrobeScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit
             }
             val sheet: @Composable (Modifier) -> Unit = { mod ->
                 Column(mod.quizPaper(33, 26.dp, color = Color(0xF7FFFDF6), lift = 7.dp).padding(horizontal = 12.dp, vertical = if (low) 8.dp else 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CostumeInfo(shown, shown in mine, low) { r -> onOpenActivity(r) }
+                    CostumeInfo(shown, shown in mine, low, coins, nudge) { buy(it) }
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                         val n = Costume.entries.size; val gap = 8.dp
                         val fit = remember(maxWidth, maxHeight) { fitGrid(n, maxWidth.value, maxHeight.value, gap.value, 1f, 150f, 3) }
@@ -127,7 +140,7 @@ internal fun WardrobeScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit
             }
             if (land) Row(Modifier.fillMaxSize().padding(end = 12.dp, bottom = 8.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(0.42f).fillMaxHeight()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { BackButton(onBack = onBack); title(Modifier.weight(1f, fill = false)) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { BackButton(onBack = onBack); title(Modifier.weight(1f, fill = false)); PurseChip(Modifier.padding(start = 8.dp), 40.dp, null) }
                     stage(Modifier.weight(1f).fillMaxWidth())
                 }
                 sheet(Modifier.weight(0.58f).fillMaxHeight())
@@ -135,6 +148,7 @@ internal fun WardrobeScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit
                 Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     BackButton(onBack = onBack)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { title(Modifier) }
+                    PurseChip(Modifier.padding(start = 8.dp), 40.dp, null)
                 }
                 stage(Modifier.weight(0.44f).fillMaxWidth())
                 sheet(Modifier.weight(0.56f).widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 12.dp))
@@ -156,30 +170,37 @@ private fun DrawScope.rug() {
     }
 }
 
-/** Le costume touché : son nom, et ce qu'il faut encore apprendre pour le gagner. */
+/** Le costume touché : son nom, et le bouton doré qui l'achète (son prix ; la bourse le remplit tant qu'il en manque). */
 @Composable
-private fun CostumeInfo(c: Costume, owned: Boolean, low: Boolean, onPlay: (String) -> Unit) {
+private fun CostumeInfo(c: Costume, owned: Boolean, low: Boolean, coins: Int, nudge: Int, onBuy: (CostumeRule) -> Unit) {
     val rule = CostumeRules.ALL.firstOrNull { it.costume == c }
+    val gift = rule != null && rule.price == 0
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(nudge) { if (nudge > 0) { shake.snapTo(1f); shake.animateTo(0f, tween(480)) } }
     Row(Modifier.fillMaxWidth().heightIn(min = if (low) 50.dp else 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f)) {
             QuizText(stringResource(rule?.nameRes ?: R.string.costume_none), maxSp = if (low) 18f else 21f, align = TextAlign.Start, modifier = Modifier.fillMaxWidth())
-            QuizText(
-                stringResource(if (rule == null) R.string.costume_none_how else if (owned) R.string.costume_worn else rule.howRes),
-                maxSp = 15f, minSp = 9f, maxLines = 2, weight = FontWeight.Medium, color = QuizInk.copy(alpha = 0.8f), align = TextAlign.Start, modifier = Modifier.fillMaxWidth()
-            )
-            if (rule != null && !owned) {
-                val done = Wardrobe.progress(rule)
-                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Canvas(Modifier.weight(1f, fill = false).widthIn(max = 180.dp).fillMaxWidth().height(10.dp)) {
-                        val r = CornerRadius(size.height / 2f)
-                        drawRoundRect(Color(0xFFE6DDF0), cornerRadius = r)
-                        if (done > 0) drawRoundRect(Color(0xFFFF7FA5), size = Size((size.width * done / rule.need).coerceAtLeast(size.height), size.height), cornerRadius = r)
-                    }
-                    QuizText("$done / ${rule.need}", maxSp = 14f, weight = FontWeight.Bold)
-                }
+            val line = if (rule == null) stringResource(R.string.costume_none_how) else if (owned) stringResource(R.string.costume_worn) else if (gift) stringResource(R.string.costume_how_crown)
+                else if (coins < rule.price) stringResource(R.string.vroum_missing, rule.price - coins) else null
+            if (line != null) QuizText(line, maxSp = 15f, minSp = 9f, maxLines = 2, weight = FontWeight.Medium, color = QuizInk.copy(alpha = 0.8f), align = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+        }
+        if (rule != null && !owned) {
+            // la couronne : combien de costumes il a déjà ; les autres : leur prix
+            val have = if (gift) Wardrobe.progress(rule) else coins; val need = if (gift) rule.need else rule.price
+            val enough = !gift && have >= need; val shape = RoundedCornerShape(20.dp)
+            val name = stringResource(rule.nameRes); val say = if (gift) "$have / $need" else if (enough) stringResource(R.string.vroum_unlock, need) else stringResource(R.string.vroum_missing, need - have)
+            Row(
+                Modifier.graphicsLayer { translationX = kotlin.math.sin(shake.value * 25f) * shake.value * 9.dp.toPx() }.height(if (low) 44.dp else 54.dp).clip(shape).drawBehind {
+                    if (enough) drawRect(Brush.verticalGradient(listOf(Color(0xFFFFE88F), Color(0xFFFFB92B))))
+                    else { drawRect(Color(0xFFEDE3D3)); drawRect(Brush.verticalGradient(listOf(Color(0xFFFFE9A6), Color(0xFFFFCF66))), size = Size(size.width * (have / need.toFloat()).coerceIn(0f, 1f), size.height)) }
+                }.then(if (gift) Modifier else Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onBuy(rule) })
+                    .semantics { contentDescription = "$name. $say" }.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                if (gift) QuizText("$have / $need", maxSp = 20f, minSp = 11f, color = Color(0xFF6B3E00))
+                else { Canvas(Modifier.size(if (low) 27.dp else 32.dp)) { goldCoin(center, size.width * 0.48f) }; QuizText("$need", maxSp = if (low) 20f else 24f, minSp = 11f, color = Color(0xFF6B3E00)) }
             }
         }
-        if (rule != null && !owned && rule.route.isNotEmpty()) PlayPill(named = true) { onPlay(rule.route) }
     }
 }
 

@@ -65,7 +65,12 @@ internal data class QuizItem(
     val spoken: String,
     val display: QuizDisplay,
     val animal: Animal? = null
-)
+) {
+    /** Une photo d'animal, quel que soit le jeu qui la montre. */
+    val isAnimal: Boolean get() = animal != null || (display as? QuizDisplay.Content)?.item?.category == ContentCategory.ANIMAL
+    /** L'animal lui-même, s'il est de ceux qui peuvent avoir un cri. */
+    val beast: Animal? get() = animal ?: if (isAnimal) Animals.byKey(id) else null
+}
 
 internal data class QuizRound(
     val target: QuizItem,
