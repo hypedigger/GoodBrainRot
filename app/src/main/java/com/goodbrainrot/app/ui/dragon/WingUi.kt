@@ -212,7 +212,7 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
         else if (hud.perched) FireButton(hud, Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).size(118.dp * u), onFire)
     }
-    if (hud.hand == 1 && !hud.over) Hand()
+    if (hud.hand == 1 && hud.free && !hud.over) Hand()
 }
 
 /** Les perles ramassées : la barre se remplit vers la première, la deuxième et la troisième étoile. */
@@ -234,8 +234,10 @@ private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E),
 @Composable
 private fun AskCard(hud: WingHud, u: Float, modifier: Modifier) {
     val a = hud.ask ?: return; val door = stringResource(R.string.wing_door); val sum = stringResource(R.string.maths_how_many_together); val pop = remember(a) { Animatable(0f) }; LaunchedEffect(a) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
+    // debout, la question s'efface quand les vrais signes, devenus grands, passent derrière elle
+    val seen by animateFloatAsState(if (hud.close && hud.verdict == 0) 0f else 1f, tween(260), label = "ask")
     val tone = when (hud.verdict) { 1 -> Color(0xFFDDF5D2); 2 -> Color(0xFFFFF6E4); else -> Color(0xF9FFFDF6) }; val sign = if (a.kind == Ask.SUM) "${a.a} + ${a.b}" else a.signs[a.right]
-    Row(modifier.graphicsLayer { val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f) }.quizPaper(29, 22.dp, color = tone, lift = 5.dp).clickable(remember { MutableInteractionSource() }, null) { if (a.kind == Ask.SUM) Tts.speak(sum) else Tts.speak(sign) }.padding(horizontal = 14.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$door $sign" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(modifier.graphicsLayer { val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f) * seen }.quizPaper(29, 22.dp, color = tone, lift = 5.dp).clickable(remember { MutableInteractionSource() }, null) { if (a.kind == Ask.SUM) Tts.speak(sum) else Tts.speak(sign) }.padding(horizontal = 14.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$door $sign" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Canvas(Modifier.size(36.dp * u)) { arch() }
         Text(if (hud.verdict != 0 && a.kind == Ask.SUM) "$sign = ${a.a + a.b}" else sign, fontSize = (40f * u).sp, lineHeight = (46f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = if (hud.verdict == 1) Color(0xFF2E8B4A) else Ember, maxLines = 1)
     }
@@ -244,7 +246,7 @@ private fun DrawScope.arch() { val w = size.width; val h = size.height; val p = 
 
 @Composable
 private fun HowTo(hud: WingHud, u: Float, modifier: Modifier) {
-    if (hud.how == 0 || hud.ask != null) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
+    if (hud.how == 0 || !hud.free || hud.ask != null) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
     Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) }.padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
 }
 
