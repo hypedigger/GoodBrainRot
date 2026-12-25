@@ -46,14 +46,14 @@ internal object WonderWorld {
         /** L'atelier : la tour à billes. */
         MARBLE("marble", -2.4f, 1.65f, 1.15f, 2.7f, 1.45f, 1.2f),
         /** Le trou sans fond. */
-        HOLE("hole", 2.4f, 1.7f, 1.05f, 1.15f, 1.15f, 0.55f);
+        HOLE("hole", 2.55f, 2.35f, 1.05f, 0.95f, 1.9f, 0.55f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
     /** Étiquette, légende, zone de toucher et rebond de chaque emplacement (monde). */
     val PLACES = Array(Slot.entries.size) { i ->
         val s = Slot.entries[i]
-        IslandWorld.Place(floatArrayOf(X + s.x - (if (s == Slot.MARBLE) 0.22f else 0f), s.tipY, Z + s.tipZ),   // (son nom reste à l'écart de la sphère)
+        IslandWorld.Place(floatArrayOf(X + s.x - (if (s == Slot.MARBLE || s == Slot.DUEL) 0.22f else 0f), s.tipY, Z + s.tipZ),   // (leurs noms restent à l'écart de la sphère et du trou)
              floatArrayOf(X + s.x * 1.04f, s.dotY, Z + s.z),
             floatArrayOf(X + s.x, GRASS, Z + s.z, s.r), floatArrayOf(s.x, GRASS, s.z))
     }
@@ -220,7 +220,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         if (has(WonderWorld.Slot.BROOM)) p(1.0f, -1.65f, 1.95f, -3.0f)
         if (has(WonderWorld.Slot.DUEL)) p(0f, 0.85f, -0.05f, 3.7f)
         if (has(WonderWorld.Slot.MARBLE)) p(-1.1f, 0.3f, -1.75f, 1.0f)
-        if (has(WonderWorld.Slot.HOLE)) p(1.1f, 0.3f, 1.8f, 1.1f)
+        if (has(WonderWorld.Slot.HOLE)) p(1.1f, 0.3f, 1.95f, 1.7f)
         o
     }
     private fun onPath(x: Float, z: Float): Float {
