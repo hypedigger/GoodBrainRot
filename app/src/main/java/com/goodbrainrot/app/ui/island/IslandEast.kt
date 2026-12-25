@@ -42,7 +42,7 @@ internal object EastWorld {
         BALL("ball", 2.4f, -0.2f, 1.55f, 1.55f, -1.3f, 0.6f),
         SLING("sling", -2.25f, 3.35f, 1.5f, 1.55f, 2.75f, 0.6f),
         CUBES("cubes", 2.3f, 3.55f, 1.5f, 3.2f, 3.2f, 1.65f),
-        DUEL("duel", 0f, -3.85f, 0.8f, 1.35f, -4.1f, 0.5f);
+        DUEL("duel", 0f, -3.85f, 0.8f, 0.95f, -3.7f, 0.5f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
