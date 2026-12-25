@@ -306,6 +306,6 @@ internal object MineKinds : KindBook {
     /** Modèle tout (une fois par processus, hors du fil principal). */
     @Synchronized fun build() {
         if (ready) return
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(3); ALL.map { k -> pool.submit { k.build() } }.forEach { it.get() }; pool.shutdown(); ready = true
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(3); ALL.map { k -> pool.submit { k.build(); if (k.far.count == 0) k.far = k.near; if (k.mini.count == 0) k.mini = k.far } }.forEach { it.get() }; pool.shutdown(); ready = true
     }
 }

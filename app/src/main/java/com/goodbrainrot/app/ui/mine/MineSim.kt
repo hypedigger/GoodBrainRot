@@ -104,7 +104,9 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     private fun move(dt: Float) {
         // une fois le passage ouvert, il y va de lui-même si personne ne le guide
         if (opened && idle > 2.2f) { val w = way(x, z); tx = w.first; tz = w.second; going = true }
-        var dx = tx - x; var dz = tz - z; val d = sqrt(dx * dx + dz * dz); var want = 0f
+        // un mur le sépare du doigt : il fait le tour
+        var ax = tx; var az = tz; if (detour > 0f && going) { detour -= dt; val g = cellNear(tx, tz); if (g != plan.row(z) * plan.w + plan.col(x)) { val w = way(x, z, g); ax = w.first; az = w.second } }
+        var dx = ax - x; var dz = az - z; val d = sqrt(dx * dx + dz * dz); var want = 0f
         if (going && d > 0.10f) { dx /= d; dz /= d; want = SPEED[tool] * min(1f, 0.35f + d / 0.7f) } else { going = going && d > 0.10f; dx = sin(yaw); dz = cos(yaw) }
         working = 0f; var first: Block? = null; var fa = 0.30f
         if (want > 0f) {
@@ -124,7 +126,11 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         // droit sur un bloc, il ne glisse pas à côté
         val k = if (f != null && fa > 0.72f) 0.30f else 1f; speed += (want * k - speed) * (1f - exp(-dt * 12f)); val ox = x; val oz = z; x += dx * speed * dt; z += dz * speed * dt
         for (n in 0..3) solve(); val mx = x - ox; val mz = z - oz; walk += sqrt(mx * mx + mz * mz)
+        if (going && first == null && !opened && sqrt(mx * mx + mz * mz) < SPEED[tool] * dt * 0.30f) { stuck += dt; if (stuck > 0.22f) { stuck = 0f; detour = 1.4f } } else stuck = max(0f, stuck - dt * 2f)
     }
+    private var stuck = 0f; private var detour = 0f
+    /** La case où l'on peut marcher la plus proche de ce point. */
+    private fun cellNear(ax: Float, az: Float): Int { var b = 0; var bd = 1e9f; for (j in 0 until plan.h) for (i in 0 until plan.w) if (plan.inside(i, j) && plan.walkable(i, j)) { val d = (plan.x(i) - ax) * (plan.x(i) - ax) + (plan.z(j) - az) * (plan.z(j) - az); if (d < bd) { bd = d; b = j * plan.w + i } }; return b }
     private fun push(cx: Float, cz: Float, r: Float) { val dx = x - cx; val dz = z - cz; val d2 = dx * dx + dz * dz; if (d2 >= r * r) return; val d = sqrt(d2); if (d < 1e-4f) { z += r; return }; x += dx / d * (r - d); z += dz / d * (r - d) }
     fun passable(i: Int, j: Int) = plan.inside(i, j) || (opened && i == plan.exitI && j <= plan.exitJ)
     private fun solve() {

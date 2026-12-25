@@ -10,7 +10,7 @@ import kotlin.random.Random
 /** Ce qu'un bloc cache. */
 internal object Hide { const val NONE = 0; const val CHEST = 1; const val FOSSIL = 2; const val BONE = 3 }
 /** Les sortes de blocs : solidité (secondes de travail avec le premier outil) et points. */
-internal enum class Rock(val hp: Float, val points: Int) { STONE(0.62f, 10), HARD(1.35f, 25), VEIN(0.80f, 40), ORE(0.90f, 60) }
+internal enum class Rock(val hp: Float, val points: Int) { STONE(0.80f, 10), HARD(1.70f, 25), VEIN(1.00f, 40), ORE(1.15f, 60) }
 
 /** Un bloc posé dans le plan : case, étage, sorte, ce qu'il cache ([what] : lequel). */
 internal class Spot(val i: Int, val j: Int, val level: Int, val rock: Rock) { var hide = Hide.NONE; var what = 0 }
@@ -26,7 +26,7 @@ internal class MinePlan(val depth: Int, seed: Int, bones: IntArray = IntArray(0)
         const val STEP = 1.06f
     }
     val shape = if (depth == 0) 0 else 1 + Math.floorMod(depth - 1 + seed / 7, SHAPES - 1)
-    val w = if (depth == 0) 9 else 11 + Math.floorMod(seed, 2); val h = if (depth == 0) 9 else 11 + Math.floorMod(seed / 3, 2)
+    val w = if (depth == 0) 10 else 11 + Math.floorMod(seed, 2); val h = if (depth == 0) 10 else 11 + Math.floorMod(seed / 3, 2)
     val open = BooleanArray(w * h); private val free = BooleanArray(w * h); private val solid = BooleanArray(w * h)
     fun x(i: Int) = (i - (w - 1) / 2f) * C; fun z(j: Int) = (j - (h - 1) / 2f) * C
     fun col(x: Float) = Math.round(x / C + (w - 1) / 2f); fun row(z: Float) = Math.round(z / C + (h - 1) / 2f)

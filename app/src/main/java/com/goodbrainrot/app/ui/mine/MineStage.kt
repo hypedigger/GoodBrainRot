@@ -59,11 +59,19 @@ internal class MineStage {
 
     @Volatile private var ticket = 0
     val current: Boolean get() = scene?.ticket == ticket
-    private var spare: MineScene? = null
-    /** Prépare un lieu sur un fil à part ; [make] peut prendre son temps. Il apparaît dès qu'il est prêt, sauf si [hold]. */
-    fun open(hold: Boolean = false, make: (Int) -> MineScene) {
-        val token = if (hold) -1 else ++ticket
-        Thread({ try { val t0 = System.nanoTime(); val s = make(token); if (hold) spare = s else if (token == ticket) pending = s; Log.i("Mine", "place ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${s.props.size} props, ${s.landCount / 3} land triangles") } catch (e: Throwable) { Log.e("Mine", "place", e); broken = true } }, "mine-place").apply { priority = Thread.NORM_PRIORITY - 1; start() }
+    /** Un lieu préparé d'avance, pour que rien ne se fasse attendre : prêt ([spare]) ou encore en chantier ([spareTag] seul). */
+    private var spare: MineScene? = null; private var spareTag = ""; private var wanted = -1; private val gate = Any()
+    /** Prépare un lieu sur un fil à part ; [make] peut prendre son temps. Il apparaît dès qu'il est prêt. */
+    fun open(make: (Int) -> MineScene) { val token = ++ticket; build(make, token) { if (token == ticket) pending = it } }
+    /** Prépare d'avance le lieu [tag], sans le montrer. */
+    fun prepare(tag: String, make: (Int) -> MineScene) { synchronized(gate) { spare = null; spareTag = tag; wanted = -1 }; build(make, -1) { s -> synchronized(gate) { if (spareTag == tag) { if (wanted >= 0) { s.ticket = wanted; if (wanted == ticket) pending = s; spareTag = "" } else spare = s } } } }
+    /** Va au lieu [tag] : tout de suite s'il est prêt, sinon dès qu'il l'est. */
+    fun enter(tag: String, make: (Int) -> MineScene) {
+        synchronized(gate) { if (spareTag == tag) { val token = ++ticket; val s = spare; if (s != null) { s.ticket = token; spare = null; spareTag = ""; pending = s } else wanted = token; return } }
+        open(make)
+    }
+    private fun build(make: (Int) -> MineScene, token: Int, ready: (MineScene) -> Unit) {
+        Thread({ try { val t0 = System.nanoTime(); val s = make(token); Log.i("Mine", "place ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${s.props.size} props, ${s.landCount / 3} land triangles"); ready(s) } catch (e: Throwable) { Log.e("Mine", "place", e); broken = true } }, "mine-place").apply { priority = Thread.NORM_PRIORITY - 1; start() }
     }
 
     private fun adopt(s: MineScene) {
