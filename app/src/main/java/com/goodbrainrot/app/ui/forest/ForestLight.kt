@@ -17,7 +17,7 @@ internal object ForestLight {
     val LANTERN = floatArrayOf(3.0f, 1.45f, 0.48f)
     /** Dans une maison de bois : le jour entre par la fenêtre, à gauche ; [lamp] de 0 (éteinte) à 1. */
     fun indoor(l: ToyLight, away: Float, lamp: Float) {
-        golden(l, away); l.set(l.keyDir, -0.60f, 0.60f, 0.53f); l.set(l.keyCol, 2.20f, 1.66f, 1.14f); l.set(l.sky, 0.30f, 0.30f, 0.42f); l.set(l.ground, 0.26f, 0.16f, 0.12f); l.set(l.rim, 1.5f, 1.1f, 0.8f); l.fogK = 0f; l.expo = 0.58f; l.grade[2] = 0.98f; l.grade[1] = 0.42f
+        golden(l, away); l.set(l.keyDir, -0.60f, 0.60f, 0.53f); l.set(l.keyCol, 2.20f, 1.66f, 1.14f); l.set(l.sky, 0.30f, 0.30f, 0.42f); l.set(l.ground, 0.26f, 0.16f, 0.12f); l.set(l.rim, 0.55f, 0.44f, 0.40f); l.fogK = 0f; l.expo = 0.60f; l.grade[2] = 0.98f; l.grade[1] = 0.42f
         val q = 0.20f + 0.80f * lamp; for (i in 0..2) { l.keyCol[i] *= q; l.sky[i] *= q * (if (i == 2) 1f + 0.35f * (1f - lamp) else 1f); l.ground[i] *= q; l.rim[i] *= q }
     }
 }
