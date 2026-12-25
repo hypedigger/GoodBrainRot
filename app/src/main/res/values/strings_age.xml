@@ -12,7 +12,6 @@
     <string name="age_change">Change the age or the hidden activities</string>
     <string name="age_no_thanks">No, thank you</string>
     <string name="age_done">Done</string>
-    <string name="age_remove">Do not set an age</string>
     <string name="age_hold_short">Hold for 3 seconds</string>
     <string name="age_hold_hint">For parents: hold the button for 3 seconds</string>
     <string name="age_effect_unset">All activities are shown, at the usual difficulty.</string>

@@ -777,13 +777,13 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             .fillMaxSize()
             .background(remember(hourTick) { day.color(com.goodbrainrot.app.ui.island.IslandDay.SEA) })
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().pointerInput(eastMask, wonderMask, readyBits) {
+        BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) {
             // glisser de côté, même en partant d'une étiquette ou de la flèche : on passe d'une île à l'autre
             // (la montgolfière garde son geste à elle)
-            if (readyBits == 0) return@pointerInput
+            // (jamais relancé en route : un doigt posé pendant qu'une île se prépare resterait « tenu », et les lieux ne répondraient plus)
             var sum = 0f; var held = false
             detectHorizontalDragGestures(
-                onDragStart = { sum = 0f; held = selected < 0 && sync.intro(android.os.SystemClock.uptimeMillis()) >= 1f; if (held) trip.grab { a, b -> beside(a, b) } },
+                onDragStart = { sum = 0f; held = selected < 0 && readyBits != 0 && sync.intro(android.os.SystemClock.uptimeMillis()) >= 1f; if (held) trip.grab { a, b -> beside(a, b) } },
                 onDragEnd = { if (held && trip.release(android.os.SystemClock.uptimeMillis())) com.goodbrainrot.app.audio.Sfx.play("gz_swish", 0.35f, 0.8f) },
                 onDragCancel = { if (held) trip.release(android.os.SystemClock.uptimeMillis()) }
             ) { c, dx -> c.consume(); sum += dx; if (held) trip.pull(-sum / size.width * 0.75f) }
@@ -1045,7 +1045,7 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             val hit = remember { FloatArray(2) }
             val sp = remember { FloatArray(6) }
             Box(
-                Modifier.fillMaxSize().pointerInput(w, h, landscape, eastMask, wonderMask, readyBits) {
+                Modifier.fillMaxSize().pointerInput(w, h, landscape, eastMask, wonderMask) {
                     detectTapGestures { pos ->
                         val now = android.os.SystemClock.uptimeMillis()
                         if (sync.readyAt == 0L) return@detectTapGestures
