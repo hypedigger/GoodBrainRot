@@ -39,15 +39,27 @@ internal class Lexicon(list: String) {
 
 internal object FrenchWords {
     val LEXICON = Lexicon("""
-        il el(le) a un un(e) de de(s) le la le(s) du et ni ne pa(s) en
-        cha-peau é-charp(e) cou-ronn(e) fleur lu-nett(es) cham-pi-gnon feuill(e) bâ-ton
+        il el(le) el(les) a un un(e) de de(s) le la le(s) du et ni ne pa(s) en
+        cha-peau é-charp(e) cou-ronn(e) fleur fleur(s) lu-nett(es) cham-pi-gnon feuill(e) bâ-ton
         roug(e) bleu bleu(e) ver(t) vert(e) jaun(e)
-        port(e) tien(t) re-gard(e) cherch(e) ai as es(t) é-tai(t) dor-mai(s) vou-lai(s) a-jou-ter ca-ché dis-pa-ru
-        sou(s) dan(s) sur der-rièr(e)
-        tabl(e) ta-pi(s) pa-nier four po(t) pla-car(d) ti-roir ri-deau de-hor(s)
-        gâ-teau bou-gi(es) par-don où qui ce c'es(t) j'ai n'es(t) je tu toi moi rien vu
-        gre-nouill(e) chau-ssett(e) es-car-go(t) fa-rin(e) cui-llèr(e)
-        la-pin chou-ett(e) hé-ri-sson ca-stor our(s) a-gneau é-cu-reuil re-nar(d) chat loutr(e) mou-ton
-        pour ma mon mer-ci bra-vo
+        port(e) tien(t) re-gard(e) cherch(e) ai es(t) son(t) é-tai(t) dor-mai(s) dor-mai(t) dor(t) vou-lai(s) a-jou-ter ca-ché dis-pa-ru
+        sou(s) dan(s) sur der-rièr(e) i-ci de-hor(s) par-tou(t) mai(s)
+        tabl(e) ta-pi(s) pa-nier four po(t) pla-car(d) ti-roir ri-deau
+        napp(e) caiss(e) ton-neau ban(c) sac arbr(e) lug(e) seau sa-pin boît(e) bon-ne(t) bon-ne(ts) ni(d)
+        mall(e) cous-sin livr(e) livr(es) fe-nêtr(e) pierr(e) pui(ts) trou barqu(e) pon-ton fi-le(t) ro-seau(x)
+        gâ-teau bou-gi(es) par-don où qui que c'es(t) ce ce(t) cett(e) j'ai n'es(t) j'en n'y je tu toi me vu rien y
+        gre-nouill(e) chaus-sett(e) chaus-sett(es) es-car-go(t) fa-rin(e) cuil-lèr(e) sou-ri(s) pa-pil-lon pois-son pois-son(s) ca-nar(d) neig(e)
+        la-pin chou-ett(e) hé-ris-son cas-tor ours é-cu-reuil re-nar(d) cha(t) loutr(e) mou-ton far-ceur
+        ca-rott(es) cro-qu(e) cro-qué(es) fai(t) fai(s) fai-sai(t) a-vec flût(es) soup(e) ne(z) mang(e)
+        per-du(e) froi(d) a-vai(t) a-vai(ent) oi-seau(x) bon-homm(e) pe-ti(ts) leur
+        dou-dou par-ti sèch(e) jou(e) pri(s) bain sen-tai(t) lui don-né
+        cloch(e) mi-nui(t) sonn(e) nui(t) do(s) son gratt(e) faim ma mon me(s) bross(e) tom-bé(e) frott(e) cord(e) pour-quoi
+        lan-tern(es) é-teint(es) tou(t) tous noir plu(s) lu-mièr(e) soir li-sai(t) vo-lai(t) lir(e) li(s) li(t) fin trop beau
+        peint man-teau rêv(e) prin-tem(ps)
+        fan-tôm(e) é-tan(g) dans(e) dan-ser eau dra(p) ven(t) chaus-son(s) j'ap-pren(ds) sui(s) ti-mid(e)
+        lettr(e) san(s) nom é-cri(t) é-crir(e) ou-bli-é pour lun(e) vou(s) cra-yon
+        à en-ver(s) com-men(t) têt(e) ba(s) li(t) yeu(x) fer-mé(s) peu(t) êtr(e) drôl(e)
+        seul(es) manqu(e) ma-rion-nett(es) von(t) par-ler
+        per-sonn(e) mond(e) fêt(e) ton ca-deau nou(s) é-tion(s) ca-ché(s) trouv(es)
     """)
 }
