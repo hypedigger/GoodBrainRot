@@ -54,7 +54,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         for (a in new.suspects) a.extra = { r, _ -> if (mode == BOOK && a.holds && !a.busy) { r.hx = 0.28f; r.hy = 0.62f; r.hz = 0.36f; r.hout = 6f }; bend(a, r) }
         for (a in listOf(new.witness, new.sleeper)) a.extra = { r, _ -> bend(a, r) }
         ask { cast = null }
-        later { val b = MB(); val old = place; val oldTale = tale; val home = if (old?.site == c.affair.site) old else site(b, c.affair.site); val story = stage(b, c.affair, home); val f = synchronized(fars) { fars.getOrPut(home.painting) { Backdrop(picture, home.painting, home.horizon) } }
+        later { val b = MB(); val old = place; val oldTale = tale; val home = if (old?.site == c.affair.site && old.site != Site.POND) old else site(b, c.affair.site, c.affair); val story = stage(b, c.affair, home); val f = synchronized(fars) { fars.getOrPut(home.painting) { Backdrop(picture, home.painting, home.horizon) } }
             if (home !== old) warm(home.all); warm(story.all)
             ask { if (old != null && old !== home) old.all.forEach { it.free(gen) }; oldTale?.all?.forEach { it.free(gen) }; place = home; tale = story; far = f; cast = new; mode = PLACE; act = Act.WAIT; sorry = false; t = 0f; lit = 1f; open.fill(0f); goal.fill(0f); from = null; joke = null; note = 0f; sweep()
                 if (viewH > viewW) home.marks.friendTall.let { wx = it[0]; wz = it[1] } else home.marks.friend.let { wx = it[0]; wz = it[1] } } }
@@ -149,7 +149,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         warm(trifles.all); warm(listOf(glass, desk, tools))
 
     }
-    private fun site(b: MB, s: Site): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); Site.SNOW -> Snow(b); else -> Kitchen(b) }
+    private fun site(b: MB, s: Site, a: Affair): Place = when (s) { Site.KITCHEN -> Kitchen(b); Site.MARKET -> Market(b); Site.SNOW -> Snow(b); Site.ATTIC -> Attic(b); Site.GARDEN -> Garden(b); Site.POND -> Pond(b, a == Affair.GHOST) }
     private fun stage(b: MB, a: Affair, p: Place): Tale = when (a) { Affair.CAKE -> CakeTale(b, p); Affair.CARROTS -> CarrotTale(b, p); Affair.LETTER -> LetterTale(b, p); Affair.SCARF -> ScarfTale(b, p); Affair.SNOWMAN -> GreenTale(b, p); else -> CakeTale(b, p) }
     /** Le carnet, aux mesures de l'écran : couverture de cuir, tranche de feuilles, pages, et une fenêtre sombre sous chaque portrait. */
     private fun bind(hw: Float, hh: Float) {

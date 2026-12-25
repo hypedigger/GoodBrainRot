@@ -89,6 +89,14 @@ void main() {
     if (uKind > 6.5) { frag = vec4(vCol.rgb * uTint.rgb, 0.0); return; }
     vec3 n = normalize(vN); vec3 base = vCol.rgb * uTint.rgb; base *= base; float ao = vCol.a; float trans = 0.0;
     int m = int(vUV.x); float gloss = clamp(fract(vUV.x) * uMat.x, 0.0, 1.0); float sh; vec3 ob = vObj;
+    if (uKind > 0.5 && uKind < 1.5) {
+        // l'eau d'un étang, posée sur la scène renversée : on y voit d'autant plus le reflet qu'elle est rasante ; uMat.x : l'heure, uTint.r : le jour
+        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * vec2(0.22, 0.50) + vec2(uMat.x * 0.010, uMat.x * 0.016)); vec4 d = texture(uNoise, p * vec2(0.55, 1.5) - vec2(uMat.x * 0.014, uMat.x * 0.021));
+        float w = a.r * 0.6 + d.r * 0.4; float e = 1.0 - normalize(uEye - vWp).y; vec3 deep = mix(vec3(0.030, 0.050, 0.095), vec3(0.020, 0.115, 0.115), uTint.r); vec3 skyc = mix(vec3(0.15, 0.23, 0.46), vec3(0.42, 0.62, 0.56), uTint.r);
+        float line = smoothstep(0.035, 0.0, abs(w - 0.52)) * 0.55 + smoothstep(0.025, 0.0, abs(w - 0.60)) * 0.35; vec3 c = mix(deep, skyc, e * e * 0.55 + (w - 0.5) * 0.35) + skyc * line * 0.45;
+        c += uKeyCol * 0.05 * smoothstep(0.66, 0.74, w); float bank = smoothstep(0.90, 1.0, vCol.r); c = fogged(c, vWp);
+        frag = vec4(sqrt(aces(c)), clamp(0.80 - 0.26 * e + line * 0.30 + (w - 0.5) * 0.35, 0.25, 0.92) * (1.0 - 0.45 * bank)); return;
+    }
     if (uKind < -0.5) { m = int(-uKind - 0.5); gloss = uMat.x; ob = vWp; }      // tuyau souple : sa matière vient du genre
     if (uKind > 6.3) {
         // la neige : des bosses douces, des creux bleus, quelques grains qui brillent
