@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cam_key">Fotocamera</string>
+    <string name="cam_busy">La fotocamera non si è aperta. Tocca «Fotocamera» per riprovare.</string>
+</resources>
