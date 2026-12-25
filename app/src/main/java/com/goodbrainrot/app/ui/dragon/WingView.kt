@@ -60,9 +60,9 @@ internal class WingRenderer(ctx: Context, val stage: WingStage) : GLSurfaceView.
         val probing = probe in 0..PROBE && stage.covered && engine.landed; val sample = probing || (shown && ++frame % 20 == 0); var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
         try { stage.hold = engine.busy; stage.update(dt); val t1 = System.nanoTime(); if (engine.draw()) { shown = true; if (probe !in 0..PROBE) place = stage.sim?.index ?: -1 }; if (sample) { GLES30.glFinish(); val e = System.nanoTime(); if (probing) probed((e - t0) / 1e6f) else adapt((e - t0) / 1e6f, (t1 - t0) / 1e6f) } } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }
-    private var probe = if (prefs.contains("tier2")) -1 else 0; private var sum = 0f
+    private var probe = if (prefs.contains("tier2")) -1 else 0; private val costs = ArrayList<Float>()
     private fun probed(ms: Float) {
-        if (probe++ >= 4) sum += ms; if (probe <= PROBE) return; val m = sum / (PROBE - 3); val to = if (m > 24f) 0 else if (m > 14f) 1 else if (m > 6.5f) 2 else 3; Log.i(TAG, "first measure $m ms at tier ${engine.tier} -> $to"); probe = -1; keep(to)
+        if (probe++ >= 4) costs += ms; if (probe <= PROBE) return; val m = costs.sorted()[costs.size / 2 - 1] /* (une image freinée par autre chose ne compte pas) */; val to = if (m > 24f) 0 else if (m > 14f) 1 else if (m > 6.5f) 2 else 3; Log.i(TAG, "first measure $m ms at tier ${engine.tier} -> $to"); probe = -1; keep(to)
     }
     private fun keep(t: Int) { engine.want = t; prefs.edit().putInt("tier2", t).apply() }
     /** Temps d'une image, mesuré de temps en temps. La finesse glisse par pas de quelques pour cent, sans qu'on le voie ; quand cela ne suffit plus, le palier change au prochain passage caché. */
