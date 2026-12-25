@@ -220,6 +220,12 @@ def sat(x, k):
     return signal.resample_poly(y, 1, 4)[:len(x)]
 
 
+def snap(x, body, tau, tip=.014):
+    """Rend son attaque à un empilement que la saturation a aplati : une pointe, puis un corps [body] qui s'éteint en [tau]."""
+    t = np.arange(len(x)) / SR
+    return x * (body + (1 - body) * np.exp(-t / tip)) * np.exp(-t / tau)
+
+
 def tail(x, rt, wet, tone=3500, pre=.012, seed=1, extra=None, low=160):
     """Un peu d'espace derrière le son."""
     m = n_(rt * 1.1)
@@ -320,9 +326,9 @@ def throw():
         slap = hit("387753", .05, .16, fo=.1)
         loose = hit("394180", .06, .30, fo=.2)
         thud = dec(rate(hit("332668", .04, .4), 1.25), .06)
-        y = mix(.62, (sat(low, 1.6), .002, 1.0), (thud, .003, .75), (hp(crack, 300), 0, .62), (bp(slap, 500, 7000), .001, .42), (bp(loose, 300, 5000), .004, .28),
-                (lp(cut("426207", [1.16, 2.38, 3.55][i], .42, .02, .2), 2500), .02, .55))
-        put(f"throw_{i + 1}", tail(sat(y, 1.5), .22, .10, 3000, seed=20 + i), -12.5, 8800, 60, .08)
+        y = mix(.62, (sat(low, 1.6), .002, 1.0), (thud, .003, .75), (hp(crack, 300), 0, .85), (bp(slap, 500, 7000), .001, .42), (bp(loose, 300, 5000), .004, .28),
+                (lp(cut("426207", [1.16, 2.38, 3.55][i], .42, .02, .2), 2500), .03, .30))
+        put(f"throw_{i + 1}", tail(snap(sat(y, 1.4), .45, .13), .22, .10, 3000, seed=20 + i), -12.5, 8800, 60, .08)
     for i, (t, r) in enumerate([(1.05, .95), (3.45, .88), (4.68, 1.02), (6.05, .92)]):   # l'air déplacé : de vraies torches qu'on agite, avec leur grave
         put(f"swoosh_{i + 1}", bell(rate(cut("426207", t, .62, .10, .3), r), 190, 3), -15, 6500, 70, .1)
     # l'air qui file autour du fruit : boucle, le jeu règle le niveau et la hauteur sur la vitesse
@@ -344,8 +350,8 @@ def punch():
         b = dec(rate(hit("232358", sack[i], .5), 1.0 + .04 * i), .09, .03)
         c = rate(hit("348244", .10, .5, back=.1, ahead=.3), 1.15 + .05 * i)
         d = dec(rate(hit("332668", .04, .45), 1.05 + .06 * i), .08, .02)
-        y = mix(.62, (a, 0, .8), (b, 0, .95), (hp(c, 90), 0, .55), (d, 0, .9), (bp(hit("387753", .05, .1), 900, 6000), 0, .20))
-        put(f"punch_{i + 1}", tail(bell(sat(y, 2.6), 165, 4, .8), .22, .10, 1800, seed=30 + i), -10.5, 7500, 65, .1, ceil=.94, q=5)
+        y = mix(.62, (a, 0, .8), (b, 0, .95), (hp(c, 90), 0, .55), (d, 0, .9), (bp(hit("387753", .05, .1), 700, 6000), 0, .30), (dec(hit("320376", AX[i], .25), .045), 0, .55), (dec(rate(hit("204026", [.04, 1.73, 3.81, 6.23][i], .3), .9), .07), .002, .40))
+        put(f"punch_{i + 1}", tail(snap(bell(bell(sat(bell(y, 170, -2, .8), 3.2), 420, 5, .8), 170, 1.5, .8), .66, .20, .02), .22, .10, 1800, seed=30 + i), -9.5, 7500, 65, .1, ceil=.94, q=5)
     for i, (k, t, r) in enumerate([("346693", .89, 1.1), ("346694", .57, 1.35), ("232358", 4.63, 1.15), ("232358", 3.0, 1.2)]):
         y = dec(rate(hit(k, t, .5), r), .08, .02)
         put(f"thump_{i + 1}", bell(sat(y, 1.6), 180, 4, .8), -16, 5000, 65, .1)
@@ -373,7 +379,7 @@ def wood():
         y = mix(.36, (dec(hit("320376", AX[i], .34), .07, .02), 0, .8), (dec(rate(hit("258040", CW[i], .34), 1.12), .06, .02), 0, .8), (dec(hit("158199", CAB[i % 5], .3), .05), 0, .35))
         put(f"wood_{i + 1}", bell(sat(y, 1.4), 210, 2.5), -14.5, 8200, 75, .08)
     for i in range(5):                                                                  # une grosse poutre : plus grave, plus longue, avec du coffre
-        y = mix(.6, (dec(rate(hit("258040", CW[(i + 2) % 6], .5), .74), .10, .03), 0, .85), (dec(rate(hit("158199", CAB[i], .5), .82), .11, .03), 0, .85),
+        y = mix(.6, (dec(rate(hit("258040", CW[(i + 2) % 6], .5), .74), .10, .03), 0, .85), (dec(rate(hit("158199", CAB[i % 4], .5), .82 - .1 * (i // 4)), .11, .03), 0, .85),
                 (dec(rate(hit("93959", CB[i % 4], .5), 1.7), .08, .02), 0, .55), (rate(hit("320376", AX[(i + 3) % 6], .4), .8), .002, .45))
         put(f"beam_{i + 1}", tail(bell(sat(y, 2.0), 150, 3, .8), .2, .07, 1600, seed=50 + i), -12.5, 7000, 60, .1)
     sp = [("164472", .16), ("352207", .40), ("386222", 6.0), ("352207", 1.88)]
@@ -397,7 +403,7 @@ def jelly():
         b = np.concatenate([dec(rate(hit("13959", .02, .36), .62 + .05 * (i % 3)), .16), np.zeros(n_(.1))])   # la peau tendue d'un ballon de basket : l'élastique
         c = dec(rate(hit("232358", [1.23, 2.15, 3.73, .52, 3.0, 4.63][i], .5), 1.1), .10)
         y = mix(.62, (bell(lp(a, 5200), 500, 4), .006, .62), (lp(b, 1500), 0, .75), (c, 0, .75))
-        put(f"jelly_{i + 1}", bell(wob(sat(y, 1.5), 9.5 + .8 * (i % 3), .75, .28), 230, 3), -15, 5200, 75, .14)
+        put(f"jelly_{i + 1}", bell(bell(wob(sat(y, 2.2), 9.5 + .8 * (i % 3), .75, .28), 230, 2), 520, 4.5, .8), -14, 5200, 75, .14)
 
 
 def shards(seed, sec=.9, per=26, start=.04):
@@ -425,7 +431,7 @@ def ice():
         b = hit("28658", [2.67, .69, 4.86, 2.67, .69][i], .4)
         c = hit("342546", [3.95, 2.45, 4.35, 1.92, 3.95][i], .4, back=.1, ahead=.2)
         y = mix(1.1, (rate(a, [.92, .96, 1.04, .88, 1.08][i]), 0, .95), (rate(b, .9 + .05 * i), 0, .55), (c, .006, .40), (dec(rate(hit("93959", CB[i % 4], .4), 1.9), .06), 0, .50), (shards(70 + i, 1.0, 26), .02, .50))
-        put(f"shatter_{i + 1}", tail(sat(y, 1.5), .5, .10, 6500, seed=70 + i, low=400), -14, 9800, 80, .3)
+        put(f"shatter_{i + 1}", tail(bell(snap(sat(y, 2.0), .5, .9, .06), 700, 3, .8), .5, .10, 6500, seed=70 + i, low=400), -12, 9800, 80, .3)
 
 
 def balloon():
@@ -514,7 +520,7 @@ def power():
                 (rate(hit("204026", [3.81, 6.23][i], .8), .66), .012, .8), (rate(cut("204026", [4.2, 1.95][i], .9, .05, .6), .75), .22, .55), (hit("352207", [.40, 1.88][i], .3), .005, .30))
         for j in range(7):
             p += mix(1.9, (dec(rate(hit("85604", [.12, .72][j % 2], .25), .8 + .06 * j), .06), .32 + .13 * j + .03 * rng(150, i, j).random(), .30 * .86 ** j))
-        put(f"bomb_{i + 1}", tail(sat(p, 2.4), .7, .12, 2200, seed=150 + i), -11, 7000, 55, .4, ceil=.94, q=5)
+        put(f"bomb_{i + 1}", tail(snap(bell(sat(p, 3.0), 450, 4.5, .8), .62, .9, .05), .7, .12, 2200, seed=150 + i), -10, 7000, 55, .4, ceil=.94, q=5)
     # l'ananas perce : une vraie mèche, ralentie, dans du bois qui s'effrite (une seconde, comme à l'écran)
     m = rate(cut("387694", .05, .95, .01, .01), .60)[:n_(1.15)]
     m = m * (1 + .35 * signal.sawtooth(2 * np.pi * 23 * np.arange(len(m)) / SR, .3))
@@ -558,7 +564,7 @@ def win():
           orch("viola_a4", 69, 2.2, .35, T, .015, 1.4, .03), orch("violin_fs4", 66, 2.3, .45, T, .015, 1.5, .12), orch("violin_a4", 74, 2.3, .30, T, .02, 1.5, .05)]
     p += [orch(k, m, 1.2, .16 + .02 * i, .72 + .047 * i, .002, .9) for i, (k, m) in enumerate([("harp_d4", 62), ("harp_d4", 66), ("harp_a4", 69), ("harp_a4", 74), ("harp_a4", 78), ("harp_d6", 81), ("harp_d6", 86)])]
     y = mix(L, *p)
-    put("win", bell(tail(y, 1.5, .28, 4200, .022, 170, .5, 200), 180, 1.5), -15.5, 8500, 50, .9, q=5)
+    put("win", bell(tail(y, 1.5, .28, 4200, .022, 170, .5, 200), 600, 2.5, .7), -14, 8500, 50, .9, q=5)
     # avant l'appel : roulement de timbale et cordes qui enflent, dès que la tour est vaincue et tant que ça tombe encore
     r = [orch("roll", 38, 3.2, 1.1, 0, .05, .5, 1.), orch("cello_d3", 50, 3.2, .8, 0, .05, .5, .3), orch("cello_g2", 45, 3.2, .5, 0, .05, .5, .3), orch("viola_d4", 57, 3.2, .4, 0, .05, .5, .3)]
     y = mix(3.2, *r)

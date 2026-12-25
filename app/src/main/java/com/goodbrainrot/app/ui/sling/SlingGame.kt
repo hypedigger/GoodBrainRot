@@ -260,7 +260,7 @@ internal class SlingGame {
                 if (v > 0.6f && p.py[i] > -3f) {
                     // ce qui glisse au loin ne gronde presque pas ; ce qui tombe ou culbute, oui
                     val g = if (abs(p.vy[i]) > 1f || abs(p.wx[i]) + abs(p.wz[i]) > 2f) 1f else 0.2f
-                    c.stir[sim.mat[i]] += g * min(b, 5f) * min(v, 10f); c.crowd += g * min(1f, v / 3f)
+                    c.stir[sim.mat[i]] += g * min(b, 2.4f) * min(v, 10f); c.crowd += g * min(1f, v / 3f)
                 }
                 if (state == CRASH && !sim.fallen[i] && p.py[i] > 1.2f && v < 1.6f) { val w = abs(p.wx[i]) + abs(p.wz[i]); if (w > 0.10f && w < 1.4f) { c.lean++; if (b > big) { big = b; c.leanMat = sim.mat[i] } } }
             }
@@ -359,8 +359,8 @@ internal class SlingGame {
         }
     }
 
-    /** Volume d'un corps (1 = un cube). */
-    private fun bulk(i: Int) = 8f * sim.p.hx[i] * sim.p.hy[i] * sim.p.hz[i]
+    /** Taille d'un corps, en cubes ordinaires (2,1 unités de volume). */
+    private fun bulk(i: Int) = 3.8f * sim.p.hx[i] * sim.p.hy[i] * sim.p.hz[i]
 
     private fun dust() = when (world) { Worlds.BEACH -> 0xF2DDAE; Worlds.SNOW -> 0xFFFFFF; Worlds.SKY -> 0xE9E3C8; else -> 0xCFE6A0 }
 
