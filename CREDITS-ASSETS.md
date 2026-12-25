@@ -401,8 +401,21 @@ repository, without AI.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
+| `dino_pick_*.webp` (6) | [Renders of the app's own 3D animals](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 | `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
+
+## Ember Wings (dragon flight game)
+
+<!-- app: group=sprites dir=dragon changes=none -->
+
+The world, the dragon, its rider and the whales are sculpted and painted by scripts of this repository: no downloaded model,
+no photo, no AI. The pictures of the menu are renders of the game itself.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `*.jpg` | Original (`scripts/make_dragon_textures.py`, renders of the game) | — | repository licence |
+| `*.bin` | Original (`scripts/make_dragon_model.py`) | — | repository licence |
 
 ## AI-generated content
 
@@ -416,7 +429,7 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `voice/**` (all the spoken words, 5 languages) | [Qwen3-TTS 12Hz 1.7B (VoiceDesign and Base)](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Qwen team | Model: Apache 2.0 |
 | `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
-| `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` and `ic_house.webp` are not among them: they are pictures of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `hunt_play.webp`, `hunt_kitchen.webp`, `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` and `ic_house.webp` are not among them: they are pictures of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `school_*.webp` (menu icons of the letters and numbers activities, assembled by a script of this repository from the stickers above and shapes drawn by the script) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `drawn_*.webp` (animals of the letters that come alive, drawn entirely by a script of this repository) | — | — | repository licence |
 
@@ -840,3 +853,15 @@ Three small models that find a face and read its expression, run on the device b
 | `detector.tflite` | [MediaPipe Face Landmarker, BlazeFace short-range detector](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+## Living museum (animals, landscapes, skins)
+
+Made for this app on the developer's own computer: reference pictures and landscapes by Z-Image Turbo, turned into volumes by
+TRELLIS.2, then rigged, retouched and animated by this repository's own code. The sizes and facts are checked in museums' and zoos' own pages.
+
+<!-- app: group=ai dir=museum changes=none -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
+| `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |

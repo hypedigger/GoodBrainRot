@@ -72,6 +72,11 @@ object Rewards {
 
     /** Soleil contre Lune : un duel à deux ; la même récompense, qui que soit le plus rapide. */
     const val DUEL = 24
+    /** Le chasseur de couleurs : un objet trouvé ([new] : une couleur qui manquait à l'arc-en-ciel, ou une demande spéciale). */
+    fun hunt(new: Boolean): Int = if (new) 10 else 2
+    /** L'arc-en-ciel entier : le premier de la journée, puis les suivants. */
+    fun huntRainbow(first: Boolean): Int = if (first) 90 else 20
+
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
@@ -98,6 +103,9 @@ object Rewards {
      * en plus ([before] : les étoiles déjà obtenues sur cette tour). Trois étoiles d'un coup : autant qu'une course.
      */
     fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
+
+    /** Un vol à dos de dragon mené jusqu'au grand feu : [stars] étoiles (1 à 3), dont celles gagnées pour la première fois, et [right] bonnes portes. */
+    fun wings(stars: Int, before: Int, right: Int): Int = 30 + 14 * stars + 25 * (stars - before).coerceAtLeast(0) + 6 * right.coerceIn(0, 4)
 
     /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui

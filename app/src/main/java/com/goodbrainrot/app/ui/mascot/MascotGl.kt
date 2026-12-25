@@ -126,7 +126,7 @@ internal open class MascotGl : MascotSink {
     /** Un objet du décor, de la même matière brillante : maillage [mesh], placé par [m]. Après la mascotte (qui pose ses ombres). */
     fun prop(mesh: String, m: FloatArray, colors: FloatArray, vp: FloatArray, ex: Float, ey: Float, ez: Float) { if (!failed) frame {
         program(MascotSink.SOLID); mat("uVP", vp); mat("uM", m); vec("uEye", ex, ey, ez); vec("uAlpha", 1f); vec("uTint", 1f, 1f, 1f, 0f)
-        vec("uSkin", 0f); vec("uFace", 0f); vec("uShell", 0f); vec("uSleeve", 0f); vec("uMode", 2f); palette(colors); draw(mesh)
+        vec("uSkin", 0f); vec("uFace", 0f); vec("uSleeve", 0f); vec("uMode", 2f); palette(colors); draw(mesh)
     } }
     /** Une ombre douce et ovale au sol. */
     fun shadow(x: Float, z: Float, rx: Float, rz: Float, force: Float, vp: FloatArray) { if (!failed) frame {
@@ -188,7 +188,7 @@ internal open class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uShell", "uAdd")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }

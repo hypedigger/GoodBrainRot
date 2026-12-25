@@ -91,8 +91,8 @@ fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_H
 
 /** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
 internal const val CONCERT_OPEN = false
-/** Le perroquet farceur aussi : ses voix transformées attendent d'être écoutées. */
-internal const val PARROT_OPEN = false
+/** Le perroquet farceur : ouvert depuis qu'il répète la voix de l'enfant telle quelle. */
+internal const val PARROT_OPEN = true
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
@@ -146,18 +146,21 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     )
     // « Découvre » : ce qu'on explore ou qu'on écoute, sans question ni score (les quiz sont dans Reconnais et Devine)
     Routes.HUB_LISTEN -> listOf(
+        MenuEntry(Routes.MUSEUM, "", R.string.activity_museum, iconRes = R.drawable.ic_museum),
         MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
+        MenuEntry(Routes.HUNT, "", R.string.activity_hunt, iconRes = R.drawable.ic_hunt),
         MenuEntry(Routes.ANIMAL_SOUNDS, "🐮", R.string.activity_animal_sounds, iconRes = R.drawable.ic_cow),
         MenuEntry(Routes.VEHICLES, "🚒", R.string.activity_vehicles, iconRes = R.drawable.ic_firetruck),
-        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
+        MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot_game),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
     ).filter { PARROT_OPEN || it.route != Routes.PARROT }
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),
+        MenuEntry(Routes.DRAGON, "", R.string.activity_dragon, iconRes = R.drawable.ic_dragon),
         MenuEntry(Routes.BOAT, "🚤", R.string.activity_boat, iconRes = R.drawable.ic_boat),
         MenuEntry(Routes.GARDEN, "✂️", R.string.activity_garden, iconRes = R.drawable.ic_garden),
         MenuEntry(Routes.ARENA, "", R.string.activity_arena, iconRes = R.drawable.ic_arena),
