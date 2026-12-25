@@ -2342,6 +2342,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Dark blue",
+  "say": "Dark blue.",
+  "sources": [
+   "hunt_name_dark_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Dark green",
+  "say": "Dark green.",
+  "sources": [
+   "hunt_name_dark_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Denmark",
   "say": "Denmark.",
   "sources": [
@@ -3518,6 +3538,26 @@
   "say": "Lifeguard.",
   "sources": [
    "job_lifeguard"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Light blue",
+  "say": "Light blue.",
+  "sources": [
+   "hunt_name_light_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Light green",
+  "say": "Light green.",
+  "sources": [
+   "hunt_name_light_green"
   ]
  },
  {
@@ -8854,6 +8894,86 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "And now, something blue!",
+  "say": "And now, something blue!",
+  "sources": [
+   "hunt_say_then_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something brown!",
+  "say": "And now, something brown!",
+  "sources": [
+   "hunt_say_then_brown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something green!",
+  "say": "And now, something green!",
+  "sources": [
+   "hunt_say_then_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something orange!",
+  "say": "And now, something orange!",
+  "sources": [
+   "hunt_say_then_orange"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something pink!",
+  "say": "And now, something pink!",
+  "sources": [
+   "hunt_say_then_pink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something purple!",
+  "say": "And now, something purple!",
+  "sources": [
+   "hunt_say_then_purple"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something red!",
+  "say": "And now, something red!",
+  "sources": [
+   "hunt_say_then_red"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "And now, something yellow!",
+  "say": "And now, something yellow!",
+  "sources": [
+   "hunt_say_then_yellow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "And that is the end of the story. All is quiet.",
   "say": "And that is the end of the story. All is quiet.",
   "sources": [
@@ -9308,6 +9428,136 @@
   "say": "Fill the box with water!",
   "sources": [
    "wonder_pool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something blue!",
+  "say": "Find me something blue!",
+  "sources": [
+   "hunt_say_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something brown!",
+  "say": "Find me something brown!",
+  "sources": [
+   "hunt_say_brown"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something dark blue!",
+  "say": "Find me something dark blue!",
+  "sources": [
+   "hunt_say_dark_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something dark green!",
+  "say": "Find me something dark green!",
+  "sources": [
+   "hunt_say_dark_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something green!",
+  "say": "Find me something green!",
+  "sources": [
+   "hunt_say_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something light blue!",
+  "say": "Find me something light blue!",
+  "sources": [
+   "hunt_say_light_blue"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something light green!",
+  "say": "Find me something light green!",
+  "sources": [
+   "hunt_say_light_green"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something orange!",
+  "say": "Find me something orange!",
+  "sources": [
+   "hunt_say_orange"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something pink!",
+  "say": "Find me something pink!",
+  "sources": [
+   "hunt_say_pink"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something purple!",
+  "say": "Find me something purple!",
+  "sources": [
+   "hunt_say_purple"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something red!",
+  "say": "Find me something red!",
+  "sources": [
+   "hunt_say_red"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something round!",
+  "say": "Find me something round!",
+  "sources": [
+   "hunt_say_round"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find me something yellow!",
+  "say": "Find me something yellow!",
+  "sources": [
+   "hunt_say_yellow"
   ]
  },
  {
@@ -11524,6 +11774,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Put the ring on something, then hold still!",
+  "say": "Put the ring on something, then hold still!",
+  "sources": [
+   "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Red blood cells carry oxygen from the air all around your body.",
   "say": "Red blood cells carry oxygen from the air all around your body.",
   "sources": [
@@ -13658,6 +13918,16 @@
   "say": "You climb a hundred steps, all the way to the top.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "You found every color of the rainbow!",
+  "say": "You found every color of the rainbow!",
+  "sources": [
+   "hunt_say_rainbow"
   ]
  },
  {
@@ -15916,6 +16186,26 @@
   "say": "Azul.",
   "sources": [
    "color_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Azul claro",
+  "say": "Azul claro.",
+  "sources": [
+   "hunt_name_light_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Azul oscuro",
+  "say": "Azul oscuro.",
+  "sources": [
+   "hunt_name_dark_blue"
   ]
  },
  {
@@ -20323,6 +20613,26 @@
   "say": "Verde.",
   "sources": [
    "color_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Verde claro",
+  "say": "Verde claro.",
+  "sources": [
+   "hunt_name_light_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Verde oscuro",
+  "say": "Verde oscuro.",
+  "sources": [
+   "hunt_name_dark_green"
   ]
  },
  {
@@ -27341,6 +27651,136 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Búscame algo amarillo!",
+  "say": "¡Búscame algo amarillo!",
+  "sources": [
+   "hunt_say_yellow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo azul claro!",
+  "say": "¡Búscame algo azul claro!",
+  "sources": [
+   "hunt_say_light_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo azul oscuro!",
+  "say": "¡Búscame algo azul oscuro!",
+  "sources": [
+   "hunt_say_dark_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo azul!",
+  "say": "¡Búscame algo azul!",
+  "sources": [
+   "hunt_say_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo marrón!",
+  "say": "¡Búscame algo marrón!",
+  "sources": [
+   "hunt_say_brown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo morado!",
+  "say": "¡Búscame algo morado!",
+  "sources": [
+   "hunt_say_purple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo naranja!",
+  "say": "¡Búscame algo naranja!",
+  "sources": [
+   "hunt_say_orange"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo redondo!",
+  "say": "¡Búscame algo redondo!",
+  "sources": [
+   "hunt_say_round"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo rojo!",
+  "say": "¡Búscame algo rojo!",
+  "sources": [
+   "hunt_say_red"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo rosa!",
+  "say": "¡Búscame algo rosa!",
+  "sources": [
+   "hunt_say_pink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo verde claro!",
+  "say": "¡Búscame algo verde claro!",
+  "sources": [
+   "hunt_say_light_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo verde oscuro!",
+  "say": "¡Búscame algo verde oscuro!",
+  "sources": [
+   "hunt_say_dark_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Búscame algo verde!",
+  "say": "¡Búscame algo verde!",
+  "sources": [
+   "hunt_say_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Cada color en su cesta!",
   "say": "¡Cada color en su cesta!",
   "sources": [
@@ -27625,6 +28065,16 @@
   "say": "¡Ha crecido!",
   "sources": [
    "arena_grown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Has encontrado todos los colores del arcoíris!",
+  "say": "¡Has encontrado todos los colores del arcoíris!",
+  "sources": [
+   "hunt_say_rainbow"
   ]
  },
  {
@@ -28191,6 +28641,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Pon el círculo sobre un objeto y no te muevas!",
+  "say": "¡Pon el círculo sobre un objeto y no te muevas!",
+  "sources": [
+   "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Primero el más grande!",
   "say": "¡Primero el más grande!",
   "sources": [
@@ -28345,6 +28805,86 @@
   "say": "¡Viva! ¡Qué supercerebro!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo amarillo!",
+  "say": "¡Y ahora, algo amarillo!",
+  "sources": [
+   "hunt_say_then_yellow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo azul!",
+  "say": "¡Y ahora, algo azul!",
+  "sources": [
+   "hunt_say_then_blue"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo marrón!",
+  "say": "¡Y ahora, algo marrón!",
+  "sources": [
+   "hunt_say_then_brown"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo morado!",
+  "say": "¡Y ahora, algo morado!",
+  "sources": [
+   "hunt_say_then_purple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo naranja!",
+  "say": "¡Y ahora, algo naranja!",
+  "sources": [
+   "hunt_say_then_orange"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo rojo!",
+  "say": "¡Y ahora, algo rojo!",
+  "sources": [
+   "hunt_say_then_red"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo rosa!",
+  "say": "¡Y ahora, algo rosa!",
+  "sources": [
+   "hunt_say_then_pink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Y ahora, algo verde!",
+  "say": "¡Y ahora, algo verde!",
+  "sources": [
+   "hunt_say_then_green"
   ]
  },
  {
@@ -30395,6 +30935,26 @@
   "say": "Bleu.",
   "sources": [
    "color_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bleu clair",
+  "say": "Bleu clair.",
+  "sources": [
+   "hunt_name_light_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bleu foncé",
+  "say": "Bleu foncé.",
+  "sources": [
+   "hunt_name_dark_blue"
   ]
  },
  {
@@ -34500,6 +35060,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Vert clair",
+  "say": "Vert clair.",
+  "sources": [
+   "hunt_name_light_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Vert foncé",
+  "say": "Vert foncé.",
+  "sources": [
+   "hunt_name_dark_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Vietnam",
   "say": "Vietnam.",
   "sources": [
@@ -38438,6 +39018,86 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Et maintenant, quelque chose de bleu !",
+  "say": "Et maintenant, quelque chose de bleu !",
+  "sources": [
+   "hunt_say_then_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de jaune !",
+  "say": "Et maintenant, quelque chose de jaune !",
+  "sources": [
+   "hunt_say_then_yellow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de marron !",
+  "say": "Et maintenant, quelque chose de marron !",
+  "sources": [
+   "hunt_say_then_brown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de rose !",
+  "say": "Et maintenant, quelque chose de rose !",
+  "sources": [
+   "hunt_say_then_pink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de rouge !",
+  "say": "Et maintenant, quelque chose de rouge !",
+  "sources": [
+   "hunt_say_then_red"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de vert !",
+  "say": "Et maintenant, quelque chose de vert !",
+  "sources": [
+   "hunt_say_then_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose de violet !",
+  "say": "Et maintenant, quelque chose de violet !",
+  "sources": [
+   "hunt_say_then_purple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Et maintenant, quelque chose d’orange !",
+  "say": "Et maintenant, quelque chose d’orange !",
+  "sources": [
+   "hunt_say_then_orange"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Et voilà, l'histoire est finie. Tout est calme.",
   "say": "Et voilà, l'histoire est finie. Tout est calme.",
   "sources": [
@@ -40388,6 +41048,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Mets le rond sur un objet, puis ne bouge plus !",
+  "say": "Mets le rond sur un objet, puis ne bouge plus !",
+  "sources": [
+   "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Montagne",
   "say": "Montagne.",
   "sources": [
@@ -41932,6 +42602,146 @@
   "say": "Trouve la maman !",
   "sources": [
    "find_mama"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de bleu !",
+  "say": "Trouve-moi quelque chose de bleu !",
+  "sources": [
+   "hunt_say_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de bleu clair !",
+  "say": "Trouve-moi quelque chose de bleu clair !",
+  "sources": [
+   "hunt_say_light_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de bleu foncé !",
+  "say": "Trouve-moi quelque chose de bleu foncé !",
+  "sources": [
+   "hunt_say_dark_blue"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de jaune !",
+  "say": "Trouve-moi quelque chose de jaune !",
+  "sources": [
+   "hunt_say_yellow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de marron !",
+  "say": "Trouve-moi quelque chose de marron !",
+  "sources": [
+   "hunt_say_brown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de rond !",
+  "say": "Trouve-moi quelque chose de rond !",
+  "sources": [
+   "hunt_say_round"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de rose !",
+  "say": "Trouve-moi quelque chose de rose !",
+  "sources": [
+   "hunt_say_pink"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de rouge !",
+  "say": "Trouve-moi quelque chose de rouge !",
+  "sources": [
+   "hunt_say_red"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de vert !",
+  "say": "Trouve-moi quelque chose de vert !",
+  "sources": [
+   "hunt_say_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de vert clair !",
+  "say": "Trouve-moi quelque chose de vert clair !",
+  "sources": [
+   "hunt_say_light_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de vert foncé !",
+  "say": "Trouve-moi quelque chose de vert foncé !",
+  "sources": [
+   "hunt_say_dark_green"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose de violet !",
+  "say": "Trouve-moi quelque chose de violet !",
+  "sources": [
+   "hunt_say_purple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trouve-moi quelque chose d’orange !",
+  "say": "Trouve-moi quelque chose d’orange !",
+  "sources": [
+   "hunt_say_orange"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tu as trouvé toutes les couleurs de l’arc-en-ciel !",
+  "say": "Tu as trouvé toutes les couleurs de l’arc-en-ciel !",
+  "sources": [
+   "hunt_say_rainbow"
   ]
  },
  {
@@ -44569,6 +45379,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Azzurro",
+  "say": "Azzurro.",
+  "sources": [
+   "hunt_name_light_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bagnino",
   "say": "Bagnino.",
   "sources": [
@@ -44767,6 +45587,16 @@
   "say": "Blu.",
   "sources": [
    "color_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Blu scuro",
+  "say": "Blu scuro.",
+  "sources": [
+   "hunt_name_dark_blue"
   ]
  },
  {
@@ -48973,6 +49803,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Verde chiaro",
+  "say": "Verde chiaro.",
+  "sources": [
+   "hunt_name_light_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Verde scuro",
+  "say": "Verde scuro.",
+  "sources": [
+   "hunt_name_dark_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Veterinario",
   "say": "Veterinario.",
   "sources": [
@@ -52455,6 +53305,86 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "E adesso, qualcosa di arancione!",
+  "say": "E adesso, qualcosa di arancione!",
+  "sources": [
+   "hunt_say_then_orange"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di blu o azzurro!",
+  "say": "E adesso, qualcosa di blu o azzurro!",
+  "sources": [
+   "hunt_say_then_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di giallo!",
+  "say": "E adesso, qualcosa di giallo!",
+  "sources": [
+   "hunt_say_then_yellow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di marrone!",
+  "say": "E adesso, qualcosa di marrone!",
+  "sources": [
+   "hunt_say_then_brown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di rosa!",
+  "say": "E adesso, qualcosa di rosa!",
+  "sources": [
+   "hunt_say_then_pink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di rosso!",
+  "say": "E adesso, qualcosa di rosso!",
+  "sources": [
+   "hunt_say_then_red"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di verde!",
+  "say": "E adesso, qualcosa di verde!",
+  "sources": [
+   "hunt_say_then_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "E adesso, qualcosa di viola!",
+  "say": "E adesso, qualcosa di viola!",
+  "sources": [
+   "hunt_say_then_purple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ecco la famiglia del Sole: otto pianeti!",
   "say": "Ecco la famiglia del Sole: otto pianeti!",
   "sources": [
@@ -52729,6 +53659,16 @@
   "say": "Ha gli occhi ai lati: vede quasi tutto intorno a sé.",
   "sources": [
    "mu_horse_head"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hai trovato tutti i colori dell’arcobaleno!",
+  "say": "Hai trovato tutti i colori dell’arcobaleno!",
+  "sources": [
+   "hunt_say_rainbow"
   ]
  },
  {
@@ -54635,6 +55575,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Metti il cerchio su un oggetto, poi non muoverti più!",
+  "say": "Metti il cerchio su un oggetto, poi non muoverti più!",
+  "sources": [
+   "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
@@ -56189,6 +57139,136 @@
   "say": "Trova le coppie!",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di arancione!",
+  "say": "Trovami qualcosa di arancione!",
+  "sources": [
+   "hunt_say_orange"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di azzurro!",
+  "say": "Trovami qualcosa di azzurro!",
+  "sources": [
+   "hunt_say_light_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di blu o azzurro!",
+  "say": "Trovami qualcosa di blu o azzurro!",
+  "sources": [
+   "hunt_say_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di blu scuro!",
+  "say": "Trovami qualcosa di blu scuro!",
+  "sources": [
+   "hunt_say_dark_blue"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di giallo!",
+  "say": "Trovami qualcosa di giallo!",
+  "sources": [
+   "hunt_say_yellow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di marrone!",
+  "say": "Trovami qualcosa di marrone!",
+  "sources": [
+   "hunt_say_brown"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di rosa!",
+  "say": "Trovami qualcosa di rosa!",
+  "sources": [
+   "hunt_say_pink"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di rosso!",
+  "say": "Trovami qualcosa di rosso!",
+  "sources": [
+   "hunt_say_red"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di rotondo!",
+  "say": "Trovami qualcosa di rotondo!",
+  "sources": [
+   "hunt_say_round"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di verde chiaro!",
+  "say": "Trovami qualcosa di verde chiaro!",
+  "sources": [
+   "hunt_say_light_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di verde scuro!",
+  "say": "Trovami qualcosa di verde scuro!",
+  "sources": [
+   "hunt_say_dark_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di verde!",
+  "say": "Trovami qualcosa di verde!",
+  "sources": [
+   "hunt_say_green"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Trovami qualcosa di viola!",
+  "say": "Trovami qualcosa di viola!",
+  "sources": [
+   "hunt_say_purple"
   ]
  },
  {
@@ -59470,6 +60550,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Голубой",
+  "say": "Голубой.",
+  "sources": [
+   "hunt_name_light_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Голубь",
   "say": "Голубь.",
   "sources": [
@@ -62020,6 +63110,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Светло-зелёный",
+  "say": "Светло-зелёный.",
+  "sources": [
+   "hunt_name_light_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Свинья",
   "say": "Свинья.",
   "sources": [
@@ -62676,6 +63776,26 @@
   "sources": [
    "flag_tr",
    "flag:tr"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Тёмно-зелёный",
+  "say": "Тёмно-зелёный.",
+  "sources": [
+   "hunt_name_dark_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Тёмно-синий",
+  "say": "Тёмно-синий.",
+  "sources": [
+   "hunt_name_dark_blue"
   ]
  },
  {
@@ -65864,6 +66984,86 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "А теперь что-нибудь жёлтое!",
+  "say": "А теперь что-нибудь жёлтое!",
+  "sources": [
+   "hunt_say_then_yellow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь зелёное!",
+  "say": "А теперь что-нибудь зелёное!",
+  "sources": [
+   "hunt_say_then_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь коричневое!",
+  "say": "А теперь что-нибудь коричневое!",
+  "sources": [
+   "hunt_say_then_brown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь красное!",
+  "say": "А теперь что-нибудь красное!",
+  "sources": [
+   "hunt_say_then_red"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь оранжевое!",
+  "say": "А теперь что-нибудь оранжевое!",
+  "sources": [
+   "hunt_say_then_orange"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь розовое!",
+  "say": "А теперь что-нибудь розовое!",
+  "sources": [
+   "hunt_say_then_pink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь синее или голубое!",
+  "say": "А теперь что-нибудь синее или голубое!",
+  "sources": [
+   "hunt_say_then_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "А теперь что-нибудь фиолетовое!",
+  "say": "А теперь что-нибудь фиолетовое!",
+  "sources": [
+   "hunt_say_then_purple"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "say": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "sources": [
@@ -68254,6 +69454,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Наведи кружок на предмет и замри!",
+  "say": "Наведи кружок на предмет и замри!",
+  "sources": [
+   "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Над облаками спят овечки.",
   "say": "Над облаками спят овечки.",
   "sources": [
@@ -68298,6 +69508,136 @@
   "say": "Найди пары!",
   "sources": [
    "little_say_pairs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь голубое!",
+  "say": "Найди что-нибудь голубое!",
+  "sources": [
+   "hunt_say_light_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь жёлтое!",
+  "say": "Найди что-нибудь жёлтое!",
+  "sources": [
+   "hunt_say_yellow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь зелёное!",
+  "say": "Найди что-нибудь зелёное!",
+  "sources": [
+   "hunt_say_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь коричневое!",
+  "say": "Найди что-нибудь коричневое!",
+  "sources": [
+   "hunt_say_brown"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь красное!",
+  "say": "Найди что-нибудь красное!",
+  "sources": [
+   "hunt_say_red"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь круглое!",
+  "say": "Найди что-нибудь круглое!",
+  "sources": [
+   "hunt_say_round"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь оранжевое!",
+  "say": "Найди что-нибудь оранжевое!",
+  "sources": [
+   "hunt_say_orange"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь розовое!",
+  "say": "Найди что-нибудь розовое!",
+  "sources": [
+   "hunt_say_pink"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь светло-зелёное!",
+  "say": "Найди что-нибудь светло-зелёное!",
+  "sources": [
+   "hunt_say_light_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь синее или голубое!",
+  "say": "Найди что-нибудь синее или голубое!",
+  "sources": [
+   "hunt_say_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь тёмно-зелёное!",
+  "say": "Найди что-нибудь тёмно-зелёное!",
+  "sources": [
+   "hunt_say_dark_green"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь тёмно-синее!",
+  "say": "Найди что-нибудь тёмно-синее!",
+  "sources": [
+   "hunt_say_dark_blue"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди что-нибудь фиолетовое!",
+  "say": "Найди что-нибудь фиолетовое!",
+  "sources": [
+   "hunt_say_purple"
   ]
  },
  {
@@ -70728,6 +72068,16 @@
   "say": "У собаки супернос: она может идти по запаху очень далеко.",
   "sources": [
    "dino_pup_2"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "У тебя все цвета радуги!",
+  "say": "У тебя все цвета радуги!",
+  "sources": [
+   "hunt_say_rainbow"
   ]
  },
  {
