@@ -1742,19 +1742,16 @@ void main() {
     float cl = texture2D(uNoise, p * 0.045 + uCloud.xy).b;
     col *= 1.0 - uCloud.z * 0.7 * smoothstep(0.5, 0.68, cl);
     vec3 v = normalize(uEye - vWp);
-    float fr = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+    float f1 = 1.0 - max(dot(n, v), 0.0); float f2 = f1 * f1;
+    float fr = 0.02 + 0.98 * f2 * f2 * f1;
     col = mix(col, uSky * 1.4, fr * 0.6);
-    vec3 r = reflect(-v, n);
-    // éclats de soleil ; vers l'île aux merveilles, de petites lueurs rondes et douces, bien plus rares
-    float gl = wo < 0.99 ? pow(max(dot(r, uKey), 0.0), 220.0) * (1.0 - wo) : 0.0;
-    if (wo > 0.01) {
-        float lobe = pow(max(dot(reflect(-v, normalize(vec3(sl.x * 0.07, 1.0, sl.y * 0.07))), uKey), 0.0), 26.0);
-        vec2 gq = p * vec2(1.7, 2.1) + sl * 0.8;
-        vec2 gc = floor(gq);
-        float gh = fract(sin(dot(gc, vec2(12.9898, 78.233))) * 437.585);
-        float gd = length((gq - gc - 0.3 - 0.4 * vec2(fract(gh * 91.7), fract(gh * 37.3))) * vec2(0.75, 1.25));
-        gl += wo * lobe * (0.012 + 0.10 * smoothstep(0.2, 0.0, gd) * step(0.5, gh) * max(sin(uTime * (0.5 + fract(gh * 53.0)) + gh * 40.0), 0.0));
-    }
+    // soleil sur l'eau : un voile doux, et de petites lueurs rondes qui s'allument et s'éteignent, clairsemées
+    float lobe = pow(max(dot(normalize(vec3(sl.x * 0.07, 1.0, sl.y * 0.07)), normalize(v + uKey)), 0.0), 104.0);
+    vec2 gq = p * vec2(1.7, 2.1) + sl * 0.8;
+    vec2 gc = floor(gq);
+    float gh = fract(sin(dot(gc, vec2(12.9898, 78.233))) * 437.585);
+    float gd = length((gq - gc - 0.3 - 0.4 * vec2(fract(gh * 91.7), fract(gh * 37.3))) * vec2(0.75, 1.25));
+    float gl = lobe * (0.012 + 0.10 * smoothstep(0.2, 0.0, gd) * step(0.5, gh) * max(sin(uTime * (0.5 + fract(gh * 53.0)) + gh * 40.0), 0.0));
     col += uGlint * gl;
     if (uStar > 0.01) {
         // étoiles : le ciel, vu dans la mer calme
@@ -1777,6 +1774,7 @@ void main() {
         col += vec3(0.16, 0.20, 0.30) * exp(-max(dd - 1.0, 0.0) * 1.7) * (1.0 - disc) * uMoon.w * open;
     }
     if (uLampK > 0.01) {
+        vec3 r = reflect(-v, n);
         float wv = 0.75 + 0.7 * smoothstep(-0.45, 0.6, sl.y + sl.x * 0.5);
         // le lagon luit doucement par en dessous
         col += vec3(0.01, 0.17, 0.20) * uLagoon * (0.45 + 1.6 * min(ca, cb)) * smoothstep(0.0, 0.35, depth) * uLampK;
@@ -1799,8 +1797,10 @@ void main() {
     float crest = pow(0.5 + 0.5 * sin(ph), 14.0) * (1.0 - smoothstep(0.12, uLagoon > 0.5 ? 0.25 : 0.7, depth)) * smoothstep(0.3, 0.62, nz);
     float foam = max(shore, crest * (uLagoon > 0.5 ? 0.5 : 0.85));
     float bd = length(p - uBoat.xy);
-    float ring = pow(0.5 + 0.5 * sin(bd * 17.0 - uTime * 2.6), 10.0) * (1.0 - smoothstep(0.45, 1.25, bd)) * smoothstep(0.32, 0.45, bd) * (1.0 - uLagoon);
-    foam = max(foam, ring * 0.55 * uBoat.z * smoothstep(0.25, 0.55, nz + 0.2));
+    if (bd < 1.25 && uLagoon < 0.5) {
+        float ring = pow(0.5 + 0.5 * sin(bd * 17.0 - uTime * 2.6), 10.0) * (1.0 - smoothstep(0.45, 1.25, bd)) * smoothstep(0.32, 0.45, bd);
+        foam = max(foam, ring * 0.55 * uBoat.z * smoothstep(0.25, 0.55, nz + 0.2));
+    }
     col = mix(col, uFoam, clamp(foam, 0.0, 1.0) * 0.85);
     col = sqrt(1.0 - exp(-col * uExpo));
     if (uMist.z > 0.01) {
