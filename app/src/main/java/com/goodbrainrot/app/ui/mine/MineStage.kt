@@ -166,7 +166,7 @@ internal class MineStage {
             fov = 34f; val th = tan(fov * PI_F / 360f); val pitch = if (tall) 0.80f else 0.74f; val dist0 = max((if (tall) 5.7f else 7.8f) / (2f * th * asp), 5.9f / (2f * th)); val dist = dist0 * (1f + 0.10f * (1f - ease(t / 1.2f)))
             // elle suit le mineur, un peu en avance, et ne montre pas trop de roche nue
             val hw = dist * th * asp; val minX = s.cx(1) - 0.9f + hw * 0.80f; val maxX = s.cx(s.w - 2) + 0.9f - hw * 0.80f; val hh = dist * th / sin(pitch); val minZ = s.cz(1) - 1.6f + hh * 0.72f; val maxZ = s.cz(s.h - 2) + 0.7f - hh * 0.70f
-            var gx = sim.x + sin(sim.yaw) * 0.5f * min(1f, sim.speed); var gz = sim.z + cos(sim.yaw) * 0.5f * min(1f, sim.speed) - 0.2f; if (sim.clear && sim.clearT > 0.35f && sim.idle > 0.3f && sim.clearT < 2.6f) { gx = (gx + sim.exitX) / 2f; gz = (gz + sim.exitZ) / 2f }
+            var gx = sim.x + sin(sim.yaw) * 0.5f * min(1f, sim.speed); var gz = sim.z + cos(sim.yaw) * 0.5f * min(1f, sim.speed) - 0.2f; if (sim.clear && sim.clearT > 0.35f && sim.idle > 0.3f && sim.clearT < 2.6f) { gx += ((sim.exitX - gx) / 2f).coerceIn(-1.9f, 1.9f); gz += ((sim.exitZ - gz) / 2f).coerceIn(if (tall) -3.0f else -1.6f, 1.6f) }
             gx = if (minX < maxX) gx.coerceIn(minX, maxX) else (minX + maxX) / 2f; gz = if (minZ < maxZ) gz.coerceIn(minZ, maxZ) else (minZ + maxZ) / 2f
             if (cut) { cx = gx; cz = gz } else { val k = 1f - exp(-dt * 3.2f); cx += (gx - cx) * k; cz += (gz - cz) * k }
             look[0] = cx; look[1] = 0.45f; look[2] = cz; eye[0] = cx; eye[1] = 0.45f + sin(pitch) * dist; eye[2] = cz + cos(pitch) * dist; focus = dist; span = max(hw, hh) * 1.08f

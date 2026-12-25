@@ -157,7 +157,7 @@ internal fun MineHand(from: () -> Offset, to: () -> Offset) {
     LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
     Canvas(Modifier.fillMaxSize()) {
         val k = (t.floatValue % 2.4f) / 2.4f; val e = FastOutSlowInEasing.transform((k / 0.55f).coerceIn(0f, 1f)); val a = (if (k > 0.85f) (1f - k) / 0.15f else (k / 0.1f)).coerceIn(0f, 1f); val u = size.minDimension
-        val p0 = from(); val p1 = to().let { Offset(it.x.coerceIn(u * 0.08f, size.width - u * 0.08f), it.y.coerceIn(u * 0.08f, size.height - u * 0.16f)) }; val p = Offset(p0.x + (p1.x - p0.x) * e, p0.y + (p1.y - p0.y) * e)
+        val p0 = from(); val p1 = to().let { Offset(it.x.coerceIn(u * 0.08f, size.width - u * 0.08f), it.y.coerceIn(u * 0.30f, size.height - u * 0.16f)) }; val p = Offset(p0.x + (p1.x - p0.x) * e, p0.y + (p1.y - p0.y) * e)
         drawLine(Color.White.copy(alpha = 0.45f * a), p0, p, u * 0.024f, StrokeCap.Round); drawCircle(Color.White.copy(alpha = 0.35f * a), u * (0.055f + 0.012f * sin(t.floatValue * 9f)), p); finger(p, u * 0.15f, a)
     }
 }

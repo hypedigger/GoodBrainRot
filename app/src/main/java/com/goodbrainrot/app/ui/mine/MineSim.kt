@@ -39,14 +39,19 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         /** Casses d'affilée pour passer à deux, trois, quatre et cinq fois les points. */
         val STEPS = intArrayOf(4, 9, 16, 26)
         /** À cette distance des rails, le wagonnet passe à côté du mineur. */
-        private const val PASS = 0.72f
+        private const val PASS = 0.72f; private const val CLEARANCE = 1.10f
         const val HOLD = 2.6f; const val PIECES = 280; const val REACH = 0.15f
         const val FOLLOW = 0; const val LEAVE = 1; const val TIPPING = 2; const val BACK = 3
         /** Places dans la caisse du wagonnet (x, y, z). */
         fun slot(i: Int, o: FloatArray) { val l = i / 9; val k = i % 9; o[0] = ((k % 3) - 1) * (0.20f - 0.025f * l) + 0.05f * sin(i * 2.4f); o[2] = ((k / 3) - 1) * (0.34f - 0.05f * l) + 0.06f * cos(i * 1.7f); o[1] = 0.14f + 0.135f * l + 0.03f * sin(i * 3.1f) }
     }
     private val rnd = Random(seed * 13 + plan.depth)
-    val blocks: List<Block> = plan.spots.map { s -> Block(s, plan.x(s.i) + (rnd.nextFloat() - 0.5f) * 0.14f, plan.z(s.j) + (rnd.nextFloat() - 0.5f) * 0.14f, rnd.nextInt(100), rnd.nextFloat() * 6.283f, 0.97f + 0.11f * rnd.nextFloat(), rnd.nextFloat()) }
+    val blocks: List<Block> = plan.spots.map { s ->
+        var bx = plan.x(s.i) + (rnd.nextFloat() - 0.5f) * 0.14f; var bz = plan.z(s.j) + (rnd.nextFloat() - 0.5f) * 0.14f; var small = 1f
+        // au bord des rails : un peu plus petit et décalé, pour que le wagonnet passe sans toucher la pierre
+        for (n in 0 until 3) { var qx = 0f; var qz = 0f; var q = 1e9f; for (i in 0 until plan.rail.size / 2) { val dx = bx - plan.rail[2 * i]; val dz = bz - plan.rail[2 * i + 1]; val d = sqrt(dx * dx + dz * dz); if (d < q) { q = d; qx = dx; qz = dz } }; if (q >= CLEARANCE || q < 1e-3f) break; small = 0.88f; val k = (CLEARANCE - q) / q; bx += qx * k; bz += qz * k }
+        Block(s, bx, bz, rnd.nextInt(100), rnd.nextFloat() * 6.283f, (0.97f + 0.11f * rnd.nextFloat()) * small, rnd.nextFloat())
+    }
     private val cell = Array(plan.w * plan.h) { k -> blocks.filter { it.spot.i == k % plan.w && it.spot.j == k / plan.w }.sortedBy { it.level } }
     var left = blocks.size; private set
     val total = blocks.size

@@ -29,7 +29,7 @@ import kotlin.math.tan
 internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl") {
     companion object {
         /** Prépare modèles et matières pendant que l'écran s'ouvre. */
-        fun prewarm() { Thread({ MineTextures.build(); MineKinds.build(); noise.capacity() }, "mine-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() { for ((name, job) in listOf<Pair<String, () -> Unit>>("textures" to { MineTextures.build() }, "models" to { MineKinds.build(); noise.capacity() })) Thread({ val t0 = System.nanoTime(); job(); android.util.Log.i("MineGl", "$name in ${(System.nanoTime() - t0) / 1_000_000} ms") }, "mine-$name").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
         private const val WHITE = 0xFFFFFF; private const val IVORY = 0xE0CBA0; private const val HEAD = 640
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pLand: Prog; private lateinit var pSh: Prog; private lateinit var pBeam: Prog; private lateinit var pFx: Prog
