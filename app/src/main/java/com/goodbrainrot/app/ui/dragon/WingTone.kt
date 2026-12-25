@@ -12,10 +12,10 @@ import kotlin.math.sin
 internal class WingTone(private val sr: Int = SR) {
     companion object {
         const val SR = 32000
-        /** Le feu est un son nouveau (un jet de lance-flammes) : muet tant qu'il n'a pas été écouté et accepté. */
-        const val FIRE_HEARD = false
+        /** Le feu (un jet de lance-flammes), écouté et accepté le 25 décembre 2026. */
+        const val FIRE_HEARD = true
     }
-    /** Faux dans le jeu tant que [FIRE_HEARD] l'est ; vrai pour fabriquer les fichiers d'écoute. */
+    /** Mettre à faux pour couper le feu. */
     var fireOn = FIRE_HEARD
     @Volatile var speed = 0f; @Volatile var fire = 0f; @Volatile var rain = 0f; @Volatile var water = 0f; @Volatile var level = 1f
     @Volatile private var hits = 0; private var seen = 0
