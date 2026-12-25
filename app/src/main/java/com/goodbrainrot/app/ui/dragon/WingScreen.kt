@@ -1,8 +1,12 @@
 package com.goodbrainrot.app.ui.dragon
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +18,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,7 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,10 +58,12 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 // ===========================================================================
@@ -83,9 +93,9 @@ private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_f
 @Stable
 internal class WingHud {
     var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
-    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0)
+    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0); var close by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; aim = false; over = false; perched = false; hand = 0; how = 0 }
+    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; close = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
 }
 internal class WingResult(val level: Int, val stars: Int, val before: Int, val orbs: Int, val all: Int, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
 
@@ -125,6 +135,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DarkEdges(level == 3 || level == 7)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFFA9BFD6))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        Cover(level, stage, renderer, failed)
         if (phase == WingPhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(round) {
             awaitPointerEventScope {
                 var id = -1L; var down = 0L; var gone = 0f
@@ -149,6 +160,24 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
 }
 
+/** La photo du pays choisi cache la scène tant que ce pays n'est pas vraiment dessiné : on ne voit jamais le précédent. */
+@Composable
+private fun Cover(level: Int, stage: WingStage, renderer: WingRenderer, failed: Boolean) {
+    val context = LocalContext.current; val conf = LocalConfiguration.current; val wide = conf.screenWidthDp > conf.screenHeightDp; val shots = remember(wide) { mutableStateMapOf<Int, ImageBitmap>() }
+    LaunchedEffect(wide) { for (i in listOf(level) + (0 until WingBook.LEVELS).filter { it != level && WingBook.open(it) }) { val b = withContext(Dispatchers.IO) { try { context.assets.open("dragon/${if (wide) "w" else "t"}$i.jpg").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }) }?.asImageBitmap() } catch (_: Exception) { null } }; if (b != null) shots[i] = b } }
+    var on by remember { mutableIntStateOf(level) }; var under by remember { mutableIntStateOf(-1) }; val veil = remember { Animatable(1f) }
+    LaunchedEffect(level, failed) {
+        if (failed) { stage.covered = false; veil.snapTo(0f); return@LaunchedEffect }
+        if (renderer.place == level && veil.value == 0f) return@LaunchedEffect
+        if (on != level) { stage.covered = false; under = if (veil.value > 0.5f) on else -1; veil.snapTo(0f); on = level; var n = 0; while (shots[level] == null && n++ < 20) delay(16) }
+        veil.animateTo(1f, tween(190)); under = -1; withFrameNanos { }; stage.covered = true
+        while (renderer.place != level) delay(30)
+        delay(90); stage.covered = false; veil.animateTo(0f, tween(380))
+    }
+    if (under >= 0) shots[under]?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    if (veil.value > 0f) shots[on]?.let { Image(it, null, Modifier.fillMaxSize().graphicsLayer { alpha = veil.value }, contentScale = ContentScale.Crop) }
+}
+
 private fun ms() = FramePacer.playTime() / 1_000_000L
 
 /** Dit plusieurs choses à la suite (la voix ne sait en dire qu'une à la fois). */
@@ -169,6 +198,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
         sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
+        hud.close = stage.aspect < 1f && sim.asking.let { it != null && it.t - sim.t < 62f }
         while (true) {
             val e = sim.poll() ?: break
             when (e.type) {

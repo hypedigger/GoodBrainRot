@@ -96,7 +96,9 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     fun release() { holding = false; fireHeld = false }
 
     val base = when (band) { 0 -> 21f; 1 -> 24f; else -> 27f }; private val help = if (show) 1f else when (band) { 0 -> 0.44f; 1 -> 0.30f; else -> 0.12f }; private val reach = when (band) { 0 -> 5.4f; 1 -> 4.4f; else -> 3.6f }
-    val orbs = course.orbs.map { Orb(it.t, it.x, it.y) }; val hoops = course.hoops.filter { band > 0 || !it.hard }.map { Hoop(it.t, it.x, it.y, if (band == 0) it.r * 1.3f else it.r, it.hard) }; val drafts = course.drafts.map { Draft(it.t, it.x, it.y, it.r) }; val targets = course.targets.map { q -> Target(q.kind, q.t, q.x, q.y, q.r, q.id).also { it.row = q.row; it.at = q.at; it.full = q.full } }
+    /** Numéro du pays. */
+    var index = -1
+    val orbs = (if (show) emptyList() else course.orbs).map { Orb(it.t, it.x, it.y) }; val hoops = (if (show) emptyList() else course.hoops).filter { band > 0 || !it.hard }.map { Hoop(it.t, it.x, it.y, if (band == 0) it.r * 1.3f else it.r, it.hard) }; val drafts = course.drafts.map { Draft(it.t, it.x, it.y, it.r) }; val targets = course.targets.map { q -> Target(q.kind, q.t, q.x, q.y, q.r, q.id).also { it.row = q.row; it.at = q.at; it.full = q.full } }
     val gates = if (show) emptyList() else course.gateAt.mapIndexed { i, g -> val a = WingQuiz.ask(band, seed * 31 + i * 7 + plan.seed, letters); val n = a.signs.size; val k = min(1f, plan.half(g) / (if (n == 2) 13f else 20f)).coerceAtLeast(0.7f) * 0.82f; val gap = 17.4f * k; Gates(g, plan.py(g), FloatArray(n) { (it - (n - 1) / 2f) * gap }, k, a) }
     var orbN = 0; private set
     var ringN = 0; private set
@@ -112,7 +114,9 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     val stars: Int get() { val k = if (orbs.isEmpty()) 1f else orbN / orbs.size.toFloat(); return if (k >= 0.75f) 3 else if (k >= 0.45f) 2 else 1 }
     private val p0 = FloatArray(6)
 
-    init { speed = base; place() }
+    /** Faux pendant la vue de face du départ : le dragon se conduit tout seul. */
+    @Volatile var hands = true
+    init { speed = base; if (show) { t = plan.post[0]; speed = GLIDE; while (moment < course.moments.size && t > course.moments[moment]) moment++ }; place() }
     private fun place() { x = plan.px(t) + ox; y = plan.py(t) + oy }
 
     fun step(dt: Float) {
@@ -126,21 +130,21 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     private fun fly(dt: Float) {
         val w = plan.half(t); val h = plan.lift(t); val gx = course.lx(t + 9f); val gy = course.ly(t + 9f)
         // le doigt : glisser déplace, tenir fait monter, une tape donne un coup d'ailes
-        steered += dt; var d = 0f; while (true) d += dragQ.poll() ?: break; if (d != 0f) { wantX = (wantX + d * w * 2.3f).coerceIn(-w, w); steered = 0f }
-        if (taps > 0) tapUp = 0.45f; tapUp = max(0f, tapUp - dt); idle = if (holding || d != 0f) 0f else idle + dt
+        steered += dt; var d = 0f; while (true) d += dragQ.poll() ?: break; if (!hands) d = 0f; if (d != 0f) { wantX = (wantX + d * w * 2.3f).coerceIn(-w, w); steered = 0f }
+        if (taps > 0 && hands) tapUp = 0.45f; tapUp = max(0f, tapUp - dt); idle = if (holding || d != 0f) 0f else idle + dt
         val calm = step01(0.4f, 2.2f, steered); wantX += (gx - wantX) * (1f - kotlin.math.exp(-dt * 2.6f * help)) * calm
         // devant une porte, le dragon se place de lui-même au milieu de l'ouverture la plus proche et rentre les ailes : jamais dans un pilier
         var aim = wantX; tuck = 0f; for (g in gates) { val q = g.t - t; if (q > 34f || q < -9f) continue; var b = 0; for (i in g.xs.indices) if (abs(g.xs[i] - ox) < abs(g.xs[b] - ox)) b = i; if (abs(g.xs[b] - ox) < 10f * g.scale) { val k = step01(34f, 14f, q); aim = mix(aim, g.xs[b] + (aim - g.xs[b]).coerceIn(-1.2f, 1.2f), k); tuck = step01(22f, 9f, q) } }
         vx = approach(vx, ((aim - ox) * (3.0f + 2f * tuck) + plan.gust(t) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
         // tenir fait monter ; si le doigt monte ou descend, le dragon le suit
-        var e = 0f; while (true) e += liftQ.poll() ?: break; if (!holding) { guided = false; climbed = 0f } else { climbed += abs(e); if (!guided && climbed > 0.035f) { guided = true; wantY = oy }; if (guided) wantY = (wantY + e * h * 3.4f).coerceIn(-h, h) }
-        val up = (holding && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) 10.5f else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
+        val hold = holding && hands; var e = 0f; while (true) e += liftQ.poll() ?: break; if (!hold) { guided = false; climbed = 0f } else { climbed += abs(e); if (!guided && climbed > 0.035f) { guided = true; wantY = oy }; if (guided) wantY = (wantY + e * h * 3.4f).coerceIn(-h, h) }
+        val up = (hold && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) 10.5f else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
         for (q in drafts) if (abs(q.t - t) < q.r && abs(q.x - ox) < q.r) { liftT = 1.1f; if (!q.used) { q.used = true; say(WingEvent.LIFT) } }
         if (liftT > 0f) { liftT -= dt; vt = 15f }
         // le couloir a des bords mous
         val lo = max(-h, land.at(plan.px(t) + ox, t) + 4.2f - plan.py(t)).let { max(it, land.at(plan.px(t + 16f) + ox, t + 16f) + 4.2f - plan.py(t + 16f)) }.let { max(it, plan.water + 3f - plan.py(t)) }
         if (oy > h) vt = min(vt, (h - oy) * 2f); if (oy < lo + 1.5f) vt = max(vt, (lo + 1.5f - oy) * 3.4f); vy = approach(vy, vt, 3.6f, dt)
-        val push = if (boost > 0f) 15f * step01(0f, 0.7f, boost) else 0f; speed = approach(speed, base + push + (if (vy < -2f) 2f else if (vy > 5f) -1.5f else 0f) - 5f * shake, 2.6f, dt)
+        val push = if (boost > 0f) 15f * step01(0f, 0.7f, boost) else 0f; speed = if (show) GLIDE else approach(speed, base + push + (if (vy < -2f) 2f else if (vy > 5f) -1.5f else 0f) - 5f * shake, 2.6f, dt)
         ox += vx * dt; oy += vy * dt; val t0 = t; t += speed * dt; place(); ox = ox.coerceIn(-w - 3f, w + 3f)
         // battements : quand on monte ; sinon le dragon plane, avec un ou deux coups d'ailes de temps en temps
         beat = if (up || vy > 2.5f || liftT > 0f) 1f else if (boost > 0.4f) 0.8f else 0.42f * step01(0.55f, 0.95f, sin(time * 1.15f)); fold = if (boost > 1.2f) 0.35f else sat(-vy * 0.05f); if (tuck > 0f && !plan.airy) { fold = max(fold, 0.72f * tuck); beat *= 1f - tuck }
@@ -169,7 +173,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     /** Il y a quelque chose à allumer devant : le bouton de feu s'illumine. */
     var aim: Target? = null; private set
     private fun breath(dt: Float) {
-        aim = targets.firstOrNull { !it.done && it.t - t in 4f..70f && abs(it.x - x) < 20f + (it.t - t) * 0.7f }
+        aim = if (show) null else targets.firstOrNull { !it.done && it.t - t in 4f..70f && abs(it.x - x) < 20f + (it.t - t) * 0.7f }
         for (q in targets) if (q.done) q.age += dt
         val a = aim; val auto = (band == 0 || show) && a != null && a.t - t < 48f; val go = (fireHeld || auto)
         if (go) { if (fire <= 0.05f && time - fireAt > 0.35f) { fireAt = time; say(WingEvent.FIRE) }; fire = 1f } else fire = max(0f, fire - dt * 2.4f)
@@ -198,10 +202,12 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         // courbe d'Hermite : la vitesse de départ, puis l'arrêt
         val h00 = 2f * u * u * u - 3f * u * u + 1f; val h10 = u * u * u - 2f * u * u + u; val h01 = 1f - h00; t = h00 * p0[0] + h10 * p0[3] * D + h01 * t1
         x = mix(plan.px(t) + (p0[1] - plan.px(p0[0])) * (1f - e), plan.px(perchT), e); y = mix(p0[2] + (plan.py(t) - plan.py(p0[0])) * 0.6f, perchY + PERCH_H, e) + 7f * sin(u * PI_F) * (0.4f + 0.6f * u)
+        // toujours au-dessus du bord du perchoir, même quand on arrive du fond de la vallée
+        val far = perchT - t; y = max(y, perchY + PERCH_H + 2.8f * step01(2f, 9f, far) - 0.55f * max(0f, far - 24f))
         ox = x - plan.px(t); oy = y - plan.py(t); vx = (x - ox0) / dt; vy = (y - oy0) / dt; speed = max(0.1f, (t - a) / dt); landing = step01(0.62f, 1f, u); beat = if (u > 0.55f && u < 0.98f) 1f else 0.15f; fold = 0f
         if (u >= 1f) { state = State.WAIT; since = 0f; vx = 0f; vy = 0f; speed = 0f; beat = 0f; say(WingEvent.LANDED) }
     }
-    companion object { const val PERCH_H = 1.02f }
+    companion object { const val PERCH_H = 1.02f; const val GLIDE = 7f }
     /** Cap et assiette, d'après la vitesse. */
     fun yaw(): Float = if (state == State.WAIT || state == State.FEAST) 0f else -atan2(plan.px(t + 6f) - plan.px(t) + vx * 6f / max(speed, 8f) * 0.8f, 6f) * (1f - landing)
     fun pitch(): Float = if (state == State.WAIT || state == State.FEAST) 0f else (atan2((plan.py(t + 6f) - plan.py(t)) / 6f * speed + vy, max(speed, 12f)) * 0.85f) * (1f - landing) + 0.30f * landing * (1f - step01(0.85f, 1f, landing))

@@ -7,7 +7,7 @@ package com.goodbrainrot.app.ui.toy
 // (lampes, éclats) : le passage final en fait un halo, floute ce qui est loin de la mise au point, et vignette.
 // ===========================================================================
 internal object ToyShaders {
-    private const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\n"
+    internal const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\n"
 
     /** Sommet : maillage rigide, ou « tuyau » souple (bras, queue, câble) tendu le long d'une courbe de Bézier. */
     private const val VERT = """
@@ -52,9 +52,6 @@ void shape(out vec3 wp, out vec3 wn) {
     /** Les mêmes programmes pour une scène dont un personnage a une peau souple (voir ToyScene.skinned). */
     fun skin(src: String): String = src.replace(HEAD, HEAD + "#define SKIN\n")
 
-    /** Matière « peluche et feutrine » au lieu du vinyle, et un décor éclairé à peu de frais (voir ToyScene.plush). */
-    fun plush(src: String): String = src.replace(HEAD, HEAD + "#define PLUSH\n")
-
     const val LIT_VS = HEAD + VERT + """
 uniform mat4 uVP; uniform mat4 uShadowVP;
 #ifdef SKIN
@@ -65,9 +62,6 @@ void main() {
     vec3 wp, wn; shape(wp, wn);
     vWp = wp; vN = wn; vUV = uHose > 0.5 ? vec2(aUV.x, aUV.y) : aUV; vCol = uHose > 0.5 ? vec4(1.0) : aCol; vObj = aPos;
     if (uWave.x != 0.0) vCol.a = 1.0;
-#ifdef PLUSH
-    if (uHose > 0.5) vObj = vec3(aPos.x * 0.35, aPos.yz * uHR.x);      // le poil d'un bras garde la taille de celui du corps
-#endif
 #ifdef SKIN
     vSkin = uSkin > 0.5 ? aBw.w : -0.4; vFur = vSkin > 0.5 ? max(vSkin - (vSkin > 1.5 ? 2.0 : 1.0), 0.0) * 2.5 : 0.0; vTx = vec3(1.0, 0.0, 0.0); vTy = vec3(0.0, 1.0, 0.0); vTz = vec3(0.0, 0.0, 1.0);
     if (vSkin > 1.5) { mat3 h = mat3(uModel) * mat3(uBone[int(aBi.x + 0.5)]); vTx = normalize(h[0]); vTy = normalize(h[1]); vTz = normalize(h[2]); }
@@ -84,7 +78,7 @@ void main() { vec3 wp, wn; shape(wp, wn); gl_Position = uVP * vec4(wp, 1.0); }
     const val DEPTH_FS = HEAD + "void main() {}\n"
 
     /** Lumière commune aux objets et aux particules éclairées. */
-    private const val LIGHT = """
+    internal const val LIGHT = """
 uniform vec3 uEye; uniform vec3 uKeyDir; uniform vec3 uKeyCol; uniform vec3 uSky; uniform vec3 uGround; uniform vec3 uRim;
 uniform vec4 uSpotPos[4]; uniform vec4 uSpotDir[4]; uniform vec3 uSpotCol[4];
 uniform vec4 uBall[10]; uniform vec3 uFog; uniform vec2 uFogK; uniform float uExpo; uniform float uTime;
@@ -255,42 +249,6 @@ float n2(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 
 #ifdef SKIN
 """ + FACE + COAT + """
 #endif
-#ifdef PLUSH
-uniform float uPool;
-float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float n3(vec3 p) { vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0);
-    return mix(mix(mix(h3(i), h3(i + e.xyy), f.x), mix(h3(i + e.yxy), h3(i + e.xxy), f.x), f.y), mix(mix(h3(i + e.yyx), h3(i + e.xyx), f.x), mix(h3(i + e.yxx), h3(i + e.xxx), f.x), f.y), f.z); }
-/**
- * Décor (genre 5) et tapis (genre 6), tout en matière mate : lumière principale et ciel, sans reflet. Seul le tapis reçoit
- * les ombres. La lumière tombe sur le rond et s'éteint vers les gradins ([uPool] : ce qu'il en reste au fond).
- */
-vec3 stage(vec3 base, vec3 n, float occ) {
-    float far = length(vWp.xz); float sh = 1.0;
-    if (uKind > 5.5) {
-        float px = length(fwidth(vWp.xz)); float fine = smoothstep(1.2, 0.35, px * 70.0);
-        float a = n2(vWp.xz * vec2(70.0, 34.0)); float b = n2(vWp.xz * vec2(30.0, 74.0) + 9.0); float c = n2(vWp.xz * 5.0);
-        base *= 1.0 + ((a + b - 1.0) * 0.26 * fine + (c - 0.5) * 0.14) * step(far, 2.62);
-        n = normalize(n + vec3(a - 0.5, 0.0, b - 0.5) * 0.35 * fine);
-        // deux coutures de gros fil, dans un sillon
-        for (int k = 0; k < 2; k++) {
-            float R = k == 0 ? 1.80 : 2.33; float N = k == 0 ? 72.0 : 92.0;
-            float u = atan(vWp.x, vWp.z) * 0.1591549 * N; float along = (abs(fract(u) - 0.5) - 0.29) * 6.2832 * R / N; float d = length(vec2(max(along, 0.0), far - R));
-            base *= 1.0 - 0.30 * smoothstep(0.050, 0.0, abs(far - R)); base = mix(base, vec3(0.93, 0.80, 0.62), clamp(0.5 - (d - 0.013) / max(px, 0.002), 0.0, 1.0));
-        }
-        if (far < 4.4) { sh = shadowAt(vSh); occ *= contact(vWp, n); }
-    }
-    float nl = dot(n, uKeyDir); float nv = max(dot(n, normalize(uEye - vWp)), 0.0);
-    vec3 c = base * (uKeyCol * max((nl + 0.30) / 1.30, 0.0) * sh * (0.55 + 0.45 * occ) + mix(uGround, uSky, n.y * 0.5 + 0.5) * occ);
-    c += base * uSky * 0.9 * pow(1.0 - nv, 3.0) * occ;
-    c *= mix(uPool, 1.0, smoothstep(8.2, 3.0, far));
-    for (int i = 0; i < 4; i++) {
-        if (uSpotCol[i].r + uSpotCol[i].g + uSpotCol[i].b <= 0.0) continue;
-        vec3 d = uSpotPos[i].xyz - vWp; d /= length(d);
-        c += base * uSpotCol[i] * smoothstep(uSpotDir[i].w, mix(uSpotDir[i].w, 1.0, 0.55), dot(-d, uSpotDir[i].xyz)) * max((dot(n, d) + 0.25) / 1.25, 0.0) * (0.5 + 0.5 * occ);
-    }
-    return c;
-}
-#endif
 void main() {
     float flat_ = 0.0; float occ = vCol.a;
     vec3 base = vCol.rgb * uTint.rgb; base *= base;
@@ -298,19 +256,6 @@ void main() {
     vec3 n = normalize(vN); if (!gl_FrontFacing && uMat.w > 0.5) n = -n;
 #ifdef SKIN
     if (uCoat.z > 0.0) { frag = hair(n, occ); return; }
-#endif
-#ifdef PLUSH
-    if (uKind > 6.5) { frag = vec4(vCol.rgb, 0.0); return; }      // ciel : sa couleur telle quelle
-    if (uKind > 4.5) { float g = vUV.y + uMat.y; frag = vec4(sqrt(aces(fogged(stage(base, n, occ) + base * g * 2.2, vWp))), clamp(g * 0.55, 0.0, 1.0)); return; }
-    // poil ras : tout ce qui n'est pas verni (yeux, truffe, médaille) est en peluche
-    float opx = length(fwidth(vObj)); float felt = smoothstep(0.76, 0.66, gloss) * step(vUV.y, 0.02);
-    if (felt > 0.0) {
-        float fine = smoothstep(1.3, 0.4, opx * 120.0); vec3 q = vObj * vec3(120.0, 46.0, 120.0);
-        float a = n3(q); float b = n3(vObj * 30.0 + 7.0); float d = fine > 0.0 ? n3(q * 0.8 + 19.7) : 0.5;
-        base *= 1.0 + felt * ((a - 0.5) * 0.50 * fine + (b - 0.5) * 0.20);
-        n = normalize(n + vec3(a - 0.5, (d - 0.5) * 0.7, b - 0.5) * vec3(0.55, 0.55, 0.40) * felt * mix(0.35, 1.0, fine));
-        gloss = mix(gloss, 0.02, felt);
-    }
 #endif
     if (uKind > 0.5 && uKind < 1.5) {
         // plancher de scène : lames vernies, veines, reflet plus fort en rasant
@@ -359,14 +304,6 @@ void main() {
     float sh = glass > 0.5 ? 1.0 : shadowAt(vSh);
     float shine;
     vec3 c = light(base, n, vWp, occ, gloss, uMat.z, sh, shine);
-#ifdef PLUSH
-    if (felt > 0.0) {
-        // la pointe des poils accroche la lumière sur les bords ; de face, l'épaisseur l'avale un peu
-        float nv = max(dot(normalize(vN), normalize(uEye - vWp)), 0.0); float up = dot(n, uKeyDir) * 0.5 + 0.5; float g = dot(base, vec3(0.3, 0.59, 0.11));
-        c *= 1.0 - 0.10 * felt * nv; shine *= 1.0 - felt;
-        c += mix(base, vec3(g), 0.20) * felt * pow(1.0 - nv, 2.2) * (uSky * 0.9 + uKeyCol * 0.60 * sh * up) * occ;
-    }
-#endif
     // yeux et bouche : presque sans ombre, pour rester lisibles
     c = mix(c, base * (uKeyCol * 0.45 + uSky * 0.60) + max(c - base * 2.0, 0.0) * 0.3, flat_); shine *= 1.0 - flat_;
     float em = vUV.y + uMat.y;
@@ -460,7 +397,7 @@ void main() {
 }
 """
 
-    /** Particules : position, axe, case, couleur, genre — 0 papier éclairé, 1 fumée, 2 lueur, 3 étoile, 4 pétale. */
+    /** Particules : position, axe, case, couleur, genre — 0 papier éclairé, 1 fumée, 2 lueur, 3 étoile, 4 pétale, 5 feuille mate. */
     const val FX_VS = HEAD + """
 layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(location = 2) in vec2 aUV; layout(location = 3) in vec4 aCol; layout(location = 4) in float aKind;
 uniform mat4 uVP; out vec3 vWp; out vec3 vN; out vec2 vUV; out vec4 vCol; flat out float vKind;
@@ -473,6 +410,7 @@ void main() {
     if (vKind < 0.5 || vKind > 3.5) {
         if (vKind > 3.5) { float w = 1.0 - q.y * q.y; if (abs(q.x) > w * (0.72 + 0.2 * q.y)) discard; }
         float s; vec3 b = vCol.rgb * vCol.rgb; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        if (vKind > 4.5) { b *= 1.0 - 0.30 * smoothstep(0.10, 0.02, abs(q.x)); frag = vec4(sqrt(aces(b * (uKeyCol * (0.25 + 0.55 * abs(dot(n, uKeyDir))) + uSky))), 1.0); return; }
         frag = vec4(sqrt(aces(light(b, n, vWp, 1.0, 0.45, 0.4, 1.0, s))) * vCol.a, vCol.a);
     } else if (vKind < 1.5) {
         float a = smoothstep(1.0, 0.0, r); a = a * a * vCol.a; frag = vec4(vCol.rgb * a, a);
@@ -487,10 +425,10 @@ void main() {
     const val POST_VS = HEAD + "layout(location = 0) in vec2 aPos; out vec2 vUV;\nvoid main() { vUV = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }\n"
 
     private const val COC = """
-uniform highp sampler2D uDepth; uniform vec2 uNearFar; uniform vec4 uFocus;
+uniform highp sampler2D uDepth; uniform vec2 uNearFar; uniform vec4 uFocus; uniform float uFarMax;
 float dist(vec2 uv) { float z = texture(uDepth, uv).r * 2.0 - 1.0; return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - z * (uNearFar.y - uNearFar.x)); }
 // flou : x = devant la zone nette, y = derrière
-vec2 coc(vec2 uv) { float d = dist(uv); return vec2(clamp((uFocus.x - d) * uFocus.y, 0.0, 1.0), clamp((d - uFocus.z) * uFocus.w, 0.0, 1.0)); }
+vec2 coc(vec2 uv) { float d = dist(uv); return vec2(clamp((uFocus.x - d) * uFocus.y, 0.0, 1.0), clamp((d - uFocus.z) * uFocus.w, 0.0, uFarMax)); }
 """
     /** Réduction au quart : couleur, et le flou de premier plan dans l'alpha (il doit déborder des silhouettes). */
     const val DOWN_FS = HEAD + COC + """
