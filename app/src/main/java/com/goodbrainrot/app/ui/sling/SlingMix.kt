@@ -207,6 +207,8 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     fun first(now: Long, k: Float, fruit: Int, mat: Int) {
         val w = WEIGHT[fruit]; val soft = mat == Mat.JELLY || mat == Mat.BALLOON
         val strong = k >= STRONG; struck = now
+        // (les cubes heurtés à la même image sont déjà partis : ils passent dessous)
+        for (s in shots) if (s.id != 0 && !s.over && now - s.at in 0..24) { s.volume *= 0.5f; out.set(s.id, s.volume, s.rate) }
         if (strong) duck(now)
         if (k < LIGHT) shot(now, pick("thump", 4), 0.45f + 0.6f * k, w, P_BIG, true)
         else shot(now, pick("punch", 4), (0.30f + 0.56f * k) * (if (soft) 0.75f else 1f), w * (if (soft) 0.88f else 1f) * near(0.03f), P_BIG, true)
