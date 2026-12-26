@@ -15,7 +15,7 @@ internal class StepsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Steps>(st, i) {
     private val n = z.order.size; private val back = n > 1 && z.order[1] < z.order[0]; private val snow = case.decor == Decor.SNOW; private val pond = case.decor == Decor.POND
     /** À quelle case du sol va le k-ième pas : les nombres ne se suivent pas à l'œil. */
     private val slot = (0 until n).shuffled(r); private val jit = FloatArray(n * 2) { r.nextFloat() - 0.5f }
-    private var k = 0; private var misses = Misses(st); private val hit = FloatArray(n) { 9f }; private val bad = FloatArray(n) { 9f }; private var hop = 9f; private var fx = 0f; private var fz = 0f; private var tx = 0f; private var tz = 0f; private var set = false
+    private var k = 0; private var misses = Misses(st); private val hit = FloatArray(n) { 9f }; private val bad = FloatArray(n) { 9f }; private var hop = 9f; private var fx = 0f; private var fz = 0f; private var tx = 0f; private var tz = 0f; private var set: Boolean? = null
     private fun x(p: Int): Float { val c = slot[p]; val j = jit[p * 2]; return if (st.tall) (if (n <= 5) FEW_X else MANY_X)[c] + 0.12f * j else if (n <= 5) (c - 2) * 1.55f + 0.2f * j else (c % 5 - 2) * 1.50f + (if (c < 5) -0.18f else 0.18f) + 0.12f * j }
     private fun z(p: Int): Float { val c = slot[p]; val j = jit[p * 2 + 1]; return if (st.tall) (if (n <= 5) FEW_Z else MANY_Z)[c] + 0.10f * j else if (n <= 5) (if (c % 2 == 0) 0.55f else -0.75f) + 0.15f * j else (if (c < 5) -0.95f else 0.75f) + 0.12f * j }
     private val size get() = if (n <= 5) 1.18f else 0.98f
@@ -27,7 +27,7 @@ internal class StepsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Steps>(st, i) {
         return false
     }
     override fun next(): Gesture? = if (opened) null else st.tap(x(k), 0.1f, z(k))
-    override fun step(dt: Float) { if (!set) { set = true; tx = if (st.tall) 0.2f else -1.25f; tz = if (st.tall) 2.75f else 1.28f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
+    override fun step(dt: Float) { if (set != st.tall) { set = st.tall; tx = if (k > 0) x(k - 1) else if (st.tall) 0.2f else -1.25f; tz = if (k > 0) z(k - 1) else if (st.tall) 2.75f else 1.28f; fx = tx; fz = tz }; for (p in 0 until n) { hit[p] += dt; bad[p] += dt }; hop += dt; after(dt, 1.6f) }
     override fun draw(s: Shot) {
         st.land { x, z -> (0 until n).any { hypot(x - x(it), z - z(it)) < 0.85f } || pond && (if (st.tall) hypot(x / 2.9f, (z + 0.1f) / 4.5f) else hypot(x / 5.8f, (z + 0.1f) / 2.7f)) < 1f }
         if (pond) { val w = st.put(Land.water, 0f, 0.03f, -0.1f, 1f, cast = 0f); if (st.tall) st.stretch(w, 2.7f, 1f, 4.2f) else st.stretch(w, 5.4f, 1f, 2.4f) }

@@ -12,12 +12,12 @@ import kotlin.math.min
 
 /** La carte quadrillée : une lettre pour la colonne, un chiffre pour la rangée. Dans le jardin on creuse ; à la bibliothèque on tire le livre. */
 internal class MapPlace(st: TrailStage, i: Int) : Mech<Puzzle.Map>(st, i) {
-    private val c = z.cols.size; private val rw = z.rows; private val wall = case.decor == Decor.LIBRARY; private val tall = st.tall; private val misses = Misses(st); private val hit = FloatArray(c * rw) { -1f }; private var last = -1; private var dig = 9f; private var wait = 0f
-    private val sx = if (wall && !tall) 1.12f else 1.0f; private val sy = if (wall) (if (tall) 1.0f else 0.80f) else 1f; private val cx = if (tall) 0.30f else 0.72f
+    private val c = z.cols.size; private val rw = z.rows; private val wall = case.decor == Decor.LIBRARY; private val tall get() = st.tall; private val misses = Misses(st); private val hit = FloatArray(c * rw) { -1f }; private var last = -1; private var dig = 9f; private var wait = 0f
+    private val sx get() = if (wall && !tall) 1.12f else 1.0f; private val sy get() = if (wall) (if (tall) 1.0f else 0.80f) else 1f; private val cx get() = if (tall) 0.30f else 0.72f
     private fun x(q: Int) = cx + (q - (c - 1) / 2f) * sx
     /** La rangée [q] (1 en haut), en hauteur sur le mur ou en profondeur au sol. */
     private fun v(q: Int) = ((rw + 1) / 2f - q) * sy
-    private val mid = if (tall) 1.72f + (rw - 3) * 0.30f else 1.28f + (rw - 3) * 0.32f
+    private val mid get() = if (tall) 1.72f + (rw - 3) * 0.30f else 1.28f + (rw - 3) * 0.32f
     private fun px(q: Int) = x(q % c); private fun py(q: Int) = if (wall) mid + v(q / c + 1) else 0.05f; private fun pz(q: Int) = if (wall) 0.10f else -v(q / c + 1) + GZ
     override fun look(tall: Boolean) = if (wall) (if (tall) Look(0f, 2.35f + (rw - 3) * 0.3f, 0f, 4f, 2.12f, 2.6f + (rw - 3) * 0.3f, 34f, 2.6f) else Look(0f, 1.52f + (rw - 3) * 0.40f, 0f, 4f, 3.5f, 1.56f + (rw - 3) * 0.42f, 32f, 2.6f)) else if (tall) Look(0f, 0.25f, -0.25f, 50f, 2.12f, 2.9f, 34f, 3f) else Look(-0.35f, 0.05f, GZ - 0.24f, 58f, 3.3f, 1.98f + (rw - 3) * 0.42f, 34f, 3f)
     override fun enter() { st.say(if (wall) Line.SHELF else Line.MAP); wait = 3.8f }

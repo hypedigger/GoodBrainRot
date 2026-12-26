@@ -11,19 +11,20 @@ import kotlin.math.min
 
 /** Combien y en a-t-il ? On les touche une à une, la voix compte ; le nombre ouvre un des trois tiroirs. */
 internal class CountPlace(st: TrailStage, i: Int) : Mech<Puzzle.Count>(st, i) {
-    private val n = z.n; private val kind = Things.many(case); private val hung = kind.hung; private val tall = st.tall
-    private val cols = if (tall) when { n <= 5 -> 3; n <= 12 -> 4; else -> 5 } else when { n <= 5 -> 3; n <= 10 -> 4; else -> 5 }; private val rows = (n + cols - 1) / cols
-    private val slot = (0 until cols * rows).shuffled(r).take(n).sorted(); private val jx = FloatArray(n) { r.nextFloat() - 0.5f }; private val jz = FloatArray(n) { r.nextFloat() - 0.5f }
+    private val n = z.n; private val kind = Things.many(case); private val hung = kind.hung; private val tall get() = st.tall
+    private fun cols(tall: Boolean) = if (tall) when { n <= 5 -> 3; n <= 12 -> 4; else -> 5 } else when { n <= 5 -> 3; n <= 10 -> 4; else -> 5 }; private fun cells(tall: Boolean) = cols(tall).let { (n + it - 1) / it * it }
+    private val cols get() = cols(tall); private val rows get() = cells(tall) / cols
+    private val slots = listOf(false, true).map { t -> (0 until cells(t)).shuffled(r).take(n).sorted() }; private val slot get() = slots[if (tall) 1 else 0]; private val jx = FloatArray(n) { r.nextFloat() - 0.5f }; private val jz = FloatArray(n) { r.nextFloat() - 0.5f }
     private val told = IntArray(n); private var count = 0; private val hit = FloatArray(n) { 9f }; private val misses = Misses(st); private val out = FloatArray(3); private val bad = FloatArray(3) { 9f }; private val at = z.choices.indexOf(z.n)
-    private val wide = if (tall) 3.4f else 3.5f; private val deep = if (tall) (if (hung) 3.3f else 3.2f) else if (hung) 2.7f else 3.0f; private val left = if (tall) 0f else -1.95f
+    private val wide get() = if (tall) 3.4f else 3.5f; private val deep get() = if (tall) (if (hung) 3.3f else 3.2f) else if (hung) 2.7f else 3.0f; private val left get() = if (tall) 0f else -1.95f
     private fun x(k: Int) = left + ((slot[k] % cols) - (cols - 1) / 2f + 0.16f * jx[k]) * wide / cols + (if (rows > 1 && (slot[k] / cols) % 2 == 1) 0.16f else -0.16f) * wide / cols
     private fun v(k: Int) = ((slot[k] / cols) - (rows - 1) / 2f) * deep / max(rows, 2)
-    private val high = if (tall) 3.12f else 1.75f; private val floor = if (tall) -1.10f else -0.15f
+    private val high get() = if (tall) 3.12f else 1.75f; private val floor get() = if (tall) -1.10f else -0.15f
     private fun y(k: Int): Float { return if (hung) high - v(k) + 0.10f * jz[k] * 0.4f else 0f }
     private fun z(k: Int): Float { return if (hung) -0.25f else floor + v(k) + 0.14f * jz[k] }
-    private val big = kind.size * min(wide / cols, deep / max(rows, 2) * (if (hung) 0.92f else 1.05f)) * (if (n <= 5) 1.22f else 1.02f)
+    private val big get() = kind.size * min(wide / cols, deep / max(rows, 2) * (if (hung) 0.92f else 1.05f)) * (if (n <= 5) 1.22f else 1.02f)
     // le meuble aux trois tiroirs
-    private val bx = if (tall) 0f else 2.10f; private val by = if (hung) (if (tall) 0.50f else 1.35f) else if (tall) 0.42f else 0.46f; private val bz = if (hung) (if (tall) 0.95f else 0.2f) else if (tall) 1.62f else 0.50f; private val lean = if (hung) -0.10f else -0.42f; private val bk = if (tall) 1f else 0.92f
+    private val bx get() = if (tall) 0f else 2.10f; private val by get() = if (hung) (if (tall) 0.50f else 1.35f) else if (tall) 0.42f else 0.46f; private val bz get() = if (hung) (if (tall) 0.95f else 0.2f) else if (tall) 1.62f else 0.50f; private val lean = if (hung) -0.10f else -0.42f; private val bk get() = if (tall) 1f else 0.92f
     override fun look(tall: Boolean) = if (hung) (if (tall) Look(0f, 2.35f, 0f, 7f, 1.95f, 2.75f, 34f, 3f) else Look(0.12f, 1.62f, 0f, 7f, 4.2f, 1.66f, 32f, 3f)) else if (tall) Look(0f, 0.15f, 0.05f, 42f, 1.95f, 2.60f, 34f, 3f) else Look(0.14f, 0.15f, 0.0f, 38f, 4.45f, 1.72f, 34f, 3f)
     override fun enter() { st.say(Line.COUNT) }
     private fun dx(c: Int) = bx + (c - 1) * Gear.DRAWER * bk

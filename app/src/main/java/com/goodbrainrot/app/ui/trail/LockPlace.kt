@@ -18,7 +18,7 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
     private val seen = FloatArray(TrailMaker.SPOTS) { -1f }; private val lk = FloatArray(16); private val who = (st.plan.seed % 3 + 3).toInt()
     private class At(val x: Float, val y: Float, val z: Float, val k: Float, val yaw: Float)
     private val tallAt = arrayOf(At(-1.55f, 0f, 2.35f, 1.05f, 0.2f), At(1.55f, 0f, 2.75f, 1.0f, -0.2f), At(-1.42f, 0f, -1.95f, 1.0f, 0.15f), At(1.30f, 0f, -1.85f, 1.0f, 0f), At(-0.02f, 0f, -3.25f, 1.1f, 0f), At(0.0f, 0f, 3.22f, 1.0f, 0f))
-    private val wideAt = arrayOf(At(-1.94f, 0f, 1.39f, 0.92f, 0.2f), At(1.75f, 0f, 1.37f, 0.92f, -0.2f), At(-2.19f, 0f, -2.28f, 0.95f, 0.2f), At(2.16f, 0f, -2.11f, 0.95f, 0f), At(-3.07f, 0f, 0.32f, 0.95f, 0.2f), At(3.18f, 0f, 0.54f, 0.95f, -0.2f))
+    private val wideAt = arrayOf(At(-1.92f, 0f, 1.38f, 0.92f, 0.2f), At(1.73f, 0f, 1.34f, 0.92f, -0.2f), At(-2.34f, 0f, -2.33f, 0.95f, 0.2f), At(2.17f, 0f, -2.14f, 0.95f, 0f), At(-3.07f, 0f, 0.35f, 0.95f, 0.2f), At(3.18f, 0f, 0.60f, 0.95f, -0.2f))
     private fun at(i: Int) = (if (st.tall) tallAt else wideAt)[i]
     private val lockZ get() = TrailProps.CHEST_D / 2 + 0.42f; private val lockY = 0.80f; private val lockK get() = if (n > 2) 0.96f else 1.16f
     private fun wx(i: Int) = (i - (n - 1) / 2f) * TrailProps.PITCH * lockK

@@ -11,13 +11,13 @@ import kotlin.math.min
 
 /** L'ascenseur du chêne, le seau du puits, le monte-colis de la poste : on appuie sur le numéro, la cabine y va, et la trappe s'ouvre. */
 internal class LiftPlace(st: TrailStage, i: Int) : Mech<Puzzle.Lift>(st, i) {
-    private val f = z.floors; private val tall = st.tall; private val skin = when (case.decor) { Decor.WELL -> 1; Decor.STREET -> 2; else -> 0 }; private val down = skin == 1
+    private val f = z.floors; private val tall get() = st.tall; private val skin = when (case.decor) { Decor.WELL -> 1; Decor.STREET -> 2; else -> 0 }; private val down = skin == 1
     private val misses = Misses(st); private var goal = 0f; private var pos = 0f; private var ask = 0; private var here = 0f; private val press = FloatArray(f + 1) { 9f }; private var who = 0; private var named = false; private var wait = 0f
-    private val lx = if (tall) (if (f > 5) -1.24f else -0.92f) else -1.95f; private val gap = Gear.gap(f, tall); private val base = if (tall) 0.62f else 0.44f
+    private val lx get() = if (tall) (if (f > 5) -1.24f else -0.92f) else -1.95f; private val gap get() = Gear.gap(f, tall); private val base get() = if (tall) 0.62f else 0.44f
     private fun fy(k: Float) = if (down) base + gap * (f + 1 - k) else base + gap * k
-    private val cols = if (tall) (if (f > 5) 2 else 1) else (if (f > 5) 5 else 3); private val rows = (f + cols - 1) / cols
-    private val kw = if (tall) (if (f > 5) 0.90f else 0f) else 1.0f; private val kh = if (tall) (if (f > 5) 0.92f else 0.93f) else 1.06f
-    private val px = if (tall) (if (f > 5) 1.10f else 0.98f) else lx + (if (f > 5) 3.72f else 3.0f); private val py = if (tall) (if (f > 5) 2.45f else 2.36f) else 1.40f
+    private val cols get() = if (tall) (if (f > 5) 2 else 1) else (if (f > 5) 5 else 3); private val rows get() = (f + cols - 1) / cols
+    private val kw get() = if (tall) (if (f > 5) 0.90f else 0f) else 1.0f; private val kh get() = if (tall) (if (f > 5) 0.92f else 0.93f) else 1.06f
+    private val px get() = if (tall) (if (f > 5) 1.10f else 0.98f) else lx + (if (f > 5) 3.72f else 3.0f); private val py get() = if (tall) (if (f > 5) 2.45f else 2.36f) else 1.40f
     private fun bx(k: Int): Float { val c = (k - 1) % cols; val row = (k - 1) / cols; val inRow = min(cols, f - row * cols); return px + (c - (inRow - 1) / 2f) * kw }
     private fun by(k: Int) = py + ((rows - 1) / 2f - (k - 1) / cols) * kh
     override fun look(tall: Boolean) = if (tall) Look(0.02f, 2.55f, 0f, 5f, if (f > 5) 2.12f else 1.98f, 2.85f, 34f, 2.6f) else run { val l = if (z.written) noteX - 0.72f else lx - 1.35f; val e = px + (cols - 1) / 2f * kw + 0.72f; Look((l + e) / 2, 1.68f, 0f, 5f, (e - l) / 2, 1.78f, 32f, 2.6f) }

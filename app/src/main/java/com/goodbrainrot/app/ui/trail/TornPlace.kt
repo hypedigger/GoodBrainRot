@@ -11,9 +11,9 @@ import kotlin.math.hypot
 
 /** Un papier déchiré en trois, épinglé en désordre sur un panneau de liège : on fait glisser chaque morceau à sa place, et le signe revient. */
 internal class TornPlace(st: TrailStage, i: Int) : Mech<Puzzle.Torn>(st, i) {
-    private class Bit3(val x: Float, val y: Float, val a: Float) { var px = x; var py = y; var turn = a; var home = false; var since = 9f; var k = 0.74f }
-    private val tall = st.tall; private val cx = 0f; private val cy = if (tall) 3.02f else 1.66f
-    private val pins = if (tall) arrayOf(floatArrayOf(-0.78f, 1.50f), floatArrayOf(0.80f, 1.20f), floatArrayOf(-0.42f, 0.64f)) else arrayOf(floatArrayOf(-1.98f, 2.22f), floatArrayOf(-2.05f, 1.02f), floatArrayOf(2.02f, 1.62f))
+    private class Bit3(var x: Float, var y: Float, val a: Float) { var px = x; var py = y; var turn = a; var home = false; var since = 9f; var k = 0.74f }
+    private val tall get() = st.tall; private val cx = 0f; private val cy get() = if (tall) 3.02f else 1.66f
+    private val pins get() = if (tall) arrayOf(floatArrayOf(-0.78f, 1.50f), floatArrayOf(0.80f, 1.20f), floatArrayOf(-0.42f, 0.64f)) else arrayOf(floatArrayOf(-1.98f, 2.22f), floatArrayOf(-2.05f, 1.02f), floatArrayOf(2.02f, 1.62f))
     private val bits = List(3) { k -> val p = pins[z.places[k]]; Bit3(p[0], p[1], (if (z.turns[k] % 2 == 0) -1 else 1) * (0.22f + 0.14f * z.turns[k])) }
     private var held = -1; private var ox = 0f; private var oy = 0f; private val misses = Misses(st); private var bad = 9f; private var full = -1f
     private fun slotY(k: Int) = cy + Gear.bandY(k)
@@ -31,7 +31,7 @@ internal class TornPlace(st: TrailStage, i: Int) : Mech<Puzzle.Torn>(st, i) {
     }
     override fun next(): Gesture? { val k = (0..2).firstOrNull { !bits[it].home } ?: return null; if (held >= 0) return null; val a = st.tap(bits[k].px, bits[k].py, Z); val b = st.tap(cx, slotY(k), Z); return Gesture(a.x, a.y, b.x, b.y, 0.5f) }
     override fun step(dt: Float) {
-        bad += dt; for ((k, b) in bits.withIndex()) { b.since += dt; val f = 1f - exp(-9f * dt); b.k += ((if (b.home || held == k) 1f else 0.74f) - b.k) * f; if (b.home) { b.px += (cx - b.px) * f * 1.4f; b.py += (slotY(k) - b.py) * f * 1.4f; b.turn += -b.turn * f * 1.4f } else if (held == k) b.turn += -b.turn * f else { b.px += (b.x - b.px) * f; b.py += (b.y - b.py) * f; b.turn += (b.a - b.turn) * f } }
+        bad += dt; for ((k, b) in bits.withIndex()) { val p = pins[z.places[k]]; b.x = p[0]; b.y = p[1]; b.since += dt; val f = 1f - exp(-9f * dt); b.k += ((if (b.home || held == k) 1f else 0.74f) - b.k) * f; if (b.home) { b.px += (cx - b.px) * f * 1.4f; b.py += (slotY(k) - b.py) * f * 1.4f; b.turn += -b.turn * f * 1.4f } else if (held == k) b.turn += -b.turn * f else { b.px += (b.x - b.px) * f; b.py += (b.y - b.py) * f; b.turn += (b.a - b.turn) * f } }
         if (full >= 0f) { full += dt; if (full > 1.0f) win() }; after(dt)
     }
     override fun draw(s: Shot) {

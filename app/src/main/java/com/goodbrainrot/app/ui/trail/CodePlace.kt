@@ -11,11 +11,11 @@ import kotlin.math.max
 
 /** La serrure à lettres : on remet les cubes dans l'ordre du billet ; la voix dit le mot, et le mot prend vie. */
 internal class CodePlace(st: TrailStage, i: Int) : Mech<Puzzle.Code>(st, i) {
-    private val n = z.word.length; private val tall = st.tall; private val misses = Misses(st); private var k = 0; private val home = IntArray(n) { -1 }; private val fly = FloatArray(n) { 9f }; private val bad = FloatArray(n) { 9f }; private var full = -1f; private var said = false
-    private val pitch = if (tall) (if (n > 3) 0.90f else 1.05f) else 1.05f; private val by = if (tall) 1.92f else 1.62f; private val ty = if (tall) 0.62f else 0.44f
+    private val n = z.word.length; private val tall get() = st.tall; private val misses = Misses(st); private var k = 0; private val home = IntArray(n) { -1 }; private val fly = FloatArray(n) { 9f }; private val bad = FloatArray(n) { 9f }; private var full = -1f; private var said = false
+    private val pitch get() = if (tall) (if (n > 3) 0.90f else 1.05f) else 1.05f; private val by get() = if (tall) 1.92f else 1.62f; private val ty get() = if (tall) 0.62f else 0.44f
     private fun slotX(q: Int) = (q - (n - 1) / 2f) * pitch
     private fun tileX(q: Int) = (q - (n - 1) / 2f) * (if (tall) pitch else if (n > 3) 1.08f else 1.20f)
-    private val noteY = if (tall) 4.42f else 1.75f; private val noteX = if (tall) 0f else if (n > 3) -3.50f else -2.95f
+    private val noteY get() = if (tall) 4.42f else 1.75f; private val noteX get() = if (tall) 0f else if (n > 3) -3.50f else -2.95f
     override fun look(tall: Boolean) = if (tall) Look(0f, 2.42f, 0f, 9f, 1.98f, 2.75f, 34f, 2.6f) else Look(if (n > 3) -1.02f else -0.92f, 1.52f, 0f, 9f, if (n > 3) 3.92f else 3.25f, 1.86f, 32f, 2.6f)
     override fun enter() { st.say(Line.CODE) }
     override fun down(x: Float, y: Float): Boolean {

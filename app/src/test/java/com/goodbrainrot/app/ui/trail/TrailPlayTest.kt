@@ -31,6 +31,14 @@ class TrailPlayTest {
         for (c in Case.entries) { for ((k, f) in forms.withIndex()) for (lv in 1..4) { val seed = 10L * c.ordinal + 7 * k + lv; val lang = Signs.LANGS[((k + lv + c.ordinal) % 5)]; val st = stage(f, seed, lv, lang, case = c); val where = "$c ${f.name} graine $seed $lang palier $lv"; said.clear(); st.run(0.5f)
             finish(st, where, f); assertEquals(where, 0, st.named); assertEquals(where, script(st.plan), said) }; Shelf.clear() }
     }
+    /** Tourner le téléphone au milieu d'un endroit : tout se replace pour le nouveau sens, et ce qui est déjà fait le reste. */
+    @Test fun turningThePhoneKeepsTheGame() {
+        for (c in Case.entries) { for (lv in intArrayOf(1, 4)) { val seed = 40L + c.ordinal; val two = listOf(forms[(c.ordinal + lv) % 3], forms[3 + c.ordinal % 3]); val st = stage(two[0], seed, lv, case = c); val calm = stage(two[0], seed, lv, case = c); said.clear(); var turns = 0; var taps = 0; var t = 0; calm.run(0.5f); said.clear(); st.run(0.5f)
+            while (!st.over && t++ < 700) { val f = two[turns % 2]; val g = st.place.next()
+                if (g != null) { assertTrue("$c ${f.name} étape ${st.at} : ${g.x} ${g.y}", g.x in f.left + 0.02f..0.98f - f.right && g.y in f.top..1f - f.bottom + 0.02f); st.touch(g); taps++; turns++; val n = two[turns % 2]; st.aspect = n.aspect; st.dp = 1f / n.wide; st.top = n.top; st.bottom = n.bottom; st.left = n.left; st.right = n.right }; st.run(0.5f) }
+            assertTrue("$c arrêté à ${st.at} ${st.label}", st.over); assertEquals("$c", 0, st.named); assertEquals("$c", script(st.plan), said)
+            var plain = 0; t = 0; while (!calm.over && t++ < 700) { calm.place.next()?.let { calm.touch(it); plain++ }; calm.run(0.5f) }; assertEquals("$c gestes", plain, taps) }; Shelf.clear() }
+    }
     /** Tapoter et glisser partout, n'importe comment, ne casse rien : l'affaire se finit toujours. */
     @Test fun wildFingersNeverBreakACase() {
         for (c in Case.entries) { for (k in 0..1) { val f = forms[(c.ordinal + 3 * k) % 6]; val st = stage(f, 77L + c.ordinal, 1 + (c.ordinal + k) % 4, case = c); val r = kotlin.random.Random(c.ordinal * 5 + k); st.run(0.6f); var here = -1; var n = 0

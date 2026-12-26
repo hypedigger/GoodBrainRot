@@ -124,7 +124,7 @@ internal class FrogsOpening(st: TrailStage, party: Boolean) : Opening(st, party)
 
 /** Le grand chêne : l'ascenseur descend tout seul, et son panier est vide. */
 internal class OakOpening(st: TrailStage, party: Boolean) : Opening(st, party) {
-    private val lx = if (st.tall) 0f else -1.7f; private var y = 3.05f
+    private val lx get() = if (st.tall) 0f else -1.7f; private var y = 3.05f
     override fun look(tall: Boolean) = if (party) (if (tall) Look(0f, 1.15f, 0.3f, 24f, 2.15f, 2.3f, 36f, 2.4f) else Look(0f, 0.95f, 0.3f, 22f, 3.2f, 1.75f, 34f, 2.4f)) else if (tall) Look(0f, 2.05f, 0f, 7f, 1.95f, 2.5f, 36f, 2.4f) else Look(-0.4f, 1.70f, 0f, 7f, 3.2f, 1.95f, 34f, 2.4f)
     /** La cloche d'appel, à côté de la porte. */
     override fun spot() = floatArrayOf(lx + 1.42f, 1.55f, 0.3f); override val reach = 130f; override val wait = 2.5f; override val leave = 6.2f
@@ -160,7 +160,7 @@ internal class StatueOpening(st: TrailStage, party: Boolean) : Opening(st, party
 
 /** La bibliothèque : une ombre géante tourne les pages ; quand la lampe recule, elle rapetisse. */
 internal class ShadowOpening(st: TrailStage, party: Boolean) : Opening(st, party) {
-    private var far = if (party) 1f else 0f; private val bx = if (st.tall) -0.35f else -0.55f; private val lz get() = -0.10f + 0.55f * far; private val lampX get() = bx + 0.95f + 0.45f * far
+    private var far = if (party) 1f else 0f; private val bx get() = if (st.tall) -0.35f else -0.55f; private val lz get() = -0.10f + 0.55f * far; private val lampX get() = bx + 0.95f + 0.45f * far
     override fun look(tall: Boolean) = if (tall) Look(0f, 2.0f, 0f, 9f, 1.95f, 2.45f, 36f, 3.0f) else Look(0f, 1.80f, 0f, 9f, 3.3f, 1.95f, 34f, 3.0f)
     override fun spot() = floatArrayOf(lampX, 1.5f, lz); override val reach = 120f; override val wait = 2.0f; override val leave = 5.8f
     override fun act() { st.cue(Noise.CLICK) }
