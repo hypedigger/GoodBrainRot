@@ -41,7 +41,7 @@ class JellyEarTest {
         val b = Bench(); for (k in 1..14) b.say(JEvent.GOAL_TICK, k, 15, 0.1f); val n = b.shots.filter { it.key.startsWith("note_") }.map { half(it) }; assertEquals(14, n.size); assertTrue(n.zipWithNext().all { (x, y) -> y >= x }); assertTrue(n.last() > n.first() + 8)
     }
     @Test fun landings_vary_and_stay_soft() {
-        val b = Bench(); repeat(120) { b.say(JEvent.LAND, 0, 0, 0.03f) }; val s = b.shots; assertTrue(s.size <= 61); assertTrue(s.zipWithNext().all { (x, y) -> x.key != y.key }); assertEquals(5, s.map { it.key }.distinct().size); assertTrue(s.all { it.volume < 0.4f })
+        val b = Bench(); repeat(120) { b.say(JEvent.LAND, 0, 0, 0.03f) }; val s = b.shots; assertTrue(s.size <= 61); assertTrue(s.zipWithNext().all { (x, y) -> x.key != y.key }); assertEquals(5, s.map { it.key }.distinct().size); assertTrue(s.all { it.volume < 0.45f })
     }
     /** Tant que le propriétaire n'a pas accepté ces sons, l'appli ne les charge pas. */
     @Test fun nothing_is_loaded_until_accepted() { assertEquals(if (JELLY_SOUNDS_NEW) JellySfx.KEYS.size else 0, JellySfx.entries().size) }

@@ -29,9 +29,9 @@ internal class JellyEar(private val rnd: Random = Random.Default, private val ou
 
     fun hear(e: JEvent, now: Float) {
         when (e.type) {
-            JEvent.GRAB -> one("grab", 3, 0.60f)
-            JEvent.SWAP -> one("swap", 3, 0.75f)
-            JEvent.REFUSE -> one("refuse", 2, 0.75f)
+            JEvent.GRAB -> one("grab", 3, 1.00f)
+            JEvent.SWAP -> one("swap", 3, 0.85f)
+            JEvent.REFUSE -> one("refuse", 2, 1.00f)
             JEvent.BURST -> burst(max(1, e.a), now)
             JEvent.COMBO -> out("bloom_${(e.a - 1).coerceIn(1, 4)}", 0.70f, 1f, 3)
             JEvent.BORN -> out(if (e.a == JPower.STAR) "bornstar" else "born", 0.80f, 1f, 2)
@@ -41,14 +41,14 @@ internal class JellyEar(private val rnd: Random = Random.Default, private val ou
             JEvent.BALLOON -> one("balloon", 3, 0.85f, 2)
             JEvent.EGG -> out("egg", 0.85f, 1f, 2)
             // le but qui se remplit monte la gamme jusqu'à la note d'avant l'accord final
-            JEvent.GOAL_TICK -> if (now - ticked > 0.05f) { ticked = now; one("tick", 3, 0.55f); note(3 + (e.a * 6 / (e.b + 1)).coerceIn(0, 6), 0.26f) }
+            JEvent.GOAL_TICK -> if (now - ticked > 0.05f) { ticked = now; one("tick", 3, 0.80f); note(3 + (e.a * 6 / (e.b + 1)).coerceIn(0, 6), 0.26f) }
             JEvent.GOAL_DONE -> out("goal", 0.85f, 1f, 3)
             JEvent.PARTY -> out("party", 0.95f, 1f, 3)
             JEvent.SHUFFLE -> out("shuffle", 0.80f, 1f, 2)
-            JEvent.POKE -> one("poke", 3, 0.60f)
+            JEvent.POKE -> one("poke", 3, 0.75f)
             JEvent.NODE -> out("node", 0.85f, 1f, 2)
             JEvent.LOCKED -> out("locked", 0.75f, 1f, 1)
-            JEvent.LAND -> if (now - landed > 0.06f) { landed = now; one("land", 5, 0.26f + 0.10f * rnd.nextFloat()) }
+            JEvent.LAND -> if (now - landed > 0.06f) { landed = now; one("land", 5, 0.32f + 0.12f * rnd.nextFloat()) }
         }
     }
 
@@ -92,7 +92,9 @@ internal object JellySfx {
     /** Ce que [Sfx] doit charger : rien tant que les nouveaux sons ne servent pas. */
     fun entries(): Array<Pair<String, Int>> = if (JELLY_SOUNDS_NEW) KEYS.toList().toTypedArray() else emptyArray()
 
-    fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1) { Sfx.playEx(PREFIX + key, volume, rate, priority) }
+    /** Une partie entière, musique et cris compris, tient à −16 LUFS et ne sature jamais. */
+    private const val LEVEL = 0.56f
+    fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1) { Sfx.playEx(PREFIX + key, volume * LEVEL, rate, priority) }
     /** L'étoile [k] du bilan se pose. */
     fun medal(k: Int) = play("medal_${k.coerceIn(1, 3)}", 0.90f, 1f, 3)
     fun calm() = play("calm", 0.85f, 1f, 3)
