@@ -101,7 +101,7 @@ private val SECTIONS = listOf(
     "cries" to R.string.credits_sec_cries, "vehicles" to R.string.credits_sec_vehicles,
     "instruments" to R.string.credits_sec_instruments, "pads" to R.string.credits_sec_pads,
     "arcade" to R.string.credits_sec_arcade, "boat" to R.string.credits_sec_boat, "garden" to R.string.credits_sec_garden, "house" to R.string.credits_sec_house,
-    "menus" to R.string.credits_sec_menus, "brain" to R.string.credits_sec_brain
+    "menus" to R.string.credits_sec_menus, "brain" to R.string.credits_sec_brain, "body" to R.string.activity_body
 )
 
 private val CHANGES = mapOf(

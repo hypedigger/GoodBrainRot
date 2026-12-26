@@ -47,7 +47,7 @@ internal abstract class ForestScene(private val name: String, protected val pict
     private val ears = Executors.newSingleThreadExecutor { r -> Thread(r, "$name-ears").apply { isDaemon = true } }
     /** L'écran s'en va pour de bon. */
     open fun close() { maker.shutdown(); ears.shutdown() }
-    fun snd(k: String, v: Float = 1f, r: Float = 1f) { try { ears.execute { sound(k, v, r) } } catch (_: RejectedExecutionException) {} }
+    open fun snd(k: String, v: Float = 1f, r: Float = 1f) { try { ears.execute { sound(k, v, r) } } catch (_: RejectedExecutionException) {} }
     protected fun later(block: () -> Unit) { try { maker.execute(block) } catch (_: RejectedExecutionException) {} }
     /** Fait venir des acteurs : leur maillage se fabrique en arrière-plan, ils apparaissent dès qu'il est prêt. */
     fun hire(vararg who: Actor) { for (a in who) later { if (a.beast == null && !maker.isShutdown) { val b = a.make(); warm(b.all); a.beast = b } } }

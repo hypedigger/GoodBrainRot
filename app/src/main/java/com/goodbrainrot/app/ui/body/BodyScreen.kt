@@ -59,6 +59,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
+import com.goodbrainrot.app.audio.BODY_SOUNDS_NEW
+import com.goodbrainrot.app.audio.BodySfx
 import com.goodbrainrot.app.audio.DrumKind
 import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.Instruments
@@ -112,45 +114,58 @@ fun BodyScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
     DarkEdges()
 
     LaunchedEffect(scene) {
-        Sfx.prefer("gz_chew", "bt_bubble")
-        var last = withFrameNanos { it }; var beats = scene.beats; var chews = scene.chews; var second = -1f
+        if (BODY_SOUNDS_NEW) Sfx.prefer(BodySfx.PREFIX) else Sfx.prefer("gz_chew", "bt_bubble")
+        var last = withFrameNanos { it }; var beats = scene.beats; var chews = scene.chews; var second = -1f; var lubs = scene.lubs; var dubs = scene.dubs
         while (true) withFrameNanos { now ->
             val dt = (now - last) / 1e9f; idle += dt; last = now; flat = scene.failed; shown = flat || scene.frames > 3 && !scene.hidden
             if (!flat) { stop = scene.stop; going = scene.going; landed = scene.landed; way = scene.s }
             // le cœur s'entend quand on en approche : boum-boum
             val near = (1f - abs(way - BodyTrip.HEART_S) / 42f).coerceIn(0f, 1f)
+            if (BODY_SOUNDS_NEW) {
+                if (scene.lubs != lubs) { lubs = scene.lubs; if (shown && near > 0.02f) BodySfx.lub(near) }
+                if (scene.dubs != dubs) { dubs = scene.dubs; if (shown && near > 0.02f) BodySfx.dub(near) }
+                if (scene.chews != chews) { chews = scene.chews; BodySfx.bite(scene.mouthful); Haptics.tap(context) }
+                BodySfx.breath.follow(if (shown && !flat) scene.air else 0f)
+                return@withFrameNanos
+            }
             if (scene.beats != beats) { beats = scene.beats; if (shown && near > 0.02f) { SoundEngine.playDrum(DrumKind.KICK); second = 0.24f } }
             if (second > 0f) { second -= dt; if (second <= 0f && near > 0.3f) SoundEngine.playDrum(DrumKind.TOM) }
             if (scene.chews != chews) { chews = scene.chews; Sfx.play(listOf("gz_chew", "gz_chew_2", "gz_chew_3", "gz_chew_4")[chews % 4], 1f, 0.9f); Haptics.tap(context) }
         }
     }
-    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { Instruments.xylophone.preload(context) } }
+    if (!BODY_SOUNDS_NEW) LaunchedEffect(Unit) { withContext(Dispatchers.Default) { Instruments.xylophone.preload(context) } }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         GameMusic.playRes(context, R.raw.gz_lofi)
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); GameMusic.pause() }; if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); GameMusic.resume() } }
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); GameMusic.pause(); BodySfx.hush() }; if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); GameMusic.resume() } }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop(); BodySfx.hush() }
     }
 
     fun travel(to: Place) {
         if (going != null || to == stop) return
         told = false; won = 0; idle = 0f; Tts.stop()
         if (flat) { stop = to; way = to.s; landed++; return }
-        Sfx.play("bt_bubble", 0.8f, 0.7f); SoundEngine.playWhoosh(); scene.go(to)
+        if (BODY_SOUNDS_NEW) BodySfx.leave() else { Sfx.play("bt_bubble", 0.8f, 0.7f); SoundEngine.playWhoosh() }; scene.go(to)
     }
     LaunchedEffect(landed, shown) {
         if (!shown) return@LaunchedEffect
-        kept = stop.ordinal; idle = 0f; if (landed > 0) SoundEngine.playChime(); delay(350); Tts.speak(context.getString(stop.nameRes))
+        kept = stop.ordinal; idle = 0f; if (landed > 0) { if (BODY_SOUNDS_NEW) BodySfx.arrive() else SoundEngine.playChime() }; delay(350); Tts.speak(context.getString(stop.nameRes))
         val now = seen + stop.name; if (now.size > seen.size) { seen = now; ChildData.put(BODY_SEEN to now) }
         if (stop == Place.BRAIN && BodyTrip.complete(seen) && !ChildData.flag(BODY_DONE)) { delay(5000); ChildData.put(BODY_DONE to true); Settings.addCoins(Rewards.BODY_TRIP); won = Rewards.BODY_TRIP; Sfx.play("vv_success", 0.7f) }
     }
     // l'explication est lue une seule fois par étape, au premier toucher ; la réécouter : toucher le bandeau
     fun explain() { idle = 0f; told = true; Haptics.tap(context); Tts.speak(context.getString(stop.sayRes)) }
     fun touch() {
-        if (!told) explain() else { idle = 0f; Haptics.tap(context) }; scene.act(); SoundEngine.playTone(stop.note, 1100, 0.6f)
+        if (!told) explain() else { idle = 0f; Haptics.tap(context) }; scene.act()
+        if (BODY_SOUNDS_NEW) {
+            // dents, cœur et poumons s'entendent avec leur mouvement (voir la boucle plus haut) ; sans la 3D, au toucher
+            when (stop) { Place.THROAT -> BodySfx.swallow(); Place.STOMACH -> BodySfx.rumble(); Place.INTESTINE -> BodySfx.drops(); Place.BLOOD -> BodySfx.surge(); Place.BRAIN -> BodySfx.ideas(); Place.MOUTH -> if (flat) BodySfx.bite(2); Place.HEART -> if (flat) BodySfx.lub(1f); Place.LUNGS -> {} }
+            return
+        }
+        SoundEngine.playTone(stop.note, 1100, 0.6f)
         when (stop) { Place.THROAT -> SoundEngine.playSweep(300.0, 620.0, 500, 0.35f); Place.LUNGS -> SoundEngine.playSweep(180.0, 420.0, 1400, 0.25f); Place.BRAIN, Place.INTESTINE -> SoundEngine.playMagic(); Place.STOMACH -> Sfx.play("bt_bubble", 0.9f, 0.55f); else -> {} }
     }
-    fun laugh(k: Int) { idle = 0f; scene.poke(k); Haptics.tap(context); Sfx.play("bt_bubble", 0.7f, 1.3f + (k % 5) * 0.12f); Instruments.xylophone.play(523.25 * Math.pow(2.0, SCALE[k % SCALE.size] / 12.0), 0.8f) }
+    fun laugh(k: Int) { idle = 0f; scene.poke(k); Haptics.tap(context); if (BODY_SOUNDS_NEW) { BodySfx.cell(); return }; Sfx.play("bt_bubble", 0.7f, 1.3f + (k % 5) * 0.12f); Instruments.xylophone.play(523.25 * Math.pow(2.0, SCALE[k % SCALE.size] / 12.0), 0.8f) }
 
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(VEIL)))
