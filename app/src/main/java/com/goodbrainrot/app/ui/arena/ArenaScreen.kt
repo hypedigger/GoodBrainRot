@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -137,7 +138,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     } }
     var party by remember { mutableStateOf(parties.removeFirstOrNull()) }
 
-    val scene = remember { ArenaScene(buddy, learning.growth) { n -> painted(context, n) } }
+    val scene = remember { ArenaScene(buddy, learning.growth) { n -> forestPainting(context, n) } }
     val view = remember { ToyView(context, scene) }
     KeepFullFrameRate()
     val owner = LocalLifecycleOwner.current
@@ -157,8 +158,8 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     fun start(again: Boolean = false) {
         if (failed) return
         val n = ArenaProgress.games; if (!again) draw = n * 31 + Random.nextInt(1_000_000); boss = ArenaProgress.boss; val losses = ArenaProgress.losses; val seed = draw
-        val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed); foe = Buddy.rival(seed, buddy, boss); done = null
-        val sim = ArenaSim(ArenaRules.champion(learning, order), rival.boxer, seed.toLong(), help.window); match = sim
+        val them = Buddy.rival(seed, buddy, boss); val rival = ArenaRules.rival(learning, ArenaProgress.grade, losses, boss, help, seed, them.kind); foe = them; done = null
+        val sim = ArenaSim(ArenaRules.champion(learning, order, buddy.kind), rival.boxer, seed.toLong(), help.window); match = sim
         Tts.stop(); scene.fight(sim, foe, rival.growth, if (boss || n % 3 == 2) ArenaScene.GARDEN else ArenaScene.CLEARING); page = Page.MATCH
     }
     fun home() { scene.toPet(); page = Page.HOME }
@@ -202,7 +203,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             Page.MATCH -> Larger(k) { ArenaHud(scene, buddy, foe, help.oneButton, games < 2, wide, (if (wide) h else w) / k, k) }
             Page.HOME -> Home(wide, h, learning, boss = ArenaProgress.boss, onFight = { start() }, onDress = { page = Page.DRESS }, onBook = { page = Page.BOOK }, onQuiz = onOpenActivity)
             Page.DRESS -> Larger(k) { Dress(wide, h < 380.dp, buddy, games) { buddy = it; ArenaProgress.buddy = it } }
-            Page.BOOK -> Book(wide, h, learning, ArenaRules.carried(learning, order), onPick = { p ->
+            Page.BOOK -> Book(wide, h, learning, buddy.kind, ArenaRules.carried(learning, order), onPick = { p ->
                 val now = ArenaRules.carried(learning, order); val next = if (p in now) listOf(p) + now.filter { it != p } else listOf(p) + now.dropLast(if (now.size >= ArenaRules.CARRIED) 1 else 0)
                 order = next; ArenaProgress.order = next; if (ARENA_SOUNDS_NEW) ArenaSound.say { choose(it) } else Sfx.play("vv_pick3", 0.6f); scene.twirl()
             }, onQuiz = onOpenActivity)
@@ -325,31 +326,31 @@ private fun Choice(title: String, value: String?, onLeft: () -> Unit, onRight: (
 // Le livre des pouvoirs
 // ---------------------------------------------------------------------------
 @Composable
-private fun Book(wide: Boolean, h: Dp, l: Learning, mine: List<Power>, onPick: (Power) -> Unit, onQuiz: (String) -> Unit) {
-    val all = remember(l) { (Power.entries.filter { l.level(it) > 0 } + Power.entries.filter { l.level(it) == 0 && ArenaProgress.shown(it) }.sortedBy { it.missing(l.words(it)) }) }
+private fun Book(wide: Boolean, h: Dp, l: Learning, kind: Kind, mine: List<Power>, onPick: (Power) -> Unit, onQuiz: (String) -> Unit) {
+    val all = remember(l) { (l.known + Power.entries.filter { l.level(it) == 0 && ArenaProgress.shown(it) }.sortedBy { it.missing(l.words(it)) }) }
     Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 58.dp), contentAlignment = if (wide) Alignment.TopEnd else Alignment.BottomCenter) {
         Column((if (wide) Modifier.fillMaxWidth(0.66f).fillMaxHeight() else Modifier.fillMaxWidth().widthIn(max = 720.dp).fillMaxHeight(if (h < 700.dp) 0.74f else 0.76f)), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.menuGlass(16.dp).padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuizText(stringResource(R.string.arena_pick3), maxSp = 16f, color = ArenaInk, modifier = Modifier.weight(1f, fill = false))
-                for (i in 0 until ArenaRules.CARRIED) Box(Modifier.size(38.dp).background(Color(0xFFFAEFD2), CircleShape).border(2.dp, if (i < mine.size) Color(0xFFD99A2B) else Color(0x553B2C20), CircleShape), contentAlignment = Alignment.Center) { mine.getOrNull(i)?.let { Image(painterResource(it.icon), null, Modifier.size(28.dp)) } }
+                for (i in 0 until ArenaRules.CARRIED) Box(Modifier.size(38.dp).background(Color(0xFFFAEFD2), CircleShape).border(2.dp, if (i < mine.size) Color(0xFFD99A2B) else Color(0x553B2C20), CircleShape), contentAlignment = Alignment.Center) { mine.getOrNull(i)?.let { Image(painterResource(it.by(kind).icon), null, Modifier.size(28.dp)) } }
             }
             LazyVerticalGrid(GridCells.Adaptive(152.dp), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 14.dp, top = 2.dp)) {
-                items(all, key = { it.key }) { p -> PowerCard(l, p, p in mine) { if (l.level(p) > 0) onPick(p) else onQuiz(p.route) } }
+                items(all, key = { it.key }) { p -> PowerCard(l, p, kind, p in mine) { if (l.level(p) > 0) onPick(p) else onQuiz(p.route) } }
             }
         }
     }
 }
 @Composable
-private fun PowerCard(l: Learning, p: Power, on: Boolean, onClick: () -> Unit) {
+private fun PowerCard(l: Learning, p: Power, kind: Kind, on: Boolean, onClick: () -> Unit) {
     val lv = l.level(p); val known = lv > 0
     Column(Modifier.fillMaxWidth().quizPaper(90 + p.ordinal, 20.dp, color = if (on) Color(0xFFF6DF9E) else if (known) Color(0xFFFBF5E6) else Color(0xFFE3DED0), lift = if (known) 5.dp else 2.dp).then(if (on) Modifier.border(3.dp, Color(0xFFD99A2B), RoundedCornerShape(20.dp)) else Modifier)
         .clickable(remember { TAPS }, null, role = Role.Button, onClick = onClick).padding(horizontal = 9.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Image(painterResource(p.icon), null, Modifier.size(46.dp).alpha(if (known) 1f else 0.75f))
+            Image(painterResource(p.by(kind).icon), null, Modifier.size(46.dp).alpha(if (known) 1f else 0.75f))
             if (known) Canvas(Modifier.size(58.dp, 20.dp)) { for (k in 0 until 3) quizStar(Offset(size.width * (k + 0.5f) / 3f, center.y), size.height * 0.44f, k < lv || p == Power.START) }
             else Box(Modifier.size(34.dp).background(GREEN, CircleShape).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { Canvas(Modifier.size(13.dp)) { play() } }
         }
-        QuizText(stringResource(p.label), maxSp = 16f, maxLines = 2, color = if (known) ArenaInk else ArenaInk.copy(alpha = 0.78f), modifier = Modifier.height(38.dp))
+        QuizText(stringResource(p.by(kind).label), maxSp = 16f, maxLines = 2, color = if (known) ArenaInk else ArenaInk.copy(alpha = 0.78f), modifier = Modifier.height(38.dp))
         if (p == Power.START) QuizText(stringResource(R.string.arena_since_ever), maxSp = 12f, color = ArenaInk.copy(alpha = 0.7f)) else { QuizText(stringResource(p.lesson), maxSp = 13f, color = Color(0xFF2F7560)); if (p.missing(l.words(p)) > 0) Dots(l, p, 9.dp) else Spacer(Modifier.height(9.dp)) }
     }
 }
@@ -416,10 +417,3 @@ private fun DrawScope.crown() { val w = size.width; Path().apply { moveTo(w * 0.
 private fun DrawScope.gift() { val w = size.width; drawRoundRect(Color(0xFFB4512A), Offset(w * 0.12f, w * 0.42f), Size(w * 0.76f, w * 0.52f), CornerRadius(w * 0.08f)); drawRoundRect(Color(0xFFC9683C), Offset(w * 0.05f, w * 0.28f), Size(w * 0.90f, w * 0.20f), CornerRadius(w * 0.06f)); drawRect(Color(0xFFFFD84A), Offset(w * 0.43f, w * 0.28f), Size(w * 0.14f, w * 0.66f)); for (k in intArrayOf(-1, 1)) rotate(k * 28f, Offset(w * 0.5f, w * 0.26f)) { drawOval(Color(0xFFD99A2B), Offset(w * 0.5f + k * w * 0.16f - w * 0.16f, w * 0.10f), Size(w * 0.32f, w * 0.17f), style = Stroke(w * 0.075f)) } }
 private fun DrawScope.clap() { val w = size.width; for (k in 0 until 8) { val a = k * PI.toFloat() / 4f; drawLine(Color(0xFFD99A2B), Offset(w * 0.5f + cos(a) * w * 0.34f, w * 0.5f + sin(a) * w * 0.34f), Offset(w * 0.5f + cos(a) * w * 0.47f, w * 0.5f + sin(a) * w * 0.47f), w * 0.07f, StrokeCap.Round) }; quizStar(center, w * 0.27f, true) }
 private fun DrawScope.grow() { val w = size.width; for (k in 0..2) { val r = w * (0.09f + 0.06f * k); val x = w * (0.14f + 0.29f * k); drawRoundRect(listOf(Color(0xFFD99A2B), Color(0xFF86AC52), Color(0xFF8A5A38))[k], Offset(x - r, w * 0.92f - r * 3.6f), Size(r * 2f, r * 3.6f), CornerRadius(r)); drawCircle(Color.White, r * 0.26f, Offset(x - r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(Color.White, r * 0.26f, Offset(x + r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(ArenaInk, r * 0.15f, Offset(x - r * 0.36f, w * 0.92f - r * 2.7f)); drawCircle(ArenaInk, r * 0.15f, Offset(x + r * 0.36f, w * 0.92f - r * 2.7f)) } }
-
-/** Forêts peintes derrière l'arène (voir Backdrop). */
-private fun painted(context: android.content.Context, name: String): com.goodbrainrot.app.ui.garden.STex? {
-    val id = when (name) { "arena_clairiere_p" -> R.drawable.arena_clairiere_p; "arena_clairiere_l" -> R.drawable.arena_clairiere_l; "arena_jardin_p" -> R.drawable.arena_jardin_p; "arena_jardin_l" -> R.drawable.arena_jardin_l; else -> return null }
-    return try { val b = android.graphics.BitmapFactory.decodeResource(context.resources, id, android.graphics.BitmapFactory.Options().apply { inScaled = false }) ?: return null
-        val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height); val t = com.goodbrainrot.app.ui.garden.STex.of(b.width, b.height, px, false); b.recycle(); t } catch (_: OutOfMemoryError) { null }
-}

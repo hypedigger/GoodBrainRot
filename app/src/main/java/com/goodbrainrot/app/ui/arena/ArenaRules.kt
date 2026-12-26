@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.data.AgeBand
 import kotlin.math.max
@@ -15,7 +16,7 @@ import kotlin.random.Random
 // ===========================================================================
 
 /**
- * Un pouvoir. [quiz] : le quiz qui l'apprend (null : [START], donné d'office, et [LULLABY], appris avec les morceaux de musique).
+ * Un pouvoir. [quiz] : le quiz qui l'apprend (null : [START], donné d'office, [SNOW], celui du yéti à sa place, et [LULLABY], appris avec les morceaux de musique).
  * [laugh] fou rire donné ; [hold] secondes où l'autre est occupé (danse, dodo, vertige) ; [calm] fou rire repris ;
  * [hit] instant du contact et [dur] durée du numéro (s). [key] est enregistré : ne jamais le changer.
  */
@@ -35,19 +36,24 @@ internal enum class Power(val key: String, val quiz: QuizType?, val laugh: Float
     GLOBE("globe", QuizType.FLAG, 0.188f, 0f, 0f, 1.50f, 2.6f),
     FOAM("foam", QuizType.JOB, 0.170f, 0.9f, 0f, 1.25f, 2.5f),
     HUG("hug", QuizType.MAMA, 0.110f, 0f, 0.17f, 1.10f, 2.2f),
-    LULLABY("lullaby", null, 0.186f, 2.4f, 0f, 1.20f, 2.0f);
+    LULLABY("lullaby", null, 0.186f, 2.4f, 0f, 1.20f, 2.0f),
+    SNOW("snow", null, 0.165f, 0.6f, 0f, 1.35f, 2.4f);
 
     companion object {
         /** Mots sus pour de bon qu'il faut pour les niveaux 1, 2 et 3 ; pour la berceuse, des morceaux appris. */
         val WORDS = intArrayOf(3, 5, 8)
         val SONGS = intArrayOf(1, 2, 4)
-        val LEARNT = entries.filter { it != START }
+        val LEARNT = entries.filter { it != START && it != SNOW }
         fun of(key: String?): Power? = entries.firstOrNull { it.key == key }
     }
 
+    /** Su depuis toujours, sans quiz. */
+    val innate: Boolean get() = this == START || this == SNOW
+    /** Le même pouvoir, chez ce compagnon : le yéti ne fait pas la toupie, il roule une boule de neige. */
+    fun by(k: Kind?): Power = if (this == START && k == Kind.YETI) SNOW else this
     val steps: IntArray get() = if (this == LULLABY) SONGS else WORDS
     /** Niveau (0 : pas encore appris) pour [n] mots sus. */
-    fun level(n: Int): Int = if (this == START) 1 else steps.count { n >= it }
+    fun level(n: Int): Int = if (innate) 1 else steps.count { n >= it }
     /** Combien il manque pour le niveau suivant (0 : tout est appris). */
     fun missing(n: Int): Int = steps.firstOrNull { it > n }?.minus(n) ?: 0
 }
@@ -56,7 +62,7 @@ internal enum class Power(val key: String, val quiz: QuizType?, val laugh: Float
 internal class Learning(private val words: Map<Power, Int>, val total: Int) {
     fun words(p: Power): Int = words[p] ?: 0
     fun level(p: Power): Int = p.level(words(p))
-    val known: List<Power> get() = Power.entries.filter { level(it) > 0 }
+    val known: List<Power> get() = Power.entries.filter { it != Power.SNOW && level(it) > 0 }
     /** Taille du compagnon : 0 bébé … 4 champion. */
     val growth: Int get() = GROWTH.count { total >= it }
     /** Mots qu'il manque pour grandir encore (0 : il est au plus grand). */
@@ -98,10 +104,10 @@ internal object ArenaRules {
     const val CARRIED = 3
 
     /** Le compagnon de l'enfant : grandir le rend un peu plus fort, chaque pouvoir su aussi. */
-    fun champion(l: Learning, order: List<Power>): Boxer {
+    fun champion(l: Learning, order: List<Power>, kind: Kind? = null): Boxer {
         val mine = carried(l, order)
         val g = strength(l.growth, mine)
-        return Boxer(punch = g, haste = 1f, soft = 1f, wit = 1f + 0.02f * min(10, l.known.size - 1), powers = mine.map { it to l.level(it) }, reflex = 0.22f)
+        return Boxer(punch = g * heft(kind), haste = 1f / heft(kind), soft = 1f, wit = 1f + 0.02f * min(10, l.known.size - 1), powers = mine.map { it.by(kind) to l.level(it) }, reflex = 0.22f)
     }
 
     /** Les pouvoirs emportés : ceux que l'enfant a choisis, puis les plus forts qu'il connaît. */
@@ -112,6 +118,9 @@ internal object ArenaRules {
         return (mine + rest).take(CARRIED)
     }
 
+    /** Le yéti est lourd : il frappe plus fort et moins souvent, ni meilleur ni moins bon que les autres. */
+    fun heft(k: Kind?): Float = if (k == Kind.YETI) 1.08f else 1f
+
     private fun strength(growth: Int, powers: List<Power>): Float = 1f + 0.025f * growth + 0.02f * (powers.size - 1)
 
     /**
@@ -119,19 +128,19 @@ internal object ArenaRules {
      * amène un rival plus tendre, deux un rival à moitié endormi : jamais de longue série perdue.
      * Le rival grandit avec l'enfant, un peu moins vite : apprendre donne toujours un avantage.
      */
-    fun rival(l: Learning, grade: Float, losses: Int, boss: Boolean, help: ArenaHelp, seed: Int): Rival {
+    fun rival(l: Learning, grade: Float, losses: Int, boss: Boolean, help: ArenaHelp, seed: Int, kind: Kind? = null): Rival {
         val rnd = Random(seed * 7919L + 17)
         val g = (grade - 0.15f * losses + (if (boss) 0.06f else 0f)).coerceIn(0f, 1f)
         val sleepy = losses >= 2
         val growth = (l.growth + (if (boss) 1 else rnd.nextInt(3) - 1)).coerceIn(0, 4)
         val n = min(CARRIED, max(1, l.known.size - (if (g < 0.3f) 1 else 0)))
         val level = (Power.LEARNT.maxOf { l.level(it) } - (if (g < 0.5f) 1 else 0)).coerceIn(1, 3)
-        val powers = Power.LEARNT.shuffled(rnd).take(n).map { it to level }
+        val powers = Power.LEARNT.shuffled(rnd).take(n).mapIndexed { i, p -> (if (i == 0) Power.START.by(kind).takeIf { it != Power.START } ?: p else p) to level }
         val mine = strength(l.growth, l.known.take(CARRIED))
         val punch = (1f + 0.7f * (mine - 1f)) * (if (sleepy) 0.30f else 0.74f + 1.42f * g)
         return Rival(
             seed, Boxer(
-                punch = punch, haste = if (sleepy) 0.55f else 0.92f + 0.22f * g, soft = 1f, wit = if (sleepy) 0.6f else 0.85f + 0.25f * g,
+                punch = punch * heft(kind), haste = (if (sleepy) 0.55f else 0.92f + 0.22f * g) / heft(kind), soft = 1f, wit = if (sleepy) 0.6f else 0.85f + 0.25f * g,
                 powers = powers, reflex = if (sleepy) 0f else 0.04f + 0.42f * g, aim = if (sleepy) 0f else 0.25f + 0.55f * g,
                 windup = (1.02f - 0.36f * g) * help.windup
             ), growth

@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import android.content.Context
 import androidx.annotation.StringRes
 import com.goodbrainrot.app.QuizType
@@ -49,7 +50,7 @@ internal object ArenaProgress {
         return Learning(words, Stats.totalLearned() + 2 * songs)
     }
     /** Le quiz (ou les leçons de musique) qui apprend ce pouvoir est montré à cet enfant. */
-    fun shown(p: Power): Boolean = p != Power.START && Profiles.current().shows(p.route)
+    fun shown(p: Power): Boolean = !p.innate && Profiles.current().shows(p.route)
 }
 
 internal val Power.route: String get() = if (quiz == null) Routes.LEARN else QUIZ_PAGES.first { it.type == quiz }.route
@@ -58,14 +59,14 @@ internal val Power.route: String get() = if (quiz == null) Routes.LEARN else QUI
 internal val Power.icon: Int get() = when (this) {
     Power.START -> R.drawable.ic_star; Power.LETTERS -> R.drawable.ic_hub_guess; Power.NUMBERS -> R.drawable.ic_numbers; Power.RAINBOW -> R.drawable.ic_palette; Power.SHAPES -> R.drawable.ic_shape; Power.TWINS -> R.drawable.ic_abacus
     Power.SHOUT -> R.drawable.ic_hub_listen; Power.GIANT -> R.drawable.ic_lion; Power.BUMPER -> R.drawable.ic_car; Power.DINO -> R.drawable.ic_dino; Power.FLOWER -> R.drawable.ic_flower; Power.DANCE -> R.drawable.ic_drum
-    Power.GLOBE -> R.drawable.ic_flags; Power.FOAM -> R.drawable.ic_jobs; Power.HUG -> R.drawable.ic_chick; Power.LULLABY -> R.drawable.ic_learn
+    Power.GLOBE -> R.drawable.ic_flags; Power.FOAM -> R.drawable.ic_jobs; Power.HUG -> R.drawable.ic_chick; Power.LULLABY -> R.drawable.ic_learn; Power.SNOW -> R.drawable.ic_snowball
 }
 @get:StringRes internal val Power.label: Int get() = when (this) {
     Power.START -> R.string.arena_p_spin; Power.LETTERS -> R.string.arena_p_letters; Power.NUMBERS -> R.string.arena_p_numbers; Power.RAINBOW -> R.string.arena_p_rainbow; Power.SHAPES -> R.string.arena_p_shapes; Power.TWINS -> R.string.arena_p_twins
     Power.SHOUT -> R.string.arena_p_shout; Power.GIANT -> R.string.arena_p_giant; Power.BUMPER -> R.string.arena_p_bumper; Power.DINO -> R.string.arena_p_dino; Power.FLOWER -> R.string.arena_p_flower; Power.DANCE -> R.string.arena_p_dance
-    Power.GLOBE -> R.string.arena_p_globe; Power.FOAM -> R.string.arena_p_foam; Power.HUG -> R.string.arena_p_hug; Power.LULLABY -> R.string.arena_p_lullaby
+    Power.GLOBE -> R.string.arena_p_globe; Power.FOAM -> R.string.arena_p_foam; Power.HUG -> R.string.arena_p_hug; Power.LULLABY -> R.string.arena_p_lullaby; Power.SNOW -> R.string.arena_p_snow
 }
 @get:StringRes internal val Kind.label: Int get() = when (this) {
     Kind.TUFT -> R.string.arena_k_tuft; Kind.SPROUT -> R.string.arena_k_sprout; Kind.CYCLO -> R.string.arena_k_cyclo; Kind.FLOP -> R.string.arena_k_flop; Kind.PLATES -> R.string.arena_k_plates
-    Kind.CREST -> R.string.arena_k_crest; Kind.CLOUD -> R.string.arena_k_cloud; Kind.PRANCE -> R.string.arena_k_prance; Kind.DROP -> R.string.arena_k_drop; Kind.ASTRO -> R.string.arena_k_astro
+    Kind.CREST -> R.string.arena_k_crest; Kind.CLOUD -> R.string.arena_k_cloud; Kind.PRANCE -> R.string.arena_k_prance; Kind.DROP -> R.string.arena_k_drop; Kind.ASTRO -> R.string.arena_k_astro; Kind.YETI -> R.string.arena_k_yeti
 }

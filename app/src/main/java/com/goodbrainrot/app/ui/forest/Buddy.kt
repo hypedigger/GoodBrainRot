@@ -1,13 +1,13 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import kotlin.random.Random
 
 // ===========================================================================
-// L'allure d'un compagnon : dix animaux de la forêt, huit pelages, des coiffes et des trouvailles. Rien ici ne change
+// L'allure d'un compagnon : dix animaux de la forêt et un yéti, huit pelages, des coiffes et des trouvailles. Rien ici ne change
 // la force : c'est ce que l'enfant apprend qui compte (voir ArenaRules). Les clés sont enregistrées : ne pas les changer.
 // ===========================================================================
 
-internal enum class Kind(val key: String) { TUFT("tuft"), SPROUT("sprout"), CYCLO("cyclo"), FLOP("flop"), PLATES("plates"), CREST("crest"), CLOUD("cloud"), PRANCE("prance"), DROP("drop"), ASTRO("astro") }
+internal enum class Kind(val key: String) { TUFT("tuft"), SPROUT("sprout"), CYCLO("cyclo"), FLOP("flop"), PLATES("plates"), CREST("crest"), CLOUD("cloud"), PRANCE("prance"), DROP("drop"), ASTRO("astro"), YETI("yeti") }
 
 /** Pelage, seconde couleur (ventre, visage), couleur vive (queue, crête, pieds). */
 internal class Coat(val key: String, val main: Long, val pale: Long, val pop: Long)

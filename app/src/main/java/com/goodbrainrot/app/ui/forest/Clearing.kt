@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.garden.MB
 import com.goodbrainrot.app.ui.garden.SMesh
@@ -109,13 +109,19 @@ internal class Clearing(private val b: MB) {
         lamp = m.build() }
     private val hang = listOf(floatArrayOf(-1.42f, 2.62f, -2.2f, 1f), floatArrayOf(1.62f, 2.80f, -2.6f, 1.05f), floatArrayOf(-2.45f, 2.15f, -3.9f, 0.9f), floatArrayOf(2.75f, 2.05f, -4.2f, 0.9f), floatArrayOf(-3.9f, 2.7f, -3.2f, 1f), floatArrayOf(4.1f, 2.6f, -3.0f, 1f)); private val lm = FloatArray(16)
 
-    fun draw(g: ArenaScene, t: Float, dusk: Boolean, wide: Boolean) {
+    /** Seulement les bois : les fougères du fond et les troncs, autour d'un autre sol. */
+    fun woods(g: ToyScene, wide: Boolean, dusk: Boolean) { val id = ToyScene.IDENT
+        g.put(ferns[1], id, 0f, false, true).kind = 5f; if (wide) g.put(flank[1], id, 0f, false, true).kind = 5f
+        for ((i, q) in trunks.withIndex()) if (wide || i !in 2..5) { val it = g.put(q, id, 0f, false, true); it.closed = true; it.kind = 5f; if (dusk) { it.tint[0] = 0.60f; it.tint[1] = 0.70f; it.tint[2] = 0.92f } } }
+    /** [snow] : la même clairière sous la neige, sans herbe ni fougère ; [lamps] : les lanternes du jardin (0 éteintes, 1 allumées). */
+    fun draw(g: ToyScene, t: Float, dusk: Boolean, wide: Boolean, snow: Boolean = false, lamps: Float = 1f) {
         val id = ToyScene.IDENT
+        if (snow) { for ((i, q) in trunks.withIndex()) if (i < trunks.size - 1 && (wide || i !in 2..5)) { val it = g.put(q, id, 0f, false, false); it.closed = true; it.kind = 5f; it.tint[0] = 0.80f; it.tint[1] = 0.88f; it.tint[2] = 1.0f }; g.put(ground, id, 0f, false, false).kind = 6.4f; return }
         g.put(stones, id, 0f, true, false).closed = true; g.put(bits, id, 0f, false, false).twoSided = true; g.put(bed, id, 0f, false, false).closed = true
         for ((i, q) in grass.withIndex()) { val it = g.put(q, id, 0f, false, false); it.wave[0] = 0.022f; it.wave[1] = 2.3f; it.wave[2] = t * 1.6f + i * 2f; it.wave[3] = 1f; if (dusk) { it.tint[0] = 0.62f; it.tint[1] = 0.78f; it.tint[2] = 0.95f } }
         // genre 5 : au loin, hors de portée des ombres et du contact des animaux
         for (q in ferns) g.put(q, id, 0f, false, false).kind = 5f; if (wide) for (q in flank) g.put(q, id, 0f, false, false).kind = 5f; if (!dusk) for ((i, q) in trunks.withIndex()) if (wide || i !in 2..5) { val it = g.put(q, id, 0f, false, false); it.closed = true; it.kind = 5f }      // debout, les troncs des côtés sont hors de l'image
-        val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); g.put(l, lm, 0f, false, false).kind = 5f }
+        val l = lamp; if (dusk && l != null) for ((i, q) in hang.withIndex()) { android.opengl.Matrix.setIdentityM(lm, 0); android.opengl.Matrix.translateM(lm, 0, q[0], q[1] + 4f, q[2]); android.opengl.Matrix.rotateM(lm, 0, 1.3f * sin(t * 0.9f + i * 1.7f), 0f, 0f, 1f); android.opengl.Matrix.translateM(lm, 0, 0f, -4f, 0f); android.opengl.Matrix.scaleM(lm, 0, q[3], q[3], q[3]); val it = g.put(l, lm, 0f, false, false); it.kind = 5f; if (lamps < 1f) { it.glow = -0.58f * (1f - lamps); for (e in 0..2) it.tint[e] = 0.45f + 0.55f * lamps } }
         val w = arch; if (dusk && w != null) { val it = g.put(w, id, 0f, false, false); it.twoSided = true; it.kind = 5f }
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }

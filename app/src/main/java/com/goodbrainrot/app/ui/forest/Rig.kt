@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.dino.M4
 import kotlin.math.abs
@@ -10,7 +10,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** D'où l'on regarde : ce que tiennent les compagnons s'écarte de cette ligne. [top] : hauteur libre dans l'image (1 : le bord). */
-internal class Sight { val eye = FloatArray(3); val vp = FloatArray(16); var top = 1f }
+internal class Sight { val eye = FloatArray(3); val vp = FloatArray(16); var top = 1f
+    /** Ce que coûte de sortir par les côtés : peu en plein match, beaucoup dans un menu où l'on regarde ce qu'il tient. */
+    var side = 0.8f }
 
 /** Ressort amorti : la valeur court après [to], dépasse un peu, revient. */
 internal class Spring(var k: Float, var damp: Float, var v: Float = 0f) {
@@ -100,7 +102,7 @@ internal class Rig(val hs: Int) {
     private fun stretch(m: FloatArray, s: FloatArray, t: FloatArray, rx: Float, ry: Float, rz: Float) { m[12] = s[0]; m[13] = s[1]; m[14] = s[2]; M4.local(m, t[0], t[1], t[2], v); M4.aim(m, rx, ry, rz, v[0], v[1], v[2]) }
 
     fun solve(n: Beast, dt: Float) {
-        val b = n.a; val s = size * (0.90f + 0.055f * n.growth) * b.scale; age += dt
+        val b = n.a; val s = scaleOf(n); age += dt
         // la tête, les oreilles et la queue accusent le mouvement avec un temps de retard
         val leap = abs(x - px) + abs(y - py) + abs(z - pz) > 1.2f; if (first || dt <= 0f || leap) { px = x; py = y; pz = z }
         val inv = if (dt > 0f) 1f / max(dt, 0.004f) else 0f
@@ -188,11 +190,14 @@ internal class Rig(val hs: Int) {
         val kx = wm[12] - face3[0]; val ky = wm[13] - face3[1]; val kz = wm[14] - face3[2]; val hx = on(pr, kx, ky, kz); val hy = on(pu, kx, ky, kz); val hz = on(pn, kx, ky, kz)
         val ax = on(pr, wm[4], wm[5], wm[6]); val ay = on(pu, wm[4], wm[5], wm[6]); val az = on(pn, wm[4], wm[5], wm[6])      // (l'axe porte déjà l'échelle)
         val room = b.girth * 1.02f * s + q.wide * s; var best = 9e9f; var to = 0f
+        // le yéti est si large que son ventre aussi doit rester dégagé
+        val belly = if (n.look.kind == Kind.YETI) b.body[0].d * 1.05f * s else 0f; val gx = on(pr, chest[0] - face3[0], chest[1] - face3[1], chest[2] - face3[2]); val gy = on(pu, chest[0] - face3[0], chest[1] - face3[1], chest[2] - face3[2]) - 0.20f * s
         for (i in -18..18) { val t = i * 9f; val e = t * 0.0174533f; val c = cos(e); val sn = sin(e); val dx = ax * c - ay * sn; val dy = ax * sn + ay * c; var cost = 0f
             // le point le plus proche du visage, parmi ce qui est devant lui
             for (k in 0..6) { val u = q.from + (q.len - q.from) * k / 6f; if (hz + az * u < -0.02f) continue; val x = hx + dx * u; val y = hy + dy * u; val r = sqrt(x * x + y * y); cost = max(cost, (room - r) / room) }; cost *= 3f
+            if (belly > 0f) { var over = 0f; for (k in 2..6) { val u = q.len * k / 6f; val x = hx + dx * u - gx; val y = hy + dy * u - gy; over = max(over, 1f - sqrt(x * x + y * y) / belly) }; cost += 4f * over }
             for (k in 0..1) { val u = q.len * (1f - 0.35f * k); val x = wm[12] + (pr[0] * dx + pu[0] * dy + pn[0] * az) * u; val y = wm[13] + (pr[1] * dx + pu[1] * dy + pn[1] * az) * u; val z = wm[14] + (pr[2] * dx + pu[2] * dy + pn[2] * az) * u; val v = si.vp
-                val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + 0.8f * max(0f, abs(px) - 1f) } }
+                val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + si.side * max(0f, abs(px) - 1f) } }
             cost += 0.55f * max(0f, -dy) / s + abs(t) * 0.0022f + abs(t - veer) * 0.0022f      // tête en bas : seulement faute de mieux
             if (cost < best) { best = cost; to = t } }
         veer = if (first || dt <= 0f) to * polite else go(veer, to * polite, dt, if (polite < 0.5f) 40f else 13f)
@@ -212,7 +217,7 @@ internal class Rig(val hs: Int) {
     private val sp = FloatArray(30); private val sq0 = FloatArray(30)
     private val mLow = FloatArray(16)
     /** Le point (monde) sorti du ventre, dans [w] ; faux s'il est déjà dehors. Sous la taille, ce sont les hanches qui portent le ventre. */
-    private fun off(n: Beast, x: Float, y: Float, z: Float): Boolean { M4.local(m2, x, y, z, v); val f = if (v[1] < n.a.waist) mLow else m2; if (f === mLow) M4.local(mLow, x, y, z, v); if (!n.drape(v, if (n.look.kind == Kind.CLOUD) 0.085f else 0.045f)) return false; M4.point(f, v[0], v[1], v[2], w); return true }
+    private fun off(n: Beast, x: Float, y: Float, z: Float): Boolean { M4.local(m2, x, y, z, v); val f = if (v[1] < n.a.waist) mLow else m2; if (f === mLow) M4.local(mLow, x, y, z, v); if (!n.drape(v, if (n.look.kind == Kind.CLOUD || n.look.kind == Kind.YETI) 0.085f else 0.045f)) return false; M4.point(f, v[0], v[1], v[2], w); return true }
     private fun cloth(n: Beast, s: Float, dt: Float, reset: Boolean) {
         M4.mul(m2, 0, root, mChest); M4.mul(mLow, 0, root, mHips); val r = n.scarf; val st = min(dt, 0.033f)
         for (c in 0..1) { val b = c * 15; for (i in 0..4) { val o = b + i * 3; if (i == 0 || reset) { M4.point(m2, r[o], r[o + 1], r[o + 2], v); for (q in 0..2) { sp[o + q] = v[q]; if (reset) sq0[o + q] = v[q] } } else if (dt > 0f) { val gust = (0.7f + 0.5f * sin(age * 2.1f + i * 0.9f + c)) * s
@@ -248,6 +253,8 @@ internal class Rig(val hs: Int) {
         val shut = 1f - blink; lids[0] = top0 * wide.coerceAtLeast(0.6f) + (-0.42f - top0) * shut * (1f - arc); lids[1] = bot0 + (-0.42f - bot0) * shut * (1f - arc); lids[2] = slant; lids[3] = arc
         gaze[0] = gx * 0.42f; gaze[1] = gy * 0.36f; if (mood == Mood.DIZZY) { gaze[0] = 0.32f * cos(age * 9f); gaze[1] = 0.32f * sin(age * 9f) }; gaze[2] = b.iris * (0.6f + 0.4f * pup); gaze[3] = b.pupil * pup; jaw[0] = open; brows[0] = raise * (b.eye[3] / 0.05f); brows[1] = frown }
 
+    /** Sa taille dans le monde, une fois dessiné. */
+    fun scaleOf(n: Beast) = size * (0.90f + 0.055f * n.growth) * n.a.scale
     /** Ajoute le compagnon à l'image ; [tint] le teinte, [alpha] sous 1 le rend translucide. */
-    fun draw(g: ArenaScene, n: Beast, tint: FloatArray? = null, alpha: Float = 1f) { if (visible) g.beasts.add(this, n, tint, alpha) }
+    fun draw(g: ForestScene, n: Beast, tint: FloatArray? = null, alpha: Float = 1f) { if (visible) g.beasts.add(this, n, tint, alpha) }
 }

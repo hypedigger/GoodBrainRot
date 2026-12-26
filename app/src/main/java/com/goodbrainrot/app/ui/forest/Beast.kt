@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import android.opengl.GLES20
 import android.opengl.GLES30
@@ -68,8 +68,8 @@ internal class PeltMaker {
 }
 
 /** Un compagnon fabriqué : un seul maillage (corps, tête, pattes, oreilles, écharpe, coiffe) et ce qu'il tient. */
-internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
-    val coat = COATS[look.coat]; val a = Zoo.of(look.kind, coat); val main = rgb(coat.main); val pop = rgb(coat.pop)
+internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f, val dress: Dress = Dress()) {
+    val coat = COATS[look.coat]; val a = Zoo.of(look.kind, coat); val main = rgb(coat.main); val pop = rgb(dress.scarf ?: coat.pop)
     val mesh: PeltMesh
     val weapon: Weapon = Weapon.of(look.foam)
     val lid: FloatArray
@@ -112,7 +112,7 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
         // ---- truffe, yeux, griffes
         if (!a.beak) globe(k, 0f, a.nose[0], a.nose[1], a.nose[2], a.nose[3], a.nose[4], 1f, a.noseCol, hb, 14, 20, 2.3f, 0.28f)
         for (sd in intArrayOf(1, -1)) globe(k, sd * a.eye[0], a.eye[1], a.eye[2], a.eye[3], a.eye[3], a.eye[3], 3f, floatArrayOf(1f, 1f, 1f), hb, 18, 26, 2f)
-        val horn = rgb(0x3A2C26); for (c in a.claws) for (sd in intArrayOf(1, -1)) claw(k, c, sd, horn)
+        val horn = rgb(if (look.kind == Kind.YETI) 0x3D4557 else 0x3A2C26); for (c in a.claws) for (sd in intArrayOf(1, -1)) claw(k, c, sd, horn)
         // ---- dents, bec, feuilles
         val mb = com.goodbrainrot.app.ui.garden.MB()
         for (t in a.teeth) for (sd in intArrayOf(1, -1)) mb.wild(SMOOTH, 0.35f) { mb.paint(rgb(0xEFE6CF)); mb.brick(sd * t[0], t[1] - t[4], t[2], t[3] * 0.94f, t[4], t[6], t[6] * 0.7f) }
@@ -120,7 +120,7 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f) {
         if (mb.nv > 0) k.add(mb, Bone.HEAD)
         if (a.leaves > 0) { val fall = listOf(rgb(0xB5702C), rgb(0x9C4326), rgb(0xC99A3C), rgb(0x7E8F3A)); for (i in 0 until a.leaves) { val m1 = com.goodbrainrot.app.ui.garden.MB(); val up = i % 3 == 0; val an = 3.14159f + (i * 1.9f % 2.4f - 1.2f); val y = if (up) 1.13f else 0.34f + 0.42f * (i * 0.618f % 1f); val r = if (up) 0.15f else 0.30f; m1.push(); m1.translate(sin(an) * r * (if (up) 0.7f else 1f), y, cos(an) * r); m1.rotate(an * 57.3f + i * 40f, 0f, 1f, 0f); m1.rotate(20f + i * 13f % 40f, 1f, 0f, 0f); m1.wild(LEAF, 0.1f) { m1.paint(fall[i % 4]); m1.leaf(0.13f, 0.042f, 0.35f, 0.3f) }; m1.pop(); k.add(m1, if (up) Bone.HEAD else if (y < 0.46f) Bone.HIPS else Bone.CHEST) } }
         // ---- écharpe, coiffe (les curieux de la lisière n'en portent pas)
-        if (growth >= 0) { val wool = look.kind == Kind.CLOUD; val torso = if (wool) a.body.subList(0, 3) else a.body; Attire.scarf(k, this, { x, y, z -> blend(torso, x, y, z) - (if (wool) 0.050f else 0f) }); Attire.hat(k, this) }
+        if (growth >= 0) { val wool = look.kind == Kind.CLOUD; val torso = if (wool) a.body.subList(0, 3) else a.body; if (!dress.scarfless) Attire.scarf(k, this, { x, y, z -> blend(torso, x, y, z) - (if (wool) 0.060f else 0f) }); Attire.hat(k, this) }
         mesh = k.build()
     }
 
