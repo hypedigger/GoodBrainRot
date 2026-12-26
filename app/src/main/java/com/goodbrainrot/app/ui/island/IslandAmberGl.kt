@@ -33,12 +33,12 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
     private val seen = LongArray(AmberWorld.TAPS.size)
     private var nowT = 0f; private var ride = 6f; private var duckT = 0f; private var duckV = 1f
     /** Le dinosaure : 0 = tapi dans le noir, 1 = la tête dehors. */
-    private var out = 0.6f
+    private var out = 0.6f; private val head = FloatArray(16)
 
     private companion object {
         val WHITE = floatArrayOf(1f, 1f, 1f)
         val LEAVES = arrayOf(floatArrayOf(0.90f, 0.54f, 0.21f), floatArrayOf(0.85f, 0.38f, 0.23f), floatArrayOf(0.94f, 0.70f, 0.24f), floatArrayOf(0.79f, 0.31f, 0.20f))
-        const val DRIFT = 7; const val TRIP = 46f; const val MOTES = 12
+        const val DRIFT = 7; const val TRIP = 46f; const val MOTES = 12; const val DINO_K = 0.50f
     }
 
     private fun step1(u: Float) = u.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
@@ -142,17 +142,17 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
 
     // ------------------------------------------------------------------ le dinosaure qui guette
     private fun tyrant(r: IslandRenderer, p: GProg, t: Float) {
-        val s = Slot.RUN; val z = -0.42f + 0.86f * out; val look = 13f * sin(t * 0.62f) * out; val y = AmberWorld.DINO_Y + 0.02f * sin(t * 1.4f)
-        place(b, s, 0.05f * sin(t * 0.62f), y, z, look, 0.92f); Matrix.rotateM(b, 0, 5f * sin(t * 0.9f + 1f) - 3f, 1f, 0f, 0f)
-        r.drawLit(p, model.dino, b, 0f, nowT)
-        val snap = poke[s.ordinal]; val open = 12f + 5f * sin(t * 1.4f) + (if (along() > 0.86f) 9f * abs(sin(t * 3.2f)) else 0f) + (if (snap < 1f) 20f * abs(sin(snap * 9f)) else 0f)
-        Matrix.translateM(a, 0, b, 0, 0f, -0.075f, 0.10f); Matrix.rotateM(a, 0, open, 1f, 0f, 0f); r.drawLit(p, model.dinoJaw, a, 0f, nowT)
+        val s = Slot.RUN; val z = -0.55f + 1.15f * out; val look = 10f * sin(t * 0.62f) * out; val y = AmberWorld.DINO_Y + 0.02f * sin(t * 1.4f)
+        place(b, s, 0.05f * sin(t * 0.62f), y, z, look, DINO_K); Matrix.rotateM(b, 0, 3f * sin(t * 0.9f + 1f) - 12f, 1f, 0f, 0f)
+        System.arraycopy(b, 0, head, 0, 16); r.drawLit(p, model.dino, b, 0f, nowT)
+        val snap = poke[s.ordinal]; val open = 7f + 3f * sin(t * 1.4f) + (if (along() > 0.86f) 9f * abs(sin(t * 3.2f)) else 0f) + (if (snap < 1f) 20f * abs(sin(snap * 9f)) else 0f)
+        Matrix.rotateM(a, 0, b, 0, open, 1f, 0f, 0f); r.drawLit(p, model.dinoJaw, a, 0f, nowT)
     }
 
     // ------------------------------------------------------------------ le boa : la tête se balance, la langue goûte l'air
     private fun boa(r: IslandRenderer, p: GProg, t: Float) {
-        place(b, Slot.BOA, AmberWorld.BOA_HX, AmberWorld.BOA_HY + 0.008f * sin(t * 1.3f), AmberWorld.BOA_HZ, -8f + 15f * sin(t * 0.7f), 1.18f); Matrix.rotateM(b, 0, -13f + 4f * sin(t * 0.9f), 1f, 0f, 0f); Matrix.rotateM(b, 0, 5f * sin(t * 0.7f + 0.8f), 0f, 0f, 1f); r.drawLit(p, model.boaHead, b, 0f, nowT)
-        val f = step1((sin(t * 1.1f) - 0.35f) / 0.3f); if (f > 0.02f) { Matrix.translateM(a, 0, b, 0, 0f, -0.01f, 0.33f); Matrix.rotateM(a, 0, 14f * sin(t * 21f), 1f, 0f, 0f); Matrix.scaleM(a, 0, 1f, 1f, f); r.drawLit(p, model.tongue, a, 0f, nowT) }
+        place(b, Slot.BOA, AmberWorld.BOA_HX, AmberWorld.BOA_HY + 0.008f * sin(t * 1.3f), AmberWorld.BOA_HZ, -8f + 15f * sin(t * 0.7f), 1f); Matrix.rotateM(b, 0, -13f + 4f * sin(t * 0.9f), 1f, 0f, 0f); Matrix.rotateM(b, 0, 5f * sin(t * 0.7f + 0.8f), 0f, 0f, 1f); r.drawLit(p, model.boaHead, b, 0f, nowT)
+        val f = step1((sin(t * 1.1f) - 0.35f) / 0.3f); if (f > 0.02f) { Matrix.translateM(a, 0, b, 0, 0f, -0.03f, 0.29f); Matrix.rotateM(a, 0, 14f * sin(t * 21f), 1f, 0f, 0f); Matrix.scaleM(a, 0, 1f, 1f, f); r.drawLit(p, model.tongue, a, 0f, nowT) }
     }
 
     // ------------------------------------------------------------------ le cerbère : il dort ; touché, la tête du milieu ouvre les yeux
@@ -177,7 +177,7 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
     override fun lamps(r: IslandRenderer, t: Float) {
         fun l(x: Float, y: Float, z: Float, reach: Float, cr: Float, cg: Float, cb: Float) = r.lamp(AmberWorld.X + x, y, AmberWorld.Z + z, reach, cr, cg, cb)
         fun link(k: Int) { val x = post(k); l(x + 0.1f, AmberWorld.linkY(x) + 0.3f, AmberWorld.linkZ(x) - 0.31f, 1.9f, 2.2f, 1.35f, 0.55f) }
-        link(6); link(4); l(0.17f, 0.80f, 5.45f, 1.8f, 1.9f, 1.15f, 0.48f)
+        link(6); link(4); l(AmberWorld.pierX(AmberWorld.PIER_LAMP, 0.17f), 0.80f, AmberWorld.pierZ(AmberWorld.PIER_LAMP, 0.17f), 1.8f, 1.9f, 1.15f, 0.48f)
         l(AmberWorld.OAK_X, GRASS + 1.0f, AmberWorld.OAK_Z + 0.75f, 2.3f, 2.0f, 1.35f, 0.62f)
         if (has(Slot.RUN)) l(Slot.RUN.x, GRASS + 0.95f, Slot.RUN.z + 0.95f, 2.0f, 2.7f, 1.6f, 0.62f)
         if (has(Slot.VILLAGE)) l(Slot.VILLAGE.x, GRASS + 0.95f, Slot.VILLAGE.z + 0.55f, 2.2f, 2.5f, 1.6f, 0.75f)
@@ -193,13 +193,20 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
         for (k in 0..3) { val q = duckT * 0.22f - lag(k); r.shadowQuad(AmberWorld.X + duckX(q) + 0.04f, 0.012f, AmberWorld.Z + duckZ(q) + 0.03f, if (k == 0) 0.24f else 0.15f, 0.22f) }
         if (has(Slot.WORDS)) shade(r, Slot.WORDS.x + AmberWorld.GOB_X, GRASS + 0.05f, Slot.WORDS.z + AmberWorld.GOB_Z, 0.27f, 0.40f)
         if (has(Slot.RUN)) shade(r, Slot.RUN.x, GRASS + 0.25f, Slot.RUN.z + 0.55f + 0.42f * out, 0.34f, 0.45f)
-        // tapi dans la galerie, il ne laisse voir que ses yeux
-        val eyes = if (has(Slot.RUN)) step1((0.42f - out) / 0.3f) * (if (sin(t * 0.9f) > 0.985f) 0f else 1f) else 0f
-        if (eyes > 0.02f) for (g in -1..1 step 2) { val x = Slot.RUN.x + 0.05f * sin(t * 0.62f) + 0.15f * g; r.glow(AmberWorld.X + x, GRASS + 0.60f, AmberWorld.Z + Slot.RUN.z + 0.47f, 0.11f, 0.95f * eyes, 0.62f * eyes, 0.12f * eyes); r.glow(AmberWorld.X + x, GRASS + 0.60f, AmberWorld.Z + Slot.RUN.z + 0.48f, 0.05f, eyes, 0.9f * eyes, 0.5f * eyes) }
+        // ses yeux luisent : le soir, et le jour quand il est tapi dans le noir
+        if (has(Slot.RUN)) {
+            val hid = step1((0.42f - out) / 0.3f); val e = max(hid, 0.85f * day.lamp) * (if (sin(t * 0.9f) > 0.985f) 0.15f else 1f)
+            if (e > 0.02f) for (g in -1..1 step 2) {
+                val x: Float; val y: Float; val z: Float
+                if (hid > 0.5f) { x = Slot.RUN.x + 0.05f * sin(t * 0.62f) + 0.20f * g; y = GRASS + 0.66f; z = Slot.RUN.z + 0.47f }
+                else { val q = IslandHeads.EYE; val ex = q[0] * 1.12f * g; val ey = q[1]; val ez = q[2] + 0.17f; x = head[0] * ex + head[4] * ey + head[8] * ez + head[12] - AmberWorld.X; y = head[1] * ex + head[5] * ey + head[9] * ez + head[13]; z = head[2] * ex + head[6] * ey + head[10] * ez + head[14] - AmberWorld.Z }
+                r.glow(AmberWorld.X + x, y, AmberWorld.Z + z, 0.15f, 0.95f * e, 0.55f * e, 0.10f * e); r.glow(AmberWorld.X + x, y, AmberWorld.Z + z, 0.055f, e, 0.85f * e, 0.40f * e)
+            }
+        }
         val k = day.lamp
         if (k > 0.02f) {
             for (i in 0..6 step 2) { val x = post(i); halo(r, x + 0.10f, AmberWorld.linkY(x) + 0.28f, AmberWorld.linkZ(x) - 0.31f, 0.36f, k * (0.9f + 0.1f * sin(t * 2.3f + i))) }
-            halo(r, 0.17f, 0.72f, 5.37f, 0.36f, k)
+            halo(r, AmberWorld.pierX(AmberWorld.PIER_LAMP, 0.17f), 0.72f, AmberWorld.pierZ(AmberWorld.PIER_LAMP, 0.17f), 0.36f, k)
             if (has(Slot.RUN)) for (g in -1..1 step 2) halo(r, Slot.RUN.x + 0.60f * g, GRASS + 0.84f, Slot.RUN.z + 0.77f, 0.46f, k * (0.92f + 0.08f * sin(t * 2.7f + g)))
             if (has(Slot.BOA)) halo(r, Slot.BOA.x - 0.84f, GRASS + 0.50f, Slot.BOA.z - 0.68f, 0.44f, k)
             if (has(Slot.WORDS)) { halo(r, Slot.WORDS.x + 0.88f, GRASS + 0.70f, Slot.WORDS.z + 0.24f, 0.36f, k); halo(r, Slot.WORDS.x - 0.24f, GRASS + 0.50f, Slot.WORDS.z + 0.24f, 0.60f, 0.7f * k) }
