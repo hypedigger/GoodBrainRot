@@ -388,11 +388,11 @@ private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, onB
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
                 if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
                 if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
-                if (landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (done == null && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
                     StarPill(starText, starDesc)
-                } else Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                } else if (done == null) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.height(6.dp))
                     StarPill(starText, starDesc)
