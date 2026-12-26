@@ -121,7 +121,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     init { load() }
     override fun build() {
-        room = DinoRoom(); sculpt(species); if (FRIENDS_NEW) kit = FriendProps()
+        room = DinoRoom(); sculpt(species); if (FRIENDS_NEW) Thread({ try { val t = System.nanoTime(); kit = FriendProps(); android.util.Log.i("dino", "kit in ${(System.nanoTime() - t) / 1000000} ms") } catch (e: Throwable) { android.util.Log.e("dino", "kit", e) } }, "dino-kit").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1; start() }
     }
     private fun sculpt(s: Species) { if (synchronized(skins) { s in skins }) return; val t0 = System.nanoTime(); val p = Plan.of(s); val k = DinoMesh.of(s).mesh; val e = DinoProps(p); synchronized(skins) { spots[s] = FloatArray(56).also { a -> p.spots.copyInto(a, 0, 0, min(56, p.spots.size)) }; props[s] = e; skins[s] = k; able = skins.keys.toSet() }; android.util.Log.i("dino", "${s.key} sculpted in ${(System.nanoTime() - t0) / 1_000_000} ms") }
     /** Les autres, une fois la question de la caméra passée : sculpter prend de la mémoire, qui manque aux petits téléphones. */
@@ -212,7 +212,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         // ---- le salon : on tourne autour du tapis, un doigt suffit
         if (grab != 2) { yaw += yawV * dt; yawV *= 1f - ease(3.5f, dt) }
         restT += dt; val k = ease(1.8f + 4f * nearS, dt); val top = 0.42f * plan.tall + (if (plan.species == Species.DIP) 0.12f else 0.10f)
-        follow[0] += ((b?.x ?: 0f) * lerp(0.55f, 1f, nearS) - follow[0]) * k; follow[1] += ((if (mind == null || mood == Mood.EGG) 0.48f else top) - follow[1]) * k; follow[2] += ((b?.z ?: 0f) * lerp(0.55f, 1f, nearS) - follow[2]) * k
+        follow[0] += ((b?.x ?: 0f) * lerp(TRACK, 1f, nearS) - follow[0]) * k; follow[1] += ((if (mind == null || mood == Mood.EGG) 0.48f else top) - follow[1]) * k; follow[2] += ((b?.z ?: 0f) * lerp(TRACK, 1f, nearS) - follow[2]) * k
         // pour la photo, on s'approche un peu
         if (mind?.mood != Mood.POSE) near = 0f; nearS += (near - nearS) * ease(4f, dt)
         val want = (if (asp < 1f) 5.7f else 5.3f) / zoom * (1f - 0.42f * nearS); val f0 = if (asp < 1f) lerp(62f, 46f, ((asp - 0.45f) / 0.5f).coerceIn(0f, 1f)) else 37f; val sway = sin(clock * 0.23f) * 1.6f
@@ -229,7 +229,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         return true
     }
 
-    private var panX = 0f; private var panY = 0f
+    private var panX = 0f; private var panY = 0f; /** Ce que la caméra suit de ses pas : presque tout, pour qu'il reste au milieu et devant le gros ballon. */ private val TRACK = if (FRIENDS_NEW) 0.85f else 0.55f
     /** Le point du sol sous ce point de l'écran ; faux s'il est trop loin, trop près ou hors du tapis. */
     private fun spot(x: Float, y: Float, asp: Float, out: FloatArray): Boolean {
         if (!touch(vm, e3, fov, asp, x, y, 0f, out)) return false
