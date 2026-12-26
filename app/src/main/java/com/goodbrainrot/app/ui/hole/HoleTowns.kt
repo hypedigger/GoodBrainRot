@@ -142,7 +142,7 @@ internal class BeachTown(seed: Int) : HoleTown(
         rare(2, "carousel bigtop windmill", 14f, 38f, 0.86f); rare(1, "helicopter rocket tent", 9f, 24f, ok = dry)
         val bx = -hand * f(18f, 32f); for (i in 0 until n(3, 4)) { val x = bx + (i - 1) * 3.4f; put("boat", x, shore(x) + 3.1f + 0.3f * f(), f(0.3f, 0.9f), 0.95f, ok = sand) }
         // les magasins le long de la route, puis le bourg autour de la place
-        for (t in 0 until 8) street(listOf(pick("shop bighouse"), pick("shop house")), f(-38f, 38f), 19f, n(2, 5), 1.0f, f(0.9f, 1.8f), 0.93f); houses(26, "shop house shop bighouse", 1.0f, 0.92f)
+        for (t in 0 until 8) street(listOf(pick("shop bighouse"), pick("shop house")), f(-38f, 38f), 19f, n(2, 5), 1.0f, f(0.9f, 1.8f), 0.93f); houses(5, "shop", 1.0f, 0.92f, 2); houses(24, "shop house shop bighouse", 1.0f, 0.92f)
         put("fountain", lapX, lapZ, 0f, 1.1f, ok = open); ring("bench", lapX, lapZ, 4.2f, 6, 1, ok = open)
         for ((i, k) in "car bus car truck motorbike bus car police bus car".split(' ').shuffled(rnd).withIndex()) { val x = -38f + i * 8.4f + f(-1f, 1f); put(k, x, 11.4f + (if (i % 2 == 0) -1.25f else 1.25f), if (i % 2 == 0) PI_F / 2f else -PI_F / 2f, ok = { _, _ -> true }) }
         // la promenade : palmiers, glaciers, bancs, vélos

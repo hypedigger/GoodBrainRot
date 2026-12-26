@@ -67,6 +67,16 @@ class HoleSimTest {
         sim.r = r; sim.rv = r; sim.x = sim.o.x[i] - at; sim.z = sim.o.z[i]; return sim to i
     }
 
+    /** Un monument renversé en travers du trou, comme un pont, finit toujours par y passer. */
+    @Test fun aMonumentLyingAcrossTheHoleStillFallsIn() {
+        for (t in 0 until HoleTown.COUNT) {
+            val sim = HoleSim(HoleTown.of(t)); val i = sim.finalIndex; for (j in 0 until sim.o.n) if (j != i) sim.o.state[j] = BallObjects.DECO
+            val h = HoleKinds.shapes[sim.o.kind[i]].h * sim.o.scale[i]; sim.r = sim.town.radii.last(); sim.rv = sim.r; sim.level = sim.town.steps.size; sim.x = 0f; sim.z = 4f; sim.o.x[i] = h / 2f; sim.o.y[i] = 0.4f * sim.r; sim.o.z[i] = 4f
+            sim.q[i * 4] = 0f; sim.q[i * 4 + 1] = 0f; sim.q[i * 4 + 2] = sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); var s = 0f; while (s < 12f && sim.world(i)) { sim.step(DT); s += DT }
+            println("monument $t lying: $s s"); assertTrue("monument $t stays across the hole", !sim.world(i))
+        }
+    }
+
     @Test fun smallThingsTipOverTheRimAndFall() {
         for (kind in listOf("apple", "cat", "barrel", "horse", "roundtree", "shop", "castle", "stand", "bench")) {
             val f = HoleKinds.shapes[HoleKinds[kind].index].fit; val (sim, i) = alone(kind, f * 1.15f, 0f); sim.x = sim.o.x[i] - f * 1.9f; sim.z = sim.o.z[i]; val x0 = sim.o.x[i]; var tilt = 0f; var t = 0f

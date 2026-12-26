@@ -241,12 +241,14 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         nc = 0
         // coincé au bord : il se fait de plus en plus petit pour la physique, et finit toujours par passer
         val slim = 0.96f - 0.55f * jam[i].coerceIn(0f, 1f)
+        // (couché en travers comme un pont, c'est sa longueur qui le retient : elle raccourcit aussi)
+        val up = 1f - 2f * (q[q4] * q[q4] + q[q4 + 2] * q[q4 + 2]); val short = 1f - 0.6f * jam[i].coerceIn(0f, 1f) * (1f - up * up)
         if (size(i) > 0.10f * rv || !eatenNow) for ((bi, bx) in sh.box.withIndex()) {
-            val hx = bx[3] * s * slim; val hy = bx[4] * s; val hz = bx[5] * s * slim
+            val hx = bx[3] * s * slim; val hy = bx[4] * s * short; val hz = bx[5] * s * slim; val my = (bx[1] * s - ch) * short
             // ses coins, contre le sol et contre la paroi
             for (k in 0..7) {
                 if (bi == 1 && k and 2 == 0) continue
-                rot2(bx[0] * s + (if (k and 1 == 0) -hx else hx), bx[1] * s + (if (k and 2 == 0) -hy else hy) - ch, bx[2] * s + (if (k and 4 == 0) -hz else hz))
+                rot2(bx[0] * s + (if (k and 1 == 0) -hx else hx), my + (if (k and 2 == 0) -hy else hy), bx[2] * s + (if (k and 4 == 0) -hz else hz))
                 val py = c[1] + t[1]; if (py >= 0f) continue
                 val px = c[0] + t[0]; val pz = c[2] + t[2]; val ex = px - x; val ez = pz - z; val rr = sqrt(ex * ex + ez * ez); val out = rr - rv; if (out <= 0f) continue
                 if (-py < out * 1.2f + 0.02f * rv && !eatenNow) contact(px, py, pz, 0f, 1f, 0f, -py, false) else contact(px, py, pz, -ex / rr, 0f, -ez / rr, out, true)
@@ -254,7 +256,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
             // le bord, contre ses faces
             if (c[1] - kind.reach * s < 0f && c[1] + kind.reach * s > 0f) for (k in 0..RIM) {
                 val an = if (k == RIM) atan2(-dz, -dx) else k * TWO_PI / RIM; val px = x + cos(an) * rv; val pz = z + sin(an) * rv
-                rot(qi, px - c[0], -c[1], pz - c[2], t); val lx = t[0] - bx[0] * s; val ly = t[1] + ch - bx[1] * s; val lz = t[2] - bx[2] * s
+                rot(qi, px - c[0], -c[1], pz - c[2], t); val lx = t[0] - bx[0] * s; val ly = t[1] - my; val lz = t[2] - bx[2] * s
                 val gx = hx - abs(lx); val gy = hy - abs(ly); val gz = hz - abs(lz); if (gx <= 0f || gy <= 0f || gz <= 0f) continue
                 // la face la moins enfoncée, si elle renvoie l'objet vers le haut ou vers le vide
                 val m = if (gy < gx && gy < gz) 1 else if (gx < gz) 0 else 2; val sg = if ((if (m == 0) lx else if (m == 1) ly else lz) > 0f) -1f else 1f
