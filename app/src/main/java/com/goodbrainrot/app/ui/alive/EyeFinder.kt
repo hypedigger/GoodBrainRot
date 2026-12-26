@@ -73,17 +73,48 @@ internal object EyeFinder {
             val t = a * 0.3927f; val ux = kotlin.math.cos(t); val uy = kotlin.math.sin(t); var q = r + 1.5f; var white = 0; var end = -1f
             while (q < far) { val i = (cy + uy * q).toInt().coerceIn(0, c.h - 1) * w + (cx + ux * q).toInt().coerceIn(0, w - 1); val lo = min(s.r[i], min(s.g[i], s.b[i])); if (lo > 0.80f) white++ else if (white > 0 || q > r + 5f) { end = q; break }; q += 0.5f }
             if (end < 0f) return null
-            if (white == 0) { d[a] = -1f; continue }
-            d[a] = end; val dim = s.lum((cy + uy * end).toInt() * w + (cx + ux * end).toInt()); var e = end
+            // (la prunelle touche le rond de ce côté : on traverse les deux d'un coup)
+            val touch = white == 0; d[a] = if (touch) -1f else end; val dim = s.lum((cy + uy * end).toInt().coerceIn(0, c.h - 1) * w + (cx + ux * end).toInt().coerceIn(0, w - 1)); var e = end
             // l'épaisseur du trait qui cerne l'œil
-            while (e < end + 6f) { val i = (cy + uy * (e + 0.5f)).toInt().coerceIn(0, c.h - 1) * w + (cx + ux * (e + 0.5f)).toInt().coerceIn(0, w - 1); if (s.lum(i) > max(dim, 0.45f) + 0.10f || s.lum(i) > 0.55f) break; e += 0.5f }
+            while (e < end + if (touch) 10f else 6f) { val i = (cy + uy * (e + 0.5f)).toInt().coerceIn(0, c.h - 1) * w + (cx + ux * (e + 0.5f)).toInt().coerceIn(0, w - 1); if (s.lum(i) > max(dim, 0.45f) + 0.10f || s.lum(i) > 0.55f) break; e += 0.5f }
             rim[a] = e
         }
-        val ok = (0 until 16).filter { d[it] > 0f }; if (ok.size < 12) return null
+        val free = (0 until 16).filter { d[it] > 0f }; if (free.size < 11) return null
+        val most = free.map { rim[it] }.max(); val ok = (0 until 16).filter { d[it] > 0f || rim[it] <= most * 1.1f }
         var x0 = 1e9f; var x1 = -1e9f; var y0 = 1e9f; var y1 = -1e9f
         for (a in ok) { val t = a * 0.3927f; val x = cx + kotlin.math.cos(t) * rim[a]; val y = cy + kotlin.math.sin(t) * rim[a]; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y) }
         val rx = (x1 - x0) / 2; val ry = (y1 - y0) / 2; if (max(rx, ry) > 1.9f * min(rx, ry) || min(rx, ry) < 1.25f * r) return null
-        return floatArrayOf((x0 + x1) / 2, (y0 + y1) / 2, rx + 0.5f, ry + 0.5f)
+        // un rond bosselé dépasse de l'ovale qui touche ses quatre bords : on l'agrandit jusqu'à le contenir
+        val mx = (x0 + x1) / 2; val my = (y0 + y1) / 2
+        val k = ok.maxOf { a -> val t = a * 0.3927f; hypot((cx + kotlin.math.cos(t) * rim[a] - mx) / rx, (cy + kotlin.math.sin(t) * rim[a] - my) / ry) }.coerceIn(1f, 1.18f)
+        return floatArrayOf(mx, my, rx * k + 0.5f, ry * k + 0.5f)
+    }
+
+    /** Deux ronds vides, ou dont la prunelle se fond dans le trait : les yeux de papier se collent dessus, à leur taille. */
+    fun rings(c: Cutout, k: Skeleton): List<Eye> {
+        val s = c.scan; val w = c.w; val h = c.h; val size = sqrt(k.width * k.height) / CELL
+        val (l, sz) = Grid.label(BooleanArray(w * h) { c.field[it] > 0f && min(s.r[it], min(s.g[it], s.b[it])) > 0.80f }, w, h); val m = sz.size
+        val x0 = IntArray(m) { w }; val x1 = IntArray(m); val y0 = IntArray(m) { h }; val y1 = IntArray(m)
+        for (i in l.indices) { val p = l[i]; if (p != 0) { val x = i % w; val y = i / w; x0[p] = min(x0[p], x); x1[p] = max(x1[p], x); y0[p] = min(y0[p], y); y1[p] = max(y1[p], y) } }
+        val top = -k.top / CELL + RIM; val tall = k.height / CELL; val found = ArrayList<Spot>()
+        for (p in 1 until m) {
+            val bw = x1[p] - x0[p] + 1f; val bh = y1[p] - y0[p] + 1f; val cx = (x0[p] + x1[p] + 1) / 2f; val cy = (y0[p] + y1[p] + 1) / 2f
+            if (min(bw, bh) < max(5f, 0.035f * size) || max(bw, bh) > 0.30f * size || max(bw, bh) > 1.9f * min(bw, bh) || sz[p] < 0.40f * bw * bh || (cy - top) / tall > 0.75f) continue
+            // du trait tout autour, puis de nouveau du papier : son épaisseur
+            var line = 0f; var closed = 0
+            for (a in 0 until 16) { val t = a * 0.3927f; val ux = kotlin.math.cos(t); val uy = kotlin.math.sin(t); var q = max(bw, bh) * 0.35f; var ink = 0f
+                while (q < max(bw, bh) + 8f) { val i = (cy + uy * q).toInt().coerceIn(0, h - 1) * w + (cx + ux * q).toInt().coerceIn(0, w - 1); if (l[i] != p) { if (c.field[i] <= 0f || l[i] != 0) break; ink += 0.5f } else ink = 0f; q += 0.5f }
+                if (ink in 1f..11f) { closed++; line += ink } }
+            if (closed < 11) continue
+            val r = (max(bw, bh) / 2 + line / closed) * 1.07f; found.add(Spot(cx, cy, r, r, cx, cy, r * 0.46f, false))
+        }
+        var best: Pair<Spot, Spot>? = null; var score = 0f
+        for (i in found.indices) for (j in i + 1 until found.size) {
+            val a = found[i]; val b = found[j]; val dx = abs(a.x - b.x); val dy = abs(a.y - b.y); val like = min(a.r, b.r) / max(a.r, b.r); if (like < 0.5f || dy > 0.45f * dx || dx < 0.8f * (a.r + b.r) || dx > 0.7f * k.width / CELL) continue
+            val v = like * (a.r + b.r) * (1.2f - dy / dx); if (v > score) { score = v; best = a to b }
+        }
+        val two = best ?: return emptyList()
+        return listOf(two.first, two.second).sortedBy { it.x }.map { val x = (it.x - RIM) * CELL; val y = (it.y - RIM) * CELL; val r = it.rx * CELL; Eye(x, y, r, r, x, y, r * 0.46f, false) }
     }
 
     /** Où proposer des yeux quand l'enfant n'en a pas dessiné : en haut du cœur, écartés comme ceux d'un petit. */
