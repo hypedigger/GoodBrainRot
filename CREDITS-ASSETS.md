@@ -882,7 +882,7 @@ cat and dog recordings (see "Animal sounds", above). The garage motor and the cl
 | `sfx_hs_cat_purr.ogg` | [CatPurr.wav](https://freesound.org/s/401825/) | jochen1988 | CC0 |
 | `sfx_hs_cat_purr_2.ogg` | [Mozza the cat (purring close mic.)](https://freesound.org/s/182854/) | pitchtwit | CC0 |
 | `sfx_hs_cat_purr_3.ogg` | [Echo Purring.m4a](https://freesound.org/s/427081/) | SelsRoyalNavy | CC0 |
-| `sfx_hs_dog_pant.ogg` | [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) | AGFX | CC0 |
+| `sfx_hs_dog_pant.ogg`, `sfx_hs_dog_pant_2.ogg` | [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) | AGFX | CC0 |
 | `sfx_hs_dog_sniff.ogg` | [Dog Sniffing (Near Distance)](https://freesound.org/s/331449/) | ralphwhitehead | CC0 |
 | `sfx_hs_pin_plunger.ogg` | [Door handle spring](https://freesound.org/s/257052/) | Jagadamba | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `sfx_hs_pin_bell_2.ogg` | [Bell Ding](https://freesound.org/s/411749/) | Natty23 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
