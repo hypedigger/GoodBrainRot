@@ -57,4 +57,6 @@
     <string name="credits_ch_reencoded">Changes: converted to another audio format</string>
     <string name="credits_ch_mixed">Changes: excerpts mixed into the music</string>
     <string name="credits_ch_edited">Changes: retouched and converted</string>
+    <string name="credits_words">Word lists</string>
+    <string name="credits_words_intro">Word lists used by the word game, sorted and shortened for children.</string>
 </resources>

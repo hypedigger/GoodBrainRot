@@ -1656,7 +1656,7 @@ TRELLIS.2, then rigged, retouched and animated by this repository's own code. Th
 
 ## Mine run sounds (FSD50K, CC0)
 
-<!-- app: group=sounds section=brain dir=raw changes=layered license=CC0 -->
+<!-- app: group=sounds section=run dir=raw changes=layered license=CC0 -->
 
 Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
 The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
@@ -1676,59 +1676,75 @@ The recordings come from the FSD50K dataset (Fonseca et al.), which names each o
 
 ## Mine run sounds (FSD50K, CC BY)
 
-<!-- app: group=sounds section=brain dir=raw changes=layered license=CC BY -->
+<!-- app: group=sounds section=run dir=raw changes=layered -->
 
 Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
 The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
 
-| Freesound | Author | Title | Used for |
+| Local file | Source | Author | License |
 |---|---|---|---|
-| [88511](https://freesound.org/s/88511/) | GagaMan | squish.wav | `rn_lick` |
-| [186673](https://freesound.org/s/186673/) | StephenSaldanha | SRSFX_LargeBeast_LongGrunts.wav | `rn_roar` |
-| [204026](https://freesound.org/s/204026/) | duckduckpony | Impacts_Splatter_Pineapple_001.wav | `rn_lick` |
-| [347258](https://freesound.org/s/347258/) | jeremywen | tiger roards at zoo - edit.wav | `rn_roar` |
-| [352182](https://freesound.org/s/352182/) | InspectorJ | Snapping, Wooden Fence, H.wav | `rn_smash` |
-| [352197](https://freesound.org/s/352197/) | InspectorJ | Snapping, Wooden Fence, K.wav | `rn_smash` |
-| [352207](https://freesound.org/s/352207/) | InspectorJ | Crunching, Wooden Fence, A.wav | `rn_smash` |
-| [389295](https://freesound.org/s/389295/) | ThemaggotR | PasosGrandes_Sound_FX.wav | `rn_step` |
-| [416859](https://freesound.org/s/416859/) | tberger2168 | BEARGrowl_03.wav | `rn_growl` |
-| [429169](https://freesound.org/s/429169/) | aropson | heavy impact 1.wav | `rn_step` |
+| `sfx_rn_lick*.ogg` | [squish.wav](https://freesound.org/s/88511/) | GagaMan | CC BY 3.0 |
+| `sfx_rn_roar*.ogg` | [SRSFX_LargeBeast_LongGrunts.wav](https://freesound.org/s/186673/) | StephenSaldanha | CC BY 3.0 |
+| `sfx_rn_lick*.ogg` | [Impacts_Splatter_Pineapple_001.wav](https://freesound.org/s/204026/) | duckduckpony | CC BY 3.0 |
+| `sfx_rn_roar*.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, H.wav](https://freesound.org/s/352182/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, K.wav](https://freesound.org/s/352197/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_step*.ogg` | [PasosGrandes_Sound_FX.wav](https://freesound.org/s/389295/) | ThemaggotR | CC BY 3.0 |
+| `sfx_rn_growl*.ogg` | [BEARGrowl_03.wav](https://freesound.org/s/416859/) | tberger2168 | CC BY 3.0 |
+| `sfx_rn_step*.ogg` | [heavy impact 1.wav](https://freesound.org/s/429169/) | aropson | CC BY 3.0 |
 
 ## Word game sounds (Freesound, CC0)
 
+<!-- app: group=sounds section=words dir=raw changes=layered license=CC0 -->
+
 Bites, taps, flames and ice in `sfx_wo_*.ogg`, cut and mixed with our own notes:
 
-| Freesound | Author | Title |
-|---|---|---|
-| [119116](https://freesound.org/s/119116/) | domrodrig | Water; sizzling_1-2.aif |
-| [206155](https://freesound.org/s/206155/) | ahill86 | IceFromFreezer44.wav |
-| [218460](https://freesound.org/s/218460/) | thomasjaunism | Wood block hit |
-| [256799](https://freesound.org/s/256799/) | HunteR4708 | Match Ignition 8 |
-| [398448](https://freesound.org/s/398448/) | brachern | Match Ignite (No Strike) |
-| [400374](https://freesound.org/s/400374/) | sabbyt2 | gulp.wav |
-| [426897](https://freesound.org/s/426897/) | joe_anderson22 | Belchy Burp 1.aif |
-| [521010](https://freesound.org/s/521010/) | Sheyvan | Impact: Wood - Hitting Blocks |
-| [535012](https://freesound.org/s/535012/) | ursenfuns | Crunchy Bite |
-| [588401](https://freesound.org/s/588401/) | FunWithSound | Campfire Close Crackling Sticks.mp3 |
-| [618147](https://freesound.org/s/618147/) | AddictPunk | Tummy Rumble.wav |
-| [676457](https://freesound.org/s/676457/) | NearTheAtmoshphere | Wooden Blocks |
-| [690478](https://freesound.org/s/690478/) | MutilatorBCB | Bite and chew pork rind |
-| [699846](https://freesound.org/s/699846/) | 8bitmyketison | Biting a Chip.wav |
-| [718593](https://freesound.org/s/718593/) | JoMungus | Crispy bite |
-| [745030](https://freesound.org/s/745030/) | poenia | Domino_sfx_putOnBoard |
-| [807393](https://freesound.org/s/807393/) | Vrymaa | Food - Eating a fruit |
-| [855116](https://freesound.org/s/855116/) | Oldome | Ice, break, crack, squeak, close-up, small, sheet |
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [119116](https://freesound.org/s/119116/) | domrodrig | Water; sizzling_1-2.aif | `wo_ice` |
+| [206155](https://freesound.org/s/206155/) | ahill86 | IceFromFreezer44.wav | `wo_ice` |
+| [218460](https://freesound.org/s/218460/) | thomasjaunism | Wood block hit | `wo_land` |
+| [256799](https://freesound.org/s/256799/) | HunteR4708 | Match Ignition 8 | `wo_ember` |
+| [398448](https://freesound.org/s/398448/) | brachern | Match Ignite (No Strike) | `wo_ember`, `wo_burn` |
+| [400374](https://freesound.org/s/400374/) | sabbyt2 | gulp.wav | `wo_long`, `wo_chew` |
+| [426897](https://freesound.org/s/426897/) | joe_anderson22 | Belchy Burp 1.aif | `wo_huge` |
+| [521010](https://freesound.org/s/521010/) | Sheyvan | Impact: Wood - Hitting Blocks | `wo_land` |
+| [535012](https://freesound.org/s/535012/) | ursenfuns | Crunchy Bite | `wo_huge`, `wo_burn` |
+| [588401](https://freesound.org/s/588401/) | FunWithSound | Campfire Close Crackling Sticks.mp3 | `wo_ember`, `wo_burn` |
+| [618147](https://freesound.org/s/618147/) | AddictPunk | Tummy Rumble.wav | `wo_over` |
+| [676457](https://freesound.org/s/676457/) | NearTheAtmoshphere | Wooden Blocks | `wo_touch` |
+| [690478](https://freesound.org/s/690478/) | MutilatorBCB | Bite and chew pork rind | `wo_burn` |
+| [699846](https://freesound.org/s/699846/) | 8bitmyketison | Biting a Chip.wav | `wo_long`, `wo_huge` |
+| [718593](https://freesound.org/s/718593/) | JoMungus | Crispy bite | `wo_short`, `wo_long` |
+| [745030](https://freesound.org/s/745030/) | poenia | Domino_sfx_putOnBoard | `wo_touch`, `wo_land` |
+| [807393](https://freesound.org/s/807393/) | Vrymaa | Food - Eating a fruit | `wo_chew` |
+| [855116](https://freesound.org/s/855116/) | Oldome | Ice, break, crack, squeak, close-up, small, sheet | `wo_ice` |
+
+## Word game sounds (our own notes)
+
+<!-- app: group=sounds section=words dir=raw changes=layered -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_wo_danger.ogg`, `sfx_wo_level.ogg` | Notes of the instruments already in the app (`scripts/make_words_sounds.py`) | — | repository licence |
 
 ## Word books of the letter game (`assets/words/`)
+
+<!-- app: group=words dir=words changes=edited -->
 
 Built by `scripts/build_word_lists.py`: words of 3 to 12 letters, accents folded onto the plain letter, no proper nouns nor
 abbreviations, unsuitable words removed. No official tournament list was used. Each file stays under the licence of its source.
 
-| File | Source | Author | Licence |
+| Local file | Source | Author | License |
 |---|---|---|---|
 | `en.words` | [ENABLE](https://github.com/dolph/dictionary) | Alan Beale, M. Cooper and contributors | Public domain |
 | `fr.words` | [Lexique Grammalecte 7.7](https://grammalecte.net/) | Olivier R. and the Dicollecte contributors | [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/) |
 | `it.words` | [Morph-it! 0.4.8](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it) | Marco Baroni, Eros Zanchetta | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
-| `es.words` | [RLA-ES](https://github.com/LibreOffice/dictionaries/tree/master/es) | RLA-ES project | [MPL 1.1](https://www.mozilla.org/en-US/MPL/1.1/) (chosen among GPL 3, LGPL 3, MPL 1.1) |
-| `ru.words` | [Russian dictionary for Hunspell](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) (modified version) | Copyright (c) 1997-2008, Alexander I. Lebedev | BSD style, see `licenses/words-ru.txt` |
-| `en.known` `fr.known` `it.known` `es.known` `ru.known` (common words and letter frequencies, separate files, adapted) | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `es.words` | [RLA-ES](https://github.com/LibreOffice/dictionaries/tree/master/es) | RLA-ES project | [MPL 1.1](https://www.mozilla.org/en-US/MPL/1.1/) |
+| `ru.words` | [Russian dictionary for Hunspell](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) | Alexander I. Lebedev | [BSD style](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) |
+| `en.known` `fr.known` `it.known` `es.known` `ru.known` | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `wishes.txt` | Our own list | — | repository licence |
+
+`*.known`: common words and letter frequencies, separate files, adapted. RLA-ES is used under the MPL 1.1, chosen among GPL 3, LGPL 3
+and MPL 1.1. The Russian dictionary is a modified version, Copyright (c) 1997-2008, Alexander I. Lebedev, notice in `licenses/words-ru.txt`.

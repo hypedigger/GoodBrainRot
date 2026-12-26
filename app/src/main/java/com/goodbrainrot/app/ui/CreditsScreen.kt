@@ -91,6 +91,7 @@ private val GROUPS = listOf(
     CreditGroup("music", R.string.credits_music, R.string.credits_music_intro),
     CreditGroup("sprites", R.string.credits_sprites, R.string.credits_sprites_intro),
     CreditGroup("fonts", R.string.credits_fonts, R.string.credits_fonts_intro),
+    CreditGroup("words", R.string.credits_words, R.string.credits_words_intro),
     CreditGroup("ai", R.string.credits_ai, R.string.credits_ai_intro),
     CreditGroup("software", R.string.credits_software, R.string.credits_software_intro)
 )
@@ -101,7 +102,7 @@ private val SECTIONS = listOf(
     "cries" to R.string.credits_sec_cries, "vehicles" to R.string.credits_sec_vehicles,
     "instruments" to R.string.credits_sec_instruments, "pads" to R.string.credits_sec_pads,
     "arcade" to R.string.credits_sec_arcade, "boat" to R.string.credits_sec_boat, "garden" to R.string.credits_sec_garden, "house" to R.string.credits_sec_house,
-    "menus" to R.string.credits_sec_menus, "brain" to R.string.credits_sec_brain, "body" to R.string.activity_body
+    "menus" to R.string.credits_sec_menus, "brain" to R.string.credits_sec_brain, "body" to R.string.activity_body, "run" to R.string.activity_run, "words" to R.string.activity_goulu
 )
 
 private val CHANGES = mapOf(
