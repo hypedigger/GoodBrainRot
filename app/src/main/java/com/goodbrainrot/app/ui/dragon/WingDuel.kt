@@ -99,7 +99,7 @@ internal object Giants {
     fun rest(kind: Int): Array<FloatArray> = if (kind != Foe.SERPENT) lamps(kind) else Coil().let { c -> c.shape(0f, 1f, FloatArray(4), 0f); Array(SERPENT.size) { i -> val o = FloatArray(3); c.at((SERPENT[i][0] - 2f) * Coil.GAP, o); f(0, o[0], o[1] + 1f, o[2]) } }
     /** Serpent : sur le dos de ses deux grandes arches. Harfang : sur huit rochers suspendus autour de lui (os -1). */
     private val SERPENT = arrayOf(f(19, 0f, 1f, 18.7f), f(21, 0f, 1f, 20.9f), f(23, 0f, 1f, 23.1f), f(31, 0f, 1f, 31.9f), f(33, 0f, 1f, 34.1f), f(35, 0f, 1f, 36.3f))
-    private val OWL = Array(8) { i -> val a = floatArrayOf(-42f, -76f, -112f, -147f, 147f, 112f, 76f, 42f)[i] * PI.toFloat() / 180f; f(-1, sin(a) * 7f, 4.7f + 0.5f * (i % 3 - 1), -cos(a) * 7f) }
+    private val OWL = Array(8) { i -> val a = floatArrayOf(-42f, -76f, -112f, -147f, 147f, 112f, 76f, 42f)[i] * PI.toFloat() / 180f; f(-1, sin(a) * 5.7f, 3.8f + 0.4f * (i % 3 - 1), -cos(a) * 5.7f) }
     // (la tortue regarde l'enfant : sa gauche, x < 0, est à droite de l'écran)
     private val TORTOISE = arrayOf(f(0, -3.42f, 4.85f, -2.0f), f(0, -3.82f, 4.75f, -.14f), f(0, -3.22f, 4.85f, 2.45f), f(0, 0f, 4.72f, 4.68f), f(0, 3.22f, 4.85f, 2.45f), f(0, 3.82f, 4.75f, -.14f), f(0, 3.42f, 4.85f, -2.0f), f(0, -1.25f, 9.0f, .35f))
     private fun f(b: Int, x: Float, y: Float, z: Float) = floatArrayOf(b.toFloat(), x, y, z)
@@ -112,7 +112,7 @@ internal object Giants {
         // le serpent se contourne par l'autre côté ; le harfang plane : on finit par passer sous son ventre
         Foe.SERPENT -> arrayOf(w(-26f, 38f, -205f), w(-54f, 34f, -115f), w(-61f, 32f, -45f), w(-60f, 34f, 30f), w(-42f, 37f, 88f), w(0f, 40f, 110f), w(42f, 37f, 88f), w(60f, 33f, 30f), w(61f, 34f, -45f), w(48f, 41f, -110f), w(50f, 45f, -128f), w(9f, 56f, -160f), w(-32f, 70f, -130f), w(-42f, 84f, -70f), w(-38f, 88f, -10f), w(-22f, 80f, 45f))
         Foe.OWL -> arrayOf(w(26f, 40f, -205f), w(54f, 36f, -115f), w(62f, 34f, -45f), w(61f, 36f, 30f), w(42f, 40f, 88f), w(0f, 43f, 110f), w(-42f, 40f, 88f), w(-61f, 36f, 30f), w(-62f, 35f, -45f), w(-50f, 38f, -110f), w(-50f, 38f, -128f), w(-9f, 35f, -160f), w(28f, 30f, -132f), w(20f, 25f, -72f), w(5f, 24f, -8f), w(0f, 30f, 45f))
-        else -> arrayOf(w(26f, 42f, -205f), w(54f, 38f, -115f), w(61f, 36f, -45f), w(60f, 38f, 30f), w(42f, 42f, 88f), w(0f, 45f, 110f), w(-42f, 42f, 88f), w(-60f, 37f, 30f), w(-61f, 38f, -45f), w(-48f, 44f, -110f), w(-50f, 46f, -128f), w(-9f, 56f, -160f), w(32f, 68f, -130f), w(40f, 82f, -70f), w(35f, 88f, -10f), w(20f, 84f, 45f))) }
+        else -> arrayOf(w(26f, 42f, -205f), w(54f, 38f, -115f), w(61f, 36f, -45f), w(60f, 38f, 30f), w(42f, 42f, 88f), w(0f, 45f, 110f), w(-42f, 42f, 88f), w(-60f, 37f, 30f), w(-61f, 38f, -45f), w(-48f, 44f, -110f), w(-50f, 46f, -128f), w(-9f, 56f, -160f), w(32f, 68f, -130f), w(40f, 82f, -70f), w(35f, 88f, -10f), w(20f, 84f, 45f)) }
     private fun w(x: Float, y: Float, t: Float) = floatArrayOf(x, y, t)
 }
 
@@ -165,7 +165,7 @@ internal class Rival(private val s: WingSim, val look: Int) {
             Mood.COMING -> { speed = approach(speed, s.speed + 13f, 2.5f, dt); if (gap > 3f) { mood = Mood.AHEAD; tired = 0f; since = 0f; s.tell(WingEvent.PASSED) } }
             Mood.AHEAD -> { // il garde son avance, mais se fatigue : les petits finissent toujours par le doubler
                 tired += dt * (if (s.band == 0) 0.75f else if (s.band == 1) 0.30f else 0.10f); val want = lead - tired; speed = approach(speed, s.base + ((want - gap) * 0.35f).coerceIn(-5f, 7f) + (if (push > 0f) 6f else 0f), 2.2f, dt)
-                if (gap < -3f) { mood = Mood.BEHIND; passes++; since = 0f; left = (if (s.band == 2) 6f else 8.5f) + 3f * chance(passes, s.seedOf); s.earn(15); s.lift(1.3f); s.tell(WingEvent.OVERTAKE) } }
+                if (gap < -3f) { mood = Mood.BEHIND; passes++; since = 0f; left = (if (s.band == 2) 6f else 8.5f) + 3f * chance(passes, s.seedOf); s.earn(15); s.surge(1.3f); s.tell(WingEvent.OVERTAKE) } }
             Mood.BEHIND -> { left -= dt; speed = approach(speed, s.speed + ((-27f - gap) * 0.5f).coerceIn(-9f, 9f), 2.5f, dt); if (left < 0f && s.r < stop - 220f) { mood = Mood.COMING; side = if (s.ox > 0f) -1f else 1f } }
         }
         r += speed * dt; val w = s.plan.half(r) * 0.95f; val h = s.plan.lift(r); var tx = s.course.lx(r + 8f); var ty = s.course.ly(r + 8f) + 1.5f

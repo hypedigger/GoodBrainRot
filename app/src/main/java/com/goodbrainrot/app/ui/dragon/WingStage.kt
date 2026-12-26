@@ -127,8 +127,8 @@ internal class WingStage {
     /** Autour de la grande créature : l'œil suit le tracé, et se décale pour la garder dans l'image sans jamais perdre le dragon. */
     private var around = 0f; private var swing = 0f; private var camX = 0f; private var camY = 0f; private val slip = Vec(); private val slipL = Vec(); private val at = FloatArray(3)
     private fun circle(s: WingSim, dt: Float, back: Float, high: Float, near: Float, dip: Float, tall: Boolean, slim: Float) {
-        val q = s.duel!!; val first = around == 0f; around += dt; val h0 = s.heading(s.r + 7f); val gx = q.ring.cx - s.x; val gt = q.foe.t - s.t; val far = sqrt(gx * gx + gt * gt); var w = kotlin.math.atan2(gx, gt) - h0; while (w > PI_F) w -= TAU_F; while (w < -PI_F) w += TAU_F
-        swing = approach(swing, (w * (if (tall) 0.72f else 0.55f)).coerceIn(if (tall) -1.05f else -0.80f, if (tall) 1.05f else 0.80f) * step01(14f, 46f, far) * step01(300f, 190f, far), 1.6f, dt)
+        val q = s.duel!!; val thin = if (q.foe.kind == Foe.TORTOISE) 1f else 1.16f; val first = around == 0f; around += dt; val h0 = s.heading(s.r + 7f); val gx = q.ring.cx - s.x; val gt = q.foe.t - s.t; val far = sqrt(gx * gx + gt * gt); var w = kotlin.math.atan2(gx, gt) - h0; while (w > PI_F) w -= TAU_F; while (w < -PI_F) w += TAU_F
+        swing = approach(swing, (w * (if (tall) 0.72f else 0.55f) * thin).coerceIn((if (tall) -1.05f else -0.80f) * thin, (if (tall) 1.05f else 0.80f) * thin) * step01(14f, 46f, far) * step01(300f, 190f, far), 1.6f, dt)
         if (first) { camX = s.ox * near; camY = s.oy * dip } else { camX = approach(camX, s.ox * near, 7f, dt); camY = approach(camY, s.oy * dip, 5f, dt) }
         val h = h0 * step01(0f, 60f, s.r - s.stopAt) + swing; val fx = sin(h); val ft = cos(h); val big = 1f + 0.30f * step01(0f, 1f, abs(swing) * 1.25f)
         s.route(s.r, camX, camY, at); val bx = at[0]; val by = at[1]; val bt = at[2]; s.route(s.r + 24f, 0f, camY * 0.75f, at); val ahead = at[1]

@@ -113,7 +113,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     val dueling: Boolean get() = duel != null && r > stopAt && state == State.FLY
     fun earn(n: Int) { score += n }
     /** Un élan, comme après un anneau. */
-    fun lift(k: Float) { boost = max(boost, k) }
+    fun surge(k: Float) { boost = max(boost, k) }
     /** Une pierre : on est secoué et repoussé, rien de plus. */
     fun knock(side: Float) { shake = 1f; bumps++; vx = 14f * side; hitAt = time; say(WingEvent.BUMP) }
     /** Un cerf-volant pris par le rival. */

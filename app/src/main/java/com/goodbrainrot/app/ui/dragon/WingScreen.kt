@@ -80,8 +80,10 @@ internal object WingBook {
     fun stars(i: Int) = ChildData.int("wing_s$i", 0).coerceIn(0, 3)
     fun rings(i: Int) = ChildData.int("wing_r$i", 0) == 1
     fun lights(i: Int) = ChildData.int("wing_b$i", 0) == 1
+    /** La grande créature de ce pays, apaisée. */
+    fun calm(i: Int) = ChildData.int("wing_g$i", 0) == 1
     fun total() = (0 until LEVELS).sumOf { stars(it) }
-    fun medals() = (0 until LEVELS).count { rings(it) } + (0 until LEVELS).count { lights(it) }
+    fun medals() = (0 until LEVELS).count { rings(it) } + (0 until LEVELS).count { lights(it) } + (0 until LEVELS).count { calm(it) }
     /** Les deux premiers pays sont ouverts ; chaque arrivée ouvre le suivant. */
     fun open(i: Int) = i < 2 || stars(i) > 0 || stars(i - 1) > 0
     val look: Int get() = ChildData.int("wing_look", 0).coerceIn(0, LOOKS.size - 1).let { if (total() >= LOOKS[it]) it else 0 }
@@ -96,9 +98,11 @@ internal class WingHud {
     var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
     var free by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
+    /** Les lanternes de la grande créature : combien, combien d'allumées (0 : pas de rencontre). */
+    var lamps by mutableIntStateOf(0); var lit by mutableIntStateOf(0)
+    fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0; lamps = 0; lit = 0 }
 }
-internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
+internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean, val calm: Boolean, val hasCalm: Boolean)
 
 /** Petites photos des pays et des dragons (dossier assets/dragon). */
 internal class WingPhotos(private val ctx: Context) {
@@ -114,7 +118,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
     stage.look1 = look
 
-    fun load(show: Boolean) { token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt()) }
+    fun load(show: Boolean) { val turn = ChildData.int("wing_rival", 0); if (!show) ChildData.put("wing_rival" to (turn + 1) % 2); token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), if (show) -1 else turn) }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycle, view) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { stage.sim?.release(); sound.stop(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); sound.start() } }
@@ -215,18 +219,27 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.FLOCK -> { sound.flock(); Haptics.success(context) }
                 WingEvent.THUNDER -> sound.thunder(e.v)
                 WingEvent.RUMBLE -> sound.rumble()
+                WingEvent.PASSED -> sound.lift()
+                WingEvent.OVERTAKE -> { sound.lift(); sound.ring(true); Haptics.success(context) }
+                WingEvent.RACE -> sound.flock()
+                WingEvent.GIANT -> { sound.rumble(); Haptics.tap(context) }
+                WingEvent.STOMP -> { sound.rumble(); Haptics.tap(context) }
+                WingEvent.LAMP -> { sound.light(); sound.kite((e.v * 6f).toInt()); Haptics.tap(context) }
+                WingEvent.DODGE -> sound.orb()
+                WingEvent.SOOTHED -> { sound.friend(); sound.beacon(); Haptics.success(context) }
                 WingEvent.NEAR_PERCH -> { hud.over = true; hud.how = 0 }
                 WingEvent.LANDED -> { hud.perched = true; speak(s.getString(R.string.wing_beacon)) }
                 WingEvent.BEACON -> { sound.beacon(); Haptics.success(context) }
                 WingEvent.FIRE -> hud.perched = false
                 WingEvent.DONE -> {
-                    val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val earned = Rewards.wings(sim.stars, before, sim.kiteN); val board = HighScores.Games.WINGS + level; val old = HighScores.best(board); val record = HighScores.record(board, sim.score) && old > 0; val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
-                    ChildData.put("wing_s$level" to maxOf(before, sim.stars)); if (rings) ChildData.put("wing_r$level" to 1); if (lights) ChildData.put("wing_b$level" to 1); Settings.addCoins(earned); val after = WingBook.total(); val fresh = WingBook.LOOKS.indexOfLast { it in (total + 1)..after }
-                    done(WingResult(level, sim.stars, before, sim.score, maxOf(old, sim.score), record, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next)); return@coroutineScope
+                    val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val calm = sim.duel?.calm == true; val earned = Rewards.wings(sim.stars, before, sim.kiteN); val board = HighScores.Games.WINGS + level; val old = HighScores.best(board); val record = HighScores.record(board, sim.score) && old > 0; val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
+                    ChildData.put("wing_s$level" to maxOf(before, sim.stars)); if (rings) ChildData.put("wing_r$level" to 1); if (lights) ChildData.put("wing_b$level" to 1); if (calm) ChildData.put("wing_g$level" to 1); Settings.addCoins(earned); val after = WingBook.total(); val fresh = WingBook.LOOKS.indexOfLast { it in (total + 1)..after }
+                    done(WingResult(level, sim.stars, before, sim.score, maxOf(old, sim.score), record, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next, calm, sim.duel != null)); return@coroutineScope
                 }
             }
         }
         if (hud.orbs != sim.score) hud.orbs = sim.score
+        val duel = sim.duel; if (duel != null) { val n = if (sim.dueling && duel.rise > 0.6f) duel.lamps.size else 0; if (hud.lamps != n) hud.lamps = n; if (hud.lit != duel.lit) hud.lit = duel.lit }
         val p = (sim.t / sim.plan.length).coerceIn(0f, 1f); if (abs(p - hud.progress) > 0.004f) hud.progress = p
         val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
         if (aim && !rung && band > 0 && sim.aim!!.kind.let { it == Target.TORCH || it == Target.KITE } && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }
