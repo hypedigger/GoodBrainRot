@@ -28,6 +28,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
     @Volatile var distance = 0; private set
     @Volatile var closing = 1f; private set
     @Volatile var puffs = 0; private set
+    /** Ce que le son suit d'image en image. */
+    val air = TossAir()
 
     fun load(w: TossWorld, now: Boolean) { taps.set(0); desk.load(w, now) }
     fun play() = desk.play()
@@ -57,6 +59,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
         w.step(dt)
         phase = w.phase; puffs = w.puffs; closing = if (w.phase == TossPhase.WIND && w.whiff < 0f) w.closing else 1f
         distance = if (w.phase == TossPhase.FLY || w.phase == TossPhase.STOP) w.distance() else 0
+        air.speed = kotlin.math.sqrt(w.vx * w.vx + w.vy * w.vy); air.roll = w.rolling; air.radius = w.radius; air.pops = w.pops; air.down = w.down; air.missed = w.whiff >= 0f; air.star = record in 1 until distance; air.phase = w.phase
         // (l'état d'abord, les nouvelles ensuite : l'écran qui les entend le lit à jour)
         while (w.events.isNotEmpty()) { val e = w.events.removeFirst(); show(e, g); heard.add(Heard(desk.playing, e)) }
         time += dt; joy = max(0f, joy - dt); squash = max(0f, squash - dt * 5f)
