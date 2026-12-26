@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.arena
 
+import com.goodbrainrot.app.ui.forest.*
 import com.goodbrainrot.app.audio.Mixer
 import com.goodbrainrot.app.audio.Voices
 import kotlin.math.max
@@ -51,6 +52,7 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
                 Power.GLOBE -> listOf(one(0.06f, "fall_2", 0.7f, 0.9f), any(0.42f, "thud", 3, 0.80f), one(0.70f, "bigroll", 0.72f), one(h, "squash", 0.85f, 1f, TOUCHED), one(h + 0.56f, "unsquash", 0.80f, 1f, TOUCHED))
                 Power.FOAM -> listOf(one(0.06f, "helmet", 0.70f), one(0.46f, "hose", 0.95f), any(h, "poof", 2, 0.6f, 1f, TOUCHED))
                 Power.HUG -> listOf(*Array(5) { any(0.32f + 0.12f * it, "light", 5, 0.75f) }, one(h - 0.01f, "hug", 0.95f, 1f, TOUCHED), any(h, "miss", 3, 0.7f, 1f, MISSED), *three { any(1.80f + 0.12f * it, "light", 5, 0.6f) })
+                Power.SNOW -> listOf(*three { any(0.12f + 0.17f * it, "light", 5, 0.7f) }, one(0.78f, "bigroll", 0.72f, 1.12f), any(h, "poof", 2, 0.9f, 0.9f, TOUCHED), any(h + 0.80f, "poof", 2, 0.8f, 1.15f, TOUCHED))
                 Power.LULLABY -> List(4) { one(0.09f + 0.36f * it, "lull_${it + 1}", 0.90f) }
             }.sortedBy { it.at }
         }
