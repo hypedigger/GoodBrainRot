@@ -50,7 +50,7 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
 
     /** Une créature et tout ce qu'il faut pour la montrer. */
     private inner class Cast(p: Puppet) {
-        val eyes = EyeFinder.find(p.cut, p.bones).ifEmpty { EyeFinder.offer(p.bones) }
+        val eyes = EyeFinder.find(p.cut, p.bones).ifEmpty { EyeFinder.rings(p.cut, p.bones) }.ifEmpty { EyeFinder.offer(p.bones) }
         private val art = EyeArt.of(sheet.px, sheet.w, sheet.h, eyes)
         val draw = STex.of(sheet.w, sheet.h, art.drawing, false); val eyeTex = STex.of(EyeArt.W, EyeArt.H, art.atlas, false)
         val fields = p.cut.let { c -> val fw = c.w - 2 * RIM; val fh = c.h - 2 * RIM

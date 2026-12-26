@@ -39,6 +39,22 @@ class AliveTest {
         val e = EyeFinder.find(p.cut, p.bones); assertEquals(2, e.size); assertTrue(e.all { it.drawn }); assertEquals(470f, e[0].x, 12f); assertEquals(610f, e[1].x, 12f)
     }
 
+    @Test fun `an eye left blank keeps its paper, and its pupil is painted once`() {
+        val d = figure(eyes = false); for (x in listOf(455f, 625f)) { d.ring(x, 480f, 56f); d.dot(x, 480f, 17f, BLUE) }
+        val p = d.puppet()!!; val e = EyeFinder.find(p.cut, p.bones); assertEquals(2, e.size); assertTrue(e.all { it.drawn && it.pr > 0f && it.rx in 52f..82f })
+        val a = EyeArt.of(d.px, d.w, d.h, e); val t = EyeArt.TILE
+        // là où était la prunelle, rien d'opaque ni de noir ne reste sous elle
+        assertTrue(a.atlas[t / 2 * EyeArt.W + t / 2] ushr 24 < 40); assertTrue(a.atlas[(t + t / 2) * EyeArt.W + t / 2] ushr 24 > 200)
+        assertEquals(0, a.drawing[480 * d.w + 455] ushr 24)
+    }
+
+    @Test fun `paper eyes are stuck on the empty circles the child drew`() {
+        val d = figure(eyes = false); for (x in listOf(455f, 625f)) d.ring(x, 480f, 46f); val p = d.puppet()!!
+        assertTrue(EyeFinder.find(p.cut, p.bones).isEmpty()); val e = EyeFinder.rings(p.cut, p.bones)
+        assertEquals(2, e.size); assertEquals(455f, e[0].x, 8f); assertEquals(625f, e[1].x, 8f); assertTrue(e.all { !it.drawn && it.rx in 46f..66f })
+        val none = figure(eyes = false).puppet()!!; assertTrue(EyeFinder.rings(none.cut, none.bones).isEmpty())
+    }
+
     @Test fun `inside the outline is paper, even when the outline does not quite close`() {
         for (gap in listOf(0f, 0.12f, 0.20f)) { val c = figure(gap, false).puppet()!!.cut; assertTrue("gap $gap", c.at(540f, 520f) > 20f); assertTrue(c.at(540f, 900f) < 0f) }
     }
