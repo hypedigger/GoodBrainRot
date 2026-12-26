@@ -388,93 +388,101 @@ Quality images first), cropped around the flower and resized to 560 px.
 
 All bundled images were resolved.
 
-## Friend at home sounds (Freesound, CC0)
+## Friend at home sounds (FSD50K, CC0)
 
 <!-- app: group=sounds section=brain dir=raw changes=layered license=CC0 -->
 
 Cut, cleaned and layered by `scripts/make_friend_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
 
 | Freesound | Author | Title | Used for |
 |---|---|---|---|
-| [57278](https://freesound.org/s/57278/) | _earthbound_ | RAH_Flapping_Fabric_1.flac | `fr_dra_flap` |
+| [14186](https://freesound.org/s/14186/) | adcbicycle | 38.wav | `fr_all_yarn`, `fr_all_slide` |
+| [62591](https://freesound.org/s/62591/) | bsumusictech | Arch Leaf.wav | `fr_all_leaves` |
+| [88499](https://freesound.org/s/88499/) | shakaharu | ball tap catch basketball.wav | `fr_all_bounce` |
 | [126037](https://freesound.org/s/126037/) | mhtaylor67 | Dog Huffing | `fr_all_sniff` |
+| [133282](https://freesound.org/s/133282/) | animationIsaac | thump (on carpet) | `fr_all_steppaw`, `fr_all_thump` |
+| [148796](https://freesound.org/s/148796/) | SpliceSound | Footsteps, Solid Wood, Female Socks, Jumping.wav | `fr_all_steppaw`, `fr_all_hop` |
+| [155309](https://freesound.org/s/155309/) | Jace | Dog Double Bark | `fr_pup_bark` |
 | [178021](https://freesound.org/s/178021/) | LampEight | Soapy Hands | `fr_all_foam` |
 | [179671](https://freesound.org/s/179671/) | AlucardsBride | girly giggle.mp3 | `fr_ban_giggle` |
+| [181355](https://freesound.org/s/181355/) | lolux | washing_hands_+_shake_dry.wav | `fr_all_shakewater` |
 | [181922](https://freesound.org/s/181922/) | CapsLok | Crunchy Bites.wav | `fr_all_crunch` |
 | [182854](https://freesound.org/s/182854/) | pitchtwit | Mozza the cat (purring close mic.) | `fr_cat_purr` |
-| [189677](https://freesound.org/s/189677/) | sangtao | hair brush | `fr_all_brush` |
+| [189678](https://freesound.org/s/189678/) | sangtao | foot slipping in the bathtub | `fr_all_slide` |
 | [196251](https://freesound.org/s/196251/) | lolamadeus | Kitten Meowing.wav | `fr_cat_meow` |
 | [196255](https://freesound.org/s/196255/) | lolamadeus | Snoring Cat.wav | `fr_all_snore` |
-| [200333](https://freesound.org/s/200333/) | jsbarrett | Baby goat bleating | `fr_dra_voice` |
+| [200333](https://freesound.org/s/200333/) | jsbarrett | Baby goat bleating | `fr_dra_voice`, `fr_dra_happy` |
 | [200336](https://freesound.org/s/200336/) | jsbarrett | Cat trilling | `fr_cat_trill` |
-| [208030](https://freesound.org/s/208030/) | Mewsel | Chihuahua Barks | `fr_pup_bark`, `fr_pup_yip` |
+| [208031](https://freesound.org/s/208031/) | Mewsel | Chihuahua Whines | `fr_pup_yip`, `fr_pup_whine` |
 | [208032](https://freesound.org/s/208032/) | Mewsel | Chihuahuas Fight/Growl | `fr_pup_growl` |
-| [210278](https://freesound.org/s/210278/) | Soundscape_Leuphana | 20131210_Shoe sliding on timber floor_ZoomH2nXY.wav | `fr_all_slide` |
+| [215473](https://freesound.org/s/215473/) | JoeNovice | CardboardBoxes_03.wav | `fr_all_boxknock` |
+| [215476](https://freesound.org/s/215476/) | JoeNovice | CardboardBoxes_05.wav | `fr_all_boxrustle` |
+| [220901](https://freesound.org/s/220901/) | rhostik | Dog Panting and Barking.mp3 | `fr_pup_yawn` |
 | [221496](https://freesound.org/s/221496/) | AGFX | Dog Retreiver fast panting play grunt 15.wav | `fr_pup_pant` |
-| [223743](https://freesound.org/s/223743/) | PerMagnusLindborg | poppykitten_purring.aiff | `fr_cat_purr` |
+| [223743](https://freesound.org/s/223743/) | soundatADM | poppykitten_purring.aiff | `fr_cat_purr` |
+| [223978](https://freesound.org/s/223978/) | roman_cgr | Lion lament | `fr_tig_roar`, `fr_tig_yawn`, `fr_dra_voice` |
+| [233127](https://freesound.org/s/233127/) | JarredGibb | Cow - Moo 4 - 96kHz.wav | `fr_tri_voice` |
 | [233171](https://freesound.org/s/233171/) | JarredGibb | Pig - Grunt 3 - 96kHz.wav | `fr_tri_voice`, `fr_tri_happy` |
 | [233173](https://freesound.org/s/233173/) | JarredGibb | Pig - Grunt 5 (deep) - 96kHz.wav | `fr_tri_voice` |
 | [234237](https://freesound.org/s/234237/) | ProductionNow | Eating Juicy Meat.wav | `fr_all_chewmeat` |
 | [244736](https://freesound.org/s/244736/) | Reitanna | egg crack5.wav | `fr_all_eggcrack` |
-| [244976](https://freesound.org/s/244976/) | ani_music | Wing Flap (Flag Flapping) 4a | `fr_dra_flap` |
+| [244976](https://freesound.org/s/244976/) | ani_music | Wing Flap (Flag Flapping) 4a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244977](https://freesound.org/s/244977/) | ani_music | Wing Flap (Flag Flapping) 3a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244978](https://freesound.org/s/244978/) | ani_music | Wing Flap (Flag Flapping) 2a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244979](https://freesound.org/s/244979/) | ani_music | Wing Flap (Flag Flapping) 1a | `fr_dra_flap`, `fr_all_shakefur` |
 | [249320](https://freesound.org/s/249320/) | blukotek | eating an apple.wav | `fr_all_chewmeat` |
+| [249911](https://freesound.org/s/249911/) | hintringer | footsteps in a water puddle | `fr_all_stepwet` |
 | [250133](https://freesound.org/s/250133/) | FngerSounds | Egg cracking.wav | `fr_all_eggcrack` |
+| [252226](https://freesound.org/s/252226/) | Reitanna | long yawn.wav | `fr_dra_yawn` |
 | [259499](https://freesound.org/s/259499/) | Spring_Tide | TWO_tones_Water_Drops_clean.wav | `fr_all_drip` |
 | [260808](https://freesound.org/s/260808/) | iccleste | Dog walking on laminate.wav | `fr_all_steppaw` |
 | [262308](https://freesound.org/s/262308/) | steffcaffrey | Cat Happy Purr/Twit3.wav | `fr_tig_chuff` |
-| [263115](https://freesound.org/s/263115/) | lauramellis | Tiger Roar | `fr_tig_moan`, `fr_tig_yawn` |
+| [264470](https://freesound.org/s/264470/) | aglinder | Footsteps Undergrowth 01 | `fr_all_leaves` |
+| [270586](https://freesound.org/s/270586/) | michorvath | Small Dog Barking | `fr_pup_bark` |
 | [275388](https://freesound.org/s/275388/) | metaepitome | Horse Breathing.wav | `fr_tig_yawn`, `fr_tri_yawn`, `fr_dip_yawn` |
-| [331449](https://freesound.org/s/331449/) | ralph.whitehead | Dog Sniffing (Near Distance) | `fr_all_sniff` |
+| [331449](https://freesound.org/s/331449/) | ralphwhitehead | Dog Sniffing (Near Distance) | `fr_all_sniff` |
 | [333349](https://freesound.org/s/333349/) | cabled_mess | Splashing water bathroom | `fr_all_splash` |
 | [333350](https://freesound.org/s/333350/) | cabled_mess | Splashing water bathroom | `fr_all_splash` |
 | [333351](https://freesound.org/s/333351/) | cabled_mess | Splash bathroom | `fr_all_splash` |
+| [334214](https://freesound.org/s/334214/) | Sethroph | Cardboard Box with Tape | `fr_all_boxopen` |
 | [335760](https://freesound.org/s/335760/) | j1987 | wet_rubber_footsteps.wav | `fr_all_stepwet` |
 | [336615](https://freesound.org/s/336615/) | Anthousai | egg - shell crunch - wide - dried 04.wav | `fr_all_eggcrack` |
-| [338106](https://freesound.org/s/338106/) | SpliceSound | Footsteps, barefoot on wet tile.wav | `fr_all_stepwet` |
-| [346692](https://freesound.org/s/346692/) | deleted_user_2104797 | Body fall_04.wav | `fr_all_thump` |
-| [349265](https://freesound.org/s/349265/) | deleted_user_2104797 | Clatter wood_02.wav | `fr_all_crateopen` |
-| [349268](https://freesound.org/s/349268/) | deleted_user_2104797 | Clatter wood_07.wav | `fr_all_crateopen` |
-| [349272](https://freesound.org/s/349272/) | deleted_user_2104797 | Clatter wood_09.wav | `fr_all_crateopen` |
+| [336623](https://freesound.org/s/336623/) | Anthousai | shell crunch - wide 03.wav | `fr_all_eggknock` |
+| [346692](https://freesound.org/s/346692/) | Adam_N | Body fall_04.wav | `fr_all_thump` |
+| [346693](https://freesound.org/s/346693/) | Adam_N | Body fall_03.wav | `fr_all_steppaw` |
+| [346695](https://freesound.org/s/346695/) | Adam_N | Body fall_01.wav | `fr_all_steppaw`, `fr_all_stepbig`, `fr_all_yarn` |
+| [349265](https://freesound.org/s/349265/) | Adam_N | Clatter wood_02.wav | `fr_all_crateopen` |
+| [349268](https://freesound.org/s/349268/) | Adam_N | Clatter wood_07.wav | `fr_all_crateopen` |
+| [349272](https://freesound.org/s/349272/) | Adam_N | Clatter wood_09.wav | `fr_all_crateopen` |
+| [351876](https://freesound.org/s/351876/) | apolloaiello | Small dog.wav | `fr_pup_bark` |
 | [353107](https://freesound.org/s/353107/) | ritaclare | Sniffing Dog.wav | `fr_all_sniff` |
-| [362405](https://freesound.org/s/362405/) | domBanks | Dragon Wing Flap.wav | `fr_dra_flap` |
+| [361544](https://freesound.org/s/361544/) | josepharaoh99 | Small Dog Barking | `fr_pup_bark` |
+| [364734](https://freesound.org/s/364734/) | newagesoup | handle-tear-cardboard-box.wav | `fr_all_boxrustle` |
+| [365517](https://freesound.org/s/365517/) | Caitlin_100 | Pet squeak toy.mp3 | `fr_ban_squeak` |
 | [382258](https://freesound.org/s/382258/) | GJOS | Cracks & Crunches -of Celery.wav | `fr_all_chewleaf` |
 | [382649](https://freesound.org/s/382649/) | bbrocer | Splashes In A Bathtub.wav | `fr_all_splashbig` |
+| [390583](https://freesound.org/s/390583/) | jos1964 | pasostapete2.wav | `fr_all_yarn` |
 | [397236](https://freesound.org/s/397236/) | black_trillium | Horse Snort.wav | `fr_tig_chuff`, `fr_tri_voice` |
+| [398944](https://freesound.org/s/398944/) | carroll27 | 151920_carroll27_exhale_mono.aif | `fr_pup_yawn`, `fr_dra_puff`, `fr_dra_yawn` |
+| [399663](https://freesound.org/s/399663/) | SoundsForHim | Knock on door #1.MP3 | `fr_all_crateknock` |
+| [399664](https://freesound.org/s/399664/) | SoundsForHim | Knock on door #3.MP3 | `fr_all_crateknock` |
 | [405114](https://freesound.org/s/405114/) | monte32 | WoodType_1_Footstep_Sneakers.wav | `fr_all_stepshoe` |
+| [406643](https://freesound.org/s/406643/) | tlcolbe | Blowing Out Candle_harsh.wav | `fr_dra_puff` |
+| [406645](https://freesound.org/s/406645/) | tlcolbe | Blowing Out Candle_bigger breath.wav | `fr_dra_puff` |
+| [406648](https://freesound.org/s/406648/) | tlcolbe | Blowing Out Candle_more airy.wav | `fr_dra_puff` |
 | [406665](https://freesound.org/s/406665/) | tlcolbe | Head dunk into bathtub_big water splash.wav | `fr_all_splashbig` |
 | [406668](https://freesound.org/s/406668/) | tlcolbe | Head dunk into bathtub_medium water splash.wav | `fr_all_splash` |
+| [406814](https://freesound.org/s/406814/) | ruthdt98 | dog snoring.wav | `fr_all_snore` |
+| [415107](https://freesound.org/s/415107/) | steffcaffrey | catwhirr.wav | `fr_dra_happy` |
 | [416642](https://freesound.org/s/416642/) | FunWithSound | Baby Gibberish 22.wav | `fr_ban_hey` |
 | [416659](https://freesound.org/s/416659/) | FunWithSound | Baby Gibberish - Ooh.wav | `fr_ban_oh` |
 | [416667](https://freesound.org/s/416667/) | FunWithSound | Baby Gibberish 32 (Excited).wav | `fr_ban_hey` |
 | [418158](https://freesound.org/s/418158/) | 14FPanskaZummer_Jakub | Cats sneezing.wav | `fr_dra_puff` |
+| [420061](https://freesound.org/s/420061/) | 14FPanskaPavlik_Filip | sand paper.wav | `fr_all_scratch` |
+| [422419](https://freesound.org/s/422419/) | BehanSean | Jump end.wav | `fr_all_thump` |
 | [429498](https://freesound.org/s/429498/) | Cabelin_Brabo | Quebrando um Ovo // Cracking an Egg (Studio) | `fr_all_eggknock`, `fr_all_eggcrack` |
-| [435368](https://freesound.org/s/435368/) | giddster | Dog shaking himself dry | `fr_all_shakefur` |
-| [440697](https://freesound.org/s/440697/) | barkenov | Kitten miaowing.wav | `fr_dra_yawn` |
-| [443042](https://freesound.org/s/443042/) | AmberdeMeillon | Dog_Ear_Flap_Edited.wav | `fr_all_shakefur` |
-| [445642](https://freesound.org/s/445642/) | tilano408 | 17-puff.wav | `fr_dra_puff`, `fr_dra_yawn` |
-| [449443](https://freesound.org/s/449443/) | jhamelatejome | Pillow hit impact | `fr_all_thump` |
-| [452567](https://freesound.org/s/452567/) | kyles | box cardboard open part flaps.wav | `fr_all_boxopen` |
-| [465449](https://freesound.org/s/465449/) | ittou | Cardboard Box Rustle | `fr_all_boxrustle` |
-| [465450](https://freesound.org/s/465450/) | ittou | foley_Cardboard Box Hit.wav | `fr_all_boxknock` |
-| [476731](https://freesound.org/s/476731/) | ecfike | Kitten Playing, Growling | `fr_tig_roar`, `fr_dra_voice` |
-| [490164](https://freesound.org/s/490164/) | jinxycat49 | fangsie yawn.wav | `fr_pup_yawn` |
-| [493236](https://freesound.org/s/493236/) | Hashdemboii | Ball Bouncing on a wooden floor OG.wav | `fr_all_bounce` |
-| [494791](https://freesound.org/s/494791/) | brandondelehoy | Jacket/Cloth Rustle 1 | `fr_all_hop` |
-| [494795](https://freesound.org/s/494795/) | brandondelehoy | Jacket/Cloth Rustle 5 | `fr_all_yarn`, `fr_all_hop` |
-| [509548](https://freesound.org/s/509548/) | hinchinbrook | Small Dog Snoring | `fr_all_snore` |
-| [531013](https://freesound.org/s/531013/) | Noted451 | Socks on wood footsteps.wav | `fr_all_stepbig` |
-| [537892](https://freesound.org/s/537892/) | belanhud | Balloon Air Escape Long Squeaks 3.mp3 | `fr_ban_squeak` |
-| [541145](https://freesound.org/s/541145/) | wjoojoo | leafs_rustling_20201025_01.wav | `fr_all_leaves` |
-| [541543](https://freesound.org/s/541543/) | sidequesting | hitting wood box from inside.wav | `fr_all_crateknock` |
-| [548465](https://freesound.org/s/548465/) | Dienamyte | small dog sneezing.wav | `fr_dra_puff` |
-| [555307](https://freesound.org/s/555307/) | Nox_Sound | Foley_Cloth_Movement_Jacket_96khz.wav | `fr_all_yarn`, `fr_all_slide`, `fr_all_hop` |
-| [559961](https://freesound.org/s/559961/) | atrempe1 | Dog Shaking Off Water.wav | `fr_all_shakewater` |
-| [593948](https://freesound.org/s/593948/) | mincedbeats | Cushion Impacts.wav | `fr_all_steppaw`, `fr_all_yarn`, `fr_all_thump` |
-| [628994](https://freesound.org/s/628994/) | KaleidacousticsAudio | Marbles_Bouncing on wooden floor 1.wav | `fr_all_pebble` |
-| [632413](https://freesound.org/s/632413/) | JKata | DogShakesHimselfWater.wav | `fr_all_shakewater` |
-| [641391](https://freesound.org/s/641391/) | WhiteFire43 | Sliding on Wood 01.m4a | `fr_all_slide` |
-| [643876](https://freesound.org/s/643876/) | sushiman2000 | Smoke Poof | `fr_dra_puff` |
-| [648210](https://freesound.org/s/648210/) | Sapereaudio | humming girl.wav | `fr_ban_hum` |
+| [430675](https://freesound.org/s/430675/) | juanj105 | 46. Exhalaciones.wav | `fr_dra_puff` |
 
 ## Friend at home sounds (CC BY and original)
 
@@ -484,37 +492,41 @@ Cut, cleaned and layered by the same script.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
-| `sfx_fr_tig_chuff_1.ogg` | [horse snort 2.wav](https://freesound.org/s/32043/) | ERH | CC BY 4.0 |
-| `sfx_fr_dra_voice_1.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 4.0 |
-| `sfx_fr_dra_voice_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 4.0 |
-| `sfx_fr_dra_happy_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 4.0 |
-| `sfx_fr_tri_voice_3.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 4.0 |
-| `sfx_fr_tri_yawn_*.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 4.0 |
-| `sfx_fr_tri_voice_2.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 4.0 |
-| `sfx_fr_dip_voice_4.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 4.0 |
-| `sfx_fr_tri_voice_1.ogg` | [Calf And Cow.wav](https://freesound.org/s/69422/) | Benboncan | CC BY 4.0 |
-| `sfx_fr_tri_voice_4.ogg` | [Calf And Cow.wav](https://freesound.org/s/69422/) | Benboncan | CC BY 4.0 |
-| `sfx_fr_tri_happy_*.ogg` | [Calf And Cow.wav](https://freesound.org/s/69422/) | Benboncan | CC BY 4.0 |
+| `sfx_fr_tig_chuff_1.ogg` | [horse snort 2.wav](https://freesound.org/s/32043/) | ERH | CC BY 3.0 |
+| `sfx_fr_pen_call_1.ogg` | [Australian-WoodDuck1.wav](https://freesound.org/s/33393/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_call_3.ogg` | [Australian-WoodDuck1.wav](https://freesound.org/s/33393/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_call_2.ogg` | [Australian-WoodDuck3.wav](https://freesound.org/s/33395/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_chirp_1.ogg` | [20070506.rubber.duckies.02.wav](https://freesound.org/s/34592/) | dobroide | CC BY 3.0 |
+| `sfx_fr_pen_chirp_2.ogg` | [20070506.rubber.duckies.07.wav](https://freesound.org/s/34597/) | dobroide | CC BY 3.0 |
+| `sfx_fr_dra_voice_1.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_voice_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_voice_4.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_happy_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_tri_voice_3.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 3.0 |
+| `sfx_fr_tri_yawn_*.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 3.0 |
+| `sfx_fr_tri_voice_1.ogg` | [1192_cow_close.wav](https://freesound.org/s/57791/) | reinsamba | CC BY 3.0 |
+| `sfx_fr_tri_happy_1.ogg` | [1192_cow_close.wav](https://freesound.org/s/57791/) | reinsamba | CC BY 3.0 |
+| `sfx_fr_ban_hum_*.ogg` | [child_murmuring_a_tune.mp3](https://freesound.org/s/60155/) | morgantj | CC BY 3.0 |
+| `sfx_fr_tri_voice_2.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_tri_happy_2.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_dip_voice_4.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_tig_moan_*.ogg` | [jaguar.wav](https://freesound.org/s/97381/) | soundbytez | CC BY 3.0 |
 | `sfx_fr_all_lap_2.ogg` | [Dog Drinking Water.wav](https://freesound.org/s/115534/) | Puniho | CC BY 3.0 |
-| `sfx_fr_all_eggknock_3.ogg` | [BC dropping egg shells.wav](https://freesound.org/s/119883/) | cmusounddesign | CC BY 4.0 |
-| `sfx_fr_all_chewleaf_2.ogg` | [LETTUCE_SNAP_CRUNCH_LONG_002.wav](https://freesound.org/s/135462/) | JoelAudio | CC BY 4.0 |
-| `sfx_fr_dra_happy_*.ogg` | [Ferret](https://freesound.org/s/155115/) | J.Zazvurek | CC BY 4.0 |
+| `sfx_fr_pup_whine_1.ogg` | [DOGFX_BICHONFRISE_CRY 02.wav](https://freesound.org/s/121891/) | StephenSaldanha | CC BY 3.0 |
+| `sfx_fr_all_chewleaf_2.ogg` | [LETTUCE_SNAP_CRUNCH_LONG_002.wav](https://freesound.org/s/135462/) | JoelAudio | CC BY 3.0 |
+| `sfx_fr_all_stepbig_*.ogg` | [sh_Man_Running_Footsteps_On_Carpet.wav](https://freesound.org/s/140219/) | shall555 | CC BY 3.0 |
+| `sfx_fr_all_pebble_*.ogg` | [Bounce-SeaglassOnWood.WAV](https://freesound.org/s/177138/) | francisjanderson | CC BY 3.0 |
 | `sfx_fr_all_lap_1.ogg` | [dogdrinking.wav](https://freesound.org/s/216614/) | patrick1337 | CC BY 3.0 |
-| `sfx_fr_dra_voice_4.ogg` | [Otters Squeaking.wav](https://freesound.org/s/221761/) | Motion_S | CC BY 4.0 |
+| `sfx_fr_all_leaves_2.ogg` | [Footsteps on leaves.wav](https://freesound.org/s/235514/) | ceberation | CC BY 3.0 |
+| `sfx_fr_all_leaves_5.ogg` | [Footsteps on leaves.wav](https://freesound.org/s/235514/) | ceberation | CC BY 3.0 |
 | `sfx_fr_all_throw_*.ogg` | [Airy Whoosh (Left to Right).wav](https://freesound.org/s/243567/) | sonictechtonic | CC BY 3.0 |
-| `sfx_fr_tri_happy_2.ogg` | [Horse Nicker 2.wav](https://freesound.org/s/322449/) | GoodListener | CC BY 4.0 |
-| `sfx_fr_tig_roar_2.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 4.0 |
-| `sfx_fr_all_stroke_*.ogg` | [Scratching beard cheek with hand](https://freesound.org/s/353293/) | J.Zazvurek | CC BY 4.0 |
+| `sfx_fr_all_shakewater_2.ogg` | [dog steps around in water](https://freesound.org/s/243574/) | noctaro | CC BY 3.0 |
+| `sfx_fr_tri_happy_2.ogg` | [Horse Nicker 2.wav](https://freesound.org/s/322449/) | GoodListener | CC BY 3.0 |
+| `sfx_fr_tig_roar_2.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
+| `sfx_fr_all_stroke_*.ogg` | [Scratching beard cheek with hand](https://freesound.org/s/353293/) | J.Zazvurek | CC BY 3.0 |
+| `sfx_fr_all_brush_*.ogg` | [Scratching beard cheek with hand](https://freesound.org/s/353293/) | J.Zazvurek | CC BY 3.0 |
 | `sfx_fr_ban_oh_2.ogg` | [Clear Gasp of a little girl](https://freesound.org/s/363541/) | SkyRaeVoicing | CC BY 3.0 |
-| `sfx_fr_tig_chuff_2.ogg` | [20170507_horse.snort.wav](https://freesound.org/s/392307/) | dobroide | CC BY 4.0 |
-| `sfx_fr_all_leaves_3.ogg` | [LEAF-CRUNCH-MEDIUM.WAV](https://freesound.org/s/447792/) | Emerare | CC BY 4.0 |
-| `sfx_fr_all_leaves_2.ogg` | [LEAF-CRUNCH-FAST.WAV](https://freesound.org/s/447793/) | Emerare | CC BY 4.0 |
-| `sfx_fr_all_leaves_5.ogg` | [LEAF-CRUNCHES.WAV](https://freesound.org/s/447796/) | Emerare | CC BY 4.0 |
-| `sfx_fr_pen_call_*.ogg` | [Penguin Calls & Noises](https://freesound.org/s/463033/) | iamaviolin | CC BY 4.0 |
-| `sfx_fr_all_scratch_*.ogg` | [chin bristles beard scratching sound](https://freesound.org/s/561795/) | bogenseeberg | CC BY 3.0 |
-| `sfx_fr_pen_chirp_*.ogg` | [Chicks](https://freesound.org/s/572954/) | DrinkingWindGames | CC BY 4.0 |
-| `sfx_fr_all_shakefur_2.ogg` | [004 - Dog Shaking.wav](https://freesound.org/s/580214/) | Trashcan_Studios | CC BY 4.0 |
-| `sfx_fr_pup_whine_*.ogg` | [Dog Sounds](https://freesound.org/s/640743/) | iainmccurdy | CC BY 4.0 |
+| `sfx_fr_tig_chuff_2.ogg` | [20170507_horse.snort.wav](https://freesound.org/s/392307/) | dobroide | CC BY 3.0 |
 | `sfx_fr_dip_voice_1.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sfx_fr_dip_voice_2.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sfx_fr_dip_voice_3.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
