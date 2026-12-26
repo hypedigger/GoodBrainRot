@@ -260,8 +260,11 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         val b = md.body; laid += dt; md.childX = e3[0]; md.childY = e3[1]; md.childZ = e3[2]
         if (real) {
             // appelé, il s'arrête là où on le voit en entier, au-dessus des boutons : plus loin si le téléphone regarde devant
-            val dn = atan2(vm[6], sqrt(vm[2] * vm[2] + vm[10] * vm[10])) + atan(0.22f * tan(fov * 0.5f * RAD))
+            val dn = atan2(vm[6], sqrt(vm[2] * vm[2] + vm[10] * vm[10])) + atan((if (FRIENDS_NEW) 0.10f else 0.22f) * tan(fov * 0.5f * RAD))
             md.close = if (dn < 0.1f) 4.4f else ((e3[1] - 0.5f * plan.tall) / tan(min(dn, 1.4f))).coerceIn(2.5f, 4.4f); md.roam = 1.7f
+            // deux rangées de boutons : son coin à lui est toujours plus loin qu'elles, et il y retourne s'il est venu trop près
+            if (FRIENDS_NEW && md.mood != Mood.EGG) { md.roam = 1.1f; val hx = md.homeX - e3[0]; val hz = md.homeZ - e3[2]; val l = sqrt(hx * hx + hz * hz).coerceAtLeast(0.05f); if (l < md.close) { md.homeX = e3[0] + hx / l * md.close; md.homeZ = e3[2] + hz / l * md.close }
+                val bx = b.x - e3[0]; val bz = b.z - e3[2]; if (md.mood == Mood.IDLE && bx * bx + bz * bz < md.close * md.close * 0.56f) md.goTo(md.homeX, md.homeZ) }
             // devant soi, à plat ; téléphone presque à la verticale vers le sol : le haut de l'écran fait foi
             var fx = -vm[2]; var fz = -vm[10]; var l = sqrt(fx * fx + fz * fz); if (l < 0.25f) { fx = vm[1]; fz = vm[9]; l = sqrt(fx * fx + fz * fz) }
             if (l > 0.01f) { md.frontX = fx / l; md.frontZ = fz / l }
