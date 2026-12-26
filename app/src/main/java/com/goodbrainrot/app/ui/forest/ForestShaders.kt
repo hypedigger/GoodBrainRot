@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import com.goodbrainrot.app.ui.toy.ToyShaders
 
@@ -89,8 +89,21 @@ void main() {
     if (uKind > 6.5) { frag = vec4(vCol.rgb * uTint.rgb, 0.0); return; }
     vec3 n = normalize(vN); vec3 base = vCol.rgb * uTint.rgb; base *= base; float ao = vCol.a; float trans = 0.0;
     int m = int(vUV.x); float gloss = clamp(fract(vUV.x) * uMat.x, 0.0, 1.0); float sh; vec3 ob = vObj;
+    if (uKind > 0.5 && uKind < 1.5) {
+        // l'eau d'un étang, posée sur la scène renversée : on y voit d'autant plus le reflet qu'elle est rasante ; uMat.x : l'heure, uTint.r : le jour
+        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * vec2(0.22, 0.50) + vec2(uMat.x * 0.010, uMat.x * 0.016)); vec4 d = texture(uNoise, p * vec2(0.55, 1.5) - vec2(uMat.x * 0.014, uMat.x * 0.021));
+        float w = a.r * 0.6 + d.r * 0.4; float e = 1.0 - normalize(uEye - vWp).y; vec3 deep = mix(vec3(0.030, 0.050, 0.095), vec3(0.020, 0.115, 0.115), uTint.r); vec3 skyc = mix(vec3(0.15, 0.23, 0.46), vec3(0.42, 0.62, 0.56), uTint.r);
+        float line = smoothstep(0.035, 0.0, abs(w - 0.52)) * 0.55 + smoothstep(0.025, 0.0, abs(w - 0.60)) * 0.35; vec3 c = mix(deep, skyc, e * e * 0.55 + (w - 0.5) * 0.35) + skyc * line * 0.45;
+        c += uKeyCol * 0.05 * smoothstep(0.66, 0.74, w); float bank = smoothstep(0.90, 1.0, vCol.r); c = fogged(c, vWp);
+        frag = vec4(sqrt(aces(c)), clamp(0.80 - 0.26 * e + line * 0.30 + (w - 0.5) * 0.35, 0.25, 0.92) * (1.0 - 0.45 * bank)); return;
+    }
     if (uKind < -0.5) { m = int(-uKind - 0.5); gloss = uMat.x; ob = vWp; }      // tuyau souple : sa matière vient du genre
-    if (uKind > 5.5) {
+    if (uKind > 6.3) {
+        // la neige : des bosses douces, des creux bleus, quelques grains qui brillent
+        vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.21); vec4 d = texture(uNoise, p * 1.3 + 0.11, 0.6); base = mix(vec3(0.62, 0.70, 0.84), vec3(0.90, 0.93, 0.97), clamp(a.r * 0.8 + d.r * 0.35, 0.0, 1.0));
+        n = bump(n, a.r * 0.10 + d.g * 0.018, 0.55 / (1.0 + 40.0 * length(fwidth(p)))); sh = mix(1.0, dapple(vWp), 0.6); if (dot(p, p) < 12.0) { sh *= shadowSoft(vSh); ao *= contact(vWp, vec3(0.0, 1.0, 0.0)); }
+        base += step(0.93, d.g * 0.6 + d.a * 0.5) * 0.25 * smoothstep(0.012, 0.004, length(fwidth(p)));
+    } else if (uKind > 5.5) {
         // le sol : terre battue au milieu, mousse et litière de feuilles autour ; vCol.r : part de terre
         vec2 p = vWp.xz; vec4 a = texture(uNoise, p * 0.155); vec4 b = texture(uNoise, p.yx * 0.52 + 0.37, 0.7); vec4 d = texture(uNoise, p * 1.7 + 0.11, 1.0);
         float e = smoothstep(0.36, 0.64, vCol.r + (a.r - 0.5) * 0.55 + (b.g - 0.5) * 0.35);
@@ -277,5 +290,28 @@ void main() {
     const val FAR_FS = HEAD + """
 in vec2 vUV; in vec2 vP; uniform sampler2D uTex; uniform vec3 uTone; out vec4 frag;
 void main() { frag = vec4(texture(uTex, vUV).rgb * uTone, 0.0); }
+"""
+
+    /**
+     * Le carton d'un portrait, ou le verre de la loupe : [aPos] couvre trois fois le cadre, qui va de -1 à 1. Dedans, le fond et une profondeur
+     * vidée ; dehors, une profondeur fermée : ce qui dépasse du cadre ne se dessine pas. uCard : proportions du cadre, forme (0 carte, 1 ovale, 2 rond de verre), lumière.
+     */
+    const val CARD_VS = HEAD + "layout(location = 0) in vec2 aPos; uniform mat4 uVP; out vec2 vP;\nvoid main() { vP = aPos * 3.0; gl_Position = uVP * vec4(vP, 0.0, 1.0); }\n"
+    const val CARD_FS = HEAD + """
+in vec2 vP; uniform vec4 uCard; uniform vec3 uTone; out vec4 frag;
+float grain(vec2 p) { p = floor(p); return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+    vec2 a = uCard.xy; vec2 p = vP * a; float e;      // e : distance au bord, négative dedans (1 = la demi-hauteur du cadre)
+    if (uCard.z > 0.5) { float l = length(vP); e = (l - 1.0) * (uCard.z > 1.5 ? 1.0 : 0.5 * (a.x + a.y)); }
+    else { vec2 q = abs(p) - a + 0.11; e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.11; }
+    float px = max(fwidth(e), 1e-4);
+    if (uCard.z > 1.5) { if (e > 0.0) { gl_FragDepth = 0.0; frag = vec4(0.0); } else { gl_FragDepth = 1.0; frag = vec4(uTone, 0.0); } return; }
+    float edge = 0.055; float inner = e + edge; float cover = 1.0 - smoothstep(-px, px, e);
+    // le fond : un mur de studio, plus clair derrière la tête, une ombre dans les coins
+    float glow = 1.0 - smoothstep(0.1, 1.5, length(vP - vec2(-0.15, 0.30))); vec3 wall = uTone * (0.62 + 0.62 * glow); wall *= 0.985 + 0.03 * grain(p * 190.0); wall *= 1.0 - 0.45 * smoothstep(0.10, 0.0, -inner);
+    vec3 rim = vec3(0.955, 0.925, 0.860) * (0.90 + 0.10 * smoothstep(-edge, 0.0, -abs(e + edge * 0.5) * 1.0)) * (0.97 + 0.05 * grain(p * 160.0)); rim *= 0.90 + 0.14 * smoothstep(-1.0, 1.0, vP.y - vP.x * 0.4);
+    vec3 c = mix(wall, rim, smoothstep(-px, px, inner)) * uCard.w;
+    gl_FragDepth = inner < 0.0 ? 1.0 : 0.0; frag = vec4(c, cover);
+}
 """
 }

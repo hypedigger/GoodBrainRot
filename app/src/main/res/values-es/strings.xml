@@ -684,6 +684,7 @@
     <string name="arena_p_foam">Espuma de bombero</string>
     <string name="arena_p_hug">Superabrazo</string>
     <string name="arena_p_lullaby">Canción de cuna</string>
+    <string name="arena_p_snow">Bola de nieve</string>
     <string name="arena_k_tuft">Bumbo</string>
     <string name="arena_k_sprout">Pipín</string>
     <string name="arena_k_cyclo">Zibú</string>
@@ -694,7 +695,23 @@
     <string name="arena_k_prance">Mío</string>
     <string name="arena_k_drop">Gluby</string>
     <string name="arena_k_astro">Astrú</string>
+    <string name="arena_k_yeti">Yetú</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Misterios divertidos</string>
+    <string name="sleuth_listen">Escuchar</string>
+    <string name="sleuth_next">Seguir</string>
+    <string name="sleuth_notebook">Cuaderno</string>
+    <string name="sleuth_colours">Sílabas de colores</string>
+    <string name="sleuth_reread">Vuelve a leer</string>
+    <string name="sleuth_solved">¡Misterio resuelto!</string>
+    <string name="sleuth_again">Otro misterio</string>
+    <string name="sleuth_chapter">Capítulo %1$d</string>
+    <string name="sleuth_locked">Aún no está abierto</string>
+    <string name="sleuth_gift_glass">¡Una lupa preciosa!</string>
+    <string name="sleuth_gift_hat">¡Un gorro de detective!</string>
+    <string name="sleuth_gift_badge">¡Una insignia de detective!</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libros animados</string>
     <string name="bedtime_title">Cuento de la noche</string>

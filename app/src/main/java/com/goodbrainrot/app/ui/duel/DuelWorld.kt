@@ -1,8 +1,8 @@
 package com.goodbrainrot.app.ui.duel
 
-import com.goodbrainrot.app.ui.arena.puffy
-import com.goodbrainrot.app.ui.arena.rope
-import com.goodbrainrot.app.ui.arena.starEdge
+import com.goodbrainrot.app.ui.forest.puffy
+import com.goodbrainrot.app.ui.forest.rope
+import com.goodbrainrot.app.ui.forest.starEdge
 import com.goodbrainrot.app.ui.garden.MB
 import com.goodbrainrot.app.ui.garden.SMesh
 import com.goodbrainrot.app.ui.garden.SN

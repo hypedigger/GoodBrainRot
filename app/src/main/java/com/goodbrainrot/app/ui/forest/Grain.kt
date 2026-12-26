@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import android.opengl.GLES20
 import android.opengl.GLES30

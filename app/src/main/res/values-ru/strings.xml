@@ -685,6 +685,7 @@
     <string name="arena_p_foam">Пена пожарного</string>
     <string name="arena_p_hug">Обнимашки</string>
     <string name="arena_p_lullaby">Колыбельная</string>
+    <string name="arena_p_snow">Снежный ком</string>
     <string name="arena_k_tuft">Бумбо</string>
     <string name="arena_k_sprout">Пиппи</string>
     <string name="arena_k_cyclo">Зибу</string>
@@ -695,7 +696,23 @@
     <string name="arena_k_prance">Мио</string>
     <string name="arena_k_drop">Глюби</string>
     <string name="arena_k_astro">Астру</string>
+    <string name="arena_k_yeti">Йетту</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Весёлые загадки</string>
+    <string name="sleuth_listen">Послушать</string>
+    <string name="sleuth_next">Дальше</string>
+    <string name="sleuth_notebook">Блокнот</string>
+    <string name="sleuth_colours">Цветные слоги</string>
+    <string name="sleuth_reread">Прочитай ещё раз</string>
+    <string name="sleuth_solved">Загадка разгадана!</string>
+    <string name="sleuth_again">Новая загадка</string>
+    <string name="sleuth_chapter">Глава %1$d</string>
+    <string name="sleuth_locked">Ещё не открыто</string>
+    <string name="sleuth_gift_glass">Чудесная лупа!</string>
+    <string name="sleuth_gift_hat">Шляпа сыщика!</string>
+    <string name="sleuth_gift_badge">Значок сыщика!</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>
     <string name="bedtime_title">Вечерняя сказка</string>

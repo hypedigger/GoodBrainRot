@@ -1,4 +1,4 @@
-package com.goodbrainrot.app.ui.arena
+package com.goodbrainrot.app.ui.forest
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,8 +11,8 @@ class RigTest {
 
     @Test
     fun what_it_holds_leaves_the_face_clear() {
-        for ((i, foam) in Foam.entries.withIndex()) {
-            val n = Beast(Buddy(Kind.entries[(i * 3 + 2) % 10], i, Hat.NONE, foam), 1, 0.5f)
+        for (big in booleanArrayOf(false, true)) for ((i, foam) in Foam.entries.withIndex()) {      // le yéti, le plus large, les essaie toutes
+            val n = Beast(Buddy(if (big) Kind.YETI else Kind.entries[(i * 3 + 2) % 10], i, Hat.NONE, foam), 1, 0.5f)
             for (side in intArrayOf(-1, 1)) for (pose in 0..5) {
                 val s = sight(5f); val r = Rig(side).also { it.sight = s }
                 for (k in 0 until 90) {
