@@ -182,8 +182,14 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         fall(dt); if (dinoThere) breath(dt)
     }
     /** La gueule grande ouverte au-dessus d'elle, un temps d'arrêt, puis la langue, deux fois, de bas en haut. */
+    private val la = FloatArray(3); private val lb = FloatArray(3)
+    /** De combien la langue se tourne pour passer sur le visage, où que soit la tête. */
+    private fun lap(): Float {
+        dino.spot(RunDino.HEAD, 0f, 3.7f, 3.0f, la); dino.spot(RunDino.HEAD, 0f, 3.7f, 4.0f, lb); val head = atan2(lb[0] - la[0], lb[2] - la[2]); path.point(sim.s + sim.ahead + if (sim.course.pieceAt(max(0f, sim.s)).place.let { it == Place.GALLERY || it == Place.TURN }) 1.4f else 0.38f, sim.side, 0f, lb)
+        var w = atan2(lb[0] - la[0], lb[2] - la[2]) - head; while (w > PIF) w -= 2f * PIF; while (w < -PIF) w += 2f * PIF; return w.coerceIn(-1.9f, 1.9f)
+    }
     private fun feast() {
-        dino.stare = 1f; dino.low = 1.02f; dino.reach = 1f; dino.lids = 0f; var g = step01(0.35f, 0.75f, fin) * RunFear.jaws; for (n in 0..1) { val a = WET + n * LAP; val u = (fin - a + 0.16f) / 0.58f; if (u > 0f && u < 1f) { dino.tongue = step01(0f, 0.25f, u) * step01(1f, 0.75f, u); dino.curl = lerp(-1.05f, 0.35f, step01(0.15f, 0.85f, u)); dino.wag = -flank * 1.15f; g = 0.45f }; if (fin > a + 0.42f) g = 0.12f }
+        dino.stare = 1f; dino.low = 1.02f; dino.reach = 1f; dino.lids = 0f; var g = step01(0.35f, 0.75f, fin) * RunFear.jaws; for (n in 0..1) { val a = WET + n * LAP; val u = (fin - a + 0.16f) / 0.58f; if (u > 0f && u < 1f) { dino.tongue = step01(0f, 0.25f, u) * step01(1f, 0.75f, u); dino.curl = lerp(-1.05f, 0.12f, step01(0.15f, 0.95f, u)); dino.wag = lap(); g = 0.45f }; if (fin > a + 0.42f) g = 0.12f }
         dino.maw = g; if (fin > WET + 2f * LAP) { dino.lids = 0.45f }
     }
     /** Le corps se place pour que la tête soit là où il faut : sous le héros quand il le porte, au-dessus de lui à la fin. */
