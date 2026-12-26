@@ -134,13 +134,13 @@ SOURCES = {
     "398944": ("carroll27", "151920_carroll27_exhale_mono.aif", "CC0", "dev"),
     "399663": ("SoundsForHim", "Knock on door #1.MP3", "CC0", "dev"),
     "399664": ("SoundsForHim", "Knock on door #3.MP3", "CC0", "dev"),
+    "401825": ("jochen1988", "CatPurr.wav", "CC0", "dev"),
     "405114": ("monte32", "WoodType_1_Footstep_Sneakers.wav", "CC0", "dev"),
     "406643": ("tlcolbe", "Blowing Out Candle_harsh.wav", "CC0", "dev"),
     "406645": ("tlcolbe", "Blowing Out Candle_bigger breath.wav", "CC0", "dev"),
     "406648": ("tlcolbe", "Blowing Out Candle_more airy.wav", "CC0", "dev"),
     "406665": ("tlcolbe", "Head dunk into bathtub_big water splash.wav", "CC0", "dev"),
     "406668": ("tlcolbe", "Head dunk into bathtub_medium water splash.wav", "CC0", "dev"),
-    "406814": ("ruthdt98", "dog snoring.wav", "CC0", "dev"),
     "415107": ("steffcaffrey", "catwhirr.wav", "CC0", "dev"),
     "416642": ("FunWithSound", "Baby Gibberish 22.wav", "CC0", "dev"),
     "416659": ("FunWithSound", "Baby Gibberish - Ooh.wav", "CC0", "dev"),
@@ -266,7 +266,7 @@ SOUNDS = [
     ("all_crateknock", ACTION, [c("399663", .8, 1.4, 1.08, hp=80, fo=.12), c("399663", 1.4, 2.05, 1.08, hp=80, fo=.15), c("399664", 2.31, 2.95, 1.08, hp=80, fo=.12)]),
     ("all_crateopen", ACTION, [c("349268", .29, 1.1, hp=80, fo=.2), [c("349265", .35, 1.05, hp=80, fo=.2), c("349272", .32, 1.0, 1.06, hp=90, g=-5, at=.34, fo=.2)]]),
     # ------------------------------------------------------------------ rest
-    ("all_snore", SOFT, [c("406814", 6.35, 7.2, .8, hp=110, lp=5000, nr=12, fi=.03, fo=.15), c("196255", 7.6, 8.72, .92, hp=110, nr=6, fi=.012, fo=.15)]),
+    ("all_snore", SOFT, [[c("398944", .2, 1.5, .95, hp=110, lp=4000, nr=8, fi=.15, fo=.35), c("401825", 7.75, 8.55, .8, hp=80, lp=1500, g=-6, at=.1, nr=8, fi=.2, fo=.35)], c("196255", 7.6, 8.72, .92, hp=110, nr=6, fi=.012, fo=.15)]),
     ("all_sniff", ACTION - 3, [c("331449", .23, .72, hp=300, nr=12, fo=.04), c("331449", 1.99, 2.55, hp=200, nr=10, fo=.05), c("126037", .84, 1.42, hp=250, nr=12, fo=.04), c("353107", 1.53, 2.08, hp=160, nr=6, fo=.05)]),
     ("all_sparkle", SOFT, ["sparkle:1", "sparkle:2"]),
 ]
