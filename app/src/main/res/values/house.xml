@@ -61,6 +61,8 @@
     <string name="house_w_lanterns">Lanterns</string>
     <string name="house_w_flag">Flag</string>
     <string name="house_w_pannier">Basket</string>
+    <string name="house_w_cat">Cat</string>
+    <string name="house_w_dog">Dog</string>
     <string name="house_more_left">See the left of the house</string>
     <string name="house_more_right">See the right of the house</string>
 </resources>

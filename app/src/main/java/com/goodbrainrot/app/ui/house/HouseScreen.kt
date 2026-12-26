@@ -161,6 +161,13 @@ fun HouseScreen(onBack: () -> Unit) {
                     if (up && !moved) scene.touch(d.position.x / size.width, d.position.y / size.height)
                     return@awaitEachGesture
                 }
+                // sur un animal, le doigt caresse tant qu'il reste posé ; juste touché, il propose ses pelages
+                if (scene.pat(d.position.x / size.width, d.position.y / size.height)) {
+                    d.consume(); Haptics.tap(context); var way = 0f
+                    while (!up) { val c = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; val v = c.position - last; scene.stroke(v.x / size.width, v.y / size.height); way += v.getDistance(); if (way > far) { way = 0f; moved = true; Haptics.tap(context) }; if (!moved) moved = (c.position - d.position).getDistance() > slop; last = c.position; up = !c.pressed }
+                    if (up && !moved) scene.patted()?.let { q -> main.post { clear(); paint = q } }
+                    return@awaitEachGesture
+                }
                 // un doigt qui glisse change de pièce ; un doigt posé touche, sans attendre qu'il se relève
                 withTimeoutOrNull(130L) { while (!up && !moved) { val c = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; last = c.position; up = !c.pressed; moved = (last - d.position).getDistance() > slop } }
                 if (!moved) scene.touch(d.position.x / size.width, d.position.y / size.height)
@@ -188,7 +195,7 @@ fun HouseScreen(onBack: () -> Unit) {
             // (pendant que la barre s'efface, elle montre encore le dernier meuble regardé, mais n'achète plus rien)
             val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
         AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
-            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
+            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(if (HousePets.isPet(w)) HousePets.coats(w)[k].dot else HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
             if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
         }
@@ -234,6 +241,7 @@ private suspend fun sound(p: Piece) {
         Piece.RACER -> SoundEngine.playRealHorn(1.18f)
         Piece.PEGBOARD -> for (k in 1..3) { Sfx.play("rl_metal_$k", 0.4f, 1.1f); delay(160) }
         Piece.PODIUM, Piece.SCOPE -> SoundEngine.playMagic()
+        Piece.CAT, Piece.DOG -> SoundEngine.playUi()                    // (leurs voix attendent d'être choisies)
         Piece.PANNIER -> { SoundEngine.playVvTick(0.8f); delay(1450); SoundEngine.playZenPop() }
     }
 }

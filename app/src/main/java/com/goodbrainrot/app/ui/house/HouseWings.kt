@@ -51,6 +51,9 @@ internal class HouseWings(private val h: HouseScene) {
         Piece.PANNIER -> HouseWingToys.soft(hue, six = 0xE8604E, seven = 0xF0B24A)
         Piece.BEANBAG -> HouseWingToys.soft(hue, zeroGloss = 0.16f)
         Piece.SLIDE, Piece.RING, Piece.BALLOON -> HouseWingToys.soft(hue, zeroGloss = 0.5f, one = mix(hue.main, 0xFFFFFF, 0.35f))
+        // (la couleur choisie est celle du pelage ; le panier, lui, reste d'osier)
+        Piece.CAT -> HouseWingToys.soft(HouseToys.HUES[0], zero = 0xF0A193, zeroGloss = 0.12f, one = 0xF7EDE0, three = 0xC79A66, six = 0xA9DDEE, sixGloss = 0.9f)
+        Piece.DOG -> HouseWingToys.soft(HouseToys.HUES[1], zero = 0x6FB0A8, zeroGloss = 0.12f, one = 0xF7EDE0, three = 0xB98A58, six = 0xA9DDEE, sixGloss = 0.9f)
         else -> if (t.p.ordinal >= Piece.BEANBAG.ordinal) HouseWingToys.soft(hue) else null
     }
     private fun mix(a: Int, b: Int, k: Float): Int { fun c(s: Int) = ((a shr s and 255) + ((b shr s and 255) - (a shr s and 255)) * k).toInt() shl s
@@ -98,6 +101,7 @@ internal class HouseWings(private val h: HouseScene) {
         Piece.PARASOL -> t.spinV += 5f
         Piece.BALLOON, Piece.TYRES -> t.hopV = 2.9f
         Piece.SCOPE -> t.spinV = 0f
+        Piece.CAT, Piece.DOG -> h.pets.of(t.p)?.call()
         else -> Unit
     } }
 
@@ -136,10 +140,17 @@ internal class HouseWings(private val h: HouseScene) {
         for (k in 0..8) { g.at(-14.16f - 2.2f * k, 0.09f, 0f); g.toy(s, HouseWingToys.LAWN, LAWN); if (k < 9) { g.at(15.22f + 2.2f * k, 0.09f, 0f, PI.toFloat()); g.at(15.22f + 2.2f * k, 0.09f, 0f); g.toy(s, HouseWingToys.LAWN, LAWN) } }
         for (k in 0..3) { g.at(-14.62f - 3.2f * k, 0.09f, HouseRoad.OUT); g.toy(s, HouseWingToys.DRIVE, STONE) }
         for (k in 0..4) { g.at(5.6f + 2.12f * k, -0.12f, -2.05f - 0.12f * (k % 2), scale = 1.0f + 0.10f * (k % 2)); g.toy(s, HouseWingToys.HEDGE, HEDGE) }
+        climbs(s)
         // le garage : son plafond et son toit
         for (r in arrayOf(Room.GARAGE, Room.STAND)) { g.at(r.x, STOREY, 0f); g.toy(s, HouseToys.FLOOR, CREAM); g.toy(s, HouseWingToys.GROOF, ROOF) }
     }
-    fun hatch(s: ToySink) { g.at(HOLE_X, 0f, 0f); g.toy(s, HouseWingToys.HATCH, WOOD) }
+    /** La trappe de l'escalier, qui se lève quand un animal passe ; sa charnière est à gauche, contre le mur. */
+    fun hatch(s: ToySink) { val a = 1.50f * smooth(h.pets.open); if (a > 0.01f) { g.at(HOLE_X, 0.003f, 0f); g.toy(s, HousePetToys.PIT, WOOD) }; g.at(HOLE_X - 0.38f + 0.38f * cos(a), 0.38f * sin(a), 0f, roll = a); g.toy(s, HouseWingToys.HATCH, WOOD) }
+    /** Le poteau à griffer, du rez-de-chaussée au bord du toit, et le palier sous l'échelle. */
+    private fun climbs(s: ToySink) {
+        for (k in 0..1) { g.at(0f, k * STOREY + 0.05f, HD + 0.055f, squash = 0.985f); val m = g.m; m[0] = 1f; m[10] = 1f; g.toy(s, HousePetToys.SISAL, SISAL); g.at(0f, k * STOREY + 0.05f, HD + 0.055f); g.toy(s, HousePetToys.CAP, WOOD) }
+        g.at(0f, 2 * STOREY - 0.02f, HD + 0.055f); g.toy(s, HousePetToys.CAP, WOOD); g.at(-0.87f, HouseTrail.PLANK, HouseTrail.PLANK_Z - 0.03f); g.toy(s, HousePetToys.PLANK, WOOD)
+    }
 
     /** Les murs, le sol et le plafond d'une pièce nouvelle ; la lumière et le papier peint sont déjà réglés. */
     fun shell(s: ToySink, r: Room) { when (r) {
@@ -162,7 +173,7 @@ internal class HouseWings(private val h: HouseScene) {
         Room.CABIN -> {
             g.at(0f, r.y, 0f); g.toy(s, HouseWingToys.PERCH, WOOD); s.vec("uPat", 1f, 0.20f, 1f, 1.7f); rgb(s, "uPatC", 0xA87650, 0.42f); g.at(0f, r.y, -HouseWingToys.CD + 0.02f); g.toy(s, HouseWingToys.DENBACK, WOODEN); s.vec("uPat", 0f)
             for (e in intArrayOf(-1, 1)) { g.at(e * HouseWingToys.CW, r.y, 0f); g.toy(s, HouseWingToys.DENSIDE, WOODEN) }; g.at(0f, r.y, 0f); g.toy(s, HouseWingToys.DENROOF, DEN)
-            g.at(-1.12f, 2 * STOREY + 0.02f, HD + 0.10f); g.toy(s, HouseWingToys.LADDER, WOOD)
+            g.at(LADDER_X, 2 * STOREY + 0.02f, HD + 0.10f); g.toy(s, HouseWingToys.LADDER, WOOD)
         }
         else -> Unit
     } }
@@ -226,6 +237,7 @@ internal class HouseWings(private val h: HouseScene) {
             Piece.LANTERNS -> { one(HouseWingToys.STRING); for (q in 0..4) { val lx = -1.12f + 0.56f * q; part(HouseWingToys.LANTERN, lx, HouseWingToys.garland(lx), 0f, roll = 0.07f * sin(time * 1.1f + q) + 0.4f * h.bump(st, 1.4f) * sin(st * 9f + q)) } }
             Piece.FLAG -> { one(HouseWingToys.FLAGPOLE); part(HouseWingToys.FLAG, 0.02f, 0.80f, 0f, yaw = 0.30f * sin(time * 1.4f) + 0.5f * h.bump(st, 1.8f) * sin(st * 11f), roll = 0.04f * sin(time * 2.3f)) }
             Piece.PANNIER -> { one(HouseWingToys.HOIST); val l = 0.62f + 0.95f * t.open; g.at(x, y - 0.09f, z, scale = k, squash = l); val m = g.m; m[0] = k; m[10] = k; m[5] = l * k; g.toy(s, HouseWingToys.ROPE, pal); part(HouseWingToys.PANNIER, 0f, -0.09f - l - 0.32f, 0f, yaw = 0.3f * sin(time * 0.7f), roll = 0.04f * sin(time * 1.6f)) }
+            Piece.CAT, Piece.DOG -> { val e = if (t.p == Piece.CAT) 0.86f else 1f; part(HousePetToys.BASKET, HousePet.HOME_X, 0f, 0f, scale = e * (1f + 0.3f * t.sq)); part(HousePetToys.BOWL, HousePet.BOWL_X, 0f, HousePet.BOWL_Z, scale = if (t.p == Piece.CAT) 0.92f else 1.08f) }
             else -> Unit
         }
     }
@@ -258,11 +270,12 @@ internal class HouseWings(private val h: HouseScene) {
     }
     private fun rgb(s: ToySink, n: String, c: Int, w: Float) = s.vec(n, (c shr 16 and 255) / 255f, (c shr 8 and 255) / 255f, (c and 255) / 255f, w)
 
-    private companion object {
-        const val HOLE_X = -3.77f; const val JUKE = 5.6f; const val KART = 0.47f
+    internal companion object {
+        const val HOLE_X = -3.77f; const val LADDER_X = -1.12f; const val JUKE = 5.6f; const val KART = 0.47f
         /** « Ah ! vous dirai-je, maman », pour le juke-box ; 0 : un silence. */
         val TUNE = intArrayOf(60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0)
         val EARTH = palette(0x9C6F4E to 0.05f)
+        val SISAL = palette(0xFFFFFF to 0.1f, 0xFFFFFF to 0.1f, 0xFFFFFF to 0.1f, 0xDABF96 to 0.10f)
         val LAWN = palette(0x79C267 to 0.14f, 0xF7E9A0 to 0.2f)
         val HEDGE = palette(0x5FAE60 to 0.16f, 0xF4A6B4 to 0.25f)
         val STONE = palette(0xC9BDB2 to 0.12f, 0xE0D6CA to 0.14f)

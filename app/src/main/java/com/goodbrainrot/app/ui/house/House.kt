@@ -78,7 +78,11 @@ internal enum class Piece(price: Int, val room: Room, val nameRes: Int, val x: F
     SCOPE(180, Room.CABIN, R.string.house_w_scope, 0.62f, 0f, -0.20f, 0.40f, 0f, 0.98f, 2),
     LANTERNS(90, Room.CABIN, R.string.house_w_lanterns, 0f, 1.62f, 0.30f, 1.30f, -0.56f, -0.10f, 3),
     FLAG(60, Room.CABIN, R.string.house_w_flag, 0.30f, 2.36f, 0.10f, 0.34f, 0.10f, 1.08f, 0),
-    PANNIER(130, Room.CABIN, R.string.house_w_pannier, 2.02f, 1.36f, 0.62f, 0.20f, -1.20f, 0.05f, 1);
+    PANNIER(130, Room.CABIN, R.string.house_w_pannier, 2.02f, 1.36f, 0.62f, 0.20f, -1.20f, 0.05f, 1),
+
+    // les animaux : leur panier et leur gamelle, à une place fixe ; eux vont où ils veulent
+    CAT(0, Room.LIVING, R.string.house_w_cat, 1.02f, 0f, -0.16f, 0.46f, 0f, 0.29f, 0),
+    DOG(240, Room.KITCHEN, R.string.house_w_dog, 0.02f, 0f, -0.12f, 0.50f, 0f, 0.29f, 0);
 
     val item = Rewards.Item("house_" + name.lowercase(), price)
     val price: Int get() = item.price
