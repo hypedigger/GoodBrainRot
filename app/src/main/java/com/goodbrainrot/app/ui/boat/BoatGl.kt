@@ -371,7 +371,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     }
 
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
-        viewW = max(w, 1); viewH = max(h, 1)
+        viewW = max(w, 1); viewH = max(h, 1); world.aspect = viewW.toFloat() / viewH
         // échelle de départ : plein écran jusqu'à ~1,6 Mpx, sinon 3/4 (l'adaptation fait le reste)
         scale = if (Quality.light) 0.625f else if (viewW.toLong() * viewH > 1_700_000L && !Quality.fine) 0.75f else 1f
         startScale = scale; skip = true; ups = 0; workAcc = 0f; workN = 0; slowN = 0; fastN = 0
@@ -517,7 +517,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniform2f(lMat, 0.55f, 0f)
         litMesh(boatVbo, boatCount)
         w.race?.let { race(it, fx, fz) }
-        pickups(fx, fz)
+        if (!w.podium.on) pickups(fx, fz)
         GLES20.glDisableVertexAttribArray(lPos); GLES20.glDisableVertexAttribArray(lNrm); GLES20.glDisableVertexAttribArray(lCol); GLES20.glDisableVertexAttribArray(lAnc)
 
         // --- eau
@@ -561,7 +561,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glDepthMask(false)
         quad(sPos)
         // --- bulles turbo (transparentes), puis gouttes
-        bubbles()
+        if (!w.podium.on) bubbles()
         particles(th)
         GLES20.glDepthMask(true)
         GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_BLEND)
@@ -589,7 +589,8 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     /** Adversaires, caisses et bonus en cours (programme éclairé déjà actif ; [model] : la pose du bateau de l'enfant). */
     private fun race(race: BoatRace, fx: Float, fz: Float) {
         val w = world; val t = w.time
-        System.arraycopy(model, 0, hull, 0, 16); gear(race.me, t)
+        val show = w.podium.on
+        System.arraycopy(model, 0, hull, 0, 16); if (!show) gear(race.me, t)
         for (r in race.rivals) {
             val dx = r.x - w.camX; val dz = r.z - w.camZ
             // (juste contre la caméra, il boucherait la vue)
@@ -602,8 +603,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
                 Matrix.translateM(part, 0, hull, 0, 0f, BoatFleet.FAN_Y, BoatFleet.FAN_Z); Matrix.rotateM(part, 0, (t * 1100f) % 360f, 0f, 0f, 1f)
                 GLES20.glUniformMatrix4fv(lModel, 1, false, part, 0); litMesh(fanVbo, fanCount)
             }
-            gear(r, t)
+            if (!show) gear(r, t)
         }
+        if (show) { podium(w.podium, t); return }
         GLES20.glUniform2f(lMat, 0.12f, 0f)
         for (k in 0 until BoatItems.n) {
             val back = race.crateWait[k]; if (back > 0.35f) continue
@@ -626,6 +628,30 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             val s = min(1f, min((BoatItems.WAVE_T - left) * 3f, left * 2f))
             Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, 0.05f, z); Matrix.rotateM(part, 0, BoatTrack.heading(i) * 57.29578f, 0f, 1f, 0f); Matrix.scaleM(part, 0, 1f, max(s, 0.05f), 1f)
             prop(BoatProps.WAVE, part)
+        }
+    }
+
+    /** Le quai du podium, ses drapeaux, et les dauphins qui saluent le quatrième quand c'est l'enfant. */
+    private fun podium(p: BoatPodium, t: Float) {
+        GLES20.glUniform2f(lMat, 0.05f, 1f)
+        Matrix.setIdentityM(hull, 0); Matrix.translateM(hull, 0, p.ox, 0f, p.oz); Matrix.rotateM(hull, 0, p.face * 57.29578f, 0f, 1f, 0f)
+        prop(BoatProps.PODIUM, hull)
+        GLES20.glUniform2f(lMat, 0.05f, 0f)
+        val q = BoatPodium.POLES
+        for (i in q.indices step 3) {
+            Matrix.translateM(part, 0, hull, 0, q[i], q[i + 2] - 0.04f, q[i + 1])
+            Matrix.rotateM(part, 0, -24f + 14f * sin(t * 2.6f + i) + 6f * sin(t * 5.7f + i * 2f), 0f, 1f, 0f)
+            Matrix.scaleM(part, 0, 1f, 1f, 1f + 0.8f * sin(t * 4.3f + i)); prop(BoatProps.FLAG, part)
+        }
+        if (p.child != 3) return
+        GLES20.glUniform2f(lMat, 0.22f, 0f)
+        for (e in -1..1 step 2) {
+            // deux dauphins bondissent en arc, l'un après l'autre, de part et d'autre du bateau de l'enfant
+            val u = (t * 0.72f + (if (e > 0) 0.5f else 0f)) % 1f; val a = u * 1.6f; if (a >= 1f) continue
+            val lx = e * (5.6f - 2.6f * a); val lz = 7.2f; val x = p.wx(lx, lz); val z = p.wz(lx, lz)
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, -0.9f + 9.2f * a * (1f - a), z)
+            Matrix.rotateM(part, 0, p.face * 57.29578f - e * 90f, 0f, 1f, 0f); Matrix.rotateM(part, 0, -62f + 124f * a, 1f, 0f, 0f)
+            prop(BoatProps.DOLPHIN, part)
         }
     }
 
@@ -846,10 +872,11 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             val kind = w.pGlow[i]
             val puff = kind > 1.5f
             partArr[o++] = w.pX[i]; partArr[o++] = w.pY[i]; partArr[o++] = w.pZ[i]
-            partArr[o++] = w.pSize[i] * (if (puff) 0.8f + 1.9f * u else if (kind > 0.5f) 2.6f - 1.2f * u else 1f - 0.4f * u)
+            partArr[o++] = w.pSize[i] * (if (puff) 0.8f + 1.9f * u else if (kind > 0.5f) 2.6f - 1.2f * u else if (kind == BoatWorld.PAPER) 1f else 1f - 0.4f * u)
             partArr[o++] = w.pR[i]; partArr[o++] = w.pG[i]; partArr[o++] = w.pB[i]
-            partArr[o++] = if (puff) (1f - u) * min(1f, u * 6f) * 0.50f else 0.30f + 0.70f * (1f - u * u)
-            partArr[o++] = kind; partArr[o++] = (i * 0.61803f) % 1f
+            val paper = kind == BoatWorld.PAPER
+            partArr[o++] = if (puff) (1f - u) * min(1f, u * 6f) * 0.50f else if (paper) min(1f, (1f - u) * 5f) else 0.30f + 0.70f * (1f - u * u)
+            partArr[o++] = kind; partArr[o++] = if (paper) i * 1.7f + w.pLife[i] * (3f + i % 5) else (i * 0.61803f) % 1f
             n++
         }
         if (n == 0) return

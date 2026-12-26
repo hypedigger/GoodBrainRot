@@ -32,6 +32,8 @@ internal class BoatWorld(
 ) {
     companion object {
         const val MAXP = 2000
+        /** Genre d'une goutte qui est un papier de fête (voir pGlow et PART_FS). */
+        const val PAPER = 0.25f
         const val MAXS = 420
         const val MAXW = 120
         /** Couleurs des paliers de turbo (0 = pas encore chargé) : blanc, vert citron, or, rose vif. */
@@ -170,6 +172,14 @@ internal class BoatWorld(
     private var wNext = 0; private var wAcc = 0f
     private var ringT = 9f; private var ringX = 0f; private var ringZ = 0f
 
+    // --- le podium après l'arrivée
+    val podium = BoatPodium()
+    /** Demande de podium (posée par l'écran après l'arrivée, appliquée par le fil de rendu). */
+    @Volatile var podiumRequested = false
+    /** Largeur sur hauteur de l'image (écrit par le rendu) : la caméra du podium s'y adapte. */
+    @Volatile var aspect = 1.8f
+    private var slipAcc = 0f
+
     init { BoatTrack.ensure(); BoatPickups.ensure(); reset() }
 
     private fun startTime() = if (race != null) BoatRace.START_T else 1.4f
@@ -181,6 +191,7 @@ internal class BoatWorld(
     }
 
     fun reset() {
+        podium.stop(); podiumRequested = false
         respawnStars(); lastStars = 0
         driftArmed = false; driftSteer = 0f; graze = 0f; autoPick = 0
         steerRaw = 0f; fovKick = 0f
@@ -207,6 +218,51 @@ internal class BoatWorld(
         return t * t * (3f - 2f * t)
     }
 
+    // ------------------------------------------------------------------ le podium
+
+    private fun stepPodium(race: BoatRace, dt: Float) {
+        val p = podium; val before = p.t; p.step(dt, time, aspect)
+        for (k in 0 until 4) {
+            val b = race.all[p.order[k]]
+            if (b === race.me) { x = p.x[k]; y = p.y[k]; z = p.z[k]; yaw = p.yaw[k]; pitch = p.pitch[k]; roll = p.roll[k]; b.x = x; b.z = z }
+            else (b as BoatRival).let { it.x = p.x[k]; it.y = p.y[k]; it.z = p.z[k]; it.yaw = p.yaw[k]; it.pitch = p.pitch[k]; it.roll = p.roll[k] }
+            if (p.gliding[k]) stamp(p.x[k] - sin(p.yaw[k]) * 1.7f, p.z[k] - cos(p.yaw[k]) * 1.7f, 0.85f, 7f * dt, 0f)
+        }
+        // les bonds (gerbe au départ, choc à l'arrivée) ; la fête commence quand le vainqueur est en place
+        vHead = p.face; speed = 0f
+        for (k in 0 until 3) {
+            val up = p.landing(k) - 0.60f
+            if (before < up && p.t >= up) { burst(p.x[k], 0.2f, p.z[k], 90, 3.6f, 4.6f, 0); stamp(p.x[k], p.z[k], 1.9f, 1f, 1f); BoatSound.hop() }
+            if (before < p.landing(k) && p.t >= p.landing(k)) { burst(p.x[k], p.y[k] - 0.1f, p.z[k], 24, 2.6f, 1.4f, 0); BoatSound.land(); BoatSound.star(5 - 2 * k) }
+        }
+        if (before < BoatPodium.CHEER && p.t >= BoatPodium.CHEER) {
+            BoatSound.lap(true)
+            for (e in -1..1 step 2) for (i in 0 until 110) {
+                val lx = 6.1f * e; val lz = 1.4f
+                slip(lx, 1.6f, lz, -e * (1.4f + 4.2f * rf()), 6.5f + 4.5f * rf(), (rf() - 0.35f) * 3.2f)
+            }
+            // et, pour l'enfant, sa propre pluie de papiers, où qu'il soit
+            for (i in 0 until 70) slip(p.lx(x, z) + (rf() - 0.5f) * 5f, y + 3.6f + 1.8f * rf(), p.lz(x, z) - 0.6f + (rf() - 0.7f) * 2.4f, (rf() - 0.5f) * 1.2f, 0.6f * rf(), (rf() - 0.5f) * 1.2f)
+        }
+        if (p.t > BoatPodium.CHEER) {
+            slipAcc += dt * (if (p.t < BoatPodium.DUR) 34f else 12f)
+            while (slipAcc >= 1f) { slipAcc -= 1f; val lx = (rf() - 0.5f) * 14f; val lz = -2.5f + 9f * rf(); slip(lx, 7.6f + 1.5f * rf(), lz, (rf() - 0.5f) * 0.8f, -0.4f, (rf() - 0.5f) * 0.8f) }
+            // le quatrième retombe dans l'eau à chaque bond : de l'écume autour de lui
+            if (p.child == 3) { stamp(x, z, 1.7f, 1.6f * dt, 1f) }
+        }
+        fly(dt)
+        camX = p.cam[0]; camY = p.cam[1]; camZ = p.cam[2]; tgtX = p.cam[3]; tgtY = p.cam[4]; tgtZ = p.cam[5]; camRoll = 0f; camFov = p.fov
+        BoatSound.update(0.10f, 0f, 0f)
+    }
+
+    /** Un papier de fête : lancé dans le repère du quai, il plane en tournant. */
+    private fun slip(lx: Float, py: Float, lz: Float, vx: Float, vy: Float, vz: Float) {
+        val p = podium; val c = cos(p.face); val s = sin(p.face); val px = p.wx(lx, lz); val pz = p.wz(lx, lz)
+        emit(px, py, pz, vx * c + vz * s, vy, -vx * s + vz * c, 2.6f + 1.6f * rf(), 0.085f + 0.05f * rf(), 0, PAPER)
+        val i = (pNext + MAXP - 1) % MAXP; val k = rnd.nextInt(5) * 3
+        pR[i] = BoatPodium.PAPER[k]; pG[i] = BoatPodium.PAPER[k + 1]; pB[i] = BoatPodium.PAPER[k + 2]
+    }
+
     // ------------------------------------------------------------------ pas de simulation
     fun step(dtIn: Float) {
         val dt = if (dtIn > 0.05f) 0.05f else dtIn
@@ -214,6 +270,16 @@ internal class BoatWorld(
         if (resetRequested) { resetRequested = false; reset() }
         if (paused || dt <= 0f) return
         time += dt
+        if (race != null) {
+            if (podiumRequested) {
+                podiumRequested = false
+                if (race.result > 0 && !podium.on) {
+                    podium.start(race.result, BoatPodium.ranked(race)); boost = 0f; flash = 0f; slipAcc = 0f
+                    for (i in 0 until MAXP) pTtl[i] = 0f
+                }
+            }
+            if (podium.on) { stepPodium(race, dt); return }
+        }
         val n = BoatTrack.n
         val cruise = tu.cruise
         idx = BoatTrack.nearest(x, z, idx)
@@ -908,13 +974,19 @@ internal class BoatWorld(
             ringT += dt
             stamp(ringX, ringZ, 1.2f + ringT * 7.5f, 10f * (1f - ringT / 0.5f) * dt, 1f)
         }
-        // vol des gouttes
+        fly(dt)
+    }
+
+    /** Vol des gouttes, des embruns et des papiers. */
+    private fun fly(dt: Float) {
         for (i in 0 until MAXP) {
             if (pLife[i] >= pTtl[i]) continue
             pLife[i] += dt
             val mist = pGlow[i] > 1.5f       // brume : légère, freinée par l'air
-            pVy[i] -= (if (mist) 6.5f else 13f) * dt
-            val d = 1f - dt * (if (mist) 1.7f else 0.6f)
+            val paper = pGlow[i] == PAPER
+            pVy[i] -= (if (paper) 5.2f else if (mist) 6.5f else 13f) * dt
+            val d = 1f - dt * (if (mist) 1.7f else if (paper) 1.3f else 0.6f)
+            if (paper) pVy[i] *= 1f - 2.6f * dt
             pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt; pZ[i] += pVz[i] * dt
             pVx[i] *= d; pVz[i] *= d
             if (pY[i] < -0.25f) pTtl[i] = 0f

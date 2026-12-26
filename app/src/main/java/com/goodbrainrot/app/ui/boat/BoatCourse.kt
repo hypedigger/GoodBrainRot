@@ -19,7 +19,9 @@ internal class BoatCourse(
     /** Le pays derrière les berges : vrai = un plateau (gorges), faux = le large. */
     val inland: Boolean = false,
     /** Arches de pierre au-dessus du chenal (m depuis le départ). */
-    val arches: FloatArray = floatArrayOf()
+    val arches: FloatArray = floatArrayOf(),
+    /** Le quai du podium : rive (-1 gauche, +1 droite) et mètre, là où rien ne gêne et où le soleil l'éclaire de face. */
+    val podium: FloatArray = floatArrayOf(1f, 20f)
 )
 
 internal object BoatCourses {

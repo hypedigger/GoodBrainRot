@@ -20,6 +20,7 @@
     <string name="activity_boat">Turbo Barca</string>
     <string name="boat_minimap">Minimappa</string>
     <string name="boat_starfish_count">Stelle marine: %1$d su %2$d</string>
+    <string name="boat_podium_skip">Vedi il risultato</string>
     <string name="boat_minimap_desc">Mappa del circuito</string>
     <string name="boat_controls">Comandi</string>
     <string name="boat_controls_turn">Sterzo + doppio tocco per derapare</string>
