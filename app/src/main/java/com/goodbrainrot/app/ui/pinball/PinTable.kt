@@ -69,7 +69,7 @@ internal class PinTable(
         const val LANE = 4.1f; const val LANE_TOP = 13f
         const val LANE_X = 4.58f; const val LANE_Y = 1.6f
 
-        fun of(t: PinTheme, rules: PinRules): PinTable = when (t) { PinTheme.LAGOON -> lagoon(rules.gap); PinTheme.GREENHOUSE -> lagoon(rules.gap); PinTheme.WORKSHOP -> lagoon(rules.gap) }
+        fun of(t: PinTheme, rules: PinRules): PinTable = when (t) { PinTheme.LAGOON -> lagoon(rules.gap); PinTheme.GREENHOUSE -> greenhouse(rules.gap); PinTheme.WORKSHOP -> workshop(rules.gap) }
 
         /** De l'axe de la table à l'axe d'un batteur, pour un écart [gap] entre les deux bouts. */
         fun reach(gap: Float) = gap / 2f + Flipper.TIP + Flipper.LEN * cos(Flipper.REST)
@@ -93,27 +93,58 @@ internal class PinTable(
             return b
         }
 
-        /** « Le fond du lagon » : coraux, étoiles de mer, le coquillage aux perles et la baleine endormie. */
-        fun lagoon(gap: Float): PinTable {
-            val c = -0.45f; val half = 4.45f; val b = ArrayList(frame(c, half, gap))
-            fun round(role: Role, x: Float, y: Float, r: Float, id: Int = 0) { b.add(Bar(role, x, y, x, y, r, id)) }
-            round(Role.BUMPER, -2.35f, 12.0f, 0.70f, 0); round(Role.BUMPER, 1.35f, 12.25f, 0.70f, 1); round(Role.BUMPER, -0.45f, 11.0f, 0.62f, 2)
-            round(Role.BOWL, -0.45f, 8.3f, 1.02f)
-            // cinq étoiles de mer : trois sur le bord gauche, deux sur la cloison de droite
-            for ((k, y) in floatArrayOf(7.7f, 8.8f, 9.9f).withIndex()) b.add(Bar(Role.TARGET, -4.92f, y - 0.30f, -4.92f, y + 0.30f, 0.22f, k))
-            for ((k, y) in floatArrayOf(8.2f, 9.4f).withIndex()) b.add(Bar(Role.TARGET, 3.95f, y - 0.30f, 3.95f, y + 0.30f, 0.22f, 3 + k))
-            // les bulles du haut, entre quatre petits poteaux ; un guide y ramène la bille qui a fait le tour de la voûte
+        private const val C = -0.45f; private const val HALF = 4.45f
+        private fun round(role: Role, x: Float, y: Float, r: Float, id: Int = 0) = Bar(role, x, y, x, y, r, id)
+        /** Une cible debout contre le bord de gauche, ou contre la cloison de droite. */
+        private fun target(id: Int, right: Boolean, y: Float): Bar { val x = if (right) 3.95f else -4.92f; return Bar(Role.TARGET, x, y - 0.30f, x, y + 0.30f, 0.22f, id) }
+        /** Les trois passages du haut, entre quatre petits poteaux ; un guide y ramène la bille qui a fait le tour de la voûte. */
+        private fun crown(b: MutableList<Bar>) {
             b.add(Bar(Role.RAIL, -5.05f, 16.0f, -2.92f, 14.42f, 0.12f)); b.add(Bar(Role.POST, -2.92f, 13.95f, -2.92f, 14.42f, 0.12f))
             for (x in floatArrayOf(-1.05f, 0.85f, 2.65f)) b.add(Bar(Role.POST, x, 13.95f, x, 14.45f, 0.13f))
+        }
+        private fun table(theme: PinTheme, bars: List<Bar>, behindX: Float) = PinTable(
+            theme, bars, listOf(Arch(0f, 14f, 5f, 0f, PI.toFloat())),
+            lanes = listOf(Spot(-2.0f, 14.2f, 0.45f, 0), Spot(-0.1f, 14.2f, 0.45f, 1), Spot(1.75f, 14.2f, 0.45f, 2)),
+            behind = Spot(behindX, 18.2f, 0.75f, 0),
+            outs = listOf(Spot(C - HALF + 0.40f, 4.6f, 0.45f, 0), Spot(C + HALF - 0.40f, 4.6f, 0.45f, 1)),
+            center = C, pivotY = PIVOT_Y
+        )
+
+        /** « Le fond du lagon » : coraux, étoiles de mer, le coquillage aux perles et la baleine endormie. */
+        fun lagoon(gap: Float): PinTable {
+            val b = ArrayList(frame(C, HALF, gap))
+            b.add(round(Role.BUMPER, -2.35f, 12.0f, 0.70f, 0)); b.add(round(Role.BUMPER, 1.35f, 12.25f, 0.70f, 1)); b.add(round(Role.BUMPER, -0.45f, 11.0f, 0.62f, 2))
+            b.add(round(Role.BOWL, -0.45f, 8.3f, 1.02f))
+            // cinq étoiles de mer : trois sur le bord gauche, deux sur la cloison de droite
+            for ((k, y) in floatArrayOf(7.7f, 8.8f, 9.9f).withIndex()) b.add(target(k, false, y))
+            for ((k, y) in floatArrayOf(8.2f, 9.4f).withIndex()) b.add(target(3 + k, true, y))
+            crown(b)
             // la baleine : un gros ventre, un dos, une queue ; un peu penchée, pour qu'aucune bille ne s'endorme dessus
             b.add(Bar(Role.SLEEPER, -1.15f, 16.30f, 0.35f, 16.55f, 0.95f)); b.add(Bar(Role.SLEEPER, 0.35f, 16.55f, 1.75f, 16.0f, 0.42f))
-            return PinTable(
-                PinTheme.LAGOON, b, listOf(Arch(0f, 14f, 5f, 0f, PI.toFloat())),
-                lanes = listOf(Spot(-2.0f, 14.2f, 0.45f, 0), Spot(-0.1f, 14.2f, 0.45f, 1), Spot(1.75f, 14.2f, 0.45f, 2)),
-                behind = Spot(-0.4f, 18.2f, 0.75f, 0),
-                outs = listOf(Spot(c - half + 0.40f, 4.6f, 0.45f, 0), Spot(c + half - 0.40f, 4.6f, 0.45f, 1)),
-                center = c, pivotY = PIVOT_Y
-            )
+            return table(PinTheme.LAGOON, b, -0.4f)
+        }
+
+        /** « La serre aux lucioles » : quatre fleurs en carré autour de la cloche, quatre lanternes, la grande fleur de lune. */
+        fun greenhouse(gap: Float): PinTable {
+            val b = ArrayList(frame(C, HALF, gap))
+            b.add(round(Role.BUMPER, -2.75f, 12.35f, 0.70f, 0)); b.add(round(Role.BUMPER, 1.85f, 12.35f, 0.70f, 1)); b.add(round(Role.BUMPER, -2.80f, 8.75f, 0.64f, 2)); b.add(round(Role.BUMPER, 1.90f, 8.75f, 0.64f, 3))
+            b.add(round(Role.BOWL, -0.45f, 10.45f, 1.0f))
+            for ((k, y) in floatArrayOf(9.9f, 11.1f).withIndex()) { b.add(target(k, false, y)); b.add(target(2 + k, true, y)) }
+            crown(b)
+            b.add(round(Role.SLEEPER, -0.10f, 16.40f, 0.98f))
+            return table(PinTheme.GREENHOUSE, b, -0.1f)
+        }
+
+        /** « L'atelier de l'horloger » : trois engrenages, la grosse montre décalée, cinq timbres, la pendule et sa petite porte. */
+        fun workshop(gap: Float): PinTable {
+            val b = ArrayList(frame(C, HALF, gap))
+            b.add(round(Role.BUMPER, -2.45f, 11.7f, 0.64f, 0)); b.add(round(Role.BUMPER, -2.05f, 9.0f, 0.60f, 1)); b.add(round(Role.BUMPER, 2.25f, 8.7f, 0.62f, 2))
+            b.add(round(Role.BOWL, 0.55f, 11.2f, 1.05f))
+            for ((k, y) in floatArrayOf(7.7f, 8.9f, 10.1f).withIndex()) b.add(target(k, false, y))
+            for ((k, y) in floatArrayOf(10.4f, 11.6f).withIndex()) b.add(target(3 + k, true, y))
+            crown(b)
+            b.add(Bar(Role.SLEEPER, -0.75f, 16.25f, 0.55f, 16.55f, 0.80f))
+            return table(PinTheme.WORKSHOP, b, -0.1f)
         }
         /** Un point du bord d'un arc, pour les modèles. */
         fun Arch.at(k: Float): Pair<Float, Float> { val a = from + (to - from) * k; return x + r * cos(a) to y + r * sin(a) }

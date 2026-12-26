@@ -16,7 +16,7 @@ import kotlin.math.sin
 // ===========================================================================
 
 /** Les modèles d'une table, dans l'ordre où ils sont construits. */
-internal enum class PinPart { BED, FRAME, FITTINGS, DECOR, FLIPPER, BALL, PEARL, BUMPER, BUMPER_BASE, BOWL, LID, TARGET, LANE, SLING, SLEEPER, TAIL, EYE, GLOWER, PLUNGER, ROOM }
+internal enum class PinPart { BED, FRAME, FITTINGS, DECOR, FLIPPER, BALL, PEARL, BUMPER, BUMPER_BASE, BOWL, LID, TARGET, LANE, SLING, SLEEPER, TAIL, EYE, HAND, GLOWER, PLUNGER, ROOM }
 
 /** Les couleurs d'un thème. */
 internal class PinLook(val frame: Int, val trim: Int, val bed: Int, val bedLight: Int, val flipper: Int, val rubber: Int, val metal: Int)
@@ -24,7 +24,9 @@ internal class PinLook(val frame: Int, val trim: Int, val bed: Int, val bedLight
 internal object PinArt {
     private const val P = PI.toFloat()
     val LAGOON = PinLook(frame = 0x514B70, trim = 0x7A6F9C, bed = 0x2C7478, bedLight = 0x5FB8AC, flipper = 0xF2E0B8, rubber = 0xF0897A, metal = 0x8D8A9C)
-    fun look(t: PinTheme) = LAGOON
+    val GREENHOUSE = PinLook(frame = 0x4F4A6E, trim = 0x7D6A86, bed = 0x5B7640, bedLight = 0x8CA85F, flipper = 0xF2E4C2, rubber = 0xC98262, metal = 0xA08A8C)
+    val WORKSHOP = PinLook(frame = 0x4C4664, trim = 0x7C4650, bed = 0x83523A, bedLight = 0xB07A50, flipper = 0xF1E2C0, rubber = 0x8A3A4A, metal = 0xC39A55)
+    fun look(t: PinTheme) = when (t) { PinTheme.LAGOON -> LAGOON; PinTheme.GREENHOUSE -> GREENHOUSE; PinTheme.WORKSHOP -> WORKSHOP }
 
     fun jobs(table: PinTable): List<() -> ToyMesh> = PinPart.entries.map { p -> { make(p, table) } }
 
@@ -34,33 +36,58 @@ internal object PinArt {
         PinPart.FITTINGS -> fittings(c, t)
         PinPart.FLIPPER -> flipper(c)
         PinPart.BALL -> steel()
-        PinPart.PEARL -> ToyMesh.globe(0xFBEDE6, 0.72f)
-        PinPart.EYE -> ToyMesh.globe(0xFFFDF6, 0.9f)
         PinPart.SLING -> ToyMesh.sculpt(Sculpt().apply { limb(-0.5f, 0f, 0f, 0.5f, 0f, 0f, 0.13f, 0.13f, Look.of(c.rubber, 0.30f)) }, 0.035f)
         PinPart.PLUNGER -> plunger(c)
         PinPart.ROOM -> room()
-        else -> PinLagoon.make(p, t)
+        else -> when (t.theme) { PinTheme.LAGOON -> PinLagoon.make(p, t); PinTheme.GREENHOUSE -> PinGreenhouse.make(p, t); PinTheme.WORKSHOP -> PinWorkshop.make(p, t) }
     } }
 
     fun mix(a: Int, b: Int, k: Float, o: FloatArray) { val q = k.coerceIn(0f, 1f); for (i in 0..2) { val s = 16 - 8 * i; val u = ((a shr s) and 255) / 255f; val v = ((b shr s) and 255) / 255f; o[i] = u + (v - u) * q } }
 
-    /** Le plateau : bois peint, avec de grands courants clairs qui mènent l'œil vers la coupe. */
+    /** Le plateau : de grands courants clairs au lagon, de la mousse sur du bois dans la serre, du noyer marqueté à l'atelier. */
     private fun bed(c: PinLook, t: PinTable): ToyMesh {
         val s = Sculpt(); val l = Look.of(c.bed, gloss = 0.34f, sss = 0.1f)
         s.box(0f, -0.15f, -6.6f, 5.35f, 0.15f, 7.7f, 0.03f, l)
         for (k in 0 until 9) s.box(0f, -0.15f, -14f, 5.35f, 0.15f, 1.05f, 0.03f, l, 0.01f, ay = k * 20f)
         val bx = t.bowl.x1; val bz = -t.bowl.y1
         return ToyMesh.sculpt(s, 0.075f) { x, y, z, o ->
-            if (y > -0.05f) {
+            if (y > -0.05f) when (t.theme) { PinTheme.LAGOON -> {
                 val d = hypot(x - bx, z - bz); val a = kotlin.math.atan2(z - bz, x - bx)
                 val swirl = 0.5f + 0.5f * sin(d * 2.1f - a * 2f + 0.5f * sin(d * 0.9f)); val far = exp(-d * 0.16f)
                 var k = 0.55f * swirl * swirl * swirl * far + 0.10f * (0.5f + 0.5f * sin(z * 0.8f + 1.4f * sin(x * 0.7f)))
                 // sous les batteurs, le sable clair remonte
                 k += 0.30f * ((z + 4.2f) / 4f).coerceIn(0f, 1f)
-                for (q in t.lanes) { val e = hypot(x - q.x, z + q.y); k += 0.5f * exp(-(e - 0.52f) * (e - 0.52f) * 160f) }
-                mix(c.bed, c.bedLight, k, o)
+                mix(c.bed, c.bedLight, k + rings(t, x, z), o)
+            }
+                PinTheme.GREENHOUSE -> moss(c, t, x, z, hypot(x - bx, z - bz), kotlin.math.atan2(z - bz, x - bx), o)
+                PinTheme.WORKSHOP -> marquetry(c, t, x, z, hypot(x - bx, z - bz), kotlin.math.atan2(z - bz, x - bx), o)
             }
         }
+    }
+    /** Un anneau clair autour de chacun des trois passages du haut. */
+    private fun rings(t: PinTable, x: Float, z: Float): Float { var k = 0f; for (q in t.lanes) { val e = hypot(x - q.x, z + q.y); k += 0.5f * exp(-(e - 0.52f) * (e - 0.52f) * 160f) }; return k }
+    /** Des planches le long de la table, chacune sa teinte, avec un fil large et calme. */
+    private fun planks(a: Int, b: Int, width: Float, x: Float, z: Float, o: FloatArray) {
+        val u = x / width + 40f; val i = kotlin.math.floor(u); val f = u - i; val own = 0.5f + 0.5f * sin(i * 12.9f)
+        val grain = 0.5f + 0.5f * sin(x * 11f + 1.6f * sin(z * 0.55f + i * 2f) + 0.7f * sin(z * 1.7f + i))
+        val seam = exp(-minOf(f, 1f - f) * width * 26f); mix(a, b, 0.12f + 0.40f * own + 0.30f * grain, o); for (n in 0..2) o[n] *= 1f - 0.34f * seam
+    }
+    /** La serre : la mousse s'arrête en feston au-dessus des batteurs, de grandes feuilles rayonnent autour de la cloche. */
+    private fun moss(c: PinLook, t: PinTable, x: Float, z: Float, d: Float, a: Float, o: FloatArray) {
+        val edge = -6.0f + 0.9f * cos((x - t.center) * 0.72f) + 0.10f * sin(x * 3.1f)
+        if (z > edge) { planks(0x9B6A4C, 0xC08B64, 1.15f, x, z, o); val sh = exp(-(z - edge) * 7f); for (n in 0..2) o[n] *= 1f - 0.38f * sh; return }
+        val tuft = sin(x * 6.3f + 1.7f * sin(z * 4.1f)) * sin(z * 6.9f + 1.5f * sin(x * 5.2f)); val slow = sin(x * 1.1f + 0.6f) * sin(z * 0.8f)
+        mix(c.bed, c.bedLight, 0.34f + 0.16f * tuft + 0.22f * slow + rings(t, x, z) - 0.25f * exp((z - edge) * 5f), o)
+        // huit feuilles autour de la cloche, avec leur nervure
+        val lobe = abs(cos(a * 4f)); val far = 1.02f + 0.78f * Math.pow(lobe.toDouble(), 0.55).toFloat()
+        if (d < far) { mix(0x47683F, 0x7C9F63, 0.20f + 0.55f * lobe * lobe + (if (lobe > 0.985f) 0.30f else 0f), o); val rim = exp(-(far - d) * 16f); for (n in 0..2) o[n] *= 1f - 0.22f * rim }
+    }
+    /** L'atelier : un anneau denté de laiton autour de la montre, un cadran sans chiffre au milieu. */
+    private fun marquetry(c: PinLook, t: PinTable, x: Float, z: Float, d: Float, a: Float, o: FloatArray) {
+        planks(c.bed, c.bedLight, 0.95f, x, z, o)
+        val e = hypot(x - t.center, z + 6.6f); val b = kotlin.math.atan2(z + 6.6f, x - t.center); val tick = abs(sin(b * 6f)) * e / 6f < 0.045f
+        val gold = d in 1.26f..1.42f || d in 1.40f..1.62f && cos(a * 18f) > 0.1f || e in 1.18f..1.28f || e in 0.86f..1.06f && tick
+        if (gold) mix(0xB98945, 0xD9B06A, 0.5f + 0.4f * sin(x * 2f + z), o) else { val k = rings(t, x, z).coerceIn(0f, 0.8f); if (k > 0.05f) { val p = o[0]; val q = o[1]; val r = o[2]; mix(0xB98945, 0xE0BC7C, 0.6f, o); o[0] = p + (o[0] - p) * k; o[1] = q + (o[1] - q) * k; o[2] = r + (o[2] - r) * k } }
     }
 
     private fun frame(c: PinLook): ToyMesh {
@@ -134,6 +161,9 @@ internal object PinLagoon {
     private const val CORAL = 0xF0806E; private const val SKIN = 0x4C5270; private const val BELLY = 0xEADFD2
 
     fun make(p: PinPart, t: PinTable): ToyMesh = when (p) {
+        PinPart.PEARL -> ToyMesh.globe(0xFBEDE6, 0.72f)
+        PinPart.EYE -> ToyMesh.globe(0xFFFDF6, 0.9f)
+        PinPart.HAND -> ToyMesh.sculpt(Sculpt().apply { ball(0f, 0f, 0f, 0.05f, Look.of(CORAL, 0.3f)) }, 0.03f)
         PinPart.BUMPER -> coral()
         PinPart.BUMPER_BASE -> ToyMesh.sculpt(Sculpt().apply { ring(0f, 0.06f, 0f, 0.62f, 0.07f, Look.of(0xFFE2C6, 0.35f), 0.7f); ring(0f, 0.30f, 0f, 0.62f, 0.09f, Look.of(0xF7B7A4, 0.30f), k = 0.02f) }, 0.04f)
         PinPart.BOWL -> shell(false); PinPart.LID -> shell(true)

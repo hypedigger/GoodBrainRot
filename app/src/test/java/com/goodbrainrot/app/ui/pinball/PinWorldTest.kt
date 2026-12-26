@@ -45,7 +45,7 @@ class PinWorldTest {
     }
 
     @Test fun `hours of play without an escape, and every feature is reached`() {
-        for (theme in listOf(PinTheme.LAGOON)) for ((name, rules) in listOf("small" to PinRules.SMALL, "middle" to PinRules.MIDDLE, "big" to PinRules.BIG)) for (skill in 0..2) {
+        for (theme in PinTheme.entries) for ((name, rules) in listOf("small" to PinRules.SMALL, "middle" to PinRules.MIDDLE, "big" to PinRules.BIG)) for (skill in 0..2) {
             val all = (1L..14L).map { play(theme, rules, it * 7919, skill) }
             val sum = { k: String -> all.sumOf { it.of(k) } }
             println("PIN $theme $name skill $skill: ${"%.0f".format(all.map { it.time }.average())} s a game, score ${all.map { it.score }.sorted()[7]}, knocks from being stuck ${"%.2f".format(all.sumOf { it.time.toDouble() } / 60)} min, " +
@@ -90,5 +90,16 @@ class PinWorldTest {
             w.step(1f / 60f); while (w.events.isNotEmpty()) when (w.events.removeFirst()) { is PinEvent.Saved -> saved++; is PinEvent.Lost -> lost++; else -> {} }
         }
         assertTrue(w.over); assertEquals(3, lost); assertEquals("each ball is given back once", 3, saved)
+    }
+
+    @Test fun `each table is its own, and nothing on it traps or blocks the ball`() {
+        val all = PinTheme.entries.map { PinTable.of(it, PinRules.MIDDLE) }
+        assertEquals(PinTheme.entries, all.map { it.theme }); assertEquals(3, PinTheme.entries.map { it.key }.distinct().size)
+        assertEquals("the three layouts must differ", 3, all.map { t -> t.bars.filter { it.role == Role.BUMPER || it.role == Role.BOWL }.map { it.x1 to it.y1 } }.distinct().size)
+        for (t in all) {
+            assertEquals(t.targets.indices.toList(), t.targets.map { it.id }.sorted())
+            val round = t.bars.filter { it.role == Role.BUMPER || it.role == Role.BOWL || it.role == Role.SLEEPER && it.x1 == it.x2 }
+            for ((i, a) in round.withIndex()) for (b in round.drop(i + 1)) { val gap = hypot(a.x1 - b.x1, a.y1 - b.y1) - a.r - b.r; assertTrue("${t.theme}: $gap between ${a.role} and ${b.role}", gap > 2f * PinWorld.R + 0.05f || a.role == Role.BUMPER && b.role == Role.BUMPER) }
+        }
     }
 }

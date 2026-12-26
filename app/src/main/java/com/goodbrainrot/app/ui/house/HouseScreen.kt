@@ -235,7 +235,7 @@ private suspend fun motor(volume: Float, rate: Float, ms: Long) { val m = Sfx.lo
 private suspend fun fly(context: android.content.Context, p: Piece, happy: () -> Unit) {
     when (p) {
         Piece.HELI -> while (true) { VehicleSounds.play(context, "helicopter") { SoundEngine.playWhoosh() }; delay(3450) }
-        Piece.SAUCER -> while (true) { Sfx.play(if (kotlin.random.Random.nextBoolean()) "jp_shimmer" else "jp_glow", 0.35f); delay(2600) }
+        Piece.SAUCER -> while (true) { Sfx.play(if (kotlin.random.Random.nextBoolean()) "jp_shimmer" else "jp_glow_1", 0.35f); delay(2600) }
         else -> { delay(700); happy(); delay(6200); happy() }
     }
 }

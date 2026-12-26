@@ -70,4 +70,7 @@
     <string name="house_more_left">Посмотреть левую часть дома</string>
     <string name="house_more_right">Посмотреть правую часть дома</string>
     <string name="house_game_puffer">Рыба-ёж</string>
+    <string name="pin_lagoon">Дно лагуны</string>
+    <string name="pin_greenhouse">Оранжерея светлячков</string>
+    <string name="pin_workshop">Мастерская часовщика</string>
 </resources>

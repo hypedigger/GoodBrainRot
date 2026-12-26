@@ -70,4 +70,7 @@
     <string name="house_more_left">Ver la izquierda de la casa</string>
     <string name="house_more_right">Ver la derecha de la casa</string>
     <string name="house_game_puffer">El pez globo</string>
+    <string name="pin_lagoon">La laguna</string>
+    <string name="pin_greenhouse">El invernadero de las luciérnagas</string>
+    <string name="pin_workshop">El taller del relojero</string>
 </resources>
