@@ -287,7 +287,7 @@ internal class FairTown(seed: Int) : BallTown(
         garden("candy marble star die button star", 120, "popcorn icecream duckling block cup heart cherry strawberry pencil apple", 56, "drum guitar xylophone football teddy gift lantern cone cat", 44, "gift teddy lantern football dog rabbit drum balloons", 9, ok = any)
         rare(0, "piano penguin reindeer", 9f, 17f, ok = land)
         sow(34, "roundtree tree", 0f, 0f, 12f, 57f, 0.15f, 0.75f, 1.05f, lawn); sow(46, "barrel crate bench drum bicycle motorbike hydrant bush balloons", 0f, 0f, 9f, 56f, 0.2f)
-        sow(96, "gift lantern football teddy dog cone cat drum", 0f, 0f, 9f, 56f, 0.2f, 1f, 1.3f)
+        sow(130, "gift lantern football teddy dog cone cat drum", 0f, 0f, 9f, 56f, 0.2f, 1f, 1.3f)
         atLeast("popcorn", 9); atLeast("clown", 13); atLeast("balloons", 14); atLeast("car", 16, 0.95f, lawn); atLeast("tent", 14, 1f, lawn); atLeast("horse", 6); atLeast("pig", 5)
         for (t in 0 until 40) if (count("bigtop") < 3) { val b = f() * TWO_PI; val r = f(18f, 42f); put("bigtop", cos(b) * r, sin(b) * r, 0f, 0.82f, 0.4f, ok = plot) }
     }

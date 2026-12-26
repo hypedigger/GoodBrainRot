@@ -73,7 +73,7 @@ class HoleSimTest {
             val sim = HoleSim(HoleTown.of(t)); val i = sim.finalIndex; for (j in 0 until sim.o.n) if (j != i) sim.o.state[j] = BallObjects.DECO
             val h = HoleKinds.shapes[sim.o.kind[i]].h * sim.o.scale[i]; sim.r = sim.town.radii.last(); sim.rv = sim.r; sim.level = sim.town.steps.size; val side = if (sim.o.x[i] > 0f) 1f else -1f; sim.o.y[i] = 0.4f * sim.r
             sim.q[i * 4] = 0f; sim.q[i * 4 + 1] = 0f; sim.q[i * 4 + 2] = side * sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); sim.x = sim.o.x[i] - side * h / 2f; sim.z = sim.o.z[i]      // (couché vers le milieu du lieu, le trou dessous)
-            var s = 0f; while (s < 12f && sim.world(i)) { sim.step(DT); s += DT }
+            var s = 0f; while (s < 6f && sim.world(i)) { sim.step(DT); s += DT }
             println("monument $t lying: $s s"); assertTrue("monument $t stays across the hole", !sim.world(i))
         }
     }

@@ -241,13 +241,11 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         // au-dessus du vide, il glisse vers le milieu
         if (d < rv + 0.3f * size(i) && d > 1e-4f) { val k = (if (eatenNow) 0.25f else 0.40f) * g * h * min(1f, d / (0.4f * rv)); vx[i] += dx / d * k; vz[i] += dz / d * k
             if (!eatenNow) { val lean = 1.5f * g / max(high, 1.4f * size(i)) * h * min(1f, d / (0.5f * rv)); wx[i] += dz / d * lean; wz[i] -= dx / d * lean } }
-        // roulé là où le trou ne va pas : il revient en glissant
-        if (!eatenNow) { val p = town.keep(c[0], c[2], r); val ex = p[0] - c[0]; val ez = p[1] - c[2]; val e2 = sqrt(ex * ex + ez * ez); if (e2 > 0.4f * rv) { vx[i] += ex / e2 * 0.7f * g * h; vz[i] += ez / e2 * 0.7f * g * h } }
         nc = 0
         // coincé au bord : il se fait de plus en plus petit pour la physique, et finit toujours par passer
-        val slim = 0.96f - 0.55f * jam[i].coerceIn(0f, 1f)
+        val stuck = 0.2f * (jam[i] - 1f).coerceIn(0f, 1f); val slim = 0.96f - 0.55f * jam[i].coerceIn(0f, 1f) - stuck
         // (couché en travers comme un pont, c'est sa longueur qui le retient : elle raccourcit aussi)
-        val up = 1f - 2f * (q[q4] * q[q4] + q[q4 + 2] * q[q4 + 2]); val short = 1f - 0.6f * jam[i].coerceIn(0f, 1f) * (1f - up * up)
+        val up = 1f - 2f * (q[q4] * q[q4] + q[q4 + 2] * q[q4 + 2]); val short = 1f - 0.6f * jam[i].coerceIn(0f, 1f) * (1f - up * up) - stuck
         if (size(i) > 0.10f * rv || !eatenNow) for ((bi, bx) in sh.box.withIndex()) {
             val hx = bx[3] * s * slim; val hy = bx[4] * s * short; val hz = bx[5] * s * slim; val my = (bx[1] * s - ch) * short
             // ses coins, contre le sol et contre la paroi
@@ -284,6 +282,9 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         val sp = sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]); if (sp > vm) { val k = vm / sp; vx[i] *= k; vy[i] *= k; vz[i] *= k }
         val sw = sqrt(wx[i] * wx[i] + wy[i] * wy[i] + wz[i] * wz[i]); if (sw > wm) { val k = wm / sw; wx[i] *= k; wy[i] *= k; wz[i] *= k }
         c[0] += vx[i] * h; c[1] += vy[i] * h; c[2] += vz[i] * h
+        if (!eatenNow && stuck > 0f) { val m = 6f * stuck * h; c[0] += dx * m; c[2] += dz * m }      // (et il glisse vers le milieu)
+        // roulé là où le trou ne va pas : il revient en glissant (un déplacement, pas une poussée : le frottement l'annulerait)
+        if (!eatenNow) { val p = town.keep(c[0], c[2], r); val ex = p[0] - c[0]; val ez = p[1] - c[2]; val e2 = sqrt(ex * ex + ez * ez); val far = e2 - 0.4f * rv; if (far > 0f) { val m = 0.5f * speed(rv) * min(1f, far / rv + 0.05f) * h / e2; c[0] += ex * m; c[2] += ez * m } }
         mul(wx[i] * h / 2f, wy[i] * h / 2f, wz[i] * h / 2f, 1f, q[q4], q[q4 + 1], q[q4 + 2], q[q4 + 3], q, q4)
         val l = 1f / sqrt(q[q4] * q[q4] + q[q4 + 1] * q[q4 + 1] + q[q4 + 2] * q[q4 + 2] + q[q4 + 3] * q[q4 + 3]); for (k in 0..3) { q[q4 + k] *= l; qi[k] = q[q4 + k] }
         rot(qi, 0f, ch, 0f, t); o.x[i] = c[0] - t[0]; o.y[i] = c[1] - t[1]; o.z[i] = c[2] - t[2]
