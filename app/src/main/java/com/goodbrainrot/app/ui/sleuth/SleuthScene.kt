@@ -59,7 +59,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         ask { cast = null }
         later { val b = MB(); val old = place; val oldTale = tale; val home = if (old?.site == c.affair.site && old.site != Site.POND) old else site(b, c.affair.site, c.affair); val story = stage(b, c.affair, home); val f = synchronized(fars) { fars.getOrPut(home.painting) { Backdrop(picture, home.painting, home.horizon) } }
             if (home !== old) warm(home.all); warm(story.all)
-            ask { if (old != null && old !== home) old.all.forEach { it.free(gen) }; oldTale?.all?.forEach { it.free(gen) }; place = home; tale = story; far = f; cast = new; mode = PLACE; act = Act.WAIT; sorry = false; gift = -1; t = 0f; lit = 1f; open.fill(0f); goal.fill(0f); from = null; joke = null; note = 0f; sweep()
+            ask { if (old != null && old !== home) old.all.forEach { it.free(gen) }; oldTale?.all?.forEach { it.free(gen) }; place = home; fitted = null; tale = story; far = f; cast = new; mode = PLACE; act = Act.WAIT; sorry = false; gift = -1; t = 0f; lit = 1f; open.fill(0f); goal.fill(0f); from = null; joke = null; note = 0f; sweep()
                 if (viewH > viewW) story.marks.friendTall.let { wx = it[0]; wz = it[1] } else story.marks.friend.let { wx = it[0]; wz = it[1] } } }
         hire(new.witness, new.sleeper, *new.suspects.toTypedArray())
     }
@@ -205,11 +205,19 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
         put(gear.all[gift], m, 0f, true, false).also { it.twoSided = true; if (!flat) it.glow = 0.08f }
         if (!flat) { if (giftT - dt <= 0f) { snd("vv_fanfare", 0.45f, 1f); stars(x, y, z + 0.2f, 14, 1.3f) }; if (rnd.nextFloat() < dt * 14f) glow(x + rf(-0.35f, 0.35f), y + rf(-0.2f, 0.4f), z + 0.1f, rf(0.014f, 0.032f), 1f, 0.85f, 0.4f, rf(-0.2f, 0.2f), rf(0f, 0.3f), 0f, 1.2f) } }
 
+    /** Le cadrage du lieu entier, recalculé seulement quand l'écran ou le lieu change. */
+    private fun whole(k: Place, f: FloatArray): FloatArray {
+        val asp = viewW.toFloat() / max(1, viewH); val fw = max(0.2f, room[2] - room[0]); val fh = max(0.2f, room[3] - room[1])
+        if (k !== fitted || asp != fitFor[0] || fw != fitFor[1] || fh != fitFor[2]) { fitted = k; fitFor[0] = asp; fitFor[1] = fw; fitFor[2] = fh; val home = cast?.case?.affair?.home; fit = fitAll((k.site.spots + listOfNotNull(home)).map { k.spot(it) }, asp, f[2], f[3], fw, fh, f[1], 13f) }
+        return fit
+    }
+    private var fitted: Place? = null; private val fitFor = FloatArray(3); private var fit = FloatArray(2)
+
     private fun room(k: Place, s: Tale, dt: Float) {
         val c = cast; val tall = viewH > viewW; lit += (s.lamp(phase, t) - lit) * (1f - exp(-dt * 22f)); k.light(light, camD, lit, clock); back[3] = k.dapple
         // ce qui s'ouvre rebondit un peu
         for (i in open.indices) { speed[i] += ((goal[i] - open[i]) * 95f - speed[i] * 13f) * dt; open[i] = (open[i] + speed[i] * dt).coerceIn(0f, 1.12f); if (open[i] == 0f && speed[i] < 0f) speed[i] = 0f }
-        val f = if (tall) k.frameTall else k.frame; var ax = 0f; var ay = f[0]; var az = f[1]; var wide = f[2]; var high = f[3]; var follow = 4f
+        val f = if (tall) k.frameTall else k.frame; val seen = whole(k, f); var ax = seen[0]; var ay = f[0]; var az = f[1]; var wide = seen[1]; var high = f[3]; var follow = 4f
         when (act) {
             Act.WAIT -> {}
             Act.INTRO -> { val u = min(1f, t / 1.6f); val l = s.look; if (t < s.span - 0.3f) { ax = l[0]; ay = l[1]; az = l[2]; wide = l[3] + 0.4f * (1f - u); high = l[4] + 0.3f * (1f - u) }; follow = 2.2f }

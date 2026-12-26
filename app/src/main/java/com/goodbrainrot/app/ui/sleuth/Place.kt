@@ -92,6 +92,20 @@ internal abstract class Props(protected val b: MB, seed: Int) {
 }
 
 /** Où chacun se tient : (x, z, cap), à l'écran couché puis debout. Les trois invités n'arrivent qu'à la fête. */
+/**
+ * Le cadrage d'où toutes les cachettes se voient, quelle que soit la forme de l'écran : où viser (x) et quelle largeur montrer, au
+ * moins [wide]. [spots] : x, y, z, rayon ; [asp] : largeur sur hauteur ; [fw], [fh] : la part de l'écran que rien ne couvre.
+ */
+internal fun fitAll(spots: List<FloatArray>, asp: Float, wide: Float, high: Float, fw: Float, fh: Float, az: Float, el: Float, fov: Float = 30f): FloatArray {
+    val th = kotlin.math.tan(Math.toRadians(fov / 2.0)).toFloat(); val c = kotlin.math.cos(Math.toRadians(el.toDouble())).toFloat(); var w = wide
+    while (true) {
+        val d = max(high / (2f * th * fh), w / (2f * th * asp * fw)); var least = -9f; var most = 9f
+        for (s in spots) { val half = th * asp * fw * (d - (s[2] - az) * c); val m = 0.16f + 0.30f * s[3]; least = max(least, s[0] + m - half); most = min(most, s[0] - m + half) }
+        if (least <= most || w > 7f) return floatArrayOf(if (least > most) (least + most) / 2f else 0f.coerceIn(least, most), w)
+        w += 0.04f
+    }
+}
+
 internal data class Marks(
     val friend: FloatArray = floatArrayOf(-1.55f, 0.50f, 28f), val friendTall: FloatArray = floatArrayOf(-1.26f, 0.66f, 28f), val other: FloatArray = floatArrayOf(0.26f, -1.10f, -14f), val otherTall: FloatArray = other,
     val joker: FloatArray = floatArrayOf(0.62f, 0.75f), val feast: FloatArray = floatArrayOf(0.62f, 0.40f), val feastTall: FloatArray = floatArrayOf(0.38f, 0.40f), val sorry: FloatArray = floatArrayOf(0.16f, 0.72f),
