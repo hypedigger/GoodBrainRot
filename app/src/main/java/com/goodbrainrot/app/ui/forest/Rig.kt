@@ -45,6 +45,8 @@ internal class Rig(val hs: Int) {
     var polite = 1f
     /** L'œil de la scène ; null : personne ne regarde de près. */
     var sight: Sight? = null
+    /** Pattes posées quelque part (instrument, siège) ; null : les bras suivent les visées ci-dessus. */
+    var hold: Hold? = null
     /** Gonflement des joues et du corps (grand cri, géant). */
     var puff = 1f
     // ---- états souples
@@ -142,14 +144,17 @@ internal class Rig(val hs: Int) {
             M4.copy(mHead, m); M4.move(m, e.base[0] * sd - b.neck[0], e.base[1] - b.neck[1], e.base[2] - b.neck[2]); M4.rx(m, -w0 - lagZ.v * 160f * f - back * long); M4.rz(m, r0); bone(i, m, e.base[0] * sd, e.base[1], e.base[2])
             val q = 0.5f; val ax = (e.tip[0] - e.base[0]) * q * sd; val ay = (e.tip[1] - e.base[1]) * q; val az = (e.tip[2] - e.base[2]) * q; M4.move(m, ax, ay, az); M4.rx(m, -w0 * 1.1f); M4.rz(m, r0 * 1.1f); bone(i + 1, m, e.base[0] * sd + ax, e.base[1] + ay, e.base[2] + az) }
         // ---- bras
+        val hd = hold; hd?.place?.invoke(this, hd)
         val l0 = len(b.shoulder, b.elbow); val l1 = len(b.elbow, b.hand); val reach = (l0 + l1) / 0.44f
         for (k in 0..1) { val sd = if (k == 0) hs.toFloat() else -hs.toFloat(); val t = if (k == 0) h else o; val i = if (sd > 0f) Bone.ARM else Bone.ARM + 3
             M4.point(mChest, sd * b.shoulder[0], b.shoulder[1], b.shoulder[2], sh); od[0] = sd * (b.shoulder[0] + (t[0] - 0.20f) * reach); od[1] = b.shoulder[1] + (t[1] - 0.64f) * reach; od[2] = b.shoulder[2] + (t[2] - 0.03f) * reach
             n.clear(mChest, od, b.paw[0].d * 0.9f)
+            val hk = if (sd > 0f) 0 else 1; val held = if (hd != null) hd.on[hk] else 0f; if (hd != null && held > 0f) { hd.into(root, hd.hand, hk * 3, v); for (q in 0..2) od[q] += (v[q] - od[q]) * held }
             bend(sh, od, l0, l1, sd * 0.75f, -0.55f - 0.3f * (od[1] - sh[1]) / (l0 + l1), -0.55f, el)
             M4.copy(mChest, m); stretch(m, sh, el, sd * (b.elbow[0] - b.shoulder[0]), b.elbow[1] - b.shoulder[1], b.elbow[2] - b.shoulder[2]); bone(i, m, sd * b.shoulder[0], b.shoulder[1], b.shoulder[2])
             stretch(m, el, od, sd * (b.hand[0] - b.elbow[0]), b.hand[1] - b.elbow[1], b.hand[2] - b.elbow[2]); bone(i + 1, m, sd * b.elbow[0], b.elbow[1], b.elbow[2])
             if (k == 1 || !armed) { m[12] = od[0]; m[13] = od[1]; m[14] = od[2]; bone(i + 2, m, sd * b.hand[0], b.hand[1], b.hand[2]) }
+            if (hd != null && held > 0.5f && hd.shut[hk]) { for (q in 0..2) w[q] = root[12 + q] + hd.axis[hk * 3 + q]; hd.into(root, w, 0, v); for (q in 0..2) m2[4 + q] = v[q]; fist(n, sd, i + 2) }
             if (k == 0) { // la main se referme autour du manche : axe du manche, puis avant-bras
                 M4.id(m2); m2[12] = od[0]; m2[13] = od[1]; m2[14] = od[2]; M4.rz(m2, -sd * out); M4.rx(m2, a)
                 M4.mul(wm, 0, root, m2); val si = sight; if (armed && si != null) { aside(n, n.weapon, s, dt, si); M4.local(root, wm[12] + wm[4], wm[13] + wm[5], wm[14] + wm[6], v); for (q in 0..2) m2[4 + q] = v[q] - od[q] }
@@ -159,6 +164,7 @@ internal class Rig(val hs: Int) {
         val g0 = len(b.hip, b.knee); val g1 = len(b.knee, b.ankle)
         for (k in intArrayOf(-1, 1)) { val st = if (k < 0) stepL else stepR; val i = if (k > 0) Bone.LEG else Bone.LEG + 3
             M4.point(mHips, k * b.hip[0], b.hip[1], b.hip[2], sh); val lift = foot[3] * (if (k > 0) 1f else 0.6f); od[0] = k * (b.ankle[0] + foot[5]); od[1] = b.ankle[1] + max(0f, st) * 0.13f + tuck * 0.15f + lift * 0.055f; od[2] = b.ankle[2] + tuck * 0.12f + st * 0.10f + k * foot[2]
+            if (hd != null && hd.seated) hd.into(root, hd.foot, if (k > 0) 0 else 3, od)
             bend(sh, od, g0, g1, k * 0.35f, 0.1f, 1f, el); M4.copy(mHips, m); stretch(m, sh, el, k * (b.knee[0] - b.hip[0]), b.knee[1] - b.hip[1], b.knee[2] - b.hip[2]); bone(i, m, k * b.hip[0], b.hip[1], b.hip[2])
             stretch(m, el, od, k * (b.ankle[0] - b.knee[0]), b.ankle[1] - b.knee[1], b.ankle[2] - b.knee[2]); bone(i + 1, m, k * b.knee[0], b.knee[1], b.knee[2])
             M4.id(m); M4.move(m, od[0], od[1], od[2]); M4.ry(m, k * 8f); M4.rx(m, tuck * 30f - st * 16f + lift * 30f); bone(i + 2, m, k * b.ankle[0], b.ankle[1], b.ankle[2]) }
