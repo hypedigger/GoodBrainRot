@@ -164,7 +164,8 @@ internal class BoaScene(val garden: Garden) {
         // petits cailloux échoués au bord
         for (i in 0 until 700) { val x = lerp(g.x0, g.x1, rnd(i, 41)); val z = lerp(g.z0, g.z1, rnd(i, 42)); val d = g.mossAt(x, z); if (d < -0.05f || d > 0.35f) continue; put(BoaProps.pebble, x, 0f, z, 0.35f + 0.9f * rnd(i, 43) * rnd(i, 44), 6.28f * rnd(i, 45), Loom.mix(0x9A9288, 0xE0D4C4, rnd(i, 46)), 0.7f + 0.5f * rnd(i, 47)) }
         // le mur, et la nuit verte derrière
-        run { var x = g.x0 + 1f; while (x < g.x1) { put(BoaProps.wall, x, 0f, g.z0 - 0.25f, 1f); put(BoaProps.wall, x, 0f, g.z1 + 0.25f, 1f); x += 2f }; var z = g.z0 + 0.5f; while (z < g.z1 + 0.6f) { put(BoaProps.wall, g.x0 - 0.25f, 0f, z, 1f, PIF / 2f); put(BoaProps.wall, g.x1 + 0.25f, 0f, z, 1f, PIF / 2f); z += 2f } }
+        run { // le mur de devant est enfoncé : la tête du boa ne disparaît jamais derrière
+            val n = kotlin.math.ceil((g.x1 - g.x0 + 0.6f) / 2f).toInt(); for (i in 0 until n) { val x = (g.x0 + g.x1) / 2f - n + 1f + 2f * i; put(BoaProps.wall, x, 0f, g.z0 - 0.25f, 1f); put(BoaProps.wall, x, -0.78f, g.z1 + 0.25f, 1f) }; var z = g.z0 + 0.5f; while (z < g.z1 + 0.6f) { put(BoaProps.wall, g.x0 - 0.25f, 0f, z, 1f, PIF / 2f); put(BoaProps.wall, g.x1 + 0.25f, 0f, z, 1f, PIF / 2f); z += 2f } }
         for (i in 0 until 130) { val u = i / 130f * 2f * ((g.x1 - g.x0) + (g.z1 - g.z0)); val w = g.x1 - g.x0; val h = g.z1 - g.z0; val o = 2.7f + 2.4f * rnd(i, 51); val (x, z) = when { u < w -> g.x0 + u to g.z0 - o; u < w + h -> g.x1 + o to g.z0 + u - w; u < 2 * w + h -> g.x1 - (u - w - h) to g.z1 + o; else -> g.x0 - o to g.z1 - (u - 2 * w - h) }
             put(BoaProps.bush, x, -0.1f, z, 0.95f + 0.75f * rnd(i, 52), 6.28f * rnd(i, 53), Loom.mix(0x333C22, 0x4E5030, rnd(i, 54)), 0.8f + 0.5f * rnd(i, 55)) }
 
