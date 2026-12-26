@@ -60,10 +60,15 @@ internal interface ToySink : MascotSink {
     fun sharp(): Boolean
     /** Ne dessine plus que dans ce cadre (parts de la vue, depuis le haut à gauche), comme par une fenêtre ; (0, 0, 1, 1) : partout. La profondeur y repart de zéro. */
     fun window(left: Float, top: Float, right: Float, bottom: Float) {}
+    /** Un animal à poil est-il sculpté ? Son dessin, dans la pose [bones], avec [layers] couches de poils (programme [FUR], déjà réglé). */
+    fun has(f: Fur): Boolean = false
+    fun fur(f: Fur, bones: FloatArray, face: FloatArray, layers: Int, alpha: Float) {}
 
     companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7
         /** Une vitre ou de l'eau : un rectangle, voir [ToyShaders.PANE_FRAG]. */
-        const val PANE = 8 }
+        const val PANE = 8
+        /** Un animal à poil, voir [FurShaders]. */
+        const val FUR = 9 }
 }
 
 /** Une scène, sans rien savoir d'OpenGL. */
@@ -174,10 +179,13 @@ internal class ToyGl : MascotGl(), ToySink {
 
     override fun programs() = super.programs() + listOf(
         Triple(ToySink.TOY, ToyShaders.VERT, ToyShaders.FRAG), Triple(ToySink.DECAL, ToyShaders.DECAL_VERT, ToyShaders.DECAL_FRAG),
-        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG), Triple(ToySink.PANE, ToyShaders.PANE_VERT, ToyShaders.PANE_FRAG)
+        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG), Triple(ToySink.PANE, ToyShaders.PANE_VERT, ToyShaders.PANE_FRAG), Triple(ToySink.FUR, FurShaders.VERT, FurShaders.FRAG)
     )
     override fun same(kind: Int) = if (kind == ToySink.CLEAR) ToySink.TOY else kind
-    override fun create() { super.create(); quads = 0; buf = null }
+    override fun create() { super.create(); quads = 0; buf = null; furs.clear() }
+    private val furs = FurGl()
+    override fun has(f: Fur) = f.ready()
+    override fun fur(f: Fur, bones: FloatArray, face: FloatArray, layers: Int, alpha: Float) { unbind(); furs.draw(f, bones, face, layers, alpha) { place(it) } }
     override fun mesh(name: String): MascotMesh? = ToyMeshes.ready(name) ?: super.mesh(name)
     override fun has(t: Toy) = ToyMeshes.has(t)
     override fun ready(c: Mascot, fine: Boolean) = super<MascotGl>.ready(c, fine)
@@ -194,7 +202,7 @@ internal class ToyGl : MascotGl(), ToySink {
     override fun state(kind: Int) {
         if (kind < ToySink.TOY) { super.state(kind); return }
         if (kind == ToySink.BACK) GLES20.glDisable(GLES20.GL_DEPTH_TEST) else GLES20.glEnable(GLES20.GL_DEPTH_TEST)
-        GLES20.glDepthMask(kind == ToySink.TOY)
+        GLES20.glDepthMask(kind == ToySink.TOY || kind == ToySink.FUR)
         if (kind == ToySink.DECAL) { GLES20.glEnable(GLES20.GL_POLYGON_OFFSET_FILL); GLES20.glPolygonOffset(-2f, -4f) } else GLES20.glDisable(GLES20.GL_POLYGON_OFFSET_FILL)
     }
 

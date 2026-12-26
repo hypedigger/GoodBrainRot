@@ -61,6 +61,8 @@
     <string name="house_w_lanterns">Фонарики</string>
     <string name="house_w_flag">Флаг</string>
     <string name="house_w_pannier">Корзинка</string>
+    <string name="house_w_cat">Кот</string>
+    <string name="house_w_dog">Собака</string>
     <string name="house_more_left">Посмотреть левую часть дома</string>
     <string name="house_more_right">Посмотреть правую часть дома</string>
 </resources>

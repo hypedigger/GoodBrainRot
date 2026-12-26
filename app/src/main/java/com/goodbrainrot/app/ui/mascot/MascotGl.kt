@@ -86,6 +86,8 @@ internal open class MascotGl : MascotSink {
     protected open fun same(kind: Int) = kind
     protected open fun mesh(name: String): MascotMesh? = MascotMeshes.get(name)
     protected fun unbind() { bound = null }
+    /** Où ranger l'uniforme [name] du programme en cours. */
+    protected fun place(name: String): Int = prog!!.u(name)
 
     open fun create() {
         bufs.clear(); prog = null; failed = false
@@ -180,6 +182,7 @@ internal open class MascotGl : MascotSink {
             GLES20.glAttachShader(p, s)
         }
         GLES20.glBindAttribLocation(p, 0, "aP"); GLES20.glBindAttribLocation(p, 1, "aN"); GLES20.glBindAttribLocation(p, 2, "aX")
+        GLES20.glBindAttribLocation(p, 3, "aC"); GLES20.glBindAttribLocation(p, 4, "aBi"); GLES20.glBindAttribLocation(p, 5, "aBw")
         GLES20.glLinkProgram(p); GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, st, 0)
         if (st[0] == 0) throw IllegalStateException(GLES20.glGetProgramInfoLog(p))
         return Prog(p)

@@ -10,8 +10,8 @@ import org.junit.Test
 class HouseTest {
     @Test fun `a new house already has one thing to use in every room`() {
         val h = House.read(null)
-        for (r in Room.entries) assertEquals(r.name, 1, Piece.entries.count { it.room == r && h[it.ordinal] >= 0 })
-        assertEquals(54, Piece.entries.size); assertTrue(Piece.entries.all { it.price in 0..300 })
+        for (r in Room.entries) assertEquals(r.name, 1, Piece.entries.count { it.room == r && h[it.ordinal] >= 0 && !HousePets.isPet(it) })
+        assertTrue("the cat is already there", h[Piece.CAT.ordinal] >= 0); assertEquals(56, Piece.entries.size); assertTrue(Piece.entries.all { it.price in 0..300 })
     }
     @Test fun `what was won is read back, and a damaged save loses nothing else`() {
         val h = House.read(null); h[Piece.PIANO.ordinal] = 4; h[Piece.SOFA.ordinal] = 0

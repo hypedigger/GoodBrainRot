@@ -1,0 +1,53 @@
+package com.goodbrainrot.app.ui.house
+
+import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.party.NoSink
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+class HousePetsTest {
+    private fun full() = House.read(null).also { for (p in Piece.entries) it[p.ordinal] = p.hue }
+    private fun house(hues: IntArray = full(), night: Boolean = false, seed: Int = 7): HouseScene { val m = Mascot(3); m.enter(); return HouseScene(m, hues, House.readWalls(null), night, seed).also { it.shape(1.8f, 1200) } }
+
+    @Test fun `the cat comes with the house, old saves keep everything, the dog is won`() {
+        val old = "FRIDGE:3,SOFA:1,PIANO:4,BED:0,CITY:2,RACER:4"; val h = House.read(old)
+        for (w in old.split(",")) assertEquals(w.substringAfter(":").toInt(), h[Piece.valueOf(w.substringBefore(":")).ordinal])
+        assertEquals(Piece.CAT.hue, h[Piece.CAT.ordinal]); assertEquals(-1, h[Piece.DOG.ordinal]); assertTrue(Piece.DOG.price in 50..260)
+        assertEquals(5, HousePets.coats(Piece.CAT).size); assertEquals(5, HousePets.coats(Piece.DOG).size)
+    }
+    /** Une demi-heure de leur vie : ni saut d'image, ni sortie de leur chemin, ni patte qui glisse, ni animal bloqué. */
+    @Test fun `they live on their own without jumping, sliding or getting stuck`() {
+        for (night in booleanArrayOf(false, true)) {
+            val s = house(night = night, seed = if (night) 5 else 7); val rnd = java.util.Random(4); val levels = mapOf(Piece.CAT to HashSet<Int>(), Piece.DOG to HashSet<Int>()); val nests = HashSet<String>()
+            val was = s.pets.all.map { floatArrayOf(it.wx, it.wy, it.wz) }; val still = FloatArray(2); val feet = s.pets.all.map { p -> p.body.feet.map { floatArrayOf(it.x, it.z, if (it.down) 1f else 0f) } }
+            for (k in 0 until 108000) {
+                if (k % 2400 == 0) s.go(rnd.nextInt(Room.entries.size)); if (k % 700 == 0) s.touch(0.1f + 0.8f * rnd.nextFloat(), 0.3f + 0.4f * rnd.nextFloat())
+                s.update(1f / 60)
+                for ((i, p) in s.pets.all.withIndex()) { val q = was[i]; val at = "$night ${p.piece} $k ${p.what} ${p.wx} ${p.wy} ${p.wz}"
+                    val d = sqrt((p.wx - q[0]) * (p.wx - q[0]) + (p.wy - q[1]) * (p.wy - q[1]) + (p.wz - q[2]) * (p.wz - q[2])); assertTrue("jump $d at $at", d < 0.085f)
+                    still[i] = if (d > 0.0005f) 0f else still[i] + 1f / 60; assertTrue("stuck at $at", still[i] < 75f)
+                    assertTrue(at, p.wx in -12.6f..10.7f && p.wy in -2.7f..9f && p.wz in -1.15f..1.62f)
+                    if (p.walking) { levels.getValue(p.piece) += p.level; if (p.level == HouseTrail.GROUND || p.level == HouseTrail.UP) for (g in HouseTrail.LEVELS[p.level].gates) if (abs(p.wx - g) < 0.10f) assertTrue("through the wall at $at", p.wz < 1.0f) }
+                    if (p.settled) p.nest?.let { nests += "${p.piece} ${it.piece}" }
+                    if (p.walking) for ((n, f) in p.body.feet.withIndex()) { val o = feet[i][n]; if (f.down && o[2] == 1f) assertTrue("foot slides at $at", abs(f.x - o[0]) + abs(f.z - o[1]) < 1e-4f) }
+                    for ((n, f) in p.body.feet.withIndex()) { val o = feet[i][n]; o[0] = f.x; o[1] = f.z; o[2] = if (f.down && p.walking) 1f else 0f }
+                    q[0] = p.wx; q[1] = p.wy; q[2] = p.wz }
+            }
+            println("night $night levels $levels nests $nests"); println(s.pets.all.map { it.piece to it.seen })
+            assertTrue("$levels", levels.getValue(Piece.DOG).all { it <= HouseTrail.GROUND } && HouseTrail.CELLAR in levels.getValue(Piece.DOG)); assertEquals(setOf(0, 1, 2, 4), levels.getValue(Piece.CAT) - HouseTrail.EAVE)
+            assertTrue("$nests", nests.size >= 6); s.draw(NoSink)
+        }
+    }
+    @Test fun `a caress makes them happy, and only where they are`() {
+        val s = house(); s.go(Room.LIVING.ordinal); repeat(200) { _ -> s.update(1f / 60) }; val cat = s.pets.of(Piece.CAT)!!; val o = FloatArray(3)
+        s.g.project(cat.wx, cat.wy + 0.2f, cat.wz, o); assertTrue(s.pat(o[0], o[1])); assertEquals(Piece.CAT, s.patted()); repeat(60) { _ -> s.stroke(0.01f, 0f); s.update(1f / 60) }; assertTrue("${cat.body.squint}", cat.body.squint > 0.9f)
+        assertTrue(!s.pat(0.02f, 0.05f)); assertEquals(null, s.patted())
+    }
+    @Test fun `a dog that was just won gets up from its basket, one that is not won stays there`() {
+        val h = House.read(null); val s = house(h); val dog = s.pets.of(Piece.DOG)!!; repeat(300) { _ -> s.update(1f / 60) }; assertTrue(!dog.here); assertTrue(!s.pat(0.5f, 0.99f))
+        h[Piece.DOG.ordinal] = 0; s.set(h, House.readWalls(null)); s.update(1f / 60); assertTrue(dog.here && dog.settled); var up = false; repeat(600) { _ -> s.update(1f / 60); up = up || !dog.settled }; assertTrue(up)
+    }
+}

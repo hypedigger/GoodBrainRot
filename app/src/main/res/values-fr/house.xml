@@ -61,6 +61,8 @@
     <string name="house_w_lanterns">Les lampions</string>
     <string name="house_w_flag">Le drapeau</string>
     <string name="house_w_pannier">Le panier</string>
+    <string name="house_w_cat">Le chat</string>
+    <string name="house_w_dog">Le chien</string>
     <string name="house_more_left">Voir la gauche de la maison</string>
     <string name="house_more_right">Voir la droite de la maison</string>
 </resources>
