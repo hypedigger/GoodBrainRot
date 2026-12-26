@@ -132,7 +132,7 @@ internal class WingStage {
         if (first) { camX = s.ox * near; camY = s.oy * dip } else { camX = approach(camX, s.ox * near, 7f, dt); camY = approach(camY, s.oy * dip, 5f, dt) }
         val h = h0 * step01(0f, 60f, s.r - s.stopAt) + swing; val fx = sin(h); val ft = cos(h); val big = 1f + 0.30f * step01(0f, 1f, abs(swing) * 1.25f)
         s.route(s.r, camX, camY, at); val bx = at[0]; val by = at[1]; val bt = at[2]; s.route(s.r + 24f, 0f, camY * 0.75f, at); val ahead = at[1]
-        val ex = bx - fx * back * big; val ey = by + high * big; val et = bt - ft * back * big; val lx = bx + fx * 26f; val ly = mix(by, ahead, 0.7f) + (if (tall) 1.2f else -0.2f) + 5f * abs(swing) + (if (q.foe.kind == Foe.OWL) 8f * step01(120f, 60f, far) else 0f) - 9f * step01(48f, 74f, s.y - q.foe.y) * step01(120f, 70f, far); val lt = bt + ft * 26f
+        val ex = bx - fx * back * big; val ey = by + high * big; val et = bt - ft * back * big; val lx = bx + fx * 26f; val ly = mix(by, ahead, 0.7f) + (if (tall) 1.2f else -0.2f) + 5f * abs(swing) + (if (q.foe.kind == Foe.OWL) (if (tall) 8f else 12f) * step01(150f, 60f, far) else if (q.foe.kind == Foe.SERPENT && !tall) 5f * step01(130f, 60f, far) else 0f) - 9f * step01(48f, 74f, s.y - q.foe.y) * step01(120f, 70f, far); val lt = bt + ft * 26f
         if (first) { slip.set(ce.x - ex, ce.y - ey, ce.z + et); slipL.set(cl.x - lx, cl.y - ly, cl.z + lt) }; val k = 1f - step01(0f, 1.6f, around)
         ce.set(ex + slip.x * k, ey + slip.y * k, -et + slip.z * k); cl.set(lx + slipL.x * k, ly + slipL.y * k, -lt + slipL.z * k)
     }

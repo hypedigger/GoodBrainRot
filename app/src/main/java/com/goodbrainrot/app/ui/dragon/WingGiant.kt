@@ -41,16 +41,16 @@ internal class Giant(val m: Beast, val foe: Foe, val ring: Ring) {
     private val rest = PI.toFloat() - ring.turn; var yaw = rest; private set
     private val coil = if (foe.kind == Foe.SERPENT) Coil() else null; private val pt = FloatArray(9); private var climb = 0f; private var wing = 0f
     private var clock = 0f; private var hx = 0f; private var hy = 0f; private var jaw = 0f; private val legs = FloatArray(4); private var sway = 0f; private var lean = 0f; private var next = 3f; private val v = Vec()
-    companion object { const val HOVER = 66f; private const val NECK = 1; private const val HEAD = 5; private const val JAW = 6; private const val TAIL = 7; private val UP = intArrayOf(9, 12, 15, 18) }
+    companion object { const val HOVER = 60f; private const val NECK = 1; private const val HEAD = 5; private const val JAW = 6; private const val TAIL = 7; private val UP = intArrayOf(9, 12, 15, 18) }
 
     fun step(d: Duel, s: WingSim, dt: Float) {
         clock += dt; val e = d.rise; val up = e * e * (3f - 2f * e); val calm = if (d.calm) step01(0f, 2.5f, d.calmT) else 0f
         // où est l'enfant, vu d'elle
         val dx = s.x - ring.cx; val dt0 = s.t - foe.t; val c = cos(ring.turn); val n = sin(ring.turn); val lx = -(dx * c - dt0 * n) / foe.scale; val lz = (dx * n + dt0 * c) / foe.scale; val ly = (s.y - foe.y) / foe.scale
-        val tall = when (foe.kind) { Foe.SERPENT -> 8f; Foe.OWL -> HOVER / foe.scale; else -> 6.7f }
+        val tall = when (foe.kind) { Foe.SERPENT -> 6.4f; Foe.OWL -> HOVER / foe.scale; else -> 6.7f }
         val want = atan2(-lx, -lz - 5f).coerceIn(-1.05f, 1.05f) * (1f - 0.75f * calm); val far = sqrt(lx * lx + lz * lz); val high = atan2(ly - tall, max(far - 7f, 4f)).coerceIn(-0.35f, 0.45f)
         hx = approach(hx, if (abs(lx) < 1.5f && lz > 0f) 0f else want, 0.9f, dt); hy = approach(hy, if (d.calm) 0.22f else high, 0.9f, dt); jaw = approach(jaw, d.breath + 0.12f * calm, 3f, dt)
-        gazeX = approach(gazeX, (want - hx).coerceIn(-1f, 1f), 3f, dt); gazeY = approach(gazeY, (high - hy).coerceIn(-1f, 1f), 3f, dt); glow = approach(glow, if (foe.kind == Foe.OWL) (1f - d.lit / d.lamps.size.toFloat()) * (0.45f + 0.55f * step01(0.2f, 0.9f, sin(clock * 2.3f) * sin(clock * 3.7f + 1f))) else calm * (0.75f + 0.25f * sin(clock * 1.4f)), if (foe.kind == Foe.OWL) 7f else 1.5f, dt)
+        gazeX = approach(gazeX, (want - hx).coerceIn(-1f, 1f), 3f, dt); gazeY = approach(gazeY, (high - hy).coerceIn(-1f, 1f), 3f, dt); glow = approach(glow, if (foe.kind == Foe.OWL) (1f - d.lit / d.lamps.size.toFloat()) * (0.45f + 0.55f * step01(0.2f, 0.9f, sin(clock * 2.3f) * sin(clock * 3.7f + 1f))) else calm * (0.34f + 0.10f * sin(clock * 1.4f)), if (foe.kind == Foe.OWL) 7f else 1.5f, dt)
         next -= dt; if (next < 0f) next = 3.5f + 3f * chance((clock * 10f).toInt(), 4); val shut = if (next < 0.5f) 1f - abs(next - 0.25f) / 0.25f else 0f; blink = max(max(shut, 1f - step01(0.45f, 0.75f, e)), 0.52f * calm)
         legs.fill(0f); for (q in d.stomps) legs[q.leg] = max(legs[q.leg], q.lift); val l = (legs[0] + legs[1]) - (legs[2] + legs[3]); sway = approach(sway, l, 2.4f, dt); lean = approach(lean, (legs[0] + legs[2]) - (legs[1] + legs[3]), 2.4f, dt)
         when (foe.kind) { Foe.SERPENT -> swim(up, calm); Foe.OWL -> hover(up, calm, atan2(-dx, dt0), dt); else -> walk(e, up, calm) }
