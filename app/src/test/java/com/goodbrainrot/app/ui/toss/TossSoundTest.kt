@@ -66,9 +66,10 @@ class TossSoundTest {
         val g = Game(AgeBand.AGE_7_PLUS, 2); g.run(4.5f) { it.phase == TossPhase.WIND && it.t in 0.3f..0.33f }
         for (k in listOf("swing_", "oops_", "plop_")) assertTrue(k, g.out.shots.any { it.key.startsWith(k) }); assertTrue(g.out.shots.none { it.key.startsWith("hit_") })
     }
+    /** Trois lancers : moyen, le meilleur, puis un faible. */
     @Test fun every_moment_speaks_and_the_mixer_is_left_in_peace() {
         val keys = HashSet<String>()
-        for (b in AgeBand.entries) for (seed in 1L..12L) { val g = Game(b, seed); g.run(120f) { (it.phase == TossPhase.WIND && abs(it.t - it.sweet) < 0.02f) || (it.phase == TossPhase.FLY && it.vy < -4f) }
+        for (b in AgeBand.entries) for (seed in 1L..12L) { val g = Game(b, seed); g.run(120f) { (it.phase == TossPhase.WIND && abs(it.t - it.sweet + floatArrayOf(0.10f, 0f, 0.12f)[it.throws.size.coerceAtMost(2)]) < 0.02f) || (it.phase == TossPhase.FLY && it.vy < -4f) }
             keys.addAll(g.out.shots.map { it.key }); assertTrue("${g.out.orders}", g.out.orders < g.t * 25)
             val s = g.out.shots.filter { !it.loop }; for (x in s) assertTrue(s.count { it.at <= x.at && it.at + (if (it.key.startsWith("stop")) 2.4f else 1f) > x.at } + 4 <= 18) }
         for (k in listOf("start", "air", "rush", "roll", "glide", "drum_1", "drum_2", "drum_3", "drift_1", "puff_1", "post_1", "stop_1", "stop_2", "stop_3")) assertTrue(k, k in keys)

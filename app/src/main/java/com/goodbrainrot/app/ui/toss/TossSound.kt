@@ -46,15 +46,17 @@ internal class TossEar(private val out: TossOut, private val rnd: Random = Rando
     private class Later(val at: Float, val key: String, val volume: Float, val rate: Float, val priority: Int)
     /** Un son tenu, dont le volume rejoint [want] sans à-coup. */
     private inner class Held(val key: String, val pace: Float) {
-        var id = 0; var volume = 0f; var want = 0f; private var told = 0f; private var tone = 1f; private var tried = -9f
+        var id = 0; var volume = 0f; var want = 0f; private var told = 0f; private var tone = 1f; private var toned = 1f; private var tried = -9f; private var sent = -9f
         fun follow(now: Float, dt: Float) {
             volume += (want - volume) * min(1f, dt * pace)
             if (want <= 0f && volume < 0.012f) { drop(); return }
-            if (id == 0) { if (now - tried < 0.25f) return; tried = now; told = volume; id = out.play(key, volume, tone, 2, true); return }
-            // (le mélangeur n'est dérangé que si l'oreille peut entendre la différence)
-            if (abs(volume - told) > 0.09f * max(volume, told)) { told = volume; out.volume(id, volume) }
+            if (id == 0) { if (now - tried < 0.25f) return; tried = now; told = volume; toned = tone; id = out.play(key, volume, tone, 2, true); return }
+            // (le mélangeur n'est dérangé que si l'oreille peut entendre la différence, et pas à chaque image)
+            if (now - sent < 0.045f) return
+            if (abs(volume - told) > 0.07f * max(volume, told)) { told = volume; sent = now; out.volume(id, volume) }
+            if (abs(tone - toned) > 0.02f) { toned = tone; sent = now; out.rate(id, tone) }
         }
-        fun tone(r: Float) { if (abs(r - tone) > 0.025f) { tone = r; if (id != 0) out.rate(id, r) } }
+        fun tone(r: Float) { tone = r }
         // muet d'abord, arrêté à l'image suivante : aucun clic
         fun drop() { if (id != 0) { out.volume(id, 0f); dying.add(id) }; id = 0; volume = 0f }
     }
