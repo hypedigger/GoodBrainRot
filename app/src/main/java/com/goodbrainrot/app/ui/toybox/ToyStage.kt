@@ -194,12 +194,12 @@ internal fun PlayButton(side: Dp, modifier: Modifier = Modifier, onClick: () -> 
  * posée sur la scène 3D assombrie.
  */
 @Composable
-internal fun ToyEnd(title: String, earned: Int, record: Boolean, onBack: () -> Unit, onReplay: () -> Unit, onOpenReward: (String) -> Unit, result: @Composable (Modifier, Dp) -> Unit) {
+internal fun ToyEnd(title: String, earned: Int, record: Boolean, onBack: () -> Unit, onReplay: () -> Unit, onOpenReward: (String) -> Unit, sound: () -> Unit = { SoundEngine.playFanfare() }, result: @Composable (Modifier, Dp) -> Unit) {
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - earned, now) } }
     val party = remember { RewardParty(earned, goal, emptyList(), if (record) Party.BIG else Party.MEDIUM) }
     if (earned > 0) RunRewardParty(party, 1100L)
     val show = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { SoundEngine.playFanfare(); show.animateTo(1f, tween(350)) }
+    LaunchedEffect(Unit) { sound(); show.animateTo(1f, tween(350)) }
     Box(Modifier.bleed().fillMaxSize().alpha(show.value * 0.62f).background(Brush.verticalGradient(listOf(Color(0xFF241B4D), Color(0xFF4A2F73)))).pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } })
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 112.dp)
