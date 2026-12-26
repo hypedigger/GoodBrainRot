@@ -29,8 +29,12 @@ internal class BoatRace(private val seed: Long = System.nanoTime()) {
         /** Départ canon : appuyer quand le troisième feu s'allume (palier 3) ; au deuxième, un petit élan ; trop tôt, rien n'est perdu. */
         fun startBoost(left: Float): Int = when (lamps(left)) { 3 -> 3; 2 -> 1; else -> 0 }
 
-        /** Niveau de la prochaine course d'après la place et l'avance ou le retard ([gap] m sur le plus proche des autres). */
-        fun nextLevel(level: Int, place: Int, gap: Float): Int = (level + when (place) { 1 -> if (gap > 150f) 2 else 1; 2 -> 0; 3 -> -1; else -> -2 }).coerceIn(0, BoatRival.LEVELS)
+        /** Trois allures au choix (facile, moyen, difficile) : chacune a sa plage de niveaux, et son niveau de départ. */
+        val PACE_LOW = intArrayOf(0, 3, 6); val PACE_HIGH = intArrayOf(3, 6, BoatRival.LEVELS); val PACE_START = intArrayOf(1, 4, 7)
+
+        /** Niveau de la prochaine course d'après la place et l'avance ou le retard ([gap] m sur le plus proche des autres), sans sortir de l'allure choisie. */
+        fun nextLevel(level: Int, place: Int, gap: Float, pace: Int = -1): Int =
+            (level + when (place) { 1 -> if (gap > 150f) 2 else 1; 2 -> 0; 3 -> -1; else -> -2 }).coerceIn(if (pace < 0) 0 else PACE_LOW[pace], if (pace < 0) BoatRival.LEVELS else PACE_HIGH[pace])
     }
 
     private var rnd = java.util.Random(seed)

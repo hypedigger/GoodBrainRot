@@ -3,6 +3,8 @@ package com.goodbrainrot.app.ui.boat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -169,6 +173,49 @@ internal fun LapMark(lap: Int, laps: Int, style: TextStyle) {
     }
 }
 
+private val PACES = intArrayOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
+private val PaceColors = arrayOf(Color(0xFF4FA98B), Color(0xFFE0992F), Color(0xFFCB5A3E))
+
+/** Une, deux ou trois vagues : l'allure se lit sans savoir lire. */
+private fun DrawScope.paceWaves(n: Int, col: Color) {
+    val u = size.minDimension; val gap = u * 0.27f; val y0 = size.height / 2f - gap * (n - 1) / 2f; val w = u * 0.86f; val x0 = (size.width - w) / 2f
+    for (k in 0 until n) {
+        val y = y0 + gap * k; val p = Path().apply { moveTo(x0, y); for (q in 0 until 3) { val x = x0 + w * q / 3f; cubicTo(x + w / 9f, y - u * 0.15f, x + w * 2f / 9f, y + u * 0.15f, x + w / 3f, y) } }
+        drawPath(p, col, style = Stroke(u * 0.10f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** Avant la course : trois allures, un seul toucher et les feux s'allument. [last] : celle de la dernière fois. */
+@Composable
+internal fun BoatPaces(last: Int, wide: Boolean, onPick: (Int) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
+        val low = maxHeight < 400.dp; val h = if (low) 96.dp else 124.dp
+        val pop = remember { Animatable(0f) }; LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = 260f)) }
+        Row(Modifier.padding(bottom = if (wide) 8.dp else 40.dp).widthIn(max = 560.dp).fillMaxWidth().graphicsLayer { alpha = pop.value.coerceIn(0f, 1f); translationY = (1f - pop.value) * 60f * density }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (k in 0..2) Column(
+                Modifier.weight(1f).height(h).quizPaper(311 + k, 22.dp, color = if (k == last) Color(0xFFFFF8E8) else Color(0xF2F3EAD6), lift = if (k == last) 9.dp else 5.dp)
+                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { com.goodbrainrot.app.audio.Haptics.medium(); onPick(k) }.padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+            ) {
+                Canvas(Modifier.size(if (low) 46.dp else 62.dp)) { paceWaves(k + 1, PaceColors[k]) }
+                QuizText(stringResource(PACES[k]), maxSp = if (low) 18f else 20f, color = Navy)
+            }
+        }
+    }
+}
+
+/** Les mêmes allures à l'arrivée, en petit : pour la course suivante. */
+@Composable
+private fun PaceRow(pace: Int, h: Dp, onPace: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (k in 0..2) Row(
+            Modifier.weight(1f).fillMaxHeight().quizPaper(331 + k, 16.dp, color = if (k == pace) PaceColors[k] else Color(0xE6F3EAD6), lift = 3.dp)
+                .selectable(k == pace, remember { MutableInteractionSource() }, null, role = Role.RadioButton) { com.goodbrainrot.app.audio.Haptics.light(); onPace(k) }.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
+        ) { QuizText(stringResource(PACES[k]), maxSp = 16f, color = if (k == pace) Color.White else Navy) }
+    }
+}
+
 /** Ce qu'il faut pour l'écran d'arrivée. [times] : les meilleurs temps datés de l'enfant sur ce circuit. */
 internal class BoatDone(val place: Int, val centis: Int, val record: Boolean, val times: List<ScoreEntry>, val coins: Int)
 
@@ -176,7 +223,7 @@ private val WORDS = intArrayOf(R.string.boat_place_1, R.string.boat_place_2, R.s
 
 /** L'arrivée : la place, le temps, les records datés, les pièces, et rejouer aussitôt. Le bateau continue derrière. */
 @Composable
-internal fun BoatFinish(d: BoatDone, wide: Boolean, time: (Int) -> String, onAgain: () -> Unit, onQuit: () -> Unit) {
+internal fun BoatFinish(d: BoatDone, wide: Boolean, time: (Int) -> String, pace: Int, onPace: (Int) -> Unit, onAgain: () -> Unit, onQuit: () -> Unit) {
     val prize = remember(d) { RewardParty(d.coins, null, emptyList(), if (d.place == 1) com.goodbrainrot.app.ui.fx.Party.MEDIUM else com.goodbrainrot.app.ui.fx.Party.SMALL) }
     if (d.coins > 0) RunRewardParty(prize, 1200L)
     if (d.place == 1) PaperRain(Modifier.bleed().fillMaxSize())
@@ -191,6 +238,7 @@ internal fun BoatFinish(d: BoatDone, wide: Boolean, time: (Int) -> String, onAga
                 } else { Medal(d.place, 128.dp); Headline(d, time, 28f); Times(d, time) }
             }
             if (d.coins > 0) RewardStrip(prize, Modifier.fillMaxWidth(), if (low) 48.dp else 58.dp, onGoal = {}, onAlbum = {})
+            PaceRow(pace, if (low) 40.dp else 48.dp, onPace)
             Row(Modifier.fillMaxWidth().height(if (low) 52.dp else 62.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 EndButton(stringResource(R.string.back), false, 400, Modifier.weight(0.8f).fillMaxHeight(), onClick = onQuit)
                 EndButton(stringResource(R.string.replay), true, 250, Modifier.weight(1.3f).fillMaxHeight(), onClick = onAgain)

@@ -120,8 +120,10 @@ private fun lapText(sec: Float, hundredths: Boolean): String {
     else String.format(Locale.US, "%d:%02d.%d", m, s, (cs / 10) % 10)
 }
 
-/** Niveau des adversaires pour cet enfant (0 à 10), ajusté après chaque course. */
-private const val LEVEL_KEY = "boat_level"
+/** L'allure choisie en dernier (0 à 2) et, pour chacune, le niveau des adversaires, ajusté après chaque course de cet enfant. */
+private const val PACE_KEY = "boat_pace"
+private fun levelKey(pace: Int) = "boat_level_$pace"
+private fun levelOf(pace: Int) = com.goodbrainrot.app.data.ChildData.int(levelKey(pace), BoatRace.PACE_START[pace]).coerceIn(BoatRace.PACE_LOW[pace], BoatRace.PACE_HIGH[pace])
 
 @Composable
 fun BoatScreen(onBack: () -> Unit) {
@@ -129,7 +131,7 @@ fun BoatScreen(onBack: () -> Unit) {
     var world by remember { mutableStateOf<BoatWorld?>(null) }
     LaunchedEffect(Unit) {
         BoatTuning.loadControls()
-        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(BoatCourses.LAGOON); BoatRenderer.prewarm(BoatCourses.LAGOON); BoatWorld(BoatRace().also { it.level = com.goodbrainrot.app.data.ChildData.int(LEVEL_KEY, BoatRace.FIRST_LEVEL) }) }
+        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(BoatCourses.LAGOON); BoatRenderer.prewarm(BoatCourses.LAGOON); BoatWorld(BoatRace()).also { it.waiting = true } }
     }
     val w = world
     if (w == null) {
@@ -197,6 +199,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     var item by remember { mutableIntStateOf(0) }
     var rolling by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<BoatDone?>(null) }
+    var pace by remember { mutableIntStateOf(com.goodbrainrot.app.data.ChildData.int(PACE_KEY, 0).coerceIn(0, 2)) }
+    var picking by remember { mutableStateOf(true) }
     // état des commandes tactiles (dessin des appuis)
     val padSide = remember { mutableIntStateOf(0) }
     val driftHeld = remember { mutableStateOf(false) }
@@ -225,7 +229,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                     val coins = if (auto) 0 else com.goodbrainrot.app.data.Rewards.boat(race.result, starSum)
                     if (!auto) {
                         com.goodbrainrot.app.Settings.addCoins(coins)
-                        race.level = BoatRace.nextLevel(race.level, race.result, race.gap); com.goodbrainrot.app.data.ChildData.put(LEVEL_KEY to race.level)
+                        com.goodbrainrot.app.data.ChildData.put(levelKey(pace) to BoatRace.nextLevel(race.level, race.result, race.gap, pace))
                     }
                     done = BoatDone(race.result, centis, best, com.goodbrainrot.app.data.HighScores.boatTimes(id), coins)
                 }
@@ -245,6 +249,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                 if (driftHeld.value != world.autoShowDrift) driftHeld.value = world.autoShowDrift
             }
             popShown = t < popUntil
+            if (picking) t0 = now
             if (hint && (world.input != 0 || t > 9f || BoatTuning.autopilot)) hint = false
             if (panel && t > infoAt) {
                 infoAt = t + 0.5f
@@ -253,7 +258,11 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         }
     }
     val pause = rememberGamePause(true)
-    val again = { world.resetRequested = true; done = null; world.input = 0; world.inputDrift = false }
+    // une course neuve, à l'allure choisie
+    val again = {
+        com.goodbrainrot.app.data.ChildData.put(PACE_KEY to pace); race.level = levelOf(pace)
+        world.input = 0; world.inputDrift = false; done = null; picking = false; world.resetRequested = true; world.waiting = false
+    }
     LaunchedEffect(pause.open) { world.input = 0; world.inputDrift = false }
     androidx.activity.compose.BackHandler(enabled = panel) { panel = false }
 
@@ -365,16 +374,16 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             // --- zone de jeu libre : jauge, commandes, repères du début, temps du tour bouclé
             androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density * big, density.fontScale)) {
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
-                if (hint && !pad) SideHints(pulse)
-                if (done == null) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap && done == null) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (hint && !pad && !picking) SideHints(pulse)
+                if (done == null && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
+                if (minimap && done == null && !picking) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
                 ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
-                if (done == null) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
-                if (lampsShown && done == null) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
+                if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
+                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
                 if (landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
@@ -385,8 +394,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                     StarPill(starText, starDesc)
                 }
                 // --- commandes : croix en bas à droite, Glisser en bas à gauche (les anciens schémas dirigent par moitiés d'écran)
-                if (done == null) ItemButton(item, rolling, pulse, Modifier.align(Alignment.BottomStart).padding(start = itemX(landscape, pad), bottom = itemY(landscape, pad)))
-                if (pad && done == null) {
+                if (done == null && !picking) ItemButton(item, rolling, pulse, Modifier.align(Alignment.BottomStart).padding(start = itemX(landscape, pad), bottom = itemY(landscape, pad)))
+                if (pad && done == null && !picking) {
                     DPad(padSide, pulse, hint, Modifier.align(Alignment.BottomEnd).padding(end = PAD_END, bottom = PAD_BOTTOM).size(PAD_W, PAD_H))
                     DriftButton(
                         stringResource(R.string.boat_btn_drift), stringResource(R.string.boat_btn_drift_desc), DRIFT_D, driftHeld, charge,
@@ -397,7 +406,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
 
             BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
-            done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, onAgain = again, onQuit = onBack) }
+            if (picking) BoatPaces(pace, landscape) { pace = it; again() }
+            done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
             if (!panel) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
