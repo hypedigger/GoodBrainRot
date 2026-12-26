@@ -143,56 +143,56 @@ def room(x, seed, wet=.06, rt=.12):
 def block():
     for i in range(6):                                                                  # le cube laqué : un jouet de bois peint qui se pose sur un autre
         y = mix(.30, (wood(i, [.92, .98, .90, 1.0, .95, .88][i], .030), 0, .60), (bp(knock(i, [1.5, 1.62, 1.44, 1.55, 1.68, 1.5][i], .040), 180, 3000), .001, .45), (table(i, [1.62, 1.75, 1.55, 1.70, 1.82, 1.58][i], .048), .001, .85))
-        put(f"block_{i + 1}", room(soft(bell(sat(y, 1.3), 420, 3, .8)), i), -19, top=4800, low=120, fade=.06)
+        put(f"block_{i + 1}", room(soft(bell(sat(y, 1.3), 420, 3, .8)), i), -16.5, top=4800, low=120, fade=.06)
     for i in range(4):                                                                  # la planche : plus longue, le bois brut répond
         y = mix(.36, (wood(i + 1, [.72, .76, .70, .74][i], .050), 0, .8), (knock(i, [1.12, 1.18, 1.08, 1.22][i], .060), .001, .4), (table(i, [1.18, 1.25, 1.12, 1.30][i], .070), .001, .9), (wood(i + 4, 1.05, .018), .030, .14))
-        put(f"plank_{i + 1}", room(soft(bell(sat(y, 1.3), 330, 3, .8)), 10 + i), -18.5, top=4600, low=110, fade=.08)
+        put(f"plank_{i + 1}", room(soft(bell(sat(y, 1.3), 330, 3, .8)), 10 + i), -16, top=4600, low=110, fade=.08)
     for i in range(4):                                                                  # la pierre : le pas sur la dalle, dense et mat
         s = dec(rate(hit("422756", STONE[i % 2], .3), [1.02, .96, 1.10, 1.06][i]), .045, .006)
         y = mix(.32, (s, 0, .7), (bp(slab(i, 1.8 + .12 * i, .05), 160, 3200), 0, .8), (lp(table(i, 1.0, .04), 700), 0, .3), (sand(i, .07, 1.3), .012, .14))
-        put(f"stone_{i + 1}", room(soft(bell(sat(y, 1.4), 260, 3, .8), 2), 20 + i), -18, top=4600, low=105, fade=.07)
+        put(f"stone_{i + 1}", room(soft(bell(sat(y, 1.4), 260, 3, .8), 2), 20 + i), -15.5, top=4600, low=105, fade=.07)
     for i in range(4):                                                                  # brique et tuile : la terre cuite
         a = dec(rate(hit(["89866", "89860", "89859", "89866"][i], [.0, .24, .02, .0][i], .5), [.60, .56, .62, .66][i]), .040, .003)
         s = dec(rate(hit("422756", STONE[i % 2], .3), [1.25, 1.32, 1.2, 1.4][i]), .030, .004)
         y = mix(.30, (bp(a, 220, 4200), 0, .62), (s, 0, .55), (bp(slab(i + 1, 2.4 + .1 * i, .035), 220, 3600), 0, .55), (lp(table(i, 1.45, .035), 1500), 0, .4))
-        put(f"tile_{i + 1}", room(soft(sat(y, 1.3)), 30 + i), -18.5, top=4800, low=130, fade=.07)
+        put(f"tile_{i + 1}", room(soft(sat(y, 1.3)), 30 + i), -16, top=4800, low=130, fade=.07)
     for i in range(3):                                                                  # le cube de verre : un bocal qu'on pose, jamais un tintement aigu
         a = dec(rate(hit("235496", [1.44, 1.65, 1.84][i], .165, fo=.09), [.92, 1.0, .86][i]), .085, .004)
         b = dec(rate(hit("88910", .09, .3), [.55, .62, .58][i]), .09)
         y = mix(.45, (bp(a, 260, 5000), 0, .9), (bp(b, 400, 4500), 0, .45), (table(i, 1.7, .03), 0, .35))
-        put(f"glass_{i + 1}", room(soft(y), 40 + i, .08, .18), -20, top=5200, low=180, fade=.14)
+        put(f"glass_{i + 1}", room(soft(y), 40 + i, .08, .18), -17.5, top=5200, low=180, fade=.14)
     for i in range(2):                                                                  # la lampe : le pied de bois, le globe, et la lumière qui monte
         m = [76, 79][i]
         y = mix(.9, (wood(i, .95, .03), 0, .55), (bp(dec(rate(hit("235496", [1.44, 1.65][i], .16, fo=.09), 1.05), .06), 300, 4000), .012, .40), (tone("hp_e5", m, .8, .25, 2600, .02), .05, .42), (tone("gl_c6", m + 12, .7, .18, 3500, .02), .08, .13))
-        put(f"lamp_{i + 1}", room(soft(y), 45 + i, .10, .3), -20, top=5200, low=150, fade=.3)
+        put(f"lamp_{i + 1}", room(soft(y), 45 + i, .10, .3), -17.5, top=5200, low=150, fade=.3)
 
 
 def ground():
     for i in range(4):                                                                  # une motte de terre et son herbe
         y = mix(.30, (earth(i, 1.12, .045), 0, 1.), (dec(rate(hit("386007", [.66, 3.89][i % 2], .25), .95), .04), 0, .45), (leaf(i, .20), .004, .26))
-        put(f"earth_{i + 1}", soft(bell(sat(y, 1.4), 230, 3, .8), 3), -18.5, top=4600, low=100, fade=.10)
+        put(f"earth_{i + 1}", soft(bell(sat(y, 1.4), 230, 3, .8), 3), -16, top=4600, low=100, fade=.10)
     for i in range(3):                                                                  # le sable qui se tasse
         y = mix(.34, (earth(i + 2, 1.05, .04), 0, .65), (sand(i, .26, .92), 0, .85), (sand(i + 2, .16, 1.1), .07, .30))
-        put(f"sand_{i + 1}", soft(bell(sat(y, 1.2), 240, 3, .8), 4), -19.5, top=5000, low=110, fade=.14)
+        put(f"sand_{i + 1}", soft(bell(sat(y, 1.2), 240, 3, .8), 4), -17, top=5000, low=110, fade=.14)
         y = mix(.36, (earth(i + 3, .98, .045), 0, .55), (snow(i, .22), .002, .90), (snow(i + 1, .16), .08, .35))   # la neige qui crisse sous la paume
-        put(f"snow_{i + 1}", soft(bell(sat(y, 1.2), 300, 3, .8), 4), -19.5, top=5000, low=110, fade=.14)
+        put(f"snow_{i + 1}", soft(bell(sat(y, 1.2), 300, 3, .8), 4), -17, top=5000, low=110, fade=.14)
     for i in range(4):                                                                  # un arbre qu'on plante : le tronc, puis les feuilles
         y = mix(.52, (wood(i, .70, .035), 0, .42), (earth(i + 1, 1.0, .045), 0, .75), (bp(cut("390849", [3.55, 4.79, 6.36, 4.79][i] - .05, .42, .05, .28), 400, 5500), .02, .42), (lp(leaf(i, .34), 4200), .03, .42))
-        put(f"tree_{i + 1}", soft(sat(y, 1.2), 3), -19.5, top=5200, low=110, fade=.18)
+        put(f"tree_{i + 1}", soft(sat(y, 1.2), 3), -17, top=5200, low=110, fade=.18)
     for i in range(3):                                                                  # une fleur : presque rien, frais et rond
         y = mix(.32, (leaf(i + 1, .16), 0, .40), (bp(plop(i, .92 + .06 * i), 250, 3000), .006, .55), (earth(i, 1.5, .02), 0, .35))
-        put(f"flower_{i + 1}", soft(y, 3), -21, top=5000, low=180, fade=.1)
+        put(f"flower_{i + 1}", soft(y, 3), -18.5, top=5000, low=180, fade=.1)
 
 
 def water():
     for i in range(3):                                                                  # une case d'eau : un caillou rond dans un bassin
         a = rate(cut(["164595", "164593", "164595"][i], [.96, .12, .96][i], .62, .004, .35), [1.0, .94, 1.12][i])
         y = mix(.66, (lp(a, 4200), 0, 1.), (plop(i, .85), .01, .35), (plop(i + 2, 1.12), .15, .16))
-        put(f"water_{i + 1}", soft(y, 3), -19.5, top=4600, low=140, fade=.25)
+        put(f"water_{i + 1}", soft(y, 3), -17, top=4600, low=140, fade=.25)
     for i in range(3):                                                                  # il entre dans l'eau, il nage
         a = bp(cut("386440", [.60, 2.02, 5.52][i], .55, .03, .35), 250, 4800)
         y = mix(.62, (a, 0, .8), (rate(cut(["164593", "164595", "164593"][i], [.12, .96, .59][i], .5, .004, .3), .82), .02, .75), (plop(i, .7), .05, .25))
-        put(f"splash_{i + 1}", soft(y, 5), -19.5, top=4800, low=130, fade=.25)
+        put(f"splash_{i + 1}", soft(y, 5), -17, top=4800, low=130, fade=.25)
     a = even(bp(src("403048")[n_(.3):n_(6.6)], 260, 5200), 5, .5)                       # le ruisseau de l'île : proche, clair, sans une goutte qui revient en refrain
     b = even(bp(src("412748")[n_(12.):n_(18.3)], 220, 3800), 5, .5)
     put("stream", bell(seamless(norm(a) * .8 + norm(b), .8), 700, 2.5, .8), -24, top=4600, low=200, loop=True, q=2)
@@ -203,33 +203,33 @@ def hand():
     for i in range(4):                                                                  # le cube se décolle : un petit « pop » de bois creux
         p = bp(plop(i, [1.02, 1.10, .96, 1.06][i]), 200, 3200)
         y = mix(.24, (p, .004, .80), (wood(i + 2, 1.25, .014), 0, .45), (cut("269316", .0, .16, .02, .11), .01, .10))
-        put(f"off_{i + 1}", soft(y, 3), -20.5, top=4800, low=160, fade=.07)
+        put(f"off_{i + 1}", soft(y, 3), -18, top=4800, low=160, fade=.07)
     for i in range(3):                                                                  # rien ne se pose là : un coup feutré, sans reproche
         y = mix(.22, (lp(table(i, .86 + .05 * i, .045), 800), 0, 1.), (lp(knock(i, .8, .03), 900), 0, .3))
-        put(f"nope_{i + 1}", soft(y, 4), -22.5, top=2400, low=110, fade=.06)
-    put("undo", soft(mix(.22, (wood(4, 1.25, .016), 0, .7), (wood(1, 1.02, .018), .055, .6), (plop(1, .9), .055, .25)), 3), -22, top=4500, low=150, fade=.06)
-    put("redo", soft(mix(.22, (wood(1, 1.02, .016), 0, .6), (wood(4, 1.25, .018), .055, .7), (plop(1, 1.1), .055, .25)), 3), -22, top=4500, low=150, fade=.06)
-    put("ui", soft(mix(.12, (wood(5, 1.15, .018), 0, .9), (dec(rate(hit("log", .002, .12), 1.5), .015), 0, .3)), 3), -22, top=4500, low=150, fade=.04)
+        put(f"nope_{i + 1}", soft(y, 4), -20, top=2400, low=110, fade=.06)
+    put("undo", soft(mix(.22, (wood(4, 1.25, .016), 0, .7), (wood(1, 1.02, .018), .055, .6), (plop(1, .9), .055, .25)), 3), -19.5, top=4500, low=150, fade=.06)
+    put("redo", soft(mix(.22, (wood(1, 1.02, .016), 0, .6), (wood(4, 1.25, .018), .055, .7), (plop(1, 1.1), .055, .25)), 3), -19.5, top=4500, low=150, fade=.06)
+    put("ui", soft(mix(.12, (wood(5, 1.15, .018), 0, .9), (dec(rate(hit("log", .002, .12), 1.5), .015), 0, .3)), 3), -19.5, top=4500, low=150, fade=.04)
     for i in range(2):                                                                  # la petite porte de bois : le loquet, le battant, le butoir
         slide = bp(cut("413284", [1.15, 4.30][i], .24, .05, .14), 220, 3200)
         a = mix(.42, (dec(rate(hit("336608", [.17, 3.77][i], .1), .62), .012), 0, .22), (wood(i, 1.1, .02), .004, .55), (slide, .03, .30), (table(i, 1.3, .035), .20, .45))
-        put(f"open_{i + 1}", room(soft(a, 3), 60 + i), -20, top=4600, low=130, fade=.1)
+        put(f"open_{i + 1}", room(soft(a, 3), 60 + i), -17.5, top=4600, low=130, fade=.1)
         b = mix(.42, (slide[::-1].copy(), 0, .26), (dec(rate(hit("427297", 1.82, .3), 1.15), .05), .13, .55), (table(i + 1, 1.05, .06), .13, .85), (dec(rate(hit("336608", [2.64, .41][i], .1), .6), .012), .155, .18))
-        put(f"close_{i + 1}", room(soft(a * 0 + b[:len(a)], 3), 64 + i), -19, top=4400, low=110, fade=.1)
+        put(f"close_{i + 1}", room(soft(a * 0 + b[:len(a)], 3), 64 + i), -16.5, top=4400, low=110, fade=.1)
 
 
 # ------------------------------------------------------------------------------------- la promenade
 def feet():
     for i in range(4):                                                                  # de petits pieds déguisés
-        put(f"grass_{i + 1}", soft(mix(.17, (earth(i, 1.45, .022), 0, .9), (leaf(i + 1, .13), .003, .42)), 3), -24, top=4800, low=150, fade=.06)
-        put(f"wooden_{i + 1}", soft(mix(.15, (table(i, 1.75 + .08 * i, .026), 0, .9), (wood(i, 1.15, .012), 0, .25)), 3), -24, top=3800, low=140, fade=.05)
-        put(f"hard_{i + 1}", soft(mix(.15, (dec(rate(hit("422756", STONE[i % 2], .2), [1.35, 1.42, 1.5, 1.28][i]), .020), 0, 1.), (earth(i, 1.6, .015), 0, .4)), 3), -24, top=4200, low=150, fade=.05)
+        put(f"grass_{i + 1}", soft(mix(.17, (earth(i, 1.45, .022), 0, .9), (leaf(i + 1, .13), .003, .42)), 3), -21.5, top=4800, low=150, fade=.06)
+        put(f"wooden_{i + 1}", soft(mix(.15, (table(i, 1.75 + .08 * i, .026), 0, .9), (wood(i, 1.15, .012), 0, .25)), 3), -21.5, top=3800, low=140, fade=.05)
+        put(f"hard_{i + 1}", soft(mix(.15, (dec(rate(hit("422756", STONE[i % 2], .2), [1.35, 1.42, 1.5, 1.28][i]), .020), 0, 1.), (earth(i, 1.6, .015), 0, .4)), 3), -21.5, top=4200, low=150, fade=.05)
     for i in range(3):
-        put(f"beach_{i + 1}", soft(mix(.19, (sand(i, .15, 1.05), 0, .9), (earth(i, 1.4, .02), 0, .4)), 4), -24.5, top=4800, low=160, fade=.08)
-        put(f"crisp_{i + 1}", soft(mix(.20, (snow(i, .15), 0, .9), (earth(i + 1, 1.3, .02), 0, .35)), 4), -24.5, top=4800, low=160, fade=.08)
-        put(f"land_{i + 1}", soft(bell(sat(mix(.26, (earth(i + 2, 1.05, .045), 0, .9), (dec(rate(hit("386007", [.66, 3.89, .66][i], .25), .85), .045), 0, .6), (leaf(i, .16), .004, .20)), 1.4), 230, 3, .8), 3), -20.5, top=4000, low=100, fade=.09)
+        put(f"beach_{i + 1}", soft(mix(.19, (sand(i, .15, 1.05), 0, .9), (earth(i, 1.4, .02), 0, .4)), 4), -22, top=4800, low=160, fade=.08)
+        put(f"crisp_{i + 1}", soft(mix(.20, (snow(i, .15), 0, .9), (earth(i + 1, 1.3, .02), 0, .35)), 4), -22, top=4800, low=160, fade=.08)
+        put(f"land_{i + 1}", soft(bell(sat(mix(.26, (earth(i + 2, 1.05, .045), 0, .9), (dec(rate(hit("386007", [.66, 3.89, .66][i], .25), .85), .045), 0, .6), (leaf(i, .16), .004, .20)), 1.4), 230, 3, .8), 3), -18, top=4000, low=100, fade=.09)
     for i in range(2):                                                                  # l'élan : l'étoffe du costume et un petit souffle
-        put(f"hop_{i + 1}", soft(mix(.26, (bp(cut(["269302", "269298"][i], .02, .22, .05, .14), 250, 3800), 0, .45), (earth(i, 1.5, .015), 0, .45), (plop(i + 1, .85), .02, .22)), 3), -23, top=4200, low=150, fade=.1)
+        put(f"hop_{i + 1}", soft(mix(.26, (bp(cut(["269302", "269298"][i], .02, .22, .05, .14), 250, 3800), 0, .45), (earth(i, 1.5, .015), 0, .45), (plop(i + 1, .85), .02, .22)), 3), -20.5, top=4200, low=150, fade=.1)
 
 
 # ------------------------------------------------------------------------------------- les notes
@@ -241,24 +241,24 @@ def notes():
             k = [["mb_c5", "mb_g5"], ["mb_g5", "mb_c5"], ["mb_b5", "mb_f6"], ["mb_f6", "mb_b5"]][i][j]
             h = ["hp_c5", "hp_g5", "hp_d6", "hp_a6"][i]
             y = mix(.62, (tone(k, m, .55, .13, 3200, .004), 0, .85), (tone(h, m, .6, .16, 2800, .004), 0, .30), (tone("gl_c6", m, .4, .06, 3500, .003), 0, .05))
-            put(f"note_{i + 1}{'ab'[j]}", room(y, 70 + 4 * j + i, .08, .25), -20, top=5200, low=200, fade=.25)
+            put(f"note_{i + 1}{'ab'[j]}", room(y, 70 + 4 * j + i, .08, .25), -18.5, top=5200, low=200, fade=.25)
     # le plan est réussi : quatre notes qui montent, sans éclat (il va ressortir souvent)
     h = [(0, "hp_c5", 72), (.10, "hp_e5", 76), (.20, "hp_g5", 79), (.30, "hp_b5", 84)]
     y = mix(1.6, *[(tone(k, m, 1.2, .40, 3200), t, .5) for t, k, m in h], *[(tone("mb_c5", m, .5, .12, 2500), t, .30) for t, _, m in h], (tone("gl_g6", 91, .9, .22, 5000), .40, .10))
-    put("good", tail(y, .6, .11, 3500, seed=80, low=300), -19, top=6500, low=120, fade=.5)
+    put("good", tail(y, .6, .11, 3500, seed=80, low=300), -17, top=6500, low=120, fade=.5)
     # la fête : la même couleur, plus ample, posée sur une basse de harpe
     h = [(0, "hp_c3", 48, .8), (0, "hp_g3", 55, .5), (0, "hp_c5", 72, .5), (.13, "hp_e5", 76, .5), (.26, "hp_g5", 79, .5), (.42, "hp_f4", 65, .5), (.42, "hp_c3", 53, .7), (.42, "hp_d6", 81, .5), (.62, "hp_g3", 55, .7), (.62, "hp_g5", 79, .45),
          (.86, "hp_c3", 48, .9), (.86, "hp_g3", 55, .6), (.86, "hp_f4", 64, .55), (.86, "hp_c5", 72, .55), (.90, "hp_e5", 76, .5), (.94, "hp_g5", 79, .5), (.98, "hp_b5", 84, .5), (1.02, "hp_d6", 88, .4)]
     y = mix(3.0, *[(tone(k, m, 2.0, .7, 4500), t, g) for t, k, m, g in h], *[(tone(["mb_c5", "mb_g5"][m > 76], m, .7, .16, 3500), t, .32) for t, m in ((0, 72), (.13, 76), (.26, 79), (.42, 81), (.62, 79), (.74, 76), (.86, 72), (.86, 79))],
             *[(tone("gl_g6", m, 1.3, .32, 6000), t, .10) for t, m in ((.86, 84), (.94, 88), (1.02, 91))])
-    put("win", tail(y, .9, .13, 3800, seed=81, low=250), -17, top=7000, low=95, fade=.7)
+    put("win", tail(y, .9, .13, 3800, seed=81, low=250), -15.5, top=7000, low=95, fade=.7)
     # le jour s'en va : deux cordes qui descendent et un grillon ; il revient : elles remontent, un oiseau répond
     c = bp(cut("428679", .4, 1.3, .35, .6), 1800, 5600)
     y = mix(2.0, (tone("hp_g5", 79, 1.2, .40, 2400, .01), 0, .55), (tone("hp_e5", 74, 1.4, .50, 2200, .01), .18, .5), (tone("hp_f4", 67, 1.6, .60, 2000, .01), .36, .5), (c, .55, .07))
-    put("night", tail(y, .8, .14, 3000, seed=82, low=300), -21, top=5600, low=150, fade=.6)
+    put("night", tail(y, .8, .14, 3000, seed=82, low=300), -19, top=5600, low=150, fade=.6)
     b = bp(cut("427085", 3.0, 1.1, .25, .5), 1800, 6000)
     y = mix(1.9, (tone("hp_f4", 67, 1.2, .40, 2600, .01), 0, .5), (tone("hp_c5", 72, 1.3, .45, 2800, .01), .16, .5), (tone("hp_e5", 76, 1.5, .55, 3200, .01), .32, .55), (b, .50, .09))
-    put("day", tail(y, .8, .13, 3500, seed=83, low=300), -21, top=6000, low=150, fade=.6)
+    put("day", tail(y, .8, .13, 3500, seed=83, low=300), -19, top=6000, low=150, fade=.6)
 
 
 FAM = dict(block=block, ground=ground, water=water, hand=hand, feet=feet, notes=notes)

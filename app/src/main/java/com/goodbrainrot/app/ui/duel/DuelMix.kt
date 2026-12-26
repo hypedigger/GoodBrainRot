@@ -45,7 +45,7 @@ internal class DuelMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX
     fun hit(now: Long) { duck(now); shot(now, pick("hit", 3), 0.92f, near(), P_BIG, over = true) }
     fun both(now: Long) { shot(now, pick("both", 2), 0.88f, 1f, P_BIG) }
     /** La [n]-ième étoile (1 à 5). */
-    fun star(now: Long, n: Int) { after(now, 70, "star_${n.coerceIn(1, 5)}", 0.70f, 1f, P_MID) }
+    fun star(now: Long, n: Int) { after(now, 70, "star_${n.coerceIn(1, 5)}", 0.70f, 1f, P_MID, over = true) }
     fun away(now: Long) { shot(now, pick("away", 2), 0.60f, near(), P_LOW) }
     fun win(now: Long) { shot(now, "win", 0.92f, 1f, P_BIG) }
     fun confetti(now: Long) { shot(now, pick("confetti", 3), 0.66f, near(), P_MID) }

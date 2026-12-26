@@ -45,7 +45,7 @@ internal open class Mixer(private val prefix: String, private val out: Voices, p
     private class Shot { var id = 0; var volume = 0f; var rate = 1f; var at = 0L; var over = false }
     private val shots = Array(14) { Shot() }; private var shotI = 0
     private var hold = 0L; private var duck = 1f; private var lastNow = 0L; private var ducked = false
-    private class Later(val at: Long, val key: String, val volume: Float, val rate: Float, val priority: Int)
+    private class Later(val at: Long, val key: String, val volume: Float, val rate: Float, val priority: Int, val over: Boolean)
     private val later = ArrayList<Later>()
 
     /** [over] : ce son fait le creux, il n'y tombe pas. */
@@ -56,7 +56,7 @@ internal open class Mixer(private val prefix: String, private val out: Voices, p
         return id
     }
     /** Le même, dans [ms] millisecondes. */
-    protected fun after(now: Long, ms: Long, key: String, volume: Float, rate: Float = 1f, priority: Int = P_LOW) { if (later.size < 24) later += Later(now + ms, key, volume, rate, priority) }
+    protected fun after(now: Long, ms: Long, key: String, volume: Float, rate: Float = 1f, priority: Int = P_LOW, over: Boolean = false) { if (later.size < 24) later += Later(now + ms, key, volume, rate, priority, over) }
 
     /** Un très gros coup : le reste s'efface un instant. */
     protected fun duck(now: Long) { duck = DUCK; hold = now + DUCK_HOLD; ducked = true; for (s in shots) if (s.id != 0 && !s.over && now - s.at in 0..1500) out.set(s.id, s.volume * duck, s.rate) }
@@ -68,7 +68,7 @@ internal open class Mixer(private val prefix: String, private val out: Voices, p
             duck = min(1f, duck + (1f - DUCK) * dt / DUCK_BACK); for (x in shots) if (x.id != 0 && !x.over && now - x.at in 0..1500) out.set(x.id, x.volume * duck, x.rate)
             if (duck >= 1f) ducked = false
         }
-        var i = 0; while (i < later.size) { val l = later[i]; if (now >= l.at) { later.removeAt(i); if (now - l.at < 250) shot(now, l.key, l.volume, l.rate, l.priority) } else i++ }
+        var i = 0; while (i < later.size) { val l = later[i]; if (now >= l.at) { later.removeAt(i); if (now - l.at < 250) shot(now, l.key, l.volume, l.rate, l.priority, l.over) } else i++ }
         return dt
     }
 

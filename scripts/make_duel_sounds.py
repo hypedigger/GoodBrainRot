@@ -105,35 +105,35 @@ def pop():
     for i in range(5):                                                                  # la grosse bulle brillante éclate : ronde, un peu d'eau autour
         b = bp(rate(hit("168861", BUBBLE[i], .3, fo=.2), [1.0, .92, 1.08, .96, 1.04][i]), 260, 5000)
         y = mix(.30, (plop(i, [.86, .94, .80, .90, .98][i]), 0, .80), (b, .001, .55), (bp(dec(b, .03), 1100, 5000), 0, .9), (bp(cut("386440", [.62, 2.04, 5.55, 7.27, 8.12][i], .18, .004, .13), 900, 5200), .004, .38))
-        put(f"pop_{i + 1}", tail(soft(bell(y, 520, 2.5, .8), 3), .16, .06, 2800, seed=i, low=300), -18, top=5600, low=150, fade=.10)
+        put(f"pop_{i + 1}", tail(soft(bell(y, 520, 2.5, .8), 3), .16, .06, 2800, seed=i, low=300), -16.5, top=5600, low=150, fade=.10)
     for i in range(2):                                                                  # elles gonflent, l'une après l'autre (sous la voix : presque rien)
         y = mix(.72, *[(bp(rate(hit("168861", BUBBLE[(i * 3 + j) % 8], .16, fo=.11), [.78, .86, .92, 1.0, 1.08][j]), 250, 3500), .03 + .055 * j, .55 - .05 * j) for j in range(5)], (bp(cut("406646", .30, .5, .16, .25), 300, 2600), 0, .16))
-        put(f"blow_{i + 1}", soft(y, 6), -26, top=3800, low=200, fade=.12)
+        put(f"blow_{i + 1}", soft(y, 6), -24, top=3800, low=200, fade=.12)
         y = mix(.40, *[(bp(cut("269316", .0, .16, .03, .10), 400, 4000), .055 * j, .30) for j in range(3)], *[(lp(wood(i + j, 1.1 + .05 * j, .010), 2600), .02 + .055 * j, .35) for j in range(3)])
-        put(f"card_{i + 1}", soft(y, 5), -26, top=4200, low=200, fade=.08)              # les cartes se posent
+        put(f"card_{i + 1}", soft(y, 5), -24, top=4200, low=200, fade=.08)              # les cartes se posent
         y = mix(.40, *[(bp(plop(i + j, 1.15 + .10 * j), 300, 3500), .032 * j, .5 - .08 * j) for j in range(4)])
-        put(f"away_{i + 1}", soft(y, 4), -25, top=4000, low=220, fade=.08)              # celles qui restent s'en vont
+        put(f"away_{i + 1}", soft(y, 4), -23, top=4000, low=220, fade=.08)              # celles qui restent s'en vont
     for i in range(3):                                                                  # pas celle-là : deux petits coups de feutre, sans reproche
         y = mix(.34, (lp(tone("mb_f4", 64, .25, .05, 900, .006), 1000), 0, .75), (felt(i, 1.7, .03), 0, .35), (lp(tone("mb_f4", 60, .3, .06, 900, .006), 1000), .10, .75), (lp(table(i, 1.0, .03), 800), .10, .30))
-        put(f"nope_{i + 1}", soft(y, 5), -21.5, top=2200, low=120, fade=.08)
+        put(f"nope_{i + 1}", soft(y, 5), -20, top=2200, low=120, fade=.08)
     for i in range(3):                                                                  # la bonne carte : le doigt sur la feutrine et le carton
         y = mix(.20, (wood(i, 1.0 + .06 * i, .02), 0, .55), (lp(plop(i, .95 + .05 * i), 3000), 0, .7))
-        put(f"card_ok_{i + 1}", soft(y, 3), -19.5, top=4500, low=150, fade=.07)
+        put(f"card_ok_{i + 1}", soft(y, 3), -18, top=4500, low=150, fade=.07)
 
 
 # ------------------------------------------------------------------------------------- trouvé : chacun sa voix, et elle monte
 def voices():
     for i, m in enumerate((67, 72, 76)):                                                # deux notes, la seconde plus haute ; DuelMix monte encore d'une série à l'autre
         y = mix(.95, (sun(m, .5, .10), 0, .55), (sun(m + [5, 4, 3][i], .85, .20), .075, .95))
-        put(f"sun_{i + 1}", tail(soft(y, 5), .3, .08, 2800, seed=20 + i, low=250), -18.5, top=5200, low=130, fade=.35)
+        put(f"sun_{i + 1}", tail(soft(y, 5), .3, .08, 2800, seed=20 + i, low=250), -17, top=5200, low=130, fade=.35)
         y = mix(1.05, (moon(m + 12, .5, .12), 0, .55), (moon(m + 12 + [5, 4, 3][i], .95, .28), .075, .95))
-        put(f"moon_{i + 1}", tail(soft(y, 5), .45, .10, 3800, seed=24 + i, low=400), -19, top=6500, low=220, fade=.45)
+        put(f"moon_{i + 1}", tail(soft(y, 5), .45, .10, 3800, seed=24 + i, low=400), -17.5, top=6500, low=220, fade=.45)
     for i, m in enumerate((72, 76, 79, 84, 88)):                                        # l'étoile gagnée : une corde et un point de lumière, plus haut à chaque étoile
         y = mix(.95, (tone(harp(m), m, .8, .24, 3600, .004), 0, .75), (tone(glock(m + 12), m + 12, .8, .16, 5200, .004), .01, .20), (tone(bar(m), m, .4, .07, 2500, .004), 0, .30))
-        put(f"star_{i + 1}", tail(soft(y, 4), .35, .09, 3800, seed=30 + i, low=350), -20, top=6800, low=180, fade=.4)
+        put(f"star_{i + 1}", tail(soft(y, 4), .35, .09, 3800, seed=30 + i, low=350), -17.5, top=6800, low=180, fade=.4)
     for i in range(2):                                                                  # ensemble : les deux voix sur le même accord
         y = mix(1.2, (sun(72, .9, .22), 0, .7), (moon(84, 1.0, .28), .01, .55), (sun(76, .9, .22), .05, .6), (moon(91, 1.0, .28), .06, .45), (felt(i, 1.3, .06), 0, .5), (leaf(i, .3), .01, .06))
-        put(f"both_{i + 1}", tail(soft(y, 4), .45, .10, 3500, seed=36 + i, low=300), -17.5, top=6500, low=120, fade=.45)
+        put(f"both_{i + 1}", tail(soft(y, 4), .45, .10, 3500, seed=36 + i, low=300), -16.5, top=6500, low=120, fade=.45)
 
 
 # ------------------------------------------------------------------------------------- la vague
@@ -142,10 +142,10 @@ def wave():
         a = rate(cut("426209", [.35, .95, 1.55][i], .55, .16, .30), 1.25)
         b = rate(cut("426207", [1.05, 3.45, 4.68][i], .5, .14, .26), 1.3)
         y = mix(.48, (bp(b, 180, 3200), 0, .8), (bp(a, 250, 3800), 0, .5), (cut("269307", .02, .32, .12, .18), .02, .22))
-        put(f"sun_wave_{i + 1}", soft(y, 8), -19, top=4600, low=140, fade=.18)
+        put(f"sun_wave_{i + 1}", soft(y, 8), -17.5, top=4600, low=140, fade=.18)
         c = rate(cut(["269293", "269303", "269285"][i], .02, .42, .12, .24), .95)
         y = mix(.70, (bp(c, 350, 5200), 0, .75), (bp(b, 220, 2600), 0, .40), (bp(cut("tree", .02, .6, .08, .4), 1500, 6500), .02, .07))
-        put(f"moon_wave_{i + 1}", soft(y, 8), -19.5, top=5600, low=180, fade=.25)
+        put(f"moon_wave_{i + 1}", soft(y, 8), -18, top=5600, low=180, fade=.25)
         # elle arrive : un gros coussin de feutrine qui s'enfonce, et l'herbe qui se couche
         y = mix(.62, (felt(i, [1.55, 1.65, 1.48][i], .09), 0, .85), (cushion(i, [1.5, 1.4, 1.6][i], .09), 0, 1.), (bp(dec(rate(hit("13959", .02, .35), 1.0 + .06 * i), .07), 280, 1600), 0, .85), (bp(cut("106130", .34 + .05 * i, .5, .006, .38), 500, 4500), .008, .34), (leaf(i, .4), .05, .14))
         put(f"hit_{i + 1}", tail(soft(bell(bell(sat(y, 1.9), 170, -3, .8), 520, 5, .8), 4), .3, .07, 1800, seed=40 + i), -15.5, top=4200, low=95, fade=.18)
@@ -155,25 +155,25 @@ def wave():
 def match():
     for i in range(2):                                                                  # trois, deux, un : un bloc de bois et une lame ; puis l'octave
         y = mix(.55, (wood(i, 1.0, .022), 0, .5), (tone("mb_g5", 72, .5, .11, 2600, .003), 0, .85), (tone("hp_c5", 72, .5, .16, 2400, .004), 0, .30))
-        put(f"count_{i + 1}", tail(soft(y, 3), .2, .07, 2600, seed=50 + i, low=250), -19, top=4800, low=150, fade=.2)
+        put(f"count_{i + 1}", tail(soft(y, 3), .2, .07, 2600, seed=50 + i, low=250), -17.5, top=4800, low=150, fade=.2)
     y = mix(1.2, (wood(2, .95, .03), 0, .5), *[(sun(m, 1.0, .24), .012 * j, .5) for j, m in enumerate((72, 76, 79))], (moon(84, 1.0, .3), .03, .5), (cut("269298", .02, .3, .08, .18), 0, .14))
-    put("go", tail(soft(y, 3), .4, .10, 3400, seed=52, low=250), -17.5, top=6200, low=130, fade=.45)
+    put("go", tail(soft(y, 3), .4, .10, 3400, seed=52, low=250), -16.5, top=6200, low=130, fade=.45)
     h = [(j * .062, m) for j, m in enumerate((67, 72, 74, 76, 79, 84, 86, 88))]          # la dernière manche décide : une harpe qui monte
     y = mix(1.7, *[(tone(harp(m), m, 1.1, .35, 3600, .004), t, .45 + .03 * j) for j, (t, m) in enumerate(h)], (cut("tree", .02, 1.2, .3, .7), .30, .06), (tone("gl_g6", 91, 1.0, .3, 5200, .004), .50, .14))
-    put("golden", tail(soft(y, 4), .7, .12, 3600, seed=53, low=300), -19, top=6500, low=140, fade=.5)
+    put("golden", tail(soft(y, 4), .7, .12, 3600, seed=53, low=300), -17.5, top=6500, low=140, fade=.5)
     y = mix(1.1, (tone("hp_g5", 79, .8, .28, 2800, .012), 0, .5), (tone("hp_d6", 86, .9, .32, 3000, .012), .13, .45), (tone("gl_g6", 91, .8, .25, 3800, .012), .26, .12))
-    put("hint", tail(soft(y, 8), .5, .12, 3200, seed=54, low=350), -23, top=5200, low=220, fade=.4)
+    put("hint", tail(soft(y, 8), .5, .12, 3200, seed=54, low=350), -21.5, top=5200, low=220, fade=.4)
     for i in range(2):                                                                  # l'âge, et « prêt »
-        put(f"pick_{i + 1}", soft(mix(.14, (wood(5 + i, 1.1, .018), 0, .8), (dec(rate(hit("log", .002, .12), 1.4), .02), 0, .35)), 3), -21, top=4500, low=150, fade=.05)
+        put(f"pick_{i + 1}", soft(mix(.14, (wood(5 + i, 1.1, .018), 0, .8), (dec(rate(hit("log", .002, .12), 1.4), .02), 0, .35)), 3), -19.5, top=4500, low=150, fade=.05)
     y = mix(.75, (wood(1, 1.0, .02), 0, .4), (sun(72, .5, .10), 0, .5), (sun(79, .7, .17), .085, .75))
-    put("ready", tail(soft(y, 3), .25, .08, 2800, seed=56, low=250), -19.5, top=5200, low=150, fade=.3)
+    put("ready", tail(soft(y, 3), .25, .08, 2800, seed=56, low=250), -18, top=5200, low=150, fade=.3)
     y = mix(.5, (wood(2, .95, .02), 0, .4), (sun(72, .3, .08), 0, .4), (sun(67, .45, .11), .085, .55))
-    put("unready", tail(soft(y, 3), .2, .07, 2400, seed=57, low=250), -21.5, top=4200, low=150, fade=.2)
+    put("unready", tail(soft(y, 3), .2, .07, 2400, seed=57, low=250), -20, top=4200, low=150, fade=.2)
     for i in range(3):                                                                  # les confettis : un petit pouf de carton, du papier qui retombe
         p = bp(rate(hit("434143", [.69, 3.48, 8.90][i], .3), 1.5 + .1 * i), 320, 3200)
         f = bp(cut(["405320", "426224", "405320"][i], [.55, .12, 1.10][i], .8, .05, .55), 900, 6000)
         y = mix(1.0, (p, 0, .8), (bp(cushion(i, 1.9, .04), 250, 2000), 0, .5), (plop(i, .7), 0, .3), (f, .04, .30), (leaf(i, .4), .03, .18))
-        put(f"confetti_{i + 1}", tail(soft(y, 3), .25, .07, 3000, seed=58 + i, low=300), -20, top=5800, low=130, fade=.35)
+        put(f"confetti_{i + 1}", tail(soft(y, 3), .25, .07, 3000, seed=58 + i, low=300), -18.5, top=5800, low=130, fade=.35)
     # la fin, pour les deux : le soleil et la lune se répondent, puis jouent ensemble
     s = [(0, 60, .5), (0, 67, .5), (0, 72, .6), (.30, 76, .6), (.62, 77, .5), (.62, 81, .6), (1.24, 72, .6), (1.24, 76, .6), (1.24, 79, .6)]
     m = [(.15, 79, .45), (.45, 84, .5), (.77, 84, .45), (.92, 89, .45), (1.07, 86, .45), (1.27, 84, .5), (1.33, 88, .45), (1.39, 91, .45), (1.47, 96, .4)]
@@ -181,7 +181,7 @@ def match():
     w = [(1.24, "horn_c", 60, .26), (1.24, "horn_e", 64, .22), (1.24, "horn_g", 67, .22)]
     y = mix(3.4, *[(sun(n, 1.3, .30), t, g) for t, n, g in s], *[(moon(n, 1.4, .36), t, g) for t, n, g in m], *[(tone(k, n, 1.8, .7, 3200), t, g) for t, k, n, g in b],
             *[(tone(k, n, .9, .30, 1700, .02), t, g) for t, k, n, g in w], (felt(0, 1.4, .10), 1.24, .45), (cut("tree", .02, 1.5, .1, 1.0), 1.30, .05))
-    put("win", tail(soft(y, 4), .9, .13, 3600, seed=62, low=250), -16.5, top=6800, low=95, fade=.7, q=5)
+    put("win", tail(soft(y, 4), .9, .13, 3600, seed=62, low=250), -15.5, top=6800, low=95, fade=.7, q=5)
 
 
 FAM = dict(pop=pop, voices=voices, wave=wave, match=match)

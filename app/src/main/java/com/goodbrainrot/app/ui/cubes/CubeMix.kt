@@ -46,21 +46,21 @@ internal class CubeMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX
     fun place(now: Long, k: Cube, level: Int) {
         if (!gap("place", now, 45)) return
         val (f, n) = matter(k); shot(now, pick(f, n), 0.86f, near(0.035f), P_BIG)
-        if (level > 0) { val again = level == rung && now - rungAt < 2500; note(now, level, if (again) 0.17f else 0.32f); rung = level; rungAt = now }
+        if (level > 0) { val again = level == rung && now - rungAt < 2500; note(now, level, if (again) 0.20f else 0.40f); rung = level; rungAt = now }
     }
     /** Il se décolle, avec un reste de sa matière. */
     fun remove(now: Long, k: Cube) { if (!gap("remove", now, 45)) return; shot(now, pick("off", 4), 0.80f, near(0.05f), P_BIG); if (k != Cube.AIR && k != Cube.WATER) { val (f, n) = matter(k); shot(now, pick(f, n), 0.26f, 1.18f * near(), P_LOW) } }
-    fun undo(now: Long, back: Boolean) { if (gap("undo", now, 45)) shot(now, if (back) "undo" else "redo", 0.55f, near(0.02f), P_MID) }
+    fun undo(now: Long, back: Boolean) { if (gap("undo", now, 45)) shot(now, if (back) "undo" else "redo", 0.72f, near(0.02f), P_MID) }
     fun nope(now: Long) { if (gap("nope", now, 90)) shot(now, pick("nope", 3), 0.85f, near(), P_MID) }
     fun door(now: Long, open: Boolean) { if (gap("door", now, 60)) shot(now, pick(if (open) "open" else "close", 2), 0.80f, near(), P_MID) }
 
-    fun step(now: Long, k: Cube) { if (gap("step", now, 120)) { val (f, n) = ground(k); shot(now, pick(f, n), 0.62f, near(0.05f), P_LOW) } }
-    fun hop(now: Long) { if (gap("hop", now, 160)) shot(now, pick("hop", 2), 0.62f, near(), P_LOW) }
-    fun land(now: Long) { if (gap("land", now, 160)) shot(now, pick("land", 3), 0.66f, near(), P_MID) }
-    fun splash(now: Long) { if (gap("splash", now, 620)) shot(now, pick("splash", 3), 0.66f, near(0.06f), P_MID) }
+    fun step(now: Long, k: Cube) { if (gap("step", now, 120)) { val (f, n) = ground(k); shot(now, pick(f, n), 0.82f, near(0.05f), P_LOW) } }
+    fun hop(now: Long) { if (gap("hop", now, 160)) shot(now, pick("hop", 2), 0.80f, near(), P_LOW) }
+    fun land(now: Long) { if (gap("land", now, 160)) shot(now, pick("land", 3), 0.72f, near(), P_MID) }
+    fun splash(now: Long) { if (gap("splash", now, 620)) shot(now, pick("splash", 3), 0.84f, near(0.06f), P_MID) }
 
     /** Un bon cube du plan : la lame monte d'un barreau à chaque fois. */
-    fun fits(now: Long, filled: Int) = note(now, filled, 0.36f, 60)
+    fun fits(now: Long, filled: Int) = note(now, filled, 0.44f, 60)
     fun count(now: Long, n: Int) { shot(now, pick("block", 6), 0.30f, 1.12f * near(), P_LOW); note(now, n, 0.62f) }
     fun good(now: Long) { shot(now, "good", 0.78f, 1f, P_BIG) }
     fun win(now: Long) { shot(now, "win", 0.88f, 1f, P_BIG) }
