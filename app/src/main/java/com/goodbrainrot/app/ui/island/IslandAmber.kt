@@ -152,6 +152,8 @@ internal object AmberWorld {
 /** Géométrie de l'île aux aventures pour un ensemble de jeux présents ; construite hors du fil GL. */
 internal class AmberModel private constructor(override val mask: Int) : IsleModel {
     lateinit var ground: IMesh; lateinit var decor: IMesh; lateinit var link: IMesh; lateinit var oak: IMesh
+    /** L'étal et l'enseigne de la boulangerie. */
+    var treats: IMesh? = null; private set
     val still = arrayOfNulls<IMesh>(AmberWorld.Slot.entries.size)
     lateinit var pumpkins: Array<IMesh>; lateinit var sunflowers: Array<IMesh>
     override lateinit var heights: ByteBuffer
@@ -186,7 +188,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
 
     private fun build() {
         val t0 = System.nanoTime()
-        val g = IB(); val d = IB(); val lk = IB(); val o = IB(); val s = Array(still.size) { IB() }
+        val g = IB(); val d = IB(); val lk = IB(); val o = IB(); val tr = IB(); val s = Array(still.size) { IB() }
         val pu = Array(AmberWorld.PUMPKINS.size) { IB() }; val su = Array(AmberWorld.SUNFLOWERS.size) { IB() }
         val hm = kit.job { heights = heightTex() }
         val mv = kit.job { movers() }
@@ -196,14 +198,14 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         for ((i, q) in AmberWorld.SUNFLOWERS.withIndex()) sunflowers(su[i], q[0], q[1], q[2], i)
         if (has(AmberWorld.Slot.RUN)) gallery(s[AmberWorld.Slot.RUN.ordinal])
         if (has(AmberWorld.Slot.VILLAGE)) village(s[AmberWorld.Slot.VILLAGE.ordinal])
-        if (has(AmberWorld.Slot.WORDS)) bakery(s[AmberWorld.Slot.WORDS.ordinal])
+        if (has(AmberWorld.Slot.WORDS)) bakery(s[AmberWorld.Slot.WORDS.ordinal], tr)
         if (has(AmberWorld.Slot.BOA)) sandGarden(s[AmberWorld.Slot.BOA.ordinal])
-        kit.bakeAll(listOf(g, d, lk, o) + s + pu + su)
+        kit.bakeAll(listOf(g, d, lk, o, tr) + s + pu + su)
         hm.get(); mv.get(); kit.dismiss()
-        ground = g.build(); decor = d.build(); link = lk.build(); oak = o.build()
+        ground = g.build(); decor = d.build(); link = lk.build(); oak = o.build(); treats = if (tr.empty) null else tr.build()
         pumpkins = Array(pu.size) { pu[it].build() }; sunflowers = Array(su.size) { su[it].build() }
         for (i in s.indices) still[i] = if (s[i].empty) null else s[i].build()
-        val tris = ground.tris + decor.tris + link.tris + oak.tris + still.sumOf { it?.tris ?: 0 } + pumpkins.sumOf { it.tris } + sunflowers.sumOf { it.tris }
+        val tris = ground.tris + decor.tris + link.tris + oak.tris + (treats?.tris ?: 0) + still.sumOf { it?.tris ?: 0 } + pumpkins.sumOf { it.tris } + sunflowers.sumOf { it.tris }
         android.util.Log.i(IslandModel.TAG, "amber built in ${(System.nanoTime() - t0) / 1_000_000} ms, $tris triangles, places $mask")
     }
 
@@ -558,7 +560,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
             p[q * 3] = cos(a) * rr; p[q * 3 + 1] = sin(a) * rr; p[q * 3 + 2] = zz * th; ref[q * 3] = cos(a) * (if (u > 0.6f) 1f else 0.05f); ref[q * 3 + 1] = sin(a) * (if (u > 0.6f) 1f else 0.05f); ref[q * 3 + 2] = zz; for (c in 0..2) at[q * 7 + c] = mixf(c0[c], c1[c], sstep(0.78f, 1f, f)); at[q * 7 + 3] = 1f; at[q * 7 + 4] = 0.3f }
         b.grid(rows, n + 1, p, ref, at, true); b.ao = 1f
     }
-    private fun bakery(b: IB) {
+    private fun bakery(b: IB, c: IB) {
         val s = AmberWorld.Slot.WORDS; val id = occ.newId(); b.owner = id; b.contact = true; b.push(); b.translate(s.x, GRASS, s.z); b.mat(fuzz = 0.2f)
         // soubassement, murs, toit à deux pentes en tuiles
         b.hex(0xB9836A); box(b, 0f, 0.07f, -0.30f, 0.83f, 0.10f, 0.50f, 0.03f); b.contact = false; b.hex(0xFBEBCB); box(b, 0f, 0.48f, -0.30f, 0.79f, 0.42f, 0.46f, 0.04f, 3)
@@ -574,13 +576,16 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         b.hex(0xFFE0A0); b.paint = IslandModel.GLASS; box(b, -0.24f, 0.50f, 0.158f, 0.42f, 0.22f, 0.015f, 0.012f, 1); b.paint = 0f; b.hex(0x8A5336); box(b, -0.24f, 0.74f, 0.17f, 0.46f, 0.028f, 0.03f, 0.012f, 1); for (k in -1..1) box(b, -0.24f + 0.43f * k, 0.50f, 0.17f, 0.022f, 0.24f, 0.025f, 0.01f, 1)
         // l'auvent rayé
         for (k in 0 until 11) { val x = (k - 5f) * 0.152f; b.hex(if (k % 2 == 0) 0xFFF6E6 else 0x4FA39A); b.push(); b.translate(x, 0.80f, 0.29f); b.rotate(30f, 1f, 0f, 0f); b.rbox(0.0765f, 0.013f, 0.165f, 0.010f, 1); b.pop(); b.push(); b.translate(x, 0.695f, 0.438f); b.scale(1f, 1f, 0.35f); b.sphere(0f, 0f, 0f, 0.0765f, 5, 9); b.pop() }
+        // à part, sans neige ni feuilles : les lettres se lisent en toute saison
+        c.owner = id; c.contact = false; c.push(); c.translate(s.x, GRASS, s.z); c.mat(fuzz = 0.2f)
         // l'étal penché vers nous : trois lettres
-        b.hex(WOOD); for (g in -1..1 step 2) { box(b, -0.22f + g * 0.56f, 0.16f, 0.94f, 0.035f, 0.17f, 0.035f, 0.012f, 1); box(b, -0.22f + g * 0.56f, 0.24f, 0.56f, 0.035f, 0.26f, 0.035f, 0.012f, 1) }
-        b.push(); b.translate(-0.22f, 0.44f, 0.76f); b.rotate(-60f, 1f, 0f, 0f); b.hex(0x8A5336); b.rbox(0.68f, 0.29f, 0.035f, 0.025f, 2); b.hex(0xFFF4DE); box(b, 0f, 0f, 0.03f, 0.63f, 0.245f, 0.018f, 0.014f, 1)
-        biscuit(b, 'A', -0.41f, 0f, 0.095f, 0.37f, 0xF2879B); biscuit(b, 'B', 0.02f, 0f, 0.095f, 0.37f, 0x57B8AC); biscuit(b, 'C', 0.42f, 0f, 0.095f, 0.37f, 0xF7C545); b.pop()
+        c.hex(WOOD); for (g in -1..1 step 2) { box(c, -0.22f + g * 0.56f, 0.16f, 0.94f, 0.035f, 0.17f, 0.035f, 0.012f, 1); box(c, -0.22f + g * 0.56f, 0.24f, 0.56f, 0.035f, 0.26f, 0.035f, 0.012f, 1) }
+        c.push(); c.translate(-0.22f, 0.44f, 0.76f); c.rotate(-60f, 1f, 0f, 0f); c.hex(0x8A5336); c.rbox(0.68f, 0.29f, 0.035f, 0.025f, 2); c.hex(0xFFF4DE); box(c, 0f, 0f, 0.03f, 0.63f, 0.245f, 0.018f, 0.014f, 1)
+        biscuit(c, 'A', -0.41f, 0f, 0.095f, 0.37f, 0xF2879B); biscuit(c, 'B', 0.02f, 0f, 0.095f, 0.37f, 0x57B8AC); biscuit(c, 'C', 0.42f, 0f, 0.095f, 0.37f, 0xF7C545); c.pop()
         // l'enseigne : un biscuit géant, mordu d'une lettre, posé sur le toit
-        b.push(); b.translate(0.22f, 1.50f, 0.03f); b.rotate(-34f, 1f, 0f, 0f); roundBiscuit(b, 0.40f, 0.055f); b.pop()
-        b.push(); b.translate(0.22f, 1.50f, 0.03f); b.rotate(-34f, 1f, 0f, 0f); biscuit(b, 'A', 0f, 0f, 0.07f, 0.44f, 0x7A4526, 0x5E321C); b.pop(); b.hex(WOOD_DARK); b.tube(0.22f, 1.12f, 0.06f, 0.22f, 1.35f, -0.02f, 0.03f, 0.03f, 7)
+        c.push(); c.translate(0.22f, 1.50f, 0.03f); c.rotate(-34f, 1f, 0f, 0f); roundBiscuit(c, 0.40f, 0.055f); c.pop()
+        c.push(); c.translate(0.22f, 1.50f, 0.03f); c.rotate(-34f, 1f, 0f, 0f); biscuit(c, 'A', 0f, 0f, 0.07f, 0.44f, 0x7A4526, 0x5E321C); c.pop(); c.hex(WOOD_DARK); c.tube(0.22f, 1.12f, 0.06f, 0.22f, 1.35f, -0.02f, 0.03f, 0.03f, 7)
+        c.mat(); c.pop()
         // deux sacs de farine et une corbeille de pains
         for (k in 0..1) { b.hex(0xF0E2C6); b.mat(fuzz = 0.5f); b.blob(0.72f - 0.12f * k, 0.13f, 0.30f + 0.06f * k, 0.13f, 0.17f, 0.11f, 390 + k, 0.06f, 9, 13, flatBottom = -0.7f); b.hex(0xC98B3C); b.tube(0.72f - 0.12f * k, 0.28f, 0.30f + 0.06f * k, 0.72f - 0.12f * k, 0.31f, 0.30f + 0.06f * k, 0.045f, 0.05f, 9) }
         b.mat(fuzz = 0.4f); b.hex(0xB9854C); b.push(); b.translate(-1.0f, 0f, 0.55f); b.lathe(floatArrayOf(0f, 0.01f, 0.17f, 0.19f, 0.15f), floatArrayOf(0.12f, 0.13f, 0.165f, 0.155f, 0f), 18); b.hex(0xDFA052); for (k in 0..3) { val a = k * 1.4f; b.tube(cos(a) * 0.05f, 0.12f, sin(a) * 0.05f, cos(a) * 0.15f, 0.42f, sin(a) * 0.12f, 0.038f, 0.034f, 9) }; b.pop()

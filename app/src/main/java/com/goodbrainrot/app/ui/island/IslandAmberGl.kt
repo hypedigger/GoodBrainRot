@@ -84,7 +84,7 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
         r.drawLit(p, m.ground, base, 0f, t); r.drawLit(p, m.decor, base, 1f, t); r.drawLit(p, m.link, base, 0f, t)
         for (s in Slot.entries) m.still[s.ordinal]?.let { val own = s == Slot.BOA; if (own) r.seasoned(p, false); r.drawLit(p, it, spot[s.ordinal], 0.5f, t); if (own) r.seasoned(p, true) }
         val o = age(0, now); squash(AmberWorld.OAK_X, AmberWorld.OAK_Z, if (o < 1.6f) 0.10f * sin(o * 17f) * exp(-o * 3f) else 0f); r.drawLit(p, m.oak, a, 1f, t)
-        r.seasoned(p, false)
+        r.seasoned(p, false); m.treats?.let { r.drawLit(p, it, spot[Slot.WORDS.ordinal], 0f, t) }
         for (i in m.pumpkins.indices) { val q = AmberWorld.PUMPKINS[i]; val d = age(1 + i, now); val hop = if (d < 0.55f) 0.30f * sin(d / 0.55f * 3.1416f) else 0f; squash(q[0], q[1], if (d < 1.4f) 0.26f * sin(d * 15f) * exp(-d * 3.6f) else 0f, hop); r.drawLit(p, m.pumpkins[i], a, 0f, t) }
         for (i in m.sunflowers.indices) { val q = AmberWorld.SUNFLOWERS[i]; val d = age(1 + m.pumpkins.size + i, now); squash(q[0], q[1], if (d < 1.6f) 0.16f * sin(d * 12f) * exp(-d * 2.6f) else 0f); if (d < 1.8f) { Matrix.translateM(a, 0, q[0], GRASS, q[1]); Matrix.rotateM(a, 0, 9f * sin(d * 8f) * exp(-d * 2f), 0f, 0f, 1f); Matrix.translateM(a, 0, -q[0], -GRASS, -q[1]) }; r.drawLit(p, m.sunflowers[i], a, 1f, t) }
         wagon(r, p); ducks(r, p); falling(r, p, o)

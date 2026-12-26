@@ -1280,7 +1280,7 @@ private fun IslandPill(
                 FitText(
                     text = label,
                     maxSize = (13.5f * scale).sp, minSize = (9f * scale).sp,
-                    style = TextStyle(fontWeight = FontWeight.ExtraBold, color = ink)
+                    style = TextStyle(fontWeight = FontWeight.ExtraBold, color = ink), wrap = true
                 )
             }
         },
@@ -1355,20 +1355,22 @@ private fun IslandPill(
 @Composable
 private fun FitText(
     text: String, maxSize: TextUnit, minSize: TextUnit, style: TextStyle,
-    maxLines: Int = 1, modifier: Modifier = Modifier
+    maxLines: Int = 1, modifier: Modifier = Modifier, wrap: Boolean = false
 ) {
+    // [wrap] : un nom trop long même en tout petit passe sur deux lignes, plutôt que d'être coupé
+    var lines by remember(text, maxSize) { mutableStateOf(maxLines) }
     var size by remember(text, maxSize) { mutableStateOf(maxSize) }
     var ready by remember(text, maxSize) { mutableStateOf(false) }
     Text(
-        text = text,
-        style = style.copy(fontSize = size, lineHeight = size * 1.12f),
-        maxLines = maxLines,
-        softWrap = maxLines > 1,
+        text = if (wrap) text.replace(" !", "\u00A0!") else text,
+        style = style.copy(fontSize = size, lineHeight = size * (if (lines > maxLines) 1.02f else 1.12f)),
+        maxLines = lines,
+        softWrap = lines > 1,
         overflow = TextOverflow.Clip,
         modifier = modifier.drawWithContent { if (ready) drawContent() },
         onTextLayout = { r ->
             var overflow = r.hasVisualOverflow
-            if (!overflow && maxLines > 1) {
+            if (!overflow && lines > 1) {
                 // un mot trop long coupé en plein milieu compte comme un débordement
                 for (l in 0 until r.lineCount - 1) {
                     val end = r.getLineEnd(l)
@@ -1377,6 +1379,8 @@ private fun FitText(
             }
             if (overflow && size.value > minSize.value + 0.01f) {
                 size = (size.value * 0.92f).coerceAtLeast(minSize.value).sp
+            } else if (overflow && wrap && lines == 1 && ' ' in text) {
+                lines = 2; size = (maxSize.value * 0.85f).sp
             } else ready = true
         }
     )
