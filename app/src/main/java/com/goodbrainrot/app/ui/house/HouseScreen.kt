@@ -120,19 +120,22 @@ fun HouseScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) { delay(1400); m.act(Mascot.Act.WAVE); m.sayWhenQuiet(context, MascotLines.HOUSE_HELLO, 6000L) }
 
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    val motor = remember { IntArray(1) }
     DisposableEffect(scene) {
         scene.onEvent = { w, k -> main.post {
             when (w) {
                 HouseScene.What.ROOM -> open(k)
                 HouseScene.What.PIECE -> { val p = Piece.entries[k]; clear(); paint = p; Haptics.tap(context); scope.launch { sound(p) } }
-                HouseScene.What.GHOST -> { val p = Piece.entries[k]; clear(); ghost = p; Haptics.tap(context); SoundEngine.playXylo(784.0, 160, 0.4f); if (!Settings.babyMode.value || Settings.mascotTalksToBaby.value) Tts.speak(context.getString(p.nameRes)) }
+                HouseScene.What.GHOST -> { val p = Piece.entries[k]; clear(); ghost = p; Haptics.tap(context); SoundEngine.playXylo(784.0, 160, 0.4f); if (!Settings.babyMode.value || Settings.mascotTalksToBaby.value) context.getString(p.nameRes).let { n -> if (Tts.recorded(n)) Tts.speak(n) } }     // (un nom pas encore enregistré reste muet)
                 HouseScene.What.WALL -> { clear(); wall = true; SoundEngine.playUi() }
                 HouseScene.What.FLOOR -> clear()
                 HouseScene.What.MASCOT -> { clear(); Haptics.tap(context); if (!m.say(context, MascotLines.TOUCH) && !Tts.isSpeaking) BrainRotSfx.squeeze(1) }
                 HouseScene.What.NOTE -> { val f = learnMidiToFreq(k); if (!Instruments.piano.play(f, 0.8f)) SoundEngine.playToyPiano(f, 0.8f) }
+                HouseScene.What.SPLASH -> SoundEngine.playSplash()
+                HouseScene.What.CAR -> { Sfx.stopStream(motor[0]); motor[0] = if (k == 0) Sfx.loop("vv_engine", 0.22f, 0.9f) else 0; Sfx.play("hs_garage_door", if (k == 0) 0.55f else 0.45f) }
             }
         } }
-        onDispose { scene.onEvent = { _, _ -> }; main.removeCallbacksAndMessages(null) }
+        onDispose { Sfx.stopStream(motor[0]); motor[0] = 0; scene.onEvent = { _, _ -> }; main.removeCallbacksAndMessages(null) }
     }
     fun buy(p: Piece) {
         if (House.buy(p)) {
@@ -152,6 +155,19 @@ fun HouseScreen(onBack: () -> Unit) {
             val slop = 18.dp.toPx(); val far = 56.dp.toPx()
             awaitEachGesture {
                 val d = awaitFirstDown(); var last = d.position; var up = false; var moved = false
+                if (scene.focus < 0) {
+                    // de loin, le doigt fait glisser la maison ; s'il n'a pas bougé, il choisit une pièce en se relevant
+                    while (!up) { val c = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; if (!moved) moved = (c.position - d.position).getDistance() > slop else scene.slide((c.position.x - last.x) / size.width); last = c.position; up = !c.pressed }
+                    if (up && !moved) scene.touch(d.position.x / size.width, d.position.y / size.height)
+                    return@awaitEachGesture
+                }
+                // sur un animal, le doigt caresse tant qu'il reste posé ; juste touché, il propose ses pelages
+                if (scene.pat(d.position.x / size.width, d.position.y / size.height)) {
+                    d.consume(); Haptics.tap(context); var way = 0f
+                    while (!up) { val c = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; val v = c.position - last; scene.stroke(v.x / size.width, v.y / size.height); way += v.getDistance(); if (way > far) { way = 0f; moved = true; Haptics.tap(context) }; if (!moved) moved = (c.position - d.position).getDistance() > slop; last = c.position; up = !c.pressed }
+                    if (up && !moved) scene.patted()?.let { q -> main.post { clear(); paint = q } }
+                    return@awaitEachGesture
+                }
                 // un doigt qui glisse change de pièce ; un doigt posé touche, sans attendre qu'il se relève
                 withTimeoutOrNull(130L) { while (!up && !moved) { val c = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; last = c.position; up = !c.pressed; moved = (last - d.position).getDistance() > slop } }
                 if (!moved) scene.touch(d.position.x / size.width, d.position.y / size.height)
@@ -168,13 +184,18 @@ fun HouseScreen(onBack: () -> Unit) {
         }
         com.goodbrainrot.app.ui.PurseChip(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp), onClick = null)
 
+        // de loin et debout, la maison dépasse de l'écran : une flèche là où il en reste
+        if (room < 0) for (side in intArrayOf(-1, 1)) {
+            var more by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { while (true) { more = scene.more(side); delay(120) } }
+            AnimatedVisibility(more, Modifier.align(if (side < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 8.dp), enter = fadeIn(), exit = fadeOut()) { Arrow(side, if (big) 64.dp else 48.dp) { scene.slide(-side * 0.8f); SoundEngine.playWhoosh() } }
+        }
         val foot = Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 6.dp else 18.dp).padding(horizontal = 10.dp)
         val g = ghost; val p = paint
         AnimatedVisibility(g != null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) {
             // (pendant que la barre s'efface, elle montre encore le dernier meuble regardé, mais n'achète plus rien)
             val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
         AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
-            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
+            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(if (HousePets.isPet(w)) HousePets.coats(w)[k].dot else HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
             if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
         }
@@ -201,7 +222,28 @@ private suspend fun sound(p: Piece) {
         Piece.ROCKET, Piece.GLOBE, Piece.WASHER -> SoundEngine.playWhoosh()
         Piece.TUB, Piece.TOILET -> SoundEngine.playSplash()
         Piece.SINK, Piece.BUBBLES -> for (k in 0..6) { SoundEngine.playBubblePopRising(k); delay(130) }
-        Piece.SOFA, Piece.BED, Piece.RUG, Piece.MAT -> BrainRotSfx.squeeze(1)
+        Piece.SOFA, Piece.BED, Piece.RUG, Piece.MAT, Piece.BEANBAG, Piece.WICKER, Piece.CUSHIONS, Piece.SUNBED -> BrainRotSfx.squeeze(1)
+        Piece.NEON, Piece.LANTERNS -> SoundEngine.playVvUiToggle()
+        Piece.FOOSBALL -> for (k in 0..4) { Sfx.play("rl_wood_${1 + k % 3}", 0.6f, 1.1f + 0.1f * (k % 2)); delay(330) }
+        Piece.HOCKEY -> for (k in 0..5) { SoundEngine.playVvTick(if (k % 2 == 0) 1.1f else 0.9f); delay(400) }
+        Piece.CABINET -> for (f in doubleArrayOf(523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5)) { SoundEngine.playXylo(f, 120, 0.4f); delay(95) }
+        Piece.PINBALL -> { Sfx.play("hs_pin_plunger", 0.6f); delay(260); for (k in 0..2) { Sfx.play("hs_pin_bumper", 0.5f, 0.9f + 0.12f * k); delay(140) }; Sfx.play(if (kotlin.random.Random.nextBoolean()) "hs_pin_bell" else "hs_pin_bell_2", 0.5f) }
+        Piece.CLAW -> { val motor2 = Sfx.loop("hs_claw_motor", 0.4f); delay(1150); Sfx.stopStream(motor2); Sfx.play("hs_claw_grab", 0.6f); val motor3 = Sfx.loop("hs_claw_motor", 0.35f, 0.85f); delay(2350); Sfx.stopStream(motor3); Sfx.play("hs_claw_drop", 0.6f) }
+        Piece.JUKEBOX -> SoundEngine.playVvUiToggle()                   // (la musique vient de la scène)
+        Piece.TEATABLE -> for (k in 0..3) { SoundEngine.playBubblePopRising(k); delay(170) }
+        Piece.PALM, Piece.HANGPOT -> Sfx.play("gt_leaf", 0.7f)
+        Piece.CHIME -> for (f in doubleArrayOf(1568.0, 1318.5, 1760.0, 1174.7, 2093.0)) { SoundEngine.playXylo(f, 900, 0.35f); delay(210) }
+        Piece.HAMMOCK, Piece.PARASOL, Piece.FLAG -> Sfx.play("gz_swish", 0.6f, 0.8f)
+        Piece.RING, Piece.BALLOON, Piece.TYRES -> SoundEngine.playZenPop()
+        Piece.SLIDE -> SoundEngine.playJump()
+        Piece.CITY -> SoundEngine.playRealHorn(1f)
+        Piece.OFFROAD -> SoundEngine.playRealHorn(0.82f)
+        Piece.RACER -> SoundEngine.playRealHorn(1.18f)
+        Piece.PEGBOARD -> for (k in 1..3) { Sfx.play("rl_metal_$k", 0.4f, 1.1f); delay(160) }
+        Piece.PODIUM, Piece.SCOPE -> SoundEngine.playMagic()
+        Piece.CAT -> HousePetSounds.meow(false, 0.5f)
+        Piece.DOG -> HousePetSounds.bark(false, 0.55f)
+        Piece.PANNIER -> { SoundEngine.playVvTick(0.8f); delay(1450); SoundEngine.playZenPop() }
     }
 }
 
@@ -228,6 +270,16 @@ private fun BuyBar(p: Piece, coins: Int, nudge: Int, big: Boolean, modifier: Mod
             Canvas(Modifier.size(if (big) 34.dp else 27.dp)) { goldCoin(center, size.width * 0.48f) }
             QuizText(if (enough) "${p.price}" else "$coins / ${p.price}", maxSp = if (big) 25f else 20f, minSp = 11f, color = Color(0xFF6B3E00), modifier = Modifier.widthIn(max = 150.dp))
         }
+    }
+}
+
+/** « Il y a encore de la maison par là. » */
+@Composable
+private fun Arrow(side: Int, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+    val name = stringResource(if (side < 0) R.string.house_more_left else R.string.house_more_right)
+    Box(Modifier.size(size).menuGlass(size / 2).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick).semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size * 0.42f)) { val w = this.size.width; val a = w * (if (side < 0) 0.66f else 0.34f); val b = w * (if (side < 0) 0.30f else 0.70f)
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(a, w * 0.12f); lineTo(b, w * 0.5f); lineTo(a, w * 0.88f) }, QuizInk, style = Stroke(w * 0.17f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)) }
     }
 }
 

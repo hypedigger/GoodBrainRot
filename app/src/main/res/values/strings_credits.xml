@@ -17,6 +17,7 @@
     <string name="credits_model">%1$s (for the model)</string>
     <string name="credits_animals">Photos of animals</string>
     <string name="credits_flowers">Photos of flowers</string>
+    <string name="credits_trees">Photos of trees</string>
     <string name="credits_vehicles">Photos of vehicles</string>
     <string name="credits_dinos">Pictures of dinosaurs</string>
     <string name="credits_flags">Flags</string>
@@ -46,6 +47,7 @@
     <string name="credits_sec_arcade">Racing game and Crimson Sky</string>
     <string name="credits_sec_boat">Boat game</string>
     <string name="credits_sec_garden">Garden game</string>
+    <string name="credits_sec_house">BrainRot\'s house</string>
     <string name="credits_sec_menus">Menus</string>
     <string name="credits_sec_brain">Hidden brain</string>
     <string name="credits_ch_resized">Changes: resized</string>

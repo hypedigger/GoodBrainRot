@@ -109,7 +109,7 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
         private fun place(x: Float, z: Float, turn: Float, k: Float) { MascotDraw.id(m); MascotDraw.translate(m, x, 0f, z); MascotDraw.rotY(m, turn); MascotDraw.scale(m, k) }
 
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); last = now; time += dt
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f); last = now; time += dt
             aim(); live(dt)
             GLES20.glDepthMask(true); GLES20.glClearColor(0.25f, 0.17f, 0.38f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             backdrop()

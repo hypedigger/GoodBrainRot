@@ -10,7 +10,7 @@ import kotlin.math.min
 import kotlin.random.Random
 
 /** La banque de sons du jeu ([MarbleMix], sfx_ma_*.ogg) à la place des sons empruntés aux autres jeux. */
-internal const val MARBLE_SOUNDS_NEW = false
+internal const val MARBLE_SOUNDS_NEW = true
 
 /**
  * Les sons de la machine à billes. Chaque choc a le son de sa matière, plus fort quand la bille arrive vite ; cloches et lames

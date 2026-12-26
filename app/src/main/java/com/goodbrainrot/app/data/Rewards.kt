@@ -62,6 +62,8 @@ object Rewards {
      * plafond. À durée égale, un quiz rapporte toujours nettement plus.
      */
     fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Turbo Bateau : une course à quatre, finie à la place [place] (1 à 4), et les étoiles de mer cueillies ; autant qu'une course de Vroum au mieux. */
+    fun boat(place: Int, stars: Int): Int = 46 + 14 * (4 - place.coerceIn(1, 4)) + (stars / 2).coerceIn(0, 22)
     /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
     fun ball(things: Int, counted: Int): Int = 40 + (things / 10).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Un lieu avalé tout entier (Le trou gourmand) : autant que Roulacolle, pour une partie aussi longue. */
@@ -84,8 +86,8 @@ object Rewards {
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
-    /** Un vol en balai : [metres] parcourus, [stars] étoiles, [right] bonnes arches (autant qu'une course de Vroum, au plus). */
-    fun broom(metres: Int, stars: Int, right: Int): Int = if (metres < 30) 0 else (12 + metres / 14 + stars / 3 + right * 6).coerceAtMost(110)
+    /** Un vol en balai : [metres] parcourus, [stars] étoiles (autant qu'une course de Vroum, au plus). */
+    fun broom(metres: Int, stars: Int): Int = if (metres < 30) 0 else (12 + metres / 12 + stars / 3).coerceAtMost(110)
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
@@ -115,7 +117,7 @@ object Rewards {
     fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
 
     /** Un vol à dos de dragon mené jusqu'au grand feu : [stars] étoiles (1 à 3), dont celles gagnées pour la première fois, et [right] bonnes portes. */
-    fun wings(stars: Int, before: Int, right: Int): Int = 30 + 14 * stars + 25 * (stars - before).coerceAtLeast(0) + 6 * right.coerceIn(0, 4)
+    fun wings(stars: Int, before: Int, kites: Int): Int = 30 + 14 * stars + 25 * (stars - before).coerceAtLeast(0) + 2 * kites.coerceIn(0, 12)
 
     /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui

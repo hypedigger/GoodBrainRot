@@ -30,6 +30,13 @@
     <string name="boat_btn_drift">Drift</string>
     <string name="boat_dpad_desc">Direction pad: left and right</string>
     <string name="boat_btn_drift_desc">Drift button: hold to drift, let go for a turbo</string>
+    <string name="boat_place_desc">Place: %1$d of %2$d</string>
+    <string name="boat_lap_desc">Lap %1$d of %2$d</string>
+    <string name="boat_item_desc">Bonus button</string>
+    <string name="boat_place_1">First place!</string>
+    <string name="boat_place_2">Second place!</string>
+    <string name="boat_place_3">Third place!</string>
+    <string name="boat_place_4">Fourth place!</string>
     <string name="activity_stars">Star rain</string>
     <string name="activity_jump">Jumping Frog</string>
     <string name="activity_toss">Yeti Throw</string>
@@ -116,6 +123,7 @@
     <string name="activity_guess_vehicle">Guess the vehicle</string>
     <string name="activity_guess_dino">Guess the dinosaur</string>
     <string name="activity_guess_flower">Guess the flower</string>
+    <string name="activity_guess_tree">Guess the tree</string>
     <string name="activity_guess_mixed">All mixed</string>
 
     <string name="hub_music">Music</string>

@@ -7,7 +7,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** La banque de sons du jeu ([ArenaMix], sfx_ar_*.ogg) à la place des sons empruntés aux autres jeux. */
-internal const val ARENA_SOUNDS_NEW = false
+internal const val ARENA_SOUNDS_NEW = true
 
 /** Les sons de l'arène des copains, sur leur propre fil : l'image n'attend jamais le son. Sans effet tant que la banque n'est pas en service. */
 internal object ArenaSound {

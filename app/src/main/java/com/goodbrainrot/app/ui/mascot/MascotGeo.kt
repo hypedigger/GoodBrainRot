@@ -227,6 +227,24 @@ internal object MascotGeo {
     }
 
     /**
+     * Allège un maillage : les sommets d'une même petite case, de même matière et tournés du même côté, n'en font plus qu'un.
+     * La case suit la finesse du maillage ([k] arêtes), donc un détail fin le reste.
+     */
+    fun thin(m: MascotMesh, k: Float = 1.9f): MascotMesh {
+        val st = MascotMesh.STRIDE; val v = m.v; val n = m.vertices; var edge = 0.0; val tris = m.idx.size / 3; if (tris < 400) return m
+        fun at(i: Int) = (m.idx[i].toInt() and 0xFFFF) * st
+        for (t in 0 until tris) { val a = at(3 * t); val b = at(3 * t + 1); val x = v[a] - v[b]; val y = v[a + 1] - v[b + 1]; val z = v[a + 2] - v[b + 2]; edge += sqrt(x * x + y * y + z * z) }
+        val h = (edge / tris).toFloat() * k; val to = IntArray(n); val of = HashMap<Long, Int>(n / 2); val out = ArrayList<FloatArray>()
+        for (i in 0 until n) { val o = i * st; val ax = abs(v[o + 3]); val ay = abs(v[o + 4]); val az = abs(v[o + 5]); val side = if (ax >= ay && ax >= az) (if (v[o + 3] > 0) 0 else 1) else if (ay >= az) (if (v[o + 4] > 0) 2 else 3) else (if (v[o + 5] > 0) 4 else 5)
+            fun cell(x: Float) = (kotlin.math.floor(x / h).toLong() + 32768L) and 0xFFFFL
+            val key = (cell(v[o]) shl 47) xor (cell(v[o + 1]) shl 31) xor (cell(v[o + 2]) shl 15) xor (side.toLong() shl 12) xor (v[o + 7].toLong() and 7L)
+            val q = of.getOrPut(key) { out.add(FloatArray(st + 1).also { it[7] = v[o + 7] }); out.size - 1 }; to[i] = q; val c = out[q]; for (e in 0..6) c[e] += v[o + e]; c[st] += 1f }
+        val w = FloatArray(out.size * st); for ((q, c) in out.withIndex()) { val o = q * st; for (e in 0..6) w[o + e] = c[e] / c[st]; val l = 1f / (sqrt(w[o + 3] * w[o + 3] + w[o + 4] * w[o + 4] + w[o + 5] * w[o + 5]) + 1e-6f); for (e in 3..5) w[o + e] *= l; w[o + 7] = c[7] }
+        val ix = ShortArray(m.idx.size); var e = 0; for (t in 0 until tris) { val a = to[at(3 * t) / st]; val b = to[at(3 * t + 1) / st]; val c = to[at(3 * t + 2) / st]; if (a != b && b != c && a != c) { ix[e++] = a.toShort(); ix[e++] = b.toShort(); ix[e++] = c.toShort() } }
+        return MascotMesh(w, ix.copyOf(e))
+    }
+
+    /**
      * Maillage lisse d'un volume par « surface nets » : un sommet par case traversée, posé sur la surface, normale tirée du
      * gradient. Les cases loin de la surface sont écartées par blocs.
      */

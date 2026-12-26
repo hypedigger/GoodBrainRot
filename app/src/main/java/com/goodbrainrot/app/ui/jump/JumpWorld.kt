@@ -29,8 +29,8 @@ internal class Cloud(val step: Int, val x0: Float, val y: Float, val kind: Cloud
 internal class StarBit(val x: Float, val y: Float) { var taken = -1f }
 
 internal sealed interface JumpEvent {
-    /** Posée sur un nuage ; [fresh] : jamais atteint avant. */
-    class Land(val cloud: Cloud, val fresh: Boolean) : JumpEvent
+    /** Posée sur un nuage ; [fresh] : jamais atteint avant ; [speed] : vitesse de la chute ; [off] : écart au milieu du nuage (0) vers son bord (1). */
+    class Land(val cloud: Cloud, val fresh: Boolean, val speed: Float, val off: Float) : JumpEvent
     /** Une étoile gobée. */
     class Star(val x: Float, val y: Float) : JumpEvent
     /** Cinq étoiles : la fusée part. */
@@ -227,7 +227,7 @@ internal class JumpWorld(val rules: AgeRules.Jump, seed: Long = 1L) {
             best = c.step; home = c
             grow(best + 9); sweep()
         }
-        events.addLast(JumpEvent.Land(c, fresh))
+        events.addLast(JumpEvent.Land(c, fresh, -vy, abs(x - c.x) / c.half))
         if (rules.goal > 0 && c.step >= rules.goal) { over(true); return }
         if (fresh && c.step % STATION == 0) events.addLast(JumpEvent.Station(c))
         if (c.kind == CloudKind.SPRING && fresh) { events.addLast(JumpEvent.Spring(c)); bounce(rules.gap * 2.45f) }

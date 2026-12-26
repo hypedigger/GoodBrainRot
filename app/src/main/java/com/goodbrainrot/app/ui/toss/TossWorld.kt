@@ -75,6 +75,9 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     var radius = R0; private set
     var spin = 0f; private set
     var puffs = 0; private set
+    /** Combien de fois la boule a jailli du tremplin ; elle roule : 0 non, 1 sur la neige, 2 sur la glace. */
+    var pops = 0; private set
+    var rolling = 0; private set
     var quality = 0f; private set
     /** Secondes depuis un coup dans le vide ; négatif = aucun. */
     var whiff = -1f; private set
@@ -98,14 +101,16 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     val sweet: Float get() = rules.period * 0.70f
     /** Hauteur de la boule qui jaillit du tremplin, monte et retombe ; à [HIT_Y] pile au bon moment. */
     fun airY(s: Float): Float { val rise = HIT_Y + APEX - BASE_Y; val up = sweet / (1f + kotlin.math.sqrt(APEX / rise)); val k = (s - up) / up; return max(BASE_Y, BASE_Y + rise * (1f - k * k)) }
+    /** Personne ne l'a frappée : la boule est retombée sur son tremplin. */
+    val down: Boolean get() = phase == TossPhase.WIND && t > 0.3f && y <= BASE_Y + 0.02f
     /** De 1 (loin du bon moment) à 0 (maintenant) : l'anneau qui se referme. */
     val closing: Float get() = ((sweet - t) / sweet).coerceIn(0f, 1f)
     fun distance(): Int = max(1, ((x - START_X) / rules.metre).toInt())
 
     fun start() { if (phase == TossPhase.READY) { rest(); phase = TossPhase.BACK; t = TRAVEL - 0.7f; since = t } }
     private fun back() { rest(); phase = TossPhase.BACK; t = 0f; since = 0f }
-    private fun wind() { rest(); phase = TossPhase.WIND; t = 0f }
-    private fun rest() { asked = false; whiff = -1f; x = START_X; y = BASE_Y; vx = 0f; vy = 0f; radius = R0; spin = 0f; puffs = rules.puffs; lastPost = 0; flight = 0f; drums = 0; for (s in spots) s.hit = -1f }
+    private fun wind() { rest(); phase = TossPhase.WIND; t = 0f; pops++ }
+    private fun rest() { asked = false; whiff = -1f; x = START_X; y = BASE_Y; vx = 0f; vy = 0f; radius = R0; spin = 0f; rolling = 0; puffs = rules.puffs; lastPost = 0; flight = 0f; drums = 0; for (s in spots) s.hit = -1f }
 
     /** L'enfant touche l'écran. */
     fun tap() {
@@ -148,7 +153,7 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     }
 
     private fun fly(h: Float) {
-        flight += h; x += vx * h; vy -= G * h; y += vy * h; spin += vx * h / radius
+        flight += h; rolling = 0; x += vx * h; vy -= G * h; y += vy * h; spin += vx * h / radius
         val g = ground(x); val slope = (ground(x + 0.1f) - ground(x - 0.1f)) / 0.2f; val floor = g + radius * 0.86f
         val on = spots.firstOrNull { val m = if (it.kind == SpotKind.DRUM) GRACE else 0f; x >= it.x - m && x <= it.x + it.len + m }
         if (y <= floor) {
@@ -160,9 +165,10 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
             if (into > 2.2f) { vy = slope * vx + into * 0.50f; vx *= 0.86f; radius = min(R1, radius + 0.07f); events.addLast(TossEvent.Bounce(x, g, min(1f, into / 11f))) }
             else {
                 // elle roule, grossit, et finit toujours par s'arrêter
+                rolling = if (on?.kind == SpotKind.ICE) 2 else 1
                 vy = slope * vx; val drag = if (on?.kind == SpotKind.ICE) 0.5f else 2.6f + 0.6f * max(0f, flight - 8f)
                 vx -= (drag + G * 0.35f * slope) * h; radius = min(R1, radius + vx * h * 0.014f)
-                if (vx < 0.25f) { vx = 0f; vy = 0f; stop(); return }
+                if (vx < 0.25f) { vx = 0f; vy = 0f; rolling = 0; stop(); return }
             }
         }
         val n = distance() / rules.posts * rules.posts
