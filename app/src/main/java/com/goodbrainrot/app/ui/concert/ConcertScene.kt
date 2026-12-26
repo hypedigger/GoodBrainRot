@@ -148,7 +148,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private var fanTop = 0f; private var fanSpan = 1f; private var half = 1f; private var asp = 1f; private var eyeZ = 7f
     private fun view() {
         asp = viewW.toFloat() / max(1, viewH); lay = sstep(1.25f, 2.3f, asp)
-        half = max(1.12f, at(2.02f, 3.80f) / asp); val push = 0.05f * ease(over / 4f); val h = half * (1f - push); val d = at(7.4f, 6.8f)
+        half = max(1.12f, at(2.02f, 3.80f) / asp); val push = at(0.05f, 0.012f) * ease(over / 4f); val h = half * (1f - push); val d = at(7.4f, 6.8f)
         val sway = sin(clock * 0.23f) * 0.16f; val short = sstep(0.78f, 0.92f, asp) * (1f - sstep(1.1f, 1.3f, asp)) * (1f - sstep(440f, 560f, viewH / dp))
         val ty = at(1.02f + 0.16f * (half - 1.6f).coerceIn(0f, 1.6f) + 0.30f * short, 0.88f); val ey = at(2.05f, 1.62f) + 0.05f * sin(clock * 0.17f); eyeZ = d - 0.2f
         camera(sway, ey, eyeZ, sway * 0.25f, ty, 0f, 2f * atan(h / d) * 57.29578f, 0.5f, 60f)
