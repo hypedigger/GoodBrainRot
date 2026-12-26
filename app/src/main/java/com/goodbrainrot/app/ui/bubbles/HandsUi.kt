@@ -168,7 +168,7 @@ internal fun HandsPlacing(play: HandsPlay, world: BubblesWorld, onReady: () -> U
         val land = maxWidth > maxHeight
         // la silhouette où se glisser, bras levés vers les deux bulles
         Canvas(Modifier.fillMaxSize()) { standHere(land) }
-        HandsNote(stringResource(if (shaky) R.string.bubbles_hands_moved else if (dark) R.string.bubbles_hands_dark else R.string.bubbles_hands_place), Modifier.align(if (land) Alignment.TopCenter else Alignment.BottomCenter).padding(start = 62.dp, end = 62.dp, top = 10.dp, bottom = 26.dp))
+        HandsNote(stringResource(if (shaky) R.string.bubbles_hands_moved else if (dark) R.string.bubbles_hands_dark else R.string.bubbles_hands_place), Modifier.align(Alignment.BottomCenter).padding(start = 62.dp, end = 62.dp, bottom = if (land) 12.dp else 26.dp))
     }
 }
 
