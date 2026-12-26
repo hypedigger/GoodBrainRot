@@ -164,6 +164,33 @@ object Sfx {
         "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_open" to R.raw.sfx_mi_open, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
         "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
         "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
+        // Badaboum Pastèque : sa banque à lui (scripts/make_sling_sounds.py), voir SlingMix ; dans l'ordre où l'enfant les entend
+        "sl_tap" to R.raw.sfx_sl_tap, "sl_wood_1" to R.raw.sfx_sl_wood_1, "sl_wood_2" to R.raw.sfx_sl_wood_2, "sl_wood_3" to R.raw.sfx_sl_wood_3, "sl_wood_4" to R.raw.sfx_sl_wood_4,
+        "sl_wood_5" to R.raw.sfx_sl_wood_5, "sl_wood_6" to R.raw.sfx_sl_wood_6, "sl_beam_1" to R.raw.sfx_sl_beam_1, "sl_beam_2" to R.raw.sfx_sl_beam_2, "sl_beam_3" to R.raw.sfx_sl_beam_3,
+        "sl_beam_4" to R.raw.sfx_sl_beam_4, "sl_beam_5" to R.raw.sfx_sl_beam_5, "sl_jelly_1" to R.raw.sfx_sl_jelly_1, "sl_jelly_2" to R.raw.sfx_sl_jelly_2, "sl_jelly_3" to R.raw.sfx_sl_jelly_3,
+        "sl_jelly_4" to R.raw.sfx_sl_jelly_4, "sl_jelly_5" to R.raw.sfx_sl_jelly_5, "sl_jelly_6" to R.raw.sfx_sl_jelly_6, "sl_ice_1" to R.raw.sfx_sl_ice_1, "sl_ice_2" to R.raw.sfx_sl_ice_2,
+        "sl_ice_3" to R.raw.sfx_sl_ice_3, "sl_ice_4" to R.raw.sfx_sl_ice_4, "sl_ice_5" to R.raw.sfx_sl_ice_5, "sl_ice_6" to R.raw.sfx_sl_ice_6, "sl_rub_1" to R.raw.sfx_sl_rub_1,
+        "sl_rub_2" to R.raw.sfx_sl_rub_2, "sl_rub_3" to R.raw.sfx_sl_rub_3, "sl_rub_4" to R.raw.sfx_sl_rub_4, "sl_rub_5" to R.raw.sfx_sl_rub_5, "sl_pull_1" to R.raw.sfx_sl_pull_1,
+        "sl_pull_2" to R.raw.sfx_sl_pull_2, "sl_pull_3" to R.raw.sfx_sl_pull_3, "sl_pull_4" to R.raw.sfx_sl_pull_4, "sl_pull_5" to R.raw.sfx_sl_pull_5, "sl_pull_6" to R.raw.sfx_sl_pull_6,
+        "sl_pull_7" to R.raw.sfx_sl_pull_7, "sl_pull_8" to R.raw.sfx_sl_pull_8, "sl_taut" to R.raw.sfx_sl_taut, "sl_slack" to R.raw.sfx_sl_slack, "sl_throw_1" to R.raw.sfx_sl_throw_1,
+        "sl_throw_2" to R.raw.sfx_sl_throw_2, "sl_throw_3" to R.raw.sfx_sl_throw_3, "sl_swoosh_1" to R.raw.sfx_sl_swoosh_1, "sl_swoosh_2" to R.raw.sfx_sl_swoosh_2, "sl_swoosh_3" to R.raw.sfx_sl_swoosh_3,
+        "sl_swoosh_4" to R.raw.sfx_sl_swoosh_4, "sl_air" to R.raw.sfx_sl_air, "sl_punch_1" to R.raw.sfx_sl_punch_1, "sl_punch_2" to R.raw.sfx_sl_punch_2, "sl_punch_3" to R.raw.sfx_sl_punch_3,
+        "sl_punch_4" to R.raw.sfx_sl_punch_4, "sl_thump_1" to R.raw.sfx_sl_thump_1, "sl_thump_2" to R.raw.sfx_sl_thump_2, "sl_thump_3" to R.raw.sfx_sl_thump_3, "sl_thump_4" to R.raw.sfx_sl_thump_4,
+        "sl_juice_1" to R.raw.sfx_sl_juice_1, "sl_juice_2" to R.raw.sfx_sl_juice_2, "sl_juice_3" to R.raw.sfx_sl_juice_3, "sl_juice_4" to R.raw.sfx_sl_juice_4, "sl_juice_5" to R.raw.sfx_sl_juice_5,
+        "sl_grass_1" to R.raw.sfx_sl_grass_1, "sl_grass_2" to R.raw.sfx_sl_grass_2, "sl_grass_3" to R.raw.sfx_sl_grass_3, "sl_sand_1" to R.raw.sfx_sl_sand_1, "sl_sand_2" to R.raw.sfx_sl_sand_2,
+        "sl_sand_3" to R.raw.sfx_sl_sand_3, "sl_snow_1" to R.raw.sfx_sl_snow_1, "sl_snow_2" to R.raw.sfx_sl_snow_2, "sl_snow_3" to R.raw.sfx_sl_snow_3, "sl_space_0" to R.raw.sfx_sl_space_0,
+        "sl_space_1" to R.raw.sfx_sl_space_1, "sl_space_2" to R.raw.sfx_sl_space_2, "sl_space_3" to R.raw.sfx_sl_space_3, "sl_rumble" to R.raw.sfx_sl_rumble, "sl_icefall" to R.raw.sfx_sl_icefall,
+        "sl_softfall" to R.raw.sfx_sl_softfall, "sl_split_1" to R.raw.sfx_sl_split_1, "sl_split_2" to R.raw.sfx_sl_split_2, "sl_split_3" to R.raw.sfx_sl_split_3, "sl_split_4" to R.raw.sfx_sl_split_4,
+        "sl_shatter_1" to R.raw.sfx_sl_shatter_1, "sl_shatter_2" to R.raw.sfx_sl_shatter_2, "sl_shatter_3" to R.raw.sfx_sl_shatter_3, "sl_shatter_4" to R.raw.sfx_sl_shatter_4, "sl_shatter_5" to R.raw.sfx_sl_shatter_5,
+        "sl_pop_1" to R.raw.sfx_sl_pop_1, "sl_pop_2" to R.raw.sfx_sl_pop_2, "sl_pop_3" to R.raw.sfx_sl_pop_3, "sl_pop_4" to R.raw.sfx_sl_pop_4, "sl_pop_5" to R.raw.sfx_sl_pop_5,
+        "sl_lean_1" to R.raw.sfx_sl_lean_1, "sl_lean_2" to R.raw.sfx_sl_lean_2, "sl_lean_3" to R.raw.sfx_sl_lean_3, "sl_settle_1" to R.raw.sfx_sl_settle_1, "sl_settle_2" to R.raw.sfx_sl_settle_2,
+        "sl_settle_3" to R.raw.sfx_sl_settle_3, "sl_settle_4" to R.raw.sfx_sl_settle_4, "sl_dust_1" to R.raw.sfx_sl_dust_1, "sl_dust_2" to R.raw.sfx_sl_dust_2, "sl_icelean_1" to R.raw.sfx_sl_icelean_1,
+        "sl_icelean_2" to R.raw.sfx_sl_icelean_2, "sl_icesettle_1" to R.raw.sfx_sl_icesettle_1, "sl_icesettle_2" to R.raw.sfx_sl_icesettle_2, "sl_swell" to R.raw.sfx_sl_swell, "sl_win" to R.raw.sfx_sl_win,
+        "sl_amb_0" to R.raw.sfx_sl_amb_0, "sl_amb_1" to R.raw.sfx_sl_amb_1, "sl_amb_2" to R.raw.sfx_sl_amb_2, "sl_amb_3" to R.raw.sfx_sl_amb_3, "sl_grapes" to R.raw.sfx_sl_grapes,
+        "sl_bomb_1" to R.raw.sfx_sl_bomb_1, "sl_bomb_2" to R.raw.sfx_sl_bomb_2, "sl_drill" to R.raw.sfx_sl_drill, "sl_turn" to R.raw.sfx_sl_turn, "sl_bounce_1" to R.raw.sfx_sl_bounce_1,
+        "sl_bounce_2" to R.raw.sfx_sl_bounce_2, "sl_bounce_3" to R.raw.sfx_sl_bounce_3, "sl_whirl" to R.raw.sfx_sl_whirl,
+        // Le lancer du yéti et les Gommimaux (scripts/make_yeti_jelly_sounds.py)
+        *com.goodbrainrot.app.ui.toss.TossSound.entries(), *com.goodbrainrot.app.ui.jelly.JellySfx.entries(),
         // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
         "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
         "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,
@@ -177,7 +204,19 @@ object Sfx {
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
-    )
+        // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un
+        // avec le propriétaire, scripts/make_house_sounds.py ; crédits dans CREDITS-ASSETS.md)
+        "hs_claw_motor" to R.raw.sfx_hs_claw_motor, "hs_claw_grab" to R.raw.sfx_hs_claw_grab, "hs_claw_drop" to R.raw.sfx_hs_claw_drop,
+        "hs_garage_door" to R.raw.sfx_hs_garage_door,
+        "hs_cat_meow" to R.raw.sfx_hs_cat_meow, "hs_cat_meow_small" to R.raw.sfx_hs_cat_meow_small,
+        "hs_cat_hello" to R.raw.sfx_hs_cat_hello, "hs_cat_hello_2" to R.raw.sfx_hs_cat_hello_2,
+        "hs_cat_purr" to R.raw.sfx_hs_cat_purr, "hs_cat_purr_2" to R.raw.sfx_hs_cat_purr_2, "hs_cat_purr_3" to R.raw.sfx_hs_cat_purr_3,
+        "hs_dog_bark" to R.raw.sfx_hs_dog_bark, "hs_dog_bark_2" to R.raw.sfx_hs_dog_bark_2,
+        "hs_dog_pant" to R.raw.sfx_hs_dog_pant, "hs_dog_pant_2" to R.raw.sfx_hs_dog_pant_2, "hs_dog_sniff" to R.raw.sfx_hs_dog_sniff,
+        "hs_pin_plunger" to R.raw.sfx_hs_pin_plunger, "hs_pin_flipper" to R.raw.sfx_hs_pin_flipper, "hs_pin_bumper" to R.raw.sfx_hs_pin_bumper,
+        "hs_pin_target" to R.raw.sfx_hs_pin_target, "hs_pin_bell" to R.raw.sfx_hs_pin_bell, "hs_pin_bell_2" to R.raw.sfx_hs_pin_bell_2,
+        "hs_pin_ball_out" to R.raw.sfx_hs_pin_ball_out,
+    ) + (if (com.goodbrainrot.app.ui.jump.JUMP_SOUNDS_NEW) com.goodbrainrot.app.ui.jump.JumpSound.KEYS else emptyMap()) + GameBanks.ALL + (if (BODY_SOUNDS_NEW) BodySfx.FILES else emptyMap())
 
     fun init(context: Context) {
         if (pool != null) return
@@ -199,13 +238,27 @@ object Sfx {
         pool = p
         // Hors du fil principal : SoundPool.load() BLOQUE dès que sa file d'attente interne est pleine. Charger les
         // ~240 sons ici figeait l'écran de lancement jusqu'à ce que presque tous soient décodés.
-        val app = context.applicationContext
-        synchronized(waiting) { waiting.addAll(RES.keys) }
+        app = context.applicationContext
+        synchronized(waiting) { waiting.addAll(RES.keys.filter { SoundBanks.of(it) == null && it !in waiting }); pump() }
+    }
+
+    private var app: Context? = null
+    /** Un fil décode déjà (gardé par [waiting]). */
+    private var pumping = false
+    /** Sons d'une banque de jeu demandés, en route ou chargés (gardé par [waiting]). */
+    private val asked = HashSet<String>()
+
+    /** Décode ce qui attend, dans l'ordre ; à appeler en tenant [waiting]. */
+    private fun pump() {
+        val p = pool ?: return; val app = app ?: return
+        if (pumping || waiting.isEmpty()) return
+        pumping = true
         Thread({
-            val began = System.nanoTime(); var gentle = 0
+            val began = System.nanoTime(); var gentle = 0; var count = 0
             while (true) {
                 val soft = inGame && urgent <= 0
-                val key = synchronized(waiting) { waiting.removeFirstOrNull()?.also { if (urgent > 0) urgent-- } } ?: break
+                val key = synchronized(waiting) { waiting.removeFirstOrNull()?.also { if (urgent > 0) urgent-- } ?: run { pumping = false; null } } ?: break
+                count++
                 val t0 = System.nanoTime()
                 // peu de sons en route à la fois : ceux d'un jeu qu'on vient d'ouvrir passent devant (voir [prefer])
                 loading.tryAcquire(LOAD_PATIENCE_S, java.util.concurrent.TimeUnit.SECONDS)
@@ -213,7 +266,7 @@ object Sfx {
                 if (id != 0) ids[key] = id else loading.release()
                 if (soft) { gentle++; breathe(t0) }
             }
-            android.util.Log.i("Sfx", "${RES.size} sounds handed over in ${(System.nanoTime() - began) / 1_000_000} ms, $gentle of them gently")
+            android.util.Log.i("Sfx", "$count sounds handed over in ${(System.nanoTime() - began) / 1_000_000} ms, $gentle of them gently")
         }, "sfx-load").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
     }
 
@@ -231,7 +284,9 @@ object Sfx {
     }
 
     /** Le son [key] est demandé alors qu'il n'est pas prêt : il passe devant tous les autres. */
-    private fun ask(key: String) = synchronized(waiting) { if (waiting.remove(key)) { waiting.addFirst(key); urgent++ } }
+    private fun ask(key: String) = synchronized(waiting) {
+        if (waiting.remove(key) || SoundBanks.of(key) != null && RES.containsKey(key) && asked.add(key)) { waiting.addFirst(key); urgent++; pump() }
+    }
 
     /** Clés pas encore confiées au SoundPool, dans l'ordre de chargement. */
     private val waiting = ArrayDeque<String>()
@@ -240,10 +295,25 @@ object Sfx {
     private const val REST = 6
     private val loading = java.util.concurrent.Semaphore(IN_FLIGHT)
 
-    /** Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). */
-    fun prefer(vararg prefixes: String) = synchronized(waiting) {
+    /**
+     * Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). Si ce jeu a sa
+     * propre banque ([SoundBanks]), elle est chargée maintenant et celle du jeu d'avant est rendue.
+     */
+    fun prefer(vararg prefixes: String): Unit = synchronized(waiting) {
+        val open = SoundBanks.LAZY.filter { it in prefixes }
+        if (open.isNotEmpty()) {
+            for (k in asked.filter { SoundBanks.of(it) !in open }) {
+                if (waiting.remove(k)) { asked.remove(k); continue }
+                val id = ids[k] ?: continue
+                // (un son encore en route garde sa place : rendu avant d'être prêt, il ne rendrait jamais son tour)
+                if (!synchronized(ready) { ready.remove(id) }) continue
+                ids.remove(k); asked.remove(k); try { pool?.unload(id) } catch (_: Exception) {}
+            }
+            for (k in RES.keys) if (SoundBanks.of(k) in open && asked.add(k)) waiting.add(k)
+        }
         val (first, rest) = waiting.partition { k -> prefixes.any { k.startsWith(it) } }
         if (first.isNotEmpty()) { waiting.clear(); waiting.addAll(first); waiting.addAll(rest); urgent = first.size }
+        pump()
     }
 
     fun has(key: String): Boolean = RES.containsKey(key)

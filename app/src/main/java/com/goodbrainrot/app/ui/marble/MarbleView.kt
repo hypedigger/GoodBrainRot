@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.marble
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.graphics.Bitmap
 import android.opengl.GLES30
@@ -36,7 +37,7 @@ internal class MarbleRenderer(ctx: Context, val stage: MarbleStage) : GLSurfaceV
     private val prefs = ctx.getSharedPreferences("marble_gl", Context.MODE_PRIVATE); private val engine = MarbleEngine { Log.i(TAG, it) }
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var pace = 0
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; try { engine.create(prefs.getInt("tier", 2)) } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; try { engine.create(Quality.tier(prefs.getInt("tier", 2))) } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { stage.w = max(1, w).toFloat(); stage.h = max(1, h).toFloat(); stage.post { stage.refit() }; if (!failed) try { engine.resize(w, h) } catch (e: Throwable) { Log.e(TAG, "targets", e); failed = true } }
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.001f, 0.07f); lastNs = now
@@ -60,7 +61,8 @@ internal class MarbleRenderer(ctx: Context, val stage: MarbleStage) : GLSurfaceV
         if (frame % 200 == 0) Log.i(TAG, "frame $ms ms, tier ${engine.tier}")
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && engine.tier > 0) engine.tier - 1 else if (quick >= 12 && engine.tier < 3 && ups < 1) { ups++; engine.tier + 1 } else return
-        slow = 0; quick = 0; Log.i(TAG, "quality ${engine.tier} -> $to ($ms ms)"); engine.quality(to); prefs.edit().putInt("tier", to).apply()
+        if (!Quality.allows(to)) return
+        slow = 0; quick = 0; Log.i(TAG, "quality ${engine.tier} -> $to ($ms ms)"); engine.quality(to); if (Quality.auto) prefs.edit().putInt("tier", to).apply()
     }
     companion object {
         const val TAG = "MarbleView"

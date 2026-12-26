@@ -28,6 +28,13 @@
     <string name="boat_btn_drift">Занос</string>
     <string name="boat_dpad_desc">Крестовина: влево и вправо</string>
     <string name="boat_btn_drift_desc">Кнопка заноса: держи для заноса, отпусти для турбо</string>
+    <string name="boat_place_desc">Место: %1$d из %2$d</string>
+    <string name="boat_lap_desc">Круг %1$d из %2$d</string>
+    <string name="boat_item_desc">Кнопка бонуса</string>
+    <string name="boat_place_1">Первое место!</string>
+    <string name="boat_place_2">Второе место!</string>
+    <string name="boat_place_3">Третье место!</string>
+    <string name="boat_place_4">Четвёртое место!</string>
     <string name="activity_stars">Звёздный дождь</string>
     <string name="activity_jump">Лягушка-попрыгушка</string>
     <string name="activity_toss">Бросок йети</string>
@@ -114,11 +121,12 @@
     <string name="activity_guess_vehicle">Угадай транспорт</string>
     <string name="activity_guess_dino">Угадай динозавра</string>
     <string name="activity_guess_flower">Угадай цветок</string>
+    <string name="activity_guess_tree">Угадай дерево</string>
     <string name="activity_guess_mixed">Всё вместе</string>
 
     <string name="hub_music">Музыка</string>
     <string name="hub_guess">Узнавай</string>
-    <string name="hub_devine">Угадай</string>
+    <string name="hub_devine">Учись</string>
     <string name="hub_listen">Открывай</string>
     <string name="hub_games">Игры</string>
     <string name="hub_create">Твори</string>
@@ -762,4 +770,11 @@
     <string name="vroum_3d_rainbow">Радужный остров</string>
     <string name="vroum_3d_night">Ночь фонариков</string>
     <string name="vroum_3d_sunset">Закатные вершины</string>
+    <string name="image_title">Качество изображения</string>
+    <string name="image_light">Лёгкое</string>
+    <string name="image_light_hint">Чуть меньше деталей и эффектов, для медленного планшета.</string>
+    <string name="image_normal">Обычное</string>
+    <string name="image_normal_hint">Каждая игра подстраивается под устройство.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Всё на максимум, для мощного устройства.</string>
 </resources>

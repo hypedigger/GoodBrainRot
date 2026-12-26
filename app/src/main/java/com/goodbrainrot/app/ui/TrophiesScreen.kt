@@ -113,7 +113,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
         Triple(Routes.SLING, R.string.activity_sling, R.drawable.ic_sling) to (sling.first == 0),
-        Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0),
+        Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0 && Routes.DRAGON !in records),
         Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
         Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
         Triple(Routes.HUB_GUESS, R.string.tab_quiz, R.drawable.ic_hub_recognize) to quizzes.isEmpty()
@@ -182,10 +182,11 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         if (boat.second > 0) ValueRow(stringResource(R.string.trophies_starfish), "${boat.second}") { quizStar(center, size.width * 0.42f, true) }
                     }
                 }
-                if (wings.first > 0) item {
+                if (wings.first > 0 || Routes.DRAGON in records) item {
                     Shelf(31, stringResource(R.string.activity_dragon), { TrophyIcon(R.drawable.ic_dragon) }, onPlay = { onOpenActivity(Routes.DRAGON) }) {
                         ValueRow(stringResource(R.string.sling_stars), "${wings.first} / ${3 * WingBook.LEVELS}") { quizStar(center, size.width * 0.42f, true) }
                         if (wings.second > 0) ValueRow(stringResource(R.string.wing_medals), "${wings.second} / ${2 * WingBook.LEVELS}") { trophyCup() }
+                        for (r in records[Routes.DRAGON].orEmpty()) RecordRow(r)
                     }
                 }
                 if (sling.first > 0) item {
@@ -497,7 +498,9 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
         Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
-    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + listOf(
+    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
+        Board(HighScores.Games.WINGS + i, Routes.DRAGON, stringResource(R.string.activity_dragon) + " · " + stringResource(n), R.drawable.ic_dragon)
+    } + listOf(
         // un tableau par lieu et par mode ; l'ancien (le nombre d'objets) reste, sous son nom
         Triple(HighScores.Games.BALL, Routes.BALL, com.goodbrainrot.app.ui.ball.TOWN_KEYS to com.goodbrainrot.app.ui.ball.TOWN_NAMES), Triple(HighScores.Games.HOLE, Routes.HOLE, com.goodbrainrot.app.ui.hole.PLACE_KEYS to com.goodbrainrot.app.ui.hole.PLACE_NAMES)
     ).flatMap { (game, route, places) ->

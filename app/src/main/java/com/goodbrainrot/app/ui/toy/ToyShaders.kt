@@ -17,6 +17,8 @@ layout(location = 0) in vec3 aPos; layout(location = 1) in vec3 aNrm; layout(loc
 // longueur du poil. uCoat (pelage, « COAT ») : longueur, finesse, hauteur de cette couche de poils (0 : la peau), poil couché
 layout(location = 5) in vec4 aBi; layout(location = 6) in vec4 aBw;
 uniform float uSkin; uniform mat4 uBone[30]; uniform vec4 uCoat; uniform vec4 uMuzzle;
+// une main posée dessus : où, à quelle portée ; vers où elle appuie, et de combien (0 : pas de main)
+uniform vec4 uPress; uniform vec3 uPressN;
 #endif
 uniform mat4 uModel; uniform float uHose; uniform vec3 uH0; uniform vec3 uH1; uniform vec3 uH2; uniform vec2 uHR; uniform vec4 uWave;
 void shape(out vec3 wp, out vec3 wn) {
@@ -39,6 +41,7 @@ void shape(out vec3 wp, out vec3 wn) {
             }
             mat4 b = uBone[int(aBi.x + 0.5)] * aBw.x + uBone[int(aBi.y + 0.5)] * aBw.y + uBone[int(aBi.z + 0.5)] * aBw.z;
             p = (b * vec4(p, 1.0)).xyz; nn = mat3(b) * nn;
+            if (uPress.w > 0.0) { vec3 q = p - uPress.xyz; p += uPressN * exp(-dot(q, q) / (uPress.w * uPress.w)); }
         }
 #endif
         // rideau, drapeau : ondulation lente qui grandit vers le bas (ou vers le bout)
@@ -198,7 +201,7 @@ void face(inout vec3 c, inout vec3 n, inout float gloss, inout float occ, inout 
     float sl = mix(0.68, -1.32, mood.y) * x * R.y / R.x * cl; float shut = length(vec2((g.y / R.y - mid) * R.y / sqrt(1.0 + sl * sl), max(abs(x) - 1.02, 0.0) * R.x)) - R.x * 0.15;
     c = mix(c, uInk, aa(shut, px) * (1.0 - smoothstep(0.04, 0.14, o_)));
     // ---- sourcils : deux petits boudins, hauts et ronds
-    vec2 b = vec2(ux - sg * uFace[6].x, uy - uFace[6].y - 0.030 * mood.w); float an = sg * uFace[1].w; float ca = cos(an); float sa = sin(an);
+    vec2 b = vec2(ux - sg * uFace[6].x, uy - uFace[6].y - 0.030 * (mood.w + sg * gaze.w)); float an = sg * uFace[1].w; float ca = cos(an); float sa = sin(an);
     b = vec2(b.x * ca + b.y * sa, b.y * ca - b.x * sa); b.y += uFace[6].w * b.x * b.x; float m = clamp(b.x, -uFace[6].z, uFace[6].z); float w = uFace[2].z * (1.0 - 0.35 * m * m / (uFace[6].z * uFace[6].z));
     float bd = length(vec2(b.x - m, b.y)) - w; float ba = aa(bd, px); c = mix(c, deep, (1.0 - smoothstep(0.0, 0.018, bd)) * 0.25); c = mix(c, uBrowInk, ba);
     gloss *= 1.0 - ba; flat_ = max(flat_, ba * 0.35); n = normalize(n + (wu * (b.x - m) + wv * b.y) / w * 0.25 * ba);

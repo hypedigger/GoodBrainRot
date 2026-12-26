@@ -33,14 +33,14 @@ internal object BoatPickups {
     var bubN = 0; private set
     val bx = FloatArray(BUB_MAX); val bz = FloatArray(BUB_MAX)
 
-    @Volatile private var built = false
+    @Volatile private var built: BoatCourse? = null
 
     @Synchronized fun ensure() {
-        if (built) return
         BoatTrack.ensure()
+        if (built === BoatTrack.course) return
         buildStars()
         buildBubbles()
-        built = true
+        built = BoatTrack.course
         android.util.Log.i("BoatGl", "pickups: $starN starfish, $bubN turbo bubbles")
     }
 

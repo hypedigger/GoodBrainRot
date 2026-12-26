@@ -133,7 +133,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
         GLES20.glViewport(0, 0, width, height)
-        viewW = width; viewH = height
+        viewW = width; viewH = height; if (Quality.light) scape.lite = true
         aspectRatio = width.toFloat() / max(1, height)
         // paysage (tablette) : champ vertical réduit -> la route occupe la largeur, le bolide reste gros
         game.wide = width > height
@@ -147,7 +147,7 @@ internal class VroumRenderer(private val ctx: Context, private val game: VroumGa
     // 9 ms, le tunnel s'allège pour de bon. Rien d'autre ne change.
     private var slowN = 0; private var seenN = 0
     private fun adapt(t0: Long) { GLES20.glFinish(); seenN++; if (System.nanoTime() - t0 > 9_000_000L) slowN++
-        if (seenN >= 6) { if (slowN >= 5) scape.lite = true; seenN = 0; slowN = 0 } }
+        if (seenN >= 6) { if (slowN >= 5 && !Quality.fine) scape.lite = true; seenN = 0; slowN = 0 } }
 
     override fun onDrawFrame(gl: GL10?) {
         val now0 = System.nanoTime()

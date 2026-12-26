@@ -93,7 +93,7 @@ internal class MirrorGlView(ctx: Context, private val stage: MirrorStage) : Pace
         }
 
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); last = now; time += dt; frames++
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f); last = now; time += dt; frames++
             aim()
             // ---- l'animal voulu d'abord, le décor ensuite ; les autres attendent qu'on les choisisse
             val want = stage.kind; val here = ready(want)

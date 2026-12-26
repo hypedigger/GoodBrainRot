@@ -22,8 +22,12 @@ import kotlin.math.sin
  * premiers, qui ne jouent pas mais racontent leur époque ; [cry] : son cri parmi ceux de l'appli (voir data.Animals), s'il y est.
  */
 internal enum class Species(val key: String, val egg: Boolean, val dino: Boolean = false, val cry: String? = null) {
-    TRI("tri", true, true), DIP("dip", true, true), PUP("pup", false, cry = "dog"), CAT("cat", false, cry = "cat"), PEN("pen", true), TIG("tig", false);
-    companion object { fun of(k: String?) = entries.firstOrNull { it.key == k } ?: TRI }
+    TRI("tri", true, true), DIP("dip", true, true), PUP("pup", false, cry = "dog"), CAT("cat", false, cry = "cat"), PEN("pen", true), TIG("tig", false), DRA("dra", true), BAN("ban", false);
+    companion object {
+        /** Ceux que l'enfant peut choisir. */
+        val shown: List<Species> = entries.filter { FRIENDS_NEW || it != DRA && it != BAN }
+        fun of(k: String?) = shown.firstOrNull { it.key == k } ?: TRI
+    }
 }
 
 private const val FU = Bones.LEG; private const val FL = FU + 1; private const val FF = FU + 2
@@ -55,7 +59,11 @@ internal class Face(val eye: FloatArray, val axis: FloatArray, val eyeR: FloatAr
 internal class Rig(
     val reach: Float, val mouth: Float, val hips: FloatArray? = null, val chest: FloatArray? = null, val hinge: FloatArray? = null, val ear: FloatArray? = null, val loose: FloatArray? = null,
     val biped: Boolean = false, val trot: Boolean = false, val quick: Float = 1f, val bob: Float = 1f, val sway: Float = 1f, val wag: Float = 1f, val flop: Boolean = false, val start: Float = 0.52f, val low: Float = 0.12f,
-    val nap: FloatArray? = null
+    val nap: FloatArray? = null,
+    /** De combien la tête tourne et se lève (un petit bonhomme tout d'une pièce se tord peu). */
+    val twist: Float = 78f,
+    /** Les ailes : épaule et coude ; les bras d'un petit bonhomme, à la place des ailerons ; la courbure au repos (degrés, d'un seul côté). */
+    val wing: Array<FloatArray>? = null, val arms: Boolean = false, val arc: Float = 0f
 )
 
 /** Tout ce qui distingue une espèce. Les couleurs sont en 0xRRGGBB. */
@@ -77,6 +85,8 @@ internal class Plan(
     /** Sa façon de bouger ; son pelage ou son plumage (les dinosaures n'en ont pas). */
     val rig: Rig, val coat: Coat? = null
 ) {
+    /** Tout ce qui, sur la tête, peut toucher le sol. */
+    val skull = head + frill + horns
     companion object {
         fun of(s: Species) = when (s) { Species.TRI -> TRI; Species.DIP -> DIP; else -> Companions.of(s) }
 

@@ -27,7 +27,9 @@ internal object DinoStory {
     private val CAT = four("cat", R.string.dino_cat_1, R.string.dino_cat_2, R.string.dino_cat_3, R.string.dino_cat_4)
     private val PEN = four("pen", R.string.dino_pen_1, R.string.dino_pen_2, R.string.dino_pen_3, R.string.dino_pen_4)
     private val TIG = four("tig", R.string.dino_tig_1, R.string.dino_tig_2, R.string.dino_tig_3, R.string.dino_tig_4)
-    fun facts(s: Species, count: Int): List<Fact> = (when (s) { Species.TRI -> TRI; Species.DIP -> DIP; Species.PUP -> PUP; Species.CAT -> CAT; Species.PEN -> PEN; Species.TIG -> TIG }).take(count)
+    private val DRA = four("dra", R.string.dino_dra_1, R.string.dino_dra_2, R.string.dino_dra_3, R.string.dino_dra_4)
+    private val BAN = four("ban", R.string.dino_ban_1, R.string.dino_ban_2, R.string.dino_ban_3, R.string.dino_ban_4)
+    fun facts(s: Species, count: Int): List<Fact> = (when (s) { Species.TRI -> TRI; Species.DIP -> DIP; Species.PUP -> PUP; Species.CAT -> CAT; Species.PEN -> PEN; Species.TIG -> TIG; Species.DRA -> DRA; Species.BAN -> BAN }).take(count)
 
     /** La prochaine chose à raconter : jamais dite d'abord, dans l'ordre ; sinon une déjà connue, mais pas la dernière dite. */
     fun next(s: Species, count: Int, known: Set<String>, last: String?, hatching: Boolean, pick: (Int) -> Int): Fact {

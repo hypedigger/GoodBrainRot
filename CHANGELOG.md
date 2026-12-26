@@ -1,5 +1,33 @@
 # Nouveautés — GoodBrainRot
 
+## 9.2 — 2026-12-26
+- **La maison de BrainRot s'agrandit :** une piscine, une véranda, une cabane sur le toit, un sous-sol avec sa salle de jeux et un garage pour les voitures. Un chat et un chien y vivent : ils se promènent, jouent, dorment et répondent aux caresses.
+- **Les amis à la maison :** un bébé dragon et une banane rejoignent la bande. Tous ont de nouveaux tours et de nouveaux bruits, et une main permet de les caresser.
+- **Animaux, 18 vrais cris de plus :** le tigre, la hyène, le morse, l'orque, le manchot, le perroquet, le crapaud… On les entend dans les quiz et sur la page des cris.
+- **Sept jeux avec de tout nouveaux sons :** La grenouille sauteuse, L'arène des copains, La machine à billes, Le lancer du yéti, Les Gommimaux, Badaboum Pastèque et le voyage dans le corps. De vrais applaudissements aussi, dans Vroum et le Balai volant.
+- **Quiz :** quand la réponse est bonne, la photo bondit de joie.
+
+## 9.1 — 2026-12-26
+- **Turbo Bateau, la course :** trois adversaires au départ, à trois allures au choix. Des caisses flottantes donnent un bonus à garder pour le bon moment, et un départ bien calculé fait bondir le bateau.
+- **À l'arrivée :** ta place, ton temps, tes pièces et le bouton pour rejouer. Les meilleurs temps sont gardés pour chaque enfant, avec leur date.
+
+## 9.0 — 2026-12-26
+- **Balai volant, un vrai jeu d'action :** plus de questions en plein vol. À la place, trois arches de pouvoir : l'aimant qui attire les étoiles, le balai géant qui traverse tout et le turbo. La meilleure est toujours la plus difficile à atteindre.
+- **Le vol du dragon :** plus de questions non plus, et un parcours différent à chaque vol. Des cerfs-volants de fête passent dans le ciel : enflammés à la suite, ils rapportent jusqu'à trois fois plus de points. Les records sont gardés avec leur date.
+- **Trophées :** une carte réunit les étoiles et les records du dragon.
+- **Plus solide :** la maison, les costumes, le miroir magique et le perroquet ne peuvent plus fermer l'application sur une image en retard.
+
+## 8.9 — 2026-12-26
+- **Nouveau, les arbres :** cinquante arbres en photo, dans « Reconnais » et dans « Apprends » : le chêne, le baobab, le cerisier du Japon, le séquoia… Leurs noms sont dits en cinq langues.
+- **Reconnais :** la tuile « Tout mélangé » termine la dernière ligne, sans trou à côté.
+- **Updater 1.4 :** sur un téléphone couché, le bouton « Mettre à jour » se voit tout de suite, sans faire défiler.
+
+## 8.8 — 2026-12-26
+- **BrainRot en zombie :** sept touches de suite sur BrainRot à l'accueil la changent en zombie, avec ses bruits de prout. Sept autres la guérissent. Ses costumes s'ouvrent maintenant avec le cintre, à part.
+- **Options, qualité de l'image :** Mollo pour une tablette lente, Normal qui s'adapte tout seul, HD pour un appareil puissant. Le choix vaut pour tous les jeux en 3D.
+- **Quiz :** les lettres, chiffres, véhicules, dinosaures, fleurs, drapeaux et métiers ne sont plus nommés une deuxième fois après la bonne réponse.
+- **« Devine » s'appelle maintenant « Apprends ».**
+
 ## 8.7 — 2026-12-26
 - **Quiz, répondre vite rapporte plus :** une lumière dorée file sous la question. Trouvé avant qu'elle s'éteigne, c'est un éclair : trois fois plus de points et de pièces. Les plus petits ont plus de temps, et aller lentement ne fait rien perdre.
 - **Quiz, « Trop facile ! » :** ce que l'enfant reconnaît très vite trois fois reçoit une médaille et dix pièces, puis laisse sa place à des images nouvelles.
