@@ -63,6 +63,10 @@
     <string name="house_w_pannier">Le panier</string>
     <string name="house_w_cat">Le chat</string>
     <string name="house_w_dog">Le chien</string>
+    <string name="house_w_heli">L\'hélicoptère</string>
+    <string name="house_w_helipad">Les lumières de l\'héliport</string>
+    <string name="house_w_saucer">La soucoupe volante</string>
+    <string name="house_w_dragon">Le bébé dragon</string>
     <string name="house_more_left">Voir la gauche de la maison</string>
     <string name="house_more_right">Voir la droite de la maison</string>
     <string name="house_game_puffer">Le poisson-lune</string>

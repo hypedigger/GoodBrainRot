@@ -11,7 +11,7 @@ class HouseTest {
     @Test fun `a new house already has one thing to use in every room`() {
         val h = House.read(null)
         for (r in Room.entries) assertEquals(r.name, 1, Piece.entries.count { it.room == r && h[it.ordinal] >= 0 && !HousePets.isPet(it) })
-        assertTrue("the cat is already there", h[Piece.CAT.ordinal] >= 0); assertEquals(56, Piece.entries.size); assertTrue(Piece.entries.all { it.price in 0..300 })
+        assertTrue("the cat is already there", h[Piece.CAT.ordinal] >= 0); assertEquals(60, Piece.entries.size); assertTrue(Piece.entries.all { it.price in 0..300 })
     }
     @Test fun `what was won is read back, and a damaged save loses nothing else`() {
         val h = House.read(null); h[Piece.PIANO.ordinal] = 4; h[Piece.SOFA.ordinal] = 0
@@ -34,7 +34,7 @@ class HouseTest {
         assertArrayEquals(IntArray(Room.entries.size) { Room.entries[it].paper }, House.readWalls(null))
     }
     @Test fun `every room can be reached from its neighbour, and back`() {
-        for (r in Room.entries) for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) { val n = Room.beside(r, dx, dy) ?: continue; if (n == Room.CABIN) assertEquals(1, r.row) else if (r != Room.CABIN) assertEquals(r, Room.beside(n, -dx, -dy)) }
+        for (r in Room.entries) for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) { val n = Room.beside(r, dx, dy) ?: continue; if (n == Room.CABIN) assertEquals(1, r.row) else if (r == Room.STAND && n == Room.PAD) assertEquals(1, dy) else if (r != Room.CABIN) assertEquals(r, Room.beside(n, -dx, -dy)) }
         val seen = mutableSetOf(Room.LIVING); repeat(12) { for (r in seen.toList()) for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) Room.beside(r, dx, dy)?.let { seen += it } }
         assertEquals(Room.entries.toSet(), seen); assertEquals(null, Room.beside(Room.VERANDA, 0, 1)); assertEquals(null, Room.beside(Room.POOL, 1, 0))
         for (r in Room.entries) assertEquals(r, Room.at(r.row, r.x))
@@ -58,6 +58,23 @@ class HouseTest {
         s.touch(w[0], w[1]); wait(9f); assertTrue("slid", splash >= 1); assertTrue(s.mx > HouseRooms.BASIN_L)
         s.go(Room.VERANDA.ordinal); wait(12f); assertEquals(Room.VERANDA.ordinal, s.position)
         s.go(Room.CABIN.ordinal); wait(6f); assertEquals(Room.CABIN.ordinal, s.position)
+    }
+    @Test fun `a machine flies once around the house without a jolt and lands exactly where it was`() {
+        val o = FloatArray(5); for (p in listOf(Piece.HELI, Piece.SAUCER, Piece.DRAGON)) { val x = p.room.x + p.x; val y = p.room.y; var t = 0f; var px = x; var py = y; var pz = p.z; var ph = -0.35f; var left = 99f; var right = -99f; var front = -9f; var back = 9f
+            assertTrue(HouseSky.at(0f, x, y, p.z, -0.35f, o)); assertEquals(x, o[0], 1e-3f); assertEquals(y, o[1], 1e-3f); assertEquals(p.z, o[2], 1e-3f)
+            while (HouseSky.at(t, x, y, p.z, -0.35f, o)) { val step = kotlin.math.sqrt((o[0] - px) * (o[0] - px) + (o[1] - py) * (o[1] - py) + (o[2] - pz) * (o[2] - pz)); assertTrue("${p.name} at $t: $step", step < 0.16f); assertTrue("${p.name} turns at $t", kotlin.math.abs(o[3] - ph) < 0.09f); assertTrue(o[1] >= y - 1e-3f); px = o[0]; py = o[1]; pz = o[2]; ph = o[3]; left = minOf(left, px); right = maxOf(right, px); front = maxOf(front, pz); back = minOf(back, pz); t += 1f / 60 }
+            assertEquals(x, px, 0.01f); assertEquals(y, py, 0.02f); assertEquals(p.z, pz, 0.01f); assertEquals(2f * Math.PI.toFloat() - 0.35f, ph, 0.02f); assertTrue(right > 8.5f && front > 2.5f && back < -2.5f && left > HouseRooms.LEFT + 1.5f) }
+    }
+    @Test fun `the mascot climbs aboard each machine, flies with it, and is back on the pad`() {
+        val hues = House.read(null); for (p in Piece.entries) hues[p.ordinal] = p.hue
+        val m = Mascot(3); val s = HouseScene(m, hues, House.readWalls(null)); m.enter(); s.shape(1.8f, 1200); val said = mutableListOf<Int>(); s.onEvent = { w, k -> if (w == HouseScene.What.FLY && k < HousePad.YAWN) said += k }
+        fun wait(t: Float) = repeat((t * 60).toInt()) { _ -> s.update(1f / 60) }
+        for (p in listOf(Piece.HELI, Piece.SAUCER, Piece.DRAGON)) { s.go(Room.PAD.ordinal); wait(6f); assertEquals(Room.PAD, s.here); said.clear(); val a = s.middle(p); s.touch(a[0], a[1]); var high = 0f; var with = 0; var off = 0f; s.draw(NoSink)
+            repeat(26 * 60) { k -> s.update(1f / 60); if (s.pad.out == p) { assertEquals(p, s.seatOf()); with++; high = maxOf(high, s.my); off = maxOf(off, kotlin.math.hypot(s.mx - s.pad.fx, s.my - s.pad.fy)); if (k % 40 == 0) s.draw(NoSink) } }
+            assertEquals(p.name, listOf(p.ordinal, -1), said); assertTrue("$with", with > 800); assertTrue(high > Room.PAD.y + 2f); assertTrue("${p.name} $off", off < 1.2f); assertEquals(null, s.pad.out)
+            s.go(Room.BEDROOM.ordinal); wait(5f); assertEquals(Room.BEDROOM, s.here) }
+        // partie ailleurs entre-temps, elle ne retient pas la machine ; et rien ne décolle deux fois
+        s.go(Room.PAD.ordinal); wait(6f); said.clear(); val a = s.middle(Piece.HELI); s.touch(a[0], a[1]); wait(0.2f); s.go(Room.KITCHEN.ordinal); wait(30f); assertEquals(listOf(Piece.HELI.ordinal, -1), said); assertEquals(Room.KITCHEN, s.here)
     }
     /** Touché au milieu, chaque meuble répond, à toutes les tailles d'écran. */
     @Test fun `every piece can be reached by a finger`() {

@@ -63,6 +63,10 @@
     <string name="house_w_pannier">La cesta</string>
     <string name="house_w_cat">El gato</string>
     <string name="house_w_dog">El perro</string>
+    <string name="house_w_heli">El helicóptero</string>
+    <string name="house_w_helipad">Las luces del helipuerto</string>
+    <string name="house_w_saucer">El platillo volante</string>
+    <string name="house_w_dragon">El bebé dragón</string>
     <string name="house_more_left">Ver la izquierda de la casa</string>
     <string name="house_more_right">Ver la derecha de la casa</string>
     <string name="house_game_puffer">El pez globo</string>

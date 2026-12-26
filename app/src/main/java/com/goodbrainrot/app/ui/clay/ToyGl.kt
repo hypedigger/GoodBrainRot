@@ -121,11 +121,11 @@ internal class ToyDraw {
         mascot.draw(c, s, vp2, e[0], e[1], e[2], px / scale, fine && s.sharp(), tint, tintForce, lamp)
     }
     /** La mascotte à bord du dernier objet posé ([at]) : assise en (0, [y], [z]) de cet objet, elle penche avec lui ; [yaw] la tourne sur son siège. */
-    fun aboard(s: ToySink, c: Mascot, y: Float, z: Float, yaw: Float, scale: Float, fine: Boolean) {
+    fun aboard(s: ToySink, c: Mascot, y: Float, z: Float, yaw: Float, scale: Float, fine: Boolean, tint: Int = 0xFFFFFF, tintForce: Float = 0f) {
         MascotDraw.translate(m, 0f, y, z); if (yaw != 0f) MascotDraw.rotY(m, yaw); for (i in 0..11) m[i] *= scale
         MascotDraw.mul(vp2, vp, m); val k = sx * scale; val dx = eye[0] - m[12]; val dy = eye[1] - m[13]; val dz = eye[2] - m[14]
         fun back(i: Int) = (m[i] * dx + m[i + 1] * dy + m[i + 2] * dz) / (k * k)
-        java.util.Arrays.fill(lamp, 0f); mascot.draw(c, s, vp2, back(0), back(4), back(8), px / k, fine && s.sharp(), 0xFFFFFF, 0f, lamp)
+        java.util.Arrays.fill(lamp, 0f); mascot.draw(c, s, vp2, back(0), back(4), back(8), px / k, fine && s.sharp(), tint, tintForce, lamp)
     }
     /** Où tombe ce point sur l'écran : 0 à 1 vers la droite et vers le bas ; renvoie la taille d'une unité (en hauteurs d'écran). */
     fun project(x: Float, y: Float, z: Float, o: FloatArray): Float {

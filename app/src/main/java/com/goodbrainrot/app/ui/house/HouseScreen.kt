@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,6 +86,11 @@ import com.goodbrainrot.app.ui.mascot.sayWhenQuiet
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.clay.ToySurface
+import com.goodbrainrot.app.data.VehicleSounds
+import com.goodbrainrot.app.ui.dino.Cue
+import com.goodbrainrot.app.ui.dino.FriendSounds
+import com.goodbrainrot.app.ui.dino.Species
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -124,6 +130,11 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
 
     val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
     val motor = remember { IntArray(1) }
+    // la voix du dragon : celle qu'il a déjà dans « Un ami à la maison » ; elle ne se prépare que s'il habite ici
+    val dragon = remember(change) { House.hues()[Piece.DRAGON.ordinal] >= 0 }
+    val voice = remember(dragon) { if (dragon) FriendSounds(context).also { it.load(Species.DRA) } else null }
+    DisposableEffect(voice) { onDispose { voice?.release() } }; val cry by rememberUpdatedState(voice)
+    val flight = remember { arrayOfNulls<Job>(1) }
     DisposableEffect(scene) {
         scene.onEvent = { w, k -> main.post {
             when (w) {
@@ -135,10 +146,14 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
                 HouseScene.What.MASCOT -> { clear(); Haptics.tap(context); if (!m.say(context, MascotLines.TOUCH) && !Tts.isSpeaking) BrainRotSfx.squeeze(1) }
                 HouseScene.What.NOTE -> { val f = learnMidiToFreq(k); if (!Instruments.piano.play(f, 0.8f)) SoundEngine.playToyPiano(f, 0.8f) }
                 HouseScene.What.SPLASH -> SoundEngine.playSplash()
+                HouseScene.What.FLY -> when (k) {
+                    HousePad.YAWN -> cry?.cue(Cue.YAWN, Species.DRA)
+                    HousePad.FLAP -> cry?.cue(Cue.FLAP, Species.DRA)
+                    else -> { flight[0]?.cancel(); flight[0] = null; if (k < 0) { VehicleSounds.stop(); Sfx.play("vv_land", 0.35f, 0.9f) } else flight[0] = scope.launch { fly(context, Piece.entries[k]) { cry?.cue(Cue.HAPPY, Species.DRA) } } } }
                 HouseScene.What.CAR -> { Sfx.stopStream(motor[0]); motor[0] = if (k == 0) Sfx.loop("vv_engine", 0.22f, 0.9f) else 0; Sfx.play("hs_garage_door", if (k == 0) 0.55f else 0.45f) }
             }
         } }
-        onDispose { Sfx.stopStream(motor[0]); motor[0] = 0; scene.onEvent = { _, _ -> }; main.removeCallbacksAndMessages(null) }
+        onDispose { Sfx.stopStream(motor[0]); motor[0] = 0; flight[0]?.cancel(); VehicleSounds.stop(); scene.onEvent = { _, _ -> }; main.removeCallbacksAndMessages(null) }
     }
     fun buy(p: Piece) {
         if (House.buy(p)) {
@@ -198,7 +213,7 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
             // (pendant que la barre s'efface, elle montre encore le dernier meuble regardé, mais n'achète plus rien)
             val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
         AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
-            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(if (HousePets.isPet(w)) HousePets.coats(w)[k].dot else HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
+            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HousePets.dot(w, k) ?: HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(machine != null && g == null, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(bottom = if (land) 0.dp else bar + 34.dp, end = if (land) 34.dp else 0.dp), enter = fadeIn() + scaleIn(spring(0.5f, 380f)), exit = fadeOut(tween(90))) {
             val last = remember { arrayOf(machine) }; if (machine != null) last[0] = machine
             com.goodbrainrot.app.ui.toybox.PlayButton(if (big) 116.dp else 88.dp) { last[0]?.let { SoundEngine.playUi(); onPlay(it) } } }
@@ -216,6 +231,14 @@ private fun Mascot.sayWhenQuietIn(scope: kotlinx.coroutines.CoroutineScope, cont
 
 /** Le moteur de la pince pendant [ms] ; il s'arrête aussi quand on quitte la maison au milieu. */
 private suspend fun motor(volume: Float, rate: Float, ms: Long) { val m = Sfx.loop("hs_claw_motor", volume, rate); try { delay(ms) } finally { Sfx.stopStream(m) } }
+/** Pendant le tour de la maison : le vrai bruit de l'hélicoptère, repris tant qu'il vole ; la soucoupe scintille ; le dragon est content. */
+private suspend fun fly(context: android.content.Context, p: Piece, happy: () -> Unit) {
+    when (p) {
+        Piece.HELI -> while (true) { VehicleSounds.play(context, "helicopter") { SoundEngine.playWhoosh() }; delay(3450) }
+        Piece.SAUCER -> while (true) { Sfx.play(if (kotlin.random.Random.nextBoolean()) "jp_shimmer" else "jp_glow", 0.35f); delay(2600) }
+        else -> { delay(700); happy(); delay(6200); happy() }
+    }
+}
 /** Le bruit de chaque meuble, avec les sons que l'appli a déjà. */
 private suspend fun sound(p: Piece) {
     when (p) {
@@ -254,6 +277,9 @@ private suspend fun sound(p: Piece) {
         Piece.PODIUM, Piece.SCOPE -> SoundEngine.playMagic()
         Piece.CAT -> HousePetSounds.meow(false, 0.5f)
         Piece.DOG -> HousePetSounds.bark(false, 0.55f)
+        Piece.HELI, Piece.HELIPAD -> SoundEngine.playVvUiToggle()
+        Piece.SAUCER -> Sfx.play("jp_shimmer", 0.45f)
+        Piece.DRAGON -> Unit                                            // (il bâille : sa voix vient de la scène)
         Piece.PANNIER -> { SoundEngine.playVvTick(0.8f); delay(1450); SoundEngine.playZenPop() }
     }
 }
