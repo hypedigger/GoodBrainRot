@@ -35270,56 +35270,6 @@
  },
  {
   "lang": "fr",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Hourra ! Toutes les bougies sont éteintes !",
-  "say": "Hourra ! Toutes les bougies sont éteintes !",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
-  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "On s'entraîne pour ton anniversaire !",
-  "say": "On s'entraîne pour ton anniversaire !",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Passe ton doigt sur les flammes !",
-  "say": "Passe ton doigt sur les flammes !",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Souffle bien fort sur les bougies !",
-  "say": "Souffle bien fort sur les bougies !",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "fr",
   "voice": "soft",
   "kind": "digit",
   "text": "0",
@@ -46563,6 +46513,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Hourra ! Toutes les bougies sont éteintes !",
+  "say": "Hourra ! Toutes les bougies sont éteintes !",
+  "sources": [
+   "mascot_say_party_out"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ici, tout est si calme qu'on entend les flocons se poser.",
   "say": "Ici, tout est si calme qu'on entend les flocons se poser.",
   "sources": [
@@ -46857,6 +46817,16 @@
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "say": "Joyeux anniversaire ! J'ai un gâteau pour toi !",
+  "sources": [
+   "mascot_say_party_day"
   ]
  },
  {
@@ -48863,6 +48833,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "On s'entraîne pour ton anniversaire !",
+  "say": "On s'entraîne pour ton anniversaire !",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Où vas-tu demander ton chemin ?",
   "say": "Où vas-tu demander ton chemin ?",
   "sources": [
@@ -48917,6 +48897,16 @@
   "say": "Pas encore. Change une pièce et réessaie.",
   "sources": [
    "marble_retry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passe ton doigt sur les flammes !",
+  "say": "Passe ton doigt sur les flammes !",
+  "sources": [
+   "mascot_say_party_finger"
   ]
  },
  {
@@ -49867,6 +49857,16 @@
   "say": "Son épaule arrive à la hauteur d’un enfant de six ans.",
   "sources": [
    "mu_lion_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Souffle bien fort sur les bougies !",
+  "say": "Souffle bien fort sur les bougies !",
+  "sources": [
+   "mascot_say_party_blow"
   ]
  },
  {

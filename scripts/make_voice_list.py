@@ -405,7 +405,7 @@ def build():
         for r in sorted(k for k in s if k.startswith(("cube_m_", "cube_plan_"))):   # « Cubidou » : matières et plans
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
-            add(lang, "papa" if r.startswith("mascot_say_party_") else "soft", "prompt", s[r], say=normalize(s[r]), source=r)
+            add(lang, "papa" if r.startswith("mascot_say_party_") and lang != "fr" else "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for r in sorted(k for k in s if k.startswith("space_say_")):        # « Le voyage dans l'espace » : un secret par astre
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("lab_say_")):          # « Le petit laboratoire » : consignes, découvertes, « pour de vrai »
