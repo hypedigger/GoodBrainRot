@@ -635,9 +635,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     private fun podium(p: BoatPodium, t: Float) {
         GLES20.glUniform2f(lMat, 0.05f, 1f)
         Matrix.setIdentityM(hull, 0); Matrix.translateM(hull, 0, p.ox, 0f, p.oz); Matrix.rotateM(hull, 0, p.face * 57.29578f, 0f, 1f, 0f)
-        prop(BoatProps.PODIUM, hull)
+        val g = p.plan; prop(if (g === BoatPodium.TALL) BoatProps.PODIUM_TALL else BoatProps.PODIUM, hull)
         GLES20.glUniform2f(lMat, 0.05f, 0f)
-        val q = BoatPodium.POLES
+        val q = g.poles
         for (i in q.indices step 3) {
             Matrix.translateM(part, 0, hull, 0, q[i], q[i + 2] - 0.04f, q[i + 1])
             Matrix.rotateM(part, 0, -24f + 14f * sin(t * 2.6f + i) + 6f * sin(t * 5.7f + i * 2f), 0f, 1f, 0f)
@@ -648,7 +648,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         for (e in -1..1 step 2) {
             // deux dauphins bondissent en arc, l'un après l'autre, de part et d'autre du bateau de l'enfant
             val u = (t * 0.72f + (if (e > 0) 0.5f else 0f)) % 1f; val a = u * 1.6f; if (a >= 1f) continue
-            val lx = e * (5.6f - 2.6f * a); val lz = 7.2f; val x = p.wx(lx, lz); val z = p.wz(lx, lz)
+            val lx = e * (if (g === BoatPodium.TALL) 4.3f - 1.9f * a else 5.6f - 2.6f * a); val lz = 7.2f; val x = p.wx(lx, lz); val z = p.wz(lx, lz)
             Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, -0.9f + 9.2f * a * (1f - a), z)
             Matrix.rotateM(part, 0, p.face * 57.29578f - e * 90f, 0f, 1f, 0f); Matrix.rotateM(part, 0, -62f + 124f * a, 1f, 0f, 0f)
             prop(BoatProps.DOLPHIN, part)

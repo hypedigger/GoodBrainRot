@@ -17,6 +17,11 @@ import kotlin.math.sin
  * niveau de l'eau. Rien ici ne touche à la course : seulement des poses, à partir de l'instant [t].
  */
 internal class BoatPodium {
+    /** Un agencement du quai : les marches (première, deuxième, troisième), les mâts, les places à flot. */
+    class Plan(val stepX: FloatArray, val stepZ: FloatArray, val top: FloatArray, val hz: Float, val halfX: Float, val halfZ: Float, val berth: FloatArray, val poles: FloatArray, val piles: FloatArray)
+
+    /** Couché : trois marches côte à côte. Debout : la première derrière et bien plus haute, pour remplir l'image. */
+    var plan = WIDE; private set
     /** Secondes depuis le début, -1 : pas de podium. */
     @Volatile var t = -1f; private set
     val on: Boolean get() = t >= 0f
@@ -62,7 +67,7 @@ internal class BoatPodium {
 
     /** Avance de [dt] et recalcule les poses. [time] : l'heure de la houle ; [aspect] : largeur sur hauteur de l'image. */
     fun step(dt: Float, time: Float, aspect: Float) {
-        t += dt
+        t += dt; plan = if (aspect < 1f) TALL else WIDE
         for (k in 0 until 4) pose(k, time)
         camera(aspect)
     }
@@ -72,8 +77,10 @@ internal class BoatPodium {
     private fun pose(k: Int, time: Float) {
         // la file : 1 et 2 arrivent par la gauche, 3 et 4 par la droite ; le bateau à flot reste là où on le voit bien
         val afloat = k == 3
-        val slotX = if (!afloat) STEP_X[k] else if (child == 3) 0f else 9.4f
-        val slotZ = if (!afloat) BERTH[k] else if (child == 3) 6.4f else 1.2f
+        val g = plan; val tall = g === TALL
+        // (quatrième, l'enfant laisse d'abord bondir le vainqueur, puis vient tout près du quai)
+        val slotX = if (!afloat) g.stepX[k] else if (child == 3) 0f else if (tall) 4.4f - 2.7f * ease((t - 2.5f) / 1.2f) else 9.4f
+        val slotZ = if (!afloat) g.berth[k] else if (child == 3) g.berth[0] + (if (tall) 2.6f else 3f) - (if (tall) 2.2f else 2.3f) * ease((t - 2.4f) / 0.9f) else if (tall) 8.2f else 1.2f
         val from = if (k == 0 || k == 1) -1f else 1f
         val u = min(1f, t / (1.25f + 0.12f * k)); val left = (1f - u) * (1f - u) * (1f - 0.35f * u)
         var lx = slotX + from * 15f * left; var lz = slotZ + 1.6f * left
@@ -86,8 +93,8 @@ internal class BoatPodium {
         var ly = sea; var nose = 0.05f + 0.10f * left; var lean = 0.03f * sin(time * 1.3f + k)
         var turn = along + (rest - along) * sv
         if (!afloat) {
-            val top = TOP[k] + KEEL
-            lx += (STEP_X[k] - lx) * sv; lz += (STEP_Z - lz) * sv
+            val top = g.top[k] + KEEL
+            lx += (g.stepX[k] - lx) * sv; lz += (g.stepZ[k] - lz) * sv
             ly = sea + (top - sea) * sv + 4f * v * (1f - v) * 1.5f
             nose = nose * (1f - sv) + 0.34f * sin(v * PI.toFloat() * 2f) * (1f - v * 0.4f)
             lean *= 1f - sv
@@ -107,17 +114,23 @@ internal class BoatPodium {
 
     /** Un lent travelling qui part du quai entier et se rapproche du bateau de l'enfant. */
     private fun camera(aspect: Float) {
-        val u = ease(t / 5f); val afloat = child == 3; val tall = aspect < 1f
-        // (écran étroit : un angle plus ouvert, pour que les trois marches tiennent dans l'image)
-        fov = if (tall) ((0.80f - aspect) / 0.34f).coerceIn(0f, 1.1f) * (16f - (if (afloat) 2f else 9f) * u) else 0f
-        val cx = if (afloat) 0f else STEP_X[child]
-        val a = if (tall) 19f else if (afloat) 16.4f else 14.6f; val b = if (tall) (if (afloat) 17.6f else 16.0f) else if (afloat) 14.6f else 11.0f
-        val z0 = a + (b - a) * u
-        val x0 = (if (tall) 0.8f else 3.4f) * (1f - u) + cx * (if (tall) 0.50f else 0.46f) * u - (if (afloat) 1.6f * u else 0f)
-        val y0 = if (tall) 6.2f - (if (afloat) 0f else 0.9f * u) else if (afloat) 5.6f else 4.5f - 0.4f * u
-        cam[0] = wx(x0, z0); cam[1] = y0; cam[2] = wz(x0, z0)
-        val tx = cx * (if (tall) 0.62f else 0.66f) * u; val tz = if (afloat) 2.4f else 0f
-        cam[3] = wx(tx, tz); cam[4] = if (afloat) 1.5f else if (tall) 1.9f else 2.5f; cam[5] = wz(tx, tz)
+        val u = ease(t / 5f); val afloat = child == 3; fov = 0f
+        if (plan === TALL) {
+            // debout : la distance est celle où les trois marches remplissent la largeur ; l'œil est bas, il y a peu d'eau devant
+            val k = 2f * TAN33 * max(aspect, 0.42f); val f0 = max(11.6f / k, 18.6f); val far = min(f0 + ((if (afloat) max(10.6f / k, 14f) else 9.9f / k) - f0) * ease((t - 1.6f) / 3.4f), 20f)
+            val cx = if (afloat) 0f else plan.stepX[child]; val tx = cx * 0.16f * u
+            // (tablette : la fiche d'arrivée vient en bas, le quai se tient au-dessus)
+            val eye = far / 20f; val ty = (if (afloat) 2.7f else 3.4f) + 1.3f * eye * eye
+            cam[0] = wx(tx + 0.7f * (1f - u), 1.2f + far); cam[1] = 4.6f - 0.4f * u; cam[2] = wz(tx + 0.7f * (1f - u), 1.2f + far)
+            cam[3] = wx(tx, 0f); cam[4] = ty; cam[5] = wz(tx, 0f)
+            return
+        }
+        val cx = if (afloat) 0f else plan.stepX[child]
+        val a = if (afloat) 16.4f else 14.6f; val b = if (afloat) 14.6f else 11.0f; val z0 = a + (b - a) * u
+        val x0 = 3.4f * (1f - u) + cx * 0.46f * u - (if (afloat) 1.6f * u else 0f)
+        cam[0] = wx(x0, z0); cam[1] = if (afloat) 5.6f else 4.5f - 0.4f * u; cam[2] = wz(x0, z0)
+        val tx = cx * 0.66f * u; val tz = if (afloat) 2.4f else 0f
+        cam[3] = wx(tx, tz); cam[4] = if (afloat) 1.5f else 2.5f; cam[5] = wz(tx, tz)
     }
 
     companion object {
@@ -126,65 +139,66 @@ internal class BoatPodium {
         /** Du milieu du quai à la ligne d'eau du rivage (m). */
         const val INSET = 4.3f
         const val DECK = 1.12f
-        const val HALF_X = 6.6f; const val HALF_Z = 2.75f
+        /** Tangente du demi-angle de vue, debout (66°). */
+        private const val TAN33 = 0.6494f
         /** Instants des bonds (premier, deuxième, troisième : le vainqueur en dernier), durée d'un bond, début de la fête. */
         private val LEAP = floatArrayOf(2.30f, 1.85f, 1.40f)
         private const val AIR = 0.62f
         const val CHEER = 3.05f
-        private val STEP_X = floatArrayOf(0f, -4.05f, 4.05f)
-        private const val STEP_Z = -0.35f
-        val TOP = floatArrayOf(DECK + 1.46f, DECK + 1.04f, DECK + 0.74f)
-        private val BERTH = floatArrayOf(5.7f, 4.7f, 4.8f)
+        val WIDE = Plan(floatArrayOf(0f, -4.05f, 4.05f), floatArrayOf(-0.35f, -0.35f, -0.35f), floatArrayOf(DECK + 1.46f, DECK + 1.04f, DECK + 0.74f), 1.72f, 6.6f, 2.75f, floatArrayOf(5.7f, 4.7f, 4.8f),
+            floatArrayOf(-6.1f, -2.35f, 6.7f, 0f, -2.75f, 7.3f, 6.1f, -2.35f, 6.7f), floatArrayOf(-6.2f, -3.7f, -1.25f, 1.25f, 3.7f, 6.2f))
+        val TALL = Plan(floatArrayOf(0f, -2.15f, 2.15f), floatArrayOf(-1.55f, 1.20f, 1.20f), floatArrayOf(DECK + 3.35f, DECK + 1.40f, DECK + 0.86f), 1.36f, 4.45f, 2.95f, floatArrayOf(7.4f, 5.0f, 5.0f),
+            floatArrayOf(-3.95f, -2.55f, 8.0f, 0f, -2.90f, 9.7f, 3.95f, -2.55f, 8.0f), floatArrayOf(-4.05f, -2.05f, 0f, 2.05f, 4.05f))
         private val REST = floatArrayOf(0.52f, 0.66f, -0.66f)
         /** De la quille à l'origine du bateau : posé sur son ber. */
         private const val KEEL = 0.30f
 
         /** Les papiers de la fête : corail, crème, or, bleu-vert, bleu nuit (mats). */
         val PAPER = floatArrayOf(0.86f, 0.36f, 0.27f, 0.97f, 0.92f, 0.80f, 0.93f, 0.70f, 0.28f, 0.22f, 0.60f, 0.58f, 0.24f, 0.36f, 0.60f)
-        /** Pieds des drapeaux (repère du quai) et leur hauteur. */
-        val POLES = floatArrayOf(-6.1f, -2.35f, 6.7f, 0f, -2.75f, 7.3f, 6.1f, -2.35f, 6.7f)
 
         /** Le quai de bois sur ses pieux, les trois marches numérotées, les mâts et les guirlandes. */
-        fun mesh(): FloatArray {
+        fun mesh(g: Plan): FloatArray {
+            val hw = g.halfX; val hd = g.halfZ; val poles = g.poles; val ends = g.piles.last()
             val b = BoatMeshBuilder(9000); val rnd = java.util.Random(6)
             fun wood(k: Float, f: (Float, Float, Float) -> Unit) { val w = k * (0.90f + 0.14f * rnd.nextFloat()); f(0.70f * w, 0.52f * w, 0.35f * w) }
             // pieux, un peu irréguliers, pied sombre et tête claire
-            for (px in floatArrayOf(-6.2f, -3.7f, -1.25f, 1.25f, 3.7f, 6.2f)) for (pz in floatArrayOf(-2.3f, 0.2f, 2.62f)) {
+            for (px in g.piles) for (pz in floatArrayOf(0.45f - hd, 0.2f, hd - 0.13f)) {
                 val e = 0.06f * (rnd.nextFloat() - 0.5f); val front = pz > 2f; val top = if (front) DECK + 0.20f + 0.07f * rnd.nextFloat() else DECK - 0.1f
                 b.cyl(px + e, -2.2f, pz, px, 0.35f, pz, 0.20f, 0.19f, 9, 0.24f, 0.21f, 0.17f, false); b.cyl(px, 0.35f, pz, px, top, pz, 0.19f, 0.17f, 9, 0.52f, 0.38f, 0.26f)
                 if (front) { b.cyl(px, top - 0.15f, pz, px, top - 0.05f, pz, 0.20f, 0.20f, 9, 0.90f, 0.84f, 0.70f, false) }
             }
             // poutres et platelage
-            for (bz in floatArrayOf(-2.2f, 0.2f, 2.5f)) b.box(0f, DECK - 0.24f, bz, HALF_X, 0.12f, 0.12f, 0f, 0.48f, 0.35f, 0.24f)
-            val n = 24
-            for (i in 0 until n) wood(1f) { r, g, l -> b.box(-HALF_X + (i + 0.5f) * 2f * HALF_X / n, DECK - 0.06f, 0f, HALF_X / n * 0.93f, 0.06f, HALF_Z, 0f, r, g, l) }
+            for (bz in floatArrayOf(0.55f - hd, 0.2f, hd - 0.25f)) b.box(0f, DECK - 0.24f, bz, hw, 0.12f, 0.12f, 0f, 0.48f, 0.35f, 0.24f)
+            val n = (hw * 3.64f).toInt()
+            for (i in 0 until n) wood(1f) { r, v, l -> b.box(-hw + (i + 0.5f) * 2f * hw / n, DECK - 0.06f, 0f, hw / n * 0.93f, 0.06f, hd, 0f, r, v, l) }
             // la passerelle vers la terre
-            for (i in 0 until 9) wood(0.94f) { r, g, l -> b.box(0f, DECK - 0.08f, -HALF_Z - 0.28f - i * 0.56f, 1.25f, 0.05f, 0.255f, 0f, r, g, l) }
+            for (i in 0 until 9) wood(0.94f) { r, v, l -> b.box(0f, DECK - 0.08f, -hd - 0.28f - i * 0.56f, 1.25f, 0.05f, 0.255f, 0f, r, v, l) }
             // corde tendue d'un pieu à l'autre, en façade
-            var p = -6.2f
-            for (q in floatArrayOf(-3.7f, -1.25f, 1.25f, 3.7f, 6.2f)) { sag(b, p, DECK + 0.13f, 2.80f, q, DECK + 0.13f, 2.80f, 0.20f, 6, 0.032f, 0.88f, 0.79f, 0.58f); p = q }
+            var p = -ends
+            for (q in g.piles.drop(1)) { sag(b, p, DECK + 0.13f, hd + 0.05f, q, DECK + 0.13f, hd + 0.05f, 0.20f, 6, 0.032f, 0.88f, 0.79f, 0.58f); p = q }
             // les trois marches : planches debout peintes, dessus clair, tapis sombre où se pose le bateau
             val paint = floatArrayOf(0.84f, 0.60f, 0.24f, 0.30f, 0.52f, 0.56f, 0.76f, 0.38f, 0.27f)
             for (k in 0 until 3) {
-                val cx = STEP_X[k]; val h = (TOP[k] - DECK) / 2f; val hx = 1.92f; val hz = 1.72f; val m = 8
+                val cx = g.stepX[k]; val cz = g.stepZ[k]; val top = g.top[k]; val h = (top - DECK) / 2f; val hx = 1.92f; val hz = g.hz; val m = 8
                 for (i in 0 until m) {
                     val w = 0.92f + 0.12f * rnd.nextFloat(); val px = cx - hx + (i + 0.5f) * 2f * hx / m
-                    for (e in -1..1 step 2) b.box(px, DECK + h - 0.05f, STEP_Z + e * hz, hx / m * 0.955f, h - 0.05f, 0.05f, 0f, paint[k * 3] * w, paint[k * 3 + 1] * w, paint[k * 3 + 2] * w)
+                    for (e in -1..1 step 2) b.box(px, DECK + h - 0.05f, cz + e * hz, hx / m * 0.955f, h - 0.05f, 0.05f, 0f, paint[k * 3] * w, paint[k * 3 + 1] * w, paint[k * 3 + 2] * w)
                 }
-                for (e in -1..1 step 2) b.box(cx + e * (hx - 0.03f), DECK + h - 0.05f, STEP_Z, 0.05f, h - 0.05f, hz, 0f, paint[k * 3] * 0.86f, paint[k * 3 + 1] * 0.86f, paint[k * 3 + 2] * 0.86f)
-                b.box(cx, TOP[k] - 0.05f, STEP_Z, hx + 0.09f, 0.055f, hz + 0.10f, 0f, 0.86f, 0.74f, 0.55f)
-                disc(b, cx, TOP[k] + 0.012f, STEP_Z, 1.62f, 1.50f, 0.36f, 0.30f, 0.25f)
-                digit(b, k + 1, cx, DECK + h - 0.03f, STEP_Z + hz + 0.06f, min(h * 0.72f, 0.46f))
+                for (e in -1..1 step 2) b.box(cx + e * (hx - 0.03f), DECK + h - 0.05f, cz, 0.05f, h - 0.05f, hz, 0f, paint[k * 3] * 0.86f, paint[k * 3 + 1] * 0.86f, paint[k * 3 + 2] * 0.86f)
+                b.box(cx, top - 0.05f, cz, hx + 0.09f, 0.055f, hz + 0.10f, 0f, 0.86f, 0.74f, 0.55f)
+                disc(b, cx, top + 0.012f, cz, 1.62f, min(1.50f, hz - 0.12f), 0.36f, 0.30f, 0.25f)
+                digit(b, k + 1, cx, if (h > 1.2f) top - 0.85f else DECK + h - 0.03f, cz + hz + 0.06f, min(h * 0.72f, 0.46f))
             }
             // mâts, pommes dorées
-            for (i in POLES.indices step 3) {
-                val x = POLES[i]; val z = POLES[i + 1]; val h = POLES[i + 2]
+            for (i in poles.indices step 3) {
+                val x = poles[i]; val z = poles[i + 1]; val h = poles[i + 2]
                 b.cyl(x, DECK - 0.1f, z, x, h, z, 0.075f, 0.050f, 9, 0.94f, 0.90f, 0.82f); b.ball(x, h + 0.08f, z, 0.12f, 0.12f, 0.12f, 9, 0.88f, 0.66f, 0.30f)
             }
             // deux guirlandes de fanions au-dessus des marches
-            garland(b, -6.1f, 5.9f, -2.35f, 0f, 5.4f, -2.75f, 0); garland(b, 0f, 5.4f, -2.75f, 6.1f, 5.9f, -2.35f, 3)
-            for (e in -1..1 step 2) { b.cyl(6.15f * e, DECK - 0.1f, 2.3f, 6.15f * e, 4.4f, 2.3f, 0.070f, 0.050f, 9, 0.94f, 0.90f, 0.82f); b.ball(6.15f * e, 4.47f, 2.3f, 0.11f, 0.11f, 0.11f, 9, 0.88f, 0.66f, 0.30f) }
-            garland(b, -6.15f, 4.3f, 2.3f, -6.1f, 5.7f, -2.35f, 1); garland(b, 6.15f, 4.3f, 2.3f, 6.1f, 5.7f, -2.35f, 2)
+            val px = poles[6]; val pz = poles[7]; val hi = poles[8] - 0.8f; val mid = if (hi > 6.5f) hi + 0.4f else hi - 0.5f; val post = ends - 0.05f; val low = hi - 1.5f
+            garland(b, -px, hi, pz, 0f, mid, poles[4], 0); garland(b, 0f, mid, poles[4], px, hi, pz, 3)
+            for (e in -1..1 step 2) { b.cyl(post * e, DECK - 0.1f, hd - 0.45f, post * e, low, hd - 0.45f, 0.070f, 0.050f, 9, 0.94f, 0.90f, 0.82f); b.ball(post * e, low + 0.07f, hd - 0.45f, 0.11f, 0.11f, 0.11f, 9, 0.88f, 0.66f, 0.30f) }
+            garland(b, -post, low - 0.1f, hd - 0.45f, -px, hi - 0.2f, pz, 1); garland(b, post, low - 0.1f, hd - 0.45f, px, hi - 0.2f, pz, 2)
             return b.trimmed()
         }
 
