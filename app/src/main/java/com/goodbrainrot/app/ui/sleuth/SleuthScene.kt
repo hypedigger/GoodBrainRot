@@ -110,7 +110,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     // ------------------------------------------------------------------ le carnet
     /** Places des portraits (centre x, y, demi-largeur, demi-hauteur en parts d'écran) et pages (gauche, haut, droite, bas), mesurées par l'écran. */
     fun lay(cards: List<FloatArray>, pages: List<FloatArray>) = ask { slots = cards; if (pages != sheets || cards.size != slotted) { sheets = pages; slotted = cards.size; bound = null } }
-    private var slots: List<FloatArray> = emptyList(); private var slotted = 0; private var sheets: List<FloatArray> = emptyList(); private var bound: Any? = null; private var paper: SMesh? = null; private var old: SMesh? = null
+    private var slots: List<FloatArray> = emptyList(); private var slotted = 0; private var sheets: List<FloatArray> = emptyList(); private var bound: Any? = null; private var paper: SMesh? = null
     fun book() = ask { mode = BOOK; t = 0f; act = Act.WAIT; cast?.suspects?.forEach { it.stop(); it.lookAhead() } }
     private val fold = FloatArray(8); private val foldTo = FloatArray(8); private val foldV = FloatArray(8)
     fun fold(i: Int, down: Boolean) = ask { foldTo[i] = if (down) 1f else 0f; snd(if (down) "rl_paper_1" else "rl_paper_2", 0.7f, 1f) }
@@ -177,7 +177,7 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
                 for (s in cards) { val x = wx(s[0]); val z = wz(s[1]); val sw = s[2] * 2f * hw; val sh = s[3] * 2f * hh
                     b.wild(SMOOTH, 0f) { b.paint(rgb(0xB9A57F)); b.brick(x, 0.168f, z, sw * 0.97f, 0.003f, sh * 0.97f, 0.002f); b.paint(rgb(0xD6C49C)); b.brick(x, 0.170f, z + 0.01f, sw * 0.94f, 0.003f, sh * 0.955f, 0.002f) } }
                 b.wild(CLOTH, 0.15f) { b.paint(rgb(0xB23A34)); val x = if (pages.size > 1) wx(pages.first()[2]) else rr - 0.18f; b.brick(x + 0.03f, 0.172f, bot + 0.02f, 0.035f, 0.004f, 0.16f, 0.003f) } }
-            warm(listOf(m)); ask { old = paper; paper = m } }
+            warm(listOf(m)); ask { paper?.free(gen); paper = m } }
     }
 
     // ------------------------------------------------------------------ une image
@@ -195,8 +195,8 @@ internal class SleuthScene(picture: (String) -> STex?) : ForestScene("Sleuth", p
     private fun page(dt: Float) {
         ForestLight.golden(light, 6f); light.set(light.keyDir, -0.55f, 0.74f, -0.38f); light.set(light.keyCol, 2.5f, 1.95f, 1.35f); light.set(light.sky, 0.36f, 0.38f, 0.46f); light.fogK = 0f; light.expo = 0.62f; light.grade[1] = 0.45f; light.grade[2] = 1f
         val hh = 6f * tan(Math.toRadians(15.0)).toFloat(); val hw = hh * viewW / max(1, viewH); camera(0f, 6f, 0f, 0f, 0f, 0f, 30f, 1f, 9f, 0f, 0f, 0f, 0f, -1f); shadowBox(0f, 0f, 0f, max(hw, hh) + 0.3f)
-        bind(hw, hh); Matrix.setIdentityM(m, 0); if (viewH > viewW) Matrix.rotateM(m, 0, 90f, 0f, 1f, 0f); put(desk, m, 0f, false, false); paper?.let { Matrix.setIdentityM(m, 0); put(it, m, 0f, true, false).twoSided = true }
-        val p = sheets.firstOrNull(); if (p != null) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, (sheets.last()[2] * 2f - 1f) * hw + 0.20f, 0f, 0.15f * hh); put(tools, m, 0f, true, false) }
+        val open = mode == BOOK; if (open) bind(hw, hh); Matrix.setIdentityM(m, 0); if (viewH > viewW) Matrix.rotateM(m, 0, 90f, 0f, 1f, 0f); put(desk, m, 0f, false, false); if (open) paper?.let { Matrix.setIdentityM(m, 0); put(it, m, 0f, true, false).twoSided = true }
+        if (open && sheets.isNotEmpty()) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, (sheets.last()[2] * 2f - 1f) * hw + 0.20f, 0f, 0.15f * hh); put(tools, m, 0f, true, false) }
         if (mode == DESK && gift >= 0) prize(0f, 0.05f, 0f, dt, true)
         look(1f)
     }
