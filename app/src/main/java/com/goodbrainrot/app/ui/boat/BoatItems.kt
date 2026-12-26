@@ -39,9 +39,13 @@ internal object BoatItems {
     val cx = FloatArray(MAX); val cz = FloatArray(MAX); val cLat = FloatArray(MAX); val cM = FloatArray(MAX)
     @Volatile private var built: BoatCourse? = null
 
-    @Synchronized fun ensure() {
+    /** (un seul verrou, celui du tracé, pour tout ce qu'on y pose : deux verrous pris en sens inverse figeaient le chargement) */
+    fun ensure() = synchronized(BoatTrack) {
         BoatPickups.ensure()
-        if (built === BoatTrack.course) return
+        if (built !== BoatTrack.course) build()
+    }
+
+    private fun build() {
         n = 0
         for (r in 0 until ROWS) {
             val base = BoatTrack.length * (0.14f + r * 0.235f)

@@ -94,7 +94,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
          * Le verrou de BoatTrack empêche de changer de circuit au milieu du travail.
          */
         fun prewarm(c: BoatCourse) {
-            if (place?.course === c) return
+            if (place?.course === c || BoatTrack.course !== c) return
             place = null
             Thread({
                 detailPixels.size; boatData.size; starData.size; boltData.size; sphereData.size; whaleData.size; BoatProps.meshes.size

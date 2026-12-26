@@ -138,7 +138,7 @@ fun BoatScreen(onBack: () -> Unit) {
         // changer de circuit : la vue 3D s'arrête d'abord, rien ne doit lire le tracé pendant qu'il change
         if (world != null) { world = null; repeat(3) { withFrameNanos { } } }
         BoatTuning.loadControls(); val c = BoatCourses.ALL[course]
-        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(c); BoatRenderer.prewarm(c); BoatWorld(BoatRace()).also { it.waiting = true } }
+        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(c); BoatWorld(BoatRace()).also { it.waiting = true; BoatRenderer.prewarm(c) } }
     }
     // le podium déjà passé d'une tape ne revient plus de la visite : on va droit à la fiche
     val seen = remember { mutableStateOf(false) }
