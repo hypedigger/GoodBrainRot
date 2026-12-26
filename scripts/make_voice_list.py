@@ -325,13 +325,6 @@ def build():
     assert len(maths_res) == 12, maths_res
     times = load_array("maths_times")
 
-    # « Balai volant » : les calculs que le vol peut poser (BroomSums, dans BroomAsk.kt)
-    broom = (SRC / "ui" / "broom" / "BroomAsk.kt").read_text(encoding="utf-8")
-    broom_sums = {}
-    for r, name in (("broom_say_plus", "PLUS"), ("broom_say_minus", "MINUS"), ("broom_say_hole", "HOLE")):
-        broom_sums[r] = [tuple(map(int, re.split(r"[-+=]", x))) for x in re.search(rf'const val {name} = "([^"]+)"', broom)[1].split()]
-    assert [len(v) for v in broom_sums.values()] == [28, 20, 12], broom_sums
-
     entries = {}
 
     def add(lang, voice, kind, text, say=None, source=""):
@@ -424,10 +417,6 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith(("hunt_say_", "hunt_name_"))):   # « Le chasseur de couleurs » : les demandes, les nuances
             add(lang, "soft", "prompt" if r.startswith("hunt_say_") else "name", s[r], source=r)
-        for r, listed in broom_sums.items():                                # « Balai volant » : les petits calculs des arches
-            for x, y in listed:
-                say = s[r].replace("%1$d", number_word(lang, x)).replace("%2$d", number_word(lang, y))
-                add(lang, "soft", "prompt", s[r].replace("%1$d", str(x)).replace("%2$d", str(y)), say=normalize(say[0].upper() + say[1:] if say[0] != "¿" else "¿" + say[1].upper() + say[2:]), source=f"{r}:{x},{y}")
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):
