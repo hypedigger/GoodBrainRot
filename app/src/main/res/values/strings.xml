@@ -770,4 +770,11 @@
     <string name="vroum_3d_rainbow">Rainbow Island</string>
     <string name="vroum_3d_night">Lantern Night</string>
     <string name="vroum_3d_sunset">Sunset Peaks</string>
+    <string name="image_title">Image quality</string>
+    <string name="image_light">Easy</string>
+    <string name="image_light_hint">A little less detail and fewer effects, for a slow tablet.</string>
+    <string name="image_normal">Normal</string>
+    <string name="image_normal_hint">Each game adapts to your device.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Everything at its best, for a powerful device.</string>
 </resources>

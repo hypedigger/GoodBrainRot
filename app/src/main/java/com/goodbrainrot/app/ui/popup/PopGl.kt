@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.popup
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
@@ -40,7 +41,7 @@ internal class PopView(ctx: Context, val book: PopBook) : PacedGlView(ctx) {
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
         // au-delà de 2,4 millions de points, l'œil ne voit plus la différence mais la batterie, si
-        val k = sqrt(2_400_000f / (w * h).coerceAtLeast(1)); if (k < 1f) holder.setFixedSize((w * k).toInt(), (h * k).toInt()) else holder.setSizeFromLayout()
+        val k = sqrt(Quality.pixels(2_400_000f) / (w * h).coerceAtLeast(1)); if (k < 1f) holder.setFixedSize((w * k).toInt(), (h * k).toInt()) else holder.setSizeFromLayout()
         book.touchW = w.toFloat(); book.touchH = h.toFloat()
     }
     override fun onTouchEvent(e: MotionEvent): Boolean {
