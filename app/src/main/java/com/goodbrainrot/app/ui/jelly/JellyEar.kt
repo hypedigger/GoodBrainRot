@@ -67,7 +67,7 @@ internal class JellyEar(private val rnd: Random = Random.Default, private val ou
         private val SCALE = intArrayOf(0, 2, 4, 7, 9); private val ROOTS = intArrayOf(0, 4, 9, 14, 19)
         fun degree(d: Int): Int { val k = d.coerceIn(0, 11); return SCALE[k % 5] + 12 * (k / 5) }
         /** Un degré par cascade, puis la note danse en haut sans rester bloquée. */
-        fun climb(c: Int): Int = if (c <= 8) max(0, c - 1) else 7 - (c - 9) % 3
+        fun climb(c: Int): Int = if (c <= 8) max(0, c - 1) else 7 - intArrayOf(1, 2, 0)[(c - 9) % 3]
         /** Au-delà de ce silence (secondes), une nouvelle vague commence. */
         const val WAVE = 0.45f; const val TOGETHER = 0.05f
     }

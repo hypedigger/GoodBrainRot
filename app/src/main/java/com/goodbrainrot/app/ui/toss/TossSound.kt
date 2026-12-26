@@ -52,9 +52,9 @@ internal class TossEar(private val out: TossOut, private val rnd: Random = Rando
             if (want <= 0f && volume < 0.012f) { drop(); return }
             if (id == 0) { if (now - tried < 0.25f) return; tried = now; told = volume; id = out.play(key, volume, tone, 2, true); return }
             // (le mélangeur n'est dérangé que si l'oreille peut entendre la différence)
-            if (abs(volume - told) > 0.065f * max(volume, told)) { told = volume; out.volume(id, volume) }
+            if (abs(volume - told) > 0.09f * max(volume, told)) { told = volume; out.volume(id, volume) }
         }
-        fun tone(r: Float) { if (abs(r - tone) > 0.015f) { tone = r; if (id != 0) out.rate(id, r) } }
+        fun tone(r: Float) { if (abs(r - tone) > 0.025f) { tone = r; if (id != 0) out.rate(id, r) } }
         // muet d'abord, arrêté à l'image suivante : aucun clic
         fun drop() { if (id != 0) { out.volume(id, 0f); dying.add(id) }; id = 0; volume = 0f }
     }
