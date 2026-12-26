@@ -26,25 +26,25 @@ internal object Companions {
     private const val RU = Bones.LEG + 6; private const val RL = RU + 1; private const val RF = RU + 2
     private const val TWO_PI = 2f * PI.toFloat()
 
-    fun of(s: Species): Plan = when (s) { Species.PUP -> PUP; Species.CAT -> CAT; Species.PEN -> PEN; else -> TIG }
+    fun of(s: Species): Plan = when (s) { Species.PUP -> PUP; Species.CAT -> CAT; Species.PEN -> PEN; Species.DRA -> Fantasy.DRA; Species.BAN -> Fantasy.BAN; else -> TIG }
 
-    private fun v(x: Float, y: Float, z: Float) = floatArrayOf(x, y, z)
-    private fun bodyPart(p: List<Prim>, h: Float, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.BODY, furry = true, tone = t)
-    private fun headPart(p: List<Prim>, h: Float, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.HEAD, furry = true, tone = t)
-    private fun piece(p: List<Prim>, h: Float, bone: Int, head: Boolean, furry: Boolean = false, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.BONE, bone, head, furry, tone = t)
+    fun v(x: Float, y: Float, z: Float) = floatArrayOf(x, y, z)
+    fun bodyPart(p: List<Prim>, h: Float, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.BODY, furry = true, tone = t)
+    fun headPart(p: List<Prim>, h: Float, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.HEAD, furry = true, tone = t)
+    fun piece(p: List<Prim>, h: Float, bone: Int, head: Boolean, furry: Boolean = false, t: Tone) = Part({ x, y, z -> blend(p, x, y, z) }, Sculpt.box(p), h, Hold.BONE, bone, head, furry, tone = t)
     /** Un tissu ou un cuir posé sur la peau : le champ d'en dessous, gonflé de [thick], là où [where] est négatif. */
-    private fun cloth(p: List<Prim>, thick: Float, box: FloatArray, h: Float, hold: Hold, where: Field, t: Tone) = Part({ x, y, z -> smax(blend(p, x, y, z) - thick, where.at(x, y, z), 0.022f) }, box, h, hold, tone = t)
-    private fun ring(d: Float, period: Float, thr: Float) = (cos(TWO_PI * d / period) - thr) * period / TWO_PI
+    fun cloth(p: List<Prim>, thick: Float, box: FloatArray, h: Float, hold: Hold, where: Field, t: Tone) = Part({ x, y, z -> smax(blend(p, x, y, z) - thick, where.at(x, y, z), 0.022f) }, box, h, hold, tone = t)
+    fun ring(d: Float, period: Float, thr: Float) = (cos(TWO_PI * d / period) - thr) * period / TWO_PI
 
     /** Une queue tout en courbe par cinq points (y, z) : quatre os, trois boudins chacun. */
-    private fun tail(k: Float, p: FloatArray, r: FloatArray): Array<Prim> {
+    fun tail(k: Float, p: FloatArray, r: FloatArray): Array<Prim> {
         fun at(i: Int, u: Float, c: Int): Float { fun q(j: Int): Float { return p[j.coerceIn(0, 4) * 2 + c] }
             val a = q(i - 1); val b = q(i); val d = q(i + 1); val e = q(i + 2); return 0.5f * (2f * b + (d - a) * u + (2f * a - 5f * b + 4f * d - e) * u * u + (3f * b - a - 3f * d + e) * u * u * u) }
         return Array(12) { n -> val i = n / 3; val u = (n % 3) / 3f; val w = u + 1f / 3f; roll(TAIL + i, if (n == 0) k else 0.012f, 0f, at(i, u, 0), at(i, u, 1), 0f, at(i, w, 0), at(i, w, 1), r[i] + (r[i + 1] - r[i]) * u, r[i] + (r[i + 1] - r[i]) * w) }
     }
 
     /** Une patte ronde : la paume et quatre doigts, qui se fondent à peine. */
-    private fun paw(b: Int, x: Float, z: Float, s: Float): List<Prim> = listOf(
+    fun paw(b: Int, x: Float, z: Float, s: Float): List<Prim> = listOf(
         ball(b, 0.05f, x, 0.058f * s, z, 0.078f * s, 0.058f * s, 0.095f * s),
         ball(b, 0.016f, x - 0.050f * s, 0.040f * s, z + 0.070f * s, 0.032f * s, 0.040f * s, 0.044f * s), ball(b, 0.014f, x - 0.017f * s, 0.044f * s, z + 0.092f * s, 0.032f * s, 0.044f * s, 0.044f * s),
         ball(b, 0.014f, x + 0.019f * s, 0.044f * s, z + 0.090f * s, 0.032f * s, 0.044f * s, 0.044f * s), ball(b, 0.014f, x + 0.052f * s, 0.040f * s, z + 0.066f * s, 0.032f * s, 0.040f * s, 0.044f * s))

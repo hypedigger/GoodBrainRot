@@ -81,7 +81,7 @@ internal class DinoProps(plan: Plan) {
  */
 internal class DinoRoom {
     /** Meubles, jouets et murs, en plusieurs maillages (un maillage a au plus 65 535 sommets). */
-    val solids: List<SMesh>; val felt: SMesh; val floor: SMesh; val sky: SMesh; val cloth: SMesh
+    val solids: List<SMesh>; val toys: List<Loose>; val felt: SMesh; val floor: SMesh; val sky: SMesh; val cloth: SMesh
 
     init {
         val b = MB()
@@ -102,7 +102,8 @@ internal class DinoRoom {
             if (k in 0.30f..0.345f || k in 0.60f..0.70f) b.paint(gold); if (k in 0.83f..0.86f) b.paint(rose); if (k > 0.955f) b.paint(gold) }) }
         felt = b.build(); b.clear()
 
-        solids = listOf(::sofa, ::shelf, ::toys, ::walls, ::plant).map { it(b); b.build().also { b.clear() } }
+        solids = listOf(::sofa, ::shelf, ::pouf, ::walls, ::plant).map { it(b); b.build().also { b.clear() } }
+        toys = loose(b)
         // ---- la fenêtre : un ciel clair qui luit doucement, des collines
         val blue = rgb(0x9FD4F7); val pale = rgb(0xEAF7FF)
         b.mat(0f, 0.55f) { for (i in 0 until 12) { val v0 = i / 12f; val y0 = WIN_Y + WIN_H * (v0 * 2f - 1f); val h = WIN_H / 12f; b.paintMix(pale, blue, v0); b.card(-HALF + 0.03f, y0 + h, 0f, 0f, 0f, WIN_W, 0f, h, 0f, 1f, 0f, 0f, 0.0f, 0.55f, 0.0f, 0.55f) } }
@@ -138,14 +139,22 @@ internal class DinoRoom {
             b.paint(rgb(0x8CCBD6)); b.push(); b.translate(x - 0.5f, 1.08f, z - 0.05f); b.turned(floatArrayOf(0f, 0.02f, 0.2f, 0.42f, 0.52f, 0.56f), floatArrayOf(0f, 0.12f, 0.2f, 0.1f, 0.12f, 0f)); b.pop() }
     }
 
-    private fun toys(b: MB) {
+    /** Un jouet posé au sol, en ([x], [z]) : dessiné à part, pour qu'il sache s'effacer quand il gêne. */
+    class Loose(val mesh: SMesh, val x: Float, val z: Float)
+    private fun loose(b: MB): List<Loose> {
         fun block(x: Float, z: Float, deg: Float, c: Long, hx: Float, hy: Float, hz: Float, y: Float, studs: Int) { b.push(); b.translate(x, y, z); b.rotate(deg, 0f, 1f, 0f); b.paint(rgb(c)); b.brick(0f, hy, 0f, hx, hy, hz, 0.03f); for (i in 0 until studs) b.drum((i - (studs - 1) / 2f) * 0.26f, hy * 2f - 0.005f, 0f, 0.085f, 0.06f, 0.018f, 20); b.pop() }
-        b.mat(0.62f) {
-            block(-2.75f, -1.75f, 24f, 0x4A97DB, 0.30f, 0.17f, 0.17f, -RUG, 2); block(-2.72f, -1.74f, 30f, 0xF6C343, 0.17f, 0.15f, 0.16f, 0.36f, 1); block(-2.15f, -2.35f, -18f, 0xE75A53, 0.19f, 0.19f, 0.19f, -RUG, 1)
-            block(2.85f, -1.45f, -30f, 0xF6C343, 0.29f, 0.16f, 0.17f, -RUG, 2); block(3.35f, -0.85f, 14f, 0x59B96A, 0.18f, 0.18f, 0.18f, -RUG, 1); block(2.55f, 2.35f, 40f, 0xE75A53, 0.28f, 0.16f, 0.17f, -RUG, 2); block(-2.9f, 1.75f, 62f, 0x9B78D3, 0.18f, 0.17f, 0.18f, -RUG, 1)
-            val sun = rgb(0xFFD257); val sea = rgb(0x46B7C4); val white = floatArrayOf(1f, .98f, .94f)
-            b.pebble(3.0f, 0.36f, 1.05f, 0.42f, 0.42f, 0.42f, 40, 60, 2f) { x, _, z -> val a = kotlin.math.atan2(x, z) / (PI.toFloat() / 3f); val f = a - kotlin.math.floor(a / 3f) * 3f; b.paint(if (f < 1f) sun else if (f < 2f) white else sea) }
-        }
+        val out = ArrayList<Loose>(); fun one(x: Float, z: Float, make: () -> Unit) { b.mat(0.62f) { make() }; out += Loose(b.build(), x, z); b.clear() }
+        one(-2.75f, -1.75f) { block(0f, 0f, 24f, 0x4A97DB, 0.30f, 0.17f, 0.17f, 0f, 2); block(0.03f, 0.01f, 30f, 0xF6C343, 0.17f, 0.15f, 0.16f, 0.36f + RUG, 1) }
+        one(-2.15f, -2.35f) { block(0f, 0f, -18f, 0xE75A53, 0.19f, 0.19f, 0.19f, 0f, 1) }
+        one(2.85f, -1.45f) { block(0f, 0f, -30f, 0xF6C343, 0.29f, 0.16f, 0.17f, 0f, 2) }
+        one(3.35f, -0.85f) { block(0f, 0f, 14f, 0x59B96A, 0.18f, 0.18f, 0.18f, 0f, 1) }
+        one(2.55f, 2.35f) { block(0f, 0f, 40f, 0xE75A53, 0.28f, 0.16f, 0.17f, 0f, 2) }
+        one(-2.9f, 1.75f) { block(0f, 0f, 62f, 0x9B78D3, 0.18f, 0.17f, 0.18f, 0f, 1) }
+        val sun = rgb(0xFFD257); val sea = rgb(0x46B7C4); val white = floatArrayOf(1f, .98f, .94f)
+        one(3.0f, 1.05f) { b.pebble(0f, 0.36f + RUG, 0f, 0.42f, 0.42f, 0.42f, 40, 60, 2f) { x, _, z -> val a = kotlin.math.atan2(x, z) / (PI.toFloat() / 3f); val f = a - kotlin.math.floor(a / 3f) * 3f; b.paint(if (f < 1f) sun else if (f < 2f) white else sea) } }
+        return out
+    }
+    private fun pouf(b: MB) {
         // un pouf rond
         b.mat(0.08f) { b.paint(rgb(0x8FC7B5)); b.push(); b.translate(5.3f, -RUG, 1.4f); b.turned(floatArrayOf(0f, 0.04f, 0.3f, 0.62f, 0.78f, 0.82f), floatArrayOf(0f, 0.72f, 0.86f, 0.80f, 0.5f, 0f), 40, 30); b.pop() }
     }
