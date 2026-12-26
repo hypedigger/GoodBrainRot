@@ -66,7 +66,7 @@ class HoleSimTest {
     private fun alone(kind: String, r: Float, at: Float): Pair<HoleSim, Int> {
         val sim = HoleSim(HoleTown.of(0)); val k = HoleKinds[kind].index; val i = (0 until sim.o.n).first { sim.o.kind[it] == k && sim.o.lapR[it] == 0f }
         for (j in 0 until sim.o.n) if (j != i) sim.o.state[j] = BallObjects.DECO
-        sim.r = r; sim.rv = r; sim.x = sim.o.x[i] - at; sim.z = sim.o.z[i]; return sim to i
+        sim.o.scale[i] = 1f; sim.r = r; sim.rv = r; sim.x = sim.o.x[i] - at; sim.z = sim.o.z[i]; return sim to i
     }
 
     /** Un monument renversé en travers du trou, comme un pont, finit toujours par y passer. */

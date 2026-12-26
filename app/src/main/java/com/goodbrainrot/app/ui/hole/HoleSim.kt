@@ -292,7 +292,9 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         val gone = d < rv
         if (!eatenNow && c[1] < -0.12f * rv - 0.10f * high && gone) swallow(i)
         if (eatenNow) { if (d > rv * 0.98f) { val k = (d - rv * 0.98f) / d; o.x[i] += dx * k; o.z[i] += dz * k }; if (nc > 0) jam[i] += h * 0.8f; if (c[1] + 0.62f * high < -DEEP * rv) { o.state[i] = BallObjects.GONE; return true }; return false }
-        if (gone && r >= fit(i) * 0.999f && sp < 0.6f * sqrt(g * rv)) jam[i] += h * 0.9f else jam[i] = max(0f, jam[i] - h)
+        // (renversé juste à côté, le bord le repousserait sans fin : il se coince aussi, plus lentement)
+        val lying = up < 0.6f && d < 1.6f * rv
+        if ((gone || lying) && r >= fit(i) * 0.999f && sp < 0.6f * sqrt(g * rv)) jam[i] += h * (if (gone) 0.9f else 0.45f) else jam[i] = max(0f, jam[i] - h)
         // de nouveau tranquille, loin du bord : il se repose, debout ou couché
         if (sp < 0.05f * sqrt(g * rv) + 0.02f && sw < 0.12f && d > rv + 0.2f * sh.wide * s) calm[i] += h else calm[i] = 0f
         if (calm[i] > 0.25f || c[1] < -DEEP * 2f * rv) {
