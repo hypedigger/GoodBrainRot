@@ -67,6 +67,11 @@ internal object BodyTrip {
     fun beat(t: Float): Float { val x = t - kotlin.math.floor(t); fun hump(c: Float, w: Float): Float { val d = (x - c) / w; return if (d > -1f && d < 1f) 0.5f + 0.5f * cos(d * PI.toFloat()) else 0f }
         return (hump(0.16f, 0.15f) + 0.55f * hump(0.42f, 0.15f)).coerceAtMost(1f) }
 
+    /** Les deux bruits du cœur, au début de chaque contraction (en battements). */
+    const val LUB = 0.05f; const val DUB = 0.33f
+    /** Le battement est-il passé par [mark] entre [a] et [b] ? */
+    fun struck(a: Float, b: Float, mark: Float) = kotlin.math.floor(b - mark) > kotlin.math.floor(a - mark)
+
     /** Sang sombre avant les poumons, vermeil après : 0 → 1. */
     fun fresh(s: Float) = step(222f, 240f, s)
     fun complete(seen: Set<String>) = Place.entries.all { it.name in seen }
