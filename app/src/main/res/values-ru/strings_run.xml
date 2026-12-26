@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_run">Дино на хвосте</string>
+    <string name="run_status">Счёт %1$s, множитель %2$d. Рекорд %3$s</string>
+    <string name="run_best">Рекорд: %s</string>
+    <string name="run_metres">%d м</string>
+</resources>

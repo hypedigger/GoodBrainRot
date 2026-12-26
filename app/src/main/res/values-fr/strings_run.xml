@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_run">Dino aux trousses</string>
+    <string name="run_status">Score %1$s, fois %2$d. Record %3$s</string>
+    <string name="run_best">Record : %s</string>
+    <string name="run_metres">%d m</string>
+</resources>

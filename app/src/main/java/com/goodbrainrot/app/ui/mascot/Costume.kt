@@ -37,7 +37,7 @@ enum class Costume {
         COOK -> MascotGeo.mesh(CookHat, -1.00f, 0.60f, -0.90f, 1.00f, 1.76f, 0.90f, 0.030f)
         RAIN -> MascotGeo.mesh(Hood(false), -1.48f, -1.14f, -1.34f, 1.48f, 1.52f, 1.34f, 0.036f)
         HEADPHONES -> MascotGeo.mesh(Phones, -1.62f, -0.36f, -0.42f, 1.62f, 1.28f, 0.52f, 0.028f)
-        EXPLORER -> MascotGeo.mesh(Safari, -1.24f, 0.44f, -1.24f, 1.24f, 1.66f, 1.24f, 0.031f)
+        EXPLORER -> MascotGeo.mesh(Safari, -1.52f, 0.40f, -1.52f, 1.52f, 1.72f, 1.52f, 0.031f)
         GRADUATE -> MascotGeo.mesh(Mortar, -1.10f, 0.44f, -1.10f, 1.18f, 1.40f, 1.10f, 0.028f)
         DINO -> MascotGeo.mesh(Hood(true), -1.48f, -1.14f, -1.52f, 1.48f, 1.60f, 1.34f, 0.036f)
         ASTRONAUT -> MascotGeo.mesh(Suit, -1.66f, -1.14f, -1.46f, 1.66f, 1.62f, 1.44f, 0.037f)

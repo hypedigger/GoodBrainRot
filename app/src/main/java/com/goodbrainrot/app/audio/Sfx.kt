@@ -205,6 +205,10 @@ object Sfx {
         // Drôles d'enquêtes : la cloche, la flûte-carotte et la bulle (scripts/make_sleuth_sounds.py)
         "eq_ding" to R.raw.sfx_eq_ding, "eq_dong" to R.raw.sfx_eq_dong, "eq_flute" to R.raw.sfx_eq_flute, "eq_concert" to R.raw.sfx_eq_concert,
         "eq_waltz" to R.raw.sfx_eq_waltz, "eq_bubble" to R.raw.sfx_eq_bubble, "eq_plop" to R.raw.sfx_eq_plop,
+        // La course dans la mine : le dinosaure, la léchouille, le bois brisé (scripts/make_run_sounds.py), voir RunSounds
+        "rn_roar_1" to R.raw.sfx_rn_roar_1, "rn_roar_2" to R.raw.sfx_rn_roar_2, "rn_growl_1" to R.raw.sfx_rn_growl_1, "rn_growl_2" to R.raw.sfx_rn_growl_2, "rn_snort" to R.raw.sfx_rn_snort,
+        "rn_step_1" to R.raw.sfx_rn_step_1, "rn_step_2" to R.raw.sfx_rn_step_2, "rn_step_3" to R.raw.sfx_rn_step_3, "rn_lick_1" to R.raw.sfx_rn_lick_1, "rn_lick_2" to R.raw.sfx_rn_lick_2,
+        "rn_clang" to R.raw.sfx_rn_clang, "rn_smash_1" to R.raw.sfx_rn_smash_1, "rn_smash_2" to R.raw.sfx_rn_smash_2, "rn_smash_3" to R.raw.sfx_rn_smash_3,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
         // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un

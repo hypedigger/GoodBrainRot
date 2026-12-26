@@ -1639,3 +1639,43 @@ TRELLIS.2, then rigged, retouched and animated by this repository's own code. Th
 |---|---|---|---|
 | `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
 | `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+
+## Mine run sounds (FSD50K, CC0)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered license=CC0 -->
+
+Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [14060](https://freesound.org/s/14060/) | adcbicycle | 7.wav | `rn_clang` |
+| [132929](https://freesound.org/s/132929/) | CkSned | Explosion and Rubble/Debris | `rn_step`, `rn_smash` |
+| [164472](https://freesound.org/s/164472/) | Adam_N | Crack of branch 3.wav | `rn_smash` |
+| [185069](https://freesound.org/s/185069/) | juryduty | dragonroar.wav | `rn_roar` |
+| [223978](https://freesound.org/s/223978/) | roman_cgr | Lion lament | `rn_roar` |
+| [261336](https://freesound.org/s/261336/) | Stereo Surgeon | Slowmo Voice Growl.wav | `rn_growl` |
+| [332668](https://freesound.org/s/332668/) | Reitanna | big thud2.wav | `rn_step`, `rn_clang`, `rn_smash` |
+| [361030](https://freesound.org/s/361030/) | gprosser | splat2.ogg | `rn_lick` |
+| [386113](https://freesound.org/s/386113/) | ldezem | Anvil - Lokomo 125 kg - Hammer on 3mm steel 1 time short | `rn_clang` |
+| [400702](https://freesound.org/s/400702/) | ohmypro | HORSE BLOWS FARM AMBIANCE.wav | `rn_snort` |
+
+## Mine run sounds (FSD50K, CC BY)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered license=CC BY -->
+
+Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [88511](https://freesound.org/s/88511/) | GagaMan | squish.wav | `rn_lick` |
+| [186673](https://freesound.org/s/186673/) | StephenSaldanha | SRSFX_LargeBeast_LongGrunts.wav | `rn_roar` |
+| [204026](https://freesound.org/s/204026/) | duckduckpony | Impacts_Splatter_Pineapple_001.wav | `rn_lick` |
+| [347258](https://freesound.org/s/347258/) | jeremywen | tiger roards at zoo - edit.wav | `rn_roar` |
+| [352182](https://freesound.org/s/352182/) | InspectorJ | Snapping, Wooden Fence, H.wav | `rn_smash` |
+| [352197](https://freesound.org/s/352197/) | InspectorJ | Snapping, Wooden Fence, K.wav | `rn_smash` |
+| [352207](https://freesound.org/s/352207/) | InspectorJ | Crunching, Wooden Fence, A.wav | `rn_smash` |
+| [389295](https://freesound.org/s/389295/) | ThemaggotR | PasosGrandes_Sound_FX.wav | `rn_step` |
+| [416859](https://freesound.org/s/416859/) | tberger2168 | BEARGrowl_03.wav | `rn_growl` |
+| [429169](https://freesound.org/s/429169/) | aropson | heavy impact 1.wav | `rn_step` |

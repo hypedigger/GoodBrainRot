@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_run">Dino en los talones</string>
+    <string name="run_status">Puntos %1$s, por %2$d. Récord %3$s</string>
+    <string name="run_best">Récord: %s</string>
+    <string name="run_metres">%d m</string>
+</resources>
