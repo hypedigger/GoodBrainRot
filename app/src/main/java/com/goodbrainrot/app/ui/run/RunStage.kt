@@ -55,7 +55,7 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
     private fun every(s: Float, step: Int, off: Int = 0) = Math.floorMod(s.toInt() + off, step) == 0
     private fun ledge(s: Float, f: Piece) {
         val sd = f.side.toFloat(); val land = path.form(s, if (sd > 0f) RunPath.L else RunPath.R); val lake = path.form(s, if (sd > 0f) RunPath.R else RunPath.L); val hi = path.form(s, RunPath.H); val calm = !gapNear(s)
-        if (every(s, 7, 3) && calm) { put(RunProps.stump, s, sd * 2.34f, 0f); lantern(s, sd * 2.34f, 0.385f, 1.32f) }
+        if (every(s, 7, 3) && calm && s !in 2f..15f) { put(RunProps.stump, s, sd * 2.34f, 0f); lantern(s, sd * 2.34f, 0.385f, 1.32f) }
         if (every(s, 5)) put(RunProps.trestle, s, 0f, 0f)
         if (every(s, 13, 8)) { crystals(s, -sd * (land - 2.2f), rock.floorAt(s, -sd * (land - 2.2f)) - 0.1f, r(1.1f, 1.7f), sd * -0.2f) }
         if (every(s, 23, 5) && lake > 18f) crystals(s, sd * (lake - 6.5f), RunPath.WATER - 0.2f, r(2.6f, 4.0f))
@@ -82,7 +82,7 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
     private fun turn(t: Piece) {
         val d = if (t.bend > 0f) 1f else -1f; path.point(t.at, 0f, 0f, p); val a = path.angle(t.at); val fx = sn(a); val fz = -cs(a); val x = p[0] + fx * 9.4f; val z = p[2] + fz * 9.4f; shot.put(RunProps.arrows[if (d > 0f) 1 else 0], x, -0.1f, z, 1.12f, yaw = -a)
         for (e in intArrayOf(-1, 1)) { val rx = cs(a) * 2.6f * e; val rz = sn(a) * 2.6f * e; val lx = x + rx - fx * 0.5f; val lz = z + rz - fz * 0.5f; shot.put(RunProps.stump, lx, 0f, lz); shot.put(RunProps.lantern, lx, 0.385f, lz, 1.3f); for (v in floatArrayOf(lx, 0.95f, lz, 8f, 5.4f, 2.55f, 0.82f)) lamps += v; for (g in arrayOf(floatArrayOf(1f, lx, 0.81f, lz, 0.14f, 0xFFFFFF.toFloat(), 1f, 1f, 0f, r()), floatArrayOf(0f, lx, 0.81f, lz, 1.35f, 0xFF9A40.toFloat(), 0.42f, 1f, 0f, 0f))) for (v in g) glows += v }
-        crystals(t.at + 6f, -d * 3.6f, -0.3f, 0.9f)
+        for (m in floatArrayOf(5.5f, 11f)) { put(RunProps.stump, t.at + m, -d * 2.34f, 0f); lantern(t.at + m, -d * 2.34f, 0.385f, 1.3f) }; crystals(t.at + 8f, -d * 3.4f, -0.3f, 0.8f)
     }
     private fun fangs(s: Float, hi: Float, w: Float) { if (r() < 0.8f) { val x = r(-0.75f, 0.75f) * w; val u = x / w; put(RunProps.fang, s, x, hi * sqrt(max(0f, 1f - u * u * 0.8f)) + 0.2f, r(1.6f, 4.2f), turn = r(0f, 6f), stretch = r(0.8f, 1.3f), ax = PIF) } }
     /** Le trou de la voûte, et la clarté qui en tombe. */
@@ -106,6 +106,10 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     /** Prépare les tronçons qui approchent ; [now] : tout de suite, sur ce fil. */
     fun prepare(now: Boolean = false, reach: Int = 9) { val c = floor(sim.s / RunRock.LEN).toInt(); for (i in c - 2..c + reach) if ((i + 1) * RunRock.LEN < path.end - 6f && asked.add(i)) { val d = RunDresser(path, ArrayList(sim.course.pieces), ArrayList(sim.course.ranks), sim.seed); val go = Runnable { sets[i] = d.dress(i) }; if (now) go.run() else worker.execute(go) }
         for (k in sets.keys) if (k < c - 3) sets.remove(k)?.let { drop(it.slice) } }
+    /** Rend la mémoire de tout ce qui est taillé. */
+    fun close() { for (k in sets.keys) sets.remove(k)?.let { drop(it.slice) } }
+    /** Vrai l'image où le dinosaure pose une patte, assez près pour qu'on l'entende. */
+    val step get() = dino.step != 0 && sim.running
     fun ready(): Boolean { val c = floor(sim.s / RunRock.LEN).toInt(); return (c - 1..c + 5).all { sets.containsKey(it) } }
 
     fun frame(dt: Float, aspect: Float) {
@@ -132,7 +136,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         val v = max(3f, sim.speed); val from = s + min(0f, dAhead) - 1f; var free = 0f; while (free < 40f && open(max(0f, s + free))) free += 2f; val here = open(max(0f, s)); val piece = sim.course.pieceAt(max(0f, s + max(0f, dAhead)))
         val want = if (sim.heels > 0.15f && here) lerp(5f, 2.2f, sim.heels) else lerp(4.9f, 9.4f, tall); val go = here && free > want + v * 1.15f && intro > 1.5f; val aim = if (go) want else if (intro <= 1.5f) -4.6f else -9.5f
         val rate = if (go) 3.4f + (if (dAhead < 0f) 2.4f else 0f) else 9f; val d = aim - dAhead; dAhead += d.coerceIn(-rate * dt, rate * dt) * min(1f, abs(d) * 0.8f + 0.15f); if (dAhead < -8f && !here) dSide = sideOf(piece)
-        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = lerp(4.5f, 3.55f, tall) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -8.6f
+        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = (lerp(4.5f, 3.55f, tall) + lerp(0.6f, 2.1f, tall) * step01(6.5f, 3f, dAhead)) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -8.6f
         val ds = s + dAhead; path.point(ds, dSide, 0f, p); val wet = step01(0.3f, 0.8f, path.form(max(0f, ds), if (dSide < 0f) RunPath.DL else RunPath.DR) * 0f + path.form(max(0f, ds), RunPath.UNDER)); val ground = lerp(rock.floorAt(max(0f, ds), dSide), -3.25f, wet)
         dino.x = p[0]; dino.z = p[2]; dino.y += (ground - dino.y) * (1f - exp(-dt * 7f)); if (abs(ground - dino.y) > 4f) dino.y = ground; dino.yaw = path.angle(max(0f, ds)) + (-sign(dSide)) * lerp(0.35f, 0.95f, step01(0f, 3f, dAhead)); dino.pace = (sim.speed / 6.5f).coerceIn(0.05f, 1.1f)
         path.point(s, sim.side, sim.y + 1.0f, q); dino.at[0] = q[0]; dino.at[1] = q[1]; dino.at[2] = q[2]; dino.grin = 0.75f + 0.25f * sn(t * 0.7f); dino.lean = -sign(dSide) * 0.05f; dino.update(dt, sim.speed * dt * 0.98f); System.arraycopy(dino.world, 0, shot.bones, 0, RunDino.N * 16); shot.dino = dinoThere; System.arraycopy(dino.gaze, 0, shot.gaze, 0, 4)
@@ -174,7 +178,8 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         val back = lerp(4.7f, 5.5f, tall); val high = lerp(2.30f, 3.35f, tall) - lerp(0.10f, 0.60f, tall) * narrow; val sd = sideOf(sim.course.pieceAt(max(0f, s))); val open = 1f - narrow
         // la caméra s'écarte un peu du côté du lac : le dinosaure et la voie tiennent ensemble
         val off = -sd * lerp(0.55f, 0.55f, tall) * open; path.point(s - back, cs1 + off, high + cy - 0.10f * landed, p); val jx = shake * 0.10f * sn(t * 61f); val jy = shake * 0.12f * sn(t * 47f + 1f); f.eye[0] = p[0] + jx; f.eye[1] = p[1] + jy; f.eye[2] = p[2]
-        val far = lerp(9f, 8.5f, tall); path.point(s + far, cs1 * 0.75f + sd * lerp(0.9f, 0.95f, tall) * open, lerp(1.35f, 1.35f, tall) + cy * 0.7f, q); f.look[0] = q[0] + jx * 0.4f; f.look[1] = q[1] + jy * 0.4f; f.look[2] = q[2]
+        // dans un tournant serré, elle regarde moins loin : le héros reste dans l'image
+        val far0 = lerp(9f, 8.5f, tall); val tight = step01(0.30f, 1.15f, abs(path.angle(s + far0) - path.angle(s - back))); val far = lerp(far0, lerp(3.4f, 2.0f, tall), tight); val dip = 1.35f + (high - 1.35f) * (1f - (back + far) / (back + far0)); path.point(s + far, cs1 * lerp(0.75f, 1f, tight) + sd * lerp(0.9f, 0.95f, tall) * open, dip + cy * 0.7f, q); f.look[0] = q[0] + jx * 0.4f; f.look[1] = q[1] + jy * 0.4f; f.look[2] = q[2]
         val bend = path.angle(s + 9f) - path.angle(s); cx += (bend.coerceIn(-0.8f, 0.8f) * 0.07f - cx) * (1f - exp(-dt * 4f)); f.roll = cx; f.fov = lerp(47f, 63f, tall) + 5f * (sim.speed / 14f).coerceIn(0f, 1f) + (if (aspect < 0.5f) 2f else 0f)
         // au départ : face à eux deux, puis la caméra passe derrière
         val k = 1f - step01(1.3f, 3.1f, intro); if (k > 0f) { val turn = k * 2.75f; val rad = lerp(back, lerp(5.6f, 6.6f, tall), k); val a = yaw + turn * sign(sd); path.point(s, 0f, 0f, p); val ex = p[0] - sn(a) * rad; val ez = p[2] + cs(a) * rad; val h = lerp(high, 1.5f, k); f.eye[0] = lerp(f.eye[0], ex, step01(0f, 0.25f, k)); f.eye[1] = lerp(f.eye[1], h, k); f.eye[2] = lerp(f.eye[2], ez, step01(0f, 0.25f, k)); path.point(s - 2.6f * k, dSide * 0.40f * k * k, lerp(1.35f, 2.15f, k), q); val w = step01(0f, 0.5f, k); for (i in 0..2) f.look[i] = lerp(f.look[i], q[i], w); f.fov = lerp(f.fov, lerp(48f, 66f, tall), k) }

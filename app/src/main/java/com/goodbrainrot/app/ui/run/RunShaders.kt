@@ -140,13 +140,13 @@ void main() {
     private const val SKINNED = """
 layout(location = 0) in vec3 aP; layout(location = 1) in vec4 aN; layout(location = 2) in vec4 aC; layout(location = 3) in vec4 aB; layout(location = 4) in vec4 aW; layout(location = 5) in vec4 aD;
 uniform mat4 uVp; uniform mat4 uBone[$BONES];
-mat4 bones() { return uBone[int(aB.x * 255.0 + 0.5)] * aW.x + uBone[int(aB.y * 255.0 + 0.5)] * aW.y + uBone[int(aB.z * 255.0 + 0.5)] * aW.z; }
+mat4 bones() { vec3 w = aW.xyz / max(aW.x + aW.y + aW.z, 1e-3);  return uBone[int(aB.x * 255.0 + 0.5)] * w.x + uBone[int(aB.y * 255.0 + 0.5)] * w.y + uBone[int(aB.z * 255.0 + 0.5)] * w.z; }
 """
     fun dinoShadowVs() = HEAD + SKINNED + "void main() { gl_Position = uVp * bones() * vec4(aP, 1.0); }"
     /** [aN].w : longueur du duvet ; [aD] : son sens (xyz) et la sorte de matière. [shell] : les couches de duvet, de la pointe à la racine. */
     fun dinoVs(shell: Boolean) = HEAD + SKINNED + (if (shell) "#define SHELL\n" else "") + """
 uniform vec4 uDrag; uniform float uShells; uniform float uTall; out vec3 vP; out vec3 vN; out vec3 vO; out vec4 vC; out vec3 vT; out vec2 vH; flat out float vK;
-void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 n = normalize(R * aN.xyz); vec3 p = (B * vec4(aP, 1.0)).xyz; float len = max(aN.w, 0.0) * 0.30 * uTall; float h = 0.0; vec3 t = n;
+void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 n = normalize(R * aN.xyz); vec3 p = (B * vec4(aP, 1.0)).xyz; float len = max(aN.w, 0.0) * 0.24 * uTall; float h = 0.0; vec3 t = n;
 #ifdef SHELL
   h = (uShells - float(gl_InstanceID)) / uShells; vec3 b = normalize(R * (aD.xyz + vec3(1e-4))) * 0.95 + uDrag.xyz; p += (n * h * (1.0 - 0.25 * h) + b * h * h) * len + n * 0.006; t = normalize(n * (1.0 - 0.4 * h) + b * 1.8 * h);
 #endif
@@ -157,7 +157,7 @@ in vec3 vP; in vec3 vN; in vec3 vO; in vec4 vC; in vec3 vT; in vec2 vH; flat in 
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); vec3 base = lin(vC.rgb); vec3 dif; vec3 sp; float nv = clamp(dot(g, v), 0.0, 1.0);
 #ifdef SHELL
-  if (vH.y < 0.004) discard; vec2 f = texture(uDown, vO * 2.5).rg; float tuft = texture(uDown, vO * 0.62 + 0.37).r; float h = vH.x / (0.46 + 0.26 * f.g + 0.50 * tuft); float far = smoothstep(0.018, 0.045, length(fwidth(vO)));
+  if (vH.y < 0.004) discard; vec3 qx = dFdx(vO); vec3 qy = dFdy(vO); float fine = max(min(length(qx), length(qy)), 0.35 * max(length(qx), length(qy))) * 2.5 * 64.0; vec2 f = textureLod(uDown, vO * 2.5, clamp(log2(max(fine, 1e-3)), 0.0, 3.0)).rg; float tuft = texture(uDown, vO * 0.62 + 0.37).r; float h = vH.x / (0.46 + 0.26 * f.g + 0.50 * tuft); float far = smoothstep(0.018, 0.045, length(fwidth(vO)));
   float e = f.r - (0.14 + 0.60 * h) + 0.07 * (14.0 / uShells - 1.0) + 0.06 * far; float a = clamp(e / max(fwidth(f.r), 0.05) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
 #ifdef NOCOVER
   if (a < 0.45) discard;
@@ -186,7 +186,7 @@ void main() { float r = length(vQ); float a = 0.0; float cover = 0.0; vec3 c = v
   else if (vT.x < 2.5) { vec2 q = abs(vQ); a = exp(-r * r * 11.0) + 0.7 * max(0.0, 1.0 - q.x * 10.0) * (1.0 - q.y) * (1.0 - q.y) + 0.7 * max(0.0, 1.0 - q.y * 10.0) * (1.0 - q.x) * (1.0 - q.x); }   // étincelle
   else if (vT.x < 3.5) { a = smoothstep(1.0, 0.4, r) * 0.8; }                                                                  // luciole, goutte
   else if (vT.x < 4.5) { float n = texture(uTex, vec3(vQ * 0.16 + vT.y, 4.0)).r; a = smoothstep(1.0, 0.1, r + (n - 0.5) * 0.7); a *= a; cover = 1.0; keep = 1.0; c *= 0.6 + 0.8 * n; }            // poussière
-  else if (vT.x < 5.5) { float n = texture(uTex, vec3(vQ * 0.09 + 0.31, 5.0)).r; float e = r + (n - 0.5) * 0.75 + 0.10 * sin(atan(vQ.y, vQ.x) * 5.0); a = smoothstep(0.70, 0.52, e); float lum = 0.75 + 0.5 * texture(uTex, vec3(vQ * 0.05 + 0.7, 6.0)).g; c *= lum; a = a * 1.0 + 0.16 * max(0.0, 1.0 - r); keep = 1.0; cover = 0.6 * smoothstep(0.70, 0.52, e); }   // le trou de la voûte
+  else if (vT.x < 5.5) { float n = texture(uTex, vec3(vQ * 0.09 + 0.31, 5.0)).r; float e = r + (n - 0.5) * 0.75 + 0.05 * sin(atan(vQ.y, vQ.x) * 2.0 + 0.7) + 0.05 * sin(atan(vQ.y, vQ.x) * 3.0 + 2.0) + 0.03 * sin(atan(vQ.y, vQ.x) * 7.0); a = smoothstep(0.70, 0.52, e); float lum = 0.75 + 0.5 * texture(uTex, vec3(vQ * 0.05 + 0.7, 6.0)).g; c *= lum; a = a * 1.0 + 0.16 * max(0.0, 1.0 - r); keep = 1.0; cover = 0.6 * smoothstep(0.70, 0.52, e); }   // le trou de la voûte
   else { float w = 1.0 - vQ.x * vQ.x; float s = texture(uTex, vec3(vQ.x * 0.13 + vT.y, vQ.y * 0.02 + uTime * 0.004, 6.0)).r; a = w * w * (0.35 + 0.9 * s) * smoothstep(-1.0, -0.2, vQ.y) * smoothstep(1.0, 0.9, vQ.y); keep = 0.7; }   // rai
   float z = length(vP - uEye); a *= vK.a; float f = exp(-pow(max(z - uFogP.x, 0.0) * uFogP.y * keep, 1.25)); a *= f; if (a < 0.003) discard; o = vec4(c * a, a * cover); }
 """

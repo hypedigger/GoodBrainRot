@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_run">Dino on My Heels</string>
+    <string name="run_status">Score %1$s, times %2$d. Record %3$s</string>
+</resources>
