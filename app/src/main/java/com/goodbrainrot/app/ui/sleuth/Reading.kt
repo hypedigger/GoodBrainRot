@@ -56,6 +56,9 @@ internal val SchoolFont = FontFamily(Font(R.font.ecole_medium))
 
 internal val ReadInk = Color(0xFF2B2118); private val ToneA = Color(0xFF1C4274); private val ToneB = Color(0xFFA2391A); private val Silent = Color(0xFF867C6E); private val Lit = Color(0xFFFFD977); private val Said = Color(0xFFFFC46B)
 
+/** Ce qui se prononce d'une syllabe : sans ses lettres muettes, sauf un « e » final, que la voix sait taire. */
+internal fun heard(s: Syllable): String { val b = StringBuilder(); s.text.forEachIndexed { i, c -> if (!s.mute[i] || c == 'e') b.append(c) }; return b.toString().lowercase() }
+
 /** La voix qui aide : un mot, syllabe après syllabe puis entier, ou toute la phrase. [onHelp] : la phrase n'a pas été lue tout seul. */
 internal class Reader(val words: Lexicon, private val scope: CoroutineScope, private val onHelp: (String) -> Unit) {
     var line by mutableStateOf<String?>(null); private set
@@ -63,12 +66,10 @@ internal class Reader(val words: Lexicon, private val scope: CoroutineScope, pri
     var syllable by mutableIntStateOf(-1); private set
     private var job: Job? = null
     /** Seulement nos voix enregistrées ; sans elles, le mot s'éclaire en silence. */
-    private fun tell(t: String) = Tts.recorded(t) && Tts.speak(t)
+    private fun tell(t: String) = Tts.speakRecorded(t)
     /** Une longue phrase se dit par morceaux, chacun enregistré une seule fois. */
-    private suspend fun tellAll(t: String) { var heard = false; for (p in if (Tts.recorded(t)) listOf(t) else pieces(t)) if (tell(p)) { heard = true; hush(7000); delay(110) }; if (!heard) delay(900) }
+    private suspend fun tellAll(t: String) { var heard = false; for (p in if (Tts.softClip(t) != null) listOf(t) else pieces(t)) if (tell(p)) { heard = true; hush(7000); delay(110) }; if (!heard) delay(900) }
     private suspend fun hush(most: Long) { delay(220); var w = 220L; while (Tts.isSpeaking && w < most) { delay(40); w += 40 } }
-    /** Ce qui se prononce d'une syllabe : sans ses lettres muettes, sauf un « e » final, que la voix sait taire. */
-    private fun heard(s: Syllable): String { val b = StringBuilder(); s.text.forEachIndexed { i, c -> if (!s.mute[i] || c == 'e') b.append(c) }; return b.toString().lowercase() }
     fun word(text: String, at: Int) { val bit = words.read(text).getOrNull(at) ?: return; onHelp(text); start(text) { word = at
         if (bit.parts.size > 1) { for ((i, s) in bit.parts.withIndex()) { syllable = i; if (tell(heard(s))) hush(900) else delay(420); delay(60) }; syllable = -1; delay(120) }
         if (tell(bit.text.lowercase())) hush(1600) else delay(700) } }

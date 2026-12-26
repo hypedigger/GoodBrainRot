@@ -248,6 +248,9 @@ object Tts {
         return engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, utterance) == TextToSpeech.SUCCESS
     }
 
+    /** Dit [text] avec notre voix douce, ou se tait : jamais la voix du téléphone. */
+    fun speakRecorded(text: String): Boolean { stop(); return !SoundEngine.muted && !SoundEngine.appPaused && playClip(text, Voice.SOFT) }
+
     /**
      * Dit [word] (lettre, chiffre, couleur) dans une petite phrase : la question du quiz ([Voice.ASK], « Trouve la lettre X ! »)
      * ou la réponse ([Voice.CARD], « Voilà la lettre X ! »). Un mot aussi court, dit tout seul, sonne faux. Sans phrase

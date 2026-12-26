@@ -93,6 +93,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val jelly = remember(scores, profile) { com.goodbrainrot.app.ui.jelly.JellyProgress.total() }
     val sling = remember(scores, profile) { slingTrophies() }
     val wings = remember(scores, profile) { WingBook.total() to WingBook.medals() }
+    val sleuth = remember(scores, profile) { com.goodbrainrot.app.ui.sleuth.SleuthProgress.trophies() }
     // un quiz compte dès qu'un mot y est acquis ou qu'une série est finie
     val quizzes = QUIZ_PAGES.filter { child.shows(it.route) && ((quizStars[it.type.name] ?: 0) > 0 || Stats.learnedCount(categoryKey(it.type)) > 0) }
 
@@ -115,6 +116,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0 && Routes.DRAGON !in records),
         Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
         Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
+        Triple(Routes.SLEUTH, R.string.activity_sleuth, R.drawable.ic_sleuth) to (sleuth.first == 0 && sleuthOpen() && child.shows(Routes.HUB_LETTERS)),
         Triple(Routes.HUB_GUESS, R.string.tab_quiz, R.drawable.ic_hub_recognize) to quizzes.isEmpty()
     ).filter { it.second && child.shows(it.first.first) }.map { it.first }
 
@@ -186,6 +188,13 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         ValueRow(stringResource(R.string.sling_stars), "${wings.first} / ${3 * WingBook.LEVELS}") { quizStar(center, size.width * 0.42f, true) }
                         if (wings.second > 0) ValueRow(stringResource(R.string.wing_medals), "${wings.second} / ${2 * WingBook.LEVELS}") { trophyCup() }
                         for (r in records[Routes.DRAGON].orEmpty()) RecordRow(r)
+                    }
+                }
+                if (sleuth.first > 0 && sleuthOpen()) item {
+                    Shelf(37, stringResource(R.string.activity_sleuth), { TrophyIcon(R.drawable.ic_sleuth) }, onPlay = { onOpenActivity(Routes.SLEUTH) }) {
+                        ValueRow(stringResource(R.string.sleuth_cases), "${sleuth.first} / ${com.goodbrainrot.app.ui.sleuth.Affair.entries.size}") { trophyCup() }
+                        ValueRow(stringResource(R.string.sling_stars), "${sleuth.second} / ${3 * com.goodbrainrot.app.ui.sleuth.Affair.entries.size}") { quizStar(center, size.width * 0.42f, true) }
+                        for (r in records[Routes.SLEUTH].orEmpty()) RecordRow(r)
                     }
                 }
                 if (sling.first > 0) item {
@@ -494,6 +503,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
         Board(HighScores.Games.MINE, Routes.MINE, stringResource(R.string.activity_mine), R.drawable.ic_mine),
+        Board(HighScores.Games.SLEUTH, Routes.SLEUTH, stringResource(R.string.activity_sleuth) + " · " + stringResource(R.string.sleuth_alone), R.drawable.ic_sleuth),
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
         Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
@@ -504,7 +514,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     } + com.goodbrainrot.app.ui.hole.PLACE_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.HOLE + k, Routes.HOLE, stringResource(R.string.activity_hole) + " · " + stringResource(com.goodbrainrot.app.ui.hole.PLACE_NAMES[i]), R.drawable.ic_hole)
     }
-    return boards.filter { all || child.shows(it.route) }
+    return boards.filter { (all || child.shows(it.route)) && (it.route != Routes.SLEUTH || sleuthOpen()) }
         .mapNotNull { b -> HighScores.top(b.key).firstOrNull()?.takeIf { it.score > 0 }?.let { GameRecord(b.route, b.name, b.icon, it) } }
 }
 
