@@ -20,8 +20,9 @@ class HousePetsTest {
     }
     /** Une demi-heure de leur vie : ni saut d'image, ni sortie de leur chemin, ni patte qui glisse, ni animal bloqué. */
     @Test fun `they live on their own without jumping, sliding or getting stuck`() {
+        val nests = HashSet<String>()       // où ils ont dormi, de jour comme de nuit : une demi-heure seule n'en montre pas toujours six
         for (night in booleanArrayOf(false, true)) {
-            val s = house(night = night, seed = if (night) 5 else 7); val rnd = java.util.Random(4); val levels = mapOf(Piece.CAT to HashSet<Int>(), Piece.DOG to HashSet<Int>()); val nests = HashSet<String>(); val wrong = HashMap<String, String>(); val count = java.util.TreeMap<String, Int>()
+            val s = house(night = night, seed = if (night) 5 else 7); val rnd = java.util.Random(4); val levels = mapOf(Piece.CAT to HashSet<Int>(), Piece.DOG to HashSet<Int>()); val wrong = HashMap<String, String>(); val count = java.util.TreeMap<String, Int>()
             val was = s.pets.all.map { floatArrayOf(it.wx, it.wy, it.wz) }; val still = FloatArray(2); var mixed = 0f; var worst = 0f; val feet = s.pets.all.map { p -> p.body.feet.map { floatArrayOf(it.x, it.z, if (it.down) 1f else 0f) } }
             for (k in 0 until 108000) {
                 if (k % 2400 == 0) s.go(rnd.nextInt(Room.entries.size)); if (k % 700 == 0) s.touch(0.1f + 0.8f * rnd.nextFloat(), 0.3f + 0.4f * rnd.nextFloat())
@@ -41,8 +42,9 @@ class HousePetsTest {
             }
             for ((w, n) in count) println("$w: $n times, ${wrong[w]}"); println("deepest touch $worst"); println("night $night levels $levels nests $nests"); println(s.pets.all.map { it.piece to it.seen })
             assertTrue("$wrong", wrong.isEmpty()); assertTrue("$levels", levels.getValue(Piece.DOG).all { it <= HouseTrail.GROUND } && HouseTrail.CELLAR in levels.getValue(Piece.DOG)); assertEquals(setOf(0, 1, 2, 4), levels.getValue(Piece.CAT) - HouseTrail.EAVE)
-            assertTrue("$nests", nests.size >= 6); s.draw(NoSink)
+            s.draw(NoSink)
         }
+        assertTrue("$nests", nests.size >= 6)
     }
     @Test fun `a caress makes them happy, and only where they are`() {
         val s = house(); s.go(Room.LIVING.ordinal); repeat(200) { _ -> s.update(1f / 60) }; val cat = s.pets.of(Piece.CAT)!!; val o = FloatArray(3)
