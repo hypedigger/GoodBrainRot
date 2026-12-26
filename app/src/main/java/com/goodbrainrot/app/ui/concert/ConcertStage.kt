@@ -60,13 +60,14 @@ internal class ConcertStage(private val b: MB) {
     /** Le devant de la scène : une palissade de rondins coupés à fleur, et des pierres à son pied. */
     fun skirt(): SMesh = take {
         var x = -HALF; var i = 0; while (x < HALF) { val r = 0.052f + 0.020f * SN.hash(i, 1, 4); x += r; val top = -0.055f - 0.02f * SN.hash(i, 2, 4)
-            wild(BARK, 0.02f) { push(); translate(x, 0f, FRONT - 0.02f); lathe(floatArrayOf(LOW - 0.1f, LOW + 0.1f, top - 0.012f, top), floatArrayOf(r * 1.05f, r, r, r * 0.86f), 14, null, { _, _ -> paint(BARKC, 0.60f + 0.20f * SN.hash(i, 3, 4)) }); pop() }; x += r; i++ }
+            wild(WOOD, 0.02f) { push(); translate(x, 0f, FRONT - 0.02f); lathe(floatArrayOf(LOW - 0.1f, LOW + 0.1f, top - 0.012f, top), floatArrayOf(r * 1.05f, r, r, r * 0.86f), 14, null, { _, _ -> paint(rgb(0x6E4E38), 0.75f + 0.30f * SN.hash(i, 3, 4), 0.45f) }); pop() }; x += r; i++ }
         wild(WOOD, 0.15f) { paint(rgb(0x7A4E30)); for (s in intArrayOf(-1, 1)) brick(s * HALF, LOW * 0.5f, (FRONT + BACK) * 0.5f, 0.03f, -LOW * 0.5f, (FRONT - BACK) * 0.5f, 0.01f) }
     }
     /** Une tranche de tronc : écorce autour, cernes dessus ; rayon et hauteur d'une unité, à mettre à l'échelle (la hauteur part de y = 0). */
     fun slice(seed: Int): SMesh = take {
         val edge = { u: Float -> 1f + 0.022f * sin(u * TAU * 5f + seed) + 0.016f * sin(u * TAU * 11f + seed * 2f) }
-        wild(BARK, 0.02f) { lathe(floatArrayOf(0f, 0.10f, 0.55f, 0.95f, 1f), floatArrayOf(1.02f, 1.005f, 1.0f, 1.0f, 0.985f), 96, { u, _ -> edge(u) * (1f + 0.012f * sin(u * TAU * 41f)) }, { _, _ -> paint(BARKC, 0.62f) }) }
+        val crease = { u: Float, v: Float -> abs(sin(u * TAU * 34f + 2.6f * SN.vn(u * 14f, v * 2f, seed, 14) + 0.5f * sin(v * 3f + seed))) }
+        wild(WOOD, 0.02f) { lathe(FloatArray(9) { it / 8f }, FloatArray(9) { 1.015f - 0.03f * it / 8f }, 230, { u, v -> edge(u) * (0.985f + 0.022f * crease(u, v * 1.6f)) }, { u, v -> val c = crease(u, v * 1.6f); val g = sstep(0.52f, 0.72f, SN.vn(u * 11f, v * 2f, seed + 2, 11)) * sstep(0.35f, 0.9f, v); paintMix(rgb(0x2A211C), rgb(0x57463A), sstep(0.05f, 0.75f, c)); cr += (0.25f - cr) * g * 0.7f; cg += (0.33f - cg) * g * 0.7f; cb += (0.14f - cb) * g * 0.7f; ca = (0.35f + 0.65f * c) * (0.6f + 0.4f * sstep(0f, 0.3f, v)) }) }
         val n = 44; wild(WOOD, 0.16f) { lathe(FloatArray(n + 1) { 1.0f + 0.002f * sstep(0f, 0.1f, it / n.toFloat()) }, FloatArray(n + 1) { 0.985f * (1f - it / n.toFloat()) }, 96, { u, _ -> edge(u) }, { u, v -> val q = v * 15f + 0.55f * SN.vn(u * 6f, v * 5f, seed, 6); val ring = sstep(0.55f, 1f, abs(q % 1f - 0.5f) * 2f); val crack = sstep(0.020f, 0.004f, abs(u - 0.12f) * (1f - v)) * sstep(0.02f, 0.3f, v) * sstep(0.9f, 0.4f, v); paintMix(rgb(0xB98A58), rgb(0x80542F), 0.25f * v + 0.55f * ring); val k = (1f - 0.18f * sstep(0.10f, 0f, v)) * (1f - 0.55f * crack); cr *= k; cg *= k; cb *= k }) }
     }
 
