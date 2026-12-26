@@ -50,12 +50,19 @@ internal class ConcertStage(private val b: MB) {
         private val BARKC = rgb(0xB9846A)
     }
 
+    /** Une planche vue de dessus : le plat, l'arrondi des bords et les flancs, sans le dessous que personne ne voit. */
+    private fun MB.plank(cx: Float, cy: Float, top: Float, hx: Float, hy: Float, deep: Float, r: Float) {
+        fun line(h: Float) = floatArrayOf(-h, -h, -h + r * 0.3f, -h + r, h - r, h - r * 0.3f, h, h)
+        val xs = line(hx); val ys = line(hy); val drop = floatArrayOf(deep, r, r * 0.3f, 0f, 0f, r * 0.3f, r, deep)
+        val p = FloatArray(8 * 8 * 3); val ref = FloatArray(p.size); for (i in 0..7) for (j in 0..7) { val k = (i * 8 + j) * 3; p[k] = cx + xs[i]; p[k + 1] = cy + ys[j]; p[k + 2] = top - max(drop[i], drop[j]); ref[k] = xs[i] / hx * 0.2f; ref[k + 1] = ys[j] / hy * 0.2f; ref[k + 2] = 1f }
+        grid(8, 8, p, FloatArray(8 * 8 * 2), ref, null, false)
+    }
     /** Les planches, couchées : y du maillage de gauche à droite, x vers le public, z vers le haut. */
     fun deck(): SMesh = take {
         val w = 0.215f; val gap = 0.007f; val n = ((FRONT - BACK) / w).toInt(); val c = rgb(0x85583A); val grey = rgb(0x6E5C50)
         for (i in 0 until n) { val x = FRONT - (i + 0.5f) * w; var y = -HALF - 0.6f * rnd.nextFloat(); while (y < HALF) { val l = 1.1f + 1.3f * rnd.nextFloat(); val y0 = max(y, -HALF - 0.03f * rnd.nextFloat()); val y1 = minOf(y + l, HALF + 0.05f * rnd.nextFloat()); y += l; if (y1 - y0 < 0.12f) continue
-                val tone = 0.80f + 0.32f * rnd.nextFloat(); val t = 0.45f * rnd.nextFloat(); val col = FloatArray(3) { c[it] + (grey[it] - c[it]) * t }; wild(WOOD, 0.20f) { paint(col, tone); brick(x, (y0 + y1) * 0.5f, -0.025f + 0.003f * (rnd.nextFloat() - 0.5f), w * 0.5f - gap * 0.5f, (y1 - y0) * 0.5f - 0.003f, 0.025f, 0.009f) }
-                wild(SMOOTH, 0.3f) { paint(rgb(0x3E342E)); for (e in intArrayOf(-1, 1)) for (s in intArrayOf(-1, 1)) { val q = if (e < 0) y0 + 0.05f else y1 - 0.05f; pebble(x + s * w * 0.27f, q, 0.0005f, 0.0085f, 0.0085f, 0.0022f, 4, 8) } } } }
+                val tone = 0.80f + 0.32f * rnd.nextFloat(); val t = 0.45f * rnd.nextFloat(); val col = FloatArray(3) { c[it] + (grey[it] - c[it]) * t }; wild(WOOD, 0.20f) { paint(col, tone); plank(x, (y0 + y1) * 0.5f, 0.003f * (rnd.nextFloat() - 0.5f), w * 0.5f - gap * 0.5f, (y1 - y0) * 0.5f - 0.003f, 0.05f, 0.009f) }
+                wild(SMOOTH, 0.3f) { paint(rgb(0x3E342E)); for (e in intArrayOf(-1, 1)) for (s in intArrayOf(-1, 1)) { val q = if (e < 0) y0 + 0.05f else y1 - 0.05f; pebble(x + s * w * 0.27f, q, 0.0005f, 0.0085f, 0.0085f, 0.0022f, 3, 6) } } } }
     }
     /** Le devant de la scène : une palissade de rondins coupés à fleur, et des pierres à son pied. */
     fun skirt(): SMesh = take {
@@ -82,7 +89,7 @@ internal class ConcertStage(private val b: MB) {
     fun beam(half: Float): SMesh = take { wild(WOOD, 0.10f) { paint(rgb(0x8A5E3C)); rope(FloatArray(9 * 3) { i -> val t = (i / 3) / 8f; when (i % 3) { 0 -> 0.010f * sin(t * 9f); 1 -> (t * 2f - 1f) * half; else -> 0.012f * sin(t * 7f + 1f) } }, 0.042f, 0.038f, 14, 4) } }
     /** Un pan de rideau : attache en x = 0, large de [w], le haut en y = 0, haut de [h]. [tied] : ramassé par une cordelière. */
     fun drape(tied: Boolean, w: Float, h: Float): SMesh = take {
-        val c = rgb(0x8E2F38); val deep = rgb(0x4E1626); val gold = rgb(0xC9963E); val folds = if (tied) 8f else 22f; val cols = (folds * 12).toInt() + 1; val rows = if (tied) 40 else 14; val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size) { if (it % 3 == 2) 1f else 0f }; val cl = FloatArray(rows * cols * 4); val knot = 0.60f
+        val c = rgb(0x8E2F38); val deep = rgb(0x4E1626); val gold = rgb(0xC9963E); val folds = if (tied) 8f else 22f; val cols = (folds * 12).toInt() + 1; val rows = if (tied) 28 else 14; val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size) { if (it % 3 == 2) 1f else 0f }; val cl = FloatArray(rows * cols * 4); val knot = 0.60f
         for (i in 0 until rows) for (j in 0 until cols) { val v = i / (rows - 1f); val u = j / (cols - 1f); val k = i * cols + j; val pinch = if (tied) exp(-((v - knot) / 0.085f).pow(2)) else 0f; val open = if (tied) (if (v < knot) 1f - 0.62f * sstep(0f, knot, v).pow(1.3f) else 0.38f + 0.34f * sstep(knot, 1f, v)) * (1f - 0.42f * pinch) else 1f
             val f = sin(u * folds * TAU + 0.8f * sin(v * 2.4f + u * 3f)); val amp = (if (tied) 0.050f + 0.040f * v else 0.030f + 0.018f * v) * (1f - 0.45f * pinch) * sstep(0f, 0.03f, v + 0.012f); p[k * 3] = u * open * w; p[k * 3 + 1] = -v * h; p[k * 3 + 2] = f * amp + (if (tied) 0.05f * sin(u * PI.toFloat()) else 0f)
             val lit = 0.5f + 0.5f * f; val hem = sstep(0.945f, 0.950f, v) * sstep(0.985f, 0.980f, v); for (q in 0..2) { val t = deep[q] + (c[q] - deep[q]) * (0.25f + 0.75f * lit); cl[k * 4 + q] = t + (gold[q] * (0.6f + 0.4f * lit) - t) * hem }; cl[k * 4 + 3] = (0.40f + 0.60f * lit) * (1f - 0.35f * pinch) }
@@ -110,8 +117,8 @@ internal class ConcertStage(private val b: MB) {
             frond(k, k * 0.27f, pairs, teeth, 0.42f, 0.10f * (SN.hash(i, seed, 6) - 0.5f), q(lf), q(df), 0.14f, 0.008f * s, seed + i); pop() } }
     /** Les fougères derrière la scène, puis celles des côtés, qu'on ne voit que couché. */
     fun ferns(): List<SMesh> = listOf(
-        take { for ((i, q) in listOf(Triple(-1.9f, -3.0f, 1.0f), Triple(1.7f, -3.1f, 1.1f), Triple(-0.2f, -3.5f, 1.1f), Triple(-3.0f, -3.3f, 1.2f), Triple(3.1f, -3.4f, 1.2f), Triple(0.9f, -4.4f, 1.4f), Triple(-1.2f, -4.6f, 1.4f)).withIndex()) fern(q.first, q.second, q.third, 7, 12, 1, 3 + i * 2) },
-        take { for ((i, q) in listOf(Triple(-4.2f, -2.4f, 1.2f), Triple(4.3f, -2.6f, 1.2f), Triple(-4.35f, -0.4f, 0.95f), Triple(4.4f, -0.2f, 1.0f), Triple(-5.4f, -3.4f, 1.4f), Triple(5.5f, -3.2f, 1.4f), Triple(-5.6f, -1.0f, 1.2f), Triple(5.8f, -0.8f, 1.2f), Triple(-4.5f, 1.1f, 0.8f), Triple(4.6f, 1.2f, 0.8f)).withIndex()) fern(q.first, q.second, q.third, 7, 12, 1, 31 + i * 2) })
+        take { for ((i, q) in listOf(Triple(-1.9f, -3.0f, 1.0f), Triple(1.7f, -3.1f, 1.1f), Triple(-0.2f, -3.5f, 1.1f), Triple(-3.0f, -3.3f, 1.2f), Triple(3.1f, -3.4f, 1.2f), Triple(0.9f, -4.4f, 1.4f), Triple(-1.2f, -4.6f, 1.4f)).withIndex()) fern(q.first, q.second, q.third, 7, 9, 1, 3 + i * 2) },
+        take { for ((i, q) in listOf(Triple(-4.2f, -2.4f, 1.2f), Triple(4.3f, -2.6f, 1.2f), Triple(-4.35f, -0.4f, 0.95f), Triple(4.4f, -0.2f, 1.0f), Triple(-5.4f, -3.4f, 1.4f), Triple(5.5f, -3.2f, 1.4f), Triple(-5.6f, -1.0f, 1.2f), Triple(5.8f, -0.8f, 1.2f), Triple(-4.5f, 1.1f, 0.8f), Triple(4.6f, 1.2f, 0.8f)).withIndex()) fern(q.first, q.second, q.third, 6, 9, 1, 31 + i * 2) })
     fun trunks(): List<SMesh> = listOf(floatArrayOf(-2.9f, -5.0f, 0.42f, 3f), floatArrayOf(3.1f, -5.2f, 0.44f, -3f), floatArrayOf(-5.5f, -4.6f, 0.52f, 2f), floatArrayOf(5.7f, -4.8f, 0.54f, -2f), floatArrayOf(-7.9f, -4.0f, 0.7f, 1f), floatArrayOf(8.1f, -3.8f, 0.7f, -1f)).mapIndexed { i, q -> take { val seed = 4 + i * 3; val r = q[2]; val h = 10f; val n = 26; val ys = FloatArray(n) { val t = it / (n - 1f); h * t * t }; val rs = FloatArray(n) { val y = ys[it]; r * (1f + 1.15f * exp(-y / (r * 0.75f)) - 0.020f * y).coerceAtLeast(0.4f) }
         translate(q[0], height(q[0], q[1]) - 0.12f, q[1]); rotate(q[3], 0f, 0f, 1f)
         wild(BARK, 0.02f) { lathe(ys, rs, 44, { u, w -> 1f + exp(-w * 9f) * 0.30f * (SN.vn(u * 7f, 1f, seed, 7) - 0.5f) * 2f + 0.07f * (SN.fbm(u * 9f, w * 7f, 3, seed + 3, 9, 0) - 0.5f) * 2f + 0.028f * sin(u * TAU * 23f + 6f * SN.vn(u * 5f, w * 9f, seed, 5)) }, { _, _ -> paint(BARKC) }) } } }
