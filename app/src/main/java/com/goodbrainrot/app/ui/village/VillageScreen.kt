@@ -266,7 +266,7 @@ private fun Undo(side: Dp, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun Menu(land: Boolean, unit: Float, margin: Dp, art: VillageArt, clock: State<Float>, mode: VillageMode, onPlay: (Int) -> Unit) = Box(Modifier.fillMaxSize()) {
     val cards: @Composable () -> Unit = { for (side in listOf(VillageSim.SMALL, VillageSim.LARGE)) SizeCard(side, unit, art, clock, remember { VillageSim.load(ChildData.text("village_$side"), mode) }) { onPlay(side) } }
-    ToyTitle(stringResource(R.string.activity_village), Moss, (if (land) 34f else 40f) * unit, if (land) Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 6.dp).width(margin - 14.dp) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 18.dp, end = 18.dp).fillMaxWidth())
+    ToyTitle(stringResource(R.string.activity_village), Moss, (if (land) 34f else 37f) * unit, if (land) Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 6.dp).width(margin - 14.dp) else Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 54.dp, end = 54.dp).fillMaxWidth())
     if (land) Column(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp * unit)) { cards() } else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp * unit), horizontalArrangement = Arrangement.spacedBy(16.dp * unit)) { cards() }
 }
 
