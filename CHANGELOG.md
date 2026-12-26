@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 9.0 — 2026-12-26
+- **Balai volant, un vrai jeu d'action :** plus de questions en plein vol. À la place, trois arches de pouvoir : l'aimant qui attire les étoiles, le balai géant qui traverse tout et le turbo. La meilleure est toujours la plus difficile à atteindre.
+- **Le vol du dragon :** plus de questions non plus, et un parcours différent à chaque vol. Des cerfs-volants de fête passent dans le ciel : enflammés à la suite, ils rapportent jusqu'à trois fois plus de points. Les records sont gardés avec leur date.
+- **Trophées :** une carte réunit les étoiles et les records du dragon.
+- **Plus solide :** la maison, les costumes, le miroir magique et le perroquet ne peuvent plus fermer l'application sur une image en retard.
+
 ## 8.9 — 2026-12-26
 - **Nouveau, les arbres :** cinquante arbres en photo, dans « Reconnais » et dans « Apprends » : le chêne, le baobab, le cerisier du Japon, le séquoia… Leurs noms sont dits en cinq langues.
 - **Reconnais :** la tuile « Tout mélangé » termine la dernière ligne, sans trou à côté.
