@@ -100,4 +100,49 @@ internal object BoatMaps {
         }
         return px
     }
+
+    /**
+     * Relief vu de dessus, pour l'ombre et les reflets (deux octets par case : L = altitude sous laquelle on est à l'ombre,
+     * A = hauteur du sol ou des arbres ; mètres = octet / 255 * 32 - 2). L'ombre se propage de case en case en partant du soleil.
+     */
+    fun relief(mesh: BoatMeshBuilder, sun: FloatArray): ByteArray {
+        val n = BoatTrack.MAP_N; val cell = BoatTrack.mapSize / n
+        val top = FloatArray(n * n) { kotlin.math.max(BoatTrack.height[it], -2f) }
+        val d = mesh.data; val st = BoatMeshBuilder.STRIDE
+        fun put(x: Float, y: Float, z: Float) {
+            val i = ((x - BoatTrack.mapX0) / cell).toInt(); val j = ((z - BoatTrack.mapZ0) / cell).toInt()
+            if (i in 0 until n && j in 0 until n && y > top[j * n + i]) top[j * n + i] = y
+        }
+        for (t in 0 until mesh.count / 3) {
+            val a = t * 3 * st; val b = a + st; val c = b + st
+            if (d[a + 11] == 1f) continue                     // (ce qui flotte bouge : pas d'ombre figée)
+            for (k in 0..3) for (q in 0..3 - k) {             // quelques points par triangle : aucun trou
+                val u = k / 3f; val v = q / 3f; val w = 1f - u - v
+                put(d[a] * w + d[b] * u + d[c] * v, d[a + 1] * w + d[b + 1] * u + d[c + 1] * v, d[a + 2] * w + d[b + 2] * u + d[c + 2] * v)
+            }
+        }
+        // balayage dans le sens où l'ombre s'allonge
+        val hz = sqrt(sun[0] * sun[0] + sun[2] * sun[2]); val drop = sun[1] / hz * cell
+        val dx = sun[0] / hz; val dz = sun[2] / hz
+        val ax = kotlin.math.abs(dx); val az = kotlin.math.abs(dz); val major = kotlin.math.max(ax, az)
+        val sx = dx / major; val sz = dz / major; val fall = drop / major
+        val shade = FloatArray(n * n) { -2f }
+        val alongX = ax >= az
+        for (p in 0 until n) for (q in 0 until n) {
+            // case dont on cherche l'ombre : on avance depuis le bord côté soleil
+            val i = if (alongX) (if (sx > 0) n - 1 - p else p) else q; val j = if (alongX) q else (if (sz > 0) n - 1 - p else p)
+            val fi = i + sx; val fj = j + sz
+            if (fi < 0f || fj < 0f || fi > n - 1f || fj > n - 1f) continue
+            val i0 = floor(fi).toInt().coerceIn(0, n - 1); val j0 = floor(fj).toInt().coerceIn(0, n - 1); val i1 = kotlin.math.min(i0 + 1, n - 1); val j1 = kotlin.math.min(j0 + 1, n - 1)
+            val u = fi - i0; val v = fj - j0
+            fun s(a: Int, b: Int) = kotlin.math.max(shade[b * n + a], top[b * n + a])
+            shade[j * n + i] = (s(i0, j0) * (1 - u) + s(i1, j0) * u) * (1 - v) + (s(i0, j1) * (1 - u) + s(i1, j1) * u) * v - fall
+        }
+        val out = ByteArray(n * n * 2)
+        for (o in 0 until n * n) {
+            out[o * 2] = (((shade[o] + 2f) / 32f).coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()
+            out[o * 2 + 1] = (((top[o] + 2f) / 32f).coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()
+        }
+        return out
+    }
 }
