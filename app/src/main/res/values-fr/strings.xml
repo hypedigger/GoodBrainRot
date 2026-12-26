@@ -680,6 +680,7 @@
     <string name="arena_p_foam">Mousse de pompier</string>
     <string name="arena_p_hug">Gros câlin</string>
     <string name="arena_p_lullaby">Berceuse</string>
+    <string name="arena_p_snow">Boule de neige</string>
     <string name="arena_k_tuft">Boumbo</string>
     <string name="arena_k_sprout">Pipousse</string>
     <string name="arena_k_cyclo">Zibou</string>
@@ -690,6 +691,7 @@
     <string name="arena_k_prance">Mio</string>
     <string name="arena_k_drop">Glouby</string>
     <string name="arena_k_astro">Astrou</string>
+    <string name="arena_k_yeti">Yétou</string>
     <!-- /arena -->
     <!-- sleuth -->
     <string name="activity_sleuth">Drôles d\'enquêtes</string>

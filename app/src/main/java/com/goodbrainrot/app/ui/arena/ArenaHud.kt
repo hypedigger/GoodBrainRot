@@ -197,7 +197,7 @@ private fun Banner(b: Shout, modifier: Modifier) {
             Image(painterResource(p.icon), null, Modifier.size(46.dp))
             Column(Modifier.weight(1f, fill = false)) {
                 QuizText(stringResource(p.label), maxSp = 21f, color = if (mine) Color(0xFFA94E22) else ArenaInk)
-                if (mine) QuizText(if (b.timing == Timing.PERFECT) stringResource(R.string.arena_perfect) else if (p == Power.START) stringResource(R.string.arena_since_ever) else stringResource(p.lesson), maxSp = 14f, color = if (b.timing == Timing.PERFECT) Color(0xFFB97300) else ArenaInk.copy(alpha = 0.72f))
+                if (mine) QuizText(if (b.timing == Timing.PERFECT) stringResource(R.string.arena_perfect) else if (p.innate) stringResource(R.string.arena_since_ever) else stringResource(p.lesson), maxSp = 14f, color = if (b.timing == Timing.PERFECT) Color(0xFFB97300) else ArenaInk.copy(alpha = 0.72f))
             }
         }
     }
