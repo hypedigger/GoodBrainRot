@@ -97,6 +97,7 @@ object Routes {
     const val DINO = "dino"
     const val HUNT = "color_hunt"
     const val QUIZ_IMG_FLOWER = "quiz_img_flower"
+    const val QUIZ_IMG_TREE = "quiz_img_tree"
     const val QUIZ_IMG_MIXED = "quiz_img_mixed"
     const val QUIZ_MAMA = "quiz_mama"
     const val QUIZ_FLAG = "quiz_flag"
@@ -356,6 +357,7 @@ fun AppNavHost() {
         composable(Routes.HUNT) { com.goodbrainrot.app.ui.hunt.HuntScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.QUIZ_IMG_DINO) { QuizScreen(type = QuizType.IMG_DINO, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_IMG_FLOWER) { QuizScreen(type = QuizType.IMG_FLOWER, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_TREE) { QuizScreen(type = QuizType.IMG_TREE, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_IMG_MIXED) { QuizScreen(type = QuizType.IMG_MIXED, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_MAMA) { QuizScreen(type = QuizType.MAMA, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_FLAG) { QuizScreen(type = QuizType.FLAG, onBack = back, onOpenReward = openReward) }

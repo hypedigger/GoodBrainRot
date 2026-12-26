@@ -116,6 +116,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_vehicles, iconRes = R.drawable.ic_car),
         MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.album_dinos, iconRes = R.drawable.ic_dino),
         MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
+        MenuEntry(Routes.QUIZ_IMG_TREE, "🌳", R.string.album_trees, iconRes = R.drawable.ic_tree),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
         MenuEntry(Routes.QUIZ_MAMA, "🐥", R.string.activity_mama, iconRes = R.drawable.ic_chick),
@@ -293,8 +294,9 @@ fun MenuGrid(
         if (n > 0 && (big || fittingWidth(cols) < baseW)) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
             // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
+            // une tuile toute seule sur sa rangée est ce qu'il y a de moins joli
             // (petit écran : la taille compte plus que la rangée pleine)
-            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else 0.9f) }
+            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else if (n > c && n % c == 1) 0.87f else 0.9f) }
             cols = (n downTo 1).maxBy { rank(it).value }     // (à égalité : côte à côte plutôt qu'empilées)
             tileW = fittingWidth(cols)
         }
@@ -325,10 +327,12 @@ fun MenuGrid(
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         rowEntries.forEachIndexed { colIndex, entry ->
                             val index = rowIndex * cols + colIndex
+                            // « Tout mélangé » garde le coin en bas à droite et s'élargit quand la dernière rangée n'est pas pleine
+                            val wide = if (entry.route == Routes.QUIZ_IMG_MIXED && index == entries.lastIndex) cols - rowEntries.size else 0
                             MenuCard(
                                 entry = entry,
                                 color = PastelRainbow[index % PastelRainbow.size],
-                                modifier = (if (entry.route == arriving) Modifier.onGloballyPositioned { onPlace(it.boundsInRoot()) }.graphicsLayer { alpha = 0f } else Modifier).size(tileW, tileH),
+                                modifier = (if (entry.route == arriving) Modifier.onGloballyPositioned { onPlace(it.boundsInRoot()) }.graphicsLayer { alpha = 0f } else Modifier).size(tileW + (tileW + gap) * wide, tileH),
                                 iconSize = 84.dp * scale,
                                 labelSize = menuTileLabel(scale),
                                 index = index

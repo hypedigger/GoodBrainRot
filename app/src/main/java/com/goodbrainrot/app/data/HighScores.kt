@@ -59,6 +59,12 @@ object HighScores {
         version.value++
     }
 
+    /** Turbo Bateau, course entière : les meilleurs temps datés (centièmes) sur ce circuit, du plus court au plus long. */
+    fun boatTimes(course: String): List<ScoreEntry> = top(BOAT_RACE + course).map { ScoreEntry(it.name, BOAT_MAX - it.score) }
+    /** Vrai si c'est le nouveau meilleur temps (le tout premier compte aussi). */
+    fun recordBoatTime(course: String, centis: Int): Boolean = record(BOAT_RACE + course, BOAT_MAX - centis)
+    private const val BOAT_RACE = "boat_race_"; private const val BOAT_MAX = 360_000
+
     fun reset(game: String) = save(game, emptyList())
 
     /** Efface tous les records de l'enfant actif (ses pièces, étoiles et achats restent ; les autres enfants aussi). */
@@ -94,6 +100,8 @@ object HighScores {
         const val BALL = "ball_"
         /** Balai volant : la distance, une clé par niveau (« broom_0 » doux, 1 normal, 2 corsé). */
         const val BROOM = "broom_"
+        /** Le vol du dragon : les points, une clé par pays (« wings_0 »…). */
+        const val WINGS = "wings_"
         /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
         const val HOLE = "hole_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */

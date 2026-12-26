@@ -16,6 +16,7 @@ import android.text.format.Formatter
 import android.text.style.BulletSpan
 import android.text.style.StyleSpan
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -110,6 +111,17 @@ class MainActivity : Activity() {
         for (id in listOf(R.id.home, R.id.settings)) {
             v<View>(id).setPadding(left + side, top + (14 * dp).toInt(), right + side, bottom + (20 * dp).toInt())
         }
+        placeAction()
+    }
+
+    /** Téléphone couché : le gros bouton passe juste sous les versions, sinon il faudrait faire défiler pour le trouver. */
+    private fun placeAction() {
+        val card = v<ViewGroup>(R.id.card)
+        val button = v<View>(R.id.action)
+        val low = resources.configuration.screenHeightDp < 480
+        if (low == card.indexOfChild(button) < card.indexOfChild(v(R.id.sizes))) return
+        card.removeView(button)
+        card.addView(button, if (low) card.indexOfChild(v(R.id.sizes)) else card.indexOfChild(v(R.id.progress)) + 1)
     }
 
     // --- écran principal ---

@@ -384,6 +384,67 @@ Quality images first), cropped around the flower and resized to 560 px.
 | `water_lily.jpg` | [File:Nymphaea sp. or hybrid.jpg](https://commons.wikimedia.org/wiki/File:Nymphaea_sp._or_hybrid.jpg) | EvaK | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
 | `wisteria.jpg` | [File:Wisteria sinensis, Christchurch Botanic Gardens, Canterbury, New Zealand 22.jpg](https://commons.wikimedia.org/wiki/File:Wisteria_sinensis,_Christchurch_Botanic_Gardens,_Canterbury,_New_Zealand_22.jpg) | Michal Klajban | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
+## Trees (50 images)
+
+<!-- app: group=trees dir=trees changes=cropped -->
+
+Downloaded by `scripts/fetch_trees.py`: one photo per tree, hand-picked on Wikimedia Commons (the whole tree when
+its shape is what people know, otherwise the branch with its fruit, cones or blossom), cropped to a square and resized
+to 560 px.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `acacia.jpg` | [File:Acacia (Vachellia tortilis), parque nacional Serengueti, Tanzania, 2024-05-26, DD 26.jpg](https://commons.wikimedia.org/wiki/File:Acacia_(Vachellia_tortilis),_parque_nacional_Serengueti,_Tanzania,_2024-05-26,_DD_26.jpg) | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `almond_tree.jpg` | [File:Ripe almond along Glenwood Avenue, September 2023-6908.jpg](https://commons.wikimedia.org/wiki/File:Ripe_almond_along_Glenwood_Avenue,_September_2023-6908.jpg) | Frank Schulenburg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `apple_tree.jpg` | [File:Zomer zijden hemdje appel. Oud appelras. Locatie De Kruidhof.JPG](https://commons.wikimedia.org/wiki/File:Zomer_zijden_hemdje_appel._Oud_appelras._Locatie_De_Kruidhof.JPG) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `apricot_tree.jpg` | [File:Apricot fruits on tree, Niğde 2017-08-05 01-1.jpg](https://commons.wikimedia.org/wiki/File:Apricot_fruits_on_tree,_Ni%C4%9Fde_2017-08-05_01-1.jpg) | Zeynel Cebeci | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `avocado_tree.jpg` | [File:Kol-i010-.jpg](https://commons.wikimedia.org/wiki/File:Kol-i010-.jpg) | Wojciech Kocot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `banana_tree.jpg` | [File:At Tenerife 2022 227.jpg](https://commons.wikimedia.org/wiki/File:At_Tenerife_2022_227.jpg) | Photograph by Mike Peel (www.mikepeel.net). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `baobab.jpg` | [File:Adansonia grandidieri04.jpg](https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri04.jpg) | Bernard Gagnon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `birch.jpg` | [File:Dülmen, Hausdülmen, Bäume -- 2022 -- 9636.jpg](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Hausd%C3%BClmen,_B%C3%A4ume_--_2022_--_9636.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cacao_tree.jpg` | [File:Cabosse de cacao à São Tomé (12).jpg](https://commons.wikimedia.org/wiki/File:Cabosse_de_cacao_%C3%A0_S%C3%A3o_Tom%C3%A9_(12).jpg) | Ji-Elle | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cedar.jpg` | [File:Cedrus libani @ Arboretum de la Vallée-aux-Loups.jpg](https://commons.wikimedia.org/wiki/File:Cedrus_libani_%40_Arboretum_de_la_Vall%C3%A9e-aux-Loups.jpg) | Rémih | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cherry_tree.jpg` | [File:Benimarfull, cireres a l'arbre.jpg](https://commons.wikimedia.org/wiki/File:Benimarfull,_cireres_a_l%27arbre.jpg) | Joanbanjo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `chestnut_tree.jpg` | [File:Frucht der Edelkastanie.jpg](https://commons.wikimedia.org/wiki/File:Frucht_der_Edelkastanie.jpg) | Benjamin Gimmel, BenHur | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `coconut_palm.jpg` | [File:A gift to Badagry People.jpg](https://commons.wikimedia.org/wiki/File:A_gift_to_Badagry_People.jpg) | Lotadegbemijowa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `coffee_tree.jpg` | [File:Café Plantage in Armenia 37.jpg](https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Plantage_in_Armenia_37.jpg) | Burkhard Mücke | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cypress.jpg` | [File:Cupressus grove at Tuscany field.jpg](https://commons.wikimedia.org/wiki/File:Cupressus_grove_at_Tuscany_field.jpg) | Tom Ek | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `fig_tree.jpg` | [File:2017-08-03 Fruit on a Fig-tree, Pinhal, Albufeira (1).JPG](https://commons.wikimedia.org/wiki/File:2017-08-03_Fruit_on_a_Fig-tree,_Pinhal,_Albufeira_(1).JPG) | Kolforn | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `fir.jpg` | [File:Abies alba Silesian Beskids.jpg](https://commons.wikimedia.org/wiki/File:Abies_alba_Silesian_Beskids.jpg) | Crusier | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `ginkgo.jpg` | [File:BE gingko fruit.JPG](https://commons.wikimedia.org/wiki/File:BE_gingko_fruit.JPG) | Warburg1866 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `hazel.jpg` | [File:Hazelnoten aan een hazelaar 19-08-2026 (d.j.b.) 02.jpg](https://commons.wikimedia.org/wiki/File:Hazelnoten_aan_een_hazelaar_19-08-2026_(d.j.b.)_02.jpg) | Dominicus Johannes Bergsma. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `holly.jpg` | [File:Fruits of holly (Ilex aquifolium). Locatie, Jonkersvallei.jpg](https://commons.wikimedia.org/wiki/File:Fruits_of_holly_(Ilex_aquifolium)._Locatie,_Jonkersvallei.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `horse_chestnut.jpg` | [File:Gebarsten bolster van een paardenkastanje (Aesculus) 20-09-2020 (d.j.b.) 03.jpg](https://commons.wikimedia.org/wiki/File:Gebarsten_bolster_van_een_paardenkastanje_(Aesculus)_20-09-2020_(d.j.b.)_03.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `japanese_cherry.jpg` | [File:Cherry blossoms against the sky (alt crop), Virginia Lynn Cooper memorial tree, Charlton Town Common 2026-05-02.jpg](https://commons.wikimedia.org/wiki/File:Cherry_blossoms_against_the_sky_(alt_crop),_Virginia_Lynn_Cooper_memorial_tree,_Charlton_Town_Common_2026-05-02.jpg) | Peter Cooper Jr. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `japanese_maple.jpg` | [File:Japanese maple leaves.jpg](https://commons.wikimedia.org/wiki/File:Japanese_maple_leaves.jpg) | Thegreenj | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `larch.jpg` | [File:Ruches et mélèzes, Zinal, Valais.jpg](https://commons.wikimedia.org/wiki/File:Ruches_et_m%C3%A9l%C3%A8zes,_Zinal,_Valais.jpg) | Christian David | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `lemon_tree.jpg` | [File:Lemon April 2015-2.jpg](https://commons.wikimedia.org/wiki/File:Lemon_April_2015-2.jpg) | Alvesgaspar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `linden.jpg` | [File:Blüten der Sommerlinde.JPG](https://commons.wikimedia.org/wiki/File:Bl%C3%BCten_der_Sommerlinde.JPG) | 3268zauber | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `mango_tree.jpg` | [File:Manga Tommy Atkins.jpg](https://commons.wikimedia.org/wiki/File:Manga_Tommy_Atkins.jpg) | Mateusbotanica2020 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `maple.jpg` | [File:Acer platanoides in autumn colors.JPG](https://commons.wikimedia.org/wiki/File:Acer_platanoides_in_autumn_colors.JPG) | Włodzimierz Wysocki | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `monkey_puzzle.jpg` | [File:Araucaria araucana kz23.jpg](https://commons.wikimedia.org/wiki/File:Araucaria_araucana_kz23.jpg) | Krzysztof Ziarnek, Kenraiz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `oak.jpg` | [File:Quercus robur 3 RF.jpg](https://commons.wikimedia.org/wiki/File:Quercus_robur_3_RF.jpg) | Robert Flogaus-Faust | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `olive_tree.jpg` | [File:Air Olive 1.JPG](https://commons.wikimedia.org/wiki/File:Air_Olive_1.JPG) | Ввласенко | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `orange_tree.jpg` | [File:2022-03-28 08 15 14 Oranges on a tree along West Evelyn Avenue in Sunnyvale, Santa Clara County, California.jpg](https://commons.wikimedia.org/wiki/File:2022-03-28_08_15_14_Oranges_on_a_tree_along_West_Evelyn_Avenue_in_Sunnyvale,_Santa_Clara_County,_California.jpg) | Famartin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `palm_tree.jpg` | [File:Fénix (Phoenix canariensis) - Flickr - Alejandro Bayer.jpg](https://commons.wikimedia.org/wiki/File:F%C3%A9nix_(Phoenix_canariensis)_-_Flickr_-_Alejandro_Bayer.jpg) | Alejandro Bayer Tamayo from Armenia, Colombia | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `papaya_tree.jpg` | [File:2016 Singapur, Ogrody botaniczne (167).jpg](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Ogrody_botaniczne_(167).jpg) | Marcin Konsek | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `peach_tree.jpg` | [File:Peaches.jpg](https://commons.wikimedia.org/wiki/File:Peaches.jpg) | Unuplusunu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `pear_tree.jpg` | [File:Pear in tree 0465.jpg](https://commons.wikimedia.org/wiki/File:Pear_in_tree_0465.jpg) | Ronincmc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `persimmon_tree.jpg` | [File:2023-11-19 11 50 19 Asian persimmon branches laden with fruit along Seven Oaks Lane in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg](https://commons.wikimedia.org/wiki/File:2023-11-19_11_50_19_Asian_persimmon_branches_laden_with_fruit_along_Seven_Oaks_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg) | Famartin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `pine.jpg` | [File:Cône mature de pin d'alep (Pinus halepensis).JPG](https://commons.wikimedia.org/wiki/File:C%C3%B4ne_mature_de_pin_d%27alep_(Pinus_halepensis).JPG) | Jean-Pierre bazard Jpbazard | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `plane_tree.jpg` | [File:Bark of Platanus x hispanica (1).jpg](https://commons.wikimedia.org/wiki/File:Bark_of_Platanus_x_hispanica_(1).jpg) | Krzysztof Golik | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `plum_tree.jpg` | [File:22.8.20 1 Lcovice to Malenice 26 (50256481232).jpg](https://commons.wikimedia.org/wiki/File:22.8.20_1_Lcovice_to_Malenice_26_(50256481232).jpg) | Donald Judge | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `pomegranate_tree.jpg` | [File:Схолари, гранат.jpg](https://commons.wikimedia.org/wiki/File:%D0%A1%D1%85%D0%BE%D0%BB%D0%B0%D1%80%D0%B8,_%D0%B3%D1%80%D0%B0%D0%BD%D0%B0%D1%82.jpg) | Nikolai Bulykin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `poplar.jpg` | [File:Populus nigra f. italica 50D 5207.jpg](https://commons.wikimedia.org/wiki/File:Populus_nigra_f._italica_50D_5207.jpg) | SAplants | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `quince_tree.jpg` | [File:Cydonia oblonga 'Portugal' 5Dsr 2396.jpg](https://commons.wikimedia.org/wiki/File:Cydonia_oblonga_%27Portugal%27_5Dsr_2396.jpg) | SAplants | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `rowan.jpg` | [File:Efremov - 2026 - Rowan berries on Red Square11.jpg](https://commons.wikimedia.org/wiki/File:Efremov_-_2026_-_Rowan_berries_on_Red_Square11.jpg) | Юрий Д.К. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `sequoia.jpg` | [File:Yosemite National Park (CA, USA), Mariposa Grove of Giant Sequoias -- 2022 -- 2766-8.jpg](https://commons.wikimedia.org/wiki/File:Yosemite_National_Park_(CA,_USA),_Mariposa_Grove_of_Giant_Sequoias_--_2022_--_2766-8.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `strawberry_tree.jpg` | [File:Arbutus unedo 20241115b.jpg](https://commons.wikimedia.org/wiki/File:Arbutus_unedo_20241115b.jpg) | Luis Fernández García | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `tangerine_tree.jpg` | [File:Mandarinier Gortyne.jpg](https://commons.wikimedia.org/wiki/File:Mandarinier_Gortyne.jpg) | Jebulon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| `umbrella_pine.jpg` | [File:Pinus pinea on Palatine Hill.jpg](https://commons.wikimedia.org/wiki/File:Pinus_pinea_on_Palatine_Hill.jpg) | Livioandronico2013 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `walnut_tree.jpg` | [File:Juglans regia Echte Walnussfrucht 3.jpg](https://commons.wikimedia.org/wiki/File:Juglans_regia_Echte_Walnussfrucht_3.jpg) | Böhringer Friedrich | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| `weeping_willow.jpg` | [File:Cornjum, Martenastate, (tuin) 03.jpg](https://commons.wikimedia.org/wiki/File:Cornjum,_Martenastate,_(tuin)_03.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
 ## Unresolved
 
 All bundled images were resolved.
