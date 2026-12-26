@@ -14,6 +14,9 @@ import java.util.concurrent.Executor
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
+import kotlin.math.atan
+import kotlin.math.atan2
+import kotlin.math.tan
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -93,7 +96,7 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
 /** La clarté ajoutée à la voie et aux obstacles, pour les lire d'un coup d'œil même en plein jour. */
 private const val VOIE = -0.34f
 /** Quand la langue arrive (s après la fin), et le temps d'une deuxième. Où se pose le casque. La lueur de chaque pouvoir. */
-internal const val WET = 1.45f; internal const val LAP = 0.62f; private const val HAT = 1.20f; private const val RUB = 26; private val GLOW = intArrayOf(0xFF6A4A, 0xFFB43C, 0xFFD25A, 0x9BE86A)
+internal const val WET = 1.45f; internal const val LAP = 0.62f; private const val HAT = 1.20f; private const val AXIS = 0.35f; private const val RUB = 26; private val GLOW = intArrayOf(0xFF6A4A, 0xFFB43C, 0xFFD25A, 0x9BE86A)
 /** Sa taille, et les boules qui font son ombre douce : bassin, poitrail, tête, pieds. */
 private const val SIZE = 0.86f; private val BONE = intArrayOf(RunDino.HIPS, RunDino.CHEST, RunDino.HEAD, RunDino.TOE_L, RunDino.TOE_R); private val BALL = floatArrayOf(0f, 2.7f, -0.6f, 0.95f, 0f, 2.7f, 0.9f, 1.05f, 0f, 4.1f, 3.3f, 0.85f, 0.76f, 0.2f, 0.3f, 0.36f, -0.76f, 0.2f, 0.3f, 0.36f)
 private const val LISIBLE = -0.62f
@@ -131,10 +134,16 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         hero.update(dt, sim.speed * dt * 1.72f / (1f + 0.055f * sim.speed), sim.jumping, sim.rise, sim.sliding, sim.stumbling, drift, run * (1f - ride), ride, step01(WET, WET + 0.25f, fin), step01(0.15f, 0.5f, fin) * step01(WET + 0.1f, WET, fin)); f.hero = hero.m; f.heroRoll = 0f; f.heroPitch = 0f; f.heroAt[0] = p[0]; f.heroAt[1] = p[1] + hero.bob + 0.01f; f.heroAt[2] = p[2]; f.heroYaw = yaw + drift * 0.30f; f.heroBlink = false
         val hx = p[0]; val hy = p[1]; val hz = p[2]
         for (c in sim.cues) cue(c, hx, hy, hz, yaw)
-        companion(dt, s, yaw, tall); if (ride > 0.01f) mount(hx, hy, hz); if (sim.over) lick(dt, yaw); if (sim.power == Power.HELMET) { val a = f.heroYaw; f.put(RunProps.gifts[1], f.heroAt[0], f.heroAt[1] + HAT, f.heroAt[2], 1.62f, PIF - a, glow = 0.10f) }
+        companion(dt, s, yaw, tall); if (ride > 0.01f) mount(hx, hy, hz); if (sim.over) lick(dt, yaw); if (sim.power == Power.HELMET) helmet()
         scenery(f, s); camera(dt, s, yaw, tall, aspect); lights(f, s, yaw); particles(dt)
         // l'ombre des corps
         java.util.Arrays.fill(f.balls, 0f); ball(0, f.heroAt[0], f.heroAt[1] + 0.62f, f.heroAt[2], 0.60f); if (dinoThere) { for (i in 0..4) { dino.spot(BONE[i], BALL[i * 4], BALL[i * 4 + 1], BALL[i * 4 + 2], q); ball(i + 1, q[0], q[1], q[2], BALL[i * 4 + 3] * SIZE) } }
+    }
+    /** Le casque suit la tête : il s'étire, se penche et se couche avec elle. */
+    private fun helmet() {
+        val f = shot; val a = PIF - f.heroYaw; val n = hero.nod; val r = hero.tip; val h = HAT * hero.stretch.coerceIn(0.6f, 1.5f) + 0.05f - AXIS; val u = cs(n) * cs(r) * h; val w = sn(n) * cs(r) * h; val v = -sn(r) * h
+        val c = cs(a / 2f); val s = sn(a / 2f); val cp = cs(n / 2f); val sp = sn(n / 2f); val cr = cs(r / 2f); val sr = sn(r / 2f); val x = c * sp; val y = s * cp; val z = -s * sp; val k = c * cp
+        f.put(RunProps.gifts[1], f.heroAt[0] + v * cs(a) + w * sn(a), f.heroAt[1] + AXIS + u, f.heroAt[2] - v * sn(a) + w * cs(a), 1.70f, x * cr + y * sr, y * cr - x * sr, k * sr + z * cr, k * cr - z * sr, glow = 0.10f)
     }
     /** Le héros grimpe sur la tête, entre les cornes ; en descendant, il retombe sur la voie. */
     private fun mount(hx: Float, hy: Float, hz: Float) { val f = shot; dino.spot(RunDino.HEAD, 0f, 4.70f, 2.62f, q); val k = step01(0f, 1f, ride); f.heroAt[0] = lerp(hx, q[0], k); f.heroAt[1] = lerp(hy + hero.bob, q[1], k) + 1.1f * k * (1f - k) * 4f * 0.5f; f.heroAt[2] = lerp(hz, q[2], k); f.heroYaw = lerp(f.heroYaw, dino.yaw, k) }
@@ -238,6 +247,9 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         // dans un tournant serré, elle regarde moins loin : le héros reste dans l'image
         val far0 = lerp(9f, 8.5f, tall); val tight = step01(0.30f, 1.15f, abs(path.angle(s + far0) - path.angle(s - back))); val far = lerp(far0, lerp(3.4f, 2.0f, tall), tight); val dip = 1.35f + (high - 1.35f) * (1f - (back + far) / (back + far0)); path.point(s + far, cs1 * lerp(0.75f, 1f, tight) + sd * lerp(0.9f, 0.95f, tall) * open, dip + cy * 0.7f, q); f.look[0] = q[0] + jx * 0.4f; f.look[1] = q[1] + jy * 0.4f; f.look[2] = q[2]
         val bend = path.angle(s + 9f) - path.angle(s); cx += (bend.coerceIn(-0.8f, 0.8f) * 0.07f - cx) * (1f - exp(-dt * 4f)); f.roll = cx; f.fov = lerp(47f, 63f, tall) + 5f * (sim.speed / 14f).coerceIn(0f, 1f) + (if (aspect < 0.5f) 2f else 0f)
+        // quoi qu'il arrive, le héros reste en entier dans l'image, même debout dans un virage
+        val hx = f.heroAt[0] - f.eye[0]; val hz = f.heroAt[2] - f.eye[2]; val lx = f.look[0] - f.eye[0]; val lz = f.look[2] - f.eye[2]; val half = atan(tan(f.fov * PIF / 360f) * aspect); var aside = atan2(hx, -hz) - atan2(lx, -lz); if (aside > PIF) aside -= 2f * PIF else if (aside < -PIF) aside += 2f * PIF
+        val room = max(0.02f, half - 0.80f / max(1f, sqrt(hx * hx + hz * hz))); val more = aside - aside.coerceIn(-room, room); if (more != 0f && !sim.over) { val c = cs(more); val n = sn(more); f.look[0] = f.eye[0] + lx * c - lz * n; f.look[2] = f.eye[2] + lx * n + lz * c }
         // sur le dinosaure, elle prend de la hauteur ; à la fin, elle passe devant
         high1 += ((if (sim.riding && sim.course.pieceAt(max(0f, s - 10.5f)).place.let { it == Place.LEDGE || it == Place.VIADUCT }) 1f else 0f) - high1) * (1f - exp(-dt * 2.6f)); if (high1 > 0.005f) { path.point(s - lerp(9.4f, 10.4f, tall), cs1 * 0.5f, lerp(5.9f, 7.2f, tall), p); path.point(s + 6f, cs1 * 0.5f, lerp(2.7f, 2.2f, tall), q); for (i in 0..2) { f.eye[i] = lerp(f.eye[i], p[i] + (if (i == 1) jy else 0f), high1); f.look[i] = lerp(f.look[i], q[i], high1) } }
         if (sim.over) { val k = step01(0f, 0.7f, fin); path.point(s + lerp(5.0f, 6.6f, tall), sim.side - flank * lerp(1.1f, 0.6f, tall), 1.35f, p); path.point(s - 0.6f, sim.side + flank * lerp(0.95f, 0.42f, tall), lerp(1.40f, 1.6f, tall), q); for (i in 0..2) { val u = if (i == 1) k else k; f.eye[i] = lerp(f.eye[i], p[i], u); f.look[i] = lerp(f.look[i], q[i], k) }; f.eye[1] += 2.2f * k * (1f - k) * 2f; f.fov = lerp(f.fov, lerp(46f, 62f, tall), k); f.roll *= 1f - k; return }

@@ -12,6 +12,8 @@ import kotlin.math.max
 /** La course de la mascotte : ses gestes habituels (respiration, clins d'œil) gardent la main, le corps suit la course. */
 internal class RunHero(val m: Mascot) {
     private val t = FloatArray(Mascot.COUNT); private val now = FloatArray(Mascot.COUNT); private var fresh = true
+    /** Étirée ou tassée : ce qu'elle porte suit. */
+    val stretch get() = now[Mascot.SQUASH]; val nod get() = now[Mascot.PITCH]; val tip get() = now[Mascot.ROLL]
     var phase = 0f; private var air = 0f; private var low = 0f; private var trip = 0f; private var glee = 0f
     /** Rebond du corps, en mètres du jeu. */
     var bob = 0f; private set
