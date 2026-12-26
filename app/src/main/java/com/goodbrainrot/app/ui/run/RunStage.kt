@@ -92,6 +92,8 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
 
 /** La clarté ajoutée à la voie et aux obstacles, pour les lire d'un coup d'œil même en plein jour. */
 private const val VOIE = -0.34f
+/** Sa taille, et les boules qui font son ombre douce : bassin, poitrail, tête, pieds. */
+private const val SIZE = 0.86f; private val BONE = intArrayOf(RunDino.HIPS, RunDino.CHEST, RunDino.HEAD, RunDino.TOE_L, RunDino.TOE_R); private val BALL = floatArrayOf(0f, 2.7f, -0.6f, 0.95f, 0f, 2.7f, 0.9f, 1.05f, 0f, 4.1f, 3.3f, 0.85f, 0.76f, 0.2f, 0.3f, 0.36f, -0.76f, 0.2f, 0.3f, 0.36f)
 private const val LISIBLE = -0.62f
 
 internal class RunStage(val sim: RunSim, private val worker: Executor, private val drop: (RunSlice) -> Unit = {}) {
@@ -129,7 +131,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         for (c in sim.cues) cue(c, hx, hy, hz, yaw)
         companion(dt, s, yaw, tall); scenery(f, s); camera(dt, s, yaw, tall, aspect); lights(f, s, yaw); particles(dt)
         // l'ombre des corps
-        java.util.Arrays.fill(f.balls, 0f); ball(0, hx, hy + 0.62f, hz, 0.60f); if (dinoThere) { dino.spot(RunDino.HIPS, 0f, 1.9f, -0.2f, q); ball(1, q[0], q[1], q[2], 1.05f); dino.spot(RunDino.CHEST, 0f, 2.5f, 0.3f, q); ball(2, q[0], q[1], q[2], 0.85f); dino.spot(RunDino.HEAD, 0f, 4.4f, 0.8f, q); ball(3, q[0], q[1], q[2], 1.05f); dino.spot(RunDino.FOOT_L, 0.86f, 0.3f, 0f, q); ball(4, q[0], q[1], q[2], 0.42f); dino.spot(RunDino.FOOT_R, -0.86f, 0.3f, 0f, q); ball(5, q[0], q[1], q[2], 0.42f) }
+        java.util.Arrays.fill(f.balls, 0f); ball(0, hx, hy + 0.62f, hz, 0.60f); if (dinoThere) { for (i in 0..4) { dino.spot(BONE[i], BALL[i * 4], BALL[i * 4 + 1], BALL[i * 4 + 2], q); ball(i + 1, q[0], q[1], q[2], BALL[i * 4 + 3] * SIZE) } }
     }
     private fun ball(i: Int, x: Float, y: Float, z: Float, r: Float) { val b = shot.balls; b[i * 4] = x; b[i * 4 + 1] = y; b[i * 4 + 2] = z; b[i * 4 + 3] = r }
 
@@ -144,16 +146,32 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         val v = max(3f, sim.speed); val from = s + min(0f, dAhead) - 1f; var free = 0f; while (free < 40f && open(max(0f, s + free))) free += 2f; val here = open(max(0f, s)); val piece = sim.course.pieceAt(max(0f, s + max(0f, dAhead)))
         val want = if (sim.heels > 0.15f && here) lerp(5f, 2.2f, sim.heels) else lerp(4.9f, 9.4f, tall); val go = here && free > want + v * 1.15f && intro > 1.5f; val aim = if (go) want else if (intro <= 1.5f) -4.6f else -7.6f
         val rate = if (go) 4.2f + (if (dAhead < 0f) 4.4f else 0f) else 9f; val d = aim - dAhead; dAhead += d.coerceIn(-rate * dt, rate * dt) * min(1f, abs(d) * 0.8f + 0.15f); if (dAhead < -6.6f && !here) dSide = sideOf(piece)
-        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = (lerp(4.5f, 3.55f, tall) + lerp(0.6f, 2.1f, tall) * step01(6.5f, 3f, dAhead) + lerp(0.9f, 0.5f, tall) * max(0f, sim.side * sign(dSide) / RunCourse.LANE)) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -7.2f
+        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = (lerp(4.5f, 4.15f, tall) + lerp(0.6f, 2.1f, tall) * step01(6.5f, 3f, dAhead) + lerp(1.2f, 0.5f, tall) * max(0f, sim.side * sign(dSide) / RunCourse.LANE) + min(1.6f, 5f * max(0f, (path.angle(max(0f, s + 14f)) - path.angle(max(0f, s))) * sign(dSide)))) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -7.2f
         val ds = s + dAhead; path.point(ds, dSide, 0f, p); val wet = step01(0.3f, 0.8f, path.form(max(0f, ds), if (dSide < 0f) RunPath.DL else RunPath.DR) * 0f + path.form(max(0f, ds), RunPath.UNDER)); val ground = lerp(rock.floorAt(max(0f, ds), dSide), -3.25f, wet)
-        dino.x = p[0]; dino.z = p[2]; dino.y += (ground - dino.y) * (1f - exp(-dt * 7f)); if (abs(ground - dino.y) > 4f) dino.y = ground; dino.yaw = path.angle(max(0f, ds)) + (-sign(dSide)) * lerp(0.35f, 0.95f, step01(0f, 3f, dAhead)); dino.pace = (sim.speed / 6.5f).coerceIn(0.05f, 1.1f)
-        path.point(s, sim.side, sim.y + 1.0f, q); dino.at[0] = q[0]; dino.at[1] = q[1]; dino.at[2] = q[2]; dino.grin = 0.75f + 0.25f * sn(t * 0.7f); dino.lean = -sign(dSide) * 0.05f; dino.update(dt, sim.speed * dt * 0.98f); System.arraycopy(dino.world, 0, shot.bones, 0, RunDino.N * 16); shot.dino = dinoThere; System.arraycopy(dino.gaze, 0, shot.gaze, 0, 4)
-        shot.drag[0] = -sn(dino.yaw) * 0.25f * run(); shot.drag[2] = cs(dino.yaw) * 0.25f * run(); shot.drag[1] = 0.12f * cs(2f * dino.phase) * run()
-        if (dino.step != 0 && sim.running) { val near = max(0f, 1f - abs(dAhead) / 14f); shake = max(shake, 0.16f * near); val b = if (dino.step > 0) RunDino.FOOT_L else RunDino.FOOT_R; dino.spot(b, dino.step * 0.86f, 0.1f, 0.3f, q); if (dinoThere) for (i in 0..(if (wet > 0.5f) 12 else 6)) if (wet > 0.5f) bit(RunShot.DOT, q[0] + r(-0.6f, 0.6f), RunPath.WATER + 0.1f, q[2] + r(-0.6f, 0.6f), r(-1.8f, 1.8f), r(1.8f, 4.2f), r(-1.8f, 1.8f), r(0.5f, 0.8f), r(0.05f, 0.13f), 0x9FEFE4, 9f) else bit(RunShot.DUST, q[0] + r(-0.6f, 0.6f), q[1] + 0.1f, q[2] + r(-0.5f, 0.5f), r(-1.4f, 1.4f), r(0.2f, 0.9f), r(-1.4f, 1.4f), r(0.5f, 0.9f), r(0.4f, 0.8f), 0x5E5044, 0f) }
-        // la lanterne de son collier
-        if (dinoThere) { dino.spot(RunDino.NECK, RunDino.HOOK[0], RunDino.HOOK[1], RunDino.HOOK[2], q); val a = (PIF - dino.yaw) / 2f; val w = dino.lantern * 0.7f / 2f; val z = 1.55f; val cy1 = cs(a); val sy = sn(a); val qx = cy1 * sn(w); val qy = sy * cs(w); val qz = -sy * sn(w); val qw = cy1 * cs(w); val dn = 0.74f * z; val fx = sn(PIF - dino.yaw); val fz = cs(PIF - dino.yaw); val out = sn(w * 2f) * dn; val lx = q[0] - fx * out * -1f; val lz = q[2] + fz * out; val ly = q[1] - dn * cs(w * 2f)
-            shot.put(RunProps.lantern, lx, ly, lz, z, qx, qy, qz, qw); val gy = ly + 0.33f * z; shot.light(lx + fx * 0.25f, gy, lz + fz * 0.25f, 8f, 6.4f, 3.1f, 1.05f); shot.spark(RunShot.FLAME, lx, gy, lz, 0.17f, 0xFFFFFF, 1f, seed = 0.3f); shot.spark(RunShot.HALO, lx, gy, lz, 1.5f, 0xFF9A40, 0.40f); shot.spark(RunShot.HALO, lx, gy, lz, 0.5f, 0xFFD690, 0.5f) }
+        dino.x = p[0]; dino.z = p[2]; dino.y += (ground - dino.y) * (1f - exp(-dt * 7f)); if (abs(ground - dino.y) > 4f) dino.y = ground; dino.scale = SIZE; dino.yaw = path.angle(max(0f, ds)) - sign(dSide) * lerp(0.06f, 0.16f, step01(0f, 3f, dAhead)); dino.pace = (sim.speed / 6.5f).coerceIn(0.05f, 1.1f)
+        path.point(s, sim.side, sim.y + 1.0f, q); dino.at[0] = q[0]; dino.at[1] = q[1]; dino.at[2] = q[2]; bite(dt); dino.maw = maw; dino.low = 0.80f + 0.2f * snap; dino.lean = -sign(dSide) * 0.05f; dino.update(dt, sim.speed * dt * 0.62f); System.arraycopy(dino.world, 0, shot.bones, 0, RunDino.N * 16); shot.dino = dinoThere; System.arraycopy(dino.gaze, 0, shot.gaze, 0, 4)
+        if (dino.step != 0 && sim.running) { val near = max(0f, 1f - abs(dAhead) / 14f); shake = max(shake, 0.20f * near); shed(s, near); val b = if (dino.step > 0) RunDino.TOE_L else RunDino.TOE_R; dino.spot(b, dino.step * 0.76f, 0.1f, 0.4f, q); if (dinoThere) for (i in 0..(if (wet > 0.5f) 12 else 6)) if (wet > 0.5f) bit(RunShot.DOT, q[0] + r(-0.6f, 0.6f), RunPath.WATER + 0.1f, q[2] + r(-0.6f, 0.6f), r(-1.8f, 1.8f), r(1.8f, 4.2f), r(-1.8f, 1.8f), r(0.5f, 0.8f), r(0.05f, 0.13f), 0x9FEFE4, 9f) else bit(RunShot.DUST, q[0] + r(-0.6f, 0.6f), q[1] + 0.1f, q[2] + r(-0.5f, 0.5f), r(-1.4f, 1.4f), r(0.2f, 0.9f), r(-1.4f, 1.4f), r(0.5f, 0.9f), r(0.4f, 0.8f), 0x5E5044, 0f) }
+        fall(dt); if (dinoThere) breath(dt)
     }
+    /** Il souffle par les naseaux ; la lueur des lanternes de la voie lui accroche le poitrail et la mâchoire. */
+    private fun breath(dt: Float) {
+        puff -= dt; if (puff < 0f) { puff = 0.9f; huff = 0.30f }; huff -= dt; val fx = sn(PIF - dino.yaw); val fz = cs(PIF - dino.yaw)
+        if (huff > 0f) for (e in intArrayOf(-1, 1)) { dino.spot(RunDino.HEAD, e * RunDino.NOSTRIL[0], RunDino.NOSTRIL[1], RunDino.NOSTRIL[2], p); dino.spot(RunDino.HEAD, e * (RunDino.NOSTRIL[0] + 0.55f), RunDino.NOSTRIL[1] - 0.25f, RunDino.NOSTRIL[2] + 0.75f, q); bit(RunShot.DUST, p[0], p[1], p[2], (q[0] - p[0]) * 2.2f + fx * sim.speed * 0.8f, (q[1] - p[1]) * 2.2f + 0.25f, (q[2] - p[2]) * 2.2f + fz * sim.speed * 0.8f, r(0.55f, 0.95f), r(0.26f, 0.46f), 0x6E7876, -0.4f) }
+        dino.spot(RunDino.HEAD, 0f, 2.9f, 6.1f, q); val fw = -sign(dSide) * 0.8f; shot.light(q[0] + cs(dino.yaw) * fw, q[1], q[2] + sn(dino.yaw) * fw, 9f, 5.4f, 3.5f, 2.0f)
+    }
+    /** De temps en temps, ou quand il est tout près : il tend le cou, ouvre grand la gueule, et la claque dans le vide. */
+    private fun bite(dt: Float) {
+        if (!sim.running) return; wait -= dt * (if (sim.heels > 0.15f) 2.2f else 1f); if (wait < 0f && dAhead > -3f) { wait = r(4.5f, 7.5f); jaws = 1.05f }; if (jaws > 0f) jaws -= dt
+        snap = if (jaws > 0f) step01(1.05f, 0.75f, jaws) * step01(0f, 0.22f, jaws) else 0f; maw = if (jaws > 0.24f) 0.95f * step01(1.05f, 0.62f, jaws) else 0f; dino.reach = snap
+    }
+    private var wait = 2.2f; private var jaws = 0f; private var snap = 0f; private var maw = 0f
+    /** Les cailloux que ses pas décrochent de la voûte : place, vitesse, taille, âge. */
+    private val rubble = FloatArray(14 * 8); private var nr = 0
+    private fun shed(s: Float, near: Float) { val n = if (near > 0.45f) 2 else if (near > 0.15f) 1 else 0
+        for (i in 0 until n) { val a = s + r(3f, 15f); val u = (if (r() < 0.5f) -1f else 1f) * r(2.6f, 5.4f); val hi = min(9f, path.form(max(0f, a), RunPath.H) * 0.8f); path.point(max(0f, a), if (hi < 6f) u * 0.45f else u, hi, p); val o = (nr++ % 14) * 8; rubble[o] = p[0]; rubble[o + 1] = p[1]; rubble[o + 2] = p[2]; rubble[o + 3] = r(-0.6f, 0.6f); rubble[o + 4] = -1f; rubble[o + 5] = r(-0.6f, 0.6f); rubble[o + 6] = r(0.05f, 0.15f); rubble[o + 7] = 1.7f
+            for (k in 0..3) bit(RunShot.DUST, p[0] + r(-0.3f, 0.3f), p[1] - r(0f, 1f), p[2] + r(-0.3f, 0.3f), r(-0.2f, 0.2f), r(-2.2f, -0.8f), r(-0.2f, 0.2f), r(0.9f, 1.5f), r(0.25f, 0.6f), 0x6A5A4A, 1.2f) } }
+    private fun fall(dt: Float) { for (i in 0 until 14) { val o = i * 8; if (rubble[o + 7] <= 0f) continue; rubble[o + 7] -= dt; rubble[o + 4] -= 13f * dt; for (k in 0..2) rubble[o + k] += rubble[o + 3 + k] * dt; if (rubble[o + 1] < -4f) { rubble[o + 7] = 0f; continue }; shot.put(RunProps.boulders[i % 3], rubble[o], rubble[o + 1], rubble[o + 2], rubble[o + 6], i + 5f * rubble[o + 7]) } }
+    private var puff = 0.6f; private var huff = 0f
     private fun run() = (sim.speed / 8f).coerceIn(0f, 1f)
     private fun sign(a: Float) = if (a < 0f) -1f else 1f
     private fun sideOf(p: Piece) = -p.side.toFloat()

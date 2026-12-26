@@ -58,7 +58,7 @@ internal class RunShot {
     val env = ByteBuffer.allocateDirect(RunShaders.GRID * RunShaders.GRID * 4).order(ByteOrder.nativeOrder()); var envNew = true
 
     /** Le dinosaure : ses os dans le monde, son regard (x, y, -, pupille), le vent dans son duvet ; et l'ombre des corps. */
-    val bones = FloatArray(RunShaders.BONES * 16); var dino = false; val gaze = floatArrayOf(0f, 0f, 0f, 0.44f); val drag = FloatArray(4); val balls = FloatArray(24)
+    val bones = FloatArray(RunShaders.BONES * 16); var dino = false; val gaze = FloatArray(4); val balls = FloatArray(24)
     /** Le héros : sa place, son sens (radians, 0 : vers les z négatifs), sa taille, son balancement. */
     var hero: Mascot? = null; val heroAt = FloatArray(3); var heroYaw = 0f; var heroRoll = 0f; var heroPitch = 0f; var heroS = 0.62f; val heroSun = floatArrayOf(1f, 0.9f, 0.76f); var heroBlink = false
 
@@ -102,8 +102,8 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
 
     var tier = 2; private set
     private var viewW = 1; private var viewH = 1; private var fbW = 1; private var fbH = 1; private var mW = 1; private var mH = 1; private var ready = false; private val todo = ArrayDeque<() -> Unit>()
-    private lateinit var pSolid: Prog; private lateinit var pRock: Prog; private lateinit var pWater: Prog; private lateinit var pMSolid: Prog; private lateinit var pMRock: Prog; private lateinit var pShadow: Prog; private lateinit var pDinoSh: Prog; private lateinit var pDino: Prog; private lateinit var pFur: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pFinal: Prog
-    private val gpu = HashMap<BMesh, Gpu>(); private val stale = ArrayList<BMesh>(); private var tex = 0; private var texDown = 0; private var texCell = 0; private var texLamp = 0; private var texEnv = 0; private var quadVao = 0; private var instVbo = 0; private var fxVbo = 0; private var fxVao = 0; private var dinoVao = 0; private var dinoN = 0; private var furVao = 0; private var furN = 0
+    private lateinit var pSolid: Prog; private lateinit var pRock: Prog; private lateinit var pWater: Prog; private lateinit var pMSolid: Prog; private lateinit var pMRock: Prog; private lateinit var pShadow: Prog; private lateinit var pDinoSh: Prog; private lateinit var pDino: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pFinal: Prog
+    private val gpu = HashMap<BMesh, Gpu>(); private val stale = ArrayList<BMesh>(); private var tex = 0; private var texCell = 0; private var texLamp = 0; private var texEnv = 0; private var quadVao = 0; private var instVbo = 0; private var fxVbo = 0; private var fxVao = 0; private var dinoVao = 0; private var dinoN = 0;
     private var fboMs = 0; private var rbC = 0; private var rbD = 0; private var fboScene = 0; private var texScene = 0; private var rbD1 = 0; private val fboS = IntArray(4); private val texS = IntArray(4); private var fboM = 0; private var texM = 0; private var rbM = 0; private var fboSh = 0; private var texSh = 0; private var shSize = 1024
     private val vp = FloatArray(16); private val vpM = FloatArray(16); private val pr = FloatArray(16); private val vi = FloatArray(16); private val sh = FloatArray(16); private val shV = FloatArray(16); private val shP = FloatArray(16); private val v4 = FloatArray(8); private val fwd = FloatArray(3); private val planes = FloatArray(24); private val eyeM = FloatArray(3); private val hm = FloatArray(16); private val hvp = FloatArray(16); private val hinv = FloatArray(16); private val key = FloatArray(3)
     private fun floats(n: Int): FloatBuffer = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
@@ -115,7 +115,6 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     var tris = 0; private set
     var calls = 0; private set
     private val mirror get() = tier >= 2
-    private val shells get() = intArrayOf(0, 5, 8, 12)[tier]
 
     // ------------------------------------------------------------------ création
     fun create(t: Int) {
@@ -129,7 +128,7 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
         val s = RunShaders; todo += { pSky = link(s.QUAD_VS, s.skyFs()) }; todo += { pShadow = link(s.solidVs(true), s.NONE_FS) }; todo += { pDinoSh = link(s.dinoShadowVs(), s.NONE_FS) }; todo += { pFx = link(s.fxVs(), s.fxFs()) }; todo += { pDown = link(s.QUAD_VS, s.downFs()) }; todo += { pBlur = link(s.QUAD_VS, s.blurFs()) }
         todo += { pMSolid = link(s.solidVs(false), s.solidFs(false, false, 2, true)) }; todo += { pMRock = link(s.rockVs(), s.rockFs(false, false, 2, true)) }; todo += { heroGl.create() }; todo += { heroSh.create() }; todo += lit(tier)
     }
-    private fun lit(t: Int): List<() -> Unit> { val k = intArrayOf(2, 3, 4, 4)[t]; val s = RunShaders; val soft = t >= 1; val fine = t >= 1; return listOf({ pSolid = link(s.solidVs(false), s.solidFs(soft, fine, k, false)) }, { pRock = link(s.rockVs(), s.rockFs(soft, fine, k, false)) }, { pWater = link(s.waterVs(), s.waterFs(t >= 2, k)) }, { pDino = link(s.dinoVs(false), s.dinoFs(false, soft, k)) }, { pFur = link(s.dinoVs(true), s.dinoFs(true, soft, k).let { if (MSAA[t] == 0) it.replaceFirst("#define SHELL", "#define SHELL\n#define NOCOVER") else it }) }, { pFinal = link(s.QUAD_VS, s.finalFs(MSAA[t] == 0)) }) }
+    private fun lit(t: Int): List<() -> Unit> { val k = intArrayOf(2, 3, 4, 4)[t]; val s = RunShaders; val soft = t >= 1; val fine = t >= 1; return listOf({ pSolid = link(s.solidVs(false), s.solidFs(soft, fine, k, false)) }, { pRock = link(s.rockVs(), s.rockFs(soft, fine, k, false)) }, { pWater = link(s.waterVs(), s.waterFs(t >= 2, k)) }, { pDino = link(s.dinoVs(), s.dinoFs(soft, fine, k)) }, { pFinal = link(s.QUAD_VS, s.finalFs(MSAA[t] == 0)) }) }
     private fun gen(): Int { val id = IntArray(1); GLES30.glGenTextures(1, id, 0); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, id[0]); return id[0] }
     private fun params(f: Int) { GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE); GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE); GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, f); GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, f) }
     private var bornNs = 0L
@@ -137,15 +136,15 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     fun load(budget: Long = 9_000_000L): Boolean {
         if (ready) return false; val t0 = System.nanoTime()
         while (todo.isNotEmpty()) { todo.removeFirst()(); if (System.nanoTime() - t0 > budget) return true }
-        if (tex == 0) { val l = RunTextures.layers ?: return true; tex = textures(l); down(); return true }
-        if (dinoVao == 0) { val d = RunDino.near ?: return true; val f = RunDino.far ?: return true; dinoVao = skin(d); dinoN = d.ni; furVao = skin(f); furN = f.ni; return true }
+        if (tex == 0) { val l = RunTextures.layers ?: return true; tex = textures(l); return true }
+        if (dinoVao == 0) { val d = RunDino.near ?: return true; dinoVao = skin(d); dinoN = d.ni; return true }
         if (!RunProps.warm()) return true
         while (System.nanoTime() - t0 < budget) { val k = RunProps.ALL.firstOrNull { it.near!! !in gpu || it.far!! !in gpu } ?: break; up(k.near!!); up(k.far!!) }
         if (RunProps.ALL.any { it.far!! !in gpu }) return true
         ready = true; say("engine ready in ${(System.nanoTime() - bornNs) / 1_000_000} ms, tier $tier, ${GLES30.glGetString(GLES30.GL_RENDERER)}"); return false
     }
     fun heroReady(m: Mascot) = heroGl.ready(m, false) && (!m.costume.solid || com.goodbrainrot.app.ui.mascot.MascotMeshes.get(com.goodbrainrot.app.ui.mascot.MascotDraw.COSTUME + m.costume.name) != null)
-    fun quality(t: Int) { if (t == tier) return; val old = listOf(pSolid, pRock, pWater, pDino, pFur, pFinal); tier = t; for (f in lit(t)) f(); for (p in old) GLES30.glDeleteProgram(p.id); targets() }
+    fun quality(t: Int) { if (t == tier) return; val old = listOf(pSolid, pRock, pWater, pDino, pFinal); tier = t; for (f in lit(t)) f(); for (p in old) GLES30.glDeleteProgram(p.id); targets() }
     private fun compile(type: Int, src: String): Int {
         val s = GLES30.glCreateShader(type); GLES30.glShaderSource(s, src); GLES30.glCompileShader(s); val ok = IntArray(1); GLES30.glGetShaderiv(s, GLES30.GL_COMPILE_STATUS, ok, 0)
         if (ok[0] == 0) throw RuntimeException("shader: ${GLES30.glGetShaderInfoLog(s)}\n" + src.lines().mapIndexed { i, l -> "${i + 1}: ${l.take(110)}" }.joinToString("\n").take(3400)); return s
@@ -167,7 +166,6 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
         GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D_ARRAY); GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D_ARRAY, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR); GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D_ARRAY, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
         val ext = GLES30.glGetString(GLES30.GL_EXTENSIONS) ?: ""; if (tier >= 1 && ext.contains("texture_filter_anisotropic")) GLES30.glTexParameterf(GLES30.GL_TEXTURE_2D_ARRAY, 0x84FE, 4f); return id[0]
     }
-    private fun down() { val id = IntArray(1); val d = RunTextures.D; GLES30.glGenTextures(1, id, 0); texDown = id[0]; GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, texDown); GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 1); GLES30.glTexImage3D(GLES30.GL_TEXTURE_3D, 0, GLES30.GL_RG8, d, d, d, 0, GLES30.GL_RG, GLES30.GL_UNSIGNED_BYTE, RunTextures.down!!.also { it.position(0) }); GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 4); GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_3D); GLES30.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_NEAREST); GLES30.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR) }
     private fun texture(w: Int, h: Int): Int { val id = gen(); GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA8, w, h, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, null); params(GLES30.GL_LINEAR); return id }
     private fun target(t: Int): Int { val id = IntArray(1); GLES30.glGenFramebuffers(1, id, 0); GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, id[0]); GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, t, 0); return id[0] }
     private fun rbo(fmt: Int, w: Int, h: Int, samples: Int): Int { val id = IntArray(1); GLES30.glGenRenderbuffers(1, id, 0); GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, id[0]); if (samples > 0) GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, samples, fmt, w, h) else GLES30.glRenderbufferStorage(GLES30.GL_RENDERBUFFER, fmt, w, h); return id[0] }
@@ -254,10 +252,10 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     private fun shadows(f: RunShot) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboSh); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthFunc(GLES30.GL_LEQUAL); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.8f, 3f)
         val p = pShadow; p.use(); p.m4("uVp", sh); p.f1("uSway", f.time); for (k in RunProps.ALL) { val n = cnt[k.index * 3 + 2]; if (n > 0) draw(k.far!!, start[k.index * 3 + 2], n) }
-        if (f.dino) { val q = pDinoSh; q.use(); q.m4("uVp", sh); GLES30.glUniformMatrix4fv(q["uBone"], RunShaders.BONES, false, f.bones, 0); GLES30.glBindVertexArray(furVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, furN, GLES30.GL_UNSIGNED_INT, 0) }
+        if (f.dino) { val q = pDinoSh; q.use(); q.m4("uVp", sh); GLES30.glUniformMatrix4fv(q["uBone"], RunShaders.BONES, false, f.bones, 0); GLES30.glBindVertexArray(dinoVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, dinoN, GLES30.GL_UNSIGNED_INT, 0) }
         GLES30.glBindVertexArray(0); hero(f, heroSh, sh, f.eye); GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
     }
-    private fun bind() { fun t(u: Int, k: Int, id: Int) { GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + u); GLES30.glBindTexture(k, id) }; t(1, GLES30.GL_TEXTURE_2D, texSh); t(2, GLES30.GL_TEXTURE_2D, texCell); t(3, GLES30.GL_TEXTURE_2D, texLamp); t(4, GLES30.GL_TEXTURE_2D, texEnv); t(5, GLES30.GL_TEXTURE_2D, texM); t(6, GLES30.GL_TEXTURE_3D, texDown); t(0, GLES30.GL_TEXTURE_2D_ARRAY, tex) }
+    private fun bind() { fun t(u: Int, k: Int, id: Int) { GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + u); GLES30.glBindTexture(k, id) }; t(1, GLES30.GL_TEXTURE_2D, texSh); t(2, GLES30.GL_TEXTURE_2D, texCell); t(3, GLES30.GL_TEXTURE_2D, texLamp); t(4, GLES30.GL_TEXTURE_2D, texEnv); t(5, GLES30.GL_TEXTURE_2D, texM); t(0, GLES30.GL_TEXTURE_2D_ARRAY, tex) }
     private fun air(p: Prog, f: RunShot, m: FloatArray, eye: FloatArray, clip: Float) { p.use(); p.m4("uVp", m); p.f3("uEye", eye); p.f1("uTime", f.time); p.f3("uFogA", f.fogA); p.f3("uFogB", f.fogB); p.f4("uFogP", f.fogP); val g = f.glow; val l = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]); p.f4("uGlowD", g[0] / l, g[1] / l, g[2] / l, g[3]); p.f3("uGlowC", f.glowC); p.f4("uClip", clip, 0f, RunPath.WATER, 0f); p.i1("uTex", 0) }
     private fun lit(p: Prog, f: RunShot, m: FloatArray, eye: FloatArray, clip: Float) {
         air(p, f, m, eye, clip); p.i1("uShT", 1); p.i1("uCell", 2); p.i1("uLamp", 3); p.i1("uEnv", 4); p.m4("uSh", sh); p.f4("uShP", 1f / shSize, 2.4f * f.shR / shSize, 1f / (12f * 12f), 0f); p.f3("uShC", f.shAt); p.f3("uKey", key); p.f3("uKeyC", f.keyC); p.f3("uSkyC", f.sky); p.f3("uGndC", f.gnd); p.f3("uLakeC", f.lake); GLES30.glUniform4fv(p["uBall"], 6, f.balls, 0); p.f1("uSway", f.time)
@@ -271,13 +269,12 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     private fun mirrored(f: RunShot) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboM); GLES30.glViewport(0, 0, mW, mH); clear(); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_FRONT); val c = RunPath.WATER - 0.05f
         lit(pMSolid, f, vpM, eyeM, c); for (k in RunProps.ALL) { val n = cnt[k.index * 3] + cnt[k.index * 3 + 1]; if (n > 0 && k.farAt > 11f) { if (cnt[k.index * 3] > 0) draw(k.far!!, start[k.index * 3], n) else draw(k.far!!, start[k.index * 3 + 1], n) } }; decks(f)
-        if (f.dino) dino(f, vpM, eyeM, false)
+        if (f.dino) dino(f, vpM, eyeM)
         lit(pMRock, f, vpM, eyeM, c); rocks(f, pMRock); GLES30.glCullFace(GLES30.GL_BACK); GLES30.glDisable(GLES30.GL_CULL_FACE); sky(f, true); sparks(f, vpM, eyeM, true)
     }
     private fun clear() { GLES30.glDepthMask(true); GLES30.glClearColor(0f, 0f, 0f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_BLEND) }
-    private fun dino(f: RunShot, m: FloatArray, eye: FloatArray, fur: Boolean) {
-        val p = if (fur) pFur else pDino; lit(p, f, m, eye, 0f); p.i1("uDown", 6); GLES30.glUniformMatrix4fv(p["uBone"], RunShaders.BONES, false, f.bones, 0); p.f4("uDrag", f.drag); p.f1("uShells", max(1, shells).toFloat()); p.f1("uTall", 1f); p.f4("uLook", f.gaze)
-        if (fur) { GLES30.glBindVertexArray(furVao); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, furN, GLES30.GL_UNSIGNED_INT, 0, shells); tris += furN / 3 * shells } else { GLES30.glBindVertexArray(dinoVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, dinoN, GLES30.GL_UNSIGNED_INT, 0); tris += dinoN / 3 }; calls++
+    private fun dino(f: RunShot, m: FloatArray, eye: FloatArray) {
+        val p = pDino; lit(p, f, m, eye, 0f); GLES30.glUniformMatrix4fv(p["uBone"], RunShaders.BONES, false, f.bones, 0); p.f4("uLook", f.gaze); GLES30.glBindVertexArray(dinoVao); GLES30.glDrawElements(GLES30.GL_TRIANGLES, dinoN, GLES30.GL_UNSIGNED_INT, 0); tris += dinoN / 3; calls++
     }
     private fun sky(f: RunShot, flip: Boolean) { val s = pSky; air(s, f, vp, f.eye, 0f); val tv = tan(f.fov * PIF / 360f); val k = if (flip) -1f else 1f; s.f3("uFw", fwd[0], fwd[1] * k, fwd[2]); s.f3("uRt", vi[0], vi[4] * k, vi[8]); s.f3("uUp", vi[1], vi[5] * k, vi[9]); s.f2("uTan", tv * viewW / viewH, tv); GLES30.glDepthRangef(1f, 1f); GLES30.glDepthMask(false); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); GLES30.glDepthRangef(0f, 1f); calls++ }
     private fun sparks(f: RunShot, m: FloatArray, eye: FloatArray, flip: Boolean) { if (f.nf == 0) return; val q = pFx; val k = if (flip) -1f else 1f; GLES30.glDepthMask(false); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE); air(q, f, m, eye, 0f); q.f3("uRt", vi[0], vi[4] * k, vi[8]); q.f3("uUp", vi[1] * k, vi[5], vi[9] * k)
@@ -287,12 +284,11 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     private fun scene(f: RunShot) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); clear()
         // les personnages d'abord : ce qu'ils cachent n'est pas calculé
-        GLES30.glBindVertexArray(0); hero(f, heroGl, vp, f.eye); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); if (f.dino) dino(f, vp, f.eye, false)
+        GLES30.glBindVertexArray(0); hero(f, heroGl, vp, f.eye); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); if (f.dino) dino(f, vp, f.eye)
         val p = pSolid; lit(p, f, vp, f.eye, 0f); for (l in 0..1) for (k in RunProps.ALL) { val b = k.index * 3 + l; val n = cnt[b]; if (n > 0) { if (k.thin) GLES30.glDisable(GLES30.GL_CULL_FACE); draw(if (l == 1) k.far!! else k.near!!, start[b], n); if (k.thin) GLES30.glEnable(GLES30.GL_CULL_FACE) } }; decks(f)
         lit(pRock, f, vp, f.eye, 0f); rocks(f, pRock); GLES30.glDisable(GLES30.GL_CULL_FACE)
         val w = pWater; lit(w, f, vp, f.eye, 0f); w.i1("uMirror", 5); w.f2("uView", 1f / fbW, 1f / fbH); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); calls++
         sky(f, false); GLES30.glDepthMask(true)
-        if (f.dino && shells > 0) { if (MSAA[tier] > 0) GLES30.glEnable(GLES30.GL_SAMPLE_ALPHA_TO_COVERAGE); GLES30.glEnable(GLES30.GL_CULL_FACE); dino(f, vp, f.eye, true); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glDisable(GLES30.GL_SAMPLE_ALPHA_TO_COVERAGE) }
         sparks(f, vp, f.eye, false); GLES30.glBindVertexArray(0)
     }
 

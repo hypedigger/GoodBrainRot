@@ -145,37 +145,41 @@ uniform mat4 uVp; uniform mat4 uBone[$BONES];
 mat4 bones() { vec3 w = aW.xyz / max(aW.x + aW.y + aW.z, 1e-3);  return uBone[int(aB.x * 255.0 + 0.5)] * w.x + uBone[int(aB.y * 255.0 + 0.5)] * w.y + uBone[int(aB.z * 255.0 + 0.5)] * w.z; }
 """
     fun dinoShadowVs() = HEAD + SKINNED + "void main() { gl_Position = uVp * bones() * vec4(aP, 1.0); }"
-    /** [aN].w : longueur du duvet ; [aD] : son sens (xyz) et la sorte de matière. [shell] : les couches de duvet, de la pointe à la racine. */
-    fun dinoVs(shell: Boolean) = HEAD + SKINNED + (if (shell) "#define SHELL\n" else "") + """
-uniform vec4 uDrag; uniform float uShells; uniform float uTall; out vec3 vP; out vec3 vN; out vec3 vO; out vec4 vC; out vec3 vT; out vec2 vH; flat out float vK;
-void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 n = normalize(R * aN.xyz); vec3 p = (B * vec4(aP, 1.0)).xyz; float len = max(aN.w, 0.0) * 0.24 * uTall; float h = 0.0; vec3 t = n;
-#ifdef SHELL
-  h = (uShells - float(gl_InstanceID)) / uShells; vec3 b = normalize(R * (aD.xyz + vec3(1e-4))) * 0.95 + uDrag.xyz; p += (n * h * (1.0 - 0.25 * h) + b * h * h) * len + n * 0.006; t = normalize(n * (1.0 - 0.4 * h) + b * 1.8 * h);
-#endif
-  vP = p; vN = n; vO = aP; vC = aC; vT = t; vH = vec2(h, len); vK = floor(aD.w * 127.0 + 0.5); gl_Position = uVp * vec4(p, 1.0); }
+    /** [aN].w : à quel point la peau est cuirassée ; [aD] : la normale au repos et la sorte de matière. */
+    fun dinoVs() = HEAD + SKINNED + """
+out vec3 vP; out vec3 vN; out vec3 vO; out vec3 vNo; out vec4 vC; out float vPl; out mat3 vR; flat out float vK;
+void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 p = (B * vec4(aP, 1.0)).xyz; vP = p; vN = R * aN.xyz; vO = aP; vNo = aD.xyz; vC = aC; vPl = aN.w; vR = R; vK = floor(aD.w * 127.0 + 0.5); gl_Position = uVp * vec4(p, 1.0); }
 """
-    fun dinoFs(shell: Boolean, soft: Boolean, near: Int) = HEAD + defs(soft, false, near) + (if (shell) "#define SHELL\n" else "") + AIR + LIGHT + """
-in vec3 vP; in vec3 vN; in vec3 vO; in vec4 vC; in vec3 vT; in vec2 vH; flat in float vK; uniform sampler2DArray uTex; uniform sampler3D uDown; uniform float uShells; uniform vec4 uLook; uniform float uFlash; out vec4 o;
+    fun dinoFs(soft: Boolean, fine: Boolean, near: Int) = HEAD + defs(soft, fine, near) + AIR + LIGHT + """
+in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vNo; in vec4 vC; in float vPl; in mat3 vR; flat in float vK; uniform sampler2DArray uTex; uniform vec4 uLook; out vec4 o;
+/** Une balafre de a à b, vue de côté : 1 au milieu. */
+float scar(vec2 p, vec2 a, vec2 b, float w) { vec2 d = b - a; float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0); return smoothstep(w * (1.0 - 0.7 * abs(2.0 * t - 1.0)), 0.0, length(p - a - d * t)); }
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); vec3 base = lin(vC.rgb); vec3 dif; vec3 sp; float nv = clamp(dot(g, v), 0.0, 1.0);
-#ifdef SHELL
-  if (vH.y < 0.004) discard; vec3 qx = dFdx(vO); vec3 qy = dFdy(vO); float fine = max(min(length(qx), length(qy)), 0.35 * max(length(qx), length(qy))) * 2.5 * 64.0; vec2 f = textureLod(uDown, vO * 2.5, clamp(log2(max(fine, 1e-3)), 0.0, 3.0)).rg; float tuft = texture(uDown, vO * 0.62 + 0.37).r; float h = vH.x / (0.46 + 0.26 * f.g + 0.50 * tuft); float far = smoothstep(0.018, 0.045, length(fwidth(vO)));
-  float e = f.r - (0.14 + 0.60 * h) + 0.07 * (14.0 / uShells - 1.0) + 0.06 * far; float a = clamp(e / max(fwidth(f.r), 0.05) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
-#ifdef NOCOVER
-  if (a < 0.45) discard;
-#else
-  if (a < 0.08) discard;
+  if (vK > 2.5 && vK < 3.5) { // l'œil : ambre, pupille en fente, et la lueur des lanternes au fond
+    vec3 q = normalize(vC.rgb * 2.0 - 1.0); vec2 p = vec2(q.x, q.y) - (vO.x > 0.0 ? uLook.xy : uLook.zw); float r = length(p); float side = step(0.0, q.z); float an = atan(p.y, p.x);
+    float fib = 0.5 + 0.5 * sin(an * 34.0 + 3.0 * sin(an * 7.0)); vec3 iris = mix(vec3(0.95, 0.50, 0.07), vec3(0.46, 0.13, 0.015), smoothstep(0.16, 0.74, r)) * (0.72 + 0.40 * fib);
+    float slit = length(vec2(p.x / 0.135, p.y / 0.60)); float pup = smoothstep(1.12, 0.90, slit) * side; iris = mix(iris, vec3(1.25, 0.72, 0.16), smoothstep(1.9, 1.05, slit) * 0.55);
+    vec3 col = mix(vec3(0.10, 0.045, 0.02), iris, smoothstep(0.82, 0.70, r) * side); col = mix(col, vec3(0.004, 0.003, 0.003), pup);
+    light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif * 0.55 + vec3(0.42, 0.35, 0.26)); c *= 1.0 - 0.60 * smoothstep(0.15, 0.62, q.y); vec2 h1 = q.xy - vec2(-0.24, 0.26); c += vec3(1.0, 0.84, 0.58) * smoothstep(0.13, 0.06, length(h1)) * 1.3 * side + sp * 0.30; o = leave(fog(c, vP), 1.0); return; }
+  if (vK > 5.5) { // dents, griffes, cornes : de l'os mat, strié dans la longueur
+    float st = texture(uTex, vec3(vO.xz * 2.7 + vO.y * 0.4, 7.0)).r; light(vP, g, g, v, vC.a, 0.34, 0.35, dif, sp); vec3 c = base * dif * (0.62 + 0.62 * st) + sp * 0.035 + uSkyC * pow(1.0 - nv, 3.0) * 0.25 * vC.a * base; o = leave(fog(c, vP), 1.0); return; }
+  if (vK > 3.5) { // la gueule : humide, sombre vers le fond
+    float deep = smoothstep(3.0, 4.3, vO.z); vec4 t = texture(uTex, vec3(vO.xz * 1.9, 7.0)); vec3 n = normalize(g + vec3(t.b - 0.502, 0.0, t.a - 0.502) * 0.7); light(vP, g, n, v, vC.a, 0.55, 0.40, dif, sp); vec3 c = base * dif * (0.35 + 0.75 * deep) * (0.7 + 0.5 * t.r) + sp * 0.07 * deep; o = leave(fog(c, vP), 1.0); return; }
+  // la peau : des écailles rugueuses, plus grosses et plus relevées sur le dos, posées sans étirement dans les trois plans
+  vec3 w = abs(vNo); w = w * w * w * w; w /= w.x + w.y + w.z; float hd = smoothstep(2.0, 2.7, vO.z) * smoothstep(3.0, 3.7, vO.y); float f = mix(0.78, 1.25, hd); vec4 tx = texture(uTex, vec3(vO.zy * f, 7.0)); vec4 ty = texture(uTex, vec3(vO.xz * f, 7.0)); vec4 tz = texture(uTex, vec3(vO.xy * f, 7.0)); vec4 t = tx * w.x + ty * w.y + tz * w.z;
+  vec2 sx = tx.ba - 0.502; vec2 sy = ty.ba - 0.502; vec2 sz = tz.ba - 0.502; vec3 dn = vec3(0.0, sx.y, sx.x) * w.x + vec3(sy.x, 0.0, sy.y) * w.y + vec3(sz.x, sz.y, 0.0) * w.z;
+  float pl = clamp(vPl, 0.0, 1.0); float big = 1.0;
+#ifdef FINE
+  { vec4 bx = texture(uTex, vec3(vO.zy * f * 0.31 + 0.2, 7.0)); vec4 by = texture(uTex, vec3(vO.xz * f * 0.31 + 0.2, 7.0)); big = mix(1.0, mix(bx.g, by.g, w.y), pl); vec2 u = bx.ba - 0.502; vec2 k = by.ba - 0.502; dn += (vec3(0.0, u.y, u.x) * (w.x + w.z) + vec3(k.x, 0.0, k.y) * w.y) * 1.1 * pl; }
 #endif
-  vec3 n = normalize(g + (vT - g) * 0.45); light(vP, g, n, v, vC.a, 0.05, 0.42, dif, sp); vec3 hk = normalize(uKey + v); float th = dot(vT, hk); float root = mix(mix(0.58, 1.20, smoothstep(0.0, 0.85, vH.x)), 0.90, 0.7 * far);
-  vec3 c = base * dif * root * (0.72 + 0.50 * f.g + 0.22 * (tuft - 0.4)) + base * uKeyC * pow(max(1.0 - th * th, 0.0), 12.0) * 0.20 * vC.a; c += (uSkyC * 0.9 + uKeyC * 0.30) * pow(1.0 - nv, 2.6) * (0.25 + base * 2.2) * (0.25 + vH.x) * vC.a * 0.5; o = vec4(leave(fog(c, vP), 1.0).rgb, a);
-#else
-  if (vK > 2.5 && vK < 3.5) { // œil : blanc doux, iris ambre, grande pupille, deux reflets
-    vec3 q = normalize(vC.rgb * 2.0 - 1.0); vec2 p = q.xy * 1.0 - uLook.xy * 0.42; float r = length(p); float side = step(0.0, q.z); vec3 w = vec3(0.80, 0.78, 0.72) * mix(0.55, 1.0, smoothstep(1.0, 0.35, length(q.xy))); float ir = 0.60; vec3 iris = mix(vec3(0.10, 0.042, 0.014), vec3(0.50, 0.24, 0.06), smoothstep(0.30, 0.02, abs(r - 0.42)) * (0.6 + 0.4 * sin(atan(p.y, p.x) * 23.0) * 0.4 + 0.2 * smoothstep(0.2, -0.5, p.y)));
-    vec3 col = mix(w, iris, smoothstep(ir + 0.02, ir - 0.03, r) * side); col = mix(col, vec3(0.008, 0.006, 0.010), smoothstep(uLook.w + 0.025, uLook.w - 0.025, r) * side); col *= mix(1.0, 0.62, smoothstep(ir - 0.10, ir, r) * smoothstep(ir + 0.05, ir, r) * side);
-    light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif + 0.10); float lid = smoothstep(0.10, 0.75, q.y); c *= 1.0 - 0.45 * lid; vec2 h1 = q.xy - vec2(-0.26, 0.40); vec2 h2 = q.xy - vec2(0.26, -0.24); c += vec3(1.0, 0.94, 0.84) * (smoothstep(0.20, 0.13, length(h1 * vec2(1.0, 0.85))) * 1.6 + smoothstep(0.09, 0.05, length(h2)) * 0.7) * side + sp * 0.25; o = leave(fog(c, vP), 1.0); return; }
-  float gloss = vK > 4.5 ? 0.62 : vK > 3.5 ? 0.42 : vK > 0.5 ? 0.30 : 0.10; vec2 uv = vO.zy * 1.6 + vO.x * vec2(0.9, 0.4); vec4 t = texture(uTex, vec3(uv, 7.0)); vec3 col = base * (vH.y > 0.004 ? 0.85 + 0.3 * t.r : 0.45 + 1.1 * t.r); vec3 n = g; float under = vH.y > 0.004 ? 0.72 : 1.0;
-  light(vP, g, n, v, vC.a, gloss, 0.40, dif, sp); vec3 c = col * dif * under + sp * (vK > 3.5 ? 0.12 : 0.05) + uSkyC * pow(1.0 - nv, 3.0) * 0.4 * vC.a * (0.1 + base); c += base * base * dif * 0.35 * (vK > 3.5 ? 1.0 : 0.0); o = leave(fog(c, vP), 1.0);
-#endif
+  // de grands plis de peau au cou et aux épaules
+  float fold = 0.0; { float d = vO.y * 0.75 - vO.z + 0.10 * sin(vO.y * 5.0 + vO.x * 4.0); float zone = smoothstep(0.5, 1.2, vO.z) * smoothstep(2.35, 2.0, vO.z) * smoothstep(0.75, 0.2, abs(vNo.y)); float q = d * 21.0 + 1.5 * sin(d * 6.0); fold = zone * smoothstep(0.55, 1.0, sin(q)); dn += vec3(0.0, 0.75, -1.0) * cos(q) * 0.16 * zone; }
+  // les cicatrices : une sur l'œil gauche, deux sur le museau, trois griffures au flanc
+  float sc = 0.0; if (vO.x > 0.0) { sc = max(scar(vO.zy, vec2(3.40, 4.86), vec2(3.66, 3.98), 0.045), max(scar(vO.zy, vec2(0.75, 3.15), vec2(0.20, 2.35), 0.05), max(scar(vO.zy, vec2(0.98, 3.10), vec2(0.42, 2.25), 0.055), scar(vO.zy, vec2(1.20, 2.98), vec2(0.66, 2.20), 0.045)))); } else sc = max(scar(vO.zy, vec2(3.70, 4.62), vec2(4.18, 4.02), 0.050), scar(vO.zy, vec2(3.92, 4.62), vec2(4.32, 4.10), 0.040)); sc *= smoothstep(0.25, 0.60, abs(vNo.x));
+  vec3 no = normalize(vNo + dn * 1.75 * (1.0 - 0.6 * sc)); vec3 n = normalize(vR * no); float ao = vC.a * mix(0.42, 1.0, t.g) * mix(0.62, 1.0, big) * (1.0 - 0.45 * fold);
+  vec3 col = base * (0.62 + 1.15 * t.r) * mix(0.72, 1.0, big); col = mix(col, vec3(0.30, 0.17, 0.115) * (0.7 + 0.5 * t.r), sc * 0.72);
+  light(vP, g, n, v, ao, 0.20, 0.22, dif, sp); vec3 c = col * dif + sp * 0.055 * t.r; c += uSkyC * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0) * 0.55 * ao * (0.10 + base); o = leave(fog(c, vP), 1.0);
 }
 """
     // ------------------------------------------------------------------ lueurs, flammes, poussière, rais
