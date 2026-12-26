@@ -346,11 +346,11 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
             // un geste : la patte quitte le sol et suit le corps ; dressé, les pattes de devant se replient d'elles-mêmes
             val own = p.w > 0f; M4.copy(body, a); M4.move(a, (r[2][0] + (if (own) p.x else -0.02f)) * s - bp[0], (if (own) p.y else 0.15f) - bp[1], r[2][2] + (if (own) p.z else 0.07f) - bp[2]); M4.rx(a, if (own) p.pitch else 58f); M4.blend(c, a, smooth(0f, 1f, lifted), size)
         }
-        if (lifted > 0.001f) {
+        run {
             // jamais plus loin que la patte n'est longue
             M4.point(c, 0f, r[2][1], 0f, k); val tx = k[0]; val ty = k[1]; val tz = k[2]; M4.point(body, r[0][0] * s - bp[0], r[0][1] - bp[1], r[0][2] - bp[2], k); val ex = tx - k[0]; val ey = ty - k[1]; val ez = tz - k[2]; val e = sqrt(ex * ex + ey * ey + ez * ez)
             fun part(o: FloatArray, p2: FloatArray) = sqrt((o[0] - p2[0]) * (o[0] - p2[0]) + (o[1] - p2[1]) * (o[1] - p2[1]) + (o[2] - p2[2]) * (o[2] - p2[2]))
-            val most = (part(r[0], r[1]) + part(r[1], r[2])) * size * 0.985f; if (e > most) { val g = most / e - 1f; c[12] += ex * g; c[13] += ey * g; c[14] += ez * g }
+            val most = (part(r[0], r[1]) + part(r[1], r[2])) * size * (if (lifted > 0.001f || gait < 0.3f) 0.985f else 1.10f); if (e > most) { val g = most / e - 1f; c[12] += ex * g; c[13] += ey * g; c[14] += ez * g }
         }
         skin(Bones.leg(i, 2), c, u)
         M4.point(c, 0f, r[2][1], 0f, k)

@@ -47,6 +47,13 @@ def render(n, icon, fov):
     return [(k, Image.open(io.BytesIO(base64.b64decode(d)))) for k, d in re.findall(r'<i id="([\w.-]+)">data:image/png;base64,([^<]+)</i>', r.stdout)]
 
 
+def icons():
+    """The shots named after a species, on nothing, cut square and saved at the size of the other choosers' pictures."""
+    for k, i in render(1152, True, 0.42):
+        if k in ("dra", "ban"): i.convert("RGBA").resize((288, 288), Image.LANCZOS).save(ROOT / f"app/src/main/res/drawable-nodpi/dino_pick_{k}.webp", quality=90, method=6); print("icon", k)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["icon"]: sys.exit(icons())
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 460; cols = int(sys.argv[3]) if len(sys.argv) > 3 else 4; ims = [(k, i.convert("RGB")) for k, i in render(n, False, 0.42)]
     s = Image.new("RGB", (cols * n, (len(ims) + cols - 1) // cols * n)); [s.paste(im, (i % cols * n, i // cols * n)) for i, (_, im) in enumerate(ims)]; s.save(DIR / sys.argv[1], quality=90); print([k for k, _ in ims])

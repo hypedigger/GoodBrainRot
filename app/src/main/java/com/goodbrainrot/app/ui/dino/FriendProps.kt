@@ -23,16 +23,16 @@ internal class FriendProps {
 
     init {
         val b = MB(); val r = java.util.Random(9)
-        val autumn = listOf(rgb(0xD9793A), rgb(0xE8A93F), rgb(0xB9512F), rgb(0xC9983A), rgb(0x9A6B34), rgb(0xE08E52))
-        fun blade(c: FloatArray, len: Float) { val d = autumn[2]; b.paintMix(c, d, 0.18f * r.nextFloat(), 0.86f + 0.14f * r.nextFloat()); b.leaf(len, len * 0.30f, 0.30f, 0.22f) }
+        val autumn = listOf(rgb(0xE8873F), rgb(0xF4BE4C), rgb(0xCC5A34), rgb(0xE2AC48), rgb(0xB98544), rgb(0xF09C5E))
+        fun blade(c: FloatArray, len: Float) { val d = autumn[2]; b.paintMix(c, d, 0.18f * r.nextFloat(), 0.86f + 0.14f * r.nextFloat()); b.leaf(len, len * 0.40f, 0.22f, 0.30f) }
         // ---- le tas : un dôme de feuilles couchées, les unes sur les autres
         b.mat(0.05f) {
-            b.paint(rgb(0x8A5A2E), 0.8f); b.pebble(0f, 0.03f, 0f, 0.40f, 0.20f, 0.36f, 12, 24, 2f)
-            for (i in 0 until 230) { val u = (i + 0.5f) / 230f; val a = i * 2.39996f; val h = 1f - u; val q = sqrt(1f - h * h) * (1f + 0.10f * (r.nextFloat() - 0.5f)); val x = cos(a) * q * 0.47f; val z = sin(a) * q * 0.42f; val y = 0.030f + 0.235f * h
-                b.push(); b.translate(x, y, z); b.rotate(-a * 180f / PI.toFloat() + 90f + (r.nextFloat() - 0.5f) * 110f, 0f, 1f, 0f); b.rotate(62f + 30f * u + (r.nextFloat() - 0.5f) * 34f, 1f, 0f, 0f); b.rotate((r.nextFloat() - 0.5f) * 60f, 0f, 1f, 0f); b.translate(0f, -0.07f, 0f); blade(autumn[r.nextInt(autumn.size)], 0.17f + 0.06f * r.nextFloat()); b.pop() }
+            b.paint(rgb(0x8A5A2E), 0.8f); b.pebble(0f, 0.02f, 0f, 0.42f, 0.30f, 0.38f, 12, 24, 2f)
+            for (i in 0 until 230) { val u = (i + 0.5f) / 230f; val a = i * 2.39996f; val h = 1f - u; val q = sqrt(1f - h * h) * (1f + 0.10f * (r.nextFloat() - 0.5f)); val x = cos(a) * q * 0.47f; val z = sin(a) * q * 0.42f; val y = 0.030f + 0.315f * h
+                b.push(); b.translate(x, y, z); b.rotate(-a * 180f / PI.toFloat() + 90f + (r.nextFloat() - 0.5f) * 220f, 0f, 1f, 0f); b.rotate(86f - 34f * u * u + (r.nextFloat() - 0.5f) * 40f, 1f, 0f, 0f); b.rotate((r.nextFloat() - 0.5f) * 50f, 0f, 1f, 0f); b.translate(0f, -0.09f, 0f); blade(autumn[r.nextInt(autumn.size)], 0.17f + 0.06f * r.nextFloat()); b.pop() }
         }
         heap = b.build(); b.clear()
-        leaf = autumn.take(4).map { c -> b.mat(0.05f) { b.translate(0f, -0.085f, 0f); b.paint(c); b.leaf(0.17f, 0.055f, 0.35f, 0.25f) }; b.build().also { b.clear() } }
+        leaf = autumn.take(4).map { c -> b.mat(0.05f) { b.translate(0f, -0.085f, 0f); b.paint(c); b.leaf(0.17f, 0.068f, 0.30f, 0.30f) }; b.build().also { b.clear() } }
 
         // ---- le baquet : des douves de bois clair, deux cercles de laiton mat, et l'intérieur
         val oak = rgb(0xD9A468); val dark = rgb(0xB57F46); val brass = rgb(0xC79A4A); val inside = rgb(0xA8743F); val n = 26
