@@ -14,7 +14,7 @@ internal class ArenaAir { @Volatile var place = 0; @Volatile var dim = 0f; @Vola
  * chaque animal) ; derrière, les accessoires d'un pouvoir, posés sur l'image par [CUES] ; au fond, la clairière et une toute
  * petite assemblée qui ne se manifeste que pour ce qui le mérite. Sons : scripts/make_arena_sounds.py (« ar_… »).
  */
-internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 0.84f) {
+internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 0.92f) {
     companion object {
         const val PREFIX = "ar_"
         const val MINE = -1; const val FOE = 1
@@ -36,19 +36,19 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
         val CUES: Map<Power, List<Cue>> = Power.entries.associateWith { p ->
             val h = p.hit
             when (p) {
-                Power.START -> listOf(one(0.30f, "spin_1", 0.85f), one(0.70f, "spin_2", 0.95f, 1.05f), any(h, "hit", 5, 1f, 0.92f, TOUCHED), any(h, "bounce", 3, 0.7f, 1f, TOUCHED))
+                Power.START -> listOf(one(0.30f, "spin_1", 0.85f), one(0.70f, "spin_2", 0.95f, 1.05f), any(h, "hit", 5, 0.95f, 0.92f, TOUCHED), any(h + 0.09f, "bounce", 3, 0.45f, 1f, TOUCHED))
                 Power.LETTERS -> listOf(*three { one(0.49f + 0.21f * it, "pop_${it + 1}", 0.80f) }, *three { one(h - 0.42f + 0.21f * it, "block_${it + 1}", 0.85f, 1f, TOUCHED) }, any(h, "hit", 5, 0.75f, 1f, TOUCHED))
-                Power.NUMBERS -> listOf(*three { one(h - 1.38f + 0.50f * it, "fall_${it + 1}", 0.75f) }, *three { one(h - 1.0f + 0.50f * it, "slab_${it + 1}", 0.78f + 0.08f * it) }, *three { any(h - 1.0f + 0.50f * it, "hit", 5, 0.60f, 1f, TOUCHED) })
+                Power.NUMBERS -> listOf(*three { one(h - 1.38f + 0.50f * it, "fall_${it + 1}", 0.75f) }, *three { one(h - 1.0f + 0.50f * it, "slab_${it + 1}", 0.78f + 0.08f * it) }, *three { any(h - 0.98f + 0.50f * it, "hit", 5, 0.42f, 1f, TOUCHED) })
                 Power.RAINBOW -> listOf(one(0.10f, "rainbow", 0.85f), one(0.62f, "slide", 0.90f), boom(h, 0.95f), any(h + 0.62f, "land", 4, 0.80f))
                 Power.SHAPES -> listOf(*three { one(0.08f + 0.08f * it, "hoop_${it + 1}", 0.55f, 1f + 0.08f * it) }, any(0.62f, "swing", 4, 0.45f), *three { one(h - 0.20f + 0.10f * it, "clack_${it + 1}", 0.85f, 1f, TOUCHED) }, any(h + 0.05f, "land", 4, 0.5f, 1.1f, MISSED))
                 Power.TWINS -> listOf(any(0.30f, "poof", 2, 0.80f), any(0.48f, "poof", 2, 0.80f, 1.12f), any(0.66f, "poof", 2, 0.70f, 1.25f), any(h - 0.60f, "swing", 4, 0.5f), any(h - 0.42f, "hit", 5, 0.75f, 1.05f, TOUCHED), any(h - 0.21f, "hit", 5, 0.82f, 1f, TOUCHED), any(h, "hit", 5, 1f, 0.92f, TOUCHED), any(h, "bounce", 3, 0.6f, 1f, TOUCHED))
-                Power.SHOUT -> listOf(one(0.12f, "inhale", 0.75f), Cue(0.90f, "shout", 0, 1f, 1f, ALWAYS, true), any(h, "miss", 3, 0.7f, 0.9f))
+                Power.SHOUT -> listOf(one(0.12f, "inhale", 0.75f), Cue(0.90f, "shout", 0, 1f, 1f, ALWAYS, true), any(h, "miss", 3, 0.42f, 0.9f))
                 Power.GIANT -> listOf(one(0.23f, "grow", 0.85f), any(1.20f, "thud", 3, 0.90f), boom(h, 1f), one(1.98f, "shrink", 0.75f), any(h + 0.95f, "land", 4, 0.75f, 1f, TOUCHED))
                 Power.BUMPER -> listOf(one(0.02f, "fall_1", 0.65f), any(0.35f, "land", 4, 0.90f, 0.85f), one(0.54f, "honk", 0.80f), one(0.98f, "motor", 0.85f), any(h, "bump", 2, 0.95f, 1f, TOUCHED), any(h + 0.85f, "land", 4, 0.75f, 1f, TOUCHED))
                 Power.DINO -> listOf(any(0.18f, "thud", 3, 0.75f, 0.92f), one(0.62f, "dino", 0.95f), one(1.27f, "lick", 0.95f, 1f, TOUCHED), any(1.32f, "miss", 3, 0.7f, 1f, MISSED))
                 Power.FLOWER -> listOf(one(0.12f, "flower", 0.90f))
                 Power.DANCE -> List(6) { one(0.15f + 0.27f * it, "dance_${it + 1}", 0.85f) }
-                Power.GLOBE -> listOf(one(0.06f, "fall_2", 0.7f, 0.9f), any(0.42f, "thud", 3, 0.80f), one(0.70f, "bigroll", 0.95f), one(h, "squash", 0.90f, 1f, TOUCHED), one(h + 0.56f, "unsquash", 0.80f, 1f, TOUCHED))
+                Power.GLOBE -> listOf(one(0.06f, "fall_2", 0.7f, 0.9f), any(0.42f, "thud", 3, 0.80f), one(0.70f, "bigroll", 0.72f), one(h, "squash", 0.85f, 1f, TOUCHED), one(h + 0.56f, "unsquash", 0.80f, 1f, TOUCHED))
                 Power.FOAM -> listOf(one(0.06f, "helmet", 0.70f), one(0.46f, "hose", 0.95f), any(h, "poof", 2, 0.6f, 1f, TOUCHED))
                 Power.HUG -> listOf(*Array(5) { any(0.32f + 0.12f * it, "light", 5, 0.75f) }, one(h - 0.01f, "hug", 0.95f, 1f, TOUCHED), any(h, "miss", 3, 0.7f, 1f, MISSED), *three { any(1.80f + 0.12f * it, "light", 5, 0.6f) })
                 Power.LULLABY -> List(4) { one(0.09f + 0.36f * it, "lull_${it + 1}", 0.90f) }
@@ -87,7 +87,7 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
             Ev.CAST -> { play(now, "cast", 2, 0.72f, q, P_MID); if (gap("voice$s", now, 300)) after(now, 40, "${k.key}_3", 0.55f * loud(k), q, P_MID); if (e.timing == Timing.PERFECT) shot(now, "perfect", 0.72f, 1f, P_MID) }
             Ev.POWER -> { crowd(now, 0.4f + e.value); if (gap("voice$s", now, 500)) after(now, 180, pick(k.key, 2), 0.60f * loud(k), q, P_MID) }
             Ev.WAKE -> voice(now, s, k, 0, 0.45f)
-            Ev.OUT -> { play(now, "bounce", 3, 0.95f, q, P_BIG); if (gap("voice$s", now, 200)) after(now, 120, "${k.key}_3", 0.70f * loud(k), q, P_MID); crowd(now, 1.6f) }
+            Ev.OUT -> { play(now, "bounce", 3, 0.66f, q, P_BIG); if (gap("voice$s", now, 200)) after(now, 120, "${k.key}_3", 0.70f * loud(k), q, P_MID); crowd(now, 1.6f) }
             else -> {}
         }
     }
