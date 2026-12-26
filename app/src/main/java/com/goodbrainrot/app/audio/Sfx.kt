@@ -189,6 +189,8 @@ object Sfx {
         "sl_amb_0" to R.raw.sfx_sl_amb_0, "sl_amb_1" to R.raw.sfx_sl_amb_1, "sl_amb_2" to R.raw.sfx_sl_amb_2, "sl_amb_3" to R.raw.sfx_sl_amb_3, "sl_grapes" to R.raw.sfx_sl_grapes,
         "sl_bomb_1" to R.raw.sfx_sl_bomb_1, "sl_bomb_2" to R.raw.sfx_sl_bomb_2, "sl_drill" to R.raw.sfx_sl_drill, "sl_turn" to R.raw.sfx_sl_turn, "sl_bounce_1" to R.raw.sfx_sl_bounce_1,
         "sl_bounce_2" to R.raw.sfx_sl_bounce_2, "sl_bounce_3" to R.raw.sfx_sl_bounce_3, "sl_whirl" to R.raw.sfx_sl_whirl,
+        // Le lancer du yéti et les Gommimaux (scripts/make_yeti_jelly_sounds.py)
+        *com.goodbrainrot.app.ui.toss.TossSound.entries(), *com.goodbrainrot.app.ui.jelly.JellySfx.entries(),
         // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
         "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
         "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,
