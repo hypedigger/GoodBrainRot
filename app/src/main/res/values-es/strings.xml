@@ -28,6 +28,13 @@
     <string name="boat_btn_drift">Derrapa</string>
     <string name="boat_dpad_desc">Cruceta: izquierda y derecha</string>
     <string name="boat_btn_drift_desc">Botón Derrapa: mantén para derrapar, suelta para el turbo</string>
+    <string name="boat_place_desc">Puesto: %1$d de %2$d</string>
+    <string name="boat_lap_desc">Vuelta %1$d de %2$d</string>
+    <string name="boat_item_desc">Botón del bonus</string>
+    <string name="boat_place_1">¡Primer puesto!</string>
+    <string name="boat_place_2">¡Segundo puesto!</string>
+    <string name="boat_place_3">¡Tercer puesto!</string>
+    <string name="boat_place_4">¡Cuarto puesto!</string>
     <string name="activity_stars">Lluvia de estrellas</string>
     <string name="activity_jump">La rana saltarina</string>
     <string name="activity_toss">El lanzamiento del yeti</string>
