@@ -75,7 +75,8 @@ class PinWorldTest {
         val at = listOf(0.45f, 0.65f, 0.85f, 1.0f).map { k ->
             val w = PinWorld(PinTable.of(PinTheme.LAGOON, PinRules.MIDDLE), PinRules.MIDDLE, 3); val f = w.flippers[0]; val b = w.balls[0]; val a = f.angle(0f); val d = Flipper.BASE + PinWorld.R + 0.01f
             b.inLane = false; b.x = f.x + k * Flipper.LEN * cos(a) - d * sin(a); b.y = f.y + k * Flipper.LEN * sin(a) + d * cos(a); b.vx = 0f; b.vy = 0f
-            w.flip(-1, true); repeat(12) { w.step(1f / 60f) }
+            // read when the flipper has finished rising: later the ball has already bounced off something else
+            w.flip(-1, true); var n = 0; while (f.k < 1f && n++ < 120) w.step(1f / 600f)
             println("PIN struck at $k: direction ${"%.0f".format(Math.toDegrees(kotlin.math.atan2(b.vy, b.vx).toDouble()))} degrees, speed ${"%.1f".format(b.speed)}")
             assertTrue("too weak: ${b.speed}", b.speed > 14f); kotlin.math.atan2(b.vy, b.vx)
         }
@@ -86,7 +87,7 @@ class PinWorldTest {
         val w = PinWorld(PinTable.of(PinTheme.LAGOON, PinRules.BIG), PinRules.BIG, 9); var saved = 0; var lost = 0
         repeat(60 * 400) {
             if (w.waiting) { w.pulling = true; w.step(0.02f); w.release() }
-            for (b in w.balls) if (!b.inLane && !b.gone) { b.x = w.table.center; b.y = 1f; b.vx = 0f; b.vy = -5f }
+            for (b in w.balls) if (!b.inLane && !b.gone && b.y > 1f) { b.x = w.table.center; b.y = 1f; b.vx = 0f; b.vy = -5f }   // dropped between the flippers, then left to fall
             w.step(1f / 60f); while (w.events.isNotEmpty()) when (w.events.removeFirst()) { is PinEvent.Saved -> saved++; is PinEvent.Lost -> lost++; else -> {} }
         }
         assertTrue(w.over); assertEquals(3, lost); assertEquals("each ball is given back once", 3, saved)
