@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_hands">Without touching the screen</string>
+    <string name="bubbles_hands_sub">Stand the phone up, hands in the air!</string>
+    <string name="bubbles_hands_place">Stand the phone up, take two steps back and pop both bubbles with your hands</string>
+    <string name="bubbles_hands_dark">It is dark in here: switch on a light</string>
+    <string name="bubbles_hands_moved">The phone is moving: lean it against something steady</string>
+    <string name="bubbles_hands_busy">The camera is not answering. You can play with your finger.</string>
+    <string name="bubbles_hands_finger">Play with a finger</string>
+    <string name="bubbles_hands_why">To pop the bubbles without touching the screen, the app watches your child\'s movements with the front camera. The picture stays on this phone: it shows your child their reflection and the movements of their hands. It is never saved and never sent.</string>
+</resources>

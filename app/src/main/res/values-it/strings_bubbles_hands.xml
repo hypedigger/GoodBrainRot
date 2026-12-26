@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_hands">Senza toccare lo schermo</string>
+    <string name="bubbles_hands_sub">Telefono in piedi, mani in alto!</string>
+    <string name="bubbles_hands_place">Metti il telefono in piedi, fai due passi indietro e scoppia le due bolle con le mani</string>
+    <string name="bubbles_hands_dark">È buio: accendi una luce</string>
+    <string name="bubbles_hands_moved">Il telefono si muove: appoggialo bene</string>
+    <string name="bubbles_hands_busy">La fotocamera non risponde. Puoi giocare con il dito.</string>
+    <string name="bubbles_hands_finger">Giocare con il dito</string>
+    <string name="bubbles_hands_why">Per scoppiare le bolle senza toccare lo schermo, l\'app osserva i gesti del bambino con la fotocamera anteriore. L\'immagine resta su questo telefono: mostra al bambino il suo riflesso e il movimento delle mani. Non viene mai salvata né inviata.</string>
+</resources>

@@ -203,7 +203,7 @@ private class BubAnim(var lay: BubLayout, val score: Int, val record: Boolean, v
 }
 
 @Composable
-internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, onReplay: () -> Unit, onBack: () -> Unit) {
+internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, hands: HandsPlay? = null, onReplay: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
@@ -401,6 +401,12 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
 
         GlossButton(stringResource(R.string.replay), true, lay.replayCx, lay.replayCy, lay.replayW, lay.replayH, anim, T_BUTTONS, onReplay)
         GlossButton(stringResource(R.string.back), false, lay.backCx, lay.backCy, lay.backW, lay.backH, anim, T_BUTTONS + 0.12f, onBack)
+        if (hands != null) {
+            // sans toucher l'écran : agiter la main sur « Rejouer »
+            val l = lay.replayCx - lay.replayW / 2f; val t = lay.replayCy - lay.replayH / 2f
+            DisposableEffect(hands, l, t, ox, oy) { hands.key = androidx.compose.ui.geometry.Rect(l + ox, t + oy - lay.replayH * 0.4f, l + ox + lay.replayW, t + oy + lay.replayH); onDispose { hands.key = null } }
+            HandsReplay(hands, (anim.tEnd * 1000f).toLong() + 1600L, Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }.size(with(density) { lay.replayW.toDp() }, with(density) { lay.replayH.toDp() }), onReplay)
+        }
         BubbleBackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_hands">Sin tocar la pantalla</string>
+    <string name="bubbles_hands_sub">¡Teléfono de pie, manos en el aire!</string>
+    <string name="bubbles_hands_place">Pon el teléfono de pie, da dos pasos atrás y explota las dos burbujas con las manos</string>
+    <string name="bubbles_hands_dark">Está oscuro: enciende una luz</string>
+    <string name="bubbles_hands_moved">El teléfono se mueve: apóyalo bien</string>
+    <string name="bubbles_hands_busy">La cámara no responde. Puedes jugar con el dedo.</string>
+    <string name="bubbles_hands_finger">Jugar con el dedo</string>
+    <string name="bubbles_hands_why">Para explotar las burbujas sin tocar la pantalla, la aplicación observa los gestos de su hijo o hija con la cámara delantera. La imagen se queda en este teléfono: le muestra su reflejo y el movimiento de sus manos. Nunca se guarda ni se envía.</string>
+</resources>

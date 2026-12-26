@@ -81,6 +81,8 @@ object HighScores {
 
     object Games {
         const val BUBBLES = "bubbles"
+        /** Les bulles éclatées en l'air, devant la caméra : ni la même taille, ni les mêmes gestes, donc ses records à elles. */
+        const val BUBBLES_HANDS = "bubbles_hands"
         const val STARS = "stars"
         const val JUMP = "jump"
         const val TOSS = "toss"
@@ -115,6 +117,6 @@ object HighScores {
         const val JELLY_CALM = "jelly_calm"
         /** Drôles d'enquêtes : le plus de phrases lues sans aide dans une affaire. */
         const val SLEUTH = "sleuth"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE)
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS)
     }
 }
