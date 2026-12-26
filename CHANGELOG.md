@@ -1,5 +1,20 @@
 # Nouveautés — GoodBrainRot
 
+## 9.1 — 2026-12-26
+- **Turbo Bateau, la course :** trois adversaires au départ, à trois allures au choix. Des caisses flottantes donnent un bonus à garder pour le bon moment, et un départ bien calculé fait bondir le bateau.
+- **À l'arrivée :** ta place, ton temps, tes pièces et le bouton pour rejouer. Les meilleurs temps sont gardés pour chaque enfant, avec leur date.
+
+## 9.0 — 2026-12-26
+- **Balai volant, un vrai jeu d'action :** plus de questions en plein vol. À la place, trois arches de pouvoir : l'aimant qui attire les étoiles, le balai géant qui traverse tout et le turbo. La meilleure est toujours la plus difficile à atteindre.
+- **Le vol du dragon :** plus de questions non plus, et un parcours différent à chaque vol. Des cerfs-volants de fête passent dans le ciel : enflammés à la suite, ils rapportent jusqu'à trois fois plus de points. Les records sont gardés avec leur date.
+- **Trophées :** une carte réunit les étoiles et les records du dragon.
+- **Plus solide :** la maison, les costumes, le miroir magique et le perroquet ne peuvent plus fermer l'application sur une image en retard.
+
+## 8.9 — 2026-12-26
+- **Nouveau, les arbres :** cinquante arbres en photo, dans « Reconnais » et dans « Apprends » : le chêne, le baobab, le cerisier du Japon, le séquoia… Leurs noms sont dits en cinq langues.
+- **Reconnais :** la tuile « Tout mélangé » termine la dernière ligne, sans trou à côté.
+- **Updater 1.4 :** sur un téléphone couché, le bouton « Mettre à jour » se voit tout de suite, sans faire défiler.
+
 ## 8.8 — 2026-12-26
 - **BrainRot en zombie :** sept touches de suite sur BrainRot à l'accueil la changent en zombie, avec ses bruits de prout. Sept autres la guérissent. Ses costumes s'ouvrent maintenant avec le cintre, à part.
 - **Options, qualité de l'image :** Mollo pour une tablette lente, Normal qui s'adapte tout seul, HD pour un appareil puissant. Le choix vaut pour tous les jeux en 3D.

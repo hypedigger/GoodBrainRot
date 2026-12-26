@@ -17,6 +17,7 @@
     <string name="credits_model">%1$s (for the model)</string>
     <string name="credits_animals">Photos of animals</string>
     <string name="credits_flowers">Photos of flowers</string>
+    <string name="credits_trees">Photos of trees</string>
     <string name="credits_vehicles">Photos of vehicles</string>
     <string name="credits_dinos">Pictures of dinosaurs</string>
     <string name="credits_flags">Flags</string>

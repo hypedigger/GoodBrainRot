@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 
 /** Ce que le jeu annonce à l'écran (sons, voix, repères). */
 internal class WingEvent(val type: Int, val n: Int = 0, val v: Float = 0f) {
-    companion object { const val ORB = 0; const val RING = 1; const val HARD = 2; const val BUMP = 3; const val LIGHT = 4; const val LIFT = 5; const val ASK = 6; const val RIGHT = 7; const val WRONG = 8; const val FRIEND = 9; const val MELT = 10; const val NEAR_PERCH = 11; const val LANDED = 12; const val BEACON = 13; const val DONE = 14; const val FIRE = 15; const val STROKE = 16; const val THUNDER = 17; const val RUMBLE = 18; const val MOMENT = 19; const val CAGE = 20 }
+    companion object { const val ORB = 0; const val RING = 1; const val HARD = 2; const val BUMP = 3; const val LIGHT = 4; const val LIFT = 5; const val KITE = 6; const val FLOCK = 7; const val FRIEND = 9; const val MELT = 10; const val NEAR_PERCH = 11; const val LANDED = 12; const val BEACON = 13; const val DONE = 14; const val FIRE = 15; const val STROKE = 16; const val THUNDER = 17; const val RUMBLE = 18; const val MOMENT = 19; const val CAGE = 20 }
 }
 
 /** Une perle de lumière ; [got] : 0 libre, sinon le temps depuis qu'elle file vers le dragon. */
@@ -23,62 +23,58 @@ internal class Orb(val t: Float, val x: Float, val y: Float) { var got = 0f; var
 internal class Hoop(val t: Float, val x: Float, val y: Float, val r: Float, val hard: Boolean) { var state = 0; var age = 0f }
 internal class Draft(val t: Float, val x: Float, val y: Float, val r: Float) { var used = false }
 /** À allumer, à faire fondre ou à libérer d'un souffle. */
-internal class Target(val kind: Int, val t: Float, val x: Float, val y: Float, val r: Float, val id: Int) { var heat = 0f; var done = false; var age = 0f; var told = false; var row: Row? = null; var at = 0; var full = 1f
-    companion object { const val TORCH = 0; const val ICE = 1; const val FRIEND = 2 } }
+internal class Target(val kind: Int, var t: Float, var x: Float, var y: Float, val r: Float, val id: Int) { var way: KiteWay? = null; var heat = 0f; var done = false; var age = 0f; var told = false; var row: Row? = null; var at = 0; var full = 1f
+    companion object { const val TORCH = 0; const val ICE = 1; const val FRIEND = 2; const val KITE = 3 } }
+/** Comment vole un cerf-volant de fête, autour de ([ox], [oy]) sur le chemin : il se balance, tourne, monte et descend, ou file devant le dragon. */
+internal class KiteWay(val flock: Int, val sort: Int, val t0: Float, val ox: Float, val oy: Float, val amp: Float, val rate: Float, val phase: Float, val hue: Int) { var ran = 0f; var lean = 0f; var popped = false
+    companion object { const val SWAY = 0; const val ROUND = 1; const val RISE = 2; const val RUN = 3; const val HUES = 4 } }
 /** Un obstacle debout : pilier, tronc, rocher (ovale vu de dessus) ou poutre. */
 internal class Block(val t: Float, val x: Float, val y0: Float, val y1: Float, val rx: Float, val rt: Float)
-/** Une question : ce qui est demandé et ce que portent les portes. */
-internal class Ask(val kind: Int, val a: Int, val b: Int, val signs: List<String>, val right: Int) {
-    companion object { const val NUMBER = 0; const val LETTER = 1; const val SUM = 2 } }
-internal class Gates(val t: Float, val y: Float, val xs: FloatArray, val scale: Float, val ask: Ask) { var asked = false; var chosen = -1; var passed = false; var age = 0f }
-
-internal object WingQuiz {
-    const val LATIN = "ABCDEFGHIJKLMNOPRSTUVZ"; const val CYRILLIC = "АБВГДЕЖЗИКЛМНОПРСТУФХЧШЭЮЯ"
-    /** Trois lettres côte à côte ne doivent jamais former un mot : pas de voyelle au milieu. */
-    const val VOWELS = "AEIOUYАЕИОУЭЮЯ"
-    /** [band] : 0 (3-4 ans), 1 (5-6 ans), 2 (7 ans et plus). */
-    fun ask(band: Int, seed: Int, letters: String): Ask {
-        val n = if (band == 0) 2 else if (band == 1) (if (chance(seed, 1) < 0.5f) 2 else 3) else 3; val right = (chance(seed, 2) * n * 0.999f).toInt()
-        val letter = band > 0 && chance(seed, 3) < (if (band == 1) 0.5f else 0.35f)
-        if (letter) { val s = ArrayList<Char>(); var k = 0; while (s.size < n) { val c = letters[(chance(seed, 10 + k++) * letters.length * 0.999f).toInt()]; if (c in s || (n == 3 && s.size == 1 && c in VOWELS) || (c == 'D' && 'P' in s)) continue; s += c }; return Ask(Ask.LETTER, letters.indexOf(s[right]), 0, s.map { "$it" }, right) }
-        if (band == 2) { val a = 2 + (chance(seed, 4) * 7.99f).toInt(); val b = 1 + (chance(seed, 5) * 8.99f).toInt(); return Ask(Ask.SUM, a, b, spread(a + b, n, right, seed, 2, 20).map { "$it" }, right) }
-        val top = if (band == 0) 5 else 10; val v = 1 + (chance(seed, 6) * (top - 0.01f)).toInt(); return Ask(Ask.NUMBER, v, 0, spread(v, n, right, seed, 1, top).map { "$it" }, right)
-    }
-    private fun spread(v: Int, n: Int, right: Int, seed: Int, lo: Int, hi: Int): List<Int> { val o = ArrayList<Int>(); var k = 0; val others = ArrayList<Int>(); while (others.size < n - 1) { val c = (v + 1 + (chance(seed, 30 + k) * 3.99f).toInt() * (if (chance(seed, 60 + k) < 0.5f) -1 else 1)); k++; if (c != v && c in lo..hi && c !in others) others += c else if (k > 60) { val d = (lo..hi).first { it != v && it !in others }; others += d } }; var i = 0; for (j in 0 until n) o += if (j == right) v else others[i++]; return o }
-}
-
 /** Le tracé d'un niveau : ce qu'il y a à prendre, à allumer, à éviter. */
-internal class Course(val plan: WingPlan, val land: Land) {
-    val blocks = ArrayList<Block>(); val targets = ArrayList<Target>(); val drafts = ArrayList<Draft>(); val hoops = ArrayList<Hoop>(); val orbs = ArrayList<Orb>(); val gateAt = ArrayList<Float>(); val moments = ArrayList<Float>()
+internal class Course(val plan: WingPlan, val land: Land, val seed: Int = plan.seed) {
+    val blocks = ArrayList<Block>(); val targets = ArrayList<Target>(); val drafts = ArrayList<Draft>(); val hoops = ArrayList<Hoop>(); val orbs = ArrayList<Orb>(); val kites = ArrayList<Target>(); /** Là où le pays est bien dégagé. */ val openAt = ArrayList<Float>(); val moments = ArrayList<Float>()
+    /** Le même pays, un autre vol : la ligne, les perles, les anneaux et les cerfs-volants changent avec [n]. */
+    fun vary(n: Int): Course { val o = this; return Course(plan, land, n).also { c -> c.blocks += o.blocks; c.targets += o.targets; c.openAt += o.openAt; c.moments += o.moments; for ((i, d) in o.drafts.withIndex()) { val x = if (chance(i, n % 9973 + 50) < 0.5f) -d.x else d.x; c.drafts += Draft(d.t, if (free(d.t, x, 0f)) x else d.x, d.y, d.r) }; c.sow() } }
+    private val s1 = (seed % 97) * 0.7f; private val s2 = (seed % 97 + seed / 97 % 89) * 1.3f
     fun torch(t: Float, x: Float, y: Float, hearth: Int) { targets += Target(Target.TORCH, t, x, y, 2f, hearth) }
     /** Ce que le souffle fait disparaître : une cage, un mur de glace. */
     fun melt(kind: Int, t: Float, x: Float, y: Float, r: Float, row: Row, at: Int) { targets += Target(kind, t, x, y, r, -1).also { it.row = row; it.at = at; it.full = row.a[at * Row.N + 3] } }
     /** Ligne idéale : elle ondule dans le couloir et contourne ce qui dépasse. */
-    fun lx(t: Float): Float { val w = plan.half(t) * 0.72f; val s = plan.seed * 0.7f; var x = w * (0.62f * sin(t * 0.0151f + s) + 0.38f * sin(t * 0.0337f + s * 2.3f)); val calm = calm(t); x *= calm; return dodge(t, x) }
-    fun ly(t: Float): Float { val h = plan.lift(t) * 0.70f; val s = plan.seed * 1.3f; return h * (0.6f * sin(t * 0.0127f + s) + 0.4f * sin(t * 0.0263f + s * 1.7f)) * calm(t) }
-    private fun calm(t: Float): Float { var k = 1f; for (g in gateAt) k = min(k, step01(26f, 90f, abs(t - g))); k = min(k, step01(-10f, 120f, plan.length - 120f - t)); return min(k, step01(20f, 120f, t)) }
+    fun lx(t: Float): Float { val w = plan.half(t) * 0.72f; val s = s1; var x = w * (0.62f * sin(t * 0.0151f + s) + 0.38f * sin(t * 0.0337f + s * 2.3f)); val calm = calm(t); x *= calm; return dodge(t, x) }
+    fun ly(t: Float): Float { val h = plan.lift(t) * 0.70f; val s = s2; return h * (0.6f * sin(t * 0.0127f + s) + 0.4f * sin(t * 0.0263f + s * 1.7f)) * calm(t) }
+    private fun calm(t: Float): Float { val k = step01(-10f, 120f, plan.length - 120f - t); return min(k, step01(20f, 120f, t)) }
     private fun dodge(t: Float, x0: Float): Float { var x = x0; val y = plan.py(t); for (b in blocks) { val d = abs(b.t - t); if (d > b.rt + 46f || b.y1 < y - plan.lift(t) - 3f || b.y0 > y + plan.lift(t) + 3f || b.rx > 60f) continue; val bx = b.x - plan.px(b.t); val need = b.rx + 5.5f; val k = 1f - step01(b.rt + 3f, b.rt + 46f, d); val e = x - bx; if (abs(e) < need) x += (if (e >= 0f) need - e else -need - e) * k }; val w = plan.half(t) * 0.95f; return x.coerceIn(-w, w) }
-    /** Sème les perles et les anneaux. */
+    /** Sème les cerfs-volants, les perles et les anneaux. */
     fun sow() {
-        val s = plan.seed; var t = 95f; var g = 0; val end = plan.length - 175f
+        val s = seed % 9973; var t = 95f; var g = 0; val end = plan.length - 175f; flocks(s, end)
         while (t < end) {
-            if (gateAt.any { t > it - 75f && t < it + 42f }) { t += 6f; continue }
             val n = 8 + (chance(g, s) * 5.9f).toInt(); val swirl = chance(g, s + 1) < 0.22f
-            for (i in 0 until n) { val q = t + i * 6.6f; if (q > end || gateAt.any { q > it - 60f && q < it + 40f }) break
+            for (i in 0 until n) { val q = t + i * 6.6f; if (q > end) break
                 if (swirl) { val a = i * 0.72f; val r = 3.6f; add(q, lx(q) + r * kotlin.math.cos(a), ly(q) + r * sin(a)) } else add(q, lx(q), ly(q)) }
             t += n * 6.6f + 9f
-            if (chance(g, s + 2) < 0.62f && gateAt.none { abs(it - t - 9f) < 70f } && t + 10f < end) { val h = t + 9f; hoops += Hoop(h, lx(h), ly(h), 5.6f, false); t += 24f } else t += 14f
-            if (g % 5 == 3 && gateAt.none { abs(it - t) < 95f } && t < end) { val q = t - 30f; val w = plan.half(q) * 0.85f; val sx = if (lx(q) > 0f) -w else w; if (free(q, sx, 0f)) hoops += Hoop(q, sx, plan.lift(q) * 0.45f, 3.6f, true) }
+            if (chance(g, s + 2) < 0.62f && t + 10f < end) { val h = t + 9f; hoops += Hoop(h, lx(h), ly(h), 5.6f, false); t += 24f } else t += 14f
+            if (g % 4 == 2 && t < end) { val q = t - 30f; val w = plan.half(q) * 0.85f; val sx = if (lx(q) > 0f) -w else w; if (free(q, sx, 0f)) hoops += Hoop(q, sx, plan.lift(q) * 0.45f, 3.6f, true) }
             g++
+        }
+    }
+    /** Six vols de cerfs-volants au plus, d'abord là où le pays est dégagé, jamais trop près l'un de l'autre. */
+    private fun flocks(s: Int, end: Float) {
+        val at = ArrayList<Float>(); fun ok(t: Float) = t > 230f && t < end - 70f && at.none { abs(it - t) < 200f } && targets.none { it.kind != Target.TORCH && it.t - t in -60f..190f }
+        for ((i, o) in openAt.withIndex()) { val t = o + 70f * (chance(i, s + 40) - 0.5f); if (ok(t)) at += t }; var k = 0; while (at.size < 6 && k < 60) { val t = 230f + (end - 300f) * chance(k++, s + 41); if (ok(t)) at += t }; at.sort(); var last = -1
+        for ((f, t) in at.withIndex()) {
+            val n = 2 + (chance(f, s + 43) * 2.99f).toInt(); var sort = (chance(f, s + 42) * 3.99f).toInt(); if (sort == last) sort = (sort + 1) % 4; if (sort == KiteWay.RUN && blocks.any { it.t - t in -30f..230f }) sort = KiteWay.SWAY; last = sort; val cx = lx(t); val cy = ly(t); val first = (chance(f, s + 44) * 3.99f).toInt()
+            for (i in 0 until n) { val e = i - (n - 1) / 2f; val hue = (first + i) % KiteWay.HUES; val a = i * TAU_F / n
+                val w = when (sort) { KiteWay.ROUND -> KiteWay(f, sort, t + i * 3f, cx, cy + 3.5f, 6.8f, 1.15f, a, hue); KiteWay.RISE -> KiteWay(f, sort, t + i * 9f, cx + e * 7.5f, cy + 2f, 5.5f, 1.35f, a, hue); KiteWay.RUN -> KiteWay(f, sort, t + i * 17f, cx, cy + 2.5f, 7f, 1.5f, i * 1.1f, hue); else -> KiteWay(f, sort, t + i * 13f, lx(t + i * 13f), cy + 2f + 2.5f * (i % 2), 8f, 1.2f, i * 1.7f, hue) }
+                kites += Target(Target.KITE, w.t0, 0f, 0f, 3f, -1).also { it.way = w } }
         }
     }
     private fun add(t: Float, x: Float, y: Float) { val yy = max(y, land.at(plan.px(t) + x, t) + 4.5f - plan.py(t)); if (free(t, x, yy)) orbs += Orb(t, x, yy) }
     fun free(t: Float, x: Float, y: Float): Boolean = blocks.none { b -> abs(b.t - t) < b.rt + 2f && abs(b.x - plan.px(t) - x) < b.rx + 2.6f && plan.py(t) + y > b.y0 - 2.4f && plan.py(t) + y < b.y1 + 2.4f }
 }
 
-internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val show: Boolean, seed: Int, letters: String = WingQuiz.LATIN) {
+internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val show: Boolean, seed: Int) {
     enum class State { FLY, LAND, WAIT, FEAST }
-    val course = land.course; var state = State.FLY; private set
+    val course = if (show) land.course else land.course.vary(seed); var state = State.FLY; private set
     private val events = ConcurrentLinkedQueue<WingEvent>(); fun poll(): WingEvent? = events.poll()
     fun tell(type: Int, v: Float = 0f) = say(type, 0, v)
     private fun say(type: Int, n: Int = 0, v: Float = 0f) { if (!show) events.add(WingEvent(type, n, v)) }
@@ -98,25 +94,29 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     val base = when (band) { 0 -> 21f; 1 -> 24f; else -> 27f }; private val help = if (show) 1f else when (band) { 0 -> 0.44f; 1 -> 0.30f; else -> 0.12f }; private val reach = when (band) { 0 -> 5.4f; 1 -> 4.4f; else -> 3.6f }
     /** Numéro du pays. */
     var index = -1
-    val orbs = (if (show) emptyList() else course.orbs).map { Orb(it.t, it.x, it.y) }; val hoops = (if (show) emptyList() else course.hoops).filter { band > 0 || !it.hard }.map { Hoop(it.t, it.x, it.y, if (band == 0) it.r * 1.3f else it.r, it.hard) }; val drafts = course.drafts.map { Draft(it.t, it.x, it.y, it.r) }; val targets = course.targets.map { q -> Target(q.kind, q.t, q.x, q.y, q.r, q.id).also { it.row = q.row; it.at = q.at; it.full = q.full } }
-    val gates = if (show) emptyList() else course.gateAt.mapIndexed { i, g -> val a = WingQuiz.ask(band, seed * 31 + i * 7 + plan.seed, letters); val n = a.signs.size; val k = min(1f, plan.half(g) / (if (n == 2) 13f else 20f)).coerceAtLeast(0.7f) * 0.82f; val gap = 17.4f * k; Gates(g, plan.py(g), FloatArray(n) { (it - (n - 1) / 2f) * gap }, k, a) }
+    val orbs = (if (show) emptyList() else course.orbs).map { Orb(it.t, it.x, it.y) }; val hoops = (if (show) emptyList() else course.hoops).filter { band > 0 || !it.hard }.map { Hoop(it.t, it.x, it.y, if (band == 0) it.r * 1.3f else it.r, it.hard) }; val drafts = course.drafts.map { Draft(it.t, it.x, it.y, it.r) }; val targets = course.targets.map { q -> Target(q.kind, q.t, q.x, q.y, q.r, q.id).also { it.row = q.row; it.at = q.at; it.full = q.full } } + (if (show) emptyList() else course.kites)
     var orbN = 0; private set
     var ringN = 0; private set
     var hardN = 0; private set
     var lightN = 0; private set
-    var rightN = 0; private set
+    var kiteN = 0; private set
+    /** Cerfs-volants embrasés à la suite, sans en laisser filer un (la série ne multiplie les points que si l'enfant pilote) ; et les points du vol. */
+    var chain = 0; private set
+    var score = 0; private set
     var bumps = 0; private set
     var friend = 0f; private set
-    val hardAll = hoops.count { it.hard }; val lightAll = targets.count { it.kind == Target.TORCH }
+    val hardAll = hoops.count { it.hard }; val lightAll = targets.count { it.kind == Target.TORCH }; val kiteAll = targets.count { it.kind == Target.KITE }
+    /** Ce que vaut un vol sans rien manquer, à peu près (les anneaux bleus sont en plus). */
+    val par = (orbs.size + 3 * hoops.count { !it.hard } + 5 * lightAll + 20 * kiteAll).coerceAtLeast(1)
     /** Perle la plus proche déjà passée : on ne reparcourt pas toute la liste. */
     private var iOrb = 0; private var moment = 0
     val perchT = plan.length; val perchY = plan.perchY()
-    val stars: Int get() { val k = if (orbs.isEmpty()) 1f else orbN / orbs.size.toFloat(); return if (k >= 0.75f) 3 else if (k >= 0.45f) 2 else 1 }
+    val stars: Int get() { val k = score / par.toFloat(); return if (k >= 0.75f) 3 else if (k >= 0.45f) 2 else 1 }
     private val p0 = FloatArray(6)
 
     /** Faux pendant la vue de face du départ : le dragon se conduit tout seul. */
     @Volatile var hands = true
-    init { speed = base; if (show) { t = plan.post[0]; speed = GLIDE; while (moment < course.moments.size && t > course.moments[moment]) moment++ }; place() }
+    init { speed = base; if (show) { t = plan.post[0]; speed = GLIDE; while (moment < course.moments.size && t > course.moments[moment]) moment++ }; place(); for (q in targets) if (q.way != null) drift(q, 0f) }
     private fun place() { x = plan.px(t) + ox; y = plan.py(t) + oy }
 
     fun step(dt: Float) {
@@ -126,16 +126,13 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     }
     private fun feast() { state = State.FEAST; since = 0f; fire = 1f; say(WingEvent.FIRE) }
 
-    private var tuck = 0f
     private fun fly(dt: Float) {
         val w = plan.half(t); val h = plan.lift(t); val gx = course.lx(t + 9f); val gy = course.ly(t + 9f)
         // le doigt : glisser déplace, tenir fait monter, une tape donne un coup d'ailes
         steered += dt; var d = 0f; while (true) d += dragQ.poll() ?: break; if (!hands) d = 0f; if (d != 0f) { wantX = (wantX + d * w * 2.3f).coerceIn(-w, w); steered = 0f }
         if (taps > 0 && hands) tapUp = 0.45f; tapUp = max(0f, tapUp - dt); idle = if (holding || d != 0f) 0f else idle + dt
         val calm = step01(0.4f, 2.2f, steered); wantX += (gx - wantX) * (1f - kotlin.math.exp(-dt * 2.6f * help)) * calm
-        // devant une porte, le dragon se place de lui-même au milieu de l'ouverture la plus proche et rentre les ailes : jamais dans un pilier
-        var aim = wantX; tuck = 0f; for (g in gates) { val q = g.t - t; if (q > 34f || q < -9f) continue; var b = 0; for (i in g.xs.indices) if (abs(g.xs[i] - ox) < abs(g.xs[b] - ox)) b = i; if (abs(g.xs[b] - ox) < 10f * g.scale) { val k = step01(34f, 14f, q); aim = mix(aim, g.xs[b] + (aim - g.xs[b]).coerceIn(-1.2f, 1.2f), k); tuck = step01(22f, 9f, q) } }
-        vx = approach(vx, ((aim - ox) * (3.0f + 2f * tuck) + plan.gust(t) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
+        vx = approach(vx, ((wantX - ox) * 3.0f + plan.gust(t) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
         // tenir fait monter ; si le doigt monte ou descend, le dragon le suit
         val hold = holding && hands; var e = 0f; while (true) e += liftQ.poll() ?: break; if (!hold) { guided = false; climbed = 0f } else { climbed += abs(e); if (!guided && climbed > 0.035f) { guided = true; wantY = oy }; if (guided) wantY = (wantY + e * h * 3.4f).coerceIn(-h, h) }
         val up = (hold && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) 10.5f else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
@@ -147,8 +144,8 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         val push = if (boost > 0f) 15f * step01(0f, 0.7f, boost) else 0f; speed = if (show) GLIDE else approach(speed, base + push + (if (vy < -2f) 2f else if (vy > 5f) -1.5f else 0f) - 5f * shake, 2.6f, dt)
         ox += vx * dt; oy += vy * dt; val t0 = t; t += speed * dt; place(); ox = ox.coerceIn(-w - 3f, w + 3f)
         // battements : quand on monte ; sinon le dragon plane, avec un ou deux coups d'ailes de temps en temps
-        beat = if (up || vy > 2.5f || liftT > 0f) 1f else if (boost > 0.4f) 0.8f else 0.42f * step01(0.55f, 0.95f, sin(time * 1.15f)); fold = if (boost > 1.2f) 0.35f else sat(-vy * 0.05f); if (tuck > 0f && !plan.airy) { fold = max(fold, 0.72f * tuck); beat *= 1f - tuck }
-        hits(); grab(t0, dt); breath(dt); asks(t0)
+        beat = if (up || vy > 2.5f || liftT > 0f) 1f else if (boost > 0.4f) 0.8f else 0.42f * step01(0.55f, 0.95f, sin(time * 1.15f)); fold = if (boost > 1.2f) 0.35f else sat(-vy * 0.05f)
+        hits(); grab(t0, dt); breath(dt)
         if (moment < course.moments.size && t > course.moments[moment]) { say(WingEvent.MOMENT, moment); moment++ }
         if (t > plan.length - 150f) { state = State.LAND; since = 0f; p0[0] = t; p0[1] = x; p0[2] = y; p0[3] = speed; p0[4] = plan.px(t + 5f) - plan.px(t); fire = 0f; say(WingEvent.NEAR_PERCH) }
     }
@@ -166,35 +163,33 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     private fun grab(t0: Float, dt: Float) {
         while (iOrb < orbs.size && orbs[iOrb].t < t - 40f) iOrb++
         for (i in iOrb until orbs.size) { val o = orbs[i]; if (o.t > t + 26f) break; if (o.taken) continue
-            if (o.got > 0f) { o.got += dt; val k = sat(o.got / 0.26f); o.ax = mix(o.x, ox, k * k); o.ay = mix(o.y, oy, k * k); o.at = mix(o.t, t + 1.5f, k * k); if (k >= 1f) { o.taken = true; orbN++; say(WingEvent.ORB, orbN) }; continue }
+            if (o.got > 0f) { o.got += dt; val k = sat(o.got / 0.26f); o.ax = mix(o.x, ox, k * k); o.ay = mix(o.y, oy, k * k); o.at = mix(o.t, t + 1.5f, k * k); if (k >= 1f) { o.taken = true; orbN++; score++; say(WingEvent.ORB, orbN) }; continue }
             val dt2 = o.t - t; val dx = o.x - ox; val dy = o.y - oy; if (dt2 < 7f && dt2 > -4f && dx * dx + dy * dy < reach * reach) o.got = 0.001f }
-        for (o in hoops) { if (o.state > 0) { o.age += dt; continue }; if (o.t in t0..t) { val dx = o.x - ox; val dy = o.y - oy; if (dx * dx + dy * dy < o.r * o.r * 1.1f) { o.state = 1; boost = max(boost, 1.7f); if (o.hard) { hardN++; say(WingEvent.HARD) } else { ringN++; say(WingEvent.RING) } } } }
+        for (o in hoops) { if (o.state > 0) { o.age += dt; continue }; if (o.t in t0..t) { val dx = o.x - ox; val dy = o.y - oy; if (dx * dx + dy * dy < o.r * o.r * 1.1f) { o.state = 1; boost = max(boost, 1.7f); if (o.hard) { hardN++; score += 10; say(WingEvent.HARD) } else { ringN++; score += 3; say(WingEvent.RING) } } } }
     }
     /** Il y a quelque chose à allumer devant : le bouton de feu s'illumine. */
     var aim: Target? = null; private set
     private fun breath(dt: Float) {
-        aim = if (show) null else targets.firstOrNull { !it.done && it.t - t in 4f..70f && abs(it.x - x) < 20f + (it.t - t) * 0.7f }
+        var near: Target? = null; if (!show) for (q in targets) { if (q.way != null && q.t - t in -40f..460f) drift(q, dt); if (!q.done && q.t - t in 4f..70f && faces(q) && (near == null || q.t < near.t)) near = q }; aim = near
         for (q in targets) if (q.done) q.age += dt
         val a = aim; val auto = (band == 0 || show) && a != null && a.t - t < 48f; val go = (fireHeld || auto)
         if (go) { if (fire <= 0.05f && time - fireAt > 0.35f) { fireAt = time; say(WingEvent.FIRE) }; fire = 1f } else fire = max(0f, fire - dt * 2.4f)
-        if (fire > 0.4f) for (q in targets) { val d = q.t - t; if (q.done || d < 1f || d > 64f || abs(q.x - x) > 20f + d * 0.7f) continue; q.heat += dt; if (q.heat > (if (q.kind == Target.TORCH) 0.14f else 0.45f) + d / 95f) burn(q) }
+        if (fire > 0.4f) for (q in targets) { val d = q.t - t; if (q.done || d < 1f || d > 64f || !faces(q)) continue; q.heat += dt; if (q.heat > (if (q.kind == Target.TORCH || q.kind == Target.KITE) 0.14f else 0.45f) + d / 95f) burn(q) }
         // la glace ou la cage sur le chemin finit toujours par céder
-        for (q in targets) if (!q.done && q.kind != Target.TORCH && t > q.t - 7f) { if (band > 0 && abs(q.x - x) < q.r + 1.5f) { shake = 0.8f; hitAt = time; say(WingEvent.BUMP) }; burn(q) }
+        for (q in targets) if (!q.done && (q.kind == Target.ICE || q.kind == Target.FRIEND) && t > q.t - 7f) { if (band > 0 && abs(q.x - x) < q.r + 1.5f) { shake = 0.8f; hitAt = time; say(WingEvent.BUMP) }; burn(q) }
+        // un cerf-volant laissé derrière : la série repart de zéro
+        for (q in targets) if (!q.done && !q.told && q.way != null && q.t < t - 3f) { q.told = true; chain = 0 }
         for (q in targets) if (!q.told && q.kind == Target.FRIEND && q.t - t < 150f) { q.told = true; say(WingEvent.CAGE) }
         if (friend > 0f) friend += dt
     }
-    private fun burn(q: Target) { q.done = true; when (q.kind) { Target.TORCH -> { lightN++; land.set.hearths.getOrNull(q.id)?.lit = 1f; say(WingEvent.LIGHT, lightN) }; Target.ICE -> say(WingEvent.MELT); else -> { friend = 0.01f; say(WingEvent.FRIEND) } } }
-
-    /** La question en cours, dès qu'on l'a posée. */
-    var asking: Gates? = null; private set
-    private fun asks(t0: Float) {
-        for (g in gates) {
-            if (g.passed) { g.age += t - t0; continue }
-            if (!g.asked && t > g.t - speed * 7.5f) { g.asked = true; asking = g; say(WingEvent.ASK) }
-            if (t >= g.t) { g.passed = true; asking = null; var b = -1; var bd = 8.7f * g.scale; for (i in g.xs.indices) { val d = abs(g.xs[i] - ox); if (d < bd) { bd = d; b = i } }; g.chosen = b
-                if (b == g.ask.right) { rightN++; boost = 3.0f; say(WingEvent.RIGHT) } else say(WingEvent.WRONG, b) }
-        }
+    /** Le souffle peut-il l'atteindre ? Il s'ouvre en éventail ; un cerf-volant se vise, surtout chez les grands (chez les petits, le feu part tout seul). */
+    private fun faces(q: Target): Boolean { val d = q.t - t; if (q.way == null) return abs(q.x - x) < 20f + d * 0.7f; val w = when (band) { 0 -> 7f + d * 0.22f; 1 -> 8f + d * 0.30f; else -> 5f + d * 0.17f }; return abs(q.x - x) < w && abs(q.y - y) < w + 4f }
+    private fun drift(q: Target, dt: Float) {
+        val w = q.way ?: return; if (q.done) return; val a = time * w.rate + w.phase; val s = sin(a); val c = kotlin.math.cos(a)
+        if (w.sort == KiteWay.RUN && q.t - t < 58f && w.ran < 190f) w.ran += speed * 0.62f * dt; val dx = when (w.sort) { KiteWay.ROUND -> w.amp * c; KiteWay.RISE -> 0.8f * c; else -> w.amp * s }; val dy = when (w.sort) { KiteWay.ROUND -> w.amp * 0.8f * s; KiteWay.RISE -> w.amp * s; else -> 1.3f * sin(a * 0.7f + 1f) }
+        w.lean = w.rate * (when (w.sort) { KiteWay.ROUND -> -w.amp * s; KiteWay.RISE -> 0f; else -> w.amp * c }); q.t = w.t0 + w.ran; val h = plan.half(q.t); val l = plan.lift(q.t); q.x = plan.px(q.t) + (w.ox + dx).coerceIn(-h, h); q.y = max(plan.py(q.t) + (w.oy + dy).coerceIn(-l, l + 3f), max(land.at(q.x, q.t) + 7f, plan.water + 6f))
     }
+    private fun burn(q: Target) { q.done = true; when (q.kind) { Target.KITE -> { kiteN++; chain++; score += 10 * (if (fireHeld || holding || steered < 3f) min(chain, 3) else 1); say(WingEvent.KITE, chain); if (targets.none { !it.done && it.way?.flock == q.way?.flock }) { boost = max(boost, 2.4f); say(WingEvent.FLOCK) } }; Target.TORCH -> { lightN++; score += 5; land.set.hearths.getOrNull(q.id)?.lit = 1f; say(WingEvent.LIGHT, lightN) }; Target.ICE -> say(WingEvent.MELT); else -> { friend = 0.01f; score += 20; say(WingEvent.FRIEND) } } }
 
     /** Le dragon plane jusqu'au perchoir et s'y pose. */
     private fun land(dt: Float) {

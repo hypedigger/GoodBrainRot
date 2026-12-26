@@ -9,7 +9,8 @@ import kotlin.math.min
 // « Balai volant » — le parcours. Du calcul pur, vérifié par des tests : un chemin sûr est tracé d'abord, les obstacles se
 // posent autour, et le balai a toujours le temps de le suivre.
 //
-// x : distance ; y : hauteur, de 0 (sol) à [TOP]. Cinq lieux se suivent sans coupure, puis recommencent, plus vite.
+// x : distance ; y : hauteur, de 0 (sol) à [TOP]. Cinq lieux se suivent sans coupure, puis recommencent, plus vite ; le premier
+// change à chaque vol.
 // ===========================================================================
 
 /** Une façon de jouer. [beat] : secondes entre deux passages ; [gap] : demi-hauteur du passage ; [help] : le balai se redresse vers le bon chemin. */
@@ -43,8 +44,10 @@ internal class Obst(val x: Float, val low: Boolean, val tip: Float, val sort: In
     fun tipAt(t: Float): Float { val k = if (sway == 0f) 0f else sway * (0.5f - 0.5f * cs(t * rate + phase)); return if (low) tip - k else tip + k }
 }
 internal class Star(val x: Float, val y: Float) { var got = false; var dx = 0f; var dy = 0f }
-/** Les arches de lumière d'une question : une par hauteur de [ys] ; [good] : la bonne, choisie par la question posée. */
-internal class Arches(val x: Float, val ys: FloatArray, val r: Float, val n: Int) { var good = -1; var chosen = -2 }
+/** Une arche de pouvoir. [best] : la meilleure du groupe, la plus petite et la plus loin du chemin ; elle bouge de [sway] au plus. */
+internal class Gate(val spell: Spell, val y: Float, val r: Float, val sway: Float, val rate: Float, val best: Boolean) { fun yAt(t: Float) = y + sway * sn(t * rate) }
+/** Un groupe d'arches : une seule se prend. [chosen] : laquelle, -1 aucune, -2 pas encore passé. */
+internal class Arches(val x: Float, val gates: List<Gate>, val n: Int) { var chosen = -2 }
 
 internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     val obst = ArrayList<Obst>(); val stars = ArrayList<Star>(); val arches = ArrayList<Arches>()
@@ -53,8 +56,9 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     private fun knot(x: Float, y: Float) { kx += x; ky += y }
     private fun r(s: Int) = rnd(n * 7 + seed * 131 + 17, s)
 
-    /** Le lieu (0..4) et la part parcourue de ce lieu. */
-    fun place(x: Float) = Math.floorMod(max(0, kotlin.math.floor(x / mode.seg).toInt()), 5)
+    /** Le lieu (0..4) de la [n]-ième étape, puis celui de la distance [x], et la part parcourue de ce lieu. */
+    fun placeOf(n: Int) = Math.floorMod(max(0, n) + seed, 5)
+    fun place(x: Float) = placeOf(kotlin.math.floor(x / mode.seg).toInt())
     fun part(x: Float) = (x / mode.seg) - kotlin.math.floor(x / mode.seg)
     /** Où commence la surprise du lieu qui contient [x], et sa longueur. */
     fun surpriseAt(x: Float) = kotlin.math.floor(x / mode.seg) * mode.seg + mode.seg * 0.70f
@@ -68,9 +72,9 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     private fun next() {
         val v = mode.speed(cx); val x = cx + v * mode.beat(cx); val s0 = kotlin.math.floor(x / mode.seg) * mode.seg; val t = x - s0; n++
         // le seuil d'un lieu, les arches et la surprise : la voie est libre
-        val a0 = mode.seg * 0.30f; val aN = a0 + v * (if (mode.gentle) 5.2f else 4.6f); val f0 = mode.seg * 0.70f; val f1 = f0 + surpriseLong
+        val a0 = mode.seg * 0.30f; val aN = a0 + v * (if (mode.gentle) 4.8f else 4.2f); val f0 = mode.seg * 0.70f; val f1 = f0 + surpriseLong
         if (t < GATE || t > mode.seg - GATE * 0.6f) { val e = s0 + (if (t < GATE) 0f else mode.seg) + GATE; knot(e - GATE * 0.5f, 4.6f); trail(cx, e - 1f, 5); cx = e; return }
-        if (t in a0..aN) { val x1 = s0 + aN; val ax = x1 - v * 0.9f; val ys = if (mode.lanes == 2) floatArrayOf(6.5f, 2.6f) else floatArrayOf(7.4f, 4.6f, 1.8f); arches += Arches(ax, ys, if (mode.lanes == 2) 1.65f else 1.28f, arches.size); knot(cx + v * 0.8f, 4.6f); knot(x1, 4.6f); cx = x1; return }
+        if (t in a0..aN) { val x1 = s0 + aN; val ax = x1 - v * 0.9f; arches += Arches(ax, gates(laid), laid++); knot(cx + v * 0.8f, 4.6f); knot(x1, 4.6f); cx = x1; return }
         if (t in f0..f1) { val x1 = s0 + f1; val k = 5; for (i in 0..k) knot(cx + v * 0.8f + (x1 - 0.8f - cx - v * 0.8f) * i / k, 4.6f + (if (i == 0 || i == k) 0f else if (i % 2 == 0) 1.1f else -1.1f)); trail(cx + v * 0.8f, x1 - 1.5f, 14); cx = x1; return }
         // le passage : sa hauteur ne s'éloigne de la précédente que de ce que le balai sait faire
         val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.45f * max(0f, time - 0.20f); val lo = h + 0.75f; val hi = TOP - h - 0.75f
@@ -81,11 +85,19 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
         if (both || fromLow) add(true, 10); if (both || !fromLow) add(false, 20)
         if (mode.gentle || r(5) < 0.72f) trail(x0 + FLAT, x + 0.4f, if (mode.gentle) 5 else 4); cx = x
     }
+    private var laid = 0
+    /** Les arches du groupe [k] : la plus simple près du chemin, la meilleure au bout du monde, en haut ou en bas. */
+    private fun gates(k: Int): List<Gate> {
+        val side = if (rnd(seed * 31 + k, 91) < 0.5f) 1f else -1f
+        if (mode.lanes > 2) return listOf(Gate(Spell.MAGNET, 4.6f, 1.15f, 0f, 0f, false), Gate(Spell.GIANT, 4.6f - side * 2.7f, 1.0f, 0f, 0f, false), Gate(Spell.TURBO, 4.6f + side * 2.75f, 0.80f, 0.5f, 2.0f, true))
+        val pair = PAIRS[Math.floorMod(k + seed, PAIRS.size)]; val easy = pair.first; val top = pair.second
+        return if (mode.gentle) listOf(Gate(easy, 4.6f - side * 1.5f, 1.65f, 0f, 0f, false), Gate(top, 4.6f + side * 2.4f, 1.25f, 0f, 0f, true)) else listOf(Gate(easy, 4.6f - side * 1.5f, 1.45f, 0f, 0f, false), Gate(top, 4.6f + side * 2.65f, 1.0f, 0.4f, 1.6f, true))
+    }
     private fun trail(a: Float, b: Float, k: Int) { if (b - a < 1.5f) return; val m = min(k, ((b - a) / 0.95f).toInt()); val d = if (k > 9) (b - a) / m else 0.95f; val s = if (k > 9) a else (a + b) / 2f - d * (m - 1) / 2f; for (i in 0 until m) { val x = s + i * d; stars += Star(x, path(x)) } }
     /** Oublie ce qui est loin derrière. */
     fun forget(x: Float) { obst.removeAll { it.x < x - 24f }; stars.removeAll { it.x < x - 14f }; arches.removeAll { it.x < x - 24f }; while (kx.size > 3 && kx[2] < x - 24f) { kx.removeAt(0); ky.removeAt(0) } }
 
-    companion object { const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f
+    companion object { private val PAIRS = listOf(Spell.MAGNET to Spell.TURBO, Spell.GIANT to Spell.TURBO, Spell.MAGNET to Spell.GIANT); const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f
         /** Demi-largeur d'un obstacle, à la pointe et plus loin : un peu moins que ce qu'on voit, pour que ce soit juste. */
         const val WIDE = 0.55f }
 }

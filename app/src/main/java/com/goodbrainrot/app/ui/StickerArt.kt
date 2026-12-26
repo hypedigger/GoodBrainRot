@@ -110,7 +110,7 @@ internal fun DrawableSticker(name: String, modifier: Modifier, crop: Boolean = f
     Image(BitmapPainter(img), null, modifier, contentScale = if (crop) ContentScale.Crop else ContentScale.Fit, colorFilter = tint?.let { ColorFilter.tint(it) })
 }
 
-/** La silhouette de ce qui manque ; à défaut de silhouette lisible (paysage, fleur, drapeau, bébé), un dessin de sa famille. */
+/** La silhouette de ce qui manque ; à défaut de silhouette lisible (paysage, fleur, arbre, drapeau, bébé), un dessin de sa famille. */
 @Composable
 internal fun MissingSticker(s: Sticker, modifier: Modifier) {
     val context = LocalContext.current
@@ -124,6 +124,7 @@ internal fun MissingSticker(s: Sticker, modifier: Modifier) {
         }
         d is QuizDisplay.AssetImage -> Cutout(d.folder, d.key, modifier)
         d is QuizDisplay.Content && d.item.folder == "flowers" -> Canvas(modifier) { flower() }
+        d is QuizDisplay.Content && d.item.folder == "trees" -> Canvas(modifier) { tree() }
         d is QuizDisplay.Content -> Cutout(d.item.folder, d.item.key, modifier)
         d is QuizDisplay.Flag -> Canvas(modifier) { blankFlag() }
         s.item != null -> QuizTileContent(s.item, modifier.silhouette())
@@ -152,6 +153,13 @@ private fun DrawScope.flower() {
     drawOval(StickerShade, Offset(center.x, c.y + r * 1.85f), Size(r * 1.5f, r * 0.7f))
     for (k in 0 until 6) { val a = k * PI.toFloat() / 3f; drawCircle(StickerShade, r * 0.72f, Offset(c.x + r * 1.05f * cos(a), c.y + r * 1.05f * sin(a))) }
     drawCircle(QuizPaper, r * 0.52f, c)
+}
+
+private fun DrawScope.tree() {
+    val r = size.minDimension * 0.19f
+    val c = Offset(center.x, center.y - r * 0.8f)
+    drawRoundRect(StickerShade, Offset(c.x - r * 0.26f, c.y), Size(r * 0.52f, r * 3f), CornerRadius(r * 0.2f))
+    for ((x, y) in listOf(-0.95f to 0.35f, 0.95f to 0.35f, -0.55f to -0.6f, 0.6f to -0.6f, 0f to 0.2f)) drawCircle(StickerShade, r * 0.92f, Offset(c.x + x * r, c.y + y * r))
 }
 
 private fun DrawScope.paw() {
