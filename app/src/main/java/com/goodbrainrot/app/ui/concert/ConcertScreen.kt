@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,6 +78,7 @@ import com.goodbrainrot.app.ui.XyloFx
 import com.goodbrainrot.app.ui.XyloLessonInstrument
 import com.goodbrainrot.app.ui.albumPageOf
 import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.forest.forestPainting
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.pianoWhiteRange
 import com.goodbrainrot.app.ui.quizPaper
@@ -116,7 +118,8 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
     var earned by remember { mutableIntStateOf(0) }
     val score = remember(song) { ConcertScore(song, xylo) }
     val age = remember { Profiles.current().age }
-    val scene = remember(run) { ConcertScene(whites, xylo, score.colour) }
+    val scene = remember(run) { ConcertScene(whites, xylo, score.colour) { n -> forestPainting(context, n) } }
+    DisposableEffect(scene) { onDispose { scene.close() } }
     val glView = remember(scene) { ToyView(context, scene) }
     var glFailed by remember { mutableStateOf(false) }
     val xfx = remember { XyloFx().apply { real = false; lesson = true } }
@@ -143,7 +146,8 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         act = Act.LOADING; at = 0; misses = 0; hint = false; earned = 0; glFailed = false
         val a = ConcertAudio.load(context, inst, song); audio = a
         var waited = 0
-        while (!scene.failed && scene.frames < 4 && waited < 8000) { delay(30); waited += 30 }
+        // (le rideau attend les musiciens : ils se fabriquent un par un)
+        while (!scene.failed && (scene.frames < 4 || !scene.everybody) && waited < 14000) { delay(30); waited += 30 }
         if (scene.failed) glFailed = true
         a.start()          // (la scène est construite : plus rien ne dispute le processeur au son)
         scene.pulse = a.band.pulse; scene.next = score.notes[0]
@@ -211,8 +215,9 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = { audio?.stop(); onBack() })
             val done = if (act == Act.BOW || act == Act.END) score.notes.size else at
-            // couché, le titre tient dans le coin, sur deux lignes au besoin : le renard garde ses oreilles
-            if (landscape) Column(Modifier.widthIn(max = if (LocalConfiguration.current.screenWidthDp < 720) 90.dp else 124.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // couché, le titre tient sur le rideau de droite, sur deux lignes au besoin : le chat garde ses oreilles
+            if (landscape) Spacer(Modifier.weight(1f))
+            if (landscape) Column(Modifier.widthIn(max = (LocalConfiguration.current.screenWidthDp * 0.125f).coerceIn(80f, 150f).dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 QuizText(stringResource(song.titleRes), maxSp = 13f, minSp = 9f, maxLines = 2); Progress(score, done, room = 74f)
             }
             else Row(
@@ -223,7 +228,8 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
                 Progress(score, done)
             }
         }
-        if (act == Act.PLAY && at == 0 && landscape) Turn(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 16.dp), 21f)
+        // couché : au-dessus du lapin, dans le ciel
+        if (act == Act.PLAY && at == 0 && landscape) Turn(Modifier.align(Alignment.TopCenter).padding(top = 4.dp), 18f)
         if (act == Act.LOADING) Box(Modifier.fillMaxSize().padding(bottom = 60.dp), contentAlignment = Alignment.Center) { Waiting() }
     }
 }
