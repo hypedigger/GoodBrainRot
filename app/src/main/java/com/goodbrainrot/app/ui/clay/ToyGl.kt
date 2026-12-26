@@ -233,7 +233,7 @@ internal class ToyView(ctx: Context, private val scene: ToyScene) : PacedGlView(
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) { gl.create(); last = 0L }
         override fun onSurfaceChanged(g: GL10?, width: Int, height: Int) { w = max(1, width); h = max(1, height); GLES20.glViewport(0, 0, w, h); gl.width = w; gl.height = h; scene.shape(w.toFloat() / h, h) }
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f); val real = if (last == 0L) 0f else (now - last) / 1e9f; last = now
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f); val real = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtLeast(0f); last = now
             GLES20.glDepthMask(true); GLES20.glClearColor(0f, 0f, 0f, 1f); GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
             scene.update(dt)
             if (!gl.failed) gl.frame { scene.draw(gl) }

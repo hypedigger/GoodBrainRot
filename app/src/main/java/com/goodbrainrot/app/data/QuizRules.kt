@@ -126,6 +126,7 @@ object QuizRules {
         QuizType.IMG_VEHICLE -> VEHICLES
         QuizType.IMG_DINO -> DINOS
         QuizType.IMG_FLOWER -> FLOWERS
+        QuizType.IMG_TREE -> TREES
         QuizType.IMG_MIXED -> MIXED
         QuizType.FLAG -> FLAGS
         QuizType.JOB -> JOBS
@@ -201,11 +202,40 @@ object QuizRules {
         g("gerbera marigold oxeye_daisy")            // marguerites colorées
     )
 
+    /** Arbres : même silhouette, mêmes fruits à l'œil d'un enfant, ou un nom qui conviendrait aux deux photos. */
+    private val TREES = listOf(
+        g("fir cedar monkey_puzzle larch"),          // grands conifères en pointe
+        g("palm_tree coconut_palm"),                 // palmier / cocotier
+        g("cypress poplar"),                         // colonnes dressées
+        g("pine umbrella_pine"),                     // pin / pin parasol
+        g("umbrella_pine acacia baobab"),            // couronnes plates en parasol
+        g("chestnut_tree horse_chestnut"),           // bogues piquantes
+        g("hazel walnut_tree almond_tree"),          // fruits secs dans leur coque verte
+        g("cherry_tree japanese_cherry"),            // cerisier / cerisier du Japon
+        g("maple japanese_maple"),                   // érable / érable du Japon
+        g("maple larch"),                            // feuillages d'automne orangés
+        g("orange_tree tangerine_tree persimmon_tree"),   // boules orange
+        g("peach_tree apricot_tree"),                // pêche / abricot
+        g("apple_tree pomegranate_tree"),            // gros fruits rouges et ronds
+        g("lemon_tree quince_tree"),                 // gros fruits jaunes
+        g("pear_tree quince_tree"),
+        g("pear_tree avocado_tree"),                 // fruits verts en poire
+        g("avocado_tree mango_tree papaya_tree"),    // fruits verts pendants
+        g("plum_tree fig_tree"),                     // fruits violets
+        g("cherry_tree coffee_tree"),                // petites boules rouges
+        g("holly rowan coffee_tree")                 // grappes de baies
+    )
+
+    /** Un arbre en fleurs à côté d'une fleur : le bouquet rose du cerisier du Japon ; le mimosa, qui est un acacia. */
+    private val TREES_AND_FLOWERS =
+        listOf("peony", "carnation", "camellia", "hydrangea", "rhododendron", "lilac", "magnolia").map { setOf("japanese_cherry", it) } +
+            listOf(g("acacia mimosa"))
+
     /**
      * « Tout mélangé » : la règle de chaque famille (les clés ne se recoupent pas d'une famille à l'autre), et la grue,
      * oiseau ou engin, qui porte le même nom en français, en anglais et en italien.
      */
-    private val MIXED = ANIMALS + VEHICLES + DINOS + FLOWERS + listOf(g("crane_bird crane_vehicle"))
+    private val MIXED = ANIMALS + VEHICLES + DINOS + FLOWERS + TREES + TREES_AND_FLOWERS + listOf(g("crane_bird crane_vehicle"))
 
     /** Mêmes bandes : seules la nuance, les proportions ou une minuscule étoile changent. */
     private val FLAGS = listOf(

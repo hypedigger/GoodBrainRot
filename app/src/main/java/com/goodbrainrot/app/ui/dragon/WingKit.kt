@@ -76,24 +76,27 @@ internal object WingKit {
         paint(GOLDC, Mat.GOLD); val n = 48; for (i in 0 until n) { val a = i * TAU_F / n; val b = (i + 1) * TAU_F / n; val k = 10; for (j in 0 until k) { val u = j * TAU_F / k; val v = (j + 1) * TAU_F / k; fun q(a: Float, u: Float): Int { val r = 0.045f; val sq = 1.5f; val nx = cos(u); val nz = sin(u); return p(cos(a) * (1f + nx * r), sin(a) * (1f + nx * r), nz * r * sq, cos(a) * nx, sin(a) * nx, nz / sq) }; quad(q(a, u), q(b, u), q(b, v), q(a, v)) } }
         paint(0xE8B45A, Mat.GLOWS); alpha = 255; for (i in 0 until 8) { val a = (i + 0.5f) * TAU_F / 8f; at(cos(a), sin(a), 0f, 0f, 0f, a) { box(-0.052f, -0.026f, -0.074f, 0.052f, 0.026f, 0.074f, 1f, 255, true) } }
     }
-    /** Porte sculptée : deux piliers de pierre ancienne et une arche ; ouverture 13 m. */
-    fun gate(): Mesh = get("gate") {
-        val nz = WingNoise(9); paint(0xB9AF9A, Mat.STONE, 24)
-        for (s in intArrayOf(-1, 1)) { at(s * 7.4f, -214f, 0f) { box(-1.5f, 0f, -1.5f, 1.5f, 216f, 1.5f, 1f); box(-1.7f, 215.6f, -1.7f, 1.7f, 216.6f, 1.7f) } }
-        val n = 22; val ax = { a: Float, r: Float -> cos(a) * r }; val ay = { a: Float, r: Float -> 2f + sin(a) * r * 1.06f }
-        for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val g = 1f; val b2 = a + (b - a) * g; val r0 = 6.3f; val r1 = 8.5f; val z = 1.2f
-            face(ax(b2, r0), ay(b2, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b2, r1), ay(b2, r1), z); face(ax(a, r0), ay(a, r0), -z, ax(b2, r0), ay(b2, r0), -z, ax(b2, r1), ay(b2, r1), -z, ax(a, r1), ay(a, r1), -z)
-            face(ax(b2, r0), ay(b2, r0), -z, ax(a, r0), ay(a, r0), -z, ax(a, r0), ay(a, r0), z, ax(b2, r0), ay(b2, r0), z, 150, 150, 150, 150); face(ax(a, r1), ay(a, r1), -z, ax(b2, r1), ay(b2, r1), -z, ax(b2, r1), ay(b2, r1), z, ax(a, r1), ay(a, r1), z) }
-        paint(GOLDC, Mat.GOLD); for (s in floatArrayOf(-1f, 1f)) for (i in 0 until n) { val a = i * PI_F / n; val b = (i + 1) * PI_F / n; val r0 = 7.15f; val r1 = 7.55f; val z = 1.32f; if (s > 0) face(ax(b, r0), ay(b, r0), z, ax(a, r0), ay(a, r0), z, ax(a, r1), ay(a, r1), z, ax(b, r1), ay(b, r1), z) else face(ax(a, r0), ay(a, r0), -z, ax(b, r0), ay(b, r0), -z, ax(b, r1), ay(b, r1), -z, ax(a, r1), ay(a, r1), -z) }
-        paint(0x6E8A48, Mat.GRASS, 60); alpha = 0; for (i in 0 until 7) { val a = 0.5f + i * 0.36f; blob(ax(a, 8.6f), ay(a, 8.6f), 0f, 0.9f, 0.45f, 1.1f, 4, 7, 0.4f, i, nz, 120) }
-    }
-    /** Pied d'un pilier de porte : un socle à degrés, posé sur le sol ou dans l'eau. */
+    /** Pied d'un pilier : un socle à degrés, posé sur le sol ou dans l'eau. */
     fun foot(): Mesh = get("foot") { paint(0xA79D8A, Mat.STONE, 26); ao = 200; box(-3.3f, -9f, -3.3f, 3.3f, 1.3f, 3.3f, 0.5f); box(-2.5f, 1.3f, -2.5f, 2.5f, 2.9f, 2.5f, 0.4f); ao = 255; paint(GOLDC, Mat.GOLD); box(-1.75f, 2.9f, -1.75f, 1.75f, 3.25f, 1.75f) }
     /** Un rond d'écume (le bord est à r = 1 : [ao] y vaut 0). */
     fun foam(): Mesh = get("foam") { paint(0xFFFFFF, Mat.FOAM); val c = p(0f, 0f, 0f, 0f, 1f, 0f, 255); var pr = -1; var f0 = 0; for (i in 0 until 20) { val a = -i * TAU_F / 20f; val q = p(cos(a), 0f, sin(a), 0f, 1f, 0f, 0); if (i > 0) tri(c, pr, q) else f0 = q; pr = q }; tri(c, pr, f0) }
-    /** Le médaillon posé sur une porte : pierre sombre cerclée d'or, face vers +z ; le signe se dessine devant. */
-    fun medal(): Mesh = get("medal") {
-        at(0f, 0f, 0f, 0f, PI_F / 2f) { paint(0x1E2740, Mat.PLAIN, 24); lathe(40, floatArrayOf(3.6f, -0.7f, 4.25f, -0.4f, 4.25f, 0.2f, 0.01f, 0.3f), sharp = true, foot = 255); paint(GOLDC, Mat.GOLD); lathe(40, floatArrayOf(4.1f, -0.3f, 4.6f, -0.1f, 4.65f, 0.3f, 4.35f, 0.55f, 4.0f, 0.5f, 3.9f, 0.2f), foot = 255) }
+    /** Les toiles des cerfs-volants de fête. */
+    private val SAILS = intArrayOf(0xB23A2A, 0x2A7F88, 0xD98E2B, 0x5E3F86); val WIND = floatArrayOf(0.50f, 3.1f, 0.85f, 0f)
+    /** Cerf-volant de fête : toile bombée à panneaux, soleil cousu, baguettes, et deux longues traînes. Près de sept mètres de large, face à +z. */
+    fun kite(h: Int): Mesh = get("kite$h") {
+        val main = SAILS[h]; val pale = 0xF1E2C2; val dark = if (h == 2) 0x8E3222 else 0xE2A53C; val wide = 3.5f; val m = 0.34f; val nu = 14; val nv = 16
+        fun w(v: Float) = 0.04f + wide * (if (v < m) (v / m).pow(0.70f) else { val u = (v - m) / (1f - m); (1f - u).pow(0.9f) * (1f - 0.22f * sin(u * PI_F)) })
+        fun y(v: Float) = 2.6f - 6.4f * v
+        fun z(u: Float, v: Float) = 0.35f * sin(v * PI_F) - 0.85f * u * u * w(v) / wide
+        for (j in 0 until nv) for (i in 0 until nu) { val v0 = j / nv.toFloat(); val v1 = (j + 1f) / nv; val u0 = -1f + 2f * i / nu; val u1 = -1f + 2f * (i + 1) / nu; val edge = i == 0 || i == nu - 1; val c = if (edge || j == 11 || j == 13) pale else if (j < 2) dark else main; paint(c, Mat.CLOTH, 40)
+            fun q(u: Float, v: Float): Int { soft = (sat(u * u * 0.40f + v * v * 0.25f) * 255).toInt(); return p(u * w(v), y(v), z(u, v), 0.75f * u, 0.12f - 0.25f * v, 1f, 235) }; quad(q(u0, v1), q(u1, v1), q(u1, v0), q(u0, v0)) }
+        // le soleil cousu au milieu
+        soft = 20; paint(dark, Mat.CLOTH, 40); val yc = y(m + 0.03f); val zc = z(0f, m) + 0.10f; for (k in 0 until 24) { val a = k * TAU_F / 24f; val b = (k + 1) * TAU_F / 24f; val z1 = zc - 0.09f; val d = p(0f, yc, zc, 0f, 0f, 1f); tri(d, p(cos(a) * 0.92f, yc + sin(a) * 0.92f, z1, 0f, 0f, 1f), p(cos(b) * 0.92f, yc + sin(b) * 0.92f, z1, 0f, 0f, 1f)); if (k % 2 == 0) { val e = (a + b) / 2f; tri(p(cos(a - 0.03f) * 1.08f, yc + sin(a - 0.03f) * 1.08f, z1, 0f, 0f, 1f), p(cos(e) * 1.50f, yc + sin(e) * 1.50f, z1 - 0.05f, 0f, 0f, 1f), p(cos(b + 0.03f) * 1.08f, yc + sin(b + 0.03f) * 1.08f, z1, 0f, 0f, 1f)) } }
+        // les baguettes, derrière la toile
+        soft = 0; paint(0x6E5236, Mat.BARK, 40); tube(6, floatArrayOf(0f, y(0f) + 0.15f, -0.10f, 0.07f, 0f, y(0.5f), 0.18f, 0.08f, 0f, y(1f) - 0.1f, -0.10f, 0.05f)); val bow = FloatArray(9 * 4); for (i in 0..8) { val u = -1f + i / 4f; bow[i * 4] = u * w(m) * 1.02f; bow[i * 4 + 1] = y(m); bow[i * 4 + 2] = z(u, m) - 0.10f; bow[i * 4 + 3] = 0.06f }; tube(6, bow)
+        // les traînes : deux longues au pied, une courte à chaque pointe
+        fun tail(x0: Float, y0: Float, z0: Float, dx: Float, long: Float, half: Float, sd: Float) { val n = 18; for (i in 0 until n) { val a = i / n.toFloat(); val b = (i + 1f) / n; paint(if (i / 3 % 2 == 0) main else pale, Mat.CLOTH, 40); fun q(u: Float, g: Float): Int { soft = (sat(0.12f + u * 0.95f) * 255).toInt(); val x = x0 + dx * u + 0.35f * sin(u * 7f + sd); val r = half * (1f - 0.55f * u); return p(x + g * r, y0 - long * u, z0 - 1.6f * u * u, 0.25f * sin(u * 9f + sd), 0f, 1f, 235) }; quad(q(b, -1f), q(b, 1f), q(a, 1f), q(a, -1f)) } }
+        tail(-0.08f, y(1f) + 0.15f, -0.08f, -1.1f, 7.5f, 0.24f, 0f); tail(0.08f, y(1f) + 0.15f, -0.12f, 1.0f, 6.4f, 0.22f, 2f); for (g in floatArrayOf(-1f, 1f)) tail(g * w(m), y(m), z(1f, m), g * 0.5f, 3.0f, 0.15f, g); soft = 0
     }
     /** Le perchoir de la fin : terrasse ronde, vasque géante. */
     fun perch(): Mesh = get("perch") {

@@ -100,6 +100,8 @@ object HighScores {
         const val BALL = "ball_"
         /** Balai volant : la distance, une clé par niveau (« broom_0 » doux, 1 normal, 2 corsé). */
         const val BROOM = "broom_"
+        /** Le vol du dragon : les points, une clé par pays (« wings_0 »…). */
+        const val WINGS = "wings_"
         /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
         const val HOLE = "hole_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */

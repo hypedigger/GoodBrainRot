@@ -126,6 +126,7 @@
     <string name="activity_guess_vehicle">Guess the vehicle</string>
     <string name="activity_guess_dino">Guess the dinosaur</string>
     <string name="activity_guess_flower">Guess the flower</string>
+    <string name="activity_guess_tree">Guess the tree</string>
     <string name="activity_guess_mixed">All mixed</string>
 
     <string name="hub_music">Music</string>
