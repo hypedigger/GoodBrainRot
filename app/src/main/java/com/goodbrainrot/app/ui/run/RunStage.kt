@@ -93,7 +93,7 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
 /** La clarté ajoutée à la voie et aux obstacles, pour les lire d'un coup d'œil même en plein jour. */
 private const val VOIE = -0.34f
 /** Quand la langue arrive (s après la fin), et le temps d'une deuxième. Où se pose le casque. La lueur de chaque pouvoir. */
-internal const val WET = 1.45f; internal const val LAP = 0.62f; private const val HAT = 0.92f; private const val RUB = 26; private val GLOW = intArrayOf(0xFF6A4A, 0xFFB43C, 0xFFD25A, 0x9BE86A)
+internal const val WET = 1.45f; internal const val LAP = 0.62f; private const val HAT = 1.20f; private const val RUB = 26; private val GLOW = intArrayOf(0xFF6A4A, 0xFFB43C, 0xFFD25A, 0x9BE86A)
 /** Sa taille, et les boules qui font son ombre douce : bassin, poitrail, tête, pieds. */
 private const val SIZE = 0.86f; private val BONE = intArrayOf(RunDino.HIPS, RunDino.CHEST, RunDino.HEAD, RunDino.TOE_L, RunDino.TOE_R); private val BALL = floatArrayOf(0f, 2.7f, -0.6f, 0.95f, 0f, 2.7f, 0.9f, 1.05f, 0f, 4.1f, 3.3f, 0.85f, 0.76f, 0.2f, 0.3f, 0.36f, -0.76f, 0.2f, 0.3f, 0.36f)
 private const val LISIBLE = -0.62f
@@ -131,7 +131,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         hero.update(dt, sim.speed * dt * 1.72f / (1f + 0.055f * sim.speed), sim.jumping, sim.rise, sim.sliding, sim.stumbling, drift, run * (1f - ride), ride, step01(WET, WET + 0.25f, fin), step01(0.15f, 0.5f, fin) * step01(WET + 0.1f, WET, fin)); f.hero = hero.m; f.heroRoll = 0f; f.heroPitch = 0f; f.heroAt[0] = p[0]; f.heroAt[1] = p[1] + hero.bob + 0.01f; f.heroAt[2] = p[2]; f.heroYaw = yaw + drift * 0.30f; f.heroBlink = false
         val hx = p[0]; val hy = p[1]; val hz = p[2]
         for (c in sim.cues) cue(c, hx, hy, hz, yaw)
-        companion(dt, s, yaw, tall); if (ride > 0.01f) mount(hx, hy, hz); if (sim.over) lick(dt, yaw); if (sim.power == Power.HELMET) { val a = f.heroYaw; f.put(RunProps.gifts[1], f.heroAt[0], f.heroAt[1] + HAT, f.heroAt[2], 1.0f, PIF - a) }
+        companion(dt, s, yaw, tall); if (ride > 0.01f) mount(hx, hy, hz); if (sim.over) lick(dt, yaw); if (sim.power == Power.HELMET) { val a = f.heroYaw; f.put(RunProps.gifts[1], f.heroAt[0], f.heroAt[1] + HAT, f.heroAt[2], 1.62f, PIF - a, glow = 0.10f) }
         scenery(f, s); camera(dt, s, yaw, tall, aspect); lights(f, s, yaw); particles(dt)
         // l'ombre des corps
         java.util.Arrays.fill(f.balls, 0f); ball(0, f.heroAt[0], f.heroAt[1] + 0.62f, f.heroAt[2], 0.60f); if (dinoThere) { for (i in 0..4) { dino.spot(BONE[i], BALL[i * 4], BALL[i * 4 + 1], BALL[i * 4 + 2], q); ball(i + 1, q[0], q[1], q[2], BALL[i * 4 + 3] * SIZE) } }
