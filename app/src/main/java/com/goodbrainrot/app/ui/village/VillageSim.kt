@@ -33,7 +33,7 @@ internal class VillageMode(val dogs: Int, val calm: Int, val walk: Float, val do
 
 /** Ce qui vient de se passer, dans l'ordre : l'écran le rejoue. Une case vaut ligne × côté + colonne. */
 internal sealed class Ev {
-    class Put(val cell: Int, val piece: Piece) : Ev()
+    class Put(val cell: Int, val piece: Piece, val id: Int = 0) : Ev()
     /** [from] glissent vers [to], qui devient [piece] ; [chain] : 1, puis 2, 3… quand une fusion en entraîne une autre. */
     class Merge(val from: List<Int>, val to: Int, val piece: Piece, val points: Int, val chain: Int) : Ev()
     class Walk(val id: Int, val from: Int, val to: Int) : Ev()
@@ -106,7 +106,7 @@ internal class VillageSim(val side: Int, private val mode: VillageMode, seed: Lo
         before = s.copy(); val out = ArrayList<Ev>()
         when (val h = s.hand) {
             Piece.BONE -> sleep(cell, true, out)
-            Piece.DOG -> { s.cells[cell] = h; s.ids[cell] = s.nextId++; out += Ev.Put(cell, h) }
+            Piece.DOG -> { s.cells[cell] = h; s.ids[cell] = s.nextId++; out += Ev.Put(cell, h, s.ids[cell]) }
             else -> { val k = if (h == Piece.SEED) bloom(cell) else h; s.cells[cell] = k; out += Ev.Put(cell, k); if (k <= Piece.PALACE && k > s.finest) s.finest = k; settle(cell, out) }
         }
         s.turn++; live(if (s.ids[cell] == s.nextId - 1) cell else -1, out); s.hand = deal(); if (over) out += Ev.Over
