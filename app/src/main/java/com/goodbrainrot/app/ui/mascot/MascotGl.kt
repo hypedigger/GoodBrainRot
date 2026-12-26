@@ -191,7 +191,7 @@ internal open class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd", "uZombie")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }
@@ -251,7 +251,7 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
             px = tall / h * 1.25f; unit = 1f / tall
         }
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f)
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
             if (last != 0L && mascot.presence > 0.5f && thrift.tick((now - last) / 1e9f, FramePacer.calm)) post { fit() }
             last = now
             GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glDepthMask(true)

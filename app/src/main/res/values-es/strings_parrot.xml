@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copycat BrainRot: the mascot repeats what the child says with a funny voice. Nothing here is spoken aloud. -->
+<!-- Copycat BrainRot: the mascot repeats what the child says with a funny voice. Only parrot_say_turn is spoken aloud (soft voice): see scripts/make_voice_list.py. -->
 <resources>
     <string name="activity_parrot">BrainRot el loro</string>
-    <string name="parrot_hint">¡Di algo!</string>
     <string name="parrot_hint_touch">¡Toca a BrainRot!</string>
-    <string name="parrot_listening">Te escucho…</string>
     <string name="parrot_again">¡Otra vez!</string>
     <string name="parrot_game">Juego de animales</string>
-    <string name="parrot_turn">¡Te toca!</string>
-    <string name="parrot_mine">¡Me toca!</string>
     <string name="parrot_parents">Para los padres</string>
     <string name="parrot_why">Para que BrainRot repita lo que dice tu hijo, la aplicación necesita el micrófono. El sonido se queda en la memoria del teléfono mientras se juega: nunca se guarda ni se envía.</string>
     <string name="parrot_allow">Permitir el micrófono</string>
@@ -18,4 +14,12 @@
     <string name="parrot_mic_on">Micrófono encendido</string>
     <string name="parrot_mic_off">Micrófono apagado</string>
     <string name="parrot_next">Siguiente animal</string>
+    <string name="parrot_voice_plain">Voz normal</string>
+    <string name="parrot_voice_mouse">Ratón</string>
+    <string name="parrot_voice_giant">Gigante</string>
+    <string name="parrot_voice_robot">Robot</string>
+    <string name="parrot_voice_cave">Cueva</string>
+    <string name="parrot_voice_alien">Extraterrestre</string>
+    <string name="parrot_voice_backwards">Al revés</string>
+    <string name="parrot_say_turn">¡Te toca! ¡Háblame!</string>
 </resources>

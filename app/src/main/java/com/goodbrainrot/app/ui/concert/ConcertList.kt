@@ -69,20 +69,19 @@ import kotlinx.coroutines.delay
 private class Bill(val inst: LearnInstrument, val song: LearnSong, val known: Boolean)
 
 /**
- * Musique › Le concert : une affiche par morceau. Ceux que l'enfant sait jouer ouvrent la scène ; les autres ouvrent leur
- * leçon (rien n'est fermé). Les siens d'abord.
+ * Musique › Le concert : une affiche par morceau, et chacune ouvre la scène. Pas besoin de l'avoir appris : la touche à
+ * jouer s'allume. Ceux que l'enfant connaît déjà passent d'abord.
  */
 @Composable
-fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (LearnInstrument, String) -> Unit, onBack: () -> Unit) {
+fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onBack: () -> Unit) {
     val version by Profiles.version
     val context = androidx.compose.ui.platform.LocalContext.current
     val learned = Settings.learnedSongs()
     val bills = remember(version, learned) {
         val top = Profiles.current().let { AgeRules.maxSongLevel(it.age, it.allowed) }
-        LearnInstrument.entries.flatMap { i -> learnSongs(i).map { s -> Bill(i, s, "${i.key}:${s.id}" in learned) } }.filter { it.known || it.song.level <= top }.sortedBy { it.song.level }
+        LearnInstrument.entries.flatMap { i -> learnSongs(i).map { s -> Bill(i, s, "${i.key}:${s.id}" in learned) } }.filter { it.known || it.song.level <= top }.sortedWith(compareBy({ !it.known }, { it.song.level }))
     }
-    val mine = bills.filter { it.known }; val others = bills.filter { !it.known }
-    LaunchedEffect(mine) { ConcertAudio.warm(context, mine.take(6).map { it.inst to it.song }) }
+    LaunchedEffect(bills) { ConcertAudio.warm(context, bills.take(6).map { it.inst to it.song }) }
     val big = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
     MenuBackdrop(MenuTheme.MUSIC) {
         Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
@@ -95,11 +94,7 @@ fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (Learn
                 contentPadding = PaddingValues(top = 4.dp, bottom = 22.dp + WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()),
                 horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                for ((title, list) in listOf(R.string.concert_ready to mine, R.string.concert_to_learn to others)) {
-                    if (list.isEmpty()) continue
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "h$title") { Row { Box(Modifier.menuGlass(12.dp).padding(horizontal = 14.dp, vertical = 4.dp)) { QuizText(stringResource(title), maxSp = 17f) } } }
-                    itemsIndexed(list, key = { _, b -> "${b.inst.key}:${b.song.id}" }) { i, b -> Poster(b, i) { if (b.known) onPlay(b.inst, b.song.id) else onLearn(b.inst, b.song.id) } }
-                }
+                itemsIndexed(bills, key = { _, b -> "${b.inst.key}:${b.song.id}" }) { i, b -> Poster(b, i) { onPlay(b.inst, b.song.id) } }
             }
         }
     }
@@ -107,7 +102,7 @@ fun ConcertListScreen(onPlay: (LearnInstrument, String) -> Unit, onLearn: (Learn
 
 private val PosterInks = listOf(Color(0xFFE4506A), Color(0xFF4C7BE0), Color(0xFF38A67A), Color(0xFFEE8A2B), Color(0xFF8B62D8))
 
-/** Affiche de concert : rayons de projecteur, l'image du morceau, son titre ; en bas à droite, « jouer » ou « apprendre ». */
+/** Affiche de concert : rayons de projecteur, l'image du morceau, son titre ; en bas à droite, « jouer ». */
 @Composable
 private fun Poster(b: Bill, index: Int, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
@@ -124,8 +119,7 @@ private fun Poster(b: Bill, index: Int, onClick: () -> Unit) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
-                    val dull = if (b.known) 1f else 0.45f
-                    drawRect(Brush.verticalGradient(listOf(ink, androidx.compose.ui.graphics.lerp(ink, Color.Black, 0.28f))), alpha = dull)
+                    drawRect(Brush.verticalGradient(listOf(ink, androidx.compose.ui.graphics.lerp(ink, Color.Black, 0.28f))))
                     val c = Offset(size.width / 2f, size.height * 0.52f)
                     for (k in 0 until 12) { val a = k * 30f; val p = Path().apply { moveTo(c.x, c.y); val r = size.width; 
                         fun q(d: Float) = Offset(c.x + r * kotlin.math.cos(Math.toRadians(d.toDouble())).toFloat(), c.y + r * kotlin.math.sin(Math.toRadians(d.toDouble())).toFloat())
@@ -138,9 +132,9 @@ private fun Poster(b: Bill, index: Int, onClick: () -> Unit) {
         }
         Image(painterResource(b.inst.iconRes), null, Modifier.align(Alignment.TopStart).size(34.dp).clip(CircleShape).background(Color(0xE6FFFFFF)).padding(3.dp))
         val badge = Modifier.align(Alignment.BottomEnd).size(38.dp).shadow(3.dp, CircleShape).clip(CircleShape)
-        if (b.known) Canvas(badge.background(Brush.verticalGradient(listOf(Color(0xFFFFD45E), Color(0xFFF2A01E))))) {
+        Canvas(badge.background(Brush.verticalGradient(listOf(Color(0xFFFFD45E), Color(0xFFF2A01E))))) {
             val w = size.width; val p = Path().apply { moveTo(w * 0.40f, w * 0.29f); lineTo(w * 0.72f, w * 0.5f); lineTo(w * 0.40f, w * 0.71f); close() }
             drawPath(p, Color.White); drawPath(p, Color.White, style = Stroke(w * 0.10f, join = StrokeJoin.Round))
-        } else Image(painterResource(R.drawable.ic_learn), stringResource(R.string.learn_start), badge.background(Color(0xFFFFF1BF)).padding(4.dp))
+        }
     }
 }

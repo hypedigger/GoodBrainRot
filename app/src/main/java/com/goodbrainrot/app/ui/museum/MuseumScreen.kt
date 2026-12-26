@@ -71,6 +71,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -104,6 +105,8 @@ fun MuseumScreen(onBack: () -> Unit) {
     var pick by rememberSaveable { mutableStateOf(Kind.ANIMALS[0]) }; var sizes by rememberSaveable { mutableStateOf(false) }
     val scene = remember { MuseumScene(context.applicationContext) }; val view = remember(scene) { MuseumView(context, scene) }
     var shown by remember { mutableStateOf(false) }; var flat by remember { mutableStateOf(false) }; var idle by remember { mutableStateOf(0f) }
+    /** Dans la galerie des tailles : tout le monde à la fois. */
+    var all by remember(pick, sizes) { mutableStateOf(false) }
     /** La phrase au bandeau ; dites une fois chacune. */
     var fact by remember { mutableStateOf<Int?>(null) }; val told = remember { HashSet<Int>() }
     val face = if (tablet) 84.dp else if (small) 52.dp else 60.dp; val tool = if (tablet) 84.dp else if (small) 56.dp else 64.dp
@@ -115,8 +118,12 @@ fun MuseumScreen(onBack: () -> Unit) {
     LaunchedEffect(pick, sizes) { fact = null; idle = 0f; scene.show(pick, sizes) }
     LaunchedEffect(scene) { var last = withFrameNanos { it }; while (true) withFrameNanos { now -> idle += (now - last) / 1e9f; last = now; flat = scene.failed; shown = flat || scene.shown == pick && scene.sized == sizes && scene.frames > 2 } }
     fun say(res: Int, again: Boolean) { fact = res; if (again || told.add(res)) Tts.speak(context.getString(res)) }
-    // arrivé : son nom, tout haut ; dans la galerie, sa taille
-    LaunchedEffect(shown, pick, sizes) { if (shown) { delay(450); if (sizes) say(pick.sizeRes, true) else Tts.speak(context.getString(pick.nameRes)) } }
+    // arrivé : son nom, tout haut
+    LaunchedEffect(shown, pick, sizes) { if (shown) {
+        // toujours son nom d'abord ; dans la galerie, sa taille ensuite
+        delay(450); Tts.speak(context.getString(pick.nameRes))
+        if (sizes) { delay(500); var left = 2500L; while (left > 0 && Tts.isSpeaking) { delay(40); left -= 40 }; delay(200); say(pick.sizeRes, true) }
+    } }
     DisposableEffect(scene) {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         scene.onTouch = { k, _, bone -> main.post {
@@ -160,7 +167,7 @@ fun MuseumScreen(onBack: () -> Unit) {
         // ---- la plaque : le nom, puis ce qu'on vient d'apprendre
         val side = land && !sizes; val room = if (side) Room.plaque(full.width / dp).dp else if (tablet) 620.dp else 470.dp
         if (shown) Column(Modifier.align(if (side) Alignment.TopStart else Alignment.TopCenter).padding(start = 64.dp, end = if (land) 64.dp else 12.dp).onGloballyPositioned { val b = it.boundsInWindow(); plaque = Offset(b.left, b.bottom) }.heightIn(min = 56.dp).widthIn(max = room), verticalArrangement = Arrangement.Center, horizontalAlignment = if (side) Alignment.Start else Alignment.CenterHorizontally) {
-            val f = fact ?: if (sizes) pick.sizeRes else null; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = if (side) 3 else 2) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
+            val f = fact ?: if (sizes) pick.sizeRes else null; TripName(stringResource(pick.nameRes), f?.let { stringResource(it) }, tablet, lines = if (side) 3 else 2, both = true) { idle = 0f; if (f != null) say(f, true) else Tts.speak(context.getString(pick.nameRes)) }
         }
         // ---- en bas : les pensionnaires, la voix et la taille (debout, les boutons passent au-dessus de la rangée)
         val list = rememberLazyListState(initialFirstVisibleItemIndex = (Kind.ANIMALS.indexOf(pick) - 1).coerceAtLeast(0))
@@ -173,7 +180,9 @@ fun MuseumScreen(onBack: () -> Unit) {
         }
         @Composable fun Tools() {
             if (!sizes && pick.voice != null) Tool(tool, stringResource(R.string.mu_call), if (idle > 4f && shown) idle else 0f, { call() }) { voice() }
-            Tool(tool, stringResource(if (sizes) R.string.mu_everyone else R.string.mu_size), 0f, { idle = 0f; if (!sizes) sizes = true else scene.everyone = !scene.everyone }) { if (sizes) crowd() else ruler() }
+            // la toise allume et éteint la galerie ; la foule n'existe que là
+            if (sizes) Tool(tool, stringResource(R.string.mu_everyone), 0f, { idle = 0f; all = !all; scene.everyone = all }, on = all) { crowd() }
+            Tool(tool, stringResource(R.string.mu_size), 0f, { idle = 0f; sizes = !sizes }, on = sizes) { ruler() }
         }
         if (land) Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 6.dp).onGloballyPositioned { low = it.boundsInWindow().top }, verticalAlignment = Alignment.CenterVertically) { Faces(Modifier.weight(1f)); Tools(); Spacer(Modifier.width(6.dp)) }
         else Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(vertical = 12.dp).onGloballyPositioned { low = it.boundsInWindow().top }, horizontalAlignment = Alignment.End) { Row(Modifier.padding(end = 9.dp, bottom = 12.dp)) { Tools() }; Faces(Modifier.fillMaxWidth()) }
@@ -187,8 +196,8 @@ private fun Modifier.fadeEdges() = graphicsLayer { compositingStrategy = Composi
 }
 
 @Composable
-private fun Tool(size: Dp, label: String, idle: Float, onClick: () -> Unit, icon: DrawScope.() -> Unit) =
-    Canvas(Modifier.padding(horizontal = 5.dp).size(size).graphicsLayer { val k = 1f + 0.045f * abs(sin(idle * 2.4f)) * min(1f, idle / 5f); scaleX = k; scaleY = k }.shadow(6.dp, RoundedCornerShape(30)).clip(RoundedCornerShape(30)).background(Brush.verticalGradient(listOf(Color(0xFFFFF9EC), Color(0xFFEBDCBF)))).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }) { icon() }
+private fun Tool(size: Dp, label: String, idle: Float, onClick: () -> Unit, on: Boolean = false, icon: DrawScope.() -> Unit) =
+    Canvas(Modifier.padding(horizontal = 5.dp).size(size).graphicsLayer { val k = 1f + 0.045f * abs(sin(idle * 2.4f)) * min(1f, idle / 5f); scaleX = k; scaleY = k }.shadow(6.dp, RoundedCornerShape(30)).clip(RoundedCornerShape(30)).background(Brush.verticalGradient(if (on) listOf(Color(0xFFFFE08A), Color(0xFFF5B63C)) else listOf(Color(0xFFFFF9EC), Color(0xFFEBDCBF)))).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label; selected = on }) { icon() }
 
 private val INK = Color(0xFF5A3F26); private val HOT = Color(0xFFD9692B)
 /** Une bouche d'où partent des ondes. */

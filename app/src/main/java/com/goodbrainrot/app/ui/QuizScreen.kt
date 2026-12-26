@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -39,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +55,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -77,6 +80,7 @@ import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.MamaPairs
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.QuizRules
+import com.goodbrainrot.app.data.QuizSpeed
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.animalsWithSound
@@ -103,6 +107,8 @@ private const val WRONG_MS = 1100L
 private const val RIGHT_MS = 1600L
 /** Après [MISTAKES_BEFORE_HELP] erreurs : une mauvaise case de moins à chaque fois. */
 private const val FADE_EVERY_MS = 1500L
+/** Les quiz dont la question dit déjà le nom : une fois la réponse trouvée, on ne le redit pas. */
+private val NAMED_BY_QUESTION = setOf(QuizType.LETTER, QuizType.NUMBER, QuizType.COLOR, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED, QuizType.FLAG, QuizType.JOB)
 private const val MISTAKES_BEFORE_HELP = 2
 
 /** Attend la fin de la phrase en cours : au moins [min] ms, au plus [max]. */
@@ -128,7 +134,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     val choiceCount = choicesFor(type).coerceAtMost(pool.size).coerceAtLeast(2)
     // « Maman et bébé » : uniquement les paires dont la photo du bébé est embarquée
     val mamaKeys = remember(type) { if (type == QuizType.MAMA) MamaPairs.playable(context) else emptyList() }
-    val withCry = remember(type) { if (type == QuizType.MAMA) animalsWithSound(context) else emptySet() }
+    val withCry = remember(type) { if (type == QuizType.MAMA || type == QuizType.IMG_ANIMAL || type == QuizType.IMG_MIXED) animalsWithSound(context) else emptySet() }
     val totalQuestions = Settings.quizQuestions.intValue
     val pointsCorrect = Settings.quizPointsCorrect.intValue
     val pointsWrong = Settings.quizPointsWrong.intValue
@@ -138,6 +144,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     var score by remember { mutableIntStateOf(0) }
     var sessionDone by remember { mutableStateOf(false) }
     var confettiTrigger by remember { mutableIntStateOf(0) }
+    var flash by remember { mutableIntStateOf(0) }
     // Niveau atteint à afficher en grand quand l'enfant vient de monter (0 = rien)
     var levelUpTo by remember { mutableIntStateOf(0) }
     var newLevel by remember { mutableIntStateOf(0) }   // gagné pendant cette question, montré une fois le nom dit
@@ -153,16 +160,24 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     val usedTargets = remember(sessionToken) { mutableStateListOf<String>() }
     // Ce qu'a donné chaque question : les étoiles de l'en-tête, puis l'écran de fin
     val answers = remember(sessionToken) { mutableStateListOf<QuizAnswer>() }
+    // ce qui a déjà sa médaille laisse sa place à du nouveau (jamais pendant une révision)
+    val medals = remember(sessionToken) { mutableStateListOf<QuizItem>() }
+    var medalsSeen by remember(sessionToken) { mutableStateOf(false) }
+    val live = remember(sessionToken) {
+        val won = QuizSpeed.medals()
+        if (review || won.isEmpty() || type == QuizType.MAMA) pool else QuizSpeed.active(pool, max(totalQuestions, choiceCount)) { medalKey(type, it) in won }
+    }
     val round = remember(roundId) {
         // Fenêtre qui s'élargit du classique vers l'exotique à mesure que l'enfant maîtrise des items (en révision :
         // tout le contenu). Largeur selon l'âge du profil, voir AgeRules (3-4 ans : compter jusqu'à 5, formes simples…).
-        val window = if (review) pool.size
-            else AgeRules.poolSize(Profiles.current().age, type, Stats.learnedCount(catKey), choiceCount, pool.size)
+        val window = if (review) live.size
+            else AgeRules.poolSize(Profiles.current().age, type, Stats.learnedCount(catKey), choiceCount, live.size)
         val r = buildRound(
-            type, pool, window, choiceCount, usedTargets.toSet(), catKey,
+            type, live, window, choiceCount, usedTargets.toSet(), catKey,
             focus = if (review) reviewIds else emptySet(),
             mamaKeys = mamaKeys,
-            previousId = usedTargets.lastOrNull()
+            previousId = usedTargets.lastOrNull(),
+            known = if (live.size == pool.size) emptyList() else pool.filter { it !in live }
         )
         usedTargets.add(r.target.id)
         // la réponse dans le journal (tests automatisés) : adb shell setprop log.tag.QuizRound DEBUG
@@ -178,6 +193,9 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     val marks = remember(roundId) { mutableStateMapOf<Int, Int>() }     // « Compte » : objet touché → son numéro
     var together by remember(roundId) { mutableIntStateOf(0) }          // « Compte » : on recompte tous ensemble
     var hurry by remember(roundId) { mutableStateOf(false) }            // l'enfant a touché l'écran pour passer
+    // la lumière dorée : partie avec la question, elle récompense celui qui trouve avant qu'elle s'éteigne
+    var goldFrom by remember(roundId) { mutableLongStateOf(0L) }
+    val goldMs = remember(roundId) { QuizSpeed.goldMs(type, round.choices.size, Profiles.current().age, if (round.count != null) round.target.spoken.toIntOrNull() ?: 0 else 0) }
     var asked by remember { mutableIntStateOf(0) }                      // fait partir les ondes du haut-parleur
     var resumed by remember { mutableIntStateOf(0) }
     val audible = remember(roundId, resumed) { quizAudible(context, type) }
@@ -228,7 +246,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
         delay(ENTER_MS)
         if (tried.isEmpty() && !solved) busy = false
         delay(150)
-        if (!busy) ask()
+        if (!busy) { goldFrom = SystemClock.uptimeMillis(); ask() }
         delay(8000)
         if (!solved && !busy && !Tts.isSpeaking) ask()   // dernier rappel
     }
@@ -262,16 +280,21 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
     fun onRight() {
         solved = true; busy = true
         val mistakes = tried.size
+        val fast = mistakes == 0 && (goldFrom == 0L || SystemClock.uptimeMillis() - goldFrom < goldMs)
         val knewIt = round.target.id in Stats.learnedKeys(catKey)
-        score += pointsCorrect
+        score += pointsCorrect * (if (fast) QuizSpeed.GOLD else 1)
         // La maîtrise ne compte que les réussites du premier coup : trouvée après une erreur, la question reste un
         // échec (enregistré à la première erreur). L'enfant, lui, continue normalement.
         if (mistakes == 0) Stats.recordAnswer(catKey, round.target.id, true)
-        answers.add(QuizAnswer(round.target, mistakes == 0, newlyLearned = !knewIt && round.target.id in Stats.learnedKeys(catKey)))
+        answers.add(QuizAnswer(round.target, mistakes == 0, newlyLearned = !knewIt && round.target.id in Stats.learnedKeys(catKey), fast = fast))
+        val medal = type != QuizType.MAMA && QuizSpeed.record(medalKey(type, round.target), Stats.box(catKey, round.target.id), mistakes, fast)
+        if (medal) medals.add(round.target)
         gainXp(QuizRules.xp(mistakes, pointsCorrect))
         val last = questionNumber >= totalQuestions
         val age = Profiles.current().age
         var coins = Rewards.answer(age, firstTry = mistakes == 0, newItem = answers.last().newlyLearned)
+        if (fast) { coins += (QuizSpeed.GOLD - 1) * Rewards.answer(age, firstTry = true, newItem = false); flash++ }
+        if (medal) coins += QuizSpeed.MEDAL_COINS
         if (last) {
             coins += Rewards.finish(age, totalQuestions)
             val stars = sessionStars(answers, choiceCount)
@@ -284,14 +307,14 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
         confettiTrigger++
         Haptics.success(context)
         AnimalSoundPlayer.stop(); EarInstrumentPlayer.stop(); Tts.stop()
-        // la maman retrouvée pousse son cri ; ailleurs, l'arpège des bonnes réponses
-        val mama = round.target.animal?.takeIf { it.key in withCry }
-        if (mama != null) AnimalSoundPlayer.play(context, mama, sayNameAfter = false, speakIfMissing = false)
+        // l'animal retrouvé pousse son cri s'il en a un ; ailleurs, l'arpège des bonnes réponses
+        val crier = round.target.beast?.takeIf { it.key in withCry }
+        if (crier != null) AnimalSoundPlayer.play(context, crier, sayNameAfter = false, speakIfMissing = false)
         else SoundEngine.playVictory()
         val token = sessionToken
         scope.launch {
             val start = System.currentTimeMillis()
-            delay(if (mama != null) 1100 else 550)
+            delay(if (crier != null) 1100 else 550)
             if (token != sessionToken) return@launch
             if (type == QuizType.COUNT) {
                 // « un, deux, trois » : tous ensemble, un objet après l'autre
@@ -302,6 +325,13 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     Tts.speak("$k")
                     awaitVoice(380, 1200)
                 }
+            } else if (type in NAMED_BY_QUESTION && !round.target.isAnimal) {
+                // la question vient de nommer la réponse : le son de réussite suffit
+                delay(300)
+            } else if (round.target.isAnimal && type != QuizType.MAMA && type != QuizType.SOUND) {
+                // le nom vient d'être annoncé par la question : on ne le redit pas, on laisse l'animal finir son cri
+                var left = 1500L
+                while (left > 0 && AnimalSoundPlayer.isPlaying) { delay(40); left -= 40 }
             } else {
                 sayItem(round.target)
                 awaitVoice(300, 2600)
@@ -341,6 +371,11 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
 
     // ------------------------------------------------------------------------------------------------------------
     QuizScenery(type) {
+        if (sessionDone && medals.isNotEmpty() && !medalsSeen) {
+            MedalScreen(medals) { medalsSeen = true }
+            BackButton(onBack = onBack)
+            return@QuizScenery
+        }
         if (sessionDone) {
             QuizEndScreen(
                 type = type, answers = answers, stars = seriesStars, score = score, earned = earned,
@@ -355,7 +390,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
             // unité de mise en page : tout grandit sur une tablette, tout se resserre sur un petit téléphone
             val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(58.dp, 112.dp)
             val trail = List(totalQuestions) { i ->
-                answers.getOrNull(i)?.let { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER } ?: TRAIL_TODO
+                answers.getOrNull(i)?.let { if (it.fast) TRAIL_FAST else if (it.firstTry) TRAIL_FIRST else TRAIL_LATER } ?: TRAIL_TODO
             }
             val showReview = (reviewIds.size >= 2 || review) && type != QuizType.MAMA
             val text = questionText(context, type, round, audible)
@@ -378,6 +413,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     onSpeak = { if (!solved && !busy) ask() }
                 )
             }
+            val gold: @Composable (Modifier) -> Unit = { m -> GoldLight(goldFrom, goldMs, stopped = solved, lost = tried.isNotEmpty(), modifier = m.height(unit * 0.34f)) }
             val stage: (@Composable (Modifier) -> Unit)? = when {
                 round.count != null -> { m ->
                     CountStage(round.count, round.target.spoken.toIntOrNull() ?: 1, marks, together, m) { i ->
@@ -420,6 +456,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             question(Modifier.fillMaxWidth(), stage == null)
+                            gold(Modifier.fillMaxWidth())
                             stage?.invoke(Modifier.weight(1f).fillMaxWidth())
                             if (showReview && stage == null) QuizReviewChip(review, reviewIds.size) { restart(!review) }
                         }
@@ -439,13 +476,15 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     QuizTrail(trail, questionNumber - 1, Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp).height(unit * 0.36f))
                     val side = Modifier.padding(horizontal = 14.dp).widthIn(max = 640.dp).fillMaxWidth()
                     question(Modifier.padding(top = 10.dp).then(side), true)
+                    gold(Modifier.padding(top = 4.dp).then(side))
                     stage?.invoke(Modifier.weight(if (counting) 1.15f else if (round.choices.size > 4) 0.55f else 0.72f).padding(top = 12.dp).then(side))
-                    grid(Modifier.fillMaxWidth().weight(1f).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 18.dp))
+                    grid(Modifier.fillMaxWidth().weight(1f).padding(start = 14.dp, end = 14.dp, top = if (stage == null) 2.dp else 12.dp, bottom = 18.dp))
                 }
             }
         }
 
         CorrectCelebration(trigger = confettiTrigger, tile = targetRect, scoreAt = scoreAt, modifier = Modifier.fillMaxSize())
+        FlashCheer(flash, targetRect, 64.dp, Modifier.fillMaxSize())
         // pendant qu'on recompte ensemble, toucher l'écran passe à la suite
         if (together > 1) Box(Modifier.fillMaxSize().padding(top = 60.dp).clickableNoRipple { hurry = true })
         if (levelUpTo > 0) LevelUpOverlay(level = levelUpTo)
@@ -453,7 +492,7 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
 }
 
 /** Une question passée : ce qui était demandé, et comment ça s'est passé. */
-internal class QuizAnswer(val item: QuizItem, val firstTry: Boolean, val newlyLearned: Boolean)
+internal class QuizAnswer(val item: QuizItem, val firstTry: Boolean, val newlyLearned: Boolean, val fast: Boolean = false)
 
 private fun sessionStars(answers: List<QuizAnswer>, choices: Int): Int =
     QuizRules.stars(Profiles.current().age, answers.count { it.firstTry }, answers.size, choices)
@@ -537,6 +576,9 @@ private fun AnswerGrid(
     }
 }
 
+/** La photo trouvée bondit vers l'enfant : éteint tant que la vidéo n'est pas validée. */
+private const val LEAP = false
+
 /** La lettre, le chiffre ou le nombre se lit déjà sur la case : pas de nom à écrire dessous. */
 internal fun named(type: QuizType) = type != QuizType.LETTER && type != QuizType.NUMBER && type != QuizType.COUNT
 
@@ -572,16 +614,25 @@ private fun AnswerTile(
     val breathe = if (!hint) 1f else rememberInfiniteTransition(label = "hint").animateFloat(
         1f, 1.07f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hint"
     ).value
+    // La photo trouvée bondit vers l'enfant et prend le devant de l'écran ([LEAP] : à montrer en vidéo avant de l'ouvrir)
+    val leap = remember { Animatable(0f) }; var away by remember { mutableStateOf(Offset.Zero) }; var grow by remember { mutableStateOf(1f) }
+    val leaps = target && (item.display is QuizDisplay.AnimalImage || item.display is QuizDisplay.Content || item.display is QuizDisplay.AssetImage) && (LEAP || android.util.Log.isLoggable("QuizLeap", android.util.Log.DEBUG))
+    if (leaps) LaunchedEffect(solved) { if (solved) leap.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 170f)) else leap.snapTo(0f) }
     // Lettres : la case tourne sur elle-même quand on trouve
     val spin = remember { Animatable(0f) }
 
     Box(
         modifier
+            .then(if (!leaps) Modifier else Modifier.onGloballyPositioned {
+                val all = it.findRootCoordinates().size; val me = it.boundsInRoot()
+                away = Offset(all.width / 2f - me.center.x, all.height / 2f - me.center.y)
+                grow = minOf(all.width * 0.84f / it.size.width.coerceAtLeast(1), all.height * 0.74f / it.size.height.coerceAtLeast(1)).coerceIn(1f, 3.2f)
+            })
             .graphicsLayer {
-                val s = scale * breathe * (0.6f + 0.4f * appear.value)
-                scaleX = s; scaleY = s
+                val k = leap.value; val s = scale * breathe * (0.6f + 0.4f * appear.value) * (1f + (grow / 1.10f - 1f).coerceAtLeast(0f) * k)
+                scaleX = s; scaleY = s; translationX = away.x * k; translationY = away.y * k - 60f * density * 4f * k * (1f - k).coerceAtLeast(0f) * 0.35f
                 rotationZ = shake.value
-                rotationY = spin.value; cameraDistance = 14f * density
+                rotationY = spin.value + (if (away.x > 0f) 26f else -26f) * 4f * k * (1f - k); cameraDistance = 14f * density
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, enabled = !faded && !tried) {
                 poke++

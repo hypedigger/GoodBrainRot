@@ -90,8 +90,8 @@ val TOP_HUBS = listOf(
 fun homeHubs(age: AgeBand): List<MenuEntry> = (if (age == AgeBand.AGE_3_4) TOP_HUBS.sortedBy { it.route != Routes.HUB_LITTLE } else TOP_HUBS) +
     MenuEntry(Routes.HOUSE, "", R.string.house_open, iconRes = R.drawable.ic_house)
 
-/** Le concert reste fermé tant que ses sons n'ont pas été écoutés et validés. */
-internal const val CONCERT_OPEN = false
+/** Le concert : ouvert depuis que ses sons ont été écoutés et validés (25 décembre 2026). */
+internal const val CONCERT_OPEN = true
 /** Le perroquet farceur : ouvert depuis qu'il répète la voix de l'enfant telle quelle. */
 internal const val PARROT_OPEN = true
 
@@ -116,12 +116,14 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_IMG_VEHICLE, "🚗", R.string.activity_vehicles, iconRes = R.drawable.ic_car),
         MenuEntry(Routes.QUIZ_IMG_DINO, "🦖", R.string.album_dinos, iconRes = R.drawable.ic_dino),
         MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
+        MenuEntry(Routes.QUIZ_IMG_TREE, "🌳", R.string.album_trees, iconRes = R.drawable.ic_tree),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
-        MenuEntry(Routes.QUIZ_IMG_MIXED, "🎲", R.string.activity_guess_mixed, iconRes = R.drawable.ic_dice),
         MenuEntry(Routes.QUIZ_MAMA, "🐥", R.string.activity_mama, iconRes = R.drawable.ic_chick),
         MenuEntry(Routes.QUIZ_FLAG, "🏳️", R.string.activity_flags, iconRes = R.drawable.ic_flags),
-        MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
+        MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs),
+        // (toujours en dernier : en bas à droite)
+        MenuEntry(Routes.QUIZ_IMG_MIXED, "🎲", R.string.activity_guess_mixed, iconRes = R.drawable.ic_dice)
     )
     Routes.HUB_DEVINE -> listOf(
         MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
@@ -187,9 +189,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter),
         MenuEntry(Routes.MIRROR, "", R.string.activity_mirror, iconRes = R.drawable.ic_mirror)
     )
-    // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(
-        MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
         MenuEntry(Routes.LITTLE_PAIRS, "", R.string.activity_little_pairs, iconRes = R.drawable.ic_little_pairs),
         MenuEntry(Routes.LITTLE_BASKETS, "", R.string.activity_little_baskets, iconRes = R.drawable.ic_little_baskets),
         MenuEntry(Routes.LITTLE_SIZES, "", R.string.activity_little_sizes, iconRes = R.drawable.ic_little_sizes),
@@ -294,8 +294,9 @@ fun MenuGrid(
         if (n > 0 && (big || fittingWidth(cols) < baseW)) {
             // Ça ne rentre pas en hauteur : on garde le nombre de colonnes qui donne les plus grandes tuiles.
             // à taille presque égale, on préfère des rangées pleines (3 + 3 plutôt que 4 + 2)
+            // une tuile toute seule sur sa rangée est ce qu'il y a de moins joli
             // (petit écran : la taille compte plus que la rangée pleine)
-            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else 0.9f) }
+            fun rank(c: Int): Dp { val w = fittingWidth(c); return w * (if (n % c == 0) 1f else if (w < 90.dp) 0.97f else if (n > c && n % c == 1) 0.87f else 0.9f) }
             cols = (n downTo 1).maxBy { rank(it).value }     // (à égalité : côte à côte plutôt qu'empilées)
             tileW = fittingWidth(cols)
         }
@@ -326,10 +327,12 @@ fun MenuGrid(
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         rowEntries.forEachIndexed { colIndex, entry ->
                             val index = rowIndex * cols + colIndex
+                            // « Tout mélangé » garde le coin en bas à droite et s'élargit quand la dernière rangée n'est pas pleine
+                            val wide = if (entry.route == Routes.QUIZ_IMG_MIXED && index == entries.lastIndex) cols - rowEntries.size else 0
                             MenuCard(
                                 entry = entry,
                                 color = PastelRainbow[index % PastelRainbow.size],
-                                modifier = (if (entry.route == arriving) Modifier.onGloballyPositioned { onPlace(it.boundsInRoot()) }.graphicsLayer { alpha = 0f } else Modifier).size(tileW, tileH),
+                                modifier = (if (entry.route == arriving) Modifier.onGloballyPositioned { onPlace(it.boundsInRoot()) }.graphicsLayer { alpha = 0f } else Modifier).size(tileW + (tileW + gap) * wide, tileH),
                                 iconSize = 84.dp * scale,
                                 labelSize = menuTileLabel(scale),
                                 index = index

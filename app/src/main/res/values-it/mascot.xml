@@ -33,15 +33,6 @@
     <string name="costume_graduate">Cappello da sapiente</string>
     <string name="costume_astronaut">Tuta spaziale</string>
     <string name="costume_crown">Corona d\'oro</string>
-    <string name="costume_how_colors">Impara 4 colori</string>
-    <string name="costume_how_flowers">Impara 4 fiori</string>
-    <string name="costume_how_songs">Suona 2 brani fino in fondo</string>
-    <string name="costume_how_jobs">Impara 4 mestieri</string>
-    <string name="costume_how_numbers">Impara 5 numeri</string>
-    <string name="costume_how_animals">Impara 6 animali</string>
-    <string name="costume_how_dinos">Impara 5 dinosauri</string>
-    <string name="costume_how_letters">Impara 8 lettere</string>
-    <string name="costume_how_all">Impara 50 cose in tutti i quiz</string>
     <string name="costume_how_crown">Vinci tutti gli altri costumi</string>
     <string name="mascot_say_evening1">Buonasera! Ho un po\' di sonno.</string>
     <string name="mascot_say_wake">Oh! Stavo sognando!</string>
