@@ -48,7 +48,7 @@ class CubeMixTest {
     }
 
     @Test fun theStreamFollowsTheFallsAndLeavesWithThem() {
-        assertEquals(0f, CubeMix.stream(0)); assertTrue(CubeMix.stream(200) < 0.45f)
+        assertEquals(0f, CubeMix.stream(0)); assertTrue(CubeMix.stream(200) < 0.55f)
         for (t in 0L..3000L step 16) mix.frame(t, CubeMix.stream(6)); val s = tape.of("stream").single(); assertTrue(s.loop && s.volume > 0.15f)
         for (t in 3000L..6000L step 16) mix.frame(t, 0f); assertTrue(s.stopped)
         mix.frame(6016, 0.3f); mix.frame(6032, 0.3f); mix.quiet(); assertTrue(tape.of("stream").all { it.stopped })

@@ -11,7 +11,7 @@ import kotlin.random.Random
  * prise), et une petite lame de bois monte avec la hauteur, plus discrète quand on reste au même étage. Dans un plan, c'est
  * chaque bon cube qui la fait monter. Sons : scripts/make_cube_sounds.py (« cu_… »).
  */
-internal class CubeMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 0.95f) {
+internal class CubeMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 1.1f) {
     companion object {
         const val PREFIX = "cu_"
         /** Gamme de cinq sons sur deux octaves (demi-tons), et les quatre hauteurs enregistrées. */
@@ -32,7 +32,7 @@ internal class CubeMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX
             Cube.STONE, Cube.ROCK, Cube.BRICK, Cube.GLASS -> "hard" to 4; else -> "wooden" to 4
         }
         /** Le bruit de l'eau selon le nombre de cases où elle tombe : une petite cascade s'entend déjà, une grande ne couvre rien. */
-        fun stream(falls: Int) = if (falls <= 0) 0f else 0.16f + 0.24f * min(1f, falls / 40f).pow(0.6f)
+        fun stream(falls: Int) = if (falls <= 0) 0f else 0.26f + 0.26f * min(1f, falls / 40f).pow(0.6f)
     }
     private val river = Follow(0.6f, 0.4f); private var side = false; private var rung = 0; private var rungAt = -10000L
 
