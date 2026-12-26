@@ -2265,6 +2265,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Air hockey",
+  "say": "Air hockey.",
+  "sources": [
+   "house_w_hockey"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Albania",
   "say": "Albania.",
   "sources": [
@@ -2360,6 +2370,16 @@
   "say": "Aquarium.",
   "sources": [
    "house_w_tank"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Arcade machine",
+  "say": "Arcade machine.",
+  "sources": [
+   "house_w_cabinet"
   ]
  },
  {
@@ -2507,6 +2527,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Basket",
+  "say": "Basket.",
+  "sources": [
+   "house_w_pannier"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bath mat",
   "say": "Bath mat.",
   "sources": [
@@ -2527,10 +2557,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Beach ball",
+  "say": "Beach ball.",
+  "sources": [
+   "house_w_balloon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Beach umbrella",
   "say": "Beach umbrella.",
   "sources": [
    "hole_w_parasol"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Beanbag",
+  "say": "Beanbag.",
+  "sources": [
+   "house_w_beanbag"
   ]
  },
  {
@@ -2969,7 +3019,8 @@
   "say": "Car.",
   "sources": [
    "vehicle_car",
-   "vehicles:car"
+   "vehicles:car",
+   "house_w_city"
   ]
  },
  {
@@ -3001,6 +3052,7 @@
   "sources": [
    "animal_cat",
    "animals:cat",
+   "house_w_cat",
    "dino_cat"
   ]
  },
@@ -3093,6 +3145,16 @@
   "say": "Circus tent.",
   "sources": [
    "ball_w_circus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Claw machine",
+  "say": "Claw machine.",
+  "sources": [
+   "house_w_claw"
   ]
  },
  {
@@ -3282,6 +3344,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Cushions",
+  "say": "Cushions.",
+  "sources": [
+   "house_w_cushions"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Cyprus",
   "say": "Cyprus.",
   "sources": [
@@ -3437,7 +3509,8 @@
   "say": "Dog.",
   "sources": [
    "animal_dog",
-   "animals:dog"
+   "animals:dog",
+   "house_w_dog"
   ]
  },
  {
@@ -3751,6 +3824,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Flag",
+  "say": "Flag.",
+  "sources": [
+   "house_w_flag"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Florist",
   "say": "Florist.",
   "sources": [
@@ -4041,6 +4124,26 @@
   "say": "Haiti.",
   "sources": [
    "flag:ht"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Hammock",
+  "say": "Hammock.",
+  "sources": [
+   "house_w_hammock"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Hanging plant",
+  "say": "Hanging plant.",
+  "sources": [
+   "house_w_hangpot"
   ]
  },
  {
@@ -4344,6 +4447,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Jukebox",
+  "say": "Jukebox.",
+  "sources": [
+   "house_w_jukebox"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Jupiter",
   "say": "Jupiter.",
   "sources": [
@@ -4449,6 +4562,16 @@
   "sources": [
    "ball_w_lantern",
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Lanterns",
+  "say": "Lanterns.",
+  "sources": [
+   "house_w_lanterns"
   ]
  },
  {
@@ -4988,6 +5111,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Neon sign",
+  "say": "Neon sign.",
+  "sources": [
+   "house_w_neon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Nepal",
   "say": "Nepal.",
   "sources": [
@@ -5094,6 +5227,16 @@
   "say": "Nurse.",
   "sources": [
    "job_nurse"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Off-road car",
+  "say": "Off-road car.",
+  "sources": [
+   "house_w_offroad"
   ]
  },
  {
@@ -5241,6 +5384,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Parasol",
+  "say": "Parasol.",
+  "sources": [
+   "house_w_parasol"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Pastry chef",
   "say": "Pastry chef.",
   "sources": [
@@ -5359,6 +5512,16 @@
   "say": "Pilot.",
   "sources": [
    "job_pilot"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Pinball machine",
+  "say": "Pinball machine.",
+  "sources": [
+   "house_w_pinball"
   ]
  },
  {
@@ -5523,6 +5686,16 @@
   "sources": [
    "animal_rabbit",
    "animals:rabbit"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Racing car",
+  "say": "Racing car.",
+  "sources": [
+   "house_w_racer"
   ]
  },
  {
@@ -5896,6 +6069,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Slide",
+  "say": "Slide.",
+  "sources": [
+   "house_w_slide"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Slovakia",
   "say": "Slovakia.",
   "sources": [
@@ -6158,6 +6341,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Sun lounger",
+  "say": "Sun lounger.",
+  "sources": [
+   "house_w_sunbed"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Suriname",
   "say": "Suriname.",
   "sources": [
@@ -6173,6 +6366,16 @@
   "sources": [
    "flag_se",
    "flag:se"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Swim ring",
+  "say": "Swim ring.",
+  "sources": [
+   "house_w_ring"
   ]
  },
  {
@@ -6230,6 +6433,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Table football",
+  "say": "Table football.",
+  "sources": [
+   "house_w_foosball"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Taiwan",
   "say": "Taiwan.",
   "sources": [
@@ -6274,6 +6487,26 @@
   "say": "Teacher.",
   "sources": [
    "job_teacher"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Teapot",
+  "say": "Teapot.",
+  "sources": [
+   "house_w_teatable"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Telescope",
+  "say": "Telescope.",
+  "sources": [
+   "house_w_scope"
   ]
  },
  {
@@ -6951,6 +7184,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Tools",
+  "say": "Tools.",
+  "sources": [
+   "house_w_pegboard"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Tower",
   "say": "Tower.",
   "sources": [
@@ -7097,10 +7340,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Turntable",
+  "say": "Turntable.",
+  "sources": [
+   "house_w_podium"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Tuvalu",
   "say": "Tuvalu.",
   "sources": [
    "flag:tv"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Tyres",
+  "say": "Tyres.",
+  "sources": [
+   "house_w_tyres"
   ]
  },
  {
@@ -7326,6 +7589,26 @@
   "say": "White.",
   "sources": [
    "cube_m_white"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Wicker armchair",
+  "say": "Wicker armchair.",
+  "sources": [
+   "house_w_wicker"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Wind chime",
+  "say": "Wind chime.",
+  "sources": [
+   "house_w_chime"
   ]
  },
  {
@@ -9379,7 +9662,8 @@
   "say": "palm tree.",
   "sources": [
    "trees:palm_tree",
-   "hole_w_palm"
+   "hole_w_palm",
+   "house_w_palm"
   ]
  },
  {
@@ -20554,6 +20838,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El carillón de viento",
+  "say": "El carillón de viento.",
+  "sources": [
+   "house_w_chime"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El castillo",
   "say": "El castillo.",
   "sources": [
@@ -20568,6 +20862,26 @@
   "say": "El cerebro.",
   "sources": [
    "body_brain"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El coche",
+  "say": "El coche.",
+  "sources": [
+   "house_w_city"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El coche de carreras",
+  "say": "El coche de carreras.",
+  "sources": [
+   "house_w_racer"
   ]
  },
  {
@@ -20694,10 +21008,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El flotador",
+  "say": "El flotador.",
+  "sources": [
+   "house_w_ring"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El fuego",
   "say": "El fuego.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El futbolín",
+  "say": "El futbolín.",
+  "sources": [
+   "house_w_foosball"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El gato",
+  "say": "El gato.",
+  "sources": [
+   "house_w_cat"
   ]
  },
  {
@@ -20724,6 +21068,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El hockey de aire",
+  "say": "El hockey de aire.",
+  "sources": [
+   "house_w_hockey"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El intestino",
   "say": "El intestino.",
   "sources": [
@@ -20738,6 +21092,16 @@
   "say": "El lavabo.",
   "sources": [
    "house_w_sink"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El letrero de neón",
+  "say": "El letrero de neón.",
+  "sources": [
+   "house_w_neon"
   ]
  },
  {
@@ -20784,6 +21148,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El perro",
+  "say": "El perro.",
+  "sources": [
+   "house_w_dog"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El piano",
   "say": "El piano.",
   "sources": [
@@ -20794,10 +21168,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El pinball",
+  "say": "El pinball.",
+  "sources": [
+   "house_w_pinball"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El pingüino emperador",
   "say": "El pingüino emperador.",
   "sources": [
    "mu_penguin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El puf",
+  "say": "El puf.",
+  "sources": [
+   "house_w_beanbag"
   ]
  },
  {
@@ -20854,6 +21248,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El sillón de mimbre",
+  "say": "El sillón de mimbre.",
+  "sources": [
+   "house_w_wicker"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El sofá",
   "say": "El sofá.",
   "sources": [
@@ -20868,6 +21272,16 @@
   "say": "El tambor.",
   "sources": [
    "house_w_drum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El telescopio",
+  "say": "El telescopio.",
+  "sources": [
+   "house_w_scope"
   ]
  },
  {
@@ -20897,7 +21311,18 @@
   "text": "El tobogán",
   "say": "El tobogán.",
   "sources": [
-   "marble_p_ramp"
+   "marble_p_ramp",
+   "house_w_slide"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El todoterreno",
+  "say": "El todoterreno.",
+  "sources": [
+   "house_w_offroad"
   ]
  },
  {
@@ -21873,6 +22298,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La bandera",
+  "say": "La bandera.",
+  "sources": [
+   "house_w_flag"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bañera",
   "say": "La bañera.",
   "sources": [
@@ -21943,6 +22378,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La cesta",
+  "say": "La cesta.",
+  "sources": [
+   "house_w_pannier"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La cocina",
   "say": "La cocina.",
   "sources": [
@@ -22007,6 +22452,26 @@
   "say": "La espiral.",
   "sources": [
    "marble_p_spiral"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La gramola",
+  "say": "La gramola.",
+  "sources": [
+   "house_w_jukebox"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La hamaca",
+  "say": "La hamaca.",
+  "sources": [
+   "house_w_hammock"
   ]
  },
  {
@@ -22093,6 +22558,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La máquina de gancho",
+  "say": "La máquina de gancho.",
+  "sources": [
+   "house_w_claw"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La máquina recreativa",
+  "say": "La máquina recreativa.",
+  "sources": [
+   "house_w_cabinet"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La nevera",
   "say": "La nevera.",
   "sources": [
@@ -22107,6 +22592,26 @@
   "say": "La nieve.",
   "sources": [
    "matter_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La palmera",
+  "say": "La palmera.",
+  "sources": [
+   "house_w_palm"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La pelota de playa",
+  "say": "La pelota de playa.",
+  "sources": [
+   "house_w_balloon"
   ]
  },
  {
@@ -22133,10 +22638,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La planta colgante",
+  "say": "La planta colgante.",
+  "sources": [
+   "house_w_hangpot"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La plataforma giratoria",
+  "say": "La plataforma giratoria.",
+  "sources": [
+   "house_w_podium"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "La sangre",
   "say": "La sangre.",
   "sources": [
    "body_blood"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La sombrilla",
+  "say": "La sombrilla.",
+  "sources": [
+   "house_w_parasol"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La tetera",
+  "say": "La tetera.",
+  "sources": [
+   "house_w_teatable"
   ]
  },
  {
@@ -22173,6 +22718,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "La tumbona",
+  "say": "La tumbona.",
+  "sources": [
+   "house_w_sunbed"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Ladrillo",
   "say": "Ladrillo.",
   "sources": [
@@ -22187,6 +22742,16 @@
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las herramientas",
+  "say": "Las herramientas.",
+  "sources": [
+   "house_w_pegboard"
   ]
  },
  {
@@ -22315,10 +22880,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Los cojines",
+  "say": "Los cojines.",
+  "sources": [
+   "house_w_cushions"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Los colores",
   "say": "Los colores.",
   "sources": [
    "matter_dye"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Los farolillos",
+  "say": "Los farolillos.",
+  "sources": [
+   "house_w_lanterns"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Los neumáticos",
+  "say": "Los neumáticos.",
+  "sources": [
+   "house_w_tyres"
   ]
  },
  {
@@ -38007,10 +38602,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La borne d'arcade",
+  "say": "La borne d'arcade.",
+  "sources": [
+   "house_w_cabinet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La bouche",
   "say": "La bouche.",
   "sources": [
    "body_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La bouée",
+  "say": "La bouée.",
+  "sources": [
+   "house_w_ring"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La chaise longue",
+  "say": "La chaise longue.",
+  "sources": [
+   "house_w_sunbed"
   ]
  },
  {
@@ -38117,6 +38742,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La machine à pince",
+  "say": "La machine à pince.",
+  "sources": [
+   "house_w_claw"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La neige",
   "say": "La neige.",
   "sources": [
@@ -38141,6 +38776,16 @@
   "say": "La plante.",
   "sources": [
    "house_w_plant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La plante suspendue",
+  "say": "La plante suspendue.",
+  "sources": [
+   "house_w_hangpot"
   ]
  },
  {
@@ -38187,6 +38832,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La théière",
+  "say": "La théière.",
+  "sources": [
+   "house_w_teatable"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La tortue verte",
   "say": "La tortue verte.",
   "sources": [
@@ -38201,6 +38856,26 @@
   "say": "La tour.",
   "sources": [
    "cube_plan_tower"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La voiture",
+  "say": "La voiture.",
+  "sources": [
+   "house_w_city"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La voiture de course",
+  "say": "La voiture de course.",
+  "sources": [
+   "house_w_racer"
   ]
  },
  {
@@ -38259,10 +38934,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le baby-foot",
+  "say": "Le baby-foot.",
+  "sources": [
+   "house_w_foosball"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le bain moussant",
   "say": "Le bain moussant.",
   "sources": [
    "house_w_bubbles"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le ballon de plage",
+  "say": "Le ballon de plage.",
+  "sources": [
+   "house_w_balloon"
   ]
  },
  {
@@ -38289,6 +38984,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le carillon à vent",
+  "say": "Le carillon à vent.",
+  "sources": [
+   "house_w_chime"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le cerveau",
   "say": "Le cerveau.",
   "sources": [
@@ -38299,10 +39004,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le chat",
+  "say": "Le chat.",
+  "sources": [
+   "house_w_cat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le cheval",
   "say": "Le cheval.",
   "sources": [
    "mu_horse"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le chien",
+  "say": "Le chien.",
+  "sources": [
+   "house_w_dog"
   ]
  },
  {
@@ -38349,10 +39074,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le drapeau",
+  "say": "Le drapeau.",
+  "sources": [
+   "house_w_flag"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le fauteuil en osier",
+  "say": "Le fauteuil en osier.",
+  "sources": [
+   "house_w_wicker"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le feu",
   "say": "Le feu.",
   "sources": [
    "matter_fire"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le flipper",
+  "say": "Le flipper.",
+  "sources": [
+   "house_w_pinball"
   ]
  },
  {
@@ -38403,6 +39158,36 @@
   "say": "Le grille-pain.",
   "sources": [
    "house_w_toaster"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le hamac",
+  "say": "Le hamac.",
+  "sources": [
+   "house_w_hammock"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le hockey sur air",
+  "say": "Le hockey sur air.",
+  "sources": [
+   "house_w_hockey"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le juke-box",
+  "say": "Le juke-box.",
+  "sources": [
+   "house_w_jukebox"
   ]
  },
  {
@@ -38499,6 +39284,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le néon",
+  "say": "Le néon.",
+  "sources": [
+   "house_w_neon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le palmier",
+  "say": "Le palmier.",
+  "sources": [
+   "house_w_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le panier",
+  "say": "Le panier.",
+  "sources": [
+   "house_w_pannier"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le parasol",
+  "say": "Le parasol.",
+  "sources": [
+   "house_w_parasol"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le petit rail",
   "say": "Le petit rail.",
   "sources": [
@@ -38519,10 +39344,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le plateau tournant",
+  "say": "Le plateau tournant.",
+  "sources": [
+   "house_w_podium"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le plot",
   "say": "Le plot.",
   "sources": [
    "marble_p_peg"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le pouf",
+  "say": "Le pouf.",
+  "sources": [
+   "house_w_beanbag"
   ]
  },
  {
@@ -38632,7 +39477,18 @@
   "text": "Le toboggan",
   "say": "Le toboggan.",
   "sources": [
-   "marble_p_ramp"
+   "marble_p_ramp",
+   "house_w_slide"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le tout-terrain",
+  "say": "Le tout-terrain.",
+  "sources": [
+   "house_w_offroad"
   ]
  },
  {
@@ -38679,6 +39535,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Le télescope",
+  "say": "Le télescope.",
+  "sources": [
+   "house_w_scope"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Le vent glacé",
   "say": "Le vent glacé.",
   "sources": [
@@ -38719,6 +39585,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Les coussins",
+  "say": "Les coussins.",
+  "sources": [
+   "house_w_cushions"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Les dominos",
   "say": "Les dominos.",
   "sources": [
@@ -38733,6 +39609,36 @@
   "say": "Les graines.",
   "sources": [
    "matter_seeds"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les lampions",
+  "say": "Les lampions.",
+  "sources": [
+   "house_w_lanterns"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les outils",
+  "say": "Les outils.",
+  "sources": [
+   "house_w_pegboard"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les pneus",
+  "say": "Les pneus.",
+  "sources": [
+   "house_w_tyres"
   ]
  },
  {
@@ -54193,6 +55099,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Gli attrezzi",
+  "say": "Gli attrezzi.",
+  "sources": [
+   "house_w_pegboard"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Gli pneumatici",
+  "say": "Gli pneumatici.",
+  "sources": [
+   "house_w_tyres"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Gomma",
   "say": "Gomma.",
   "sources": [
@@ -54356,6 +55282,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "I cuscini",
+  "say": "I cuscini.",
+  "sources": [
+   "house_w_cushions"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "I polmoni",
   "say": "I polmoni.",
   "sources": [
@@ -54456,6 +55392,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il calcio balilla",
+  "say": "Il calcio balilla.",
+  "sources": [
+   "house_w_foosball"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cane",
+  "say": "Il cane.",
+  "sources": [
+   "house_w_dog"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il castello",
   "say": "Il castello.",
   "sources": [
@@ -54480,6 +55436,16 @@
   "say": "Il cervello.",
   "sources": [
    "body_brain"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il cestino",
+  "say": "Il cestino.",
+  "sources": [
+   "house_w_pannier"
   ]
  },
  {
@@ -54536,6 +55502,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il flipper",
+  "say": "Il flipper.",
+  "sources": [
+   "house_w_pinball"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il frigorifero",
   "say": "Il frigorifero.",
   "sources": [
@@ -54556,10 +55532,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il fuoristrada",
+  "say": "Il fuoristrada.",
+  "sources": [
+   "house_w_offroad"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il gabinetto",
   "say": "Il gabinetto.",
   "sources": [
    "house_w_toilet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il gatto",
+  "say": "Il gatto.",
+  "sources": [
+   "house_w_cat"
   ]
  },
  {
@@ -54580,6 +55576,16 @@
   "say": "Il grande squalo bianco.",
   "sources": [
    "mu_shark"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il jukebox",
+  "say": "Il jukebox.",
+  "sources": [
+   "house_w_jukebox"
   ]
  },
  {
@@ -54610,6 +55616,16 @@
   "say": "Il leone.",
   "sources": [
    "mu_lion"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il lettino da sole",
+  "say": "Il lettino da sole.",
+  "sources": [
+   "house_w_sunbed"
   ]
  },
  {
@@ -54656,6 +55672,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il pallone da spiaggia",
+  "say": "Il pallone da spiaggia.",
+  "sources": [
+   "house_w_balloon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il pianoforte",
   "say": "Il pianoforte.",
   "sources": [
@@ -54686,10 +55712,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il pouf",
+  "say": "Il pouf.",
+  "sources": [
+   "house_w_beanbag"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il razzo",
   "say": "Il razzo.",
   "sources": [
    "house_w_rocket"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il salvagente",
+  "say": "Il salvagente.",
+  "sources": [
+   "house_w_ring"
   ]
  },
  {
@@ -54776,6 +55822,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il telescopio",
+  "say": "Il telescopio.",
+  "sources": [
+   "house_w_scope"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il tirannosauro",
   "say": "Il tirannosauro.",
   "sources": [
@@ -54820,6 +55876,16 @@
   "say": "Il vento gelido.",
   "sources": [
    "matter_frost"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il videogioco da sala",
+  "say": "Il videogioco da sala.",
+  "sources": [
+   "house_w_cabinet"
   ]
  },
  {
@@ -55029,10 +56095,50 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L'air hockey",
+  "say": "L'air hockey.",
+  "sources": [
+   "house_w_hockey"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'amaca",
+  "say": "L'amaca.",
+  "sources": [
+   "house_w_hammock"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'arco",
   "say": "L'arco.",
   "sources": [
    "cube_plan_arch"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'insegna al neon",
+  "say": "L'insegna al neon.",
+  "sources": [
+   "house_w_neon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "L'ombrellone",
+  "say": "L'ombrellone.",
+  "sources": [
+   "house_w_parasol"
   ]
  },
  {
@@ -55063,6 +56169,16 @@
   "say": "La Terra.",
   "sources": [
    "space_earth"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La bandiera",
+  "say": "La bandiera.",
+  "sources": [
+   "house_w_flag"
   ]
  },
  {
@@ -55189,6 +56305,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La macchina",
+  "say": "La macchina.",
+  "sources": [
+   "house_w_city"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La macchina con la pinza",
+  "say": "La macchina con la pinza.",
+  "sources": [
+   "house_w_claw"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La macchina da corsa",
+  "say": "La macchina da corsa.",
+  "sources": [
+   "house_w_racer"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La megattera",
   "say": "La megattera.",
   "sources": [
@@ -55209,6 +56355,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La palma",
+  "say": "La palma.",
+  "sources": [
+   "house_w_palm"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La pianta",
   "say": "La pianta.",
   "sources": [
@@ -55219,10 +56375,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La pianta appesa",
+  "say": "La pianta appesa.",
+  "sources": [
+   "house_w_hangpot"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La piattaforma girevole",
+  "say": "La piattaforma girevole.",
+  "sources": [
+   "house_w_podium"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La piramide",
   "say": "La piramide.",
   "sources": [
    "cube_plan_pyramid"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "La poltrona di vimini",
+  "say": "La poltrona di vimini.",
+  "sources": [
+   "house_w_wicker"
   ]
  },
  {
@@ -55319,6 +56505,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "La teiera",
+  "say": "La teiera.",
+  "sources": [
+   "house_w_teatable"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "La tigre",
   "say": "La tigre.",
   "sources": [
@@ -55374,6 +56570,16 @@
   "say": "Laos.",
   "sources": [
    "flag:la"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le lanterne",
+  "say": "Le lanterne.",
+  "sources": [
+   "house_w_lanterns"
   ]
  },
  {
@@ -55481,6 +56687,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Lo scacciapensieri",
+  "say": "Lo scacciapensieri.",
+  "sources": [
+   "house_w_chime"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Lo scambio",
   "say": "Lo scambio.",
   "sources": [
@@ -55494,7 +56710,8 @@
   "text": "Lo scivolo",
   "say": "Lo scivolo.",
   "sources": [
-   "marble_p_ramp"
+   "marble_p_ramp",
+   "house_w_slide"
   ]
  },
  {
@@ -69450,6 +70667,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Автомат с игрушками",
+  "say": "Автомат с игрушками.",
+  "sources": [
+   "house_w_claw"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Автомеханик",
   "say": "Автомеханик.",
   "sources": [
@@ -69614,6 +70841,16 @@
   "say": "Африканский слон.",
   "sources": [
    "mu_elephant"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Аэрохоккей",
+  "say": "Аэрохоккей.",
+  "sources": [
+   "house_w_hockey"
   ]
  },
  {
@@ -70078,6 +71315,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Внедорожник",
+  "say": "Внедорожник.",
+  "sources": [
+   "house_w_offroad"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Вода",
   "say": "Вода.",
   "sources": [
@@ -70211,6 +71458,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Гамак",
+  "say": "Гамак.",
+  "sources": [
+   "house_w_hammock"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Гамбия",
   "say": "Гамбия.",
   "sources": [
@@ -70323,6 +71580,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Гоночная машина",
+  "say": "Гоночная машина.",
+  "sources": [
+   "house_w_racer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Горбатый кит",
   "say": "Горбатый кит.",
   "sources": [
@@ -70336,7 +71603,8 @@
   "text": "Горка",
   "say": "Горка.",
   "sources": [
-   "marble_p_ramp"
+   "marble_p_ramp",
+   "house_w_slide"
   ]
  },
  {
@@ -70710,6 +71978,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Игровой автомат",
+  "say": "Игровой автомат.",
+  "sources": [
+   "house_w_cabinet"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Игуанодон",
   "say": "Игуанодон.",
   "sources": [
@@ -70766,6 +72044,16 @@
   "sources": [
    "animal_turkey",
    "animals:turkey_bird"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Инструменты",
+  "say": "Инструменты.",
+  "sources": [
+   "house_w_pegboard"
   ]
  },
  {
@@ -71138,6 +72426,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Колокольчики на ветру",
+  "say": "Колокольчики на ветру.",
+  "sources": [
+   "house_w_chime"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Колумбия",
   "say": "Колумбия.",
   "sources": [
@@ -71208,6 +72506,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Корзинка",
+  "say": "Корзинка.",
+  "sources": [
+   "house_w_pannier"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Коричневый",
   "say": "Коричневый.",
   "sources": [
@@ -71272,6 +72580,7 @@
   "text": "Кот",
   "say": "Кот.",
   "sources": [
+   "house_w_cat",
    "dino_cat"
   ]
  },
@@ -71314,6 +72623,16 @@
   "say": "Красный.",
   "sources": [
    "color_red"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Кресло-мешок",
+  "say": "Кресло-мешок.",
+  "sources": [
+   "house_w_beanbag"
   ]
  },
  {
@@ -71864,7 +73183,8 @@
   "say": "Машина.",
   "sources": [
    "vehicle_car",
-   "vehicles:car"
+   "vehicles:car",
+   "house_w_city"
   ]
  },
  {
@@ -72023,6 +73343,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Музыкальный автомат",
+  "say": "Музыкальный автомат.",
+  "sources": [
+   "house_w_jukebox"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Музыкант",
   "say": "Музыкант.",
   "sources": [
@@ -72094,6 +73424,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Надувной круг",
+  "say": "Надувной круг.",
+  "sources": [
+   "house_w_ring"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Намибия",
   "say": "Намибия.",
   "sources": [
@@ -72104,10 +73444,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Настольный футбол",
+  "say": "Настольный футбол.",
+  "sources": [
+   "house_w_foosball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Науру",
   "say": "Науру.",
   "sources": [
    "flag:nr"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Неоновая вывеска",
+  "say": "Неоновая вывеска.",
+  "sources": [
+   "house_w_neon"
   ]
  },
  {
@@ -72503,6 +73863,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Пинбол",
+  "say": "Пинбол.",
+  "sources": [
+   "house_w_pinball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Пирамида",
   "say": "Пирамида.",
   "sources": [
@@ -72533,6 +73903,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Плетёное кресло",
+  "say": "Плетёное кресло.",
+  "sources": [
+   "house_w_wicker"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Плита",
   "say": "Плита.",
   "sources": [
@@ -72556,7 +73936,18 @@
   "text": "Пляжный зонт",
   "say": "Пляжный зонт.",
   "sources": [
-   "hole_w_parasol"
+   "hole_w_parasol",
+   "house_w_parasol"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Пляжный мяч",
+  "say": "Пляжный мяч.",
+  "sources": [
+   "house_w_balloon"
   ]
  },
  {
@@ -72583,10 +73974,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Поворотный круг",
+  "say": "Поворотный круг.",
+  "sources": [
+   "house_w_podium"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Подарок",
   "say": "Подарок.",
   "sources": [
    "ball_w_gift"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Подвесное растение",
+  "say": "Подвесное растение.",
+  "sources": [
+   "house_w_hangpot"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Подушки",
+  "say": "Подушки.",
+  "sources": [
+   "house_w_cushions"
   ]
  },
  {
@@ -73273,7 +74694,8 @@
   "say": "Собака.",
   "sources": [
    "animal_dog",
-   "animals:dog"
+   "animals:dog",
+   "house_w_dog"
   ]
  },
  {
@@ -73565,6 +74987,16 @@
   "say": "Танзания.",
   "sources": [
    "flag:tz"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Телескоп",
+  "say": "Телескоп.",
+  "sources": [
+   "house_w_scope"
   ]
  },
  {
@@ -73940,6 +75372,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Флаг",
+  "say": "Флаг.",
+  "sources": [
+   "house_w_flag"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Флорист",
   "say": "Флорист.",
   "sources": [
@@ -73965,6 +75407,16 @@
   "sources": [
    "ball_w_lantern",
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Фонарики",
+  "say": "Фонарики.",
+  "sources": [
+   "house_w_lanterns"
   ]
  },
  {
@@ -74103,6 +75555,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Чайник",
+  "say": "Чайник.",
+  "sources": [
+   "house_w_teatable"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Часы",
   "say": "Часы.",
   "sources": [
@@ -74218,7 +75680,8 @@
   "text": "Шезлонг",
   "say": "Шезлонг.",
   "sources": [
-   "hole_w_deckchair"
+   "hole_w_deckchair",
+   "house_w_sunbed"
   ]
  },
  {
@@ -74229,6 +75692,16 @@
   "say": "Шестиугольник.",
   "sources": [
    "shape_hexagon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Шины",
+  "say": "Шины.",
+  "sources": [
+   "house_w_tyres"
   ]
  },
  {
@@ -76423,7 +77896,8 @@
   "say": "пальма.",
   "sources": [
    "trees:palm_tree",
-   "hole_w_palm"
+   "hole_w_palm",
+   "house_w_palm"
   ]
  },
  {
