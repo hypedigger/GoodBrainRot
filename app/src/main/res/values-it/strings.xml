@@ -20,6 +20,7 @@
     <string name="activity_boat">Turbo Barca</string>
     <string name="boat_minimap">Minimappa</string>
     <string name="boat_starfish_count">Stelle marine: %1$d su %2$d</string>
+    <string name="boat_podium_skip">Vedi il risultato</string>
     <string name="boat_minimap_desc">Mappa del circuito</string>
     <string name="boat_controls">Comandi</string>
     <string name="boat_controls_turn">Sterzo + doppio tocco per derapare</string>
@@ -35,6 +36,9 @@
     <string name="boat_place_2">Secondo posto!</string>
     <string name="boat_place_3">Terzo posto!</string>
     <string name="boat_place_4">Quarto posto!</string>
+    <string name="boat_site_lagoon">La laguna</string>
+    <string name="boat_site_canyon">Il canyon</string>
+    <string name="boat_site_ice">I ghiacci</string>
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_jump">La rana saltellante</string>
     <string name="activity_toss">Il lancio dello yeti</string>
