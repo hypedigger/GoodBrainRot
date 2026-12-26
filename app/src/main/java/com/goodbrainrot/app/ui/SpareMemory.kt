@@ -10,6 +10,7 @@ import com.goodbrainrot.app.ui.broom.BroomTextures
 import com.goodbrainrot.app.ui.cubes.CubeGlView
 import com.goodbrainrot.app.ui.cubes.CubeTextures
 import com.goodbrainrot.app.ui.hole.HoleKinds
+import com.goodbrainrot.app.ui.island.AmberModel
 import com.goodbrainrot.app.ui.island.EastModel
 import com.goodbrainrot.app.ui.island.IslandModel
 import com.goodbrainrot.app.ui.island.WonderModel
@@ -27,7 +28,7 @@ internal object SpareMemory {
     fun trim(level: Int) {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || low(level)) { StickerImages.forget(); QuizPhotos.forget() }
         if (level < ComponentCallbacks2.TRIM_MEMORY_BACKGROUND && !low(level)) return
-        IslandModel.forget(); EastModel.forget(); WonderModel.forget()
+        IslandModel.forget(); EastModel.forget(); WonderModel.forget(); AmberModel.forget()
         if (!PacedGlView.isOpen(BallGlView::class.java)) { HoleKinds.forget(); MineTextures.forget() }   // (la même vue que Roulacolle)
         if (!PacedGlView.isOpen(CubeGlView::class.java)) CubeTextures.forget()
         if (!PacedGlView.isOpen(BroomGlView::class.java)) BroomTextures.forget()
