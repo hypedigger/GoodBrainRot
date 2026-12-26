@@ -153,9 +153,11 @@ internal object TossSound {
     /** Ce que [Sfx] doit charger : rien tant que les nouveaux sons ne servent pas. */
     fun entries(): Array<Pair<String, Int>> = if (YETI_SOUNDS_NEW) KEYS.toList().toTypedArray() else emptyArray()
 
+    /** Une partie entière, musique comprise, tient à −16 LUFS et ne sature jamais. */
+    private const val LEVEL = 0.86f
     private val ear = TossEar(object : TossOut {
-        override fun play(key: String, volume: Float, rate: Float, priority: Int, loop: Boolean) = Sfx.playEx(PREFIX + key, volume, rate, priority, loop)
-        override fun volume(id: Int, volume: Float) = Sfx.setStreamVolume(id, volume)
+        override fun play(key: String, volume: Float, rate: Float, priority: Int, loop: Boolean) = Sfx.playEx(PREFIX + key, volume * LEVEL, rate, priority, loop)
+        override fun volume(id: Int, volume: Float) = Sfx.setStreamVolume(id, volume * LEVEL)
         override fun rate(id: Int, rate: Float) = Sfx.setStreamRate(id, rate)
         override fun stop(id: Int) = Sfx.stopStream(id)
     })
