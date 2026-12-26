@@ -52,7 +52,8 @@ internal class PufferArt {
 
     fun step(dt: Float, w: PufferWorld) {
         t += dt; val h = min(dt, 0.03f); puffV += (-puff * 260f - puffV * 13f) * h; puff += puffV * h
-        fun fade(v: Float, k: Float) = v * exp(-k * dt); mouth = fade(mouth, 7f); dizzy = max(0f, dizzy - dt * 0.6f); joy = max(0f, joy - dt * 0.9f)
+        fun fade(v: Float, k: Float) = v * exp(-k * dt)
+        mouth = fade(mouth, 7f); dizzy = max(0f, dizzy - dt * 0.6f); joy = max(0f, joy - dt * 0.9f)
         blink -= dt; if (blink < -0.14f) blink = r(1.8f, 4.5f)
         tilt += ((-w.vy * 4.2f).coerceIn(-20f, 20f) - tilt) * (1f - exp(-8f * dt)); breath -= dt
         if (breath < 0f) { breath = r(0.5f, 1.4f); add(w.x + 0.8f, w.y + 0.1f, 0.3f, 1.1f, 1.8f, r(0.05f, 0.11f), FOAM, true) }
@@ -62,7 +63,8 @@ internal class PufferArt {
     fun draw(s: DrawScope, w: PufferWorld) = with(s) {
         // debout, la mer est aussi large que l'écran le demande : on voit toujours venir ; le reste est de l'eau et du sable
         val u = min(size.height / 10.2f, size.width / 9.6f); val base = size.height - max(0f, (size.height - 10.2f * u) * 0.42f); val left = w.x - (if (idle) size.width / u * 0.5f else min(2.6f, size.width / u * 0.24f))
-        fun px(x: Float) = (x - left) * u; fun py(y: Float) = base - y * u
+        fun px(x: Float) = (x - left) * u
+        fun py(y: Float) = base - y * u
         water(u)
         hills(0.22f, left, base - 2.9f * u, u * 1.5f, Color(0xFF2E7C88), 5.2f, 11); hills(0.45f, left, base - 1.7f * u, u * 1.15f, Color(0xFF2A6474), 4.1f, 5)
         kelp(0.62f, left, base - 0.5f * u, u, Color(0xFF2F5C68))

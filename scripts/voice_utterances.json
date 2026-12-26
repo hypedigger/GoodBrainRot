@@ -2450,6 +2450,7 @@
   "text": "Baby dragon",
   "say": "Baby dragon.",
   "sources": [
+   "house_w_dragon",
    "dino_dra"
   ]
  },
@@ -3884,6 +3885,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Flying saucer",
+  "say": "Flying saucer.",
+  "sources": [
+   "house_w_saucer"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Fountain",
   "say": "Fountain.",
   "sources": [
@@ -4194,7 +4205,18 @@
   "say": "Helicopter.",
   "sources": [
    "vehicle_helicopter",
-   "vehicles:helicopter"
+   "vehicles:helicopter",
+   "house_w_heli"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Helipad lights",
+  "say": "Helipad lights.",
+  "sources": [
+   "house_w_helipad"
   ]
  },
  {
@@ -20928,6 +20950,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El bebé dragón",
+  "say": "El bebé dragón.",
+  "sources": [
+   "house_w_dragon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El braquiosaurio",
   "say": "El braquiosaurio.",
   "sources": [
@@ -21178,6 +21210,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "El helicóptero",
+  "say": "El helicóptero.",
+  "sources": [
+   "house_w_heli"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "El hockey de aire",
   "say": "El hockey de aire.",
   "sources": [
@@ -21292,6 +21334,16 @@
   "say": "El pingüino emperador.",
   "sources": [
    "mu_penguin"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "El platillo volante",
+  "say": "El platillo volante.",
+  "sources": [
+   "house_w_saucer"
   ]
  },
  {
@@ -22862,6 +22914,16 @@
   "say": "Las herramientas.",
   "sources": [
    "house_w_pegboard"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Las luces del helipuerto",
+  "say": "Las luces del helipuerto.",
+  "sources": [
+   "house_w_helipad"
   ]
  },
  {
@@ -38762,6 +38824,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "L'hélicoptère",
+  "say": "L'hélicoptère.",
+  "sources": [
+   "house_w_heli"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La Lune",
   "say": "La Lune.",
   "sources": [
@@ -39032,6 +39104,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "La soucoupe volante",
+  "say": "La soucoupe volante.",
+  "sources": [
+   "house_w_saucer"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "La spirale",
   "say": "La spirale.",
   "sources": [
@@ -39188,6 +39270,16 @@
   "say": "Le brachiosaure.",
   "sources": [
    "mu_brachio"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le bébé dragon",
+  "say": "Le bébé dragon.",
+  "sources": [
+   "house_w_dragon"
   ]
  },
  {
@@ -39839,6 +39931,16 @@
   "say": "Les lampions.",
   "sources": [
    "house_w_lanterns"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Les lumières de l'héliport",
+  "say": "Les lumières de l'héliport.",
+  "sources": [
+   "house_w_helipad"
   ]
  },
  {
@@ -55792,10 +55894,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Il cucciolo di drago",
+  "say": "Il cucciolo di drago.",
+  "sources": [
+   "house_w_dragon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Il cuore",
   "say": "Il cuore.",
   "sources": [
    "body_heart"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Il disco volante",
+  "say": "Il disco volante.",
+  "sources": [
+   "house_w_saucer"
   ]
  },
  {
@@ -56445,6 +56567,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "L'elicottero",
+  "say": "L'elicottero.",
+  "sources": [
+   "house_w_heli"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "L'insegna al neon",
   "say": "L'insegna al neon.",
   "sources": [
@@ -56900,6 +57032,16 @@
   "say": "Le lanterne.",
   "sources": [
    "house_w_lanterns"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Le luci dell'eliporto",
+  "say": "Le luci dell'eliporto.",
+  "sources": [
+   "house_w_helipad"
   ]
  },
  {
@@ -71698,7 +71840,8 @@
   "say": "Вертолёт.",
   "sources": [
    "vehicle_helicopter",
-   "vehicles:helicopter"
+   "vehicles:helicopter",
+   "house_w_heli"
   ]
  },
  {
@@ -72238,6 +72381,7 @@
   "text": "Дракончик",
   "say": "Дракончик.",
   "sources": [
+   "house_w_dragon",
    "dino_dra"
   ]
  },
@@ -73314,6 +73458,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Летающая тарелка",
+  "say": "Летающая тарелка.",
+  "sources": [
+   "house_w_saucer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Либерия",
   "say": "Либерия.",
   "sources": [
@@ -74022,6 +74176,16 @@
   "sources": [
    "animal_sheep",
    "animals:sheep"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Огни вертолётной площадки",
+  "say": "Огни вертолётной площадки.",
+  "sources": [
+   "house_w_helipad"
   ]
  },
  {
