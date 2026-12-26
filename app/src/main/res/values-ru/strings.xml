@@ -589,6 +589,7 @@
     <string name="island_play">Играть</string>
     <string name="island_title_2">Остров сюрпризов</string>
     <string name="island_title_3">Остров чудес</string>
+    <string name="island_title_4">Остров приключений</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Крошечные, но очень стараются.</string>
     <string name="gz_ws_d1">Позаимствованы на кухне… тсс!</string>

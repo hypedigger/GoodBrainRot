@@ -589,6 +589,7 @@
     <string name="island_play">Jouer</string>
     <string name="island_title_2">L’île aux surprises</string>
     <string name="island_title_3">L’île aux merveilles</string>
+    <string name="island_title_4">L’île aux aventures</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Minuscule, mais il fait de son mieux.</string>
     <string name="gz_ws_d1">Empruntés en cuisine… chut !</string>
