@@ -110,7 +110,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     var here = false; private set
     var pop = 1f; private set
     var level = HouseTrail.GROUND; private set
-    private val own = if (cat) 0.92f else 1.08f          // sa voie, au bord des pièces
+    private val own = if (cat) 0.90f else 1.12f          // sa voie, au bord des pièces
     var nest: Nest? = null; private set
     /** Posé sur [nest]. */
     var settled = false; private set
@@ -223,7 +223,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun mount(k: HouseTrail.Link, rise: Boolean) { next = k; up = rise; leap(k.frame, 0f, (if (rise) k.s0 else k.s1) / 1f, if (rise || !k.head) 0f else 180f, if (rise) 0.10f else if (k.head) 0.34f else 0.16f, k.out) { climb = k; next = null } }
     private fun climbing(dt: Float) {
         val k = climb!!; val b = body; val s = b.z * scale; val back = !up && !k.head; b.wantYaw = if (!up && k.head) 180f else 0f; b.x -= b.x * ease(4f, dt); b.crouch = if (k.head) 0.10f else 0.42f; b.dash = 2f; moving = true
-        b.wantSpeed = (if (k.head) 0.95f else 1.05f) * (if (back) -0.85f else 1f); b.lookX = 0f; b.lookY = 0.8f; b.lookZ = b.z + (if (up || back) 3f else -3f); b.look = 0.5f
+        b.wantSpeed = (if (k.head) 1.15f else 1.75f) * (if (back) -0.70f else 1f); b.lookX = 0f; b.lookY = 0.8f; b.lookZ = b.z + (if (up || back) 3f else -3f); b.look = 0.5f
         if (up && s >= k.s1) { level = k.a + 1; val on = HouseTrail.LINKS.getOrNull(level); if (goLevel > level && k.sided && on!!.sided) { climb = on; return }; off(k, true) }
         else if (!up && s <= k.s0) { level = k.a; val on = HouseTrail.LINKS.getOrNull(level - 1); if (goLevel < level && k.sided && on!!.sided) { climb = on; return }; off(k, false) }
     }
@@ -240,12 +240,12 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         if (settled && at !== n.via) { travel(dt); return false }
         val from = n.via; if (from != null && !(settled && at === from)) { settle(from, dt); return false }
         if (from == null) { if (goLevel != n.level || goX != n.fromX || goZ != n.fromZ) goal(n.level, n.fromX, n.fromZ, 180f); if (!travel(dt)) return false }
-        nest = n; perch(n, p1); leap(p1.copyOf(), 0f, 0f, 0f, if (n.y > 0.3f) 0.16f else 0.10f, 0f) { nest = n; settled = true }; return false
+        if (!settled) nest = n; perch(n, p1); leap(p1.copyOf(), 0f, 0f, 0f, if (n.y > 0.3f) 0.16f else 0.10f, 0f) { nest = n; settled = true }; return false
     }
     private fun perch(n: Nest, m: FloatArray) { HouseTrail.stand(m, n.x, HouseTrail.LEVELS[n.level].y + n.y, n.z, n.yaw); if (n.piece == Piece.HAMMOCK) { val q = h.thing(Piece.HAMMOCK); m[13] = q.cy + 1f - (1f - HAMMOCK_Y) * cos(q.open); m[14] = q.p.z + (1f - HAMMOCK_Y) * sin(q.open) } }
     /** Ce qui bouge l'emporte. */
     private fun carried() { val n = nest ?: return; perch(n, frame) }
-    private fun down(n: Nest) { val v = n.via; if (v != null) { nest = v; perch(v, p1); leap(p1.copyOf(), 0f, 0f, 0f, 0.05f, 0f) { nest = v; settled = true }; return }
+    private fun down(n: Nest) { val v = n.via; if (v != null) { perch(v, p1); leap(p1.copyOf(), 0f, 0f, 0f, 0.05f, 0f) { nest = v; settled = true }; return }
         leap(floor(n.level, n.fromX, n.fromZ + 0.10f), n.fromX, n.fromZ + 0.10f, 0f, 0.10f, 0f) { nest = null; settled = false; ground = rug(h, n.level, n.fromX, n.fromZ + 0.10f); there = false } }
 
     // ------------------------------------------------------------------------------------------ vivre
@@ -338,6 +338,8 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun toy(dt: Float) {
         if (ball.size <= 0f) return; if (act != Act.BALL) { ball.held = false; ball.size = max(0f, ball.size - dt * 1.8f) }
         ball.update(dt)
+        // elle ne roule ni sous les meubles ni hors de la maison
+        if (!ball.held) { val z = ball.z.coerceIn(0.46f / scale, 1.13f / scale); if (z != ball.z) { ball.z = z; ball.vz = 0f } }
     }
     /** Le milieu de la balle, dans la maison. */
     fun ballAt(o: FloatArray) { o[0] = ball.x * scale; o[1] = HouseTrail.LEVELS[level].y + (if (ball.held) ground else rug(h, level, ball.x * scale, ball.z * scale)) + (ball.y - Ball.RADIUS * (1f - ball.size)) * scale; o[2] = ball.z * scale }
