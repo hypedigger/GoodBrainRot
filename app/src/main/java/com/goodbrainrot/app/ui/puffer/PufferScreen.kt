@@ -31,6 +31,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -112,7 +113,7 @@ fun PufferScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
             BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
-            GlassChip(Modifier.align(Alignment.TopCenter).padding(top = 7.dp), h) { QuizText("$score", maxSp = 25f * unit, color = QuizInk) }
+            GlassChip(Modifier.align(Alignment.TopCenter).padding(top = 7.dp), h) { androidx.compose.material3.Text("$score", color = QuizInk, fontSize = (25f * unit).sp, fontFamily = com.goodbrainrot.app.ui.QuizFont, fontWeight = androidx.compose.ui.text.font.FontWeight.Black, maxLines = 1) }
             GlassChip(Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 10.dp), h * 0.84f) { for (i in 0 until rules.hearts) Canvas(Modifier.size(h * (if (rules.hearts > 3) 0.27f else 0.36f))) { heart(i < hearts) } }
             if (playing && !touched) Press(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp * unit), unit)
         }

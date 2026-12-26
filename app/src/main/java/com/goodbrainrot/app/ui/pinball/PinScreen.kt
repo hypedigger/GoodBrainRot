@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -159,7 +160,7 @@ private fun PinGame(theme: PinTheme, onTheme: (PinTheme) -> Unit, onBack: () -> 
         } else if (result == null) {
             BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             // couché, la table tient le milieu : le score se range à gauche, les billes à droite
-            GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = if (land) 64.dp else 7.dp, start = if (land) 10.dp else 0.dp), h) { QuizText("$score", maxSp = 25f * unit, color = QuizInk) }
+            GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = if (land) 64.dp else 7.dp, start = if (land) 10.dp else 0.dp), h) { androidx.compose.material3.Text("$score", color = QuizInk, fontSize = (25f * unit).sp, fontFamily = com.goodbrainrot.app.ui.QuizFont, fontWeight = androidx.compose.ui.text.font.FontWeight.Black, maxLines = 1) }
             Column(Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 GlassChip(Modifier, h * 0.84f) { for (i in 0 until rules.balls) Canvas(Modifier.size(h * 0.34f)) { ball(i < left) } }
                 if (mult > 1) GlassChip(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }, h * 0.84f) { QuizText("× $mult", maxSp = 20f * unit, color = Color(0xFFD96A00)) }
