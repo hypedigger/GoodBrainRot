@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 9.2 — 2026-12-26
+- **La maison de BrainRot s'agrandit :** une piscine, une véranda, une cabane sur le toit, un sous-sol avec sa salle de jeux et un garage pour les voitures. Un chat et un chien y vivent : ils se promènent, jouent, dorment et répondent aux caresses.
+- **Les amis à la maison :** un bébé dragon et une banane rejoignent la bande. Tous ont de nouveaux tours et de nouveaux bruits, et une main permet de les caresser.
+- **Animaux, 18 vrais cris de plus :** le tigre, la hyène, le morse, l'orque, le manchot, le perroquet, le crapaud… On les entend dans les quiz et sur la page des cris.
+- **Quiz :** quand la réponse est bonne, la photo bondit de joie.
+
 ## 9.1 — 2026-12-26
 - **Turbo Bateau, la course :** trois adversaires au départ, à trois allures au choix. Des caisses flottantes donnent un bonus à garder pour le bon moment, et un départ bien calculé fait bondir le bateau.
 - **À l'arrivée :** ta place, ton temps, tes pièces et le bouton pour rejouer. Les meilleurs temps sont gardés pour chaque enfant, avec leur date.
