@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Sculpts the great creatures met at the end of a dragon flight (distance fields and surfaces: no downloaded model).
 Head towards -z, y up, x to the right. Usage: python scripts/make_dragon_giants.py [out folder]
-Materials: 0 skin, 1 claw or beak, 2 eye, 4 mouth, 6 shell, 7 rock, 8 moss, 9 leaves, 10 falling water, 12 bark"""
+Materials: 0 skin, 1 claw or beak, 2 eye, 4 mouth, 6 shell, 7 rock, 8 moss, 9 leaves, 10 falling water, 12 bark, 3 scales, 5 fins, 11 coral, 13 feathers, 14 plumage, 15 eye that looks ahead"""
 import sys, os, math
 import numpy as np
 from numba import njit, prange
@@ -156,5 +156,117 @@ def tortoise():
         t = [x for i in range(len(q) - 1) for j in range(4) for x in ((i * 5 + j, i * 5 + j + 1, i * 5 + j + 5), (i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5))]; put(M, np.array(v), np.array(no), np.array(t), 0, 10, 1.0, np.array(ac), np.array(al))
     M.part(); M.write("tortoise.bin", js, par, 12.0)
 
+# ------------------------------------------------------------------ the sea serpent
+SPINE, GAP = 40, 1.1
+def girth(z): return np.interp(z, [-1, 0, 2, 7, 14, 24, 34, 40, 44], [.70, .74, .80, 1.0, 1.10, 1.02, .66, .30, .04])
+def serpent():
+    """Laid out straight along +z: the game bends it along the line it swims. Bones: 0 head, 1 jaw, then the spine, one every GAP."""
+    M = Model(); n = SPINE + 2; js = np.zeros((n, 3)); par = np.arange(n) - 1; par[1] = 0; par[2] = 0
+    js[1] = (0, -.20, -.10)
+    for i in range(SPINE): js[2 + i] = (0, 0, i * GAP)
+    right = np.arange(n); L = SPINE * GAP
+    def bones(z):
+        f = np.clip(np.asarray(z, float) / GAP, 0, SPINE - 1.001); i = f.astype(int); u = f - i; u = u * u * (3 - 2 * u); B = np.zeros((len(f), 4), int); W = np.zeros((len(f), 4)); B[:, 0] = 2 + i; B[:, 1] = 3 + i; W[:, 0] = 1 - u; W[:, 1] = u; return B, W
+    # body: taller than wide, with a flat belly
+    zs = np.concatenate([np.linspace(-.55, L - 4, 250), np.linspace(L - 4, L - .1, 30)[1:]]); seg = 32; V = []; tint = []; al = []; ao = []
+    for z in zs:
+        r = float(girth(z))
+        for j in range(seg): a = 2 * math.pi * j / seg; c, s0 = math.cos(a), math.sin(a); y = c * 1.10 if c > 0 else -(abs(c) ** 1.12) * .92; V.append((s0 * r * .96, y * r, z)); tint.append(abs(((a + math.pi) % (2 * math.pi)) - math.pi) / math.pi); al.append(z / 4); ao.append(.80 + .20 * c)
+    T = [];
+    for i in range(len(zs) - 1):
+        for j in range(seg): a, b = i * seg + j, i * seg + (j + 1) % seg; T += [(a, a + seg, b), (b, a + seg, b + seg)]
+    V = np.array(V); T = np.array(T); N = smooth_normals(V, T); T = T if (N[:, :2] * V[:, :2]).sum() > 0 else T[:, ::-1]; N = smooth_normals(V, T); B, W = bones(V[:, 2]); M.add(V, N, ao, tint, 3, B, W, al, T)
+    # crest: swept sails, tall on the arches
+    def blade(z, h, w, lean, side=0.0, y0=None, thick=.055):
+        k = 7; m = 5; v = []; t = []; q = []; rr = []; r = float(girth(z))
+        for sd in (1, -1):
+            for i in range(k):
+                u = i / (k - 1); cz = z + lean * h * u ** 1.5; ww = w * (1 - u) ** .62 + .02
+                for j in range(m): f = j / (m - 1); x = sd * thick * (1 - u) * math.sin(math.pi * f); yy = r * 1.04 + h * (u ** .9) - .10; v.append((x, yy, cz + (f - .35) * ww)); q.append(u); rr.append(f * .42)
+            o = 0 if sd > 0 else k * m
+            for i in range(k - 1):
+                for j in range(m - 1): a, b, c, d = o + i * m + j, o + i * m + j + 1, o + (i + 1) * m + j, o + (i + 1) * m + j + 1; t += [(a, c, b), (b, c, d)] if sd > 0 else [(a, b, c), (b, d, c)]
+        v = np.array(v); t = np.array(t); nn = smooth_normals(v, t); nn = nn if (nn[:, 0] * v[:, 0]).sum() > 0 else -nn
+        if (np.cross(v[t[0][1]] - v[t[0][0]], v[t[0][2]] - v[t[0][0]])[0]) < 0: t = t[:, ::-1]
+        if side: c, s0 = math.cos(side), math.sin(side); rot = np.array([[c, -s0, 0], [s0, c, 0], [0, 0, 1]]); v = v @ rot.T; nn = nn @ rot.T
+        b, wt = bones(np.full(len(v), z)); M.add(v, nn, .55 + .45 * np.array(q), np.array(q), 5, b, wt, rr, t)
+    z = .3; i = 0
+    while z < L - 2.0: g = float(girth(z)); blade(z, g * (.62 + .30 * math.sin(i * .9) ** 2), g * .95, .85); z += .62 + .22 * g; i += 1
+    for z, sg in ((3.2, 1), (3.2, -1)): blade(z, 2.0, 1.5, 1.05, -sg * 1.95)
+    for sg in (.42, -.42): blade(L - 2.2, 2.1, 1.8, 1.1, sg)
+    M.part()
+    # head: a long wedge, broad cheeks, a kind heavy brow
+    H = lambda x, y, z: (x, y + .12, z); c = Clay()
+    c.ell(0, .3, H(0, .05, -.55), (.92, .72, 1.05)).ell(0, .35, H(0, .02, -1.65), (.70, .46, 1.05)).ell(0, .25, H(0, -.02, -2.75), (.52, .33, .72)).ell(0, .16, H(0, .12, -3.10), (.34, .22, .34)).cone(0, .22, H(.50, .46, -1.75), H(.74, .52, -.75), .15, .24).ell(0, .25, H(.74, -.12, -.35), (.34, .44, .72)).cone(0, .16, H(.52, -.16, -2.6), H(.72, -.20, -.9), .15, .18)
+    c.ell(0, .08, H(.76, .26, -1.32), (.24, .30, .34), 1).ell(0, .05, H(.20, .30, -3.30), (.07, .07, .13), 1)
+    X = sides(steps([(0, 1.4, .085)])); Y = steps([(-.75, 1.2, .080)]); Z = steps([(-3.8, .75, .095)]); V, T, N, A, B, W = melt(c, X, Y, Z, n, right, .10, 2.6); B[:] = 0; W[:] = (1, 0, 0, 0); under = (N[:, 1] < -.55) & (V[:, 2] < -.6) & (np.abs(V[:, 0]) < .55); mat = np.where(under[T].all(1), 4, 0); lip = np.clip((.10 - V[:, 1]) / .16, 0, 1) * np.clip((-.2 - V[:, 2]) / .5, 0, 1)
+    for m in (0, 4): t = T[mat == m]; u, inv = np.unique(t, return_inverse=True); M.add(V[u], N[u], A[u], .95 * lip[u], m, B[u], W[u], V[u][:, 2] / 4, inv.reshape(-1, 3))
+    c = Clay(); c.ell(1, .2, H(0, -.44, -.75), (.80, .30, .95)).ell(1, .3, H(0, -.40, -1.9), (.58, .20, .95)).ell(1, .2, H(0, -.38, -2.75), (.42, .16, .60)); X = sides(steps([(0, 1.2, .095)])); Y = steps([(-.75, .15, .075)]); Z = steps([(-3.6, .4, .11)]); V, T, N, A, B, W = melt(c, X, Y, Z, n, right, .10, 2.6); B[:] = 0; B[:, 0] = 1; W[:] = (1, 0, 0, 0); top = (N[:, 1] > .55) & (V[:, 2] < -.5) & (np.abs(V[:, 0]) < .55); mat = np.where(top[T].all(1), 4, 0)
+    for m in (0, 4): t = T[mat == m]; u, inv = np.unique(t, return_inverse=True); M.add(V[u], N[u], A[u], .95, m, B[u], W[u], V[u][:, 2] / 4, inv.reshape(-1, 3))
+    # coral antlers, whiskers, cheek fins
+    def horn(pts, r, bone=0, mat=11, k=14, seg=8, pw=.7):
+        uu = np.linspace(0, 1, k); V, N, T = tube(bezier(pts, k), r * (1 - uu) ** pw + .012, seg); al = np.concatenate([np.repeat(uu, seg), [1.]])
+        for sg in (1, -1): v, nn, t = flip(V, N, T, sg); put(M, v, nn, t, bone, mat, .6 + .4 * np.clip(al * 3, 0, 1), al, al)
+    horn([(.42, .72, -.55), (.62, 1.25, -.10), (.78, 1.75, .55), (.98, 2.05, 1.35)], .17, pw=.55); horn([(.62, 1.22, -.06), (.92, 1.66, -.22), (1.12, 2.02, -.46)], .088); horn([(.76, 1.66, .44), (.58, 2.12, .55), (.46, 2.45, .82)], .09); horn([(.84, 1.84, .80), (1.20, 2.10, .72), (1.44, 2.42, .95)], .085)
+    horn([(.36, -.02, -3.05), (.95, -.25, -2.95), (1.30, -.95, -2.25), (1.20, -1.65, -1.35)], .065, 0, 1, 18, 7, .55)
+    M.part()
+    for sg in (1, -1): V, N, T = ball((.70 * sg, .38, -1.32), .29, 16, 22); put(M, V, N, T, 0, 2)
+    M.part(); M.write("serpent.bin", js, par, 46.0)
+
+# ------------------------------------------------------------------ the storm owl
+def owl():
+    """Spread wings along x. Bones: 0 body, 1 head, 2 tail, 3 leg, 4 foot, 5 arm, 6 forearm, 7 hand, 8..11 feather groups; left +9 from 3."""
+    M = Model(); n = 21; PER = 9; js = np.zeros((n, 3)); par = np.zeros(n, int); par[0] = -1
+    js[1] = (0, .62, -1.75); js[2] = (0, .05, 2.05); J = {3: (.55, -.95, .75), 4: (.62, -1.85, .60), 5: (.95, .62, -.85), 6: (2.75, .92, -.10), 7: (4.55, 1.02, -.95), 8: (1.6, .72, -.1), 9: (3.5, .95, -.4), 10: (4.85, 1.02, -.85), 11: (5.35, 1.02, -.75)}; P = {3: 0, 4: 3, 5: 0, 6: 5, 7: 6, 8: 5, 9: 6, 10: 7, 11: 7}
+    for b, p in J.items(): js[b] = p; js[b + PER] = (-p[0], p[1], p[2]); par[b] = P[b]; par[b + PER] = P[b] + PER if P[b] else 0
+    right = np.arange(n); right[3:12] += PER; far = 1.0
+    along = lambda V: np.clip((V[:, 2] + 3.6) / 7.2, 0, 1) * .98
+    c = Clay(); c.ell(0, .4, (0, 0, -.35), (1.28, 1.22, 1.60)).ell(0, .5, (0, -.10, .75), (1.02, .92, 1.45)).ell(0, .4, (0, -.02, 1.85), (.62, .48, .80)).ell(0, .5, (0, .42, -1.35), (1.02, .95, .75))
+    c.cone(3, .30, (.52, -.70, .70), (.60, -1.62, .62), .46, .30).cone(4, .15, (.60, -1.60, .62), (.62, -1.98, .52), .28, .22)
+    c.cone(5, .35, (.80, .55, -.80), js[6], .56, .34).cone(6, .22, js[6], js[7], .33, .24).cone(7, .16, js[7], (5.75, 1.0, -.72), .23, .08)
+    X = sides(steps([(0, 1.6, .105), (1.6, 6.1, .125)])); Y = steps([(-2.4, 1.7, .10)]); Z = steps([(-2.4, 3.0, .11)]); V, T, N, A, B, W = melt(c, X, Y, Z, n, right, .14, 3.0); M.add(V, N, A, 0.0, 14, B, W, along(V), T)
+    # head: round, a pale disc hollowed around each eye, two ear tufts
+    h = np.array([0, .78, -2.35]); H = lambda x, y, z: tuple(h + np.array([x, y, z])); c = Clay(); c.ell(1, .3, H(0, 0, 0), (1.18, 1.08, 1.02)).ell(1, .3, H(0, -.35, .30), (1.05, .90, .95)).ell(1, .12, H(.47, .02, -.70), (.62, .70, .34)).cone(1, .16, H(.12, .20, -1.0), H(.66, .62, -.78), .13, .15).ell(1, .12, H(0, -.12, -.94), (.20, .42, .22)).ell(1, .10, H(.46, .05, -1.10), (.36, .36, .26), 1)
+    X = sides(steps([(0, 1.5, .075)])); Y = steps([(-.75, 2.1, .078)]); Z = steps([(-3.75, -1.0, .078)]); V, T, N, A, B, W = melt(c, X, Y, Z, n, right, .10, 2.4); B[:] = 0; B[:, 0] = 1; W[:] = (1, 0, 0, 0); q = np.minimum(np.hypot((np.abs(V[:, 0]) - .46) / .74, (V[:, 1] - h[1] + .02) / .86), 9); q = np.where(V[:, 2] < h[2] - .45, q, 9.0); tint = np.where(q < 1.0, .80, 0.0) + np.clip(1.25 - np.abs(q - 1.0) / .13, 0, 1) * np.where(q < 1, .19, .97); M.add(V, N, A, np.clip(tint, 0, 1), 14, B, W, along(V), T)
+    for sg in (1, -1):
+        for a0, ln, w0 in ((0, 1.15, .22), (.16, .85, .17)):
+            uu = np.linspace(0, 1, 12); V, N, T = tube(bezier([h + (.62 + a0, .72, -.55), h + (.86 + a0, 1.02, -.42), h + (1.05 + a0 * 1.4, 1.05 + ln * .5, .02)], 12), w0 * np.sin(math.pi * (.18 + .82 * uu)) ** .8 + .012, 9, .55); v, nn, t = flip(V, N, T, sg); al = np.concatenate([np.repeat(uu, 9), [1.]]); put(M, v, nn, t, 1, 14, .8, 1.0, along(v))
+    # beak, talons
+    uu = np.linspace(0, 1, 12); V, N, T = tube(bezier([h + (0, .02, -1.02), h + (0, -.10, -1.30), h + (0, -.36, -1.36), h + (0, -.60, -1.24)], 12), .19 * (1 - uu) ** .6 + .015, 12, .72); al = np.concatenate([np.repeat(uu, 12), [1.]]); put(M, V, N, T, 1, 1, .8, .25 + .3 * (1 - al), al)
+    for sg in (1, -1):
+        for x, z0, z1 in ((-.24, .30, -.42), (0, .26, -.56), (.24, .30, -.40), (0, .66, 1.05)):
+            uu = np.linspace(0, 1, 12); f = js[4] + (0, -.10, 0); V, N, T = tube(bezier([f + (x * .4, 0, z0 - .50), f + (x, -.16, (z0 + z1) / 2 - .30), f + (x * 1.15, -.22, z1 - .15), f + (x * 1.2, -.52, z1 - .22)], 12), .135 * (1 - uu ** 2) ** .7 + .012, 9); al = np.concatenate([np.repeat(uu, 9), [1.]]); v, nn, t = flip(V, N, T, sg); put(M, v, nn, t, 4 if sg > 0 else 4 + PER, 1, .75, np.where(al < .6, .85, .15), al)
+    M.part()
+    for sg in (1, -1): V, N, T = ball(h + (.44 * sg, .05, -.90), .315, 18, 26); put(M, V, N, T, 1, 15)
+    M.part(); idn = [0]
+    # feathers: root, direction, length, width, droop
+    def feather(root, d, ln, w, bone, kind, up=0.0, droop=.10, curl=0.0, nup=(0, 1, 0)):
+        root = np.array(root, float); d = np.array(d, float); d /= np.linalg.norm(d); s = np.cross(d, nup); s /= np.linalg.norm(s); nn = np.cross(s, d); k = 10; v = []; al = []; ac = []; ident = (idn[0] % 5) * 3 + kind; idn[0] += 1
+        for i in range(k):
+            u = i / (k - 1); ww = w * (min(1, .30 + u * 4.0)) * (1 - max(0, (u - .72) / .28) ** 2.4 * .93); p = root + d * ln * u + s * curl * ln * u * u - nn * droop * ln * u * u + nn * up
+            for f in (-1, -.5, 0, .5, 1): v.append(p + s * f * ww * .5 - nn * abs(f) ** 1.5 * w * .10); al.append(ident + .02 + .95 * u); ac.append(f * .5 + .5)
+        t = [x for i in range(k - 1) for j in range(4) for x in ((i * 5 + j, i * 5 + j + 1, i * 5 + j + 5), (i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5))]; v = np.array(v); t = np.array(t); no = smooth_normals(v, t); no = no if (no @ nn).sum() > 0 else -no
+        for sg in (1, -1):
+            V, N, T = (v, no, t) if sg > 0 else (v * (-1, 1, 1), no * (-1, 1, 1), t[:, ::-1]); aa = np.tile([.72, .92, 1, .92, .72], k) * np.repeat(np.linspace(.62, 1, k), 5)
+            if bone < 3: B, W = one(len(V), bone)
+            else: a, b, f = (bone if isinstance(bone, tuple) else (bone, bone, 0.0)); o = 0 if sg > 0 else PER; B = np.zeros((len(V), 4), int); W = np.zeros((len(V), 4)); B[:, 0] = a + o; B[:, 1] = b + o; W[:, 0] = 1 - f; W[:, 1] = f
+            M.add(V, N, aa, ac, 13, B, W, al, T)
+            if bone == 2 and abs(root[0]) < 1e-6: break
+    arm = [np.array(js[5]), np.array(js[6]), np.array(js[7]), np.array((5.75, 1.0, -.72))]
+    # primaries fan out from the hand, secondaries hang from the forearm, tertials close the gap to the body
+    for i in range(10): u = i / 9; a = math.radians(8 + 74 * u ** .9); r = arm[3] * (1 - u) + arm[2] * u; feather(r, (math.cos(a), .03, math.sin(a)), 3.55 - .75 * abs(u - .25) - .55 * u, .56, 11 if i < 4 else 10, 2, up=-.012 * i, droop=-.05, curl=.05)
+    for i in range(12): u = i / 11; r = arm[2] * (1 - u) + arm[1] * u; a = math.radians(83 + 9 * u); feather(r, (math.cos(a), .0, math.sin(a)), 2.70 - .10 * u, .58, 9, 2, up=-.13 - .012 * i, droop=.06)
+    for i in range(8): u = i / 7; r = arm[1] * (1 - u) + (arm[0] + (0, 0, .1)) * u; a = math.radians(92 + 10 * u); feather(r, (math.cos(a), -.03, math.sin(a)), 2.60 - .35 * u, .60, 8, 1, up=-.27 - .012 * i, droop=.08)
+    # coverts, three rows above and one below
+    line = lambda u: (arm[3] * (1 - u * 5) + arm[2] * u * 5) if u < .2 else (arm[2] * (1 - (u - .2) / .4) + arm[1] * (u - .2) / .4) if u < .6 else (arm[1] * (1 - (u - .6) / .4) + arm[0] * (u - .6) / .4)
+    grp = lambda u: 10 if u < .2 else 9 if u < .6 else 8
+    for row, (ln, w, y0, m) in enumerate(((1.65, .46, .10, 26), (1.10, .38, .20, 28), (.66, .32, .28, 30))):
+        for i in range(m): u = (i + .5 * (row % 2)) / m; a = math.radians(30 + 62 * min(1, u / .28)); r = line(min(u, .999)); feather(r + (0, 0, -.12), (math.cos(a), -.04 - .05 * row, math.sin(a)), ln * (.80 + .3 * math.sin(math.pi * min(1, u + .1))), w, grp(u), 1 if row == 0 else 0, up=y0 - .003 * i, droop=.13)
+    for i in range(24): u = i / 24; a = math.radians(28 + 64 * min(1, u / .28)); r = line(u); feather(r + (0, 0, -.05), (math.cos(a), -.02, math.sin(a)), 1.25, .44, grp(u), 0, up=-.34 - .002 * i, droop=-.06)
+    # tail
+    for i in range(6): a = math.radians(4 + 40 * i / 5) if i else 0.0; feather((.10 * i, .06 - .025 * i, 2.0), (math.sin(a), -.10, math.cos(a)), 2.35 - .10 * i, .62, 2, 2, droop=.08)
+    for i in range(4): a = math.radians(3 + 34 * i / 3) if i else 0.0; feather((.14 * i, .20 - .03 * i, 1.75), (math.sin(a), -.12, math.cos(a)), 1.15, .50, 2, 0, droop=.12)
+    M.part(); M.write("owl.bin", js, par, 10.0)
+
 if __name__ == "__main__":
-    os.makedirs(D.OUT, exist_ok=True); tortoise()
+    os.makedirs(D.OUT, exist_ok=True); tortoise(); serpent(); owl()
