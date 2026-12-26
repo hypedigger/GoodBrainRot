@@ -415,9 +415,9 @@ private fun JellyEnd(r: JellyResult, land: Boolean, big: Float, onNext: () -> Un
     val counted = remember(r) { mutableFloatStateOf(0f) }
     LaunchedEffect(r) {
         delay(700)
-        if (calm) { val t0 = withFrameNanos { it }; while (counted.floatValue < 1f) withFrameNanos { counted.floatValue = ((it - t0) / 1.1e9f).coerceAtMost(1f) }; SoundEngine.playMagic() }
+        if (calm) { val t0 = withFrameNanos { it }; while (counted.floatValue < 1f) withFrameNanos { counted.floatValue = ((it - t0) / 1.1e9f).coerceAtMost(1f) }; if (JELLY_SOUNDS_NEW) JellySfx.calm() else SoundEngine.playMagic() }
         else {
-            for (k in 1..r.stars) { landed = k; SoundEngine.playXylo(listOf(1046.5, 1318.5, 1568.0)[k - 1], 700, 0.75f); Haptics.tap(context); delay(380) }
+            for (k in 1..r.stars) { landed = k; if (JELLY_SOUNDS_NEW) JellySfx.medal(k) else SoundEngine.playXylo(listOf(1046.5, 1318.5, 1568.0)[k - 1], 700, 0.75f); Haptics.tap(context); delay(380) }
             if (r.stars == 3) Haptics.success(context)
         }
     }

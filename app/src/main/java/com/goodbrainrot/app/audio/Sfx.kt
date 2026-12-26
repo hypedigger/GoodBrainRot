@@ -189,6 +189,8 @@ object Sfx {
         "sl_amb_0" to R.raw.sfx_sl_amb_0, "sl_amb_1" to R.raw.sfx_sl_amb_1, "sl_amb_2" to R.raw.sfx_sl_amb_2, "sl_amb_3" to R.raw.sfx_sl_amb_3, "sl_grapes" to R.raw.sfx_sl_grapes,
         "sl_bomb_1" to R.raw.sfx_sl_bomb_1, "sl_bomb_2" to R.raw.sfx_sl_bomb_2, "sl_drill" to R.raw.sfx_sl_drill, "sl_turn" to R.raw.sfx_sl_turn, "sl_bounce_1" to R.raw.sfx_sl_bounce_1,
         "sl_bounce_2" to R.raw.sfx_sl_bounce_2, "sl_bounce_3" to R.raw.sfx_sl_bounce_3, "sl_whirl" to R.raw.sfx_sl_whirl,
+        // Le lancer du yéti et les Gommimaux (scripts/make_yeti_jelly_sounds.py)
+        *com.goodbrainrot.app.ui.toss.TossSound.entries(), *com.goodbrainrot.app.ui.jelly.JellySfx.entries(),
         // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
         "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
         "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,
@@ -214,7 +216,7 @@ object Sfx {
         "hs_pin_plunger" to R.raw.sfx_hs_pin_plunger, "hs_pin_flipper" to R.raw.sfx_hs_pin_flipper, "hs_pin_bumper" to R.raw.sfx_hs_pin_bumper,
         "hs_pin_target" to R.raw.sfx_hs_pin_target, "hs_pin_bell" to R.raw.sfx_hs_pin_bell, "hs_pin_bell_2" to R.raw.sfx_hs_pin_bell_2,
         "hs_pin_ball_out" to R.raw.sfx_hs_pin_ball_out,
-    )
+    ) + (if (com.goodbrainrot.app.ui.jump.JUMP_SOUNDS_NEW) com.goodbrainrot.app.ui.jump.JumpSound.KEYS else emptyMap()) + GameBanks.ALL + (if (BODY_SOUNDS_NEW) BodySfx.FILES else emptyMap())
 
     fun init(context: Context) {
         if (pool != null) return
@@ -236,13 +238,27 @@ object Sfx {
         pool = p
         // Hors du fil principal : SoundPool.load() BLOQUE dès que sa file d'attente interne est pleine. Charger les
         // ~240 sons ici figeait l'écran de lancement jusqu'à ce que presque tous soient décodés.
-        val app = context.applicationContext
-        synchronized(waiting) { waiting.addAll(if (com.goodbrainrot.app.ui.sling.SLING_SOUNDS_NEW) RES.keys else RES.keys.filter { !it.startsWith("sl_") }) }   // (banque de Badaboum Pastèque : pas encore en service)
+        app = context.applicationContext
+        synchronized(waiting) { waiting.addAll(RES.keys.filter { SoundBanks.of(it) == null && it !in waiting }); pump() }
+    }
+
+    private var app: Context? = null
+    /** Un fil décode déjà (gardé par [waiting]). */
+    private var pumping = false
+    /** Sons d'une banque de jeu demandés, en route ou chargés (gardé par [waiting]). */
+    private val asked = HashSet<String>()
+
+    /** Décode ce qui attend, dans l'ordre ; à appeler en tenant [waiting]. */
+    private fun pump() {
+        val p = pool ?: return; val app = app ?: return
+        if (pumping || waiting.isEmpty()) return
+        pumping = true
         Thread({
-            val began = System.nanoTime(); var gentle = 0
+            val began = System.nanoTime(); var gentle = 0; var count = 0
             while (true) {
                 val soft = inGame && urgent <= 0
-                val key = synchronized(waiting) { waiting.removeFirstOrNull()?.also { if (urgent > 0) urgent-- } } ?: break
+                val key = synchronized(waiting) { waiting.removeFirstOrNull()?.also { if (urgent > 0) urgent-- } ?: run { pumping = false; null } } ?: break
+                count++
                 val t0 = System.nanoTime()
                 // peu de sons en route à la fois : ceux d'un jeu qu'on vient d'ouvrir passent devant (voir [prefer])
                 loading.tryAcquire(LOAD_PATIENCE_S, java.util.concurrent.TimeUnit.SECONDS)
@@ -250,7 +266,7 @@ object Sfx {
                 if (id != 0) ids[key] = id else loading.release()
                 if (soft) { gentle++; breathe(t0) }
             }
-            android.util.Log.i("Sfx", "${RES.size} sounds handed over in ${(System.nanoTime() - began) / 1_000_000} ms, $gentle of them gently")
+            android.util.Log.i("Sfx", "$count sounds handed over in ${(System.nanoTime() - began) / 1_000_000} ms, $gentle of them gently")
         }, "sfx-load").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
     }
 
@@ -268,7 +284,9 @@ object Sfx {
     }
 
     /** Le son [key] est demandé alors qu'il n'est pas prêt : il passe devant tous les autres. */
-    private fun ask(key: String) = synchronized(waiting) { if (waiting.remove(key)) { waiting.addFirst(key); urgent++ } }
+    private fun ask(key: String) = synchronized(waiting) {
+        if (waiting.remove(key) || SoundBanks.of(key) != null && RES.containsKey(key) && asked.add(key)) { waiting.addFirst(key); urgent++; pump() }
+    }
 
     /** Clés pas encore confiées au SoundPool, dans l'ordre de chargement. */
     private val waiting = ArrayDeque<String>()
@@ -277,10 +295,25 @@ object Sfx {
     private const val REST = 6
     private val loading = java.util.concurrent.Semaphore(IN_FLIGHT)
 
-    /** Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). */
-    fun prefer(vararg prefixes: String) = synchronized(waiting) {
+    /**
+     * Charge en priorité les sons dont la clé commence par l'un des [prefixes] (à l'ouverture d'un jeu). Si ce jeu a sa
+     * propre banque ([SoundBanks]), elle est chargée maintenant et celle du jeu d'avant est rendue.
+     */
+    fun prefer(vararg prefixes: String): Unit = synchronized(waiting) {
+        val open = SoundBanks.LAZY.filter { it in prefixes }
+        if (open.isNotEmpty()) {
+            for (k in asked.filter { SoundBanks.of(it) !in open }) {
+                if (waiting.remove(k)) { asked.remove(k); continue }
+                val id = ids[k] ?: continue
+                // (un son encore en route garde sa place : rendu avant d'être prêt, il ne rendrait jamais son tour)
+                if (!synchronized(ready) { ready.remove(id) }) continue
+                ids.remove(k); asked.remove(k); try { pool?.unload(id) } catch (_: Exception) {}
+            }
+            for (k in RES.keys) if (SoundBanks.of(k) in open && asked.add(k)) waiting.add(k)
+        }
         val (first, rest) = waiting.partition { k -> prefixes.any { k.startsWith(it) } }
         if (first.isNotEmpty()) { waiting.clear(); waiting.addAll(first); waiting.addAll(rest); urgent = first.size }
+        pump()
     }
 
     fun has(key: String): Boolean = RES.containsKey(key)

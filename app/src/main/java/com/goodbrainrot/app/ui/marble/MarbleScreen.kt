@@ -114,9 +114,9 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val lifecycle = LocalLifecycleOwner.current
     DisposableEffect(lifecycle, view) {
         val main = Handler(Looper.getMainLooper()); renderer.onPicture = { k, b -> main.post { pics[k] = b.asImageBitmap() } }
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); MarbleSound.roll(null, 0f); view.setPreserveEGLContextOnPause(!renderer.failed); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); MarbleSound.quiet(); view.setPreserveEGLContextOnPause(!renderer.failed); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         lifecycle.lifecycle.addObserver(obs)
-        onDispose { keep(); lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onPicture = null; MarbleSound.roll(null, 0f); GameMusic.stop(); Tts.stop() }
+        onDispose { keep(); lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onPicture = null; MarbleSound.quiet(); GameMusic.stop(); Tts.stop() }
     }
     fun show() { val b = Machines.ALL[ChildData.int("marble_show", 0).mod(Machines.ALL.size)].board(); stage.post { stage.open(b, MarbleStage.Mode.SHOW) } }
     fun photos(p: MarblePhase) {
@@ -133,7 +133,7 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(1000); failed = renderer.failed; keep() } }
 
     fun list(p: MarblePhase) {
-        keep(); val from = phase; Tts.stop(); GameMusic.stop(); MarbleSound.roll(null, 0f); phase = p; round++; photos(p)
+        keep(); val from = phase; Tts.stop(); GameMusic.stop(); MarbleSound.quiet(); phase = p; round++; photos(p)
         if (from == MarblePhase.PLAY || from == MarblePhase.END) { stage.post { stage.padL = 0f; stage.padT = 0f; stage.padR = 0f; stage.padB = 0f }; show() }
     }
     /** Dit une explication la première fois ; ensuite, il suffit de toucher son bandeau. */
@@ -156,9 +156,10 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         while (phase == MarblePhase.PLAY) {
             val now = withFrameNanos { it }; val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceAtMost(0.1f); lastNs = now; val run = stage.mode == MarbleStage.Mode.RUN
             if (hud.canUndo != stage.canUndo) hud.canUndo = stage.canUndo; if (hud.canRedo != stage.canRedo) hud.canRedo = stage.canRedo; if (hud.wide != stage.wide) hud.wide = stage.wide; if (hud.holding != stage.holding) hud.holding = stage.holding; if (hud.chosen != stage.chosenPart) hud.chosen = stage.chosenPart
-            if (hud.running != run) { hud.running = run; if (!run) { MarbleSound.roll(null, 0f); GameMusic.playRes(context, R.raw.gz_lofi) } }
+            if (hud.running != run) { hud.running = run; if (!run) { MarbleSound.quiet(); GameMusic.playRes(context, R.raw.gz_lofi) } }
             if (hud.chosen != null) { val y = stage.chosenY; hud.above = y < 0f; val o = Offset(stage.chosenX, kotlin.math.abs(y)); if ((o - hud.at).getDistance() > 0.5f) hud.at = o }
             val sim = stage.sim; val b = if (run) sim?.balls?.getOrNull(stage.follow) else null; if (run && b != null && b.moving && b.air < 0.05f) MarbleSound.roll(b.on, b.speed) else if (run && b != null && b.mode == Marble.Mode.GUIDE) MarbleSound.roll(if (b.piece >= 0 && sim!!.pieces[b.piece].part == Part.TUBE) Stuff.GLASS else Stuff.WOOD, b.speed) else if (run) MarbleSound.roll(null, 0f)
+            if (MARBLE_SOUNDS_NEW) MarbleSound.frame(if (run) sim else null)
             if (run && sim != null) { val m = sim.balls.size > 1; if (hud.many != m) hud.many = m }
             if (!run && z != null && !won) { idle += dt; if (rules.hint > 0f && (idle > rules.hint || tries >= 2) && stage.hints.isEmpty()) stage.hints = z.script.missing }
             while (true) {
@@ -180,7 +181,7 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             }
             if (run && z != null && !won && sim != null && z.won(sim)) {
                 won = true; stage.post { stage.party() }; MarbleSound.win(); Haptics.success(context); val first = z.index !in MarbleStore.done; earned = Rewards.marblePuzzle(z.stage, first); Settings.addCoins(earned); if (first) MarbleStore.win(z.index)
-                delay(1700); MarbleSound.roll(null, 0f); phase = MarblePhase.END; return@LaunchedEffect
+                delay(1700); MarbleSound.quiet(); phase = MarblePhase.END; return@LaunchedEffect
             }
             if (run && ending > 0f && !won) { ending += dt; if (ending > (if (z == null) 3.4f else 1.3f)) { ending = 0f; stage.post { stage.stop() }; if (z != null) { tries++; hud.retry = true; Tts.speak(context.getString(R.string.marble_retry)) } } }
         }

@@ -94,8 +94,8 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     KeepFullFrameRate(playing)
     DisposableEffect(Unit) {
-        Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.vv_m_frost)
-        onDispose { GameMusic.stop(); }
+        if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_frost)
+        onDispose { GameMusic.stop(); if (YETI_SOUNDS_NEW) TossSound.hush() }
     }
     fun finish(list: List<Int>) {
         if (list.isEmpty() || result != null) return
@@ -104,7 +104,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     // on s'en va (ou on recommence) juste après le dernier lancer : les pièces et le record sont gagnés quand même
     fun bank() { if (throws.size >= rules.throws) finish(throws) }
-    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
+    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); if (YETI_SOUNDS_NEW) TossSound.start() else SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun menu() {
         bank()
         playing = false; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false)
@@ -119,7 +119,15 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             if (phase != scene.phase) phase = scene.phase; if (live != scene.distance) live = scene.distance; if (puffs != scene.puffs) puffs = scene.puffs
             while (true) {
                 val h = scene.heard.poll() ?: break; if (h.run != scene.run) continue      // (l'ancienne partie parlait encore)
-                when (val e = h.event) {
+                if (YETI_SOUNDS_NEW) {
+                    val e = h.event; TossSound.hear(e, if (e is TossEvent.Post) e.number / rules.posts - 1 else 0)
+                    when (e) {
+                        is TossEvent.Hit -> { learned = true; Haptics.success(context) }
+                        is TossEvent.Stop -> { throws = throws + e.number; Haptics.tap(context) }
+                        TossEvent.Done -> { playing = false; finish(throws) }
+                        else -> {}
+                    }
+                } else when (val e = h.event) {
                     is TossEvent.Hit -> { learned = true; Sfx.play("gt_axe_swing", 0.7f, 1.1f); Sfx.play("vv_thud", 1f, 1.1f + 0.25f * e.quality); if (e.quality > 0.85f) SoundEngine.playVvYahoo(); Haptics.success(context) }
                     TossEvent.Whiff -> { Sfx.play("gt_axe_swing", 0.7f, 0.85f); Sfx.play("gz_splat", 0.6f, 1f) }
                     is TossEvent.Bounce -> Sfx.play("vv_land", 0.35f + 0.5f * e.force, 0.85f)
@@ -131,6 +139,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     TossEvent.Done -> { playing = false; finish(throws) }
                 }
             }
+            if (YETI_SOUNDS_NEW) TossSound.frame(scene.air, playing && !pause.open)
         }
     }
 
@@ -154,7 +163,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             if (!learned && phase == TossPhase.WIND) TapHint(scene, Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(bottom = 26.dp, end = if (land) 60.dp else 0.dp), 104.dp * unit)
         }
     }
-    result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ToyBoard(r, if (rules.posts == 1) "" else " m", m, u) } }
+    result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward, sound = { if (YETI_SOUNDS_NEW) TossSound.result(r.record) else SoundEngine.playFanfare() }) { m, u -> ToyBoard(r, if (rules.posts == 1) "" else " m", m, u) } }
     GamePauseMenu(pause, Color(0xFF1F4F9C), onRestart = { begin(true) }, onQuit = { menu() })
 }
 
