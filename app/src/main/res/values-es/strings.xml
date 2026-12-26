@@ -802,7 +802,7 @@
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Todo al máximo, para un dispositivo potente.</string>
     <!-- Le jeu des mots -->
-    <string name="activity_words">El Zampapalabras</string>
+    <string name="activity_goulu">El Zampapalabras</string>
     <string name="words_calm">Tranquilo</string>
     <string name="words_hungry">Hambriento</string>
     <string name="words_calm_note">Tómate tu tiempo</string>

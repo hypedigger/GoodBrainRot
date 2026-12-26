@@ -802,7 +802,7 @@
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Tutto al massimo, per un dispositivo potente.</string>
     <!-- Le jeu des mots -->
-    <string name="activity_words">Il Pappaparole</string>
+    <string name="activity_goulu">Il Pappaparole</string>
     <string name="words_calm">Tranquillo</string>
     <string name="words_hungry">Affamato</string>
     <string name="words_calm_note">Prenditi il tuo tempo</string>

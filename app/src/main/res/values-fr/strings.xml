@@ -802,7 +802,7 @@
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Tout au maximum, pour un appareil puissant.</string>
     <!-- Le jeu des mots -->
-    <string name="activity_words">Le Goulu des mots</string>
+    <string name="activity_goulu">Le Goulu des mots</string>
     <string name="words_calm">Tranquille</string>
     <string name="words_hungry">Affamé</string>
     <string name="words_calm_note">Prends ton temps</string>

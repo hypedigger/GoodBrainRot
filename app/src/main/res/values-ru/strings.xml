@@ -803,7 +803,7 @@
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Всё на максимум, для мощного устройства.</string>
     <!-- Le jeu des mots -->
-    <string name="activity_words">Словоглот</string>
+    <string name="activity_goulu">Словоглот</string>
     <string name="words_calm">Спокойно</string>
     <string name="words_hungry">Голодный</string>
     <string name="words_calm_note">Не торопись</string>

@@ -811,7 +811,7 @@
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Everything at its best, for a powerful device.</string>
     <!-- Le jeu des mots -->
-    <string name="activity_words">The Word Gobbler</string>
+    <string name="activity_goulu">The Word Gobbler</string>
     <string name="words_calm">Relaxed</string>
     <string name="words_hungry">Hungry</string>
     <string name="words_calm_note">Take your time</string>

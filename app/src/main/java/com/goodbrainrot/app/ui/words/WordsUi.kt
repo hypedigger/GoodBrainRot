@@ -201,7 +201,7 @@ private fun DrawScope.swirl() {
 @Composable
 internal fun WordsMenu(mode: WordGame.Mode, saved: Boolean, onMode: (WordGame.Mode) -> Unit, onNew: () -> Unit, onContinue: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.6f); val title = stringResource(R.string.activity_words); val wide = minOf(maxWidth * 0.46f, 460.dp * u)
+        val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.6f); val title = stringResource(R.string.activity_goulu); val wide = minOf(maxWidth * 0.46f, 460.dp * u)
         PaperTitle(title, if (land) Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 6.dp).width(wide).height(74.dp * u) else Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 14.dp, top = 6.dp).fillMaxWidth().height(82.dp * u))
         Column(if (land) Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp).width(wide) else Modifier.align(Alignment.BottomCenter).padding(18.dp).widthIn(max = 560.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * u)) {
             val best = remember(HighScores.version.value, mode) { HighScores.best(scoresOf(mode)) }
