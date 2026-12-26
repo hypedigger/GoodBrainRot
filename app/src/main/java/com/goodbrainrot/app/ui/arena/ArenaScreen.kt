@@ -143,10 +143,10 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         scene.sound = { k, v, r -> Sfx.play(k, v, r) }; scene.buzz = { big -> if (big) Haptics.success(context) else Haptics.tap(context) }
-        Sfx.prefer("vv_", "gz_", "br_squeeze", "powerup", "mn_")
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        if (ARENA_SOUNDS_NEW) ArenaSound.prepare() else Sfx.prefer("vv_", "gz_", "br_squeeze", "powerup", "mn_")
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { ArenaSound.hush(); view.onPause() }; if (e == Lifecycle.Event.ON_RESUME) { ArenaSound.prepare(); view.onResume() } }
         owner.lifecycle.addObserver(obs)
-        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; scene.close(); GameMusic.stop(); Tts.stop() }
+        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; ArenaSound.hush(); scene.close(); GameMusic.stop(); Tts.stop() }
     }
     LaunchedEffect(Unit) { var w = 0; while (!scene.failed && scene.frames < 3 && w < 15000) { delay(30); w += 30 }; failed = scene.failed; ready = true }
     LaunchedEffect(buddy, learning.growth) { scene.dress(buddy, learning.growth) }
@@ -204,7 +204,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
             Page.DRESS -> Larger(k) { Dress(wide, h < 380.dp, buddy, games) { buddy = it; ArenaProgress.buddy = it } }
             Page.BOOK -> Book(wide, h, learning, ArenaRules.carried(learning, order), onPick = { p ->
                 val now = ArenaRules.carried(learning, order); val next = if (p in now) listOf(p) + now.filter { it != p } else listOf(p) + now.dropLast(if (now.size >= ArenaRules.CARRIED) 1 else 0)
-                order = next; ArenaProgress.order = next; Sfx.play("vv_pick3", 0.6f); scene.twirl()
+                order = next; ArenaProgress.order = next; if (ARENA_SOUNDS_NEW) ArenaSound.say { choose(it) } else Sfx.play("vv_pick3", 0.6f); scene.twirl()
             }, onQuiz = onOpenActivity)
             Page.END -> done?.let { End(it, learning, wide, { y -> scene.sill = y }, onAgain = { start() }, onHome = { home() }, onOpenReward = onOpenReward, onQuiz = onOpenActivity) }
         }
@@ -292,7 +292,7 @@ private fun Big(label: String, hat: Hat?, modifier: Modifier, onClick: () -> Uni
 // ---------------------------------------------------------------------------
 @Composable
 private fun Dress(wide: Boolean, low: Boolean, b: Buddy, games: Int, onChange: (Buddy) -> Unit) {
-    fun <T> turn(list: List<T>, now: T, by: Int): T { val i = list.indexOf(now).coerceAtLeast(0); Sfx.play("vv_pick1", 0.5f, 1.1f); return list[(i + by + list.size) % list.size] }
+    fun <T> turn(list: List<T>, now: T, by: Int): T { val i = list.indexOf(now).coerceAtLeast(0); if (ARENA_SOUNDS_NEW) ArenaSound.say { choose(it) } else Sfx.play("vv_pick1", 0.5f, 1.1f); return list[(i + by + list.size) % list.size] }
     val hats = Hat.entries.filter { it.after <= games }; val foams = Foam.entries.filter { it.after <= games }
     val nextGift = (Hat.entries.map { it.after } + Foam.entries.map { it.after }).filter { it > games }.minOrNull()
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
@@ -300,7 +300,7 @@ private fun Dress(wide: Boolean, low: Boolean, b: Buddy, games: Int, onChange: (
             Choice(stringResource(R.string.arena_kind), stringResource(b.kind.label), { onChange(b.copy(kind = turn(Kind.entries, b.kind, -1))) }, { onChange(b.copy(kind = turn(Kind.entries, b.kind, 1))) })
             BoxWithConstraints(Modifier.fillMaxWidth().height(if (low && wide) 40.dp else 46.dp)) { val s = minOf(if (low && wide) 38.dp else 42.dp, maxWidth / 8 - 4.dp)
                 Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { val name = stringResource(R.string.arena_colour)
-                    for (i in COATS.indices) Canvas(Modifier.size(s).semantics { contentDescription = "$name ${i + 1}" }.clickable(remember { TAPS }, null, role = Role.Button) { if (i != b.coat) { Sfx.play("vv_pick2", 0.5f); onChange(b.copy(coat = i)) } }) {
+                    for (i in COATS.indices) Canvas(Modifier.size(s).semantics { contentDescription = "$name ${i + 1}" }.clickable(remember { TAPS }, null, role = Role.Button) { if (i != b.coat) { if (ARENA_SOUNDS_NEW) ArenaSound.say { choose(it) } else Sfx.play("vv_pick2", 0.5f); onChange(b.copy(coat = i)) } }) {
                         val c = Color(COATS[i].main or 0xFF000000); val r = size.minDimension / 2f; val on = i == b.coat; if (on) drawCircle(ArenaInk, r); drawCircle(Color.White, r * 0.90f); drawCircle(c, r * (if (on) 0.78f else 0.72f)); drawArc(Color(COATS[i].pop or 0xFF000000), 20f, 140f, false, center - Offset(r * 0.5f, r * 0.5f), Size(r, r), style = Stroke(r * 0.2f, cap = StrokeCap.Round)) } } }
             Choice(stringResource(R.string.arena_hat), null, { onChange(b.copy(hat = turn(hats, b.hat, -1))) }, { onChange(b.copy(hat = turn(hats, b.hat, 1))) }, hats.indexOf(b.hat), hats.size)
             Choice(stringResource(R.string.arena_foam), null, { onChange(b.copy(foam = turn(foams, b.foam, -1))) }, { onChange(b.copy(foam = turn(foams, b.foam, 1))) }, foams.indexOf(b.foam), foams.size)
@@ -363,7 +363,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onTop: (Float) -> Unit, onA
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - d.coins, now) } }
     val prize = remember(d) { com.goodbrainrot.app.ui.RewardParty(d.coins, goal, emptyList(), if (d.won) com.goodbrainrot.app.ui.fx.Party.MEDIUM else com.goodbrainrot.app.ui.fx.Party.SMALL) }
     com.goodbrainrot.app.ui.RunRewardParty(prize, 1100L)
-    LaunchedEffect(Unit) { Sfx.play(if (d.won) "vv_victory" else "vv_success", 0.8f); delay(500); Tts.speak(title) }
+    LaunchedEffect(Unit) { if (ARENA_SOUNDS_NEW) ArenaSound.say { end(it, d.won) } else Sfx.play(if (d.won) "vv_victory" else "vv_success", 0.8f); delay(500); Tts.speak(title) }
     if (d.won) PaperRain(Modifier.bleed().fillMaxSize())
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
         val low = maxHeight < 400.dp; val view = androidx.compose.ui.platform.LocalView.current
@@ -384,7 +384,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onTop: (Float) -> Unit, onA
 @Composable
 private fun PartyCard(p: Party, wide: Boolean, onOk: () -> Unit) = androidx.compose.runtime.key(p) {
     val pop = remember { Animatable(0f) }; val title = stringResource(if (p.power == null) R.string.arena_grown else if (p.level > 1) R.string.arena_stronger else R.string.arena_new_power); val name = p.power?.let { stringResource(it.label) } ?: ""
-    LaunchedEffect(Unit) { Sfx.play("vv_fanfare2", 0.7f); Tts.speak(if (name.isEmpty()) title else "$title $name"); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 260f)) }
+    LaunchedEffect(Unit) { if (ARENA_SOUNDS_NEW) ArenaSound.say { gift(it) } else Sfx.play("vv_fanfare2", 0.7f); Tts.speak(if (name.isEmpty()) title else "$title $name"); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 260f)) }
     Box(Modifier.bleed().fillMaxSize().background(Color(0x59203050)).clickable(remember { TAPS }, null, onClick = onOk), contentAlignment = Alignment.Center) {
         PaperRain(Modifier.fillMaxSize())
         Column(Modifier.padding(18.dp).widthIn(max = 420.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.quizPaper(111, 30.dp, color = Color(0xFFFBF5E6), lift = 10.dp).padding(horizontal = 20.dp, vertical = if (wide) 10.dp else 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (wide) 6.dp else 12.dp)) {
