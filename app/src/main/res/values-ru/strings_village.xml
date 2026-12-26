@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Pousse-toi, Cerbère ! » (ui/village). -->
+    <string name="activity_village">Подвинься, Цербер!</string>
+    <string name="village_status">Очки: %d</string>
+    <string name="village_hand">Фигура, которую надо поставить</string>
+    <string name="village_basket">Корзина: сохрани фигуру на потом</string>
+    <string name="village_undo">Отменить последний ход</string>
+    <string name="village_small">Маленькая деревня</string>
+    <string name="village_large">Большая деревня</string>
+    <string name="village_continue">Продолжить</string>
+</resources>

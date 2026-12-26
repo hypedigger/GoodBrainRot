@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Pousse-toi, Cerbère ! » (ui/village). -->
+    <string name="activity_village">Move Over, Cerberus!</string>
+    <string name="village_status">%d points</string>
+    <string name="village_hand">Piece to place</string>
+    <string name="village_basket">Basket: keep a piece for later</string>
+    <string name="village_undo">Take back the last move</string>
+    <string name="village_small">Small village</string>
+    <string name="village_large">Big village</string>
+    <string name="village_continue">Continue</string>
+</resources>

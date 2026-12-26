@@ -129,6 +129,9 @@ object Rewards {
     /** Un livre animé refermé : [pages] doubles pages écoutées jusqu'au bout. L'histoire du soir, elle, ne rapporte rien. */
     fun story(pages: Int): Int = 8 * pages.coerceIn(0, 8)
 
+    /** Un village aux cerbères de [score] points. */
+    fun village(score: Int): Int = if (score < 30) 0 else (10 + score / 25).coerceAtMost(110)
+
     /** Quelque chose à acheter : [id] dans sa boutique, et son prix. */
     open class Item(val id: String, val price: Int)
 
