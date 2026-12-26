@@ -5,8 +5,9 @@ package com.goodbrainrot.app.audio
  * une petite tablette : [Sfx] ne charge que celle du jeu ouvert, et la rend quand un autre jeu ouvre la sienne.
  */
 internal object SoundBanks {
-    /** La grenouille sauteuse, l'arène des copains, Badaboum Pastèque, le lancer du yéti, les Gommimaux, la machine à billes. */
-    val LAZY = listOf("jp_", "ar_", "sl_", "yt_", "gm_", "ma_")
+    /** La grenouille sauteuse, l'arène des copains, Badaboum Pastèque, le lancer du yéti, les Gommimaux, la machine à billes,
+     *  le voyage dans le corps. */
+    val LAZY = listOf("jp_", "ar_", "sl_", "yt_", "gm_", "ma_", "bd_")
 
     /** La banque du son [key], ou null s'il sert à toute l'appli. */
     fun of(key: String): String? = LAZY.firstOrNull { key.startsWith(it) }

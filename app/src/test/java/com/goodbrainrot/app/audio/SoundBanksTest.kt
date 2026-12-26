@@ -13,7 +13,7 @@ import org.junit.Test
 class SoundBanksTest {
     /** Un jeu dont la banque changerait de préfixe ne la chargerait plus à son ouverture. */
     @Test fun everyLazyBankIsTheOneItsGameAsksFor() {
-        val games = setOf(JumpSound.PREFIX, ArenaMix.PREFIX, SlingMix.PREFIX, TossSound.PREFIX, JellySfx.PREFIX, MarbleMix.PREFIX)
+        val games = setOf(JumpSound.PREFIX, ArenaMix.PREFIX, SlingMix.PREFIX, TossSound.PREFIX, JellySfx.PREFIX, MarbleMix.PREFIX, BodySfx.PREFIX)
         assertEquals(games, SoundBanks.LAZY.toSet())
     }
 

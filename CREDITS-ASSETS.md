@@ -1128,6 +1128,29 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_gm_balloon*.ogg`, `sfx_gm_bloom*.ogg`, `sfx_gm_boom*.ogg`, `sfx_gm_born*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_burst*.ogg`, `sfx_gm_calm*.ogg`, `sfx_gm_dash*.ogg`, `sfx_gm_egg*.ogg`, `sfx_gm_goal*.ogg`, `sfx_gm_honey*.ogg`, `sfx_gm_ice*.ogg`, `sfx_gm_land*.ogg`, `sfx_gm_locked*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_node*.ogg`, `sfx_gm_note*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_poke*.ogg`, `sfx_gm_refuse*.ogg`, `sfx_gm_star*.ogg`, `sfx_gm_swap*.ogg`, `sfx_gm_thaw*.ogg`, `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_end*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_post*.ogg`, `sfx_yt_record*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_star*.ogg`, `sfx_yt_start*.ogg`, `sfx_yt_stop*.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (marimba, glockenspiel, drums, sleigh bells, bell tree, timpani, strings, horn) | Versilian Studios | CC0 |
 | `sfx_gm_bloom*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_calm*.ogg`, `sfx_gm_goal*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_star*.ogg`, `sfx_yt_end*.ogg`, `sfx_yt_post*.ogg`, `sfx_yt_record*.ogg`, `sfx_yt_star*.ogg`, `sfx_yt_stop*.ogg` | [VCSL](https://github.com/sgossner/VCSL) (concert harp) | Versilian Studios | CC0 |
 
+## Body trip sounds (OpenGameArt / Wikimedia Commons, CC0)
+
+<!-- app: group=sounds section=body dir=raw changes=layered -->
+
+Touch sounds of the trip through the body (`res/raw/sfx_bd_*.ogg`), built by `scripts/make_body_sounds.py`. All sources are
+CC0 (public domain dedication; credited anyway): cut, layered, filtered, loudness-matched, mono Ogg Vorbis. The vibraphone and
+bell tree notes come from the menu sounds below (VCSL, CC0).
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_bd_bite*.ogg` | [Apple bite](https://opengameart.org/content/apple-bite) (`apple_bite_0.ogg`) | AntumDeluge | CC0 |
+| `sfx_bd_bite*.ogg`, `sfx_bd_munch*.ogg`, `sfx_bd_chew*.ogg` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas | CC0 |
+| `sfx_bd_bite*.ogg`, `sfx_bd_munch*.ogg`, `sfx_bd_chew*.ogg` | [Crunch sounds (cucumber)](https://opengameart.org/content/crunch-sounds-cucumber) | cogitollc | CC0 |
+| `sfx_bd_*.ogg` (wet chewing, bubbles, drops, flowing water) | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | CC0 |
+| `sfx_bd_gulp*.ogg` | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) (`Drink_02..04.wav`) | OwlishMedia | CC0 |
+| `sfx_bd_gulp*.ogg` | [Liquid, Bottle, Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) (`swallow-01.flac`) | qubodup | CC0 |
+| `sfx_bd_gulp*.ogg`, `sfx_bd_belly*.ogg` | [Bubble Sound Effects](https://opengameart.org/content/bubble-sound-effects) (`bubbles-single1..3.wav`) | BMacZero | CC0 |
+| `sfx_bd_belly*.ogg` | [Skippy Fish water sound collection](https://opengameart.org/content/skippy-fish-water-sound-collection) (`bubbles.wav`) | jcpmcdonald | CC0 |
+| `sfx_bd_cell*.ogg` | [3 Pop Sounds](https://opengameart.org/content/3-pop-sounds) | wubitog | CC0 |
+| `sfx_bd_lub*.ogg`, `sfx_bd_dub*.ogg` | [Human heart rate](https://commons.wikimedia.org/wiki/File:Human_heart_rate.flac) | Wilfredor | CC0 |
+| `sfx_bd_in*.ogg`, `sfx_bd_out*.ogg` | [Ghost breath](https://opengameart.org/content/ghost-breath) (a real breath, slowed down) | qubodup | CC0 |
+| `sfx_bd_in*.ogg` | [Balloon sounds](https://opengameart.org/content/balloon-sounds) (`balloon_inflate.flac`) | AntumDeluge, from d.n.audio.uk | CC0 |
+
 ## Menu floating objects sounds (CC0 + original synthesis)
 
 <!-- app: group=sounds section=menus dir=raw changes=layered -->
