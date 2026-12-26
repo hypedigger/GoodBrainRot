@@ -29,7 +29,7 @@ class WingSimTest {
         }
     }
     @Test fun a_child_who_does_nothing_arrives_too() {
-        for (i in 0 until WingBook.LEVELS) for (band in 0..2) { val s = WingSim(land(i).plan, land(i), band, false, 9); fly(s) { }; assertTrue(s.stars in 1..3); println("${s.plan.id} $band sans rien faire : ${s.stars} étoiles ${s.score}/${s.par}, ${s.bumps} chocs") }
+        for (i in 0 until WingBook.LEVELS) for (band in 0..2) { val s = WingSim(land(i).plan, land(i), band, false, 9); fly(s) { }; assertTrue("${s.plan.id} $band ${s.score}/${s.par}", s.stars in 1..2); println("${s.plan.id} $band sans rien faire : ${s.stars} étoiles ${s.score}/${s.par}, ${s.bumps} chocs") }
     }
     @Test fun every_level_has_its_goods() {
         for (i in 0 until WingBook.LEVELS) for (seed in listOf(3, 777, 54321, 99999)) { val c = land(i).course.vary(seed); val w = "${land(i).plan.id} $seed: ${c.orbs.size} ${c.hoops.count { !it.hard }} ${c.hoops.count { it.hard }} ${c.kites.size}"; assertTrue(w, c.orbs.size in 120..460); assertTrue(w, c.hoops.count { !it.hard } >= 6); assertTrue(w, c.hoops.count { it.hard } >= 2); assertTrue(w, c.kites.size in 8..24); assertTrue(w, c.targets.count { it.kind == Target.TORCH } >= 5) }
