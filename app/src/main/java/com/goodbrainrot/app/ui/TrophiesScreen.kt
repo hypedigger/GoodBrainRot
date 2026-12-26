@@ -160,7 +160,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.DRAGON to R.string.activity_dragon, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -498,6 +498,8 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
     ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
+    } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
+        Board(HighScores.Games.WINGS + i, Routes.DRAGON, stringResource(R.string.activity_dragon) + " · " + stringResource(n), R.drawable.ic_dragon)
     } + com.goodbrainrot.app.ui.hole.PLACE_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.HOLE + k, Routes.HOLE, stringResource(R.string.activity_hole) + " · " + stringResource(com.goodbrainrot.app.ui.hole.PLACE_NAMES[i]), R.drawable.ic_hole)
     }

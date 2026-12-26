@@ -45,6 +45,7 @@ import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.ChildData
+import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
@@ -93,11 +94,11 @@ private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_f
 @Stable
 internal class WingHud {
     var orbs by mutableIntStateOf(0); var all by mutableIntStateOf(1); var progress by mutableFloatStateOf(0f)
-    var ask by mutableStateOf<Ask?>(null); var verdict by mutableIntStateOf(0); var close by mutableStateOf(false); var free by mutableStateOf(false)
+    var free by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; ask = null; verdict = 0; close = false; free = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
+    fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0 }
 }
-internal class WingResult(val level: Int, val stars: Int, val before: Int, val orbs: Int, val all: Int, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
+internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean)
 
 /** Petites photos des pays et des dragons (dossier assets/dragon). */
 internal class WingPhotos(private val ctx: Context) {
@@ -110,10 +111,10 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val stage = remember { WingStage() }; val renderer = remember { WingRenderer(context, stage) }; val view = remember { WingGlView(context, renderer) }; val sound = remember { WingSound() }; val photos = remember { WingPhotos(context) }
     val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
     var round by remember { mutableIntStateOf(0) }; var token by remember { mutableIntStateOf(0) }; var result by remember { mutableStateOf<WingResult?>(null) }; var failed by remember { mutableStateOf(false) }; var look by remember { mutableIntStateOf(WingBook.look) }
-    val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }; val letters = remember { if (Tts.currentLocale().language == "ru") WingQuiz.CYRILLIC else WingQuiz.LATIN }
+    val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
     stage.look1 = look
 
-    fun load(show: Boolean) { token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), letters) }
+    fun load(show: Boolean) { token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt()) }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(lifecycle, view) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { stage.sim?.release(); sound.stop(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) { view.onResume(); sound.start() } }
@@ -188,10 +189,9 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
     while (stage.opened != token || stage.sim.let { it == null || it.show }) withFrameNanos { }
     // (l'ancien vol peut encore être là le temps du fondu)
     val first = stage.sim; if (stage.changing) { while (stage.changing) withFrameNanos { } }; val sim = stage.sim ?: first!!
-    hud.all = sim.orbs.size.coerceAtLeast(1); hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var verdictAt = 0L; var rung = false; val s = context.resources
+    hud.all = sim.par; hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var rung = false; val s = context.resources
     fun speak(vararg w: String) { voice?.cancel(); voice = tell(*w) }
     if (ChildData.int("wing_told", 0) < 2) { hud.how = 1; ChildData.put("wing_told" to ChildData.int("wing_told", 0) + 1); launch { delay(1300); speak(s.getString(R.string.wing_how)); delay(10500); if (hud.how == 1) hud.how = 0 } }
-    fun askAloud(a: Ask) { when (a.kind) { Ask.SUM -> speak(s.getString(R.string.maths_how_many_together)); else -> speak(s.getString(R.string.wing_door), a.signs[a.right]) } }
     while (true) {
         withFrameNanos { }
         if (stage.sim !== sim) return@coroutineScope
@@ -199,7 +199,6 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
         hud.free = sim.hands // les conseils attendent que l'enfant tienne les rênes : ils cacheraient son visage au départ
-        hud.close = stage.aspect < 1f && sim.asking.let { it != null && it.t - sim.t < 62f }
         while (true) {
             val e = sim.poll() ?: break
             when (e.type) {
@@ -212,27 +211,25 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.MELT -> sound.melt()
                 WingEvent.CAGE -> speak(s.getString(R.string.wing_cage))
                 WingEvent.FRIEND -> { sound.friend(); Haptics.success(context); ChildData.put("wing_pal" to 1); speak(s.getString(R.string.wing_free)) }
-                WingEvent.ASK -> { val a = sim.asking?.ask; if (a != null) { hud.verdict = 0; hud.ask = a; sound.ask(); askAloud(a) } }
-                WingEvent.RIGHT -> { hud.verdict = 1; verdictAt = now; sound.right(); Haptics.success(context) }
-                WingEvent.WRONG -> { hud.verdict = 2; verdictAt = now }
+                WingEvent.KITE -> { sound.kite(e.n); Haptics.tap(context) }
+                WingEvent.FLOCK -> { sound.flock(); Haptics.success(context) }
                 WingEvent.THUNDER -> sound.thunder(e.v)
                 WingEvent.RUMBLE -> sound.rumble()
-                WingEvent.NEAR_PERCH -> { hud.over = true; hud.ask = null; hud.how = 0 }
+                WingEvent.NEAR_PERCH -> { hud.over = true; hud.how = 0 }
                 WingEvent.LANDED -> { hud.perched = true; speak(s.getString(R.string.wing_beacon)) }
                 WingEvent.BEACON -> { sound.beacon(); Haptics.success(context) }
                 WingEvent.FIRE -> hud.perched = false
                 WingEvent.DONE -> {
-                    val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val earned = Rewards.wings(sim.stars, before, sim.rightN); val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
+                    val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val earned = Rewards.wings(sim.stars, before, sim.kiteN); val board = HighScores.Games.WINGS + level; val old = HighScores.best(board); val record = HighScores.record(board, sim.score) && old > 0; val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
                     ChildData.put("wing_s$level" to maxOf(before, sim.stars)); if (rings) ChildData.put("wing_r$level" to 1); if (lights) ChildData.put("wing_b$level" to 1); Settings.addCoins(earned); val after = WingBook.total(); val fresh = WingBook.LOOKS.indexOfLast { it in (total + 1)..after }
-                    done(WingResult(level, sim.stars, before, sim.orbN, sim.orbs.size, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next)); return@coroutineScope
+                    done(WingResult(level, sim.stars, before, sim.score, maxOf(old, sim.score), record, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next)); return@coroutineScope
                 }
             }
         }
-        if (hud.orbs != sim.orbN) hud.orbs = sim.orbN
+        if (hud.orbs != sim.score) hud.orbs = sim.score
         val p = (sim.t / sim.plan.length).coerceIn(0f, 1f); if (abs(p - hud.progress) > 0.004f) hud.progress = p
         val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
-        if (aim && !rung && band > 0 && sim.aim!!.kind == Target.TORCH && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }
-        if (hud.ask != null && hud.verdict != 0 && now - verdictAt > 1300) { hud.ask = null; hud.verdict = 0 }
+        if (aim && !rung && band > 0 && sim.aim!!.kind.let { it == Target.TORCH || it == Target.KITE } && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }
         if (hud.hand == 1 && now - t0 > 10000) hud.hand = 0
     }
 }

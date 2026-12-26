@@ -10975,16 +10975,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Fly through the door…",
-  "say": "Fly through the door…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
   "say": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
   "sources": [
@@ -29343,16 +29333,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Pasa por la puerta…",
-  "say": "Pasa por la puerta…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "say": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "sources": [
@@ -46301,16 +46281,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Passe par la porte…",
-  "say": "Passe par la porte…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Pchhh ! Elle te douche de la tête aux pieds.",
   "say": "Pchhh ! Elle te douche de la tête aux pieds.",
   "sources": [
@@ -62568,16 +62538,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Passa per la porta…",
-  "say": "Passa per la porta…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Per bere deve allargare le sue lunghe zampe.",
   "say": "Per bere deve allargare le sue lunghe zampe.",
   "sources": [
@@ -76936,16 +76896,6 @@
   "say": "Лес.",
   "sources": [
    "story"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Лети в ворота…",
-  "say": "Лети в ворота…",
-  "sources": [
-   "wing_door"
   ]
  },
  {
