@@ -20,6 +20,7 @@
     <string name="activity_boat">Турбо-лодка</string>
     <string name="boat_minimap">Мини-карта</string>
     <string name="boat_starfish_count">Морские звёзды: %1$d из %2$d</string>
+    <string name="boat_podium_skip">Показать результат</string>
     <string name="boat_minimap_desc">Карта трассы</string>
     <string name="boat_controls">Управление</string>
     <string name="boat_controls_turn">Поворот + двойное касание — занос</string>

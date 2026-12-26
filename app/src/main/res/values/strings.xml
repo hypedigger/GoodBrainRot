@@ -22,6 +22,7 @@
     <string name="activity_boat">Turbo Boat</string>
     <string name="boat_minimap">Mini-map</string>
     <string name="boat_starfish_count">Starfish: %1$d of %2$d</string>
+    <string name="boat_podium_skip">See the result</string>
     <string name="boat_minimap_desc">Circuit map</string>
     <string name="boat_controls">Controls</string>
     <string name="boat_controls_turn">Steer + double tap to drift</string>

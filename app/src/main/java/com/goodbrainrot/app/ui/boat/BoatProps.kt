@@ -131,7 +131,7 @@ internal object BoatProps {
     /** Corde d'un mètre le long de Z (étirée au dessin). */
     fun rope(): FloatArray { val b = BoatMeshBuilder(60); b.cyl(0f, 0f, 0f, 0f, 0f, 1f, 0.028f, 0.028f, 5, 0.90f, 0.80f, 0.58f, false); return b.trimmed() }
 
-    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val COUNT = 11
+    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val PODIUM = 11; const val FLAG = 12; const val COUNT = 13
     /** Tous les maillages, dans l'ordre des constantes (0 à 2 : les adversaires). */
-    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope()) }
+    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope(), BoatPodium.mesh(), BoatPodium.flag()) }
 }

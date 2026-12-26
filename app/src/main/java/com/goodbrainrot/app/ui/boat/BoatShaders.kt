@@ -365,7 +365,7 @@ void main() {
 }
 """
 
-    /** Gouttes (0), étincelles lumineuses des paliers (1, additives) et bouffées d'embruns aux bords déchiquetés (2). */
+    /** Gouttes (0), papiers de la fête (0,25), étincelles lumineuses des paliers (1, additives) et bouffées d'embruns aux bords déchiquetés (2). */
     val PART_FS = PREC + """
 uniform sampler2D uDetail;
 varying vec4 vCol; varying vec2 vKs;
@@ -374,7 +374,12 @@ void main() {
   float r2 = dot(q, q);
   if (r2 > 1.0) discard;
   float op = vCol.a;
-  if (vKs.x < 0.5) {
+  if (vKs.x > 0.1 && vKs.x < 0.5) {
+    // papier de fête : un petit rectangle qui tourne et se retourne
+    float c = cos(vKs.y), s = sin(vKs.y); vec2 e = abs(vec2(c * q.x + s * q.y, c * q.y - s * q.x));
+    float a = smoothstep(0.86, 0.74, e.x) * smoothstep(0.52, 0.40, e.y / max(abs(sin(vKs.y * 1.7)), 0.18)) * op;
+    gl_FragColor = vec4(vCol.rgb * (0.82 + 0.18 * abs(sin(vKs.y * 1.7))) * a, a);
+  } else if (vKs.x < 0.5) {
     float a = smoothstep(1.0, 0.30, r2) * op;
     gl_FragColor = vec4(vCol.rgb * a, a * 0.95);
   } else if (vKs.x < 1.5) {
