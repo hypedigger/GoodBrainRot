@@ -177,6 +177,18 @@ object Sfx {
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
+        // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un
+        // avec le propriétaire, scripts/make_house_sounds.py ; crédits dans CREDITS-ASSETS.md)
+        "hs_claw_motor" to R.raw.sfx_hs_claw_motor, "hs_claw_grab" to R.raw.sfx_hs_claw_grab, "hs_claw_drop" to R.raw.sfx_hs_claw_drop,
+        "hs_garage_door" to R.raw.sfx_hs_garage_door,
+        "hs_cat_meow" to R.raw.sfx_hs_cat_meow, "hs_cat_meow_small" to R.raw.sfx_hs_cat_meow_small,
+        "hs_cat_hello" to R.raw.sfx_hs_cat_hello, "hs_cat_hello_2" to R.raw.sfx_hs_cat_hello_2,
+        "hs_cat_purr" to R.raw.sfx_hs_cat_purr, "hs_cat_purr_2" to R.raw.sfx_hs_cat_purr_2, "hs_cat_purr_3" to R.raw.sfx_hs_cat_purr_3,
+        "hs_dog_bark" to R.raw.sfx_hs_dog_bark, "hs_dog_bark_2" to R.raw.sfx_hs_dog_bark_2,
+        "hs_dog_pant" to R.raw.sfx_hs_dog_pant, "hs_dog_pant_2" to R.raw.sfx_hs_dog_pant_2, "hs_dog_sniff" to R.raw.sfx_hs_dog_sniff,
+        "hs_pin_plunger" to R.raw.sfx_hs_pin_plunger, "hs_pin_flipper" to R.raw.sfx_hs_pin_flipper, "hs_pin_bumper" to R.raw.sfx_hs_pin_bumper,
+        "hs_pin_target" to R.raw.sfx_hs_pin_target, "hs_pin_bell" to R.raw.sfx_hs_pin_bell, "hs_pin_bell_2" to R.raw.sfx_hs_pin_bell_2,
+        "hs_pin_ball_out" to R.raw.sfx_hs_pin_ball_out,
     )
 
     fun init(context: Context) {

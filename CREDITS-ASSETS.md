@@ -865,6 +865,32 @@ Trimmed, cleaned of silence, normalized and re-encoded (mono Ogg Vorbis).
 | `sounds/rooster.ogg` | [Rooster - Cocorico](https://freesound.org/s/784317/) | Vrymaa | CC0 |
 | `sounds/sheep.ogg` | [Ewe baa](https://freesound.org/s/677221/) | satoristudios3 | CC0 |
 
+## BrainRot's house (cat, dog, claw machine, garage, pinball)
+
+<!-- app: group=sounds section=house dir=raw changes=audio -->
+
+Real recordings from [Freesound](https://freesound.org/) (via [FSD50K](https://zenodo.org/record/4060432), each clip kept
+under its own licence) and [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney (CC0), picked and listened to
+one by one with the app's owner before being added; `sfx_hs_cat_meow.ogg` / `sfx_hs_dog_bark.ogg` reuse the app's existing
+cat and dog recordings (see "Animal sounds", above). The garage motor and the claw's motor are the app's own power-tool loop
+(`sfx_gt_mini_loop.ogg`, see "Garden tool sounds"), slowed down. Rendered by `scripts/make_house_sounds.py`.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_hs_cat_hello.ogg` | [catwhirr.wav](https://freesound.org/s/415107/) | steffcaffrey | CC0 |
+| `sfx_hs_cat_hello_2.ogg` | [Cat Happy Purr/Twit3.wav](https://freesound.org/s/262308/) | steffcaffrey | CC0 |
+| `sfx_hs_cat_purr.ogg` | [CatPurr.wav](https://freesound.org/s/401825/) | jochen1988 | CC0 |
+| `sfx_hs_cat_purr_2.ogg` | [Mozza the cat (purring close mic.)](https://freesound.org/s/182854/) | pitchtwit | CC0 |
+| `sfx_hs_cat_purr_3.ogg` | [Echo Purring.m4a](https://freesound.org/s/427081/) | SelsRoyalNavy | CC0 |
+| `sfx_hs_dog_pant.ogg` | [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) | AGFX | CC0 |
+| `sfx_hs_dog_sniff.ogg` | [Dog Sniffing (Near Distance)](https://freesound.org/s/331449/) | ralphwhitehead | CC0 |
+| `sfx_hs_pin_plunger.ogg` | [Door handle spring](https://freesound.org/s/257052/) | Jagadamba | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `sfx_hs_pin_bell_2.ogg` | [Bell Ding](https://freesound.org/s/411749/) | Natty23 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `sfx_hs_cat_meow.ogg`, `sfx_hs_cat_meow_small.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
+| `sfx_hs_dog_bark.ogg`, `sfx_hs_dog_bark_2.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
+| `sfx_hs_claw_motor.ogg`, `sfx_hs_garage_door.ogg` | Original recording (`sfx_gt_mini_loop.ogg`, a power tool), slowed (`scripts/make_house_sounds.py`) | — | repository licence |
+| `sfx_hs_claw_grab.ogg`, `sfx_hs_claw_drop.ogg`, `sfx_hs_pin_flipper.ogg`, `sfx_hs_pin_bumper.ogg`, `sfx_hs_pin_target.ogg`, `sfx_hs_pin_bell.ogg`, `sfx_hs_pin_ball_out.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+
 ## MPC kits (hip-hop / electro)
 
 `app/src/main/assets/kits/<kit>/<pad>.ogg`, built by `scripts/build_mpc_kits.py` (trim, fades, transposition,

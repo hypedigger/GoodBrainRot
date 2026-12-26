@@ -132,7 +132,7 @@ fun HouseScreen(onBack: () -> Unit) {
                 HouseScene.What.MASCOT -> { clear(); Haptics.tap(context); if (!m.say(context, MascotLines.TOUCH) && !Tts.isSpeaking) BrainRotSfx.squeeze(1) }
                 HouseScene.What.NOTE -> { val f = learnMidiToFreq(k); if (!Instruments.piano.play(f, 0.8f)) SoundEngine.playToyPiano(f, 0.8f) }
                 HouseScene.What.SPLASH -> SoundEngine.playSplash()
-                HouseScene.What.CAR -> { Sfx.stopStream(motor[0]); motor[0] = if (k == 0) Sfx.loop("vv_engine", 0.22f, 0.9f) else 0 }
+                HouseScene.What.CAR -> { Sfx.stopStream(motor[0]); motor[0] = if (k == 0) Sfx.loop("vv_engine", 0.22f, 0.9f) else 0; Sfx.play("hs_garage_door", if (k == 0) 0.55f else 0.45f) }
             }
         } }
         onDispose { Sfx.stopStream(motor[0]); motor[0] = 0; scene.onEvent = { _, _ -> }; main.removeCallbacksAndMessages(null) }
@@ -227,8 +227,8 @@ private suspend fun sound(p: Piece) {
         Piece.FOOSBALL -> for (k in 0..4) { Sfx.play("rl_wood_${1 + k % 3}", 0.6f, 1.1f + 0.1f * (k % 2)); delay(330) }
         Piece.HOCKEY -> for (k in 0..5) { SoundEngine.playVvTick(if (k % 2 == 0) 1.1f else 0.9f); delay(400) }
         Piece.CABINET -> for (f in doubleArrayOf(523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5)) { SoundEngine.playXylo(f, 120, 0.4f); delay(95) }
-        Piece.PINBALL -> for (f in doubleArrayOf(1046.5, 1318.5, 1046.5, 1568.0, 1318.5, 2093.0)) { SoundEngine.playXylo(f, 160, 0.4f); delay(190) }
-        Piece.CLAW -> { SoundEngine.playVvUiToggle(); delay(1150); SoundEngine.playZenPop(); delay(2350); SoundEngine.playMagic() }
+        Piece.PINBALL -> { Sfx.play("hs_pin_plunger", 0.6f); delay(260); for (k in 0..2) { Sfx.play("hs_pin_bumper", 0.5f, 0.9f + 0.12f * k); delay(140) }; Sfx.play(if (kotlin.random.Random.nextBoolean()) "hs_pin_bell" else "hs_pin_bell_2", 0.5f) }
+        Piece.CLAW -> { val motor2 = Sfx.loop("hs_claw_motor", 0.4f); delay(1150); Sfx.stopStream(motor2); Sfx.play("hs_claw_grab", 0.6f); val motor3 = Sfx.loop("hs_claw_motor", 0.35f, 0.85f); delay(2350); Sfx.stopStream(motor3); Sfx.play("hs_claw_drop", 0.6f) }
         Piece.JUKEBOX -> SoundEngine.playVvUiToggle()                   // (la musique vient de la scène)
         Piece.TEATABLE -> for (k in 0..3) { SoundEngine.playBubblePopRising(k); delay(170) }
         Piece.PALM, Piece.HANGPOT -> Sfx.play("gt_leaf", 0.7f)
@@ -241,7 +241,8 @@ private suspend fun sound(p: Piece) {
         Piece.RACER -> SoundEngine.playRealHorn(1.18f)
         Piece.PEGBOARD -> for (k in 1..3) { Sfx.play("rl_metal_$k", 0.4f, 1.1f); delay(160) }
         Piece.PODIUM, Piece.SCOPE -> SoundEngine.playMagic()
-        Piece.CAT, Piece.DOG -> SoundEngine.playUi()                    // (leurs voix attendent d'être choisies)
+        Piece.CAT -> HousePetSounds.meow(false, 0.5f)
+        Piece.DOG -> HousePetSounds.bark(false, 0.55f)
         Piece.PANNIER -> { SoundEngine.playVvTick(0.8f); delay(1450); SoundEngine.playZenPop() }
     }
 }
