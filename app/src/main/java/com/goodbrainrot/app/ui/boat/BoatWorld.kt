@@ -34,6 +34,14 @@ internal class BoatWorld(
         const val MAXP = 2000
         /** Genre d'une goutte qui est un papier de fête (voir pGlow et PART_FS). */
         const val PAPER = 0.25f
+        /** Braise qui flotte dans l'air (lumineuse) et vapeur de la lave qui touche l'eau (brume qui monte). */
+        const val EMBER = 1.25f
+        const val STEAM = 3f
+        /** Flamme et fumée noire derrière les pierres du volcan. */
+        /** Paquet de lave lancé en l'air : une flamme qui retombe. */
+        const val BLOB = 1.45f
+        const val FIRE = 1.4f
+        const val SMOKE = 3.5f
         const val MAXS = 420
         const val MAXW = 120
         /** Couleurs des paliers de turbo (0 = pas encore chargé) : blanc, vert citron, or, rose vif. */
@@ -172,6 +180,13 @@ internal class BoatWorld(
     private var wNext = 0; private var wAcc = 0f
     private var ringT = 9f; private var ringX = 0f; private var ringZ = 0f
 
+    // --- les pierres du volcan (seulement sur son île)
+    val bombs: BoatBombs? = if (BoatTrack.course.look.lava) BoatBombs() else null
+    /** Incrémenté à chaque pierre reçue (l'écran fait vibrer). */
+    @Volatile var shaken = 0; private set
+    /** Lueur de la lave sur le bateau, 0..1 (lissée). */
+    var glow = 0f; private set
+
     // --- le podium après l'arrivée
     val podium = BoatPodium()
     /** Demande de podium (posée par l'écran après l'arrivée, appliquée par le fil de rendu). */
@@ -191,7 +206,7 @@ internal class BoatWorld(
     }
 
     fun reset() {
-        podium.stop(); podiumRequested = false
+        podium.stop(); podiumRequested = false; bombs?.clear(); quake = 0.6f; fountain = 0f; burstGlow = 0f
         respawnStars(); lastStars = 0
         driftArmed = false; driftSteer = 0f; graze = 0f; autoPick = 0
         steerRaw = 0f; fovKick = 0f
@@ -255,6 +270,99 @@ internal class BoatWorld(
         BoatSound.update(0.10f, 0f, 0f)
     }
 
+    // ------------------------------------------------------------------ l'île du volcan
+    private var steamAcc = 0f; private var emberAcc = 0f; private val rock = FloatArray(3); private val was = FloatArray(3 * BoatBombs.MAX); private val trail = FloatArray(BoatBombs.MAX)
+    private var quake = 0.6f; private var fountain = 0f; private var fireAcc = 0f; private var fallAcc = 0f
+    /** Le volcan gronde : 1 au moment de l'éruption, puis s'éteint (éclaire la fumée). */
+    var burstGlow = 0f; private set
+
+    /** De temps en temps, une vraie éruption : une gerbe de feu au-dessus du cratère, une bouffée noire, et des pierres. */
+    private fun eruption(v: BoatBombs, dt: Float) {
+        if (startT <= 0f) quake -= dt; burstGlow = max(0f, burstGlow - dt * 0.42f)
+        if (quake <= 0f) { quake = 9f + 6f * rf(); fountain = 1.5f; burstGlow = 1f; v.hurry(); BoatSound.rumble() }
+        if (fountain <= 0f) return
+        fountain -= dt; fireAcc += dt * 170f
+        while (fireAcc >= 1f) {
+            fireAcc -= 1f; val a = rf() * TWO_PI; val s = 5f + 13f * rf(); val y0 = BoatLava.VH * 0.84f
+            emit(BoatLava.VX + cos(a) * 3f, y0, BoatLava.VZ + sin(a) * 3f, cos(a) * s, 11f + 15f * rf(), sin(a) * s, 2.0f + 1.0f * rf(), 1.7f + 1.9f * rf(), 0, BLOB, 1f, 0.30f + 0.2f * rf(), 0.05f)
+            if (rnd.nextInt(5) == 0) emit(BoatLava.VX + cos(a) * 4f, y0 + 3f, BoatLava.VZ + sin(a) * 4f, cos(a) * 4f - 3f, 9f + 5f * rf(), sin(a) * 4f, 2.6f + rf(), 6f + 3f * rf(), 0, SMOKE, 0.30f, 0.22f, 0.23f)
+        }
+    }
+
+    private fun volcano(v: BoatBombs, dt: Float) {
+        glow += (BoatLava.glowAt(x, z) - glow) * min(1f, dt * 5f)
+        val running = race != null && startT <= 0f && !coasting
+        v.step(dt, idx * BoatTrack.STEP, speed, race?.time ?: 0f, running) { k ->
+            val hx = v.x[k]; val hz = v.z[k]
+            splash(hx, hz)
+            // un seul effet pour tous : une secousse, un peu d'élan perdu ; la grande bouée protège
+            if (race != null && v.near(k, x, z) && race.me.shield <= 0f && race.me.calm <= 0f) {
+                if (hopU < 0f && driftDir == 0) hop(); speed *= 0.72f; race.me.calm = 1.5f; shaken++; BoatSound.bump()
+            }
+            race?.rivals?.let { rs -> for (r in rs) if (v.near(k, r.x, r.z) && r.shield <= 0f) { r.slow = max(r.slow, 0.9f) } }
+        }
+        // la traînée : étincelles et fumée derrière chaque pierre
+        for (k in 0 until BoatBombs.MAX) if (v.t[k] >= 0f) {
+            v.pose(k, rock); val o = k * 3
+            if (v.t[k] <= dt * 1.5f) { was[o] = rock[0]; was[o + 1] = rock[1]; was[o + 2] = rock[2]; trail[k] = 0f }
+            val dx = rock[0] - was[o]; val dy = rock[1] - was[o + 1]; val dz = rock[2] - was[o + 2]; val d = kotlin.math.sqrt(dx * dx + dy * dy + dz * dz)
+            // semée au mètre, pas à l'image : la même traînée à toutes les cadences
+            var at = trail[k]
+            while (at < d) {
+                val u = at / d; val px = was[o] + dx * u; val py = was[o + 1] + dy * u; val pz = was[o + 2] + dz * u; val j = BoatBombs.SIZE * 0.7f
+                emit(px + (rf() - 0.5f) * j, py + (rf() - 0.5f) * j, pz + (rf() - 0.5f) * j, dx / dt * 0.10f, 1.2f, dz / dt * 0.10f, 0.35f + 0.35f * rf(), 1.0f + 0.5f * rf(), 0, FIRE, 1f, 0.36f + 0.16f * rf(), 0.06f)
+                emit(px + (rf() - 0.5f) * j, py + 0.5f, pz + (rf() - 0.5f) * j, 0f, 0.8f, 0f, 1.2f + 0.7f * rf(), 2.0f + 0.9f * rf(), 0, SMOKE, 0.25f, 0.19f, 0.20f)
+                at += 1.1f
+            }
+            trail[k] = at - d; was[o] = rock[0]; was[o + 1] = rock[1]; was[o + 2] = rock[2]
+        }
+        eruption(v, dt)
+        lavaAir(dt)
+    }
+
+    /** Impact : gerbe, anneau d'écume, bouffée de vapeur, quelques braises. */
+    private fun splash(hx: Float, hz: Float) {
+        val v = vHead; val s = speed; vHead = 0f; speed = 0f
+        burst(hx, 0.2f, hz, 90, 4.8f, 7f, 0); vHead = v; speed = s
+        // la colonne d'eau, haute et étroite, puis la vapeur
+        for (i in 0 until 90) { val u = rf(); emit(hx + (rf() - 0.5f) * 1.6f, 0.2f, hz + (rf() - 0.5f) * 1.6f, (rf() - 0.5f) * 2.6f, 7f + 10f * u, (rf() - 0.5f) * 2.6f, 1.0f + 0.7f * u, 0.09f + 0.16f * rf(), 0, 0f, 0.95f, 0.97f, 1f) }
+        for (i in 0 until 22) { val u = i / 21f; emit(hx + (rf() - 0.5f) * 1.5f, 0.5f + 1.0f * u, hz + (rf() - 0.5f) * 1.5f, (rf() - 0.5f) * 1.4f, 1.5f + 8.5f * u, (rf() - 0.5f) * 1.4f, 0.9f + 0.8f * rf(), 1.1f + 0.7f * rf(), 0, STEAM, 0.97f, 0.95f, 0.95f) }
+        stamp(hx, hz, 2.9f, 1f, 1f); stamp(hx, hz, 1.6f, 1f, 0f); ringT = 0f; ringX = hx; ringZ = hz
+        for (i in 0 until 16) emit(hx + (rf() - 0.5f) * 2.4f, 0.4f + rf(), hz + (rf() - 0.5f) * 2.4f, (rf() - 0.5f) * 2f, 1.4f + 2f * rf(), (rf() - 0.5f) * 2f, 1.1f + 0.8f * rf(), 0.9f + 0.7f * rf(), 0, STEAM, 0.93f, 0.89f, 0.88f)
+        for (i in 0 until 10) emit(hx, 0.5f, hz, (rf() - 0.5f) * 6f, 3f + 4f * rf(), (rf() - 0.5f) * 6f, 0.7f + 0.5f * rf(), 0.09f + 0.06f * rf(), 0, EMBER, 1f, 0.50f, 0.14f)
+        val dx = hx - x; val dz = hz - z; if (dx * dx + dz * dz < 60f * 60f) BoatSound.land()
+    }
+
+    /** L'air de l'île : la vapeur au bord des coulées, et des braises qui dérivent. */
+    private fun lavaAir(dt: Float) {
+        fallAcc += dt * 60f
+        while (fallAcc >= 1f) {
+            fallAcc -= 1f; val f = BoatLava.FALLS; val k = rnd.nextInt(f.size / 4) * 4; val i = BoatTrack.at(f[k + 1] + (rf() * 2f - 1f) * (f[k + 2] + 0.5f))
+            val lat = (if (f[k] < 0.5f) -1f else 1f) * (BoatTrack.edge[f[k].toInt()][i] - 0.2f - 0.8f * rf()); val px = BoatTrack.px[i] - BoatTrack.tz[i] * lat; val pz = BoatTrack.pz[i] + BoatTrack.tx[i] * lat
+            val dx = px - x; val dz = pz - z; if (dx * dx + dz * dz > 120f * 120f) continue
+            emit(px, 0.3f, pz, -0.7f - 0.5f * rf(), 2.0f + 2.4f * rf(), (rf() - 0.5f) * 1.2f, 2.0f + 1.2f * rf(), 2.0f + 1.4f * rf(), 0, STEAM, 0.97f, 0.86f, 0.82f)
+        }
+        steamAcc += dt * 95f
+        while (steamAcc >= 1f) {
+            steamAcc -= 1f
+            // un point au hasard sur les rives proches ; il ne fume que si la lave y touche l'eau
+            val i = BoatTrack.at(idx * BoatTrack.STEP - 14f + 95f * rf()); val sd = rnd.nextInt(2)
+            if (BoatTrack.kind[sd][i] != BoatTrack.LAVA) continue
+            val lat = (if (sd == 0) -1f else 1f) * (BoatTrack.edge[sd][i] - 0.1f + 0.5f * rf())
+            emit(BoatTrack.px[i] - BoatTrack.tz[i] * lat, 0.35f + 0.4f * rf(), BoatTrack.pz[i] + BoatTrack.tx[i] * lat, -0.5f - 0.4f * rf(), 1.1f + 1.1f * rf(), (rf() - 0.5f) * 0.6f,
+                2.2f + 1.6f * rf(), 1.3f + 1.2f * rf(), 0, STEAM, 0.93f, 0.84f, 0.81f)
+        }
+        emberAcc += dt * 16f
+        while (emberAcc >= 1f) {
+            emberAcc -= 1f; val a = camHead + (rf() - 0.5f) * 2.0f; val d = 7f + 30f * rf()
+            emit(camX + sin(a) * d, 0.6f + 7f * rf(), camZ + cos(a) * d, -0.7f + 0.9f * (rf() - 0.5f), 0.5f + 0.9f * rf(), 0.9f * (rf() - 0.5f), 1.8f + 1.6f * rf(), 0.045f + 0.045f * rf(), 0, EMBER, 1f, 0.46f, 0.12f)
+        }
+    }
+
+    private fun emit(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, ttl: Float, size: Float, lv: Int, kind: Float, r: Float, g: Float, b: Float) {
+        emit(x, y, z, vx, vy, vz, ttl, size, lv, kind); val i = (pNext + MAXP - 1) % MAXP; pR[i] = r; pG[i] = g; pB[i] = b
+    }
+
     /** Un papier de fête : lancé dans le repère du quai, il plane en tournant. */
     private fun slip(lx: Float, py: Float, lz: Float, vx: Float, vy: Float, vz: Float) {
         val p = podium; val c = cos(p.face); val s = sin(p.face); val px = p.wx(lx, lz); val pz = p.wz(lx, lz)
@@ -278,7 +386,7 @@ internal class BoatWorld(
                     for (i in 0 until MAXP) pTtl[i] = 0f
                 }
             }
-            if (podium.on) { stepPodium(race, dt); return }
+            if (podium.on) { bombs?.let { it.clear(); lavaAir(dt) }; stepPodium(race, dt); return }
         }
         val n = BoatTrack.n
         val cruise = tu.cruise
@@ -471,6 +579,7 @@ internal class BoatWorld(
 
         effects(dt, fx, fz, rx, rz, sp, air)
         if (race != null) raceEffects(race, dt, fx, fz)
+        bombs?.let { volcano(it, dt) }
         camera(dt, pad)
         BoatSound.update(sp, if (driftDir != 0 && !air) 1f else 0.3f * abs(steerIn), boost)
     }
@@ -809,7 +918,7 @@ internal class BoatWorld(
         var cz = z - fz * dist - rz * camSide * 1.1f
         // entre de hautes parois, la caméra reste au-dessus de l'eau : jamais dans la roche ni dans la glace
         val ci = BoatTrack.nearest(cx, cz, idx); val cl = BoatTrack.lateral(cx, cz, ci); val cs = if (cl < 0f) 0 else 1
-        if (BoatTrack.kind[cs][ci] == BoatTrack.CANYON || BoatTrack.kind[cs][ci] == BoatTrack.ICE) {
+        if (BoatTrack.kind[cs][ci] == BoatTrack.CANYON || BoatTrack.kind[cs][ci] == BoatTrack.ICE || BoatTrack.kind[cs][ci] >= BoatTrack.BASALT) {
             val over = abs(cl) - (BoatTrack.edge[cs][ci] - 1.2f)
             if (over > 0f) { val back = if (cl < 0f) over else -over; cx -= BoatTrack.tz[ci] * back; cz += BoatTrack.tx[ci] * back }
         }
@@ -984,8 +1093,9 @@ internal class BoatWorld(
             pLife[i] += dt
             val mist = pGlow[i] > 1.5f       // brume : légère, freinée par l'air
             val paper = pGlow[i] == PAPER
-            pVy[i] -= (if (paper) 5.2f else if (mist) 6.5f else 13f) * dt
-            val d = 1f - dt * (if (mist) 1.7f else if (paper) 1.3f else 0.6f)
+            val light = pGlow[i] == EMBER || pGlow[i] == FIRE || pGlow[i] >= STEAM
+            pVy[i] -= (if (light) -0.25f else if (paper) 5.2f else if (mist) 6.5f else 13f) * dt
+            val d = 1f - dt * (if (light) 0.5f else if (mist) 1.7f else if (paper) 1.3f else 0.6f)
             if (paper) pVy[i] *= 1f - 2.6f * dt
             pX[i] += pVx[i] * dt; pY[i] += pVy[i] * dt; pZ[i] += pVz[i] * dt
             pVx[i] *= d; pVz[i] *= d

@@ -26,7 +26,7 @@ import kotlin.math.min
 internal object BoatSound {
     // sons brefs (un bit de [pending] chacun)
     private const val HOP = 0; private const val LAND = 1; private const val LV1 = 2; private const val LV2 = 3; private const val LV3 = 4
-    private const val BOOST = 5; private const val BUMP = 6; private const val LAP = 7; private const val BEST = 8
+    private const val BOOST = 5; private const val RUMBLE = 24; private const val BUMP = 6; private const val LAP = 7; private const val BEST = 8
     private const val STAR = 9; private const val BUBBLE = 10; private const val GO = 11
     private const val N = 12
     private val RES = intArrayOf(
@@ -55,6 +55,8 @@ internal object BoatSound {
     // ------------------------------------------------------------------ appels du jeu (fil de rendu)
     fun hop() { post(HOP) }
     fun land() { post(LAND) }
+    /** Le volcan au loin : la grosse gerbe, jouée très grave. */
+    fun rumble() { post(RUMBLE) }
     fun level(lv: Int) { tLevel = lv; post(LV1 + (lv - 1).coerceIn(0, 2)) }
     fun boost(lv: Int) { boostLv = lv; post(BOOST) }
     fun bump() { post(BUMP) }
@@ -191,6 +193,7 @@ internal object BoatSound {
                 }
                 fire(tr, baseSr[i], VOL[i], rate)
             }
+            if (p and (1 shl RUMBLE) != 0 && !silent) shots[LAND]?.let { fire(it, baseSr[LAND], 0.55f, 0.40f) }
             // boucles : volume et hauteur lissés vers leur cible (moteur ~0,72× au ralenti → ~1,6× à fond en turbo)
             val ev = if (silent) 0f else 0.20f + 0.16f * min(tSpeed, 1.4f) + 0.08f * tBoost
             val er = 0.72f + 0.42f * min(tSpeed, 1.6f) + 0.22f * tBoost - 0.08f * tDrift

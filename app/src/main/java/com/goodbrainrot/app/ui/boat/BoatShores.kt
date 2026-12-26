@@ -57,6 +57,7 @@ internal class BoatShores(val b: BoatMeshBuilder) {
             BoatCourses.LAGOON -> { village(); buoys() }
             BoatCourses.CANYON -> BoatSites(this).canyon()
             BoatCourses.ICE -> BoatSites(this).ice()
+            BoatCourses.LAVA -> BoatLava(this).build()
         }
         b.ax = 0f; b.az = 0f; b.flag = 0f
     }

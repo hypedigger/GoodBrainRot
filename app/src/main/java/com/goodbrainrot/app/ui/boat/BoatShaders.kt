@@ -28,11 +28,11 @@ vec3 gbrSky(vec3 d) {
      * Ombres portées et reflets des berges, lus dans une carte vue de dessus (voir BoatMaps.relief) : L = altitude sous
      * laquelle on est à l'ombre du soleil, A = hauteur du sol et des arbres. Mètres = valeur * 32 - 2.
      */
-    private const val SHADE_FN = """
+    private fun shade(l: BoatLook) = """
 uniform sampler2D uRelief; uniform vec4 uGMap;
 float gbrLit(vec3 w) {
   float s = texture2D(uRelief, (w.xz - uGMap.xy) * uGMap.z).r * 32.0 - 2.0;
-  return 1.0 - smoothstep(-0.25, 0.55, s - w.y);
+  return 1.0 - smoothstep(-0.25, 0.55, s - w.y)${if (l.lava) " * step(w.z, uGMap.y + 1.0 / uGMap.z - 6.0)" else ""};
 }
 """
 
@@ -57,9 +57,9 @@ void main() {
     fun waterFs(l: BoatLook, rich: Boolean): String = PREC + (if (rich) "#define RICH\n" else "") + """
 uniform sampler2D uDetail; uniform sampler2D uGround; uniform sampler2D uFoam;
 uniform vec3 uCam; uniform float uTime;
-uniform vec4 uFMap; uniform vec4 uBoat[4];
+uniform vec4 uFMap; uniform vec4 uBoat[${if (l.lava) 8 else 4}];
 varying vec3 vW; varying vec3 vN; varying float vDist;
-""" + sky(l) + SHADE_FN + """
+""" + sky(l) + shade(l) + """
 void main() {
   vec2 p = vW.xz;
   vec4 d1 = texture2D(uDetail, p * 0.085 + uTime * vec2(0.020, 0.011));
@@ -99,7 +99,7 @@ void main() {
   float rock = smoothstep(0.63, 0.70, nr) * (1.0 - smoothstep(-0.6, -0.2, h));
   sand = mix(sand, vec3(0.42, 0.50, 0.46) * (0.75 + 0.5 * nc), rock * 0.85);
   sand = mix(sand, vec3(0.50, 0.55, 0.56) * (0.70 + 0.55 * nc), gm.g * 0.75);
-  float coral = smoothstep(0.60 - 0.16 * gm.a, 0.66 - 0.14 * gm.a, nc) * smoothstep(0.15, 0.6, gm.a) * smoothstep(-3.4, -1.4, h);
+  float coral = ${if (l.lava) "0.0 * " else ""}smoothstep(0.60 - 0.16 * gm.a, 0.66 - 0.14 * gm.a, nc) * smoothstep(0.15, 0.6, gm.a) * smoothstep(-3.4, -1.4, h);
   vec3 cc = mix(vec3(1.0, 0.40, 0.55), vec3(1.0, 0.66, 0.22), smoothstep(0.38, 0.55, nr));
   cc = mix(cc, vec3(0.66, 0.42, 1.0), smoothstep(0.58, 0.72, nr));
   sand = mix(sand, cc * (0.80 + 0.50 * smoothstep(0.60, 0.80, nc)), coral);
@@ -117,7 +117,7 @@ void main() {
   float h1 = texture2D(uRelief, (p + rd * 5.0 - uGMap.xy) * uGMap.z).a * 32.0 - 2.0;
   float h2 = texture2D(uRelief, (p + rd * 13.0 - uGMap.xy) * uGMap.z).a * 32.0 - 2.0;
   float bk = max(smoothstep(-0.6, 1.4, h1 - slope * 5.0), smoothstep(-1.0, 2.2, h2 - slope * 13.0));
-  rs = mix(rs, ${g(l.bank)} * (0.62 + 0.5 * d2.b), bk * 0.86);
+  rs = mix(rs, ${g(l.bank)} * (0.62 + 0.5 * d2.b), bk * 0.86);${if (l.lava) "\n  float rl = texture2D(uGround, (p + rd * 6.0 - uGMap.xy) * uGMap.z).a; rs += vec3(1.15, 0.36, 0.06) * bk * smoothstep(0.55, 1.0, rl);      // la lave de la berge, dans l'eau" else ""}
 #else
   float bk = 0.0;
 #endif
@@ -130,6 +130,14 @@ void main() {
 
   // ombres des bateaux, décalées à l'opposé du soleil
   for (int i = 0; i < 4; i++) { vec2 q = p - uBoat[i].xy + uSun.xz * 0.7; col *= 1.0 - 0.36 * uBoat[i].z * smoothstep(2.3, 0.6, length(q)); }
+""" + (if (!l.lava) "" else """
+  // la lave éclaire l'eau : une lueur sur les pentes tournées vers elle, hachée par les vaguelettes
+  float lv = gm.a * gm.a * 0.55 + gm.a * 0.45; float fk = 0.88 + 0.12 * sin(uTime * 2.3 + p.x * 0.21) * sin(uTime * 1.7 + p.y * 0.17);
+  col += vec3(1.0, 0.36, 0.08) * lv * fk * (0.16 + 1.15 * smoothstep(0.42, 0.74, d2.b * 0.55 + d3.b * 0.45) * (0.35 + 0.65 * fres * 2.0));
+  // l'ombre des pierres du volcan, qui se resserre et fonce jusqu'à l'impact ; un liseré chaud la rend lisible sur l'eau sombre
+  for (int i = 4; i < 8; i++) { float q = length(p - uBoat[i].xy); float a = uBoat[i].z; float r = uBoat[i].w;
+    col *= 1.0 - 0.70 * a * smoothstep(r, r * 0.80, q); col += vec3(1.0, 0.40, 0.08) * a * (1.25 * smoothstep(0.42, 0.12, abs(q - r)) + 0.30 * exp(-abs(q - r) * 1.1)); }
+""") + """
 
   // écume : carte (sillage, gerbes), rivage, moutons sur les crêtes
   vec2 fu = (p - uFMap.xy) * uFMap.z;
@@ -188,11 +196,16 @@ void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
   vNrm = (uModel * vec4(aNrm.xyz, 0.0)).xyz;
   float kind = aNrm.w * 127.0;
-  vFall = kind > 4.5 ? 3.0 : (kind > 3.5 ? 2.0 : (kind > 2.5 ? 1.0 : 0.0));          // 3 : eau qui tombe (cascade), 4 : roche en couches, 5 : glace et neige
+  vFall = kind > 4.5 ? 3.0 : (kind > 3.5 ? 2.0 : (kind > 2.5 ? 1.0 : 0.0));${if (l.lava) " if (kind > 5.5) vFall = kind > 8.5 ? 7.0 : (kind > 7.5 ? 6.0 : 4.0);" else ""}          // 3 : eau qui tombe (cascade), 4 : roche en couches, 5 : glace et neige
   if (kind > 0.5 && kind < 1.5) {
     vec3 n; vec3 d = gbrWave(aAnc, 1.0, n);
     w.y += d.y; w.xz += d.xz * 0.6;
-  } else if (kind > 1.5 && kind < 2.5) {
+  }""" + (if (!l.lava) "" else """ else if (kind > 6.5 && kind < 7.5) {
+    // panache : chaque boule part du cratère, gonfle, dérive au vent, s'efface en haut
+    float t = fract(aAnc.x + uTime * 0.021); vec3 c = vec3(${g(BoatLava.VX)}, ${g(BoatLava.cone(BoatLava.CR * 1.05f, 0f))}, ${g(BoatLava.VZ)}); vec3 o = w.xyz - c;
+    float k = (0.45 + 2.0 * t) * smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.72, 1.0, t));
+    w.xyz = c + o * k + vec3(-70.0 * t * t + 3.0 * sin(aAnc.y + t * 5.0), 52.0 * t - 3.0, -20.0 * t * t + 3.0 * cos(aAnc.y * 1.7 + t * 4.0)); vFall = 5.0 + t * 0.4;
+  }""") + """ else if (kind > 1.5 && kind < 2.5) {
     float k = max(aPos.y, 0.0) * 0.016;
     w.x += sin(uTime * 1.4 + aAnc.x * 0.37) * k; w.z += cos(uTime * 1.1 + aAnc.y * 0.41) * k;
   }
@@ -207,9 +220,9 @@ void main() {
      */
     fun litFs(l: BoatLook): String = PREC + """
 uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow; uniform sampler2D uDetail; uniform float uTime;
-varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vFall;
+${if (l.lava) "uniform float uBurst;\n" else ""}varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vFall;
 const vec3 uSun = ${g(l.sun)};
-""" + SHADE_FN + """
+""" + shade(l) + """
 void main() {
   vec3 n = normalize(vNrm);
   vec3 toCam = uCam - vW;
@@ -219,8 +232,34 @@ void main() {
   vec2 gu = abs(n.y) > 0.6 ? vW.xz : vec2(vW.x + vW.z, vW.y * 1.6);
   float gr = texture2D(uDetail, gu * 0.17).b * 0.6 + texture2D(uDetail, gu * 0.83).b * 0.4;
   vec3 al = vCol * (0.80 + 0.40 * mix(gr, 0.5, uMat.x));
-  float alpha = 0.0;
-  if (vFall > 2.5) {                                       // glace : veines de tassement bleutées, neige sur ce qui regarde le ciel
+  float alpha = 0.0; vec3 em = vec3(0.0);
+""" + (if (!l.lava) "" else """
+  if (vFall > 6.5) {                                       // pierre du volcan : croûte noire, le feu dans les creux
+    float hot = smoothstep(0.34, 0.80, vCol.r); al = mix(vec3(0.13, 0.10, 0.10), vec3(0.45, 0.13, 0.05), hot); em = mix(vec3(0.42, 0.09, 0.02), vec3(1.10, 0.33, 0.045), hot) * (0.62 + 0.55 * max(dot(n, V), 0.0));
+  } else if (vFall > 5.5) {                                // sable noir et lave cordée refroidie, fendue de rouge
+    vec2 g = vW.xz; float big = texture2D(uDetail, g * 0.0170).b; float wp = texture2D(uDetail, g * 0.047 + 0.37).b;
+    float near = 1.0 / (1.0 + dist * dist * 0.0006);
+    float rope = smoothstep(0.45, 0.53, big + (gr - 0.5) * 0.12) * smoothstep(0.25, 0.8, vW.y);
+    float f = sin((g.x * 0.8 + g.y * 0.6) * 1.5 + wp * 30.0 + gr * 3.0); f = 1.0 - f * f;
+    al = vCol * mix(0.62 + 0.62 * gr, 0.74 + (0.16 + 0.34 * near) * f, rope) * mix(vec3(1.0), vec3(1.06, 1.02, 1.10), rope);
+    float c1 = texture2D(uDetail, g * 0.075 + wp * 0.45).b; float cr = smoothstep(0.045 + 0.02 / near * 0.3, 0.0, abs(c1 - 0.5)) * rope * smoothstep(0.50, 0.60, texture2D(uDetail, g * 0.011 + 0.6).b + 0.05);
+    em = vec3(1.05, 0.30, 0.045) * cr * (0.75 + 0.25 * sin(uTime * 0.9 + big * 40.0)); al *= 1.0 - 0.5 * cr;
+  } else if (vFall > 4.5) {                                       // fumée : grise et mate, chaude au-dessus du cratère
+    al = mix(vCol * vec3(1.05, 0.92, 0.88), vec3(0.62, 0.55, 0.58), smoothstep(5.0, 5.4, vFall)) * (0.86 + 0.28 * gr); em = vec3(0.80, 0.215, 0.035) * smoothstep(5.05 + 0.13 * (1.0 + uBurst), 5.0, vFall) * clamp(0.62 - 0.70 * n.y, 0.0, 1.0) * (0.75 + 0.65 * uBurst);
+  } else if (vFall > 3.5) {                                // lave : une croûte sombre qui se fend, le cœur orange dessous
+    // des plaques de croûte dérivent sur le courant : vives sur leurs bords, sombres au milieu
+    vec2 uv = mix(vW.xz * 0.040 + vec2(uTime * 0.0050, -uTime * 0.0038), vec2((vW.x + vW.z) * 0.085, vW.y * 0.030 + uTime * 0.055), vCol.g);
+    vec4 a0 = texture2D(uDetail, uv * 0.55 + 0.21); vec2 wv = (a0.rg - 0.5) * 0.22;
+    float pl = texture2D(uDetail, uv + wv).b * 0.72 + texture2D(uDetail, uv * 3.1 - wv + vec2(uTime * 0.003, 0.4)).b * 0.28;
+    float th = 0.36 + 0.31 * vCol.r + (a0.b - 0.5) * 0.45 + 0.06 * vCol.g;       // plus la coulée est chaude, moins il reste de croûte
+    float gap = pl - th;                                   // > 0 : une plaque ; < 0 : le courant
+    float crust = smoothstep(-0.004, 0.022, gap); float rim = exp(-abs(gap) * 38.0);
+    float fine = texture2D(uDetail, uv * 7.0 + wv).b;
+    al = mix(vec3(0.36, 0.09, 0.04), vec3(0.135, 0.112, 0.125) * (0.55 + 0.95 * fine), crust);
+    vec3 run = mix(vec3(0.60, 0.085, 0.010), vec3(1.02, 0.300, 0.036), smoothstep(0.36, 0.62, fine * 0.75 + a0.b * 0.25));
+    em = (run + vec3(0.62, 0.44, 0.12) * rim) * (1.0 - crust) + vec3(0.70, 0.13, 0.015) * crust * rim * rim;
+  } else
+""") + """  if (vFall > 2.5) {                                       // glace : veines de tassement bleutées, neige sur ce qui regarde le ciel
     float yy = vW.y + (gr - 0.5) * 0.7;
     float bd = texture2D(uDetail, vec2(0.13 + gu.x * 0.003, yy * 0.075)).b * 0.6 + texture2D(uDetail, vec2(gu.x * 0.045, yy * 0.012)).b * 0.4;
     al *= mix(vec3(0.70, 0.86, 0.97), vec3(1.10, 1.07, 1.03), smoothstep(0.36, 0.62, bd));
@@ -243,7 +282,7 @@ void main() {
   vec3 H = normalize(uSun + V);
   c += ${g(l.sunCol)} * pow(max(dot(n, H), 0.0), 26.0) * uMat.x * 0.34 * lit;
   c *= 1.0 - 0.30 * uMat.y * smoothstep(0.40, 0.02, vW.y);       // pied mouillé près de l'eau
-  c += uGlow * (0.6 + 0.4 * vCol);
+  c += uGlow * (0.6 + 0.4 * vCol) + em;
   c = 1.0 - exp(-c * 1.62);                                   // les hautes lumières s'adoucissent au lieu de brûler
   float fog = 1.0 - exp(-dist * ${g(l.fogK)});
   // alpha 0 : rien ne transparaît sous l'eau ici (l'eau ne laisse voir que la vie marine, alpha > 0)
@@ -384,12 +423,14 @@ void main() {
     gl_FragColor = vec4(vCol.rgb * a, a * 0.95);
   } else if (vKs.x < 1.5) {
     float g = (exp(-r2 * 7.0) * 1.5 + exp(-r2 * 1.8) * 0.40) * op * (1.0 - r2);
-    gl_FragColor = vec4(mix(vCol.rgb, vec3(1.0), exp(-r2 * 9.0) * 0.7) * g, 0.0);
+    vec3 c = mix(vCol.rgb, vec3(1.0), exp(-r2 * 9.0) * 0.7);
+    if (vKs.x > 1.3) { float n = texture2D(uDetail, gl_PointCoord * 0.21 + vec2(vKs.y, vKs.y * 7.31)).b; g = exp(-r2 * 2.4) * (1.0 - r2) * smoothstep(0.22, 0.72, n + 0.18 * (1.0 - r2)) * op; c = mix(vCol.rgb, vec3(1.0, 0.66, 0.20), exp(-r2 * 5.0) * 0.55 * op); }      // flamme : déchirée, opaque, sans cœur blanc
+    gl_FragColor = vec4(c * g, vKs.x > 1.3 ? g * 0.85 : 0.0);
   } else {
-    float fall = (1.0 - r2) * (1.0 - r2);
+    float fall = vKs.x > 2.5 ? (1.0 - r2) * (1.0 - 0.35 * r2) : (1.0 - r2) * (1.0 - r2);
     float n = texture2D(uDetail, gl_PointCoord * 0.23 + vec2(vKs.y, vKs.y * 7.31)).b;
-    float a = fall * smoothstep(0.28, 0.70, n * 0.75 + fall * 0.55) * op;
-    vec3 c = mix(vCol.rgb, vec3(1.0), 0.35) * (1.0 - 0.14 * gl_PointCoord.y);
+    float a = fall * smoothstep(0.28, 0.70, n * 0.75 + fall * 0.55) * op * (vKs.x > 3.2 ? 1.25 : 1.0);
+    vec3 c = mix(vCol.rgb, vec3(1.0), vKs.x > 3.2 ? 0.0 : 0.35) * (1.0 - 0.14 * gl_PointCoord.y);
     gl_FragColor = vec4(c * a, a);
   }
 }

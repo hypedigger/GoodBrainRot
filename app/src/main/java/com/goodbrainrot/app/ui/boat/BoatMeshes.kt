@@ -481,7 +481,7 @@ internal object BoatMeshes {
     private fun terrain(b: BoatMeshBuilder) {
         val cell = 2.0f
         val nx = (BoatTrack.mapSize / cell).toInt()
-        b.ax = 0f; b.az = 0f; b.flag = 0f
+        b.ax = 0f; b.az = 0f; b.flag = if (BoatTrack.course.look.lava) 8f else 0f
         for (j in 0 until nx) for (i in 0 until nx) {
             val x0 = BoatTrack.mapX0 + i * cell; val z0 = BoatTrack.mapZ0 + j * cell
             val x1 = x0 + cell; val z1 = z0 + cell

@@ -41,6 +41,7 @@
     <string name="boat_site_lagoon">The lagoon</string>
     <string name="boat_site_canyon">The canyon</string>
     <string name="boat_site_ice">The ice</string>
+    <string name="boat_site_lava">The volcano</string>
     <string name="activity_stars">Star rain</string>
     <string name="activity_jump">Jumping Frog</string>
     <string name="activity_toss">Yeti Throw</string>

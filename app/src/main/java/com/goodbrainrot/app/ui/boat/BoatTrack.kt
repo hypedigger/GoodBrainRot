@@ -39,6 +39,7 @@ internal object BoatTrack {
     // --- rivages --------------------------------------------------------------
     const val BEACH = 0; const val REEF = 1; const val ROCK = 2; const val MANGROVE = 3; const val REEDS = 4; const val CLIFF = 5; const val SANDBAR = 6
     const val CANYON = 7; const val ICE = 8; const val SNOW = 9
+    const val BASALT = 10; const val LAVA = 11; const val ASH = 12
 
     // profil de chaque genre : largeur et profondeur du haut-fond, crête du rivage, hauteur et largeur de la terre, roche, corail, vase
     private const val NP = 9
@@ -52,7 +53,10 @@ internal object BoatTrack {
         6.0f, 0.55f, 0.80f, 0.75f, 5f, 0f, 0f, 0f,          // banc de sable nu
         1.3f, 1.40f, 0.60f, 10.0f, 18f, 1f, 0f, 0f,         // haute paroi des gorges
         1.0f, 1.60f, 0.60f, 3.0f, 14f, 0f, 0f, 0f,          // falaise de glace
-        4.0f, 0.80f, 0.60f, 2.4f, 17f, 0f, 0f, 0f           // berge enneigée
+        4.0f, 0.80f, 0.60f, 2.4f, 17f, 0f, 0f, 0f,          // berge enneigée
+        1.3f, 1.30f, 0.60f, 4.2f, 18f, 1f, 0f, 0f,          // orgues de basalte
+        2.2f, 1.10f, 0.60f, 3.0f, 20f, 0.6f, 1f, 0f,        // coulée de lave (la colonne du corail : le rougeoiement)
+        5.0f, 0.70f, 0.90f, 2.2f, 17f, 0f, 0f, 0f           // plage de cendre
     )
     /** Par rive (0 gauche, 1 droite) : genre, distance axe → ligne d'eau et largeur du haut-fond, à chaque échantillon. */
     lateinit var kind: Array<IntArray>; private set
@@ -269,12 +273,18 @@ internal object BoatTrack {
                     e = d - edge[sd][i]
                     h = profile(e, sd, i, nz)
                     val fade = 1f - smooth(prof[sd][5][i], prof[sd][5][i] + 6f, e)
-                    wallMap[o] = e in -2.6f..2.4f && kind[sd][i].let { it == ROCK || it == CLIFF || it == CANYON || it == ICE }
+                    wallMap[o] = e in -2.6f..2.4f && kind[sd][i].let { it == ROCK || it == CLIFF || it == BASALT || it == CANYON || it == ICE }
                     rockMap[o] = prof[sd][6][i] * fade; mudMap[o] = prof[sd][8][i] * fade
                     // corail : le récif, et des massifs épars dans le lagon derrière les rivages
                     coralMap[o] = max(prof[sd][7][i] * smooth(-prof[sd][1][i] - 1f, -0.5f, e), 0.8f * (1f - fade))
                 } else { e = 20f; h = if (course.inland) 8.5f + 2.5f * nz else -1.0f - 0.7f * nz; coralMap[o] = 0.8f }
                 if (course !== BoatCourses.LAGOON) coralMap[o] = 0f
+                if (course.look.lava && d < DIST_MAX - 0.01f) {
+                    // la lumière de la lave : pleine sur la coulée, elle s'éteint en quelques mètres sur l'eau ; partout dans le tunnel
+                    val i = near[o]; val sd = if (lateral(wx, wz, i) < 0f) 0 else 1; val m = i * STEP
+                    val cave = smooth(BoatLava.T0 - 3f, BoatLava.T0 + 9f, m) * (1f - smooth(BoatLava.T1 - 9f, BoatLava.T1 + 3f, m)) * (0.26f + 0.34f * exp(min(e, 0f) / 5f) + (if (sd == 1) 0.40f * exp(min(e, 0f) / 4f) else 0f))
+                    coralMap[o] = max(max(cave, BoatLava.fallGlow(sd, m, e)), prof[sd][7][i] * (if (e < 0f) exp(e / 6.5f) else 1f - smooth(4f, 12f, e)))
+                }
                 edgeMap[o] = e
                 // îles (jamais sur le chenal ni sur son haut-fond)
                 val room = smooth(3f, 12f, e)
@@ -362,6 +372,8 @@ internal object BoatTrack {
     /** Écart à la ligne d'eau du rivage le plus proche (négatif = côté chenal). */
     fun edgeAt(x: Float, z: Float): Float { val c = cellAt(x, z); return if (c < 0) 20f else edgeMap[c] }
     fun rockAt(x: Float, z: Float): Float { val c = cellAt(x, z); return if (c < 0) 0f else rockMap[c] }
+    /** Corail du lagon, ou rougeoiement de la lave sur l'île du volcan (0..1). */
+    fun coralAt(x: Float, z: Float): Float { val c = cellAt(x, z); return if (c < 0) 0f else coralMap[c] }
     fun mudAt(x: Float, z: Float): Float { val c = cellAt(x, z); return if (c < 0) 0f else mudMap[c] }
 
     /** Échantillon du tracé à [m] mètres du départ. */
