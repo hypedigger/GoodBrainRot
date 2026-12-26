@@ -121,6 +121,8 @@ object GamesIslandMemory {
 }
 
 // Image source : 832 × 1216 px. Toutes les positions des lieux sont en pixels de cette image.
+/** Au-delà, le doigt a glissé : ce n'est plus un toucher (large, un petit doigt n'est jamais immobile). */
+private const val SLIDE_DP = 28f
 private const val SRC_W = 832f
 private const val SRC_H = 1216f
 /** Portrait : bande utile de l'image (pixels source) : du haut des étiquettes au pied du phare, du jardin zen au lagon. */
@@ -954,13 +956,24 @@ private fun GamesIsland3D(onOpenActivity: (String) -> Unit, onBack: () -> Unit, 
             // ---- toucher : un lieu de l'île (rayon jusqu'au sol), sinon le décor, sinon la mer (dauphin) ; ou passer l'entrée ----
             val hit = remember { FloatArray(2) }
             val sp = remember { FloatArray(6) }
+            val slid = remember { BooleanArray(1) }
             Box(
-                Modifier.fillMaxSize().pointerInput(w, h, landscape, eastMask, wonderMask) {
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    // un doigt qui glisse vers le haut ou le bas ne touche rien : sans cela, il ouvrait le jeu sur lequel il finissait
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        slid[0] = false
+                        do {
+                            val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            if (e.changes.any { (it.position - down.position).getDistance() > SLIDE_DP * px }) slid[0] = true
+                        } while (e.changes.any { it.pressed })
+                    }
+                }.pointerInput(w, h, landscape, eastMask, wonderMask) {
                     detectTapGestures { pos ->
                         val now = android.os.SystemClock.uptimeMillis()
                         if (sync.readyAt == 0L) return@detectTapGestures
                         if (sync.intro(now) < 1f) { if (sync.skipAt == 0L) sync.skipAt = now; return@detectTapGestures }
-                        if (!trip.still) return@detectTapGestures
+                        if (!trip.still || slid[0]) return@detectTapGestures
                         val isle = trip.isle
                         anchors()
                         var best = -1; var bestD = 1f
