@@ -51,6 +51,11 @@ internal class HousePets(private val h: HouseScene) {
         var d = 9f; for (i in 0..5) for (j in 0..5) { val x = b.along(j, true) - a.along(i, true); val z = b.along(j, false) - a.along(i, false); val q = hypot(x, z); if (q < d) { d = q; near[0] = x; near[1] = z } }
         return max(0f, a.girth + b.girth - d)
     }
+    /** Le sol est-il libre, là, pour [by] ? (l'autre n'y est pas, et n'y saute pas) */
+    fun free(by: HousePet, level: Int, x: Float, z: Float, room: Float = 0.30f): Boolean {
+        val o = all.first { it !== by }; if (!o.here || o.level != level || !o.walking) return true
+        for (i in 0..5) if (hypot(o.along(i, true) - x, o.along(i, false) - z) < room) return false; return true
+    }
     /** Ils ne se traversent pas : celui qui peut fait un pas de côté, le chat vers le fond, le chien vers le bord. */
     private fun apart(dt: Float) {
         val k = touching(); if (k <= 0f) return; val a = all[0]; val b = all[1]; var x = near[0]; var z = near[1] + 0.10f; val d = max(0.02f, hypot(x, z)); x /= d; z /= d
@@ -165,7 +170,9 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         if (settled) carried()
         spot(); toy(dt)
     }
-    private var moving = false
+    private var moving = false; private var patience = 0f; private var waited = 0f
+    /** Attend que la place au sol soit libre (pas indéfiniment). */
+    private fun blocked(l: Int, x: Float, z: Float, dt: Float): Boolean { if (waited < 5f && !pets.free(this, l, x, z)) { waited += dt; return true }; waited = 0f; return false }
     /** Son épaisseur ; un point de son corps, de la croupe (0) au museau (5) ; ne peut-il pas se pousser ? */
     val girth = if (cat) 0.075f else 0.105f
     fun along(i: Int, x: Boolean): Float { val f = (-0.34f + i * 0.17f) * scale; return if (x) wx + sin(body.yaw * RAD) * f else wz + cos(body.yaw * RAD) * f }
@@ -197,18 +204,25 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
             if (g != null && (with() && abs(h.mx - g) < 0.46f && h.mz > 0.1f || pets.all.any { o -> o !== this && o.here && o.level == level && o.climb == null && abs(o.wx - g) < 0.42f && !o.settled })) { v = 0f; if (with()) seeMascot() } }
         // jamais nez à nez : le chien laisse passer le chat
         if (!cat) pets.all[0].let { o -> if (o.here && o.level == level && o.climb == null && !o.settled && o.moving && (o.wx - px) * sign(dx) in 0f..0.70f && abs(o.wz - pz) < 0.13f) v = 0f }
+        // l'autre est juste devant : s'il bouge, le chien (ou celui qui n'est pas pressé) attend ; sinon on le contourne
+        val far = max(0.001f, hypot(ax - px, az - pz)); val ux = (ax - px) / far; val uz = (az - pz) / far; val o = pets.all.first { it !== this }
+        if (o.here && o.level == level && o.walking && d > 0.12f) {
+            var near = 9f; var cx = 0f; var cz = 0f; for (i in 0..5) for (q in 0..1) { val nx = px + ux * (0.24f + 0.16f * q); val nz = pz + uz * (0.24f + 0.16f * q); val e = hypot(o.along(i, true) - nx, o.along(i, false) - nz); if (e < near) { near = e; cx = o.along(i, true); cz = o.along(i, false) } }
+            if (near < girth + o.girth + 0.05f && (cx - px) * ux + (cz - pz) * uz > 0f) {
+                if (o.moving && !cat && patience < 2.5f) { v = 0f; patience += dt } else { val side = if (cz > pz + 0.02f || cat && abs(cz - pz) <= 0.02f) -1f else 1f; az = (cz + side * (girth + o.girth + 0.10f)).coerceIn(if (with() && abs(h.mx - px) < 0.75f) 0.84f else 0.62f, 1.16f); if (abs(az - cz) < girth + o.girth && patience < 2.5f) { v = 0f; patience += dt } }
+            } else patience = max(0f, patience - dt) }
         val yaw = atan2(ax - px, az - pz) / RAD; b.wantYaw = yaw; b.turnMax = 150f; b.wantSpeed = v * min(1f, 0.30f + d / 0.45f); moving = v > 0f; if (d < 0.2f) stuck += dt else stuck = 0f
         if (v > 0f) { val r = yaw * RAD; b.lookX = b.x + sin(r) * 3f; b.lookY = 0.55f; b.lookZ = b.z + cos(r) * 3f; b.look = 0.6f }
         return false
     }
     /** Va jusqu'au but, d'un étage à l'autre s'il le faut ; vrai quand il y est, tourné comme il faut. */
     private fun travel(dt: Float): Boolean {
-        val n = nest; if (n != null && settled) { down(n); return false }
+        val n = nest; if (n != null && settled) { if (n.via != null || !blocked(n.level, n.fromX, n.fromZ + 0.10f, dt)) down(n); return false }
         val v = pace * (if (cat) 1.25f else 1.30f)
         if (goLevel != level) {
             val rise = goLevel > level; val k = HouseTrail.LINKS[if (rise) level else level - 1]; if (!cat && !k.dog) { goLevel = level; return false }; aim = k
             val side = if (k.sided && !(k.a == HouseTrail.UP && !rise)) (if (body.x * scale >= k.x) 1f else -1f) else 1f; val x = k.x + side * (if (rise) k.footX else k.topX); val z = if (rise) k.footZ else k.topZ
-            if (step2) { if (face(-90f * sign(x - k.x))) { if (!k.head || pets.open > 0.95f) { step2 = false; mount(k, rise) } }; return false }
+            if (step2) { if (face(-90f * sign(x - k.x))) { if ((!k.head || pets.open > 0.95f) && pets.all.none { it !== this && it.climb === k }) { step2 = false; mount(k, rise) } }; return false }
             if (walk(x, z, v, dt)) step2 = true; return false
         }
         step2 = false; aim = null; if (!there && walk(goX, goZ, v, dt)) there = true; return there && (goYaw.isNaN() || face(goYaw))
@@ -243,12 +257,14 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun climbing(dt: Float) {
         val k = climb!!; val b = body; val s = b.z * scale; val back = !up && !k.head; b.wantYaw = if (!up && k.head) 180f else 0f; b.x -= b.x * ease(4f, dt); b.crouch = if (k.head) 0.10f else 0.42f; b.dash = 2f; moving = true
         b.wantSpeed = (if (k.head) 1.15f else 1.75f) * (if (back) -0.70f else 1f); b.lookX = 0f; b.lookY = 0.8f; b.lookZ = b.z + (if (up || back) 3f else -3f); b.look = 0.5f
-        if (up && s >= k.s1) { level = k.a + 1; val on = HouseTrail.LINKS.getOrNull(level); if (goLevel > level && k.sided && on!!.sided) { climb = on; return }; off(k, true) }
-        else if (!up && s <= k.s0) { level = k.a; val on = HouseTrail.LINKS.getOrNull(level - 1); if (goLevel < level && k.sided && on!!.sided) { climb = on; return }; off(k, false) }
+        if (up && s >= k.s1) { level = k.a + 1; val on = HouseTrail.LINKS.getOrNull(level); if (goLevel > level && k.sided && on!!.sided) { climb = on; return }; if (foot(k, true, dt)) off(k, true) else { b.wantSpeed = 0f; b.halt() } }
+        else if (!up && s <= k.s0) { level = k.a; val on = HouseTrail.LINKS.getOrNull(level - 1); if (goLevel < level && k.sided && on!!.sided) { climb = on; return }; if (foot(k, false, dt)) off(k, false) else { b.wantSpeed = 0f; b.halt() } }
     }
     /** Quitte la pente pour le sol d'en haut ou d'en bas. */
+    private fun side(k: HouseTrail.Link, top: Boolean) = if (k.sided && !(k.a == HouseTrail.UP && top)) (if (goLevel == level && goX < k.x) -1f else if (goLevel == level) 1f else -1f) else 1f
+    private fun foot(k: HouseTrail.Link, top: Boolean, dt: Float) = !blocked(level, k.x + side(k, top) * (if (top) k.topX else k.footX), if (top) k.topZ else k.footZ, dt)
     private fun off(k: HouseTrail.Link, top: Boolean) {
-        val side = if (k.sided && !(k.a == HouseTrail.UP && top)) (if (goLevel == level && goX < k.x) -1f else if (goLevel == level) 1f else -1f) else 1f; val x = k.x + side * (if (top) k.topX else k.footX); val z = if (top) k.topZ else k.footZ
+        val side = side(k, top); val x = k.x + side * (if (top) k.topX else k.footX); val z = if (top) k.topZ else k.footZ
         val to = level; leap(floor(to, x, z), x, z, 90f * sign(x - k.x), if (top) (if (k.head) 0.34f else 0.22f) else 0.06f, k.out) { climb = null; ground = rug(h, to, x, z); there = false }
     }
 
@@ -393,7 +409,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
                 val to = (x + way * 1.05f); val from = to + way * 0.75f; ball.toss(from / scale, Ball.RADIUS + 0.02f, own / scale, to / scale, own / scale, 1f); ball.vy = 0f; ball.vx *= 1.5f; next() }
             1 -> { seeBall(); b.crouch = 0.4f * smooth(0.2f, 0.6f, t); b.wantYaw = toBall(); if (t > 1.1f) next() }
             2 -> { seeBall(); b.crouch = 0.85f; b.earBack = 0.35f; val d = abs(ball.x - b.x); if (d < 1.30f || t > 3.5f) next() else { walk(ball.x * scale, own, 0.55f, dt); b.crouch = 0.85f; seeBall() } }
-            3 -> { seeBall(); b.crouch = 1f; b.earBack = 0.35f; b.nod = 5f; b.lean = 6f * sin(t * 15f) * smooth(0.15f, 0.4f, t); b.wantYaw = toBall(); if (t > 1.15f) { ax = b.x; az = b.z; val d = (abs(ball.x - ax) - 0.50f).coerceIn(0.1f, 1.3f); ay = ax + sign(ball.x - ax) * d; next() } }
+            3 -> { seeBall(); b.crouch = 1f; b.earBack = 0.35f; b.nod = 5f; b.lean = 6f * sin(t * 15f) * smooth(0.15f, 0.4f, t); b.wantYaw = toBall(); if (t > 1.15f) { ax = b.x; az = b.z; val d = (abs(ball.x - ax) - 0.50f).coerceIn(0.1f, 1.3f); ay = ax + sign(ball.x - ax) * d; if (!blocked(level, ay * scale, b.z * scale, dt)) next() } }
             4 -> { seeBall(); val u = min(1f, t / 0.46f); b.loose = smooth(0f, 0.18f, u) * (1f - 0.6f * smooth(0.85f, 1f, u)); b.leap = sin(PI.toFloat() * u).coerceAtLeast(0f); b.hop = 0.34f * 4f * u * (1f - u); b.tip = -24f * cos(PI.toFloat() * u) * sin(PI.toFloat() * u).coerceAtLeast(0f); b.x = ax + (ay - ax) * u; b.wantYaw = b.yaw; b.crouch = 1f - smooth(0f, 0.3f, u) + 0.5f * smooth(0.8f, 1f, u)
                 if (u >= 1f) { landed = 0f; turns++; val w = sign(ball.x - b.x); ball.vx = w * (if (turns < 3) 2.6f else 0.1f); if (ball.x * scale + w * 0.7f !in e[0]..e[1]) ball.vx = -w * 1.9f; next() } }
             5 -> { seeBall(); b.crouch = 0.6f; b.wantYaw = toBall(); b.nod = 10f * bump(t, 0.7f); ball.x = ball.x.coerceIn((e[0] - 0.25f) / scale, (e[1] + 0.25f) / scale); if (t > 0.9f) next(if (turns < 3) 2 else 6) }
