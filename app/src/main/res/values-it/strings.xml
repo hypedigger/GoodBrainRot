@@ -28,6 +28,13 @@
     <string name="boat_btn_drift">Derapa</string>
     <string name="boat_dpad_desc">Croce direzionale: sinistra e destra</string>
     <string name="boat_btn_drift_desc">Pulsante Derapa: tieni premuto per derapare, lascia per il turbo</string>
+    <string name="boat_place_desc">Posizione: %1$d di %2$d</string>
+    <string name="boat_lap_desc">Giro %1$d di %2$d</string>
+    <string name="boat_item_desc">Pulsante del bonus</string>
+    <string name="boat_place_1">Primo posto!</string>
+    <string name="boat_place_2">Secondo posto!</string>
+    <string name="boat_place_3">Terzo posto!</string>
+    <string name="boat_place_4">Quarto posto!</string>
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_jump">La rana saltellante</string>
     <string name="activity_toss">Il lancio dello yeti</string>
