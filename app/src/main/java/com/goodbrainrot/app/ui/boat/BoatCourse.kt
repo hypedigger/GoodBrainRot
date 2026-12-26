@@ -21,7 +21,9 @@ internal class BoatCourse(
     /** Arches de pierre au-dessus du chenal (m depuis le départ). */
     val arches: FloatArray = floatArrayOf(),
     /** Le quai du podium : rive (-1 gauche, +1 droite) et mètre, là où rien ne gêne et où le soleil l'éclaire de face. */
-    val podium: FloatArray = floatArrayOf(1f, 20f)
+    val podium: FloatArray = floatArrayOf(1f, 20f),
+    /** Allure des adversaires aux petits niveaux, pour que Facile soit aussi facile sur chaque circuit ; l'écart s'estompe ensuite. */
+    val rivals: Float = 1f
 )
 
 internal object BoatCourses {
@@ -142,7 +144,8 @@ internal object BoatCourses {
             1f, 504f, 534f, 11f, 16f, 1f, 534f, 704f, 10f, 13.5f, 1f, 704f, 800f, 10f, 16f, 1f, 800f, 850f, 11f, 16f, 1f, 850f, 930f, 12f, 15f, 1f, 930f, 2000f, 10f, 15f
         ),
         islands = floatArrayOf(),
-        laps = 2, look = BoatLook.LAVA, podium = floatArrayOf(-1f, 24f)
+        laps = 2, look = BoatLook.LAVA, podium = floatArrayOf(-1f, 24f),
+        rivals = 1.085f                                    // (ses épingles les freinent plus que l'enfant)
     )
 
     val ALL = listOf(LAGOON, CANYON, ICE, LAVA)
