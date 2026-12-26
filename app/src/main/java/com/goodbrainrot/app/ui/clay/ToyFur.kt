@@ -146,7 +146,7 @@ void main() {
   for (int i = 0; i < 2; i++) { vec4 l = i == 0 ? uLampA : uLampB; if (l.w <= 0.0) continue; vec3 d = l.xyz - vW; float q = length(d); float k = clamp(1.0 - q / l.w, 0.0, 1.0); k *= k * (0.30 + 0.70 * clamp(dot(N, d / q) * 0.8 + 0.2, 0.0, 1.0)); col += alb * uLampC.rgb * uLampC.a * k * mix(0.55, 1.0, occ); }
   vec3 hv = normalize(L + V); col += gloss * vec3(1.0, 0.97, 0.94) * 0.55 * pow(max(dot(N, hv), 0.0), 46.0);
   col += mix(alb, vec3(1.0), 0.25) * pow(1.0 - nv, 2.6) * 0.20 * room * (uCoat.z > 0.0 ? uCoat.z : 0.35) * (0.4 + 0.6 * up);      // la pointe des poils accroche la lumiere
-  col *= mix(vec3(1.0), uTint.rgb, uTint.w); col += uHot.rgb * uHot.w;
+  col *= mix(vec3(1.0), uTint.rgb, uTint.w) * 1.13; col += uHot.rgb * uHot.w;
   a *= uAlpha; gl_FragColor = vec4(min(col, vec3(1.0)) * a, a);
 }
 """
