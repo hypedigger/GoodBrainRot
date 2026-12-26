@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.sling
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
@@ -257,7 +258,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
     // ------------------------------------------------------------------ taille de l'image
     private var top = 1f; private var frameNo = 0; private var slowN = 0; private var fastN = 0; private var workN = 0; private var acc = 0f; private var rest = 0; private var ups = 0
     /** Départ : 1,5 million de pixels au plus ; la suite se règle sur le temps de calcul mesuré. */
-    fun firstScale(vw: Int, vh: Int) { top = min(1f, sqrt(1_500_000f / (vw.toFloat() * vh))); if (scale > top || workN == 0) scale = top }
+    fun firstScale(vw: Int, vh: Int) { top = min(1f, sqrt(Quality.pixels(1_500_000f) / (vw.toFloat() * vh))); if (scale > top || workN == 0) scale = top }
 
     /** Même règle que les autres jeux 3D : huit mesures lentes de suite, on descend d'un cran ; huit très rapides, on remonte. */
     private fun adapt(ms: Float) {
@@ -269,7 +270,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         val slow = slowN >= 6; val fast = fastN == 8
         acc = 0f; workN = 0; slowN = 0; fastN = 0
         if (rest > 0) { rest--; return }
-        if (slow && scale > top * 0.55f) scale = max(top * 0.55f, scale - top * 0.125f) else if (fast && scale < top && ups < 2) { scale = min(top, scale + top * 0.125f); ups++ } else return
+        if (slow && scale > top * 0.55f && !Quality.fine) scale = max(top * 0.55f, scale - top * 0.125f) else if (fast && scale < top && ups < 2) { scale = min(top, scale + top * 0.125f); ups++ } else return
         rest = 1; resize(scale)
     }
 

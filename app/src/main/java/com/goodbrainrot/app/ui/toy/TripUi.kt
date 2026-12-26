@@ -56,12 +56,16 @@ internal fun Speaker() = Canvas(Modifier.size(20.dp)) {
     for (k in 1..2) drawArc(c, -45f, 90f, false, Offset(u * (0.52f - 0.17f * k), u * (0.5f - 0.19f * k)), Size(u * 0.38f * k, u * 0.38f * k), style = Stroke(u * 0.09f, cap = StrokeCap.Round))
 }
 
-/** Le nom du lieu ; quand l'enfant l'a touché, [secret] : une seule phrase. Un toucher la redit. */
+/** Le nom du lieu ; quand l'enfant l'a touché, [secret] : une seule phrase, à la place du nom ou dessous ([both]). Un toucher la redit. */
 @Composable
-internal fun TripName(title: String, secret: String?, tablet: Boolean, lines: Int = 1, onClick: () -> Unit) =
+internal fun TripName(title: String, secret: String?, tablet: Boolean, lines: Int = 1, both: Boolean = false, onClick: () -> Unit) =
     Row(Modifier.menuGlass(16.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Speaker()
-        if (secret != null) QuizText(secret, maxSp = if (tablet) 20f else 15f, maxLines = 5, modifier = Modifier.weight(1f, fill = false)) else QuizText(title, maxSp = if (tablet) 28f else 22f, maxLines = lines, modifier = Modifier.weight(1f, fill = false))
+        if (secret != null && both) androidx.compose.foundation.layout.Column(Modifier.weight(1f, fill = false)) {
+            QuizText(title, maxSp = if (tablet) 26f else 19f, maxLines = 1)
+            QuizText(secret, maxSp = if (tablet) 19f else 14f, maxLines = 5, weight = androidx.compose.ui.text.font.FontWeight.Medium, align = androidx.compose.ui.text.style.TextAlign.Start)
+        }
+        else if (secret != null) QuizText(secret, maxSp = if (tablet) 20f else 15f, maxLines = 5, modifier = Modifier.weight(1f, fill = false)) else QuizText(title, maxSp = if (tablet) 28f else 22f, maxLines = lines, modifier = Modifier.weight(1f, fill = false))
     }
 
 private fun DrawScope.chevron(c: Offset, r: Float) = drawPath(Path().apply { moveTo(c.x - r * 0.5f, c.y - r); lineTo(c.x + r * 0.5f, c.y); lineTo(c.x - r * 0.5f, c.y + r) }, Color.White, style = Stroke(r * 0.62f, cap = StrokeCap.Round, join = StrokeJoin.Round))

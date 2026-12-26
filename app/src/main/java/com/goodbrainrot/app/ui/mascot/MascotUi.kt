@@ -88,10 +88,10 @@ internal fun rememberMascot(mood: Mascot.Mood = Mascot.Mood.HAPPY): Mascot = rem
  * [onTouch] : on l'a touchée ; vrai quand on la chatouille (le doigt frotte, ou tapote vite).
  */
 @Composable
-internal fun MascotStage(mascot: Mascot, size: Dp, modifier: Modifier = Modifier, followFinger: Boolean = true, onTouch: ((tickled: Boolean) -> Unit)? = null) {
+internal fun MascotStage(mascot: Mascot, size: Dp, modifier: Modifier = Modifier, followFinger: Boolean = true, onPress: (() -> Unit)? = null, onTouch: ((tickled: Boolean) -> Unit)? = null) {
     Box(modifier.size(size)) {
         Box(Modifier.fillMaxSize().zIndex(-1f).wrapContentSize(Alignment.BottomCenter, unbounded = true).size(size * 2f, size * 1.55f)) { MascotSurface(mascot, Modifier.fillMaxSize(), STAGE, followFinger) }
-        if (onTouch != null) MascotTouch(mascot, Modifier.fillMaxSize(), onTouch)
+        if (onTouch != null) MascotTouch(mascot, Modifier.fillMaxSize(), onPress, onTouch)
     }
 }
 
@@ -124,9 +124,9 @@ internal fun MascotSurface(mascot: Mascot, modifier: Modifier, frame: MascotFram
 
 /** Toucher la mascotte : elle s'enfonce sous le doigt ; frotter ou tapoter la fait rire. */
 @Composable
-internal fun MascotTouch(mascot: Mascot, modifier: Modifier, onTouch: (tickled: Boolean) -> Unit) {
+internal fun MascotTouch(mascot: Mascot, modifier: Modifier, onPress: (() -> Unit)? = null, onTouch: (tickled: Boolean) -> Unit) {
     val context = LocalContext.current
-    val told by rememberUpdatedState(onTouch)
+    val told by rememberUpdatedState(onTouch); val pressed by rememberUpdatedState(onPress)
     val label = stringResource(R.string.mascot_name)
     Box(modifier.semantics { contentDescription = label }.pointerInput(mascot) {
         var lastTap = 0L; var quick = 0
@@ -138,8 +138,9 @@ internal fun MascotTouch(mascot: Mascot, modifier: Modifier, onTouch: (tickled: 
             Haptics.tap(context)
             quick = if (d.uptimeMillis - lastTap < 450L) quick + 1 else 0; lastTap = d.uptimeMillis
             var tickled = quick >= 2
-            if (tickled) mascot.tickle(1.2f)
-            told(tickled)
+            if (tickled && !mascot.undead && pressed == null) mascot.tickle(1.2f)
+            // (un écran qui compte les tapes reçoit chacune d'elles ; pour lui, seul le doigt qui frotte chatouille)
+            pressed?.let { tickled = false; it() } ?: told(tickled)
             var from = d.position; var way = 0f
             while (true) {
                 val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == d.id } ?: break

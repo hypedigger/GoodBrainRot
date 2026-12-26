@@ -65,7 +65,12 @@ internal data class QuizItem(
     val spoken: String,
     val display: QuizDisplay,
     val animal: Animal? = null
-)
+) {
+    /** Une photo d'animal, quel que soit le jeu qui la montre. */
+    val isAnimal: Boolean get() = animal != null || (display as? QuizDisplay.Content)?.item?.folder == ContentCategory.ANIMAL.folder
+    /** L'animal lui-même, s'il est de ceux qui peuvent avoir un cri. */
+    val beast: Animal? get() = animal ?: if (isAnimal) Animals.byKey(id) else null
+}
 
 internal data class QuizRound(
     val target: QuizItem,
@@ -201,7 +206,8 @@ internal fun buildRound(
     catKey: String,
     focus: Set<String> = emptySet(),   // mode révision : cibles prises parmi ces items
     mamaKeys: List<String> = emptyList(),   // « Maman et bébé » : paires dont la photo du bébé existe
-    previousId: String? = null   // cible de la question précédente : jamais deux fois de suite
+    previousId: String? = null,   // cible de la question précédente : jamais deux fois de suite
+    known: List<QuizItem> = emptyList()   // ce qui a sa médaille : plus demandé, seulement mauvaise réponse s'il en manque
 ): QuizRound {
     val near = pool.take(window)
 
@@ -223,9 +229,9 @@ internal fun buildRound(
     }
 
     fun choices(target: QuizItem): List<QuizItem> {
-        val byId = pool.associateBy { it.id }
+        val byId = (pool + known).associateBy { it.id }
         val others = QuizRules.distractors(
-            type, target.id, near = near.map { it.id }, far = pool.drop(window).map { it.id },
+            type, target.id, near = near.map { it.id }, far = pool.drop(window).map { it.id } + known.map { it.id },
             count = choiceCount - 1, met = Stats.metKeys(catKey), band = Profiles.current().age
         )
         return (others.mapNotNull { byId[it] } + target).shuffled()

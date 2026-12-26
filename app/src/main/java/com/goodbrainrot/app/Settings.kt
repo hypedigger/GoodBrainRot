@@ -150,6 +150,9 @@ object Settings {
     val gardenLastDay = mutableStateOf("")           // yyyy-MM-dd de la dernière partie
     val gardenDailyBonusDay = mutableStateOf("")     // jour où le bonus x2 a déjà été pris
 
+    /** Finesse de l'image des jeux en 3D : 0 Mollo, 1 Normal, 2 HD. Vaut pour l'appareil, pas pour un enfant. */
+    val imageQuality = mutableIntStateOf(1)
+
     // Réglages communs à tous les quiz
     // Difficulté auto : le nombre de choix suit le niveau de l'enfant (Profiles.level)
     val quizAutoDifficulty = mutableStateOf(true)
@@ -207,6 +210,7 @@ object Settings {
         boatDoubleTap.floatValue = sp.getFloat("boat_double_tap", 0.30f)
         quizAutoDifficulty.value = sp.getBoolean("quiz_auto_difficulty", true)
         quizChoices.intValue = sp.getInt("quiz_choices", 6)
+        imageQuality.intValue = sp.getInt("image_quality", 1).coerceIn(0, 2); com.goodbrainrot.app.ui.Quality.choice = imageQuality.intValue
         quizQuestions.intValue = sp.getInt("quiz_questions", 10)
         quizPointsCorrect.intValue = sp.getInt("quiz_points_correct", 5)
         quizPointsWrong.intValue = sp.getInt("quiz_points_wrong", 1)
@@ -499,6 +503,11 @@ object Settings {
     fun setQuizAutoDifficulty(value: Boolean) {
         quizAutoDifficulty.value = value
         sp.edit().putBoolean("quiz_auto_difficulty", value).apply()
+    }
+
+    fun setImageQuality(value: Int) {
+        imageQuality.intValue = value; com.goodbrainrot.app.ui.Quality.choice = value
+        sp.edit().putInt("image_quality", value).apply()
     }
 
     fun setQuizChoices(value: Int) {

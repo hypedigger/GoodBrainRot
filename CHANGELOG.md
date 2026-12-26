@@ -1,5 +1,27 @@
 # Nouveautés — GoodBrainRot
 
+## 8.8 — 2026-12-26
+- **BrainRot en zombie :** sept touches de suite sur BrainRot à l'accueil la changent en zombie, avec ses bruits de prout. Sept autres la guérissent. Ses costumes s'ouvrent maintenant avec le cintre, à part.
+- **Options, qualité de l'image :** Mollo pour une tablette lente, Normal qui s'adapte tout seul, HD pour un appareil puissant. Le choix vaut pour tous les jeux en 3D.
+- **Quiz :** les lettres, chiffres, véhicules, dinosaures, fleurs, drapeaux et métiers ne sont plus nommés une deuxième fois après la bonne réponse.
+- **« Devine » s'appelle maintenant « Apprends ».**
+
+## 8.7 — 2026-12-26
+- **Quiz, répondre vite rapporte plus :** une lumière dorée file sous la question. Trouvé avant qu'elle s'éteigne, c'est un éclair : trois fois plus de points et de pièces. Les plus petits ont plus de temps, et aller lentement ne fait rien perdre.
+- **Quiz, « Trop facile ! » :** ce que l'enfant reconnaît très vite trois fois reçoit une médaille et dix pièces, puis laisse sa place à des images nouvelles.
+- **Le perroquet farceur :** on voit tout de suite à qui de parler. Le micro avance et s'éclaire en vert quand c'est à l'enfant, il recule et la lumière devient rose quand c'est à BrainRot. Plus de texte à lire.
+- **Le perroquet farceur :** un nouveau bouton change la voix : souris, géant, robot, grotte, extraterrestre, à l'envers.
+- **Le voyage dans l'espace :** au décollage, on entend une vraie navette de la NASA.
+- **Les costumes :** le titre n'est plus coupé sur un petit téléphone couché.
+
+## 8.6 — 2026-12-25
+- **Les costumes de BrainRot s'achètent avec les pièces** gagnées dans n'importe quel jeu : plus besoin de reconnaître des animaux ou des chiffres que l'enfant connaît déjà. Les costumes déjà gagnés restent à lui.
+- **Reconnais les animaux, et Premiers mots :** une fois l'animal trouvé ou le mot écrit, on entend le cri de l'animal, ou juste le son de réussite s'il n'en a pas. Son nom n'est plus répété.
+- **Le musée vivant :** dans la vue des tailles, le nom de l'animal est toujours écrit et dit, avec la phrase sur sa taille dessous. Le bouton de la taille s'allume et s'éteint, et celui de tous les animaux ensemble est à part.
+- **Reconnais :** « Tout mélangé » est maintenant en bas à droite.
+- **Petites mains :** Gribouillis n'y est plus. Il reste dans « Crée ».
+- **Les couleurs :** une fois la couleur trouvée, on entend seulement le son de réussite. Son nom n'est plus répété.
+
 ## 8.5 — 2026-12-25
 - **Nouveau, Le concert :** dans Musique. L'enfant joue la mélodie sur scène, et cinq animaux l'accompagnent avec de vrais instruments enregistrés. La touche à jouer s'allume, l'orchestre attend toujours l'enfant, et tous les morceaux se jouent tout de suite, sans leçon à faire avant.
 - **Mine de rien :** ses propres bruits : les outils, la roche, les cristaux, le wagonnet, les coffres et les os. Les poutres de la galerie ne scintillent plus sur tablette.

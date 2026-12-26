@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.toybox
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
@@ -37,7 +38,7 @@ internal class ToyView(ctx: Context, val renderer: ToyRenderer) : PacedGlView(ct
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
-        val s = sqrt(MAX_PX / (w.toFloat() * h)).coerceAtMost(1f)
+        val s = sqrt(Quality.pixels(MAX_PX) / (w.toFloat() * h)).coerceAtMost(1f)
         holder.setFixedSize(max(1, (w * s).toInt()), max(1, (h * s).toInt()))
     }
     private companion object { const val MAX_PX = 1_600_000f }
@@ -170,6 +171,7 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
     private fun adapt(ms: Float) {
         if (ms > 12.5f) { slow += if (ms > 24f) 2 else 1; quick = 0 } else if (ms < 5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 3 && level < ToyLevel.LAST) level + 1 else if (quick >= 12 && level > 0 && ups < 1) { ups++; level - 1 } else return
+        if (Quality.level(to, ToyLevel.LAST) != to) return
         Log.i(TAG, "level $level -> $to ($ms ms)"); slow = 0; quick = 0; level = to; sharpen = true; gfx.sized = false
     }
     private fun clear() { GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0); GLES30.glClearColor(0.13f, 0.12f, 0.3f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT) }
@@ -186,8 +188,8 @@ internal object ToyLevel {
     const val LAST = 4
     private fun modest(c: Context): Boolean { val a = c.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false; val i = android.app.ActivityManager.MemoryInfo(); a.getMemoryInfo(i); return a.isLowRamDevice || i.totalMem < 4_300_000_000L }
     private fun prefs(c: Context) = c.getSharedPreferences("toybox", Context.MODE_PRIVATE)
-    fun recall(c: Context): Int = prefs(c).getInt("level", -1).let { if (it in 0..LAST) it else if (modest(c)) 2 else 0 }
-    fun keep(c: Context, level: Int) = prefs(c).edit().putInt("level", level).apply()
+    fun recall(c: Context): Int = prefs(c).getInt("level", -1).let { Quality.level(if (it in 0..LAST) it else if (modest(c)) 2 else 0, LAST) }
+    fun keep(c: Context, level: Int) { if (Quality.auto) prefs(c).edit().putInt("level", level).apply() }
 }
 
 private class Prog(val id: Int) {

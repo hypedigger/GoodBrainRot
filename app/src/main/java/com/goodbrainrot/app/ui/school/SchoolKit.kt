@@ -168,8 +168,9 @@ internal class Series(private val context: Context, private val scope: Coroutine
     /**
      * Bonne réponse à la question [id] ; [item] la représente sur l'écran de fin. [sticker] : elle vient de gagner cet
      * autocollant. [tell] : ce que l'appli dit ou montre avant de passer à la suite.
+     * [cry] : l'animal trouvé, qui pousse son cri à la place de l'arpège s'il en a un.
      */
-    fun right(id: String, item: QuizItem, sticker: QuizItem? = null, tell: suspend () -> Unit) {
+    fun right(id: String, item: QuizItem, sticker: QuizItem? = null, cry: com.goodbrainrot.app.data.Animal? = null, tell: suspend () -> Unit) {
         if (solved) return
         solved = true; busy = true
         val mistakes = tried.size
@@ -188,7 +189,9 @@ internal class Series(private val context: Context, private val scope: Coroutine
         Settings.addCoins(coins); earned += coins
         party++
         Haptics.success(context)
-        Tts.stop(); SoundEngine.playVictory()
+        Tts.stop()
+        if (cry != null && cry.key in com.goodbrainrot.app.data.animalsWithSound(context)) com.goodbrainrot.app.data.AnimalSoundPlayer.play(context, cry, sayNameAfter = false, speakIfMissing = false)
+        else SoundEngine.playVictory()
         val now = round
         scope.launch {
             val start = System.currentTimeMillis()
@@ -241,7 +244,7 @@ internal fun SeriesScreen(
     s: Series, decor: QuizType, endType: QuizType, albumPage: String, text: String, onBack: () -> Unit, onOpenReward: (String) -> Unit,
     stageShare: Float = 1f, side: Float = 0.42f, stage: (@Composable (Modifier) -> Unit)?, answers: @Composable (Modifier) -> Unit
 ) {
-    DisposableEffect(Unit) { SoundEngine.warmJingles(); onDispose { Tts.stop(); QuizPhotos.forget() } }
+    DisposableEffect(Unit) { SoundEngine.warmJingles(); onDispose { com.goodbrainrot.app.data.AnimalSoundPlayer.stop(); Tts.stop(); QuizPhotos.forget() } }
     var resumed by remember { mutableIntStateOf(0) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
