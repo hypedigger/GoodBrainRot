@@ -1,0 +1,190 @@
+package com.goodbrainrot.app.ui.run
+
+import com.goodbrainrot.app.ui.broom.Kind
+import com.goodbrainrot.app.ui.broom.PIF
+import com.goodbrainrot.app.ui.broom.cs
+import com.goodbrainrot.app.ui.broom.lerp
+import com.goodbrainrot.app.ui.broom.rnd
+import com.goodbrainrot.app.ui.broom.sn
+import com.goodbrainrot.app.ui.broom.step01
+import com.goodbrainrot.app.ui.mascot.Costume
+import com.goodbrainrot.app.ui.mascot.Mascot
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executor
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+// ===========================================================================
+// La course — la mise en scène : habille la mine tronçon par tronçon, place la caméra, le héros et le dinosaure, allume les
+// lanternes, et remplit l'image à dessiner. Ne connaît ni l'écran ni les doigts.
+// ===========================================================================
+
+/** Un tronçon habillé : sa roche et tout ce qui y est posé pour de bon. */
+internal class RunSet(val index: Int, val slice: RunSlice, val n: Int, val kind: IntArray, val inst: FloatArray, val lamps: FloatArray, val glows: FloatArray)
+
+/** Garnit un tronçon ; tourne hors du fil de dessin. */
+internal class RunDresser(private val path: RunPath, private val pieces: List<Piece>, ranks: List<Rank>, private val seed: Int) {
+    private val rock = RunRock(path).also { it.ranks = ranks }; private val ranks = ranks; private val shot = RunShot(); private val lamps = ArrayList<Float>(); private val glows = ArrayList<Float>(); private val p = FloatArray(3); private var salt = 0
+    private fun r(): Float = rnd(salt++, seed); private fun r(a: Float, b: Float) = a + (b - a) * r()
+    private fun piece(s: Float): Piece { var i = pieces.size - 1; while (i > 0 && pieces[i].at > s) i--; return pieces[i] }
+    private fun put(k: Kind, s: Float, x: Float, y: Float, size: Float = 1f, turn: Float = 0f, stretch: Float = 1f, ax: Float = 0f, az: Float = 0f) {
+        path.point(s, x, y, p); val h = (-path.angle(s) + turn) / 2f; val c = cs(h); val sn1 = sn(h)
+        // tour autour de y, puis bascule autour de x ou de z
+        val a = ax / 2f; val b = az / 2f; val ca = cs(a) * cs(b); val qx = sn(a) * cs(b); val qz = cs(a) * sn(b); val qy = -sn(a) * sn(b)
+        shot.put(k, p[0], p[1], p[2], size, c * qx + sn1 * qz, c * qy + sn1 * ca, c * qz - sn1 * qx, c * ca - sn1 * qy, stretch = stretch, phase = r())
+    }
+    private fun lamp(s: Float, x: Float, y: Float, reach: Float, cr: Float, cg: Float, cb: Float) { path.point(s, x, y, p); for (v in floatArrayOf(p[0], p[1], p[2], reach, cr, cg, cb)) lamps += v }
+    private fun glow(kind: Int, s: Float, x: Float, y: Float, size: Float, rgb: Int, a: Float, wide: Float = 1f, angle: Float = 0f) { path.point(s, x, y, p); for (v in floatArrayOf(kind.toFloat(), p[0], p[1], p[2], size, rgb.toFloat(), a, wide, angle, r())) glows += v }
+    /** Une lanterne allumée, son pied en ([x], [y]). */
+    private fun lantern(s: Float, x: Float, y: Float, size: Float, force: Float = 1f) { put(RunProps.lantern, s, x, y, size, turn = r(-0.6f, 0.6f)); val f = y + 0.33f * size; lamp(s, x, f + 0.12f, 8.5f, 5.4f * force, 2.55f * force, 0.82f * force); glow(RunShot.FLAME, s, x, f, 0.105f * size, 0xFFFFFF, 1f); glow(RunShot.HALO, s, x, f, 1.05f * size, 0xFF9A40, 0.42f); glow(RunShot.HALO, s, x, f, 0.36f * size, 0xFFD690, 0.55f) }
+    private fun crystals(s: Float, x: Float, y: Float, size: Float, lean: Float = 0f) { val v = (r() * 3f).toInt().coerceIn(0, 2); put(RunProps.gems[v], s, x, y, size, turn = r(0f, 6.2f), az = lean); lamp(s, x, y + 0.9f * size, 4.5f + 2.6f * size, 0.22f * size, 1.75f * size, 1.55f * size); glow(RunShot.HALO, s, x, y + 0.7f * size, 1.9f * size, 0x3FD6C6, 0.16f) }
+
+    fun dress(index: Int): RunSet {
+        salt = index * 7919; shot.clear(); lamps.clear(); glows.clear(); val from = index * RunRock.LEN; val to = from + RunRock.LEN; val slice = rock.slice(from); fun gap(s: Float, m: Float) = ranks.any { it.gap > 0f && s > it.at - m && s < it.end + m }
+        // la voie
+        var s = floor(from / 0.56f + 1f) * 0.56f; while (s < to) { if (!gap(s, 0.12f)) put(RunProps.sleepers[(r() * 3f).toInt().coerceIn(0, 2)], s, r(-0.07f, 0.07f), r(-0.012f, 0.006f), turn = r(-0.045f, 0.045f), az = r(-0.008f, 0.008f)); s += 0.56f }
+        for (k in ranks) if (k.gap > 0f) { if (k.at >= from && k.at < to) put(RunProps.broken, k.at, 0f, 0f); if (k.end >= from && k.end < to) put(RunProps.broken, k.end, 0f, 0f, turn = PIF) }
+        s = from; while (s < to) { val f = piece(s); when (f.place) { Place.LEDGE -> ledge(s, f); Place.VIADUCT -> viaduct(s, f); Place.GALLERY -> gallery(s, f); Place.TURN -> Unit }; s += 1f }
+        for (t in pieces) if (t.place == Place.TURN && t.at >= from && t.at < to) turn(t)
+        val kinds = shot.kind.copyOf(shot.ni); val inst = shot.inst.copyOf(shot.ni * RunShot.INST); return RunSet(index, slice, shot.ni, kinds, inst, lamps.toFloatArray(), glows.toFloatArray())
+    }
+    private fun every(s: Float, step: Int, off: Int = 0) = Math.floorMod(s.toInt() + off, step) == 0
+    private fun ledge(s: Float, f: Piece) {
+        val sd = f.side.toFloat(); val land = path.form(s, if (sd > 0f) RunPath.L else RunPath.R); val lake = path.form(s, if (sd > 0f) RunPath.R else RunPath.L); val hi = path.form(s, RunPath.H); val calm = !gapNear(s)
+        if (every(s, 7, 3) && calm) { put(RunProps.stump, s, sd * 2.34f, 0f); lantern(s, sd * 2.34f, 0.385f, 1.32f) }
+        if (every(s, 19, 8)) { crystals(s, -sd * (land - 2.2f), rock.floorAt(s, -sd * (land - 2.2f)) - 0.1f, r(1.1f, 1.7f), sd * -0.2f) }
+        if (every(s, 23, 5) && lake > 18f) crystals(s, sd * (lake - 6.5f), RunPath.WATER - 0.2f, r(2.6f, 4.0f))
+        if (every(s, 31, 13) && lake > 18f) { val x = sd * r(8f, 11f); put(RunProps.boulders[0], s, x, RunPath.WATER - 0.1f, 1.9f, turn = r(0f, 6f)); crystals(s, x, RunPath.WATER + 0.7f, 1.1f) }
+        if (r() < 0.55f) { val x = -sd * r(3.3f, land - 1.6f); put(RunProps.boulders[(r() * 3f).toInt().coerceIn(0, 2)], s, x, rock.floorAt(s, x) + 0.02f, r(0.22f, 0.75f), turn = r(0f, 6f)) }
+        for (k in 0..2) { val x = -sd * r(2.55f, land - 1f); put(RunProps.tuft, s + r(), x, rock.floorAt(s, x), r(0.7f, 1.5f), turn = r(0f, 6f)) }
+        if (r() < 0.5f) { val x = sd * r(2.5f, 3.6f); put(RunProps.tuft, s, x, rock.floorAt(s, x), r(0.8f, 1.4f), turn = r(0f, 6f)) }
+        if (r() < 0.45f) { val x = sd * r(3.9f, 6.5f); put(RunProps.boulders[(r() * 3f).toInt().coerceIn(0, 2)], s, x, RunPath.WATER - 0.05f, r(0.5f, 1.3f), turn = r(0f, 6f)) }
+        if (every(s, 5, 2)) put(RunProps.root, s, -sd * (land - 1.3f), rock.floorAt(s, -sd * (land - 1.3f)), r(1.1f, 1.7f), turn = sd * PIF / 2f + r(-0.4f, 0.4f))
+        fangs(s, hi, max(land, 9f)); if (every(s, 11, 4) && lake > 18f && s > f.at + 5f) { val x = sd * (lake - 4.6f); val y = r(2.4f, 6.5f); put(RunProps.huts[(r() * 2f).toInt().coerceIn(0, 1)], s, x, y, r(1.1f, 1.4f), turn = -sd * PIF / 2f + r(-0.3f, 0.3f)); lamp(s, x - sd * 2.4f, y + 1.0f, 8f, 4.6f, 2.1f, 0.6f); glow(RunShot.HALO, s, x - sd * 1.9f, y + 1.2f, 1.7f, 0xFF9A40, 0.30f) }
+        if (abs(s - f.at - floor(f.len * 0.7f)) < 0.5f) sky(s, sd * 3f, hi)
+    }
+    private fun viaduct(s: Float, f: Piece) {
+        val hi = path.form(s, RunPath.H); val l = path.form(s, RunPath.L); val r1 = path.form(s, RunPath.R); if (every(s, 5) && path.form(s, RunPath.UNDER) > 0.4f) put(RunProps.trestle, s, 0f, 0f)
+        if (every(s, 7, 2) && !gapNear(s)) { val sd = if (every(s, 14, 2)) 1f else -1f; put(RunProps.stump, s, sd * 2.34f, 0f); lantern(s, sd * 2.34f, 0.385f, 1.32f) }
+        if (every(s, 13, 6)) crystals(s, -(l - 5.5f), RunPath.WATER - 0.2f, r(2.2f, 3.4f)); if (every(s, 15, 2)) crystals(s, r1 - 5.5f, RunPath.WATER - 0.2f, r(2.2f, 3.4f)); if (r() < 0.6f) { val x = (if (r() < 0.5f) -1f else 1f) * r(4.4f, 12f); put(RunProps.boulders[(r() * 3f).toInt().coerceIn(0, 2)], s, x, RunPath.WATER - 0.1f, r(0.6f, 1.9f), turn = r(0f, 6f)) }
+        fangs(s, hi, min(l, r1)); if (abs(s - f.at - floor(f.len * 0.6f)) < 0.5f) sky(s, -3f, hi)
+    }
+    private fun gallery(s: Float, f: Piece) {
+        val i = (s - f.at); if (i < 1f || i > f.len - 0.5f) return
+        if (every(s - floor(f.at), 4, 3)) { put(RunProps.frame, s, 0f, 0f); if (every(s - floor(f.at), 8, 3)) lantern(s, 0f, 2.55f, 1.2f, 1.25f) } else if (every(s - floor(f.at), 4, 1)) put(RunProps.lagging, s, 0f, 0f)
+        if (r() < 0.3f) { val x = (if (r() < 0.5f) -1f else 1f) * r(2.7f, 3.0f); put(RunProps.tuft, s, x, -0.35f, r(0.6f, 1f), turn = r(0f, 6f)) }
+    }
+    private fun turn(t: Piece) {
+        val d = if (t.bend > 0f) 1f else -1f; path.point(t.at, 0f, 0f, p); val a = path.angle(t.at); val fx = sn(a); val fz = -cs(a); val x = p[0] + fx * 9.4f; val z = p[2] + fz * 9.4f; shot.put(RunProps.arrows[if (d > 0f) 1 else 0], x, -0.1f, z, 1.12f, yaw = -a)
+        for (e in intArrayOf(-1, 1)) { val rx = cs(a) * 2.6f * e; val rz = sn(a) * 2.6f * e; val lx = x + rx - fx * 0.5f; val lz = z + rz - fz * 0.5f; shot.put(RunProps.stump, lx, 0f, lz); shot.put(RunProps.lantern, lx, 0.385f, lz, 1.3f); for (v in floatArrayOf(lx, 0.95f, lz, 8f, 5.4f, 2.55f, 0.82f)) lamps += v; for (g in arrayOf(floatArrayOf(1f, lx, 0.81f, lz, 0.14f, 0xFFFFFF.toFloat(), 1f, 1f, 0f, r()), floatArrayOf(0f, lx, 0.81f, lz, 1.35f, 0xFF9A40.toFloat(), 0.42f, 1f, 0f, 0f))) for (v in g) glows += v }
+        crystals(t.at + 6f, -d * 3.6f, -0.3f, 0.9f)
+    }
+    private fun fangs(s: Float, hi: Float, w: Float) { if (r() < 0.8f) { val x = r(-0.75f, 0.75f) * w; val u = x / w; put(RunProps.fang, s, x, hi * sqrt(max(0f, 1f - u * u * 0.8f)) + 0.2f, r(1.6f, 4.2f), turn = r(0f, 6f), stretch = r(0.8f, 1.3f), ax = PIF) } }
+    /** Le trou de la voûte, et la clarté qui en tombe. */
+    private fun sky(s: Float, x: Float, hi: Float) { glow(RunShot.HOLE, s, x, hi - 1.6f, 3.1f, 0xC2E4E2, 0.95f, 1.35f); glow(RunShot.HALO, s, x, hi - 2f, 9f, 0x5FA8A8, 0.22f); glow(RunShot.SHAFT, s, x * 0.8f, hi * 0.5f - 2f, hi * 0.62f, 0x8FD0CC, 0.13f, 0.30f, -0.12f) }
+    private fun gapNear(s: Float) = ranks.any { it.gap > 0f && s > it.at - 0.8f && s < it.end + 0.8f }
+}
+
+internal class RunStage(val sim: RunSim, private val worker: Executor, private val drop: (RunSlice) -> Unit = {}) {
+    val shot = RunShot(); val hero = RunHero(Mascot(7).also { it.costume = Costume.EXPLORER }); val dino = DinoPose()
+    private val sets = ConcurrentHashMap<Int, RunSet>(); private val asked = HashSet<Int>(); private val path = sim.path; private val p = FloatArray(3); private val q = FloatArray(3); private var t = 0f
+    private val rock = RunRock(path); private var envAt = -999f
+    // la caméra
+    private var cx = 0f; private var cy = 3f; private var cs1 = 0f; private var shake = 0f; private var intro = 0f; private var landed = 0f
+    // le dinosaure : où il est par rapport au héros
+    private var dAhead = 4f; private var dSide = -4.4f; private var dSplash = 0f; var dinoThere = true; private set
+    /** Poussières, éclaboussures, éclats : place, vitesse, âge, durée, sorte, taille, couleur. */
+    private val bits = FloatArray(BITS * 12); private var nb = 0; private var salt = 0
+    private fun r() = rnd(salt++, 77); private fun r(a: Float, b: Float) = a + (b - a) * r()
+    private fun bit(kind: Int, x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, life: Float, size: Float, rgb: Int, grav: Float) { val o = (nb++ % BITS) * 12; bits[o] = x; bits[o + 1] = y; bits[o + 2] = z; bits[o + 3] = vx; bits[o + 4] = vy; bits[o + 5] = vz; bits[o + 6] = 0f; bits[o + 7] = life; bits[o + 8] = kind.toFloat(); bits[o + 9] = size; bits[o + 10] = rgb.toFloat(); bits[o + 11] = grav }
+
+    /** Prépare les tronçons qui approchent ; [now] : tout de suite, sur ce fil. */
+    fun prepare(now: Boolean = false, reach: Int = 9) { val c = floor(sim.s / RunRock.LEN).toInt(); for (i in c - 2..c + reach) if ((i + 1) * RunRock.LEN < path.end - 6f && asked.add(i)) { val d = RunDresser(path, ArrayList(sim.course.pieces), ArrayList(sim.course.ranks), sim.seed); val go = Runnable { sets[i] = d.dress(i) }; if (now) go.run() else worker.execute(go) }
+        for (k in sets.keys) if (k < c - 3) sets.remove(k)?.let { drop(it.slice) } }
+    fun ready(): Boolean { val c = floor(sim.s / RunRock.LEN).toInt(); return (c - 1..c + 5).all { sets.containsKey(it) } }
+
+    fun frame(dt: Float, aspect: Float) {
+        t += dt; val f = shot; f.clear(); f.time = t; f.sway = t; prepare(); val s = sim.s + sim.ahead; val tall = step01(1.3f, 0.7f, aspect); if (sim.running) intro += dt
+        // le héros
+        path.point(s, sim.side, sim.y, p); val yaw = path.angle(s); val run = (sim.speed / 5f).coerceIn(0f, 1f); val drift = ((sim.lane * RunCourse.LANE - sim.side) / RunCourse.LANE).coerceIn(-1f, 1f)
+        hero.update(dt, sim.speed * dt * 1.72f / (1f + 0.055f * sim.speed), sim.jumping, sim.rise, sim.sliding, sim.stumbling, drift, run); f.hero = hero.m; f.heroAt[0] = p[0]; f.heroAt[1] = p[1] + hero.bob + 0.01f; f.heroAt[2] = p[2]; f.heroYaw = yaw + drift * 0.30f; f.heroBlink = false
+        val hx = p[0]; val hy = p[1]; val hz = p[2]
+        for (c in sim.cues) cue(c, hx, hy, hz, yaw)
+        companion(dt, s, yaw, tall); scenery(f, s); camera(dt, s, yaw, tall, aspect); lights(f, s, yaw); particles(dt)
+        // l'ombre des corps
+        java.util.Arrays.fill(f.balls, 0f); ball(0, hx, hy + 0.62f, hz, 0.60f); if (dinoThere) { dino.spot(RunDino.HIPS, 0f, 1.9f, -0.2f, q); ball(1, q[0], q[1], q[2], 1.05f); dino.spot(RunDino.CHEST, 0f, 2.5f, 0.3f, q); ball(2, q[0], q[1], q[2], 0.85f); dino.spot(RunDino.HEAD, 0f, 4.4f, 0.8f, q); ball(3, q[0], q[1], q[2], 1.05f); dino.spot(RunDino.FOOT_L, 0.86f, 0.3f, 0f, q); ball(4, q[0], q[1], q[2], 0.42f); dino.spot(RunDino.FOOT_R, -0.86f, 0.3f, 0f, q); ball(5, q[0], q[1], q[2], 0.42f) }
+    }
+    private fun ball(i: Int, x: Float, y: Float, z: Float, r: Float) { val b = shot.balls; b[i * 4] = x; b[i * 4 + 1] = y; b[i * 4 + 2] = z; b[i * 4 + 3] = r }
+
+    private fun cue(c: Cue, x: Float, y: Float, z: Float, yaw: Float) { when (c) {
+        Cue.LAND -> { landed = 1f; for (i in 0..6) bit(RunShot.DUST, x + r(-0.4f, 0.4f), y + 0.08f, z + r(-0.3f, 0.3f), r(-1f, 1f), r(0.2f, 0.7f), r(-1f, 1f), r(0.35f, 0.6f), r(0.18f, 0.34f), 0x7A6550, 0f) }
+        Cue.NUGGET -> for (i in 0..5) bit(RunShot.STAR, x + r(-0.2f, 0.2f), y + 0.6f + r(-0.2f, 0.3f), z, r(-1.6f, 1.6f), r(0.8f, 3f), r(-1f, 1f), r(0.25f, 0.5f), r(0.07f, 0.16f), 0xFFD36A, 5f)
+        Cue.HIT, Cue.FALL -> { shake = max(shake, 0.9f); for (i in 0..9) bit(RunShot.DUST, x + r(-0.5f, 0.5f), y + r(0.1f, 0.8f), z + r(-0.4f, 0.4f), r(-1.6f, 1.6f), r(0.3f, 1.8f), r(-1.6f, 1.6f), r(0.4f, 0.8f), r(0.22f, 0.45f), 0x7A6550, 0.5f) }
+        else -> Unit } }
+
+    /** Le dinosaure court à côté quand la mine s'ouvre ; aux passages étroits, il se laisse distancer et suit par derrière. */
+    private fun companion(dt: Float, s: Float, yaw: Float, tall: Float) {
+        val v = max(3f, sim.speed); val from = s + min(0f, dAhead) - 1f; var free = 0f; while (free < 40f && open(max(0f, s + free))) free += 2f; val here = open(max(0f, s)); val piece = sim.course.pieceAt(max(0f, s + max(0f, dAhead)))
+        val want = if (sim.heels > 0.15f && here) lerp(5f, 2.2f, sim.heels) else lerp(3.4f, 7.2f, tall); val go = here && free > want + v * 1.15f && from > -8f; val aim = if (go) want else -9.5f
+        val rate = if (go) 3.4f + (if (dAhead < 0f) 2.4f else 0f) else 9f; val d = aim - dAhead; dAhead += d.coerceIn(-rate * dt, rate * dt) * min(1f, abs(d) * 0.8f + 0.15f); if (dAhead < -8f && !here) dSide = sideOf(piece)
+        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = lerp(4.5f, 3.95f, tall) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -8.6f
+        val ds = s + dAhead; path.point(ds, dSide, 0f, p); val wet = step01(0.3f, 0.8f, path.form(max(0f, ds), if (dSide < 0f) RunPath.DL else RunPath.DR) * 0f + path.form(max(0f, ds), RunPath.UNDER)); val ground = lerp(rock.floorAt(max(0f, ds), dSide), -3.25f, wet)
+        dino.x = p[0]; dino.z = p[2]; dino.y += (ground - dino.y) * (1f - exp(-dt * 7f)); if (abs(ground - dino.y) > 4f) dino.y = ground; dino.yaw = path.angle(max(0f, ds)) + (-sign(dSide)) * 0.10f; dino.pace = (sim.speed / 6.5f).coerceIn(0.05f, 1.1f)
+        path.point(s, sim.side, sim.y + 1.0f, q); dino.at[0] = q[0]; dino.at[1] = q[1]; dino.at[2] = q[2]; dino.grin = 0.75f + 0.25f * sn(t * 0.7f); dino.lean = -sign(dSide) * 0.05f; dino.update(dt, sim.speed * dt * 0.98f); System.arraycopy(dino.world, 0, shot.bones, 0, RunDino.N * 16); shot.dino = dinoThere; System.arraycopy(dino.gaze, 0, shot.gaze, 0, 4)
+        shot.drag[0] = -sn(dino.yaw) * 0.25f * run(); shot.drag[2] = cs(dino.yaw) * 0.25f * run(); shot.drag[1] = 0.12f * cs(2f * dino.phase) * run()
+        if (dino.step != 0 && sim.running) { val near = max(0f, 1f - abs(dAhead) / 14f); shake = max(shake, 0.16f * near); val b = if (dino.step > 0) RunDino.FOOT_L else RunDino.FOOT_R; dino.spot(b, dino.step * 0.86f, 0.1f, 0.3f, q); if (dinoThere) for (i in 0..(if (wet > 0.5f) 12 else 6)) if (wet > 0.5f) bit(RunShot.DOT, q[0] + r(-0.6f, 0.6f), RunPath.WATER + 0.1f, q[2] + r(-0.6f, 0.6f), r(-1.8f, 1.8f), r(1.8f, 4.2f), r(-1.8f, 1.8f), r(0.5f, 0.8f), r(0.05f, 0.13f), 0x9FEFE4, 9f) else bit(RunShot.DUST, q[0] + r(-0.6f, 0.6f), q[1] + 0.1f, q[2] + r(-0.5f, 0.5f), r(-1.4f, 1.4f), r(0.2f, 0.9f), r(-1.4f, 1.4f), r(0.5f, 0.9f), r(0.4f, 0.8f), 0x5E5044, 0f) }
+        // la lanterne de son collier
+        if (dinoThere) { dino.spot(RunDino.NECK, RunDino.HOOK[0], RunDino.HOOK[1], RunDino.HOOK[2], q); val a = (PIF - dino.yaw) / 2f; val w = dino.lantern * 0.7f / 2f; val z = 1.55f; val cy1 = cs(a); val sy = sn(a); val qx = cy1 * sn(w); val qy = sy * cs(w); val qz = -sy * sn(w); val qw = cy1 * cs(w); val dn = 0.74f * z; val fx = sn(PIF - dino.yaw); val fz = cs(PIF - dino.yaw); val out = sn(w * 2f) * dn; val lx = q[0] - fx * out * -1f; val lz = q[2] + fz * out; val ly = q[1] - dn * cs(w * 2f)
+            shot.put(RunProps.lantern, lx, ly, lz, z, qx, qy, qz, qw); val gy = ly + 0.33f * z; shot.light(lx + fx * 0.25f, gy, lz + fz * 0.25f, 8f, 6.4f, 3.1f, 1.05f); shot.spark(RunShot.FLAME, lx, gy, lz, 0.17f, 0xFFFFFF, 1f, seed = 0.3f); shot.spark(RunShot.HALO, lx, gy, lz, 1.5f, 0xFF9A40, 0.40f); shot.spark(RunShot.HALO, lx, gy, lz, 0.5f, 0xFFD690, 0.5f) }
+    }
+    private fun run() = (sim.speed / 8f).coerceIn(0f, 1f)
+    private fun sign(a: Float) = if (a < 0f) -1f else 1f
+    private fun sideOf(p: Piece) = -p.side.toFloat()
+    private fun open(s: Float): Boolean = path.form(s, RunPath.H) > 10f && path.form(s, RunPath.WOOD) < 0.25f
+
+    private fun scenery(f: RunShot, s: Float) {
+        for (e in sets.values) { val a = e.index * RunRock.LEN; if (a + RunRock.LEN < s - 22f || a > s + 100f) continue; if (f.ns < RunShot.SLICES) f.slices[f.ns++] = e.slice; f.lay(e.kind, e.inst, e.n)
+            var o = 0; while (o < e.lamps.size) { val k = 0.94f + 0.06f * sn(t * 8f + e.lamps[o] * 3f); f.light(e.lamps[o], e.lamps[o + 1], e.lamps[o + 2], e.lamps[o + 3], e.lamps[o + 4] * k, e.lamps[o + 5] * k, e.lamps[o + 6] * k); o += 7 }
+            o = 0; while (o < e.glows.size) { val g = e.glows; f.spark(g[o].toInt(), g[o + 1], g[o + 2], g[o + 3], g[o + 4], g[o + 5].toInt(), g[o + 6], g[o + 8], g[o + 7], g[o + 9]); o += 10 } }
+        // ce qui barre la route
+        for (k in sim.course.ranks) { if (k.at < s - 8f || k.at > s + 95f || k.gap > 0f) continue; path.point(k.at, 0f, 0f, p); val yw = -path.angle(k.at); val x = p[0]; val z = p[2]
+            if (k.high) { f.put(RunProps.barrier, x, 0f, z, 1f, yw); f.put(RunProps.lantern, x, 1.04f + 0.02f, z, 0.62f, yw + 0.3f); f.light(x, 1.4f, z, 6.5f, 4.0f, 1.9f, 0.6f); f.spark(RunShot.FLAME, x, 1.26f, z, 0.07f, 0xFFFFFF, 1f); f.spark(RunShot.HALO, x, 1.26f, z, 0.9f, 0xFF9A40, 0.42f) } else if (k.low) { f.put(RunProps.logs, x, 0f, z, 1f, yw) }
+            else for (l in 0..2) when (k.lanes[l]) { Bar.FULL -> if (l == 1) { f.put(RunProps.cart, x, 0f, z, 1f, yw) } else { path.point(k.at, (l - 1) * 1.5f, 0f, p); f.put(RunProps.boulders[k.seed % 3], p[0], 0.42f, p[2], 0.92f, yw + k.seed, stretch = 1.35f); path.point(k.at + 0.4f, (l - 1) * 1.95f, 0f, p); f.put(RunProps.boulders[(k.seed + 1) % 3], p[0], 0.15f, p[2], 0.45f, yw + 2f * k.seed) }
+                Bar.LOW -> { path.point(k.at, (l - 1) * 1.4f, 0f, p); f.put(RunProps.boulders[(k.seed + 2) % 3], p[0], 0.12f, p[2], 0.55f, yw + k.seed) } } }
+        for (n in sim.course.nuggets) { if (n.at < s - 6f || n.at > s + 70f) continue; if (n.got >= 0f) continue; path.point(n.at, n.lane * RunCourse.LANE, n.y, p); val a = t * 2.4f + n.at * 0.5f; f.put(RunProps.nugget, p[0], p[1] + 0.05f * sn(t * 3f + n.at), p[2], 1.12f, a); f.spark(RunShot.HALO, p[0], p[1], p[2], 0.50f, 0xFFB43C, 0.16f); val g = sn(t * 2.1f + n.at * 1.7f); if (g > 0.86f) f.spark(RunShot.STAR, p[0] + 0.08f, p[1] + 0.10f, p[2], 0.20f * (g - 0.86f) / 0.14f, 0xFFE6A8, 0.8f) }
+        // lucioles et poussière dans l'air
+        for (i in 0 until 46) { val u = rnd(i, 3) * 60f; val a = s - 4f + Math.floorMod((u * 10f - s * 10f).toInt(), 600) / 10f; path.point(max(0f, a), (rnd(i, 4) - 0.5f) * 13f + sn(t * 0.4f + i), 0.4f + 4.5f * rnd(i, 5) + 0.4f * sn(t * 0.7f + i * 2f), p); f.spark(RunShot.DOT, p[0], p[1], p[2], 0.022f + 0.018f * rnd(i, 6), if (i % 3 == 0) 0x8FF0E0 else 0xFFCB8A, (0.35f + 0.35f * sn(t * 1.7f + i * 1.3f)) * step01(a.let { 0f }, 1f, 1f)) }
+        if (abs(s - envAt) > 5f) { envAt = s; envelope(f, s) }
+    }
+    /** Où est le lac, et ce qui est à ciel ouvert, sur le quadrillage autour du héros. */
+    private fun envelope(f: RunShot, s: Float) {
+        val g = RunShaders.GRID; val b = f.env; var a = max(0f, s - 26f); val end = min(path.end, s + 100f)
+        while (a < end) { val dl = path.form(a, RunPath.DL); val dr = path.form(a, RunPath.DR); val un = path.form(a, RunPath.UNDER); val op = step01(6f, 13f, path.form(a, RunPath.H)); val l = path.form(a, RunPath.L) + 3f; val r = path.form(a, RunPath.R) + 3f
+            var x = -28f; while (x <= 28f) { if (x > -l && x < r || abs(x) < 4f) { path.point(a, x, 0f, p); val i = (Math.floorMod(floor(p[2] / RunShaders.CELL).toInt(), g) * g + Math.floorMod(floor(p[0] / RunShaders.CELL).toInt(), g)) * 4; val lake = if (abs(x) < 2.5f) max(un, 0.35f * max(dl, dr)) else if (x < 0f) dl else dr; b.put(i, (lake * 255f).toInt().toByte()); b.put(i + 1, (op * 255f).toInt().toByte()) }; x += 3f }; a += 2f }
+        f.envNew = true
+    }
+
+    private fun camera(dt: Float, s: Float, yaw: Float, tall: Float, aspect: Float) {
+        val f = shot; val e = 1f - exp(-dt * 7f); cs1 += (sim.side * 0.62f - cs1) * e; cy += (sim.y * 0.42f - cy) * (1f - exp(-dt * 9f)); shake *= exp(-dt * 6.5f); landed *= exp(-dt * 9f); val narrow = 1f - step01(4.6f, 9f, path.form(max(0f, s - 4f), RunPath.H))
+        val back = lerp(4.7f, 5.5f, tall); val high = lerp(2.30f, 3.35f, tall) - 0.35f * narrow; val sd = sideOf(sim.course.pieceAt(max(0f, s))); val open = 1f - narrow
+        // la caméra s'écarte un peu du côté du lac : le dinosaure et la voie tiennent ensemble
+        val off = -sd * lerp(0.55f, 0.18f, tall) * open; path.point(s - back, cs1 + off, high + cy - 0.10f * landed, p); val jx = shake * 0.10f * sn(t * 61f); val jy = shake * 0.12f * sn(t * 47f + 1f); f.eye[0] = p[0] + jx; f.eye[1] = p[1] + jy; f.eye[2] = p[2]
+        val far = lerp(9f, 8.5f, tall); path.point(s + far, cs1 * 0.75f + sd * lerp(0.8f, 0.55f, tall) * open, lerp(1.35f, 1.35f, tall) + cy * 0.7f, q); f.look[0] = q[0] + jx * 0.4f; f.look[1] = q[1] + jy * 0.4f; f.look[2] = q[2]
+        val bend = path.angle(s + 9f) - path.angle(s); cx += (bend.coerceIn(-0.8f, 0.8f) * 0.07f - cx) * (1f - exp(-dt * 4f)); f.roll = cx; f.fov = lerp(47f, 63f, tall) + 5f * (sim.speed / 14f).coerceIn(0f, 1f) + (if (aspect < 0.5f) 2f else 0f)
+        // au départ : face à eux deux, puis la caméra passe derrière
+        val k = 1f - step01(1.3f, 3.1f, intro); if (k > 0f) { val turn = k * 2.55f; val rad = lerp(back, lerp(5.6f, 6.6f, tall), k); val a = yaw + turn * sign(-sd); path.point(s, 0f, 0f, p); val ex = p[0] - sn(a) * rad; val ez = p[2] + cs(a) * rad; val h = lerp(high, 1.5f, k); f.eye[0] = lerp(f.eye[0], ex, step01(0f, 0.25f, k)); f.eye[1] = lerp(f.eye[1], h, k); f.eye[2] = lerp(f.eye[2], ez, step01(0f, 0.25f, k)); path.point(s + dAhead * 0.35f * k, dSide * 0.42f * k, lerp(1.35f, 2.05f, k), q); val w = step01(0f, 0.5f, k); for (i in 0..2) f.look[i] = lerp(f.look[i], q[i], w); f.fov = lerp(f.fov, lerp(48f, 66f, tall), k) }
+    }
+    private fun lights(f: RunShot, s: Float, yaw: Float) {
+        val op = step01(6f, 13f, path.form(max(0f, s), RunPath.H)); val a = path.angle(max(0f, s + 2f)); val rx = cs(a); val rz = sn(a); val bx = -sn(a); val bz = cs(a); val sd = -sideOf(sim.course.pieceAt(max(0f, s)))
+        // la grande lumière vient de derrière la caméra, du côté du lac : chaude et douce, elle modèle les deux personnages
+        f.key[0] = rx * 0.62f * sd + bx * 0.42f; f.key[1] = 0.80f; f.key[2] = rz * 0.62f * sd + bz * 0.42f; f.keyC[0] = 2.05f; f.keyC[1] = 1.70f; f.keyC[2] = 1.28f
+        path.point(s + 1.5f, dSide * 0.42f, 0.6f, p); f.shAt[0] = p[0]; f.shAt[1] = 0.6f; f.shAt[2] = p[2]; f.shR = 9.5f
+        val b = path.angle(s + 38f); f.glow[0] = sn(b); f.glow[1] = 0.32f; f.glow[2] = -cs(b); f.glow[3] = 0.55f + 0.45f * op; f.fogP[1] = lerp(0.026f, 0.0175f, op); f.heroSun[0] = lerp(1.0f, 0.86f, op); f.heroSun[1] = lerp(0.80f, 0.76f, op); f.heroSun[2] = lerp(0.60f, 0.68f, op)
+    }
+    private fun particles(dt: Float) { for (i in 0 until BITS) { val o = i * 12; if (bits[o + 7] <= 0f) continue; bits[o + 6] += dt; val u = bits[o + 6] / bits[o + 7]; if (u >= 1f) { bits[o + 7] = 0f; continue }; bits[o + 4] -= bits[o + 11] * dt; for (k in 0..2) bits[o + k] += bits[o + 3 + k] * dt; val dust = bits[o + 8].toInt() == RunShot.DUST; shot.spark(bits[o + 8].toInt(), bits[o], bits[o + 1], bits[o + 2], bits[o + 9] * (if (dust) 0.5f + 1.3f * u else 1f), bits[o + 10].toInt(), (1f - u) * (if (dust) 0.30f else 0.9f), seed = i * 0.37f) } }
+    private companion object { const val BITS = 160 }
+}
