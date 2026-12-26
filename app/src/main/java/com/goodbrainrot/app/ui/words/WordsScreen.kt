@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -24,13 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -54,6 +59,7 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.mascot.Costume
 import com.goodbrainrot.app.ui.mascot.Mascot
+import com.goodbrainrot.app.ui.mascot.MascotDraw
 import com.goodbrainrot.app.ui.mascot.MascotMeshes
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.rememberGamePause
@@ -152,7 +158,7 @@ internal class WordsRun(private val context: Context, private val scope: Corouti
 @Composable
 fun WordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope(); val hud = remember { WordsHud() }; val stage = remember { WordsStage().apply { motes = if (Quality.light) 5 else 14 } }
-    val hero = remember { MascotMeshes.prewarm(); Mascot().apply { costume = Costume.COOK; voice = object : Mascot.Voice { override fun say(text: String) = false; override fun read(m: Mascot.Mouth): Boolean { m.open = stage.mouth; m.wide = 0.1f; return stage.mouth > 0.02f } }; enter() } }
+    val hero = remember { MascotMeshes.prewarm(); MascotMeshes.get(MascotDraw.COSTUME + Costume.COOK.name); Mascot().apply { costume = Costume.COOK; voice = object : Mascot.Voice { override fun say(text: String) = false; override fun read(m: Mascot.Mouth): Boolean { m.open = stage.mouth; m.wide = 0.1f; return stage.mouth > 0.02f } }; enter() } }
     var pantry by remember { mutableStateOf<WordsPantry?>(null) }; var phase by remember { mutableStateOf(WordsPhase.MENU) }; var mode by remember { mutableStateOf(if (ChildData.text("words_mode") == "HUNGRY") WordGame.Mode.HUNGRY else WordGame.Mode.CALM) }
     var run by remember { mutableStateOf<WordsRun?>(null) }; var result by remember { mutableStateOf<WordsResult?>(null) }; var view by remember { mutableStateOf<WordsGlView?>(null) }; var failed by remember { mutableStateOf(false) }; var seen by remember { mutableStateOf(false) }; var saved by remember { mutableStateOf(ChildData.text(SAVED)) }
     LaunchedEffect(Unit) { WordsSounds.load(); val p = withContext(Dispatchers.IO) { pantry(context) }; pantry = p; view = WordsGlView(context, WordsRenderer(stage, WordsArt(context, p.book.letters, p.lang != "ru"), hero).apply { points = p.book.points }) }
@@ -184,7 +190,8 @@ fun WordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         view?.let { v -> AndroidView(factory = { v }, modifier = Modifier.fillMaxSize()) }
         val dens = LocalDensity.current; val dir = LocalLayoutDirection.current; val safe = WindowInsets.safeDrawing
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val l = remember(w, h, safe.getLeft(dens, dir), safe.getTop(dens), safe.getRight(dens, dir), safe.getBottom(dens)) { WordsLayout(w, h, safe.getLeft(dens, dir).toFloat(), safe.getTop(dens).toFloat(), safe.getRight(dens, dir).toFloat(), safe.getBottom(dens).toFloat(), dens.density) }
-        LaunchedEffect(l, view) { view?.renderer?.layout = l }
+        val cards = (if (phase == WordsPhase.END) 262f else 252f) * l.u * dens.density
+        LaunchedEffect(l, view, phase) { view?.renderer?.let { it.alone = if (phase == WordsPhase.PLAY) null else l.alone(cards); it.layout = l } }
         run?.takeIf { phase == WordsPhase.PLAY }?.let { r ->
             Box(Modifier.fillMaxSize().pointerInput(r, l) { awaitEachGesture {
                 val d = awaitFirstDown(); r.down(WordsLayout.hit(l.bx(d.position.x), l.by(d.position.y), 0.96f)); d.consume(); var x = d.position.x; var y = d.position.y
@@ -196,8 +203,8 @@ fun WordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             } })
             WordsHudLayer(l, hud, onHint = { r.hint() }, onShake = { r.shake() }, onEat = { r.eat() })
         }
-        if (phase != WordsPhase.PLAY) Box(Modifier.fillMaxSize().background(Color(0x59200E06)))
-        val veil by animateFloatAsState(if (seen) 0f else 1f, tween(450), label = "words"); if (veil > 0.004f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Color(0xFF2A150C)))
+        if (phase != WordsPhase.PLAY) Box(Modifier.fillMaxSize().background(Color(0x2E200E06)))
+        val veil by animateFloatAsState(if (seen) 0f else 1f, tween(450), label = "words"); if (veil > 0.004f) Image(painterResource(if (l.wide) R.drawable.words_bakery_wide else R.drawable.words_bakery_tall), null, Modifier.fillMaxSize().graphicsLayer { alpha = veil }, contentScale = ContentScale.Crop, colorFilter = ColorFilter.tint(Color(0xFF8E7B70), BlendMode.Modulate))
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
