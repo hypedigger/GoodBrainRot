@@ -896,6 +896,82 @@ cross-faded into seamless loops; some effects are layered from two sources.
 | `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
 | `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
 
+## Slingshot game sounds (Freesound recordings via FSD50K, VSCO 2)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
+Sound effects of Badaboum Pastèque (`res/raw/sfx_sl_*.ogg`), made by `scripts/make_sling_sounds.py`: real recordings
+trimmed, pitched, layered, limited and loudness-matched, mono Ogg Vorbis. The clips come from the FSD50K dataset
+(Eduardo Fonseca et al., Universitat Pompeu Fabra), which redistributes them each under its own licence; only
+CC0 and CC BY 3.0 clips are used.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_sl_pull*.ogg`, `sfx_sl_taut*.ogg` | [Balloon_Creak_Long_Twist_2.wav](https://freesound.org/s/234178/) | Terhen | CC BY 3.0 |
+| `sfx_sl_pull*.ogg` | [Balloon_Creak_Long_Twist_5.wav](https://freesound.org/s/234204/) | Terhen | CC BY 3.0 |
+| `sfx_sl_rub*.ogg` | [Balloon_Creak_Short_Twist_Multiple_4.wav](https://freesound.org/s/234195/) | Terhen | CC BY 3.0 |
+| `sfx_sl_pop*.ogg` | [Balloon_Burst_Pop_2.wav](https://freesound.org/s/234172/) | Terhen | CC BY 3.0 |
+| `sfx_sl_taut*.ogg` | [Effect-LeatherSqueak-001.wav](https://freesound.org/s/145034/) | D W | CC BY 3.0 |
+| `sfx_sl_slack*.ogg`, `sfx_sl_throw*.ogg`, `sfx_sl_punch*.ogg` | [Slap 10](https://freesound.org/s/387753/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_air*.ogg`, `sfx_sl_turn*.ogg` | [Torch_Swinging Quickly 1.wav](https://freesound.org/s/426206/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_throw*.ogg`, `sfx_sl_swoosh*.ogg` | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_air*.ogg` | [Fire Torch_Whoosh 2(medium speed).wav](https://freesound.org/s/426209/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_whirl*.ogg`, `sfx_sl_turn*.ogg` | [windwand2.aiff](https://freesound.org/s/336014/) | S. Dedalus | CC BY 3.0 |
+| `sfx_sl_punch*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_grass*.ogg`, `sfx_sl_space*.ogg`, `sfx_sl_bomb*.ogg` | [Concrete block hitting the ground.flac](https://freesound.org/s/93959/) | CGEffex | CC BY 3.0 |
+| `sfx_sl_punch*.ogg`, `sfx_sl_thump*.ogg`, `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_ice*.ogg`, `sfx_sl_softfall*.ogg`, `sfx_sl_grass*.ogg` | [Heavy Impacts](https://freesound.org/s/232358/) | RICHERlandTV | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bomb*.ogg` | [Impacts_Splatter_Pineapple_001.wav](https://freesound.org/s/204026/) | duckduckpony | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_grapes*.ogg` | [squish.wav](https://freesound.org/s/88511/) | GagaMan | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bomb*.ogg` | [walk-mud01.wav](https://freesound.org/s/85604/) | JanKoehl | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_settle*.ogg`, `sfx_sl_grass*.ogg`, `sfx_sl_space*.ogg`, `sfx_sl_drill*.ogg`, `sfx_sl_bounce*.ogg`, `sfx_sl_tap*.ogg` | [Chopping Wood 01](https://freesound.org/s/258040/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_settle*.ogg`, `sfx_sl_tap*.ogg` | [Axe Chopping.wav](https://freesound.org/s/320376/) | yadronoff | CC BY 3.0 |
+| `sfx_sl_rumble*.ogg` | [Falling logs 01](https://freesound.org/s/258042/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_bounce*.ogg` | [sfx-creaks-1.wav](https://freesound.org/s/158199/) | davilca | CC BY 3.0 |
+| `sfx_sl_split*.ogg`, `sfx_sl_bomb*.ogg`, `sfx_sl_drill*.ogg` | [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Chipping Large Ice Block 2.wav](https://freesound.org/s/426204/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Chipping large Ice Block 1.wav](https://freesound.org/s/426205/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, C.wav](https://freesound.org/s/420876/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, B.wav](https://freesound.org/s/420877/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, A.wav](https://freesound.org/s/420878/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_shatter*.ogg` | [amy breaking ice.flac](https://freesound.org/s/28658/) | Corsica_S | CC BY 3.0 |
+| `sfx_sl_icelean*.ogg` | [Crack and Stress.wav](https://freesound.org/s/70112/) | JustinBW | CC BY 3.0 |
+| `sfx_sl_pop*.ogg` | [Balloon Pop](https://freesound.org/s/222373/) | qubodup | CC BY 3.0 |
+| `sfx_sl_dust*.ogg`, `sfx_sl_sand*.ogg` | [Running_Slip_on_Gravel.wav](https://freesound.org/s/138343/) | Tdude9000 | CC BY 3.0 |
+| `sfx_sl_snow*.ogg` | [Snow step 3](https://freesound.org/s/419447/) | Mativve | CC BY 3.0 |
+| `sfx_sl_snow*.ogg` | [snow_9.wav](https://freesound.org/s/269856/) | iujhu | CC BY 3.0 |
+| `sfx_sl_drill*.ogg` | [Electric drill 1](https://freesound.org/s/387694/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_amb*.ogg` | [Woods NL 01 160603_0902.wav](https://freesound.org/s/346933/) | klankbeeld | CC BY 3.0 |
+| `sfx_sl_amb*.ogg` | [surf close 01 Dishoek NL 170510_1137.wav](https://freesound.org/s/392078/) | klankbeeld | CC BY 3.0 |
+| `sfx_sl_pull*.ogg` | [Rubber squeeze 8.wav](https://freesound.org/s/330247/) | Adam_N | CC0 |
+| `sfx_sl_pull*.ogg`, `sfx_sl_slack*.ogg` | [Leather.wav](https://freesound.org/s/127555/) | romulofs | CC0 |
+| `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_E1.wav](https://freesound.org/s/383664/) | pjcohen | CC0 |
+| `sfx_sl_slack*.ogg`, `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_D2.wav](https://freesound.org/s/383645/) | pjcohen | CC0 |
+| `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_C#2.wav](https://freesound.org/s/383635/) | pjcohen | CC0 |
+| `sfx_sl_throw*.ogg` | [Whip Crack Swish](https://freesound.org/s/394099/) | deleted_user_6479820 | CC0 |
+| `sfx_sl_throw*.ogg` | [Arrow Loose and Flyby](https://freesound.org/s/394180/) | saturdaysoundguy | CC0 |
+| `sfx_sl_throw*.ogg`, `sfx_sl_punch*.ogg`, `sfx_sl_pop*.ogg`, `sfx_sl_bomb*.ogg` | [big thud2.wav](https://freesound.org/s/332668/) | Reitanna | CC0 |
+| `sfx_sl_thump*.ogg`, `sfx_sl_softfall*.ogg` | [Body fall_03.wav](https://freesound.org/s/346693/) | Adam_N | CC0 |
+| `sfx_sl_thump*.ogg` | [Body fall_02.wav](https://freesound.org/s/346694/) | Adam_N | CC0 |
+| `sfx_sl_punch*.ogg` | [PUNCH-BOXING-01.wav](https://freesound.org/s/348244/) | newagesoup | CC0 |
+| `sfx_sl_juice*.ogg` | [splat2.ogg](https://freesound.org/s/361030/) | gprosser | CC0 |
+| `sfx_sl_jelly*.ogg`, `sfx_sl_softfall*.ogg`, `sfx_sl_grapes*.ogg` | [Soapy Hands](https://freesound.org/s/178021/) | LampEight | CC0 |
+| `sfx_sl_split*.ogg` | [Wood - Chopping 4](https://freesound.org/s/386222/) | ldezem | CC0 |
+| `sfx_sl_split*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_drill*.ogg` | [Crack of branch 3.wav](https://freesound.org/s/164472/) | Adam_N | CC0 |
+| `sfx_sl_lean*.ogg` | [floorboards creaking](https://freesound.org/s/248258/) | stondi | CC0 |
+| `sfx_sl_lean*.ogg` | [CHAIR,_WOODEN_SQUEAKS2.wav](https://freesound.org/s/159645/) | rightpurdy | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 01.wav](https://freesound.org/s/406073/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg`, `sfx_sl_settle*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 08.wav](https://freesound.org/s/406074/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 06.wav](https://freesound.org/s/406076/) | Anthousai | CC0 |
+| `sfx_sl_icefall*.ogg` | [footsteps - ice 03.wav](https://freesound.org/s/405632/) | Anthousai | CC0 |
+| `sfx_sl_icefall*.ogg` | [footsteps - ice 02.wav](https://freesound.org/s/405633/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Ice cracking](https://freesound.org/s/342546/) | timbreknight | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon-Burst-02-edit.wav](https://freesound.org/s/82110/) | Gniffelbaf | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon-Burst-04-edit.wav](https://freesound.org/s/82114/) | Gniffelbaf | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon_Pop.wav](https://freesound.org/s/403570/) | LamaMakesMusic | CC0 |
+| `sfx_sl_jelly*.ogg`, `sfx_sl_rub*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bounce*.ogg` | [7.wav](https://freesound.org/s/13959/) | adcbicycle | CC0 |
+| `sfx_sl_dust*.ogg`, `sfx_sl_bomb*.ogg` | [Explosion and Rubble/Debris](https://freesound.org/s/132929/) | CkSned | CC0 |
+| `sfx_sl_amb*.ogg` | [Soft Wind Blowing.mp3](https://freesound.org/s/180328/) | Aeonemi | CC0 |
+| `sfx_sl_win.ogg`, `sfx_sl_swell.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (horns, strings, contrabass, harp, timpani) | Versilian Studios | CC0 |
+
 ## Rolling ball game sounds (Kenney CC0 + app instruments)
 
 <!-- app: group=sounds section=arcade dir=raw changes=none -->
