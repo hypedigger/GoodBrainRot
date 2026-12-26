@@ -75,7 +75,7 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
     override fun build() {
         things = DeskThings(sheet.w / PX, sheet.h / PX, PAD)
         val p = Puppet.of(sheet.px, sheet.w, sheet.h, tap)
-        bare = STex.of(sheet.w, sheet.h, if (p == null) sheet.px else IntArray(sheet.w * sheet.h), false); none = STex.of(1, 1, intArrayOf(255 shl 24), false, false)
+        bare = if (p == null) STex.of(sheet.w, sheet.h, sheet.px, false) else STex.of(1, 1, intArrayOf(0), false, false); none = STex.of(1, 1, intArrayOf(255 shl 24), false, false)
         if (p == null) empty = true else cast = Cast(p).also { camX = it.life.x / PX }
     }
 

@@ -49,6 +49,12 @@ class AliveTest {
         val sun = d.puppet(floatArrayOf(90f, 85f))!!; assertTrue(sun.cut.at(90f, 85f) > 0f); assertTrue(sun.cut.at(540f, 520f) < 0f)
     }
 
+    @Test fun `the ground it stands on stays on the sheet, arms wide open do not`() {
+        val d = figure(); d.line(0f, 1160f, 1080f, 1150f, 10f, BROWN); val p = d.puppet()!!
+        assertTrue(p.cut.at(60f, 1160f) < 0f); assertTrue(p.cut.at(540f, 1155f) < 0f); assertTrue(p.cut.at(540f, 520f) > 0f); assertEquals(2, p.legs.size)
+        val wide = figure(); wide.line(130f, 640f, 0f, 700f); wide.line(950f, 400f, 1080f, 300f); assertTrue(wide.puppet()!!.cut.at(60f, 672f) > 0f)
+    }
+
     @Test fun `nothing gets up from an empty sheet or a stray dot`() {
         assertNull(Page().puppet()); assertNull(Page().apply { dot(500f, 500f, 9f, BLUE) }.puppet())
     }

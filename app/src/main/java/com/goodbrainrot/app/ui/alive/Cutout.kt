@@ -134,6 +134,11 @@ internal object Cutter {
         // rien ne reste blanc à l'intérieur : la créature est pleine
         fun solid(from: BooleanArray): BooleanArray { val o = Grid.outside(w, h) { from[it] }; return BooleanArray(n) { !o[it] } }
         var full = solid(body); full = seal(w, h, body, full)
+        // debout sur un sol, l'espace entre les jambes n'est pas un ventre : sans le sol, s'il reste un vrai corps, il se vide
+        val bare = body.clone()
+        fun deep(b: BooleanArray) = Grid.distance(BooleanArray(n) { !b[it] }, w, h).max()
+        if (ground(w, h, bare)) { val f = seal(w, h, bare, solid(bare)); if (deep(f) > 0.5f * deep(full)) full = f }
+        ground(w, h, full)
         // la marge de papier, et les angles rentrants arrondis d'un coup de ciseaux
         val out = Grid.distance(full, w, h); val grown = BooleanArray(n) { out[it] > MARGIN + SLIT }
         val back = Grid.distance(grown, w, h); var cut = solid(BooleanArray(n) { back[it] > SLIT })
@@ -170,6 +175,23 @@ internal object Cutter {
             if (k > top) { top = k; best = p }
         }
         return if (best == 0) null else best
+    }
+
+    /**
+     * Un sol tracé d'un bord à l'autre et qui touche les pieds reste sur la feuille : on l'efface partout où il est seul dans
+     * sa colonne. Rien ne doit pendre dessous (des bras grands ouverts ne sont pas un sol).
+     */
+    private fun ground(w: Int, h: Int, full: BooleanArray): Boolean {
+        val low = IntArray(w) { -1 }; val thick = IntArray(w)
+        for (x in 0 until w) { var y = h - 1; while (y >= 0 && !full[y * w + x]) y--; low[x] = y; while (y >= 0 && full[y * w + x]) { thick[x]++; y-- } }
+        fun reaches(from: Int, to: Int) = (from..to).any { low[it] >= 0 }
+        if (!reaches(RIM, RIM + 5) || !reaches(w - RIM - 6, w - RIM - 1)) return false
+        val thin = (0 until w).filter { low[it] >= 0 && thick[it] <= 16 }; if (thin.size < 0.30f * w) return false
+        val line = thin.map { low[it] }.sorted()[thin.size / 2]; if (low.max() > line + 18) return false
+        // (là où il est plus épais, il se confond avec le trait du dessin : ce trait reste)
+        val sides = thin.filter { it < 0.15f * w || it > 0.85f * w }.map { thick[it] }.sorted(); val most = (sides.getOrElse(sides.size / 2) { 16 }) * 1.4f + 1f
+        for (x in thin) if (low[x] >= line - 18 && thick[x] <= most) for (y in low[x] - thick[x] + 1..low[x]) full[y * w + x] = false
+        return true
     }
 
     /** Un chapeau, une main ou des cheveux dessinés juste à côté viennent avec  : le papier entre les deux les relie. */
