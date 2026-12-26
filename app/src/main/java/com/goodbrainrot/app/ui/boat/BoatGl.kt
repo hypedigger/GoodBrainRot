@@ -79,9 +79,13 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
 
         /** Ce qui dépend du circuit : décor, carte du relief, vie marine. */
         class Place(val course: BoatCourse) {
-            val scenery = BoatChunks(BoatMeshes.scenery())
+            val scenery: BoatChunks
+            /** Relief vu de dessus : ombres portées et reflets des berges. */
+            val relief: ByteArray
+            init { val mesh = BoatMeshes.scenery(); relief = BoatMaps.relief(mesh, course.look.sun); scenery = BoatChunks(mesh) }
             val ground = BoatMaps.ground()
-            val sea = BoatSeaLife.small()
+            // (la vie sous-marine appartient au lagon)
+            val sea = if (course === BoatCourses.LAGOON) BoatSeaLife.small() else FloatArray(0)
         }
 
         /**
@@ -92,40 +96,45 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             if (place?.course === c) return
             place = null
             Thread({
-                detailPixels.size; boatData.size; starData.size; boltData.size; sphereData.size; whaleData.size
-                synchronized(BoatTrack) { if (BoatTrack.course === c && place?.course !== c) { BoatTrack.ensure(); BoatPickups.ensure(); place = Place(c) } }
+                detailPixels.size; boatData.size; starData.size; boltData.size; sphereData.size; whaleData.size; BoatProps.meshes.size
+                synchronized(BoatTrack) { if (BoatTrack.course === c && place?.course !== c) { BoatTrack.ensure(); BoatPickups.ensure(); BoatItems.ensure(); place = Place(c) } }
             }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
         }
-        val SUN = floatArrayOf(0.58f, 0.62f, 0.52f).also { val l = sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); it[0] /= l; it[1] /= l; it[2] /= l }
     }
 
+    /** Lumière du circuit : écrite dans les shaders quand on les compile. */
+    private val course = BoatTrack.course
+    private val look = course.look
     private var viewW = 1; private var viewH = 1
     private var fbW = 1; private var fbH = 1
     private var sceneFbo = 0; private var sceneTex = 0; private var sceneDepth = 0
     private val foamFbo = IntArray(2); private val foamTex = IntArray(2)
     private var foamSrc = 0; private var foamOx = 0f; private var foamOz = 0f; private var foamInit = false
-    private var detailTex = 0; private var groundTex = 0
+    private var detailTex = 0; private var groundTex = 0; private var reliefTex = 0; private var fanVbo = 0; private var fanCount = 0
     private var waterVbo = 0; private var waterIbo = 0; private var waterCount = 0
     private var sceneryVbo = 0; private var sceneryCount = 0
     private var boatVbo = 0; private var boatCount = 0
     private var starVbo = 0; private var starCount = 0; private var boltVbo = 0; private var boltCount = 0; private var sphereVbo = 0; private var sphereCount = 0
     private var quadVbo = 0
+    private val propVbo = IntArray(BoatProps.COUNT); private val propCount = IntArray(BoatProps.COUNT); private val shade = FloatArray(16)
     private var seaVbo = 0; private var seaCount = 0; private var whaleVbo = 0; private var whaleCount = 0
 
     // programmes et emplacements
     private var pWater = 0; private var wPos = 0; private var wVP = 0; private var wCamXZ = 0; private var wRight = 0; private var wFwd = 0
-    private var wTime = 0; private var wDetail = 0; private var wGround = 0; private var wFoam = 0; private var wCam = 0; private var wSun = 0
+    private var wTime = 0; private var wDetail = 0; private var wGround = 0; private var wFoam = 0; private var wCam = 0; private var wRelief = 0
+    /** Eau avec le reflet des berges ; l'autre, plus légère, prend le relais quand l'appareil peine. */
+    private var rich = true; private var pRich = 0; private var pPlain = 0
     private var wGMap = 0; private var wFMap = 0; private var wBoat = 0
     private var pSky = 0; private var sPos = 0; private var sRight = 0; private var sUp = 0; private var sFwd = 0; private var sTan = 0
-    private var sDetail = 0; private var sTime = 0; private var sSun = 0; private var sShift = 0
+    private var sDetail = 0; private var sTime = 0; private var sShift = 0
     private var pLit = 0; private var lPos = 0; private var lNrm = 0; private var lCol = 0; private var lAnc = 0; private var lVP = 0
-    private var lModel = 0; private var lTime = 0; private var lSun = 0; private var lCam = 0; private var lMat = 0; private var lGlow = 0
+    private var lModel = 0; private var lTime = 0; private var lDetail = 0; private var lRelief = 0; private var lGMap = 0; private var lCam = 0; private var lMat = 0; private var lGlow = 0
     private var pBub = 0; private var buPos = 0; private var buVP = 0; private var buBub = 0; private var buCam = 0; private var buSun = 0; private var buTime = 0; private var buFade = 0
     private var pPart = 0; private var ptPos = 0; private var ptSize = 0; private var ptCol = 0; private var ptVP = 0; private var ptPx = 0; private var ptKs = 0; private var ptDetail = 0
     private var pFade = 0; private var fPos = 0; private var fTex = 0; private var fShift = 0; private var fPar = 0; private var fTexel = 0
     private var pStamp = 0; private var stPos = 0; private var stUv = 0; private var stPar = 0
     private var pSea = 0; private var sePos = 0; private var seNrm = 0; private var seCol = 0; private var seOrb = 0; private var seMov = 0
-    private var seVP = 0; private var seWhale = 0; private var seTime = 0; private var seSun = 0; private var seCam = 0; private var seUnder = 0; private var seDetail = 0
+    private var seVP = 0; private var seWhale = 0; private var seTime = 0; private var seCam = 0; private var seUnder = 0; private var seDetail = 0
     private val whalePose = FloatArray(5); private val whaleM = FloatArray(32)
     private var pBlit = 0; private var bPos = 0; private var bTex = 0; private var bDetail = 0; private var bFx = 0; private var bTint = 0; private var bAspect = 0; private var bCenter = 0
 
@@ -159,12 +168,15 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         scenery = pl.scenery
         loader.add { detailTex = buildDetail() }
         loader.add { groundTex = buildGround(pl.ground) }
+        loader.add { reliefTex = buildRelief(pl.relief) }
+        loader.add { val d = BoatFleet.fan(); fanVbo = packedVbo(BoatMeshBuilder.packed(d)); fanCount = d.size / BoatMeshBuilder.STRIDE }
         loader.add { buildWater() }
         // (le décor est gros : par morceaux)
         val all = pl.scenery.data.capacity(); val part = 2 shl 20
         loader.add { sceneryVbo = emptyVbo(all); sceneryCount = pl.scenery.vertices }
         for (at in 0 until all step part) loader.add { fill(sceneryVbo, pl.scenery.data, at, min(part, all - at)) }
         loader.add { boatVbo = packedVbo(BoatMeshBuilder.packed(boatData)); boatCount = boatData.size / BoatMeshBuilder.STRIDE }
+        for (k in 0 until BoatProps.COUNT) loader.add { val d = BoatProps.meshes[k]; propVbo[k] = packedVbo(BoatMeshBuilder.packed(d)); propCount[k] = d.size / BoatMeshBuilder.STRIDE }
         loader.add { starVbo = packedVbo(BoatMeshBuilder.packed(starData)); starCount = starData.size / BoatMeshBuilder.STRIDE }
         loader.add { boltVbo = packedVbo(BoatMeshBuilder.packed(boltData)); boltCount = boltData.size / BoatMeshBuilder.STRIDE }
         loader.add { sphereVbo = packedVbo(BoatMeshBuilder.packed(sphereData)); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE }
@@ -194,22 +206,28 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     private fun u(p: Int, n: String) = GLES20.glGetUniformLocation(p, n)
     private fun a(p: Int, n: String) = GLES20.glGetAttribLocation(p, n)
 
+    /** Prend l'eau riche ou légère, et relit ses emplacements. */
+    private fun waterProgram() {
+        pWater = if (rich) pRich else pPlain
+        wPos = a(pWater, "aLocal"); wVP = u(pWater, "uVP"); wCamXZ = u(pWater, "uCamXZ"); wRight = u(pWater, "uRight"); wFwd = u(pWater, "uFwd")
+        wTime = u(pWater, "uTime"); wDetail = u(pWater, "uDetail"); wGround = u(pWater, "uGround"); wFoam = u(pWater, "uFoam"); wCam = u(pWater, "uCam")
+        wRelief = u(pWater, "uRelief"); wGMap = u(pWater, "uGMap"); wFMap = u(pWater, "uFMap"); wBoat = u(pWater, "uBoat")
+    }
+
     private fun programs() {
         loader.add {
-            pWater = link(BoatShaders.waterVs(), BoatShaders.WATER_FS)
-            wPos = a(pWater, "aLocal"); wVP = u(pWater, "uVP"); wCamXZ = u(pWater, "uCamXZ"); wRight = u(pWater, "uRight"); wFwd = u(pWater, "uFwd")
-            wTime = u(pWater, "uTime"); wDetail = u(pWater, "uDetail"); wGround = u(pWater, "uGround"); wFoam = u(pWater, "uFoam"); wCam = u(pWater, "uCam")
-            wSun = u(pWater, "uSun"); wGMap = u(pWater, "uGMap"); wFMap = u(pWater, "uFMap"); wBoat = u(pWater, "uBoat")
+            pRich = link(BoatShaders.waterVs(look), BoatShaders.waterFs(look, true))
         }
+        loader.add { pPlain = link(BoatShaders.waterVs(look), BoatShaders.waterFs(look, false)); rich = true; waterProgram() }
         loader.add {
-            pSky = link(BoatShaders.SKY_VS, BoatShaders.SKY_FS)
+            pSky = link(BoatShaders.SKY_VS, BoatShaders.skyFs(look))
             sPos = a(pSky, "aPos"); sRight = u(pSky, "uRightV"); sUp = u(pSky, "uUpV"); sFwd = u(pSky, "uFwdV"); sTan = u(pSky, "uTan")
-            sDetail = u(pSky, "uDetail"); sTime = u(pSky, "uTime"); sSun = u(pSky, "uSun"); sShift = u(pSky, "uShift")
+            sDetail = u(pSky, "uDetail"); sTime = u(pSky, "uTime"); sShift = u(pSky, "uShift")
         }
         loader.add {
-            pLit = link(BoatShaders.litVs(), BoatShaders.LIT_FS)
+            pLit = link(BoatShaders.litVs(look), BoatShaders.litFs(look))
             lPos = a(pLit, "aPos"); lNrm = a(pLit, "aNrm"); lCol = a(pLit, "aCol"); lAnc = a(pLit, "aAnc"); lVP = u(pLit, "uVP")
-            lModel = u(pLit, "uModel"); lTime = u(pLit, "uTime"); lSun = u(pLit, "uSun"); lCam = u(pLit, "uCam"); lMat = u(pLit, "uMat"); lGlow = u(pLit, "uGlow")
+            lModel = u(pLit, "uModel"); lTime = u(pLit, "uTime"); lDetail = u(pLit, "uDetail"); lRelief = u(pLit, "uRelief"); lGMap = u(pLit, "uGMap"); lCam = u(pLit, "uCam"); lMat = u(pLit, "uMat"); lGlow = u(pLit, "uGlow")
         }
         loader.add {
             pBub = link(BoatShaders.BUBBLE_VS, BoatShaders.BUBBLE_FS)
@@ -228,9 +246,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             stPos = a(pStamp, "aPos"); stUv = a(pStamp, "aUv"); stPar = a(pStamp, "aPar")
         }
         loader.add {
-            pSea = link(BoatShaders.SEA_VS, BoatShaders.SEA_FS)
+            pSea = link(BoatShaders.SEA_VS, BoatShaders.seaFs(look))
             sePos = a(pSea, "aPos"); seNrm = a(pSea, "aNrm"); seCol = a(pSea, "aCol"); seOrb = a(pSea, "aOrb"); seMov = a(pSea, "aMov")
-            seVP = u(pSea, "uVP"); seWhale = u(pSea, "uWhale"); seTime = u(pSea, "uTime"); seSun = u(pSea, "uSun"); seCam = u(pSea, "uCam"); seUnder = u(pSea, "uUnder"); seDetail = u(pSea, "uDetail")
+            seVP = u(pSea, "uVP"); seWhale = u(pSea, "uWhale"); seTime = u(pSea, "uTime"); seCam = u(pSea, "uCam"); seUnder = u(pSea, "uUnder"); seDetail = u(pSea, "uDetail")
         }
         loader.add {
             pBlit = link(BoatShaders.QUAD_VS, BoatShaders.BLIT_FS)
@@ -328,6 +346,17 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         return tex(BoatTrack.MAP_N, buf, false, false)
     }
 
+    /** Relief : deux octets par case (altitude de l'ombre, hauteur du sol). */
+    private fun buildRelief(px: ByteArray): Int {
+        val buf = ByteBuffer.allocateDirect(px.size); buf.put(px).position(0)
+        val id = IntArray(1); GLES20.glGenTextures(1, id, 0); val n = BoatTrack.MAP_N
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id[0])
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_LUMINANCE_ALPHA, n, n, 0, GLES20.GL_LUMINANCE_ALPHA, GLES20.GL_UNSIGNED_BYTE, buf)
+        for (w in intArrayOf(GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_TEXTURE_WRAP_T)) GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, w, GLES20.GL_CLAMP_TO_EDGE)
+        for (f in intArrayOf(GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_TEXTURE_MIN_FILTER)) GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, f, GLES20.GL_LINEAR)
+        return id[0]
+    }
+
     private fun buildFoam() {
         GLES20.glGenFramebuffers(2, foamFbo, 0)
         for (i in 0 until 2) {
@@ -420,6 +449,8 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         val slow = slowN >= 6; val fast = fastN == 8
         workAcc = 0f; workN = 0; slowN = 0; fastN = 0
         if (forced > 0f || sceneFbo == 0 || skip) { skip = false; return }
+        // (d'abord le reflet des berges, ensuite seulement la finesse de l'image)
+        if (slow && rich) { rich = false; waterProgram(); skip = true; return }
         if (slow && scale > 0.5f) scale = max(0.5f, scale - 0.125f)
         else if (fast && scale < startScale && ups < 2) { scale = min(startScale, scale + 0.125f); ups++ }
         else return
@@ -437,7 +468,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glDepthFunc(GLES20.GL_LEQUAL); GLES20.glDepthMask(true)
         GLES20.glDisable(GLES20.GL_BLEND)
         // (alpha 0 : la passe sous-marine y écrit la part de chaque pixel qui transparaît à travers l'eau)
-        GLES20.glClearColor(0.76f, 0.91f, 0.98f, 0f)
+        GLES20.glClearColor(look.fog[0], look.fog[1], look.fog[2], 0f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
         // caméra
@@ -461,17 +492,19 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         val th = tan(fovy * PI.toFloat() / 360f)
 
         // --- la vie sous l'eau d'abord, puis on oublie sa profondeur : l'eau la recouvrira en transparence
-        seaLife(true, fx, fz)
+        if (course === BoatCourses.LAGOON) seaLife(true, fx, fz)
         GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
 
         // --- décor puis bateau
         GLES20.glUseProgram(pLit)
         GLES20.glUniformMatrix4fv(lVP, 1, false, vp, 0)
         GLES20.glUniform1f(lTime, w.time)
-        GLES20.glUniform3f(lSun, SUN[0], SUN[1], SUN[2])
+        GLES20.glUniform4f(lGMap, BoatTrack.mapX0, BoatTrack.mapZ0, 1f / BoatTrack.mapSize, 0f)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE3); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, reliefTex); GLES20.glUniform1i(lRelief, 3)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(lDetail, 0)
         GLES20.glUniform3f(lCam, w.camX, w.camY, w.camZ)
         GLES20.glUniformMatrix4fv(lModel, 1, false, ident, 0)
-        GLES20.glUniform2f(lMat, 0.10f, 1f)
+        GLES20.glUniform2f(lMat, 0f, 1f)
         GLES20.glUniform3f(lGlow, 0f, 0f, 0f)
         sceneryDraw()
         Matrix.setIdentityM(model, 0)
@@ -482,6 +515,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniformMatrix4fv(lModel, 1, false, model, 0)
         GLES20.glUniform2f(lMat, 0.55f, 0f)
         litMesh(boatVbo, boatCount)
+        w.race?.let { race(it, fx, fz) }
         pickups(fx, fz)
         GLES20.glDisableVertexAttribArray(lPos); GLES20.glDisableVertexAttribArray(lNrm); GLES20.glDisableVertexAttribArray(lCol); GLES20.glDisableVertexAttribArray(lAnc)
 
@@ -493,13 +527,15 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniform2f(wFwd, rz, -rx)
         GLES20.glUniform1f(wTime, w.time)
         GLES20.glUniform3f(wCam, w.camX, w.camY, w.camZ)
-        GLES20.glUniform3f(wSun, SUN[0], SUN[1], SUN[2])
         GLES20.glUniform4f(wGMap, BoatTrack.mapX0, BoatTrack.mapZ0, 1f / BoatTrack.mapSize, 0f)
         GLES20.glUniform4f(wFMap, foamOx, foamOz, 1f / FOAM_SIZE, 0f)
-        GLES20.glUniform4f(wBoat, w.x, w.z, if (w.airborne) 0.55f else 1f, 0f)
+        shade.fill(0f); shade[0] = w.x; shade[1] = w.z; shade[2] = if (w.airborne) 0.55f else 1f
+        w.race?.rivals?.let { rs -> for (k in rs.indices) { val r = rs[k]; shade[k * 4 + 4] = r.x; shade[k * 4 + 5] = r.z; shade[k * 4 + 6] = if (r.airborne) 0.55f else 1f } }
+        GLES20.glUniform4fv(wBoat, 4, shade, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(wDetail, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, groundTex); GLES20.glUniform1i(wGround, 1)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE2); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, foamTex[foamSrc]); GLES20.glUniform1i(wFoam, 2)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE3); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, reliefTex); GLES20.glUniform1i(wRelief, 3)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, waterVbo)
         GLES20.glEnableVertexAttribArray(wPos)
@@ -512,14 +548,14 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, 0)
         GLES20.glDisableVertexAttribArray(wPos)
         // dos et queue des baleines qui sortent de l'eau
-        seaLife(false, fx, fz)
+        if (course === BoatCourses.LAGOON) seaLife(false, fx, fz)
 
         // --- ciel, tout au fond
         GLES20.glUseProgram(pSky)
         GLES20.glUniform3f(sRight, r2x, r2y, r2z); GLES20.glUniform3f(sUp, ux, uy, uz); GLES20.glUniform3f(sFwd, fx, fy, fz)
         GLES20.glUniform2f(sTan, th * aspect, th)
         GLES20.glUniform2f(sShift, curSx, curSy)
-        GLES20.glUniform1f(sTime, w.time); GLES20.glUniform3f(sSun, SUN[0], SUN[1], SUN[2])
+        GLES20.glUniform1f(sTime, w.time)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(sDetail, 0)
         GLES20.glDepthMask(false)
         quad(sPos)
@@ -542,6 +578,79 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             GLES20.glUniform1f(bAspect, viewW.toFloat() / viewH)
             GLES20.glUniform2f(bCenter, 0.5f + curSx * 0.5f, 0.42f + curSy * 0.5f)
             quad(bPos)
+        }
+    }
+
+    // ------------------------------------------------------------------ la course
+    private val hull = FloatArray(16); private val part = FloatArray(16); private val local = FloatArray(16)
+    private fun prop(k: Int, m: FloatArray) { GLES20.glUniformMatrix4fv(lModel, 1, false, m, 0); litMesh(propVbo[k], propCount[k]) }
+
+    /** Adversaires, caisses et bonus en cours (programme éclairé déjà actif ; [model] : la pose du bateau de l'enfant). */
+    private fun race(race: BoatRace, fx: Float, fz: Float) {
+        val w = world; val t = w.time
+        System.arraycopy(model, 0, hull, 0, 16); gear(race.me, t)
+        for (r in race.rivals) {
+            val dx = r.x - w.camX; val dz = r.z - w.camZ
+            // (juste contre la caméra, il boucherait la vue)
+            if (dx * dx + dz * dz < 3f * 3f || !visible(r.x, r.z, fx, fz, 420f)) continue
+            Matrix.setIdentityM(hull, 0); Matrix.translateM(hull, 0, r.x, r.y + 0.07f, r.z)
+            Matrix.rotateM(hull, 0, r.yaw * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(hull, 0, -r.pitch * 57.29578f, 1f, 0f, 0f); Matrix.rotateM(hull, 0, r.roll * 57.29578f, 0f, 0f, 1f)
+            GLES20.glUniform2f(lMat, 0.40f, 0f); prop(r.number, hull)
+            // l'hélice de l'aéroglisseur, plus vive en plein élan
+            if (r.number == 0) {
+                Matrix.translateM(part, 0, hull, 0, 0f, BoatFleet.FAN_Y, BoatFleet.FAN_Z); Matrix.rotateM(part, 0, (t * 1100f) % 360f, 0f, 0f, 1f)
+                GLES20.glUniformMatrix4fv(lModel, 1, false, part, 0); litMesh(fanVbo, fanCount)
+            }
+            gear(r, t)
+        }
+        GLES20.glUniform2f(lMat, 0.12f, 0f)
+        for (k in 0 until BoatItems.n) {
+            val back = race.crateWait[k]; if (back > 0.35f) continue
+            val x = BoatItems.cx[k]; val z = BoatItems.cz[k]; if (!visible(x, z, fx, fz, 190f)) continue
+            val s = 1f - back / 0.35f
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, BoatWaves.height(x, z, t) * 0.95f + 0.22f, z)
+            Matrix.rotateM(part, 0, 6f * sin(t * 1.5f + k), 0f, 0f, 1f); Matrix.rotateM(part, 0, t * 26f + k * 37f, 0f, 1f, 0f); Matrix.scaleM(part, 0, s * 1.12f, s * 1.12f, s * 1.12f)
+            prop(BoatProps.CRATE, part)
+        }
+        for (k in 0 until BoatItems.SOAP_MAX) {
+            val left = race.soapT[k]; if (left <= 0f || !visible(race.soapX[k], race.soapZ[k], fx, fz, 190f)) continue
+            val s = min(1f, min((BoatItems.SOAP_T - left) * 4f + 0.2f, left * 1.5f)) * (1f + 0.03f * sin(t * 3f + k))
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, race.soapX[k], BoatWaves.height(race.soapX[k], race.soapZ[k], t) - 0.02f, race.soapZ[k]); Matrix.scaleM(part, 0, s, s, s)
+            prop(BoatProps.SUDS, part)
+        }
+        GLES20.glUniform2f(lMat, 0.45f, 0f)
+        for (k in 0 until BoatItems.WAVE_MAX) {
+            val left = race.waveT[k]; if (left <= 0f) continue
+            val i = BoatTrack.at(race.waveM[k]); val x = BoatTrack.px[i] - BoatTrack.tz[i] * race.waveLat[k]; val z = BoatTrack.pz[i] + BoatTrack.tx[i] * race.waveLat[k]
+            val s = min(1f, min((BoatItems.WAVE_T - left) * 3f, left * 2f))
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, 0.05f, z); Matrix.rotateM(part, 0, BoatTrack.heading(i) * 57.29578f, 0f, 1f, 0f); Matrix.scaleM(part, 0, 1f, max(s, 0.05f), 1f)
+            prop(BoatProps.WAVE, part)
+        }
+    }
+
+    /** Ce qu'un bateau porte en ce moment : grande bouée, ventilateur, dauphins ([hull] : sa pose). */
+    private fun gear(b: BoatRacer, t: Float) {
+        GLES20.glUniform2f(lMat, 0.22f, 0f)
+        if (b.shield > 0f && (b.shield > 1.5f || (b.shield * 7f).toInt() % 2 == 0)) {
+            val s = min(1f, (BoatItems.RING_T - b.shield) * 5f + 0.3f)
+            Matrix.translateM(part, 0, hull, 0, 0f, 0.20f, 0.05f); Matrix.scaleM(part, 0, s, s, s); prop(BoatProps.FLOAT, part)
+        }
+        if (b.fan > 0f) {
+            val s = min(1f, min((BoatItems.FAN_T - b.fan) * 6f + 0.2f, b.fan * 5f))
+            Matrix.translateM(part, 0, hull, 0, 0f, 1.42f, -1.02f); Matrix.scaleM(part, 0, s, s, s); prop(BoatProps.STAND, part)
+            Matrix.rotateM(part, 0, (t * 1300f) % 360f, 0f, 0f, 1f); prop(BoatProps.BLADES, part)
+        }
+        if (b.tow > 0f) for (e in -1..1 step 2) {
+            // ils bondent en cadence devant l'étrave, dans l'axe de la route
+            val u = t * 5.2f + (if (e > 0) 1.3f else 0f); val h = sin(u); val go = min(1f, min((BoatItems.TOW_T - b.tow) * 3f, b.tow * 3f))
+            val fx = sin(b.vHead); val fz = cos(b.vHead); val ahead = 2.6f + 3.2f * go; val side = 1.25f * e
+            val x = b.x + fx * ahead - fz * side; val z = b.z + fz * ahead + fx * side; val y = BoatWaves.height(x, z, t) - 0.30f + 0.85f * h
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, y, z); Matrix.rotateM(part, 0, b.vHead * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(part, 0, -34f * cos(u), 1f, 0f, 0f)
+            prop(BoatProps.DOLPHIN, part)
+            // la corde, de l'étrave au dauphin
+            val ax = b.x + fx * 1.7f; val az = b.z + fz * 1.7f; val ay = BoatWaves.height(b.x, b.z, t) + 0.75f; val dx = x - ax; val dy = y + 0.25f - ay; val dz = z - az; val l = max(sqrt(dx * dx + dy * dy + dz * dz), 0.1f)
+            Matrix.setIdentityM(local, 0); Matrix.translateM(local, 0, ax, ay, az); Matrix.rotateM(local, 0, kotlin.math.atan2(dx, dz) * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(local, 0, -kotlin.math.asin(dy / l) * 57.29578f, 1f, 0f, 0f); Matrix.scaleM(local, 0, 1f, 1f, l)
+            prop(BoatProps.ROPE, local)
         }
     }
 
@@ -606,7 +715,6 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUseProgram(pSea)
         GLES20.glUniformMatrix4fv(seVP, 1, false, vp, 0)
         GLES20.glUniform1f(seTime, t)
-        GLES20.glUniform3f(seSun, SUN[0], SUN[1], SUN[2])
         GLES20.glUniform3f(seCam, w.camX, w.camY, w.camZ)
         GLES20.glUniform1f(seUnder, if (under) 1f else 0f)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(seDetail, 0)
@@ -664,7 +772,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
                 GLES20.glUseProgram(pBub)
                 GLES20.glUniformMatrix4fv(buVP, 1, false, vp, 0)
                 GLES20.glUniform3f(buCam, w.camX, w.camY, w.camZ)
-                GLES20.glUniform3f(buSun, SUN[0], SUN[1], SUN[2])
+                GLES20.glUniform3f(buSun, look.sun[0], look.sun[1], look.sun[2])
                 GLES20.glUniform1f(buTime, t)
                 GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
                 GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, sphereVbo)

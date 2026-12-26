@@ -26,10 +26,13 @@ import kotlin.math.sin
 // Tout tourne sur le fil OpenGL (step appelé une fois par image) ; l'écran ne fait qu'écrire [input] et
 // lire quelques champs @Volatile pour l'affichage. Aucune allocation par image.
 // ===========================================================================
-internal class BoatWorld {
+internal class BoatWorld(
+    /** La course en cours ; sans elle, on navigue seul (tests, réglages). */
+    val race: BoatRace? = null
+) {
     companion object {
         const val MAXP = 2000
-        const val MAXS = 240
+        const val MAXS = 420
         const val MAXW = 120
         /** Couleurs des paliers de turbo (0 = pas encore chargé) : blanc, vert citron, or, rose vif. */
         val LEVEL_COL = floatArrayOf(1f, 1f, 1f, 0.55f, 1f, 0.35f, 1f, 0.84f, 0.18f, 1f, 0.36f, 0.80f)
@@ -49,6 +52,16 @@ internal class BoatWorld {
     @Volatile var paused = false
     /** Demande de remise au départ (posée par l'écran, appliquée par le fil de rendu). */
     @Volatile var resetRequested = false
+    /** Le gros bouton du bonus vient d'être touché. */
+    @Volatile var useRequested = false
+    /** Course finie : le bateau continue tout seul, en douceur. */
+    val coasting: Boolean get() = race != null && race.result > 0
+    /** Secondes avant le départ (0 : parti) et palier du départ canon obtenu. */
+    @Volatile var startLeft = 0f; private set
+    @Volatile var startLevel = 0; private set
+    /** Incrémenté chaque fois qu'on se sert d'un bonus. */
+    @Volatile var usedItem = 0; private set
+    private var heldBefore = false; private var lampsLit = 0; private var itemAuto = 0f
     var time = 0f; private set
 
     // --- bateau -----------------------------------------------------------------
@@ -80,6 +93,8 @@ internal class BoatWorld {
     private var tauCur = 0.1f
     private var idx = 0
     private var startT = 1.4f
+    /** Vrai tant que l'enfant n'a pas choisi son allure : les bateaux attendent sur la grille, feux éteints. */
+    @Volatile var waiting = false
     /** Éclair de passage de palier (1 → 0). */
     var flash = 0f; private set
     var flashLevel = 0; private set
@@ -157,6 +172,8 @@ internal class BoatWorld {
 
     init { BoatTrack.ensure(); BoatPickups.ensure(); reset() }
 
+    private fun startTime() = if (race != null) BoatRace.START_T else 1.4f
+
     /** Remet toutes les étoiles sur l'eau (départ et chaque nouveau tour). */
     private fun respawnStars() {
         for (i in 0 until BoatPickups.STAR_MAX) { starOn[i] = i < pk.starN; starPopT[i] = -9f }
@@ -172,10 +189,15 @@ internal class BoatWorld {
         x = BoatTrack.px[0]; z = BoatTrack.pz[0]
         sHead = BoatTrack.heading(0); vHead = sHead; slew = 0f; slewV = 0f; yaw = sHead
         speed = 0f; hopU = -1f; hopY = 0f; driftDir = 0; driftT = 0f; level = 0; charge = 0f; steerIn = 0f; autoDrift = false
-        boostLeft = 0f; boost = 0f; startT = 1.4f; lap = 0; lapTime = 0f; lastLap = 0f
+        boostLeft = 0f; boost = 0f; startT = startTime(); lap = 0; lapTime = 0f; lastLap = 0f
         cp1 = false; cp2 = false; prevProg = 0f; camInit = false
         for (i in 0 until MAXP) pTtl[i] = 0f
         for (i in 0 until MAXW) wAge[i] = 99f
+        startLevel = 0; heldBefore = false; lampsLit = 0; usedItem = 0; useRequested = false; itemAuto = 0f; startLeft = startT
+        if (race != null) {
+            race.reset()
+            x = race.me.x; z = race.me.z; idx = race.me.idx; sHead = race.me.vHead; vHead = sHead; yaw = sHead; prevProg = idx.toFloat() / BoatTrack.n
+        }
     }
 
     private fun rf(): Float = rnd.nextFloat()
@@ -200,12 +222,21 @@ internal class BoatWorld {
         val driftOnly = tu.driftOnly
         // manette : le bouton Glisser seul décide de la glissade, la croix de son côté puis de son arc (le pilote auto s'en sert aussi)
         val pad = tu.scheme == BoatTuning.PAD
-        var want = if (!tu.autopilot) input else if (pad) autopilotPad(dt) else autopilot(driftOnly)
+        val auto = tu.autopilot || coasting
+        var want = if (!auto) input else if (pad) autopilotPad(dt) else autopilot(driftOnly)
         // glisse seule : tout appui est une glissade ; sinon le double tape tenu, ou le bouton Glisser de la manette
-        val wantDrift = driftOnly || (if (tu.autopilot) autoDrift else inputDrift)
+        val wantDrift = driftOnly || (if (auto) autoDrift else inputDrift)
         // (pilote auto : ce qu'il « appuie », pour que la manette à l'écran le montre)
         if (tu.autopilot) { autoShowSide = want; autoShowDrift = autoDrift } else if (autoShowSide != 0 || autoShowDrift) { autoShowSide = 0; autoShowDrift = false }
-        if (startT > 0f) { startT -= dt; want = 0; if (startT <= 0f) BoatSound.go() }
+        if (startT > 0f) {
+            if (race != null && !waiting) startTrick(if (pad) inputDrift else input != 0)
+            if (!waiting) startT -= dt; want = 0
+            if (startT <= 0f) {
+                BoatSound.go(); if (race != null) { race.go(); driftArmed = true }
+                if (startLevel > 0) { turbo(startLevel); burst(x, 0.3f, z, 60, 4f, 4f, startLevel) }
+            }
+            startLeft = max(0f, startT)
+        }
         regrip -= dt; bumpCd -= dt
 
         // --- dérapage : relâcher déclenche le turbo, appuyer lance le petit saut
@@ -278,6 +309,12 @@ internal class BoatWorld {
                 omega = omega * (1f - st) - steerIn * rate
             }
         }
+        // les dauphins tirent le bateau dans le chenal ; la croix garde son mot à dire
+        val tow = race != null && race.me.tow > 0f
+        if (tow && driftDir == 0) {
+            val la = (idx + ((9f + speed * 0.5f) / BoatTrack.STEP).toInt()) % n
+            omega = omega * 0.6f + (wrap(atan2(BoatTrack.px[la] - x, BoatTrack.pz[la] - z) - vHead) * 2.6f).coerceIn(-1.3f, 1.3f)
+        }
         // jamais à contresens : au-delà de ~105° d'écart au chenal, le bateau revient de lui-même
         val off = wrap(sHead - th)
         if (abs(off) > 1.85f) {
@@ -303,12 +340,15 @@ internal class BoatWorld {
             boost = if (boostLeft > 0f) boostAmp * min(1f, boostLeft / boostDur * 2.4f) else 0f
         } else boost = 0f
         // (virage normal serré : légère perte de vitesse, jusqu'à 6 %)
-        val target = if (startT > 0f) 0f else cruise * (1f - 0.42f * sand) * (1f + boost * tu.boostK) * (1f - 0.06f * abs(steerIn))
+        val held = if (race == null) 1f else if (coasting) 0.62f else (if (race.me.wobble > 0f) 0.80f else 1f) * (if (race.me.slow > 0f) 0.84f else 1f)
+        val target = if (startT > 0f) 0f else held * cruise * (1f - 0.42f * sand) * (1f + boost * tu.boostK) * (1f - 0.06f * abs(steerIn))
         val k = if (target > speed) (if (boost > 0f) 6f else 1.5f) else 2.5f
         speed += (target - speed) * min(1f, dt * k)
 
         x += sin(vHead) * speed * dt
         z += cos(vHead) * speed * dt
+
+        if (race != null) raceStep(race, dt)
 
         // --- rivage : on le longe, on ne le franchit pas
         idx = BoatTrack.nearest(x, z, idx)
@@ -347,6 +387,8 @@ internal class BoatWorld {
         slewV += ((slewT - slew) * 120f - slewV * 14f) * dt
         slew += slewV * dt
         yaw = sHead + slew
+        // (savonné : la coque zigzague, la trajectoire et la barre restent à l'enfant)
+        if (race != null && race.me.wobble > 0f) yaw += 0.42f * sin(race.me.wobble * 22f) * min(1f, race.me.wobble * 3f)
         val fx = sin(yaw); val fz = cos(yaw); val rx = -fz; val rz = fx
         val wy = BoatWaves.height(x, z, time)
         val gx = BoatWaves.slopeX(x, z, time); val gz = BoatWaves.slopeZ(x, z, time)
@@ -362,8 +404,91 @@ internal class BoatWorld {
         flash = max(0f, flash - dt * 2.2f)
 
         effects(dt, fx, fz, rx, rz, sp, air)
+        if (race != null) raceEffects(race, dt, fx, fz)
         camera(dt, pad)
         BoatSound.update(sp, if (driftDir != 0 && !air) 1f else 0.3f * abs(steerIn), boost)
+    }
+
+    // ------------------------------------------------------------------ course
+    private fun turbo(lv: Int, amp: Float = when (lv) { 1 -> 0.55f; 2 -> 0.8f; else -> 1f }, dur: Float = tu.boostT * (0.5f + 0.5f * amp)) {
+        boostAmp = amp; boostDur = dur; boostLeft = dur; boostLevel = lv; boost = amp; flash = 1f; flashLevel = lv; fovKick = 4f + 2.5f * lv
+        BoatSound.boost(lv); statBoosts++
+    }
+
+    /** Les feux : un son par feu, et l'appui au bon moment (le dernier compte). */
+    private fun startTrick(held: Boolean) {
+        val lit = BoatRace.lamps(startT)
+        if (lit != lampsLit) { lampsLit = lit; if (lit > 0) BoatSound.lamp(lit) }
+        if (held && !heldBefore) startLevel = BoatRace.startBoost(startT)
+        heldBefore = held
+    }
+
+    private fun raceStep(race: BoatRace, dt: Float) {
+        val me = race.me
+        me.x = x; me.z = z; me.vHead = vHead; me.speed = speed
+        race.step(dt, time, startT <= 0f)
+        if (startT > 0f) return
+        x = me.x + me.kx * dt; z = me.z + me.kz * dt
+        // se servir du bonus
+        if (tu.autopilot && me.item != BoatItems.NONE && me.itemWait <= 0f) { itemAuto += dt; if (itemAuto > 1.5f) { itemAuto = 0f; useRequested = true } }
+        if (useRequested) {
+            useRequested = false
+            val used = race.use(me)
+            if (used != BoatItems.NONE) {
+                usedItem++
+                when (used) {
+                    BoatItems.FAN -> turbo(3, 1f, BoatItems.FAN_T)
+                    BoatItems.DOLPHINS -> turbo(2, 1f, BoatItems.TOW_T)
+                    BoatItems.SOAP -> { BoatSound.item(); burst(x - sin(vHead) * 2.4f, 0.3f, z - cos(vHead) * 2.4f, 40, 2.6f, 2.6f, 0) }
+                    BoatItems.WAVE -> { BoatSound.land(); burst(x + sin(vHead) * 2.4f, 0.3f, z + cos(vHead) * 2.4f, 90, 5f, 4.5f, 0) }
+                    else -> BoatSound.item()
+                }
+            }
+        }
+        val ev = race.events; race.events = 0
+        if (ev == 0) return
+        if (ev and EV_CRATE != 0) { BoatSound.crate(); burst(race.evX, 0.6f, race.evZ, 40, 4f, 4f, 2) }
+        if (ev and EV_TOUCH != 0) { BoatSound.touch(); burst(race.evX, 0.3f, race.evZ, 24, 3.4f, 3f, 0) }
+        if (ev and EV_SOAP != 0) { BoatSound.touch(); burst(x, 0.4f, z, 60, 3f, 3f, 0) }
+        if (ev and EV_WAVE != 0) { if (hopU < 0f) hop(); burst(x, 0.4f, z, 90, 5f, 5f, 0) }
+        if (ev and EV_SAVED != 0) { BoatSound.item(); burst(x, 0.8f, z, 60, 5f, 4f, 2) }
+    }
+
+    /** Écume et gerbes des autres bateaux et des bonus, seulement près de la caméra. */
+    private val rBow = FloatArray(3)
+    private fun raceEffects(race: BoatRace, dt: Float, fx0: Float, fz0: Float) {
+        for (r in race.rivals) {
+            val dx = r.x - x; val dz = r.z - z; val d2 = dx * dx + dz * dz
+            if (d2 > 62f * 62f) continue
+            val sp = r.speed / tu.cruise; if (sp < 0.08f || r.airborne) continue
+            val fx = sin(r.yaw); val fz = cos(r.yaw); val rx = -fz; val rz = fx; val vx = sin(r.vHead) * r.speed; val vz = cos(r.vHead) * r.speed
+            stamp(r.x - fx * 2f, r.z - fz * 2f, 0.62f + 0.22f * sp + 0.6f * r.boost, (13f * sp + 12f * r.boost) * dt, 0f)
+            // le V du sillage, en quelques points qui se suivent
+            for (s in -1..1 step 2) for (q in 1..4) { val b = q * 1.6f; stamp(r.x - fx * b + rx * s * (0.8f + b * 0.36f), r.z - fz * b + rz * s * (0.8f + b * 0.36f), 0.34f + 0.05f * q, 3f * sp * dt, 0f) }
+            if (r.driftDir != 0) stamp(r.x - fx * 0.9f - r.driftDir * rx * 1.5f, r.z - fz * 0.9f - r.driftDir * rz * 1.5f, 1.1f, 4.2f * dt, 0f)
+            if (d2 > 40f * 40f) continue
+            val k = r.number
+            rBow[k] += dt * ((if (r.driftDir != 0) 260f else 70f) * sp + 160f * r.boost)
+            while (rBow[k] >= 1f) {
+                rBow[k] -= 1f
+                val drift = r.driftDir != 0 && rnd.nextInt(4) != 0
+                val sd = if (drift) -r.driftDir.toFloat() else if (rnd.nextBoolean()) 1f else -1f; val at = if (drift) -1.4f * rf() else 1.2f; val o = if (drift) 3f + 4f * rf() else 2.2f + 2.4f * rf()
+                emit(r.x + fx * at + rx * sd * 0.6f, 0.15f + r.y, r.z + fz * at + rz * sd * 0.6f, vx * 0.45f + rx * sd * o, 1.6f + 3f * rf(), vz * 0.45f + rz * sd * o,
+                    0.4f + 0.35f * rf(), 0.025f + 0.045f * rf(), if (drift) min(3, r.charge.toInt()) else 0, 0f)
+            }
+        }
+        for (k in 0 until BoatItems.SOAP_MAX) if (race.soapT[k] > 0f) stamp(race.soapX[k], race.soapZ[k], 2.0f, 5f * dt, 0f)
+        for (k in 0 until BoatItems.WAVE_MAX) if (race.waveT[k] > 0f) {
+            val i = BoatTrack.at(race.waveM[k])
+            for (q in -3..3) {
+                val lat = race.waveLat[k] + q * 1.7f; val px = BoatTrack.px[i] - BoatTrack.tz[i] * lat; val pz = BoatTrack.pz[i] + BoatTrack.tx[i] * lat
+                stamp(px, pz, 1.2f, 12f * dt, 0f)
+                val dx = px - x; val dz = pz - z
+                if (dx * dx + dz * dz < 60f * 60f && rnd.nextInt(2) == 0) emit(px, 1.1f, pz, BoatTrack.tx[i] * 26f + (rf() - 0.5f) * 2f, 1.5f + 2f * rf(), BoatTrack.tz[i] * 26f + (rf() - 0.5f) * 2f, 0.4f + 0.3f * rf(), 0.16f + 0.2f * rf(), 0, 2f)
+            }
+        }
+        // les dauphins fendent l'eau devant
+        if (race.me.tow > 0f) for (s in -1..1 step 2) stamp(x + fx0 * 5.6f - fz0 * s * 1.3f, z + fz0 * 5.6f + fx0 * s * 1.3f, 0.7f, 6f * dt, 0f)
     }
 
     // ------------------------------------------------------------------ rivages
@@ -614,8 +739,14 @@ internal class BoatWorld {
         camSide += (driftDir * (1f + 0.30f * driftSteer) + (if (pad) 0.5f else 0.35f) * steerIn - camSide) * min(1f, dt * 3.5f)
         val fx = sin(camHead); val fz = cos(camHead); val rx = -fz; val rz = fx
         val dist = 8.4f + boost * 2.4f
-        val cx = x - fx * dist - rx * camSide * 1.1f
-        val cz = z - fz * dist - rz * camSide * 1.1f
+        var cx = x - fx * dist - rx * camSide * 1.1f
+        var cz = z - fz * dist - rz * camSide * 1.1f
+        // entre de hautes parois, la caméra reste au-dessus de l'eau : jamais dans la roche ni dans la glace
+        val ci = BoatTrack.nearest(cx, cz, idx); val cl = BoatTrack.lateral(cx, cz, ci); val cs = if (cl < 0f) 0 else 1
+        if (BoatTrack.kind[cs][ci] == BoatTrack.CANYON || BoatTrack.kind[cs][ci] == BoatTrack.ICE) {
+            val over = abs(cl) - (BoatTrack.edge[cs][ci] - 1.2f)
+            if (over > 0f) { val back = if (cl < 0f) over else -over; cx -= BoatTrack.tz[ci] * back; cz += BoatTrack.tx[ci] * back }
+        }
         camX = cx; camZ = cz
         val wy = BoatWaves.height(cx, cz, time)
         camY += ((3.5f + boost * 0.3f + wy * 0.5f + hopY * 0.35f) - camY) * min(1f, dt * 5f)

@@ -41,13 +41,13 @@ float gbrLit(vec3 w) {
 uniform mat4 uVP; uniform vec2 uCamXZ; uniform vec2 uRight; uniform vec2 uFwd; uniform float uTime;
 attribute vec2 aLocal;
 varying vec3 vW; varying vec3 vN; varying float vDist;
-${BoatWaves.glsl()}
+${BoatWaves.glsl(l.swell)}
 void main() {
   vec2 p = uCamXZ + uRight * aLocal.x + uFwd * aLocal.y;
   float dist = length(aLocal);
   float fade = 1.0 - smoothstep(150.0, 520.0, dist);
   vec3 n;
-  vec3 d = gbrWave(p, fade * ${g(l.swell)}, n);
+  vec3 d = gbrWave(p, fade, n);
   vW = vec3(p.x + d.x, d.y, p.y + d.z);
   vN = n; vDist = dist;
   gl_Position = uVP * vec4(vW, 1.0);
@@ -179,16 +179,16 @@ void main() {
 """
 
     // ------------------------------------------------------------------ objets éclairés (bateau, îles, décor)
-    fun litVs(): String = """
+    fun litVs(l: BoatLook): String = """
 uniform mat4 uVP; uniform mat4 uModel; uniform float uTime;
 attribute vec3 aPos; attribute vec4 aNrm; attribute vec3 aCol; attribute vec2 aAnc;      // aNrm.w : comportement / 127
 varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vFall;
-${BoatWaves.glsl()}
+${BoatWaves.glsl(l.swell)}
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
   vNrm = (uModel * vec4(aNrm.xyz, 0.0)).xyz;
   float kind = aNrm.w * 127.0;
-  vFall = kind > 3.5 ? 2.0 : (kind > 2.5 ? 1.0 : 0.0);          // 3 : eau qui tombe (cascade), 4 : roche en couches
+  vFall = kind > 4.5 ? 3.0 : (kind > 3.5 ? 2.0 : (kind > 2.5 ? 1.0 : 0.0));          // 3 : eau qui tombe (cascade), 4 : roche en couches, 5 : glace et neige
   if (kind > 0.5 && kind < 1.5) {
     vec3 n; vec3 d = gbrWave(aAnc, 1.0, n);
     w.y += d.y; w.xz += d.xz * 0.6;
@@ -220,7 +220,12 @@ void main() {
   float gr = texture2D(uDetail, gu * 0.17).b * 0.6 + texture2D(uDetail, gu * 0.83).b * 0.4;
   vec3 al = vCol * (0.80 + 0.40 * mix(gr, 0.5, uMat.x));
   float alpha = 0.0;
-  if (vFall > 1.5) {                                       // couches de pierre : lits clairs et sombres, joints fins
+  if (vFall > 2.5) {                                       // glace : veines de tassement bleutées, neige sur ce qui regarde le ciel
+    float yy = vW.y + (gr - 0.5) * 0.7;
+    float bd = texture2D(uDetail, vec2(0.13 + gu.x * 0.003, yy * 0.075)).b * 0.6 + texture2D(uDetail, vec2(gu.x * 0.045, yy * 0.012)).b * 0.4;
+    al *= mix(vec3(0.70, 0.86, 0.97), vec3(1.10, 1.07, 1.03), smoothstep(0.36, 0.62, bd));
+    al = mix(al, vec3(0.94, 0.96, 1.0) * (0.92 + 0.12 * gr), smoothstep(0.50, 0.78, n.y + (gr - 0.5) * 0.5) * step(0.3, vW.y));
+  } else if (vFall > 1.5) {                                       // couches de pierre : lits clairs et sombres, joints fins
     float yy = vW.y + (gr - 0.5) * 0.9;
     float bd = texture2D(uDetail, vec2(0.31 + gu.x * 0.0021, yy * 0.052)).b * 0.55 + texture2D(uDetail, vec2(0.77 + gu.x * 0.004, yy * 0.17)).b * 0.45;
     al *= 0.66 + 0.62 * smoothstep(0.36, 0.62, bd);
