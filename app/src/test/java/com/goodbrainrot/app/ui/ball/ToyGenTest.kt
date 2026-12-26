@@ -114,10 +114,10 @@ class ToyGenTest {
     /** Les plans vus d'en haut, dans build/towns : on les regarde côte à côte. */
     @Test fun maps() {
         val dir = File("build/towns").apply { mkdirs() }
-        for (g in 0..1) for (t in 0..2) for (seed in 1..2) { val w: ToyPlan = if (g == 0) BallTown.of(t, seed * 977) else HoleTown.of(t, seed * 977); draw(w, File(dir, "${if (g == 0) "ball" else "hole"}_${t}_$seed.ppm")) }
+        for (g in 0..1) for (t in 0..2) for (seed in 1..3) { val w: ToyPlan = if (g == 0) BallTown.of(t, seed * 977) else HoleTown.of(t, seed * 977); draw(w, File(dir, "${if (g == 0) "ball" else "hole"}_${t}_$seed.ppm")) }
     }
     private fun draw(w: ToyPlan, f: File) {
-        val m = 520; val half = w.radius + 4f; val px = ByteArray(m * m * 3); val o = w.objects(); val c = 2f * half / m
+        val m = 420; val half = w.radius + 4f; val px = ByteArray(m * m * 3); val o = w.objects(); val c = 2f * half / m
         fun set(u: Int, v: Int, rgb: Int, k: Float = 1f) { if (u in 0 until m && v in 0 until m) for (a in 0..2) px[(v * m + u) * 3 + a] = (((rgb shr (16 - 8 * a)) and 255) * k).toInt().coerceIn(0, 255).toByte() }
         for (v in 0 until m) for (u in 0 until m) { val x = (u + 0.5f) * c - half; val z = (v + 0.5f) * c - half; val md = w.mood; set(u, v, if (x * x + z * z > w.radius * w.radius) md.hill else if (w.soil(x, z) > 0f) (if (w is HoleTown && w.ground == 1) 0x3FA6C0 else 0x8A6244) else if (w.road(x, z) < 0f) md.road else if (w.spot(x, z) > 0f) md.spot0 else if (w.pave(x, z) > 0f) md.pave0 else md.grass0) }
         for (i in (0 until o.n).sortedBy { w.book.ALL[o.kind[it]].h * o.scale[it] }) {
