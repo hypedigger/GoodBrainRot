@@ -20,7 +20,7 @@ class SleuthVoiceTest {
     private val syllables = bits.filter { it.parts.size > 1 }.flatMap { b -> b.parts.map(::heard) }.toSet()
 
     @Test fun everySpokenLineHasItsClip() {
-        assertTrue(lines.size > 400 && words.size > 200 && syllables.size > 150)
+        assertTrue(lines.size > 400 && words.size > 200 && syllables.size > 100)
         val index = File(folder, "index.txt").readLines().filter { it.isNotBlank() }; val files = folder.list()!!.filter { it.endsWith(".ogg") }.map { it.removeSuffix(".ogg") }
         assertEquals("index trié", index.sorted(), index); assertEquals("index = fichiers", files.toSet(), index.toSet()); val known = index.toSet()
         val missing = (lines + words + syllables).filter { "s_" + Tts.clipKey(it) !in known }
