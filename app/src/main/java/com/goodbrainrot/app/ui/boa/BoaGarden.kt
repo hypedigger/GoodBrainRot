@@ -46,6 +46,18 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
         if (qx > 0f && qz > 0f) { val l = max(1e-5f, hypot(qx, qz)); n[0] = sx * qx / l; n[1] = sz * qz / l; return ROUND - l }
         if (qx > qz) { n[0] = sx; n[1] = 0f; return ROUND - qx }; n[0] = 0f; n[1] = sz; return ROUND - qz
     }
+    /**
+     * Distance à tout ce qui est dur, d'un seul tenant : rochers, pont et mur, leurs creux comblés par un arrondi de rayon [SOFT], plus large que
+     * le virage du boa. Entre un rocher et le mur il n'y a donc jamais d'entonnoir : on y glisse et on en ressort.
+     */
+    fun solid(x: Float, z: Float): Float {
+        var near = 99f; var sum = 0f; fun add(d: Float) { near = min(near, d); val q = SOFT - d; if (q > 0f) sum += q * q }
+        for (l in lumps) add(hypot(x - l.x, z - l.z) - l.r); add(bridgeAt(x, z)); add(wallAt(x, z, un) - 0.15f)
+        return if (near >= SOFT) near else SOFT - sqrt(sum)
+    }
+    private val un = FloatArray(2)
+    /** Comme [solid] ; [n] reçoit en plus la direction qui s'en éloigne. */
+    fun solidAt(x: Float, z: Float, n: FloatArray): Float { val e = 0.04f; val gx = solid(x + e, z) - solid(x - e, z); val gz = solid(x, z + e) - solid(x, z - e); val l = max(1e-6f, hypot(gx, gz)); n[0] = gx / l; n[1] = gz / l; return solid(x, z) }
     fun inside(x: Float, z: Float, m: Float) = x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m
     /** Place libre pour un fruit : loin des choses dures et du mur. */
     fun free(x: Float, z: Float, m: Float): Boolean { if (!inside(x, z, m + 0.5f)) return false; for (l in lumps) if (hypot(x - l.x, z - l.z) < l.r + m) return false; return bridgeAt(x, z) > m }
@@ -58,7 +70,7 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
     }
 
     companion object {
-        const val RIM = 5f; const val ROUND = 3.2f
+        const val RIM = 5f; const val ROUND = 3.2f; const val SOFT = 2.25f
         /** Le bombé de la mousse, à [d] (négatif) du bord. */
         fun mound(d: Float) = 0.36f * (1f - exp(d * 1.25f))
         fun blend(a: Float, b: Float, k: Float): Float { val h = max(k - abs(a - b), 0f) / k; return min(a, b) - h * h * k * 0.25f }
