@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -376,14 +377,14 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
                 if (hint && !pad && !picking) SideHints(pulse)
                 if (done == null && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap && done == null && !picking) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (minimap && done == null && !picking && (landscape || !lampsShown)) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
                 ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
                 if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
-                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
+                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 92.dp).graphicsLayer { if (!landscape) { scaleX = 0.85f; scaleY = 0.85f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) } })
                 if (done == null && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
