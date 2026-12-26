@@ -35,8 +35,9 @@ internal class WingSound {
     fun bump() = run { if (gap("bump", 300)) SoundEngine.playBump() }
     fun light() = run { SoundEngine.playChime() }
     fun lift() = run { SoundEngine.playWhoosh() }
-    fun ask() = run { SoundEngine.playVvUiConfirm() }
-    fun right() = run { SoundEngine.playPowerUp() }
+    /** Un cerf-volant embrasé : il pétille, et chaque suivant sonne plus haut. */
+    fun kite(chain: Int) = run { SoundEngine.playXylo(scale[(3 + chain).coerceAtMost(9)], 420, 0.38f); if (gap("kite", 250)) SoundEngine.playExplosion(big = false) }
+    fun flock() = run { SoundEngine.playPowerUp() }
     fun friend() = run { SoundEngine.playMagic() }
     fun melt() = run { SoundEngine.playXylo(2100.0, 160, 0.35f); SoundEngine.playXylo(3100.0, 120, 0.22f); SoundEngine.playBreak() }
     fun thunder(near: Float) = run { SoundEngine.playExplosion(big = near > 0.6f) }

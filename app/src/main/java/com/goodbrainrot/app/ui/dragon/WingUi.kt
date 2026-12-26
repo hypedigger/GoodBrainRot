@@ -206,7 +206,6 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
         if (shown > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
             Meter(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 12.dp, top = 9.dp).widthIn(max = 380.dp * u).fillMaxWidth().height(40.dp * u))
-            AskCard(hud, u, Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(start = if (land) 14.dp else 0.dp, top = 9.dp + 50.dp * u))
             HowTo(hud, u, Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u))
         }
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
@@ -215,13 +214,13 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
     if (hud.hand == 1 && hud.free && !hud.over) Hand()
 }
 
-/** Les perles ramassées : la barre se remplit vers la première, la deuxième et la troisième étoile. */
+/** Les points du vol : la barre se remplit vers la première, la deuxième et la troisième étoile. */
 @Composable
 private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
     val k by animateFloatAsState((hud.orbs / hud.all.toFloat()).coerceIn(0f, 1f), tween(260), label = "orbs")
     Row(modifier.menuGlass(20.dp).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Canvas(Modifier.size(22.dp * u)) { pearl(center, size.minDimension * 0.42f) }
-        Text("${hud.orbs}", Modifier.widthIn(min = 30.dp * u), fontSize = (19f * u).sp, lineHeight = (22f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)
+        Text("${hud.orbs}", Modifier.widthIn(min = 44.dp * u), fontSize = (24f * u).sp, lineHeight = (27f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)
         Canvas(Modifier.weight(1f).fillMaxHeight()) {
             val h = 9.dp.toPx() * u; val y = center.y; val w = size.width - 12.dp.toPx(); drawRoundRect(Color(0x26304050), Offset(0f, y - h / 2f), Size(w, h), CornerRadius(h / 2f)); val f = (k / 0.86f).coerceIn(0f, 1f); if (f > 0.01f) drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFF2B24A), Color(0xFFE8702A)), 0f, w), Offset(0f, y - h / 2f), Size(maxOf(h, w * f), h), CornerRadius(h / 2f))
             for ((i, q) in floatArrayOf(0.12f, 0.52f, 0.80f).withIndex()) { val on = i == 0 || k >= q; quizStar(Offset(w * q / 0.86f, y), 9.5.dp.toPx() * u * (if (on) 1.1f else 1f), on) }
@@ -230,23 +229,9 @@ private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
 }
 private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E), r * 1.12f, c); drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3CF), Color(0xFFFFCF6E), Color(0xFFEF9E36)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 1.4f), r, c) }
 
-/** La question du moment : le signe à trouver, ou le calcul. On la touche pour la réentendre. */
-@Composable
-private fun AskCard(hud: WingHud, u: Float, modifier: Modifier) {
-    val a = hud.ask ?: return; val door = stringResource(R.string.wing_door); val sum = stringResource(R.string.maths_how_many_together); val pop = remember(a) { Animatable(0f) }; LaunchedEffect(a) { pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
-    // debout, la question s'efface quand les vrais signes, devenus grands, passent derrière elle
-    val seen by animateFloatAsState(if (hud.close && hud.verdict == 0) 0f else 1f, tween(260), label = "ask")
-    val tone = when (hud.verdict) { 1 -> Color(0xFFDDF5D2); 2 -> Color(0xFFFFF6E4); else -> Color(0xF9FFFDF6) }; val sign = if (a.kind == Ask.SUM) "${a.a} + ${a.b}" else a.signs[a.right]
-    Row(modifier.graphicsLayer { val s = pop.value; scaleX = s; scaleY = s; alpha = s.coerceIn(0f, 1f) * seen }.quizPaper(29, 22.dp, color = tone, lift = 5.dp).clickable(remember { MutableInteractionSource() }, null) { if (a.kind == Ask.SUM) Tts.speak(sum) else Tts.speak(sign) }.padding(horizontal = 14.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$door $sign" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Canvas(Modifier.size(36.dp * u)) { arch() }
-        Text(if (hud.verdict != 0 && a.kind == Ask.SUM) "$sign = ${a.a + a.b}" else sign, fontSize = (40f * u).sp, lineHeight = (46f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = if (hud.verdict == 1) Color(0xFF2E8B4A) else Ember, maxLines = 1)
-    }
-}
-private fun DrawScope.arch() { val w = size.width; val h = size.height; val p = Path().apply { moveTo(w * 0.12f, h * 0.95f); lineTo(w * 0.12f, h * 0.45f); quadraticBezierTo(w * 0.14f, h * 0.08f, w * 0.5f, h * 0.06f); quadraticBezierTo(w * 0.86f, h * 0.08f, w * 0.88f, h * 0.45f); lineTo(w * 0.88f, h * 0.95f) }; drawPath(p, Color(0xFF8D8574), style = Stroke(w * 0.17f, cap = StrokeCap.Butt)); drawPath(p, Color(0xFFE0B25A), style = Stroke(w * 0.045f)) }
-
 @Composable
 private fun HowTo(hud: WingHud, u: Float, modifier: Modifier) {
-    if (hud.how == 0 || !hud.free || hud.ask != null) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
+    if (hud.how == 0 || !hud.free) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
     Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) }.padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
 }
 
@@ -304,10 +289,11 @@ private fun Score(r: WingResult, photos: WingPhotos, sound: WingSound, unit: Dp)
     Column(Modifier.fillMaxWidth().quizPaper(33, 26.dp, color = Color(0xF7FFFDF6), lift = 6.dp).padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) { for (i in 0..2) Canvas(Modifier.size(unit * (if (i == 1) 0.92f else 0.76f)).graphicsLayer { val s = if (i < r.stars) pop[i].value else 0.86f; scaleX = s; scaleY = s }) { quizStar(center, size.minDimension * 0.44f, i < r.stars) } }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(22.dp * k)) { pearl(center, size.minDimension * 0.42f) }; Text("${r.orbs} / ${r.all}", fontSize = (17f * k).sp, fontWeight = FontWeight.Bold, fontFamily = QuizFont, color = QuizInk, maxLines = 1) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(22.dp * k)) { pearl(center, size.minDimension * 0.42f) }; Text("${r.score}", fontSize = (32f * k).sp, lineHeight = (35f * k).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1) }
             if (r.hasLights) Medal(r.lights, unit * 0.52f) { flame(Offset(center.x, center.y + size.height * 0.27f), size.height * 0.56f, 0f) }
             if (r.hasRings) Medal(r.rings, unit * 0.52f) { drawCircle(Color(0xFF3F9FD8), size.minDimension * 0.21f, style = Stroke(size.minDimension * 0.09f)) }
         }
+        QuizText(stringResource(R.string.best, r.best), maxSp = 15f * k, color = if (r.record) Ember else Color(0xFF7A7488), modifier = Modifier.fillMaxWidth())
         if (r.newLook > 0) Row(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFF0C8)).padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { photos.get("k${r.newLook}")?.let { Image(it, null, Modifier.size(unit * 0.62f).clip(CircleShape).border(3.dp, Gold, CircleShape), contentScale = ContentScale.Crop) }; QuizText(stringResource(R.string.wing_new_dragon), maxSp = 18f * k, modifier = Modifier.weight(1f, fill = false)) }
     }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quiz_flash">Молния!</string>
+    <string name="quiz_medal_title">Слишком легко!</string>
+    <string name="quiz_medal_text">Это ты знаешь наизусть</string>
+    <string name="quiz_medal_next">Дальше</string>
+</resources>

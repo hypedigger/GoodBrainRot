@@ -95,7 +95,7 @@ fun HomeScreen(onOpenActivity: (String) -> Unit, onOpenOptions: () -> Unit) {
     // Décor du matin au crayon + ballons qui montent (on peut les éclater) : voir MenuBackdrop.
     MenuBackdrop(MenuTheme.HOME) { BoxWithConstraints(Modifier.fillMaxSize()) {
         // Une seule ligne en haut (l'enfant, sa bourse, le rouage), et toute la place aux tuiles. Le mode bébé et l'espace
-        // parents sont dans les réglages ; la garde-robe s'ouvre en touchant la mascotte.
+        // parents sont dans les réglages ; la garde-robe s'ouvre par le bouton au cintre, à côté de la mascotte.
         val roomy = maxWidth >= 760.dp      // le titre de l'appli, quand il y a la place
         val large = minOf(maxWidth, maxHeight) >= 600.dp
         val edge = if (large) 24.dp else if (maxHeight < 370.dp) 8.dp else 14.dp

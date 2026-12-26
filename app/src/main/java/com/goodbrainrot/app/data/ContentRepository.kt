@@ -5,7 +5,7 @@ import com.goodbrainrot.app.audio.Tts
 import org.json.JSONArray
 
 /**
- * Un élément de contenu visuel (animal, véhicule, dinosaure, fleur) pour les quiz image.
+ * Un élément de contenu visuel (animal, véhicule, dinosaure, fleur, arbre) pour les quiz image.
  * Le nom vient soit de [names] (5 langues, vérifié à la main dans le JSON),
  * soit de [nameKey] (ressource string, pour le contenu de base).
  * [rank] : ordre établi à la main, du plus familier (1) au plus exotique.
@@ -20,6 +20,9 @@ data class ContentItem(
     val folder: String,
     val rank: Int = 0
 ) {
+    /** Les fleurs et les arbres n'ont ni dessin ni emoji : toujours en photo, même option « photos » coupée. */
+    val photoOnly: Boolean get() = folder == ContentCategory.FLOWER.folder || folder == ContentCategory.TREE.folder
+
     /** Nom affiché (et dit) : première lettre en majuscule, « pissenlit » → « Pissenlit ». */
     fun displayName(context: Context): String {
         val loc = Tts.currentLocale()
@@ -47,7 +50,8 @@ enum class ContentCategory(val folder: String, val jsonFile: String) {
     ANIMAL("animals", "content/animals.json"),
     VEHICLE("vehicles", "content/vehicles.json"),
     DINO("dinos", "content/dinos.json"),
-    FLOWER("flowers", "content/flowers.json")
+    FLOWER("flowers", "content/flowers.json"),
+    TREE("trees", "content/trees.json")
 }
 
 /**

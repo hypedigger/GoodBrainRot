@@ -138,10 +138,12 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
     }
     LaunchedEffect(Unit) { withContext(Dispatchers.Default) { Instruments.xylophone.preload(context) } }
     val owner = LocalLifecycleOwner.current
+    val boosters = remember { IntArray(1) }                 // le vrai décollage : il se tait si l'on quitte en route
     DisposableEffect(owner, view) {
+        Sfx.prefer("sp_")
         GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }   // (la musique : AudioGuard ; la couper ici, où l'on passe aussi en quittant l'écran, rendait muets les jeux suivants)
-        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop() }
+        owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop(); Sfx.stopStream(boosters[0]) }
     }
 
     fun travel(to: Stop) {
@@ -155,7 +157,7 @@ fun SpaceScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
         if (!starting) return@LaunchedEffect
         val to = Stop.entries[kept]; scene.board()
         for (n in 3 downTo 1) { count = n; Tts.speak(n.toString()); Haptics.tap(context); delay(1000) }
-        count = 0; Sfx.play("rumble", 0.9f); Sfx.play("vv_turbo", 0.7f, 0.8f); scene.go(to); delay(300); starting = false
+        count = 0; boosters[0] = Sfx.playEx("sp_liftoff", 1f, priority = 9); scene.go(to); delay(300); starting = false
     }
     // arrivé : le nom de l'astre, tout haut
     LaunchedEffect(landed, shown) {
