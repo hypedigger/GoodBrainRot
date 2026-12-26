@@ -214,7 +214,7 @@ object Sfx {
         "hs_pin_plunger" to R.raw.sfx_hs_pin_plunger, "hs_pin_flipper" to R.raw.sfx_hs_pin_flipper, "hs_pin_bumper" to R.raw.sfx_hs_pin_bumper,
         "hs_pin_target" to R.raw.sfx_hs_pin_target, "hs_pin_bell" to R.raw.sfx_hs_pin_bell, "hs_pin_bell_2" to R.raw.sfx_hs_pin_bell_2,
         "hs_pin_ball_out" to R.raw.sfx_hs_pin_ball_out,
-    )
+    ) + (if (com.goodbrainrot.app.ui.jump.JUMP_SOUNDS_NEW) com.goodbrainrot.app.ui.jump.JumpSound.KEYS else emptyMap())      // la grenouille sauteuse
 
     fun init(context: Context) {
         if (pool != null) return

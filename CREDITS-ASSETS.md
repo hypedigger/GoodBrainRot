@@ -776,6 +776,48 @@ A steady 1.6 s full-throttle excerpt, cross-faded into a loop.
 | `sfx_gt_saber_loop.ogg` (lightsaber hum) | Original synthesis (`scripts/make_garden_tool_sfx.py`) | — | repository licence |
 | `sfx_gt_flame_ignite.ogg`, `sfx_gt_flame_swing.ogg`, `sfx_gt_flame_cut.ogg` | Original synthesis (filtered fire noise, crystal arpeggio, shimmer) | — | repository licence |
 
+## Jumping frog sounds (Freesound, VCSL, VSCO 2 CE — CC0)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered license=CC0 -->
+
+`sfx_jp_*.ogg`, made by `scripts/make_jump_sounds.py`: real recordings, layered, tuned to the music of the game and mastered.
+Everything below is CC0 1.0.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | Concert Harp, Mark Trees, Wine Glasses, Vibraphone (bowed), Frame Drum | harp notes, stars and shimmer (`jp_note_*`, `jp_star_*`, `jp_shimmer`) |
+| [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | Cello, Viola and Violin Sections, F Horn, Flute | strings, horn and flute (`jp_glow_*`, `jp_station`, `jp_moon`, `jp_record`) |
+| [243763](https://freesound.org/s/243763/) | NickPeeters | gas vuur dakwerken gasbrander luchtballon.wav | rocket (`jp_blast`, `jp_rush`, `jp_spent`), balloon burner (`jp_caught`) |
+| [251938](https://freesound.org/s/251938/) | BinaryMonkFlint | frog.mp3 | frog (`jp_frog_*`) |
+| [260555](https://freesound.org/s/260555/) | LookIMadeAThing | Basic Fire Whoosh 2 | rocket ignition (`jp_blast`) |
+| [326543](https://freesound.org/s/326543/) | sqeeeek | WetFootsteps.wav | wet feet (`jp_land_*`) |
+| [382634](https://freesound.org/s/382634/) | kaydinhamby | Soda Fizzing.wav | melting cloud (`jp_melt`) |
+| [388035](https://freesound.org/s/388035/) | saturdaysoundguy | Loud Pillow Hit 2.wav | cloud landings (`jp_land_*`) |
+| [391945](https://freesound.org/s/391945/) | ssierra1202 | cloth flap | clouds rushing by (`jp_puff_*`), fall (`jp_fall`) |
+| [393056](https://freesound.org/s/393056/) | sbaneat | Paracaídas.wav | parachute (`jp_chute`), breath of the jump (`jp_push_*`) |
+| [495118](https://freesound.org/s/495118/) | nebulasnails | Wet Splat 1.mp3 | wet feet (`jp_land_*`) |
+| [496188](https://freesound.org/s/496188/) | JonasTisell | Whoosh (Clothing Drag) | breath of the jump (`jp_push_*`) |
+| [536759](https://freesound.org/s/536759/) | egomassive | Frog.ogg | frog (`jp_frog_*`) |
+| [582114](https://freesound.org/s/582114/) | ImadeThisAcc | Pillow Impact [WAV] | cloud landings (`jp_land_*`) |
+| [593480](https://freesound.org/s/593480/) | Scottrex05 | Jumping on a trampoline.wav | spring cloud (`jp_spring_*`) |
+| [624169](https://freesound.org/s/624169/) | wwstudioswastaken | wet_footsteps_outside_05.flac | wet feet (`jp_land_*`) |
+| [637534](https://freesound.org/s/637534/) | kyles | flap flag throw unfurl dramatically, or laundry sheet or blanket.flac | balloon canvas (`jp_caught`), breath of the jump (`jp_push_*`) |
+| [640869](https://freesound.org/s/640869/) | CaptainYulef | pillow punch | cloud landings (`jp_land_*`), rocket (`jp_blast`, `jp_rush`, `jp_spent`) |
+| [640870](https://freesound.org/s/640870/) | CaptainYulef | pillow punch 2 | cloud landings (`jp_land_*`), spring cloud (`jp_spring_*`) |
+| [664929](https://freesound.org/s/664929/) | vestibule-door | rope leathery creaking.wav | basket creak (`jp_caught`) |
+| [689246](https://freesound.org/s/689246/) | datsinoil | Rubber Band Thud.wav | spring cloud (`jp_spring_*`) |
+| [691911](https://freesound.org/s/691911/) | hollandm | Tongue click 2 | tongue (`jp_lick_*`) |
+| [697217](https://freesound.org/s/697217/) | dhallcomposer | Looping Gentle Wind Ambience on an Open Desert Plain.wav | wind (`jp_wind`) |
+| [708182](https://freesound.org/s/708182/) | mudflea2 | Elastic band c note | elastic push (`jp_push_*`) |
+| [726317](https://freesound.org/s/726317/) | ZIP.Creates | wind 6 | fall (`jp_fall`) |
+| [728541](https://freesound.org/s/728541/) | trinitrotoluenedev | Pillow Flump | cloud landings (`jp_land_*`), rescue (`jp_caught`) |
+| [728585](https://freesound.org/s/728585/) | needleballista | fast slurp | tongue (`jp_lick_*`) |
+| [792927](https://freesound.org/s/792927/) | qubodup | Fine Water Drop | droplets (`jp_land_*`) |
+| [802737](https://freesound.org/s/802737/) | clif_creates | Small Frog Croaks | frog (`jp_frog_*`) |
+| [842984](https://freesound.org/s/842984/) | Huglex | FallingWhoosh3 | fall (`jp_fall`), breath of the jump (`jp_push_*`), drifting clouds (`jp_drift`) |
+| [855953](https://freesound.org/s/855953/) | Nordliecht | 03 - Birds_stereo | meadow birds (`jp_meadow`) |
+| [872227](https://freesound.org/s/872227/) | KoimeMatsuchiya | Soft Impact - Pillow Hit | cloud landings (`jp_land_*`) |
+
 ## Garden tool sounds (Freesound, CC0)
 
 <!-- app: group=sounds section=garden dir=raw changes=layered license=CC0 -->
