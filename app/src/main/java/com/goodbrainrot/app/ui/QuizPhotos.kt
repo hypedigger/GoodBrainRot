@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.Settings
-import com.goodbrainrot.app.data.ContentCategory
 import com.goodbrainrot.app.data.loadContentImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -151,9 +150,9 @@ internal object QuizPhotos {
 /** Dossier et clé de la photo d'une réponse, ou null si elle se montre autrement (dessin, texte, photos coupées). */
 internal fun photoKey(display: QuizDisplay): Pair<String, String>? = when (display) {
     is QuizDisplay.AnimalImage -> if (Settings.useContentPhotos.value) "animals" to display.animal.key else null
-    // les fleurs n'ont ni dessin ni emoji : toujours en photo
+    // les fleurs et les arbres n'ont ni dessin ni emoji : toujours en photo
     is QuizDisplay.Content ->
-        if (Settings.useContentPhotos.value || display.item.folder == ContentCategory.FLOWER.folder) display.item.folder to display.item.key else null
+        if (Settings.useContentPhotos.value || display.item.photoOnly) display.item.folder to display.item.key else null
     is QuizDisplay.AssetImage -> display.folder to display.key
     else -> null
 }

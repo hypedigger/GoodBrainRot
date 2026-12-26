@@ -3700,16 +3700,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Fir tree",
-  "say": "Fir tree.",
-  "sources": [
-   "ball_w_firtree"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Fire",
   "say": "Fire.",
   "sources": [
@@ -4308,6 +4298,26 @@
   "sources": [
    "flag_jp",
    "flag:jp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Japanese cherry",
+  "say": "Japanese cherry.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Japanese maple",
+  "say": "Japanese maple.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
@@ -5185,16 +5195,6 @@
   "say": "Palestine.",
   "sources": [
    "flag:ps"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Palm tree",
-  "say": "Palm tree.",
-  "sources": [
-   "hole_w_palm"
   ]
  },
  {
@@ -7433,10 +7433,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "albatross",
   "say": "albatross.",
   "sources": [
    "animals:albatross"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "almond tree",
+  "say": "almond tree.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -7513,10 +7533,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "apple tree",
+  "say": "apple tree.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "apricot tree",
+  "say": "apricot tree.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "armadillo",
   "say": "armadillo.",
   "sources": [
    "animals:armadillo"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocado tree",
+  "say": "avocado tree.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -7547,6 +7597,26 @@
   "say": "badger.",
   "sources": [
    "animals:badger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "banana tree",
+  "say": "banana tree.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -7607,6 +7677,16 @@
   "say": "beluga.",
   "sources": [
    "animals:beluga_whale"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "birch",
+  "say": "birch.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -7793,6 +7873,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "cedar",
+  "say": "cedar.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "centipede",
   "say": "centipede.",
   "sources": [
@@ -7827,6 +7917,26 @@
   "say": "cheetah.",
   "sources": [
    "animals:cheetah"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cherry tree",
+  "say": "cherry tree.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chestnut tree",
+  "say": "chestnut tree.",
+  "sources": [
+   "trees:chestnut_tree"
   ]
  },
  {
@@ -7923,6 +8033,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "cocoa tree",
+  "say": "cocoa tree.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coconut palm",
+  "say": "coconut palm.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coffee tree",
+  "say": "coffee tree.",
+  "sources": [
+   "trees:coffee_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "cornflower",
   "say": "cornflower.",
   "sources": [
@@ -7998,6 +8138,16 @@
   "say": "cyclamen.",
   "sources": [
    "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cypress",
+  "say": "cypress.",
+  "sources": [
+   "trees:cypress"
   ]
  },
  {
@@ -8184,6 +8334,27 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "fig tree",
+  "say": "fig tree.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fir tree",
+  "say": "fir tree.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "firefly",
   "say": "firefly.",
   "sources": [
@@ -8314,6 +8485,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "giant sequoia",
+  "say": "giant sequoia.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "giant tortoise",
   "say": "giant tortoise.",
   "sources": [
@@ -8328,6 +8509,16 @@
   "say": "gibbon.",
   "sources": [
    "animals:gibbon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
   ]
  },
  {
@@ -8424,6 +8615,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "hazel tree",
+  "say": "hazel tree.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "heather",
   "say": "heather.",
   "sources": [
@@ -8474,10 +8675,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "holly",
+  "say": "holly.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "hornet",
   "say": "hornet.",
   "sources": [
    "animals:hornet"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "horse chestnut",
+  "say": "horse chestnut.",
+  "sources": [
+   "trees:horse_chestnut"
   ]
  },
  {
@@ -8634,6 +8855,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "larch",
+  "say": "larch.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "lavender",
   "say": "lavender.",
   "sources": [
@@ -8648,6 +8879,16 @@
   "say": "lemming.",
   "sources": [
    "animals:lemming"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lemon tree",
+  "say": "lemon tree.",
+  "sources": [
+   "trees:lemon_tree"
   ]
  },
  {
@@ -8698,6 +8939,16 @@
   "say": "lily of the valley.",
   "sources": [
    "flowers:lily_of_the_valley"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "linden tree",
+  "say": "linden tree.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -8804,10 +9055,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "mango tree",
+  "say": "mango tree.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "manta ray",
   "say": "manta ray.",
   "sources": [
    "animals:manta_ray"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "maple tree",
+  "say": "maple tree.",
+  "sources": [
+   "trees:maple"
   ]
  },
  {
@@ -8868,6 +9139,16 @@
   "say": "mongoose.",
   "sources": [
    "animals:mongoose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "monkey puzzle tree",
+  "say": "monkey puzzle tree.",
+  "sources": [
+   "trees:monkey_puzzle"
   ]
  },
  {
@@ -8964,6 +9245,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "oak tree",
+  "say": "oak tree.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "ocelot",
   "say": "ocelot.",
   "sources": [
@@ -8994,10 +9285,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "olive tree",
+  "say": "olive tree.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "opossum",
   "say": "opossum.",
   "sources": [
    "animals:opossum"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "orange tree",
+  "say": "orange tree.",
+  "sources": [
+   "trees:orange_tree"
   ]
  },
  {
@@ -9064,6 +9375,17 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "palm tree",
+  "say": "palm tree.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -9094,10 +9416,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "papaya tree",
+  "say": "papaya tree.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "parrot",
   "say": "parrot.",
   "sources": [
    "animals:parrot"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peach tree",
+  "say": "peach tree.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pear tree",
+  "say": "pear tree.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -9135,6 +9487,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "persimmon tree",
+  "say": "persimmon tree.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pine tree",
+  "say": "pine tree.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "plane tree",
+  "say": "plane tree.",
+  "sources": [
+   "trees:plane_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "platypus",
   "say": "platypus.",
   "sources": [
@@ -9145,10 +9527,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "plum tree",
+  "say": "plum tree.",
+  "sources": [
+   "trees:plum_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "polar bear",
   "say": "polar bear.",
   "sources": [
    "animals:polar_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pomegranate tree",
+  "say": "pomegranate tree.",
+  "sources": [
+   "trees:pomegranate_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "poplar",
+  "say": "poplar.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -9229,6 +9641,16 @@
   "say": "python.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quince tree",
+  "say": "quince tree.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -9319,6 +9741,16 @@
   "say": "rose.",
   "sources": [
    "flowers:rose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rowan tree",
+  "say": "rowan tree.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -9585,6 +10017,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "strawberry tree",
+  "say": "strawberry tree.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "submarine",
   "say": "submarine.",
   "sources": [
@@ -9609,6 +10051,16 @@
   "say": "swan.",
   "sources": [
    "animals:swan"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tangerine tree",
+  "say": "tangerine tree.",
+  "sources": [
+   "trees:tangerine_tree"
   ]
  },
  {
@@ -9745,6 +10197,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "umbrella pine",
+  "say": "umbrella pine.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "violet",
   "say": "violet.",
   "sources": [
@@ -9779,6 +10241,16 @@
   "say": "wallaby.",
   "sources": [
    "animals:wallaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "walnut tree",
+  "say": "walnut tree.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -9829,6 +10301,16 @@
   "say": "weasel.",
   "sources": [
    "animals:weasel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "weeping willow",
+  "say": "weeping willow.",
+  "sources": [
+   "trees:weeping_willow"
   ]
  },
  {
@@ -19178,16 +19660,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
-  "text": "Abeto",
-  "say": "Abeto.",
-  "sources": [
-   "ball_w_firtree"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
   "text": "Afganistán",
   "say": "Afganistán.",
   "sources": [
@@ -23057,16 +23529,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
-  "text": "Palmera",
-  "say": "Palmera.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
   "text": "Paloma",
   "say": "Paloma.",
   "sources": [
@@ -24311,6 +24773,47 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "abedul",
+  "say": "abedul.",
+  "sources": [
+   "trees:birch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "abeto",
+  "say": "abeto.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acebo",
+  "say": "acebo.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "aciano",
   "say": "aciano.",
   "sources": [
@@ -24321,10 +24824,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "aguacate",
+  "say": "aguacate.",
+  "sources": [
+   "trees:avocado_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "ajolote",
   "say": "ajolote.",
   "sources": [
    "animals:axolotl"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albaricoquero",
+  "say": "albaricoquero.",
+  "sources": [
+   "trees:apricot_tree"
   ]
  },
  {
@@ -24345,6 +24868,26 @@
   "say": "alce.",
   "sources": [
    "animals:moose"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "alerce",
+  "say": "alerce.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "almendro",
+  "say": "almendro.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -24411,10 +24954,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "araña",
   "say": "araña.",
   "sources": [
    "animals:spider"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arce",
+  "say": "arce.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arce japonés",
+  "say": "arce japonés.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
@@ -24465,6 +25038,16 @@
   "say": "atún.",
   "sources": [
    "animals:tuna"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avellano",
+  "say": "avellano.",
+  "sources": [
+   "trees:hazel"
   ]
  },
  {
@@ -24525,6 +25108,16 @@
   "say": "babuino.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -24671,6 +25264,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "cafeto",
+  "say": "cafeto.",
+  "sources": [
+   "trees:coffee_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "calamar",
   "say": "calamar.",
   "sources": [
@@ -24781,6 +25384,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "caqui",
+  "say": "caqui.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "caracal",
   "say": "caracal.",
   "sources": [
@@ -24822,6 +25435,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "castaño",
+  "say": "castaño.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "castaño de Indias",
+  "say": "castaño de Indias.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "castor",
   "say": "castor.",
   "sources": [
@@ -24852,10 +25485,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "cedro",
+  "say": "cedro.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "cerdo hormiguero",
   "say": "cerdo hormiguero.",
   "sources": [
    "animals:aardvark"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerezo",
+  "say": "cerezo.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerezo japonés",
+  "say": "cerezo japonés.",
+  "sources": [
+   "trees:japanese_cherry"
   ]
  },
  {
@@ -24886,6 +25549,16 @@
   "say": "chinchilla.",
   "sources": [
    "animals:chinchilla"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chopo",
+  "say": "chopo.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -24926,6 +25599,26 @@
   "say": "cigüeña.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciprés",
+  "say": "ciprés.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciruelo",
+  "say": "ciruelo.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -24976,6 +25669,16 @@
   "say": "cocodrilo.",
   "sources": [
    "animals:crocodile"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cocotero",
+  "say": "cocotero.",
+  "sources": [
+   "trees:coconut_palm"
   ]
  },
  {
@@ -25342,6 +26045,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "girasol",
   "say": "girasol.",
   "sources": [
@@ -25376,6 +26089,16 @@
   "say": "gorrión.",
   "sources": [
    "animals:sparrow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "granado",
+  "say": "granado.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -25456,6 +26179,16 @@
   "say": "hiena.",
   "sources": [
    "animals:hyena"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "higuera",
+  "say": "higuera.",
+  "sources": [
+   "trees:fig_tree"
   ]
  },
  {
@@ -25682,6 +26415,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "limonero",
+  "say": "limonero.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -25782,6 +26525,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "madroño",
+  "say": "madroño.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "magnolia",
   "say": "magnolia.",
   "sources": [
@@ -25802,10 +26555,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarino",
+  "say": "mandarino.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandril",
   "say": "mandril.",
   "sources": [
    "animals:mandrill"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mango",
+  "say": "mango.",
+  "sources": [
+   "trees:mango_tree"
   ]
  },
  {
@@ -25836,6 +26609,16 @@
   "say": "mantis religiosa.",
   "sources": [
    "animals:praying_mantis"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "manzano",
+  "say": "manzano.",
+  "sources": [
+   "trees:apple_tree"
   ]
  },
  {
@@ -25906,6 +26689,26 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melocotonero",
+  "say": "melocotonero.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "membrillero",
+  "say": "membrillero.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -26012,6 +26815,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "naranjo",
+  "say": "naranjo.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "narciso",
   "say": "narciso.",
   "sources": [
@@ -26036,6 +26849,16 @@
   "say": "nenúfar.",
   "sources": [
    "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nogal",
+  "say": "nogal.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -26076,6 +26899,16 @@
   "say": "okapi.",
   "sources": [
    "animals:okapi"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "olivo",
+  "say": "olivo.",
+  "sources": [
+   "trees:olive_tree"
   ]
  },
  {
@@ -26152,6 +26985,17 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "palmera",
+  "say": "palmera.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -26192,6 +27036,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "papayo",
+  "say": "papayo.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "pelícano",
   "say": "pelícano.",
   "sources": [
@@ -26216,6 +27070,16 @@
   "say": "peonía.",
   "sources": [
    "flowers:peony"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peral",
+  "say": "peral.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -26293,10 +27157,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "pino",
+  "say": "pino.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pino piñonero",
+  "say": "pino piñonero.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "pitón",
   "say": "pitón.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platanero",
+  "say": "platanero.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "plátano de sombra",
+  "say": "plátano de sombra.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -26463,6 +27367,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "roble",
+  "say": "roble.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "rododendro",
   "say": "rododendro.",
   "sources": [
@@ -26517,6 +27431,36 @@
   "say": "sapo.",
   "sources": [
    "animals:toad"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sauce llorón",
+  "say": "sauce llorón.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "secuoya",
+  "say": "secuoya.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "serbal",
+  "say": "serbal.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -26627,6 +27571,16 @@
   "say": "tijereta.",
   "sources": [
    "animals:earwig"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tilo",
+  "say": "tilo.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -26827,6 +27781,16 @@
   "say": "águila.",
   "sources": [
    "animals:eagle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "árbol del cacao",
+  "say": "árbol del cacao.",
+  "sources": [
+   "trees:cacao_tree"
   ]
  },
  {
@@ -39823,16 +40787,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
-  "text": "Palmier",
-  "say": "Palmier.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -40345,16 +41299,6 @@
   "say": "Sao Tomé-et-Principe.",
   "sources": [
    "flag:st"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Sapin",
-  "say": "Sapin.",
-  "sources": [
-   "ball_w_firtree"
   ]
  },
  {
@@ -41116,6 +42060,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "abricotier",
+  "say": "abricotier.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "aigle",
   "say": "aigle.",
   "sources": [
@@ -41140,6 +42104,16 @@
   "say": "alpaga.",
   "sources": [
    "animals:alpaca"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "amandier",
+  "say": "amandier.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -41216,10 +42190,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arbousier",
+  "say": "arbousier.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arbre à kakis",
+  "say": "arbre à kakis.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "autruche",
   "say": "autruche.",
   "sources": [
    "animals:ostrich"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocatier",
+  "say": "avocatier.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -41240,6 +42254,26 @@
   "say": "babouin.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bananier",
+  "say": "bananier.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -41290,6 +42324,16 @@
   "say": "boa.",
   "sources": [
    "animals:boa_genus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bouleau",
+  "say": "bouleau.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -41356,6 +42400,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cacaoyer",
+  "say": "cacaoyer.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cacatoès",
   "say": "cacatoès.",
   "sources": [
@@ -41370,6 +42424,16 @@
   "say": "cafard.",
   "sources": [
    "animals:cockroach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "caféier",
+  "say": "caféier.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -41516,6 +42580,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cerisier",
+  "say": "cerisier.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerisier du Japon",
+  "say": "cerisier du Japon.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chacal",
   "say": "chacal.",
   "sources": [
@@ -41596,10 +42680,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "châtaignier",
+  "say": "châtaignier.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chêne",
+  "say": "chêne.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cigogne",
   "say": "cigogne.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "citronnier",
+  "say": "citronnier.",
+  "sources": [
+   "trees:lemon_tree"
   ]
  },
  {
@@ -41630,6 +42744,26 @@
   "say": "cochon d'Inde.",
   "sources": [
    "animals:guinea_pig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cocotier",
+  "say": "cocotier.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cognassier",
+  "say": "cognassier.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -41746,6 +42880,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cyprès",
+  "say": "cyprès.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cèdre",
+  "say": "cèdre.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "dahlia",
   "say": "dahlia.",
   "sources": [
@@ -41830,6 +42984,16 @@
   "say": "faucon.",
   "sources": [
    "animals:falcon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "figuier",
+  "say": "figuier.",
+  "sources": [
+   "trees:fig_tree"
   ]
  },
  {
@@ -41956,6 +43120,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "girafe",
   "say": "girafe.",
   "sources": [
@@ -41990,6 +43164,16 @@
   "say": "gorille.",
   "sources": [
    "animals:gorilla"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "grenadier",
+  "say": "grenadier.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -42121,6 +43305,16 @@
   "say": "hortensia.",
   "sources": [
    "flowers:hydrangea"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "houx",
+  "say": "houx.",
+  "sources": [
+   "trees:holly"
   ]
  },
  {
@@ -42448,6 +43642,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarinier",
+  "say": "mandarinier.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandrill",
   "say": "mandrill.",
   "sources": [
@@ -42468,6 +43672,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "manguier",
+  "say": "manguier.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mante religieuse",
   "say": "mante religieuse.",
   "sources": [
@@ -42482,6 +43696,16 @@
   "say": "marguerite.",
   "sources": [
    "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "marronnier",
+  "say": "marronnier.",
+  "sources": [
+   "trees:horse_chestnut"
   ]
  },
  {
@@ -42648,10 +43872,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mélèze",
+  "say": "mélèze.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "narval",
   "say": "narval.",
   "sources": [
    "animals:narwhal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noisetier",
+  "say": "noisetier.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noyer",
+  "say": "noyer.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -42688,6 +43942,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "olivier",
+  "say": "olivier.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "opossum",
   "say": "opossum.",
   "sources": [
@@ -42702,6 +43966,16 @@
   "say": "orang-outan.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "oranger",
+  "say": "oranger.",
+  "sources": [
+   "trees:orange_tree"
   ]
  },
  {
@@ -42778,6 +44052,17 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "palmier",
+  "say": "palmier.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -42812,6 +44097,16 @@
   "say": "panthère nébuleuse.",
   "sources": [
    "animals:clouded_leopard"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "papayer",
+  "say": "papayer.",
+  "sources": [
+   "trees:papaya_tree"
   ]
  },
  {
@@ -42898,6 +44193,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "peuplier",
+  "say": "peuplier.",
+  "sources": [
+   "trees:poplar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "phacochère",
   "say": "phacochère.",
   "sources": [
@@ -42948,6 +44253,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pin",
+  "say": "pin.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pin parasol",
+  "say": "pin parasol.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "pissenlit",
   "say": "pissenlit.",
   "sources": [
@@ -42962,6 +44287,26 @@
   "say": "pivoine.",
   "sources": [
    "flowers:peony"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platane",
+  "say": "platane.",
+  "sources": [
+   "trees:plane_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "poirier",
+  "say": "poirier.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -43008,6 +44353,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pommier",
+  "say": "pommier.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "porc-épic",
   "say": "porc-épic.",
   "sources": [
@@ -43022,6 +44377,16 @@
   "say": "primevère.",
   "sources": [
    "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "prunier",
+  "say": "prunier.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -43082,6 +44447,16 @@
   "say": "pélican.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pêcher",
+  "say": "pêcher.",
+  "sources": [
+   "trees:peach_tree"
   ]
  },
  {
@@ -43238,6 +44613,27 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sapin",
+  "say": "sapin.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "saule pleureur",
+  "say": "saule pleureur.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "saumon",
   "say": "saumon.",
   "sources": [
@@ -43298,6 +44694,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sorbier",
+  "say": "sorbier.",
+  "sources": [
+   "trees:rowan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "souci",
   "say": "souci.",
   "sources": [
@@ -43322,6 +44728,16 @@
   "say": "suricate.",
   "sources": [
    "animals:meerkat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "séquoia",
+  "say": "séquoia.",
+  "sources": [
+   "trees:sequoia"
   ]
  },
  {
@@ -43392,6 +44808,16 @@
   "say": "thon.",
   "sources": [
    "animals:tuna"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tilleul",
+  "say": "tilleul.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -43735,6 +45161,26 @@
   "say": "épervier.",
   "sources": [
    "animals:hawk"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "érable",
+  "say": "érable.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "érable du Japon",
+  "say": "érable du Japon.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
@@ -52843,16 +54289,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "Abete",
-  "say": "Abete.",
-  "sources": [
-   "ball_w_firtree"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
   "text": "Acqua",
   "say": "Acqua.",
   "sources": [
@@ -56652,16 +58088,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "Palma",
-  "say": "Palma.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -58036,10 +59462,61 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "abete",
+  "say": "abete.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acero",
+  "say": "acero.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acero giapponese",
+  "say": "acero giapponese.",
+  "sources": [
+   "trees:japanese_maple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "afide",
   "say": "afide.",
   "sources": [
    "animals:aphid"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "agrifoglio",
+  "say": "agrifoglio.",
+  "sources": [
+   "trees:holly"
   ]
  },
  {
@@ -58060,6 +59537,26 @@
   "say": "albatro.",
   "sources": [
    "animals:albatross"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albero del cacao",
+  "say": "albero del cacao.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albicocco",
+  "say": "albicocco.",
+  "sources": [
+   "trees:apricot_tree"
   ]
  },
  {
@@ -58156,6 +59653,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "arancio",
+  "say": "arancio.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "armadillo",
   "say": "armadillo.",
   "sources": [
@@ -58180,6 +59697,16 @@
   "say": "astice.",
   "sources": [
    "animals:lobster"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocado",
+  "say": "avocado.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -58216,6 +59743,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "banano",
+  "say": "banano.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "begonia",
   "say": "begonia.",
   "sources": [
@@ -58230,6 +59777,16 @@
   "say": "beluga.",
   "sources": [
    "animals:beluga_whale"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "betulla",
+  "say": "betulla.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -58310,6 +59867,16 @@
   "say": "cacatua.",
   "sources": [
    "animals:cockatoo"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cachi",
+  "say": "cachi.",
+  "sources": [
+   "trees:persimmon_tree"
   ]
  },
  {
@@ -58446,6 +60013,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "castagno",
+  "say": "castagno.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "castoro",
   "say": "castoro.",
   "sources": [
@@ -58480,6 +60057,16 @@
   "say": "cavalluccio marino.",
   "sources": [
    "animals:seahorse"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cedro",
+  "say": "cedro.",
+  "sources": [
+   "trees:cedar"
   ]
  },
  {
@@ -58546,6 +60133,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ciliegio",
+  "say": "ciliegio.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciliegio giapponese",
+  "say": "ciliegio giapponese.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "cincillà",
   "say": "cincillà.",
   "sources": [
@@ -58560,6 +60167,16 @@
   "say": "cinghiale.",
   "sources": [
    "animals:boar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cipresso",
+  "say": "cipresso.",
+  "sources": [
+   "trees:cypress"
   ]
  },
  {
@@ -58606,10 +60223,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "corbezzolo",
+  "say": "corbezzolo.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "cornacchia",
   "say": "cornacchia.",
   "sources": [
    "animals:crow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cotogno",
+  "say": "cotogno.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -58836,6 +60473,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "fico",
+  "say": "fico.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "fiordaliso",
   "say": "fiordaliso.",
   "sources": [
@@ -59046,6 +60693,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "giraffa",
   "say": "giraffa.",
   "sources": [
@@ -59147,6 +60804,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ippocastano",
+  "say": "ippocastano.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "ippopotamo",
   "say": "ippopotamo.",
   "sources": [
@@ -59211,6 +60878,16 @@
   "say": "lamantino.",
   "sources": [
    "animals:manatee"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "larice",
+  "say": "larice.",
+  "sources": [
+   "trees:larch"
   ]
  },
  {
@@ -59317,6 +60994,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "limone",
+  "say": "limone.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -59407,10 +61094,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarino",
+  "say": "mandarino.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mandorlo",
+  "say": "mandorlo.",
+  "sources": [
+   "trees:almond_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandrillo",
   "say": "mandrillo.",
   "sources": [
    "animals:mandrill"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mango",
+  "say": "mango.",
+  "sources": [
+   "trees:mango_tree"
   ]
  },
  {
@@ -59471,6 +61188,26 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melo",
+  "say": "melo.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melograno",
+  "say": "melograno.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -59597,6 +61334,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "nocciolo",
+  "say": "nocciolo.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noce",
+  "say": "noce.",
+  "sources": [
+   "trees:walnut_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "nontiscordardimé",
   "say": "nontiscordardimé.",
   "sources": [
@@ -59621,6 +61378,16 @@
   "say": "okapi.",
   "sources": [
    "animals:okapi"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "olivo",
+  "say": "olivo.",
+  "sources": [
+   "trees:olive_tree"
   ]
  },
  {
@@ -59707,6 +61474,27 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "palma",
+  "say": "palma.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "palma da cocco",
+  "say": "palma da cocco.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -59741,6 +61529,16 @@
   "say": "papavero.",
   "sources": [
    "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "papaya",
+  "say": "papaya.",
+  "sources": [
+   "trees:papaya_tree"
   ]
  },
  {
@@ -59787,6 +61585,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pero",
+  "say": "pero.",
+  "sources": [
+   "trees:pear_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pesce gatto",
   "say": "pesce gatto.",
   "sources": [
@@ -59827,10 +61635,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pesco",
+  "say": "pesco.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pettirosso",
   "say": "pettirosso.",
   "sources": [
    "animals:robin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pianta del caffè",
+  "say": "pianta del caffè.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -59858,6 +61686,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pino",
+  "say": "pino.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pino domestico",
+  "say": "pino domestico.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pioppo",
+  "say": "pioppo.",
+  "sources": [
+   "trees:poplar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pipistrello",
   "say": "pipistrello.",
   "sources": [
@@ -59872,6 +61730,16 @@
   "say": "pitone.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platano",
+  "say": "platano.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -59952,6 +61820,16 @@
   "say": "puma.",
   "sources": [
    "animals:cougar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quercia",
+  "say": "quercia.",
+  "sources": [
+   "trees:oak"
   ]
  },
  {
@@ -60088,6 +61966,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "salice piangente",
+  "say": "salice piangente.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "salmone",
   "say": "salmone.",
   "sources": [
@@ -60158,6 +62046,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "sequoia",
+  "say": "sequoia.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "serpente a sonagli",
   "say": "serpente a sonagli.",
   "sources": [
@@ -60172,6 +62070,16 @@
   "say": "serval.",
   "sources": [
    "animals:serval"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sorbo",
+  "say": "sorbo.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -60252,6 +62160,16 @@
   "say": "suricato.",
   "sources": [
    "animals:meerkat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "susino",
+  "say": "susino.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -60342,6 +62260,16 @@
   "say": "termite.",
   "sources": [
    "animals:termite"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tiglio",
+  "say": "tiglio.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -72852,16 +74780,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Пальма",
-  "say": "Пальма.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
   "text": "Панама",
   "say": "Панама.",
   "sources": [
@@ -74928,10 +76846,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "абрикосовое дерево",
+  "say": "абрикосовое дерево.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "авокадо",
+  "say": "авокадо.",
+  "sources": [
+   "trees:avocado_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "аист",
   "say": "аист.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "айва",
+  "say": "айва.",
+  "sources": [
+   "trees:quince_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "акация",
+  "say": "акация.",
+  "sources": [
+   "trees:acacia"
   ]
  },
  {
@@ -75018,6 +76976,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "апельсиновое дерево",
+  "say": "апельсиновое дерево.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ара",
   "say": "ара.",
   "sources": [
@@ -75028,10 +76996,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "араукария",
+  "say": "араукария.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "бабочка",
   "say": "бабочка.",
   "sources": [
    "animals:butterfly"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "банановое дерево",
+  "say": "банановое дерево.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "баобаб",
+  "say": "баобаб.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -75093,6 +77091,16 @@
   "sources": [
    "animals:polar_bear",
    "mu_polar_bear"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "берёза",
+  "say": "берёза.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -75419,6 +77427,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "гинкго",
+  "say": "гинкго.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "глициния",
   "say": "глициния.",
   "sources": [
@@ -75479,10 +77497,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "гранатовое дерево",
+  "say": "гранатовое дерево.",
+  "sources": [
+   "trees:pomegranate_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "гремучая змея",
   "say": "гремучая змея.",
   "sources": [
    "animals:rattlesnake"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "грецкий орех",
+  "say": "грецкий орех.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -75503,6 +77541,16 @@
   "say": "грузовик.",
   "sources": [
    "vehicles:truck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "груша",
+  "say": "груша.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -75559,6 +77607,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "дуб",
+  "say": "дуб.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "дымчатый леопард",
   "say": "дымчатый леопард.",
   "sources": [
@@ -75573,6 +77631,16 @@
   "say": "дятел.",
   "sources": [
    "animals:woodpecker"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ель",
+  "say": "ель.",
+  "sources": [
+   "trees:fir"
   ]
  },
  {
@@ -75670,6 +77738,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "земляничное дерево",
+  "say": "земляничное дерево.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "зимородок",
   "say": "зимородок.",
   "sources": [
@@ -75710,6 +77788,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "инжир",
+  "say": "инжир.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ирис",
   "say": "ирис.",
   "sources": [
@@ -75744,6 +77832,16 @@
   "say": "какаду.",
   "sources": [
    "animals:cockatoo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "какао-дерево",
+  "say": "какао-дерево.",
+  "sources": [
+   "trees:cacao_tree"
   ]
  },
  {
@@ -75800,10 +77898,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "каштан",
+  "say": "каштан.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "квакша",
   "say": "квакша.",
   "sources": [
    "animals:tree_frog"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кедр",
+  "say": "кедр.",
+  "sources": [
+   "trees:cedar"
   ]
  },
  {
@@ -75830,10 +77948,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "кипарис",
+  "say": "кипарис.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "клещ",
   "say": "клещ.",
   "sources": [
    "animals:tick"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "клён",
+  "say": "клён.",
+  "sources": [
+   "trees:maple"
   ]
  },
  {
@@ -75864,6 +78002,16 @@
   "say": "койот.",
   "sources": [
    "animals:coyote"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кокосовая пальма",
+  "say": "кокосовая пальма.",
+  "sources": [
+   "trees:coconut_palm"
   ]
  },
  {
@@ -75911,6 +78059,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "конский каштан",
+  "say": "конский каштан.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "корабль",
   "say": "корабль.",
   "sources": [
@@ -75935,6 +78093,16 @@
   "say": "косатка.",
   "sources": [
    "animals:orca"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кофейное дерево",
+  "say": "кофейное дерево.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -76141,10 +78309,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "лимонное дерево",
+  "say": "лимонное дерево.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "липа",
+  "say": "липа.",
+  "sources": [
+   "trees:linden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "лиса",
   "say": "лиса.",
   "sources": [
    "animals:fox"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "лиственница",
+  "say": "лиственница.",
+  "sources": [
+   "trees:larch"
   ]
  },
  {
@@ -76241,10 +78439,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "манговое дерево",
+  "say": "манговое дерево.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "мангуст",
   "say": "мангуст.",
   "sources": [
    "animals:mongoose"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "мандариновое дерево",
+  "say": "мандариновое дерево.",
+  "sources": [
+   "trees:tangerine_tree"
   ]
  },
  {
@@ -76295,6 +78513,16 @@
   "say": "мимоза.",
   "sources": [
    "flowers:mimosa"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "миндаль",
+  "say": "миндаль.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -76511,6 +78739,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "оливковое дерево",
+  "say": "оливковое дерево.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "омар",
   "say": "омар.",
   "sources": [
@@ -76535,6 +78773,16 @@
   "say": "орангутан.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "орешник",
+  "say": "орешник.",
+  "sources": [
+   "trees:hazel"
   ]
  },
  {
@@ -76571,6 +78819,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "остролист",
+  "say": "остролист.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "осьминог",
   "say": "осьминог.",
   "sources": [
@@ -76601,6 +78859,17 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "пальма",
+  "say": "пальма.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "панголин",
   "say": "панголин.",
   "sources": [
@@ -76621,6 +78890,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "папайя",
+  "say": "папайя.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "паук",
   "say": "паук.",
   "sources": [
@@ -76635,6 +78914,16 @@
   "say": "пеликан.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "персиковое дерево",
+  "say": "персиковое дерево.",
+  "sources": [
+   "trees:peach_tree"
   ]
  },
  {
@@ -76662,6 +78951,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "пиния",
+  "say": "пиния.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пион",
   "say": "пион.",
   "sources": [
@@ -76676,6 +78975,26 @@
   "say": "питон.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "плакучая ива",
+  "say": "плакучая ива.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "платан",
+  "say": "платан.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -76842,6 +79161,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "рябина",
+  "say": "рябина.",
+  "sources": [
+   "trees:rowan"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "сакура",
+  "say": "сакура.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "саламандра",
   "say": "саламандра.",
   "sources": [
@@ -76866,6 +79205,16 @@
   "say": "северный олень.",
   "sources": [
    "animals:reindeer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "секвойя",
+  "say": "секвойя.",
+  "sources": [
+   "trees:sequoia"
   ]
  },
  {
@@ -76926,6 +79275,16 @@
   "say": "скунс.",
   "sources": [
    "animals:skunk"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "слива",
+  "say": "слива.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -76996,6 +79355,16 @@
   "say": "сороконожка.",
   "sources": [
    "animals:centipede"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "сосна",
+  "say": "сосна.",
+  "sources": [
+   "trees:pine"
   ]
  },
  {
@@ -77076,6 +79445,16 @@
   "say": "тля.",
   "sources": [
    "animals:aphid"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "тополь",
+  "say": "тополь.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -77272,6 +79651,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "хурма",
+  "say": "хурма.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "цапля",
   "say": "цапля.",
   "sources": [
@@ -77296,6 +79685,16 @@
   "say": "черепаха.",
   "sources": [
    "animals:turtle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "черешня",
+  "say": "черешня.",
+  "sources": [
+   "trees:cherry_tree"
   ]
  },
  {
@@ -77392,6 +79791,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "яблоня",
+  "say": "яблоня.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ягуар",
   "say": "ягуар.",
   "sources": [
@@ -77416,6 +79825,16 @@
   "say": "як.",
   "sources": [
    "animals:yak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "японский клён",
+  "say": "японский клён.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
