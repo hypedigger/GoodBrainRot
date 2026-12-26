@@ -55,7 +55,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
     /** Rayon du corps à [s] de la tête, sans les bosses. */
     fun radius(s: Float): Float { val t = (len - s).coerceAtLeast(0f); return THICK * (0.90f + 0.10f * step01(1.2f, 3.6f, s)) * tail(t) }
     private fun tail(t: Float): Float { val k = (t / min(5.2f, len * 0.55f)).coerceIn(0f, 1f); return sqrt(k) * (0.55f + 0.45f * k) * 0.97f + 0.03f }
-    fun swell(s: Float): Float { var a = 0f; for (b in bumps) { val d = (s - b.s) / 0.62f; if (abs(d) < 3f) a += b.size * exp(-d * d) }; return a }
+    fun swell(s: Float): Float { var a = 0f; for (b in bumps) { val d = (s - b.s) / 0.62f; if (abs(d) < 3f) a += b.size * exp(-d * d) }; return a * step01(0.75f, 1.8f, s) }
     /** Hauteur du corps à la distance [q] du chemin : il enjambe son propre dos tant que celui-ci est dessous. */
     fun lift(q: Float): Float { var a = 0f; for (c in arcs) { val d = abs(q - c[0]); if (d < c[1]) { val u = 0.5f + 0.5f * cs(PIF * d / c[1]); a = max(a, c[2] * c[3] * u) } }; return a }
 
@@ -114,7 +114,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         var bx = 0f; var bz = 0f; var best = -9f
         for (k in 0 until 40) {
             val a = rnd.nextFloat() * 2f * PIF; val r = 3.2f + 7.5f * rnd.nextFloat(); val px = (x + cs(a) * r).coerceIn(garden.x0 + 1.4f, garden.x1 - 1.4f); val pz = (z + sn(a) * r * 0.8f).coerceIn(garden.z0 + 1.6f, garden.z1 - 1.3f)
-            if (!garden.free(px, pz, 1.25f)) continue; var m = 6f; for (f in fruits) m = min(m, hypot(f.x - px, f.z - pz)); m = min(m, bodyTo(px, pz) * 1.4f); m = min(m, hypot(px - x, pz - z)); if (m > best) { best = m; bx = px; bz = pz }; if (m > 3.4f) break
+            if (!garden.free(px, pz, 1.25f) || garden.hidden(px, pz)) continue; var m = 6f; for (f in fruits) m = min(m, hypot(f.x - px, f.z - pz)); m = min(m, bodyTo(px, pz) * 1.4f); m = min(m, hypot(px - x, pz - z)); if (m > best) { best = m; bx = px; bz = pz }; if (m > 3.4f) break
         }
         if (best < -1f) return; fruits.add(Fruit(bx, bz, rnd.nextFloat() * 6.28f, 0.92f + 0.2f * rnd.nextFloat())); heard(Ev.NEW_FRUIT, bx, bz)
     }

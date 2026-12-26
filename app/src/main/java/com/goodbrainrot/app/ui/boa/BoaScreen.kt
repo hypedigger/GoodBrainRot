@@ -190,7 +190,9 @@ private fun Waiting() { var t by remember { mutableFloatStateOf(0f) }; LaunchedE
 /** Le geste : une main qui se promène en serpentant, sa trace derrière elle. */
 @Composable
 private fun SlideHint(modifier: Modifier, side: Dp) { var t by remember { mutableFloatStateOf(0f) }; LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) t = (withFrameNanos { it } - t0) / 1e9f }
-    Canvas(modifier.size(side * 1.5f, side)) { fun at(a: Float) = Offset(size.width * (0.42f + 0.30f * sn(a)), size.height * (0.30f + 0.17f * sn(a * 2f))); val a = t * 1.7f; for (i in 1..16) drawCircle(Color.White, size.height * 0.045f * (1f - i / 20f), at(a - i * 0.085f), alpha = 0.75f * (1f - i / 17f)); hand(at(a), size.height * 0.52f) } }
+    Canvas(modifier.size(side * 1.5f, side)) {
+        fun at(a: Float) = Offset(size.width * (0.42f + 0.30f * sn(a)), size.height * (0.30f + 0.17f * sn(a * 2f)))
+        val a = t * 1.7f; for (i in 1..16) drawCircle(Color.White, size.height * 0.045f * (1f - i / 20f), at(a - i * 0.085f), alpha = 0.75f * (1f - i / 17f)); hand(at(a), size.height * 0.52f) } }
 
 /** Un kaki. */
 private fun DrawScope.kaki() {
