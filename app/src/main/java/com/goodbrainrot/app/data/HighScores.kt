@@ -90,11 +90,11 @@ object HighScores {
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
         const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
-        /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
+        /** La boule qui ramasse tout : un score par ville et par mode (« ball_sunny_calm », « ball_sunny_race »…) ; « ball_sunny » : l'ancien record, le plus d'objets collés. */
         const val BALL = "ball_"
         /** Balai volant : la distance, une clé par niveau (« broom_0 » doux, 1 normal, 2 corsé). */
         const val BROOM = "broom_"
-        /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
+        /** Le trou gourmand : pareil, par lieu et par mode (« hole_castle_calm »…). */
         const val HOLE = "hole_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */
         const val MINE = "mine"

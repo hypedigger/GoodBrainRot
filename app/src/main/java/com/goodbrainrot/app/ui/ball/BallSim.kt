@@ -43,10 +43,12 @@ internal class BallObjects(cap: Int) {
 
 /** Ce que la partie raconte à l'écran (sons, voix, affichage). */
 internal class BallEvent(val type: Int, val kind: Int = -1, val n: Int = 0, val v: Float = 0f) {
-    companion object { const val PICK = 0; const val BUMP = 1; const val STEP = 2; const val QUEST = 3; const val QUEST_PICK = 4; const val QUEST_DONE = 5; const val BEACON = 6; const val FINISH = 7 }
+    companion object { const val PICK = 0; const val BUMP = 1; const val STEP = 2; const val QUEST = 3; const val QUEST_PICK = 4; const val QUEST_DONE = 5; const val BEACON = 6; const val FINISH = 7
+        /** Une trouvaille ([n] : son rang) ; un cran de plus à la chaîne ([n]) ; les dix dernières secondes ; une seconde de moins ([n] : ce qu'il reste) ; le monument, en course. */
+        const val RARE = 8; const val COMBO = 9; const val LAST = 10; const val TICK = 11; const val CROWN = 12 }
 }
 
-internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: Int = 7) {
+internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: Int = 7, val race: Boolean = false) {
     companion object {
         const val START_R = 0.16f
         /** Durée visée d'une partie (s) : la courbe de taille que suit l'élastique. */
@@ -59,6 +61,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         fun speed(r: Float) = 0.75f + 3.7f * r.pow(0.80f)
     }
     val o = town.objects()
+    val score = ToyScore(race); private var crowned = false
     private val rnd = Random(seed)
     var x = town.startX; var z = town.startZ; var y = START_R; var vx = 0f; var vz = 0f
     /** Taille vraie (elle décide de ce qui se colle) et taille affichée, qui la suit en souplesse. */
@@ -105,7 +108,8 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     /** L'élastique : gain de taille par rapport au rythme prévu. */
     private fun pace(): Float {
         val want = ln(START_R) + ln(town.endR / START_R) * min(1f, time / PACE_T)
-        return exp(((want - ln(r)) * 1.5f).coerceIn(-0.8f, 1.1f))
+        // (en course, il aide moins : on y gagne à être habile)
+        return if (race) exp(((want - ln(r)) * 1.0f).coerceIn(-0.35f, 0.8f)) else exp(((want - ln(r)) * 1.5f).coerceIn(-0.8f, 1.1f))
     }
 
     fun need(i: Int) = BallKinds.ALL[o.kind[i]].need * o.scale[i]
@@ -115,7 +119,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     private fun grip() = r * (if (rush > 0f) 1.4f else 1f) * (1f + (0.05f * (time - lastPick - 7f)).coerceIn(0f, 0.6f))
 
     fun step(dt: Float) {
-        time += dt; rush = max(0f, rush - dt)
+        time += dt; rush = max(0f, rush - dt); if (race) clock(dt)
         // ---- la boule suit le doigt
         val m = min(1f, sqrt(inX * inX + inY * inY)); val f = speed(rv) * (if (rush > 0f) 1.3f else 1f)
         val fx = sin(yaw); val fz = -cos(yaw); val sx = cos(yaw); val sz = sin(yaw)
@@ -135,10 +139,16 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         life(dt)
         quests(dt)
         while (step < town.steps.size && r >= BallKinds.ALL[town.steps[step]].need) { emit(BallEvent(BallEvent.STEP, town.steps[step])); cheer(town.steps[step]); step++ }
-        if (!beacon && finalIndex >= 0 && r >= need(finalIndex)) { beacon = true; beaconT = 0f; emit(BallEvent(BallEvent.BEACON, o.kind[finalIndex])); o.hop[finalIndex] = 1f }
-        if (beacon && doneIn < 0f) { beaconT += dt; if (beaconT > 40f) doneIn = 0.2f }     // (la boule est énorme : la fête arrive quand même)
+        if (!beacon && !crowned && finalIndex >= 0 && r >= need(finalIndex)) { beacon = true; beaconT = 0f; emit(BallEvent(BallEvent.BEACON, o.kind[finalIndex])); o.hop[finalIndex] = 1f }
+        if (beacon && doneIn < 0f) { beaconT += dt; if (beaconT > 40f && !race) doneIn = 0.2f }     // (la boule est énorme : la fête arrive quand même)
         if (doneIn >= 0f && !done) { doneIn -= dt; if (doneIn <= 0f) { done = true; emit(BallEvent(BallEvent.FINISH)) } }
         if (time - lastPick > 4.5f && sp > 0.05f || time - lastPick > 9f) point(dt) else hint = -1
+    }
+
+    /** La course : le temps file, les dernières secondes tout colle. */
+    private fun clock(dt: Float) {
+        val was = score.left; val calm = !score.last; if (score.tick(dt, inX != 0f || inY != 0f, time) && doneIn < 0f) doneIn = 0f
+        if (score.last) { if (calm) emit(BallEvent(BallEvent.LAST)); rush = max(rush, score.left + 0.1f); if (was.toInt() != score.left.toInt()) emit(BallEvent(BallEvent.TICK, n = was.toInt())) }
     }
 
     private fun edge() {
@@ -260,11 +270,13 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         squashV -= min(2.4f, sz / r * 2.6f)
         stuck++; lastPick = time; found[k.index] = (found[k.index] ?: 0) + 1
         if (biggest < 0 || k.need * s > need(biggest)) biggest = i
+        val slot = town.rares.indexOf(i); val times = score.times; score.pick(k.need * s, sz / r, slot, i == finalIndex)
+        if (slot >= 0) emit(BallEvent(BallEvent.RARE, k.index, slot)); if (score.times > times) { emit(BallEvent(BallEvent.COMBO, n = score.times)); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
         if (o.kind[i] == quest) {
             questHave++; emit(BallEvent(BallEvent.QUEST_PICK, k.index, questHave, sz / r))
-            if (questHave >= questN) { questsDone++; emit(BallEvent(BallEvent.QUEST_DONE, k.index, questN)); quest = -1; questWait = RUSH + 5f; rush = RUSH }
+            if (questHave >= questN) { questsDone++; score.bonus(ToyScore.QUEST); emit(BallEvent(BallEvent.QUEST_DONE, k.index, questN)); quest = -1; questWait = RUSH + 5f; rush = RUSH }
         } else if (sz > 0.07f * r) emit(BallEvent(BallEvent.PICK, k.index, found[k.index]!!, sz / r))
-        if (i == finalIndex) { doneIn = 1.5f }
+        if (i == finalIndex) { if (race) { crowned = true; beacon = false; emit(BallEvent(BallEvent.CROWN, k.index)) } else doneIn = 1.5f }
     }
 
     /** Tous ceux qui viennent de passer « à la bonne taille » sautent de joie. */
@@ -306,7 +318,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
 
     private fun quests(dt: Float) {
         if (quest >= 0) { if (BallKinds.ALL[quest].size < 0.09f * r) { quest = -1; questWait = 1f }; return }     // (devenu trop petit : un autre viendra)
-        if (beacon) return
+        if (beacon || race) return
         questWait -= dt; if (questWait > 0f) return
         // ce qui est à la bonne taille, assez nombreux, pas trop loin
         val cnt = IntArray(BallKinds.ALL.size); val lim = 24f * r + 3f

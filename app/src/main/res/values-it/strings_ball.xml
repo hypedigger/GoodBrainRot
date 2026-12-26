@@ -7,10 +7,11 @@
     <string name="ball_end_planet">Un pianeta!</string>
     <string name="ball_end_snowman">Un pupazzo di neve!</string>
     <string name="ball_end_fireworks">Fuochi d\'artificio!</string>
-    <string name="ball_things">Sulla palla: %1$d</string>
+    <string name="ball_mode_calm">Con calma</string>
+    <string name="ball_mode_race">2 minuti</string>
+    <string name="ball_old_record">più oggetti</string>
     <string name="ball_best">Record: %1$d</string>
     <string name="ball_new_best">Nuovo record!</string>
-    <string name="ball_tap_to_hear">Tocca per sentire i nomi</string>
     <string name="ball_towns">Le città</string>
     <string name="ball_choose">Dove si rotola?</string>
     <string name="ball_unsupported">Questo telefono non può mostrare questo gioco.</string>

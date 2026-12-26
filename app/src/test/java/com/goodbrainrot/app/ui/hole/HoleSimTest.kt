@@ -14,8 +14,8 @@ class HoleSimTest {
     private class Play(val time: Float, val levels: List<Float>, val eaten: Int, val quests: Int, val done: Boolean, val sim: HoleSim)
 
     /** [skill] : part du temps où il va droit au but ; sinon il flâne ou lâche l'écran. */
-    private fun play(town: Int, skill: Float, seed: Int, limit: Float = 420f, questMax: Int = 5): Play {
-        val sim = HoleSim(HoleTown.of(town), questMax, seed); val rnd = Random(seed); var goal = -1; var goalT = 0f; var mood = 0; val at = ArrayList<Float>(); var quests = 0
+    private fun play(town: Int, skill: Float, seed: Int, limit: Float = 420f, questMax: Int = 5, race: Boolean = false): Play {
+        val sim = HoleSim(HoleTown.of(town, seed * 131), questMax, seed, race); val rnd = Random(seed); var goal = -1; var goalT = 0f; var mood = 0; val at = ArrayList<Float>(); var quests = 0
         while (!sim.done && sim.time < limit) {
             goalT -= DT
             if (goalT <= 0f || goal < 0 || !sim.world(goal)) { goal = sim.nearest(); goalT = 1.2f; mood = if (rnd.nextFloat() < skill) 0 else 1 + rnd.nextInt(2); if (mood == 1) { sim.inX = rnd.nextFloat() * 2f - 1f; sim.inY = rnd.nextFloat() * 2f - 1f } }
@@ -28,26 +28,34 @@ class HoleSimTest {
     }
 
     @Test fun everyPlaceCanBeFinishedAtEverySkill() {
-        for (t in 0 until HoleTown.COUNT) for (skill in floatArrayOf(1f, 0.6f, 0.3f)) {
-            val t0 = System.nanoTime(); val p = play(t, skill, 5 + t); val ms = (System.nanoTime() - t0) / 1e6
-            println("place $t skill $skill: ${p.time.toInt()} s, ${p.eaten} eaten, ${p.quests} counts, steps ${p.levels.map { it.toInt() }}, ${"%.2f".format(ms / (p.time / DT))} ms/step")
+        for (t in 0 until HoleTown.COUNT) for (skill in floatArrayOf(1f, 0.6f, 0.3f)) for (seed in 1..4) {
+            val t0 = System.nanoTime(); val p = play(t, skill, seed); val ms = (System.nanoTime() - t0) / 1e6
+            println("place $t skill $skill: ${p.time.toInt()} s, ${p.eaten} eaten, ${p.quests} counts, score ${p.sim.score.points}, ${p.sim.score.rare.count { it }} rares, steps ${p.levels.map { it.toInt() }}, ${"%.2f".format(ms / (p.time / DT))} ms/step")
             assertTrue("place $t skill $skill not finished", p.done); assertTrue("place $t skill $skill: ${p.time} s", p.time in 50f..260f)
             assertEquals(7, p.levels.size); assertTrue(p.sim.world(p.sim.finalIndex).not()); if (skill > 0.5f) assertTrue("counts", p.quests >= 2)
             for (i in 0 until p.sim.o.n) for (k in 0..3) assertTrue(p.sim.q[i * 4 + k].isFinite())
         }
     }
 
+    /** La course : deux minutes pile, monument avalé ou non, et l'adresse se voit au score. */
+    @Test fun raceLastsTwoMinutesAndSkillPays() {
+        for (t in 0 until HoleTown.COUNT) {
+            val mean = floatArrayOf(1f, 0.3f).map { skill -> (1..4).map { seed -> val p = play(t, skill, seed, race = true); println("race $t skill $skill: ${p.time} s, level ${p.sim.level}, ${p.eaten} eaten, score ${p.sim.score.points} x${p.sim.score.bestTimes} rares ${p.sim.score.rare.count { it }} crown ${!p.sim.world(p.sim.finalIndex)}"); assertTrue(p.done); assertTrue("race lasts ${p.time}", p.time in 119f..125f); assertEquals(0, p.quests); p.sim.score.points }.average() }
+            assertTrue("skill does not pay: $mean", mean[0] > 1.15 * mean[1])
+        }
+    }
+
     @Test fun leavingTheScreenAloneNeverLoses() { val p = play(0, 0f, 3, limit = 60f); assertTrue(p.sim.eaten >= 0 && p.sim.r >= p.sim.town.radii[0]) }
 
     @Test fun eachStepOpensTheNextSize() {
-        for (t in 0 until HoleTown.COUNT) {
-            val w = HoleTown.of(t); assertEquals(w.steps.size + 1, w.radii.size); val o = w.objects()
+        for (t in 0 until HoleTown.COUNT) for (seed in 1..25) {
+            val w = HoleTown.of(t, seed * 57); assertEquals(w.steps.size + 1, w.radii.size); val o = w.objects()
             for (i in w.steps.indices) {
                 assertTrue(w.radii[i + 1] > w.radii[i] * 1.18f); val fits = (0 until o.n).filter { o.state[it] == BallObjects.WORLD && o.kind[it] == w.steps[i] }.map { HoleKinds.shapes[o.kind[it]].fit * o.scale[it] }
                 assertTrue("place $t step $i absent", fits.isNotEmpty()); val f = fits.max()
                 assertTrue("place $t step $i: ${fits.min()} ${w.radii[i]} ${w.radii[i + 1]}", (if (i == w.steps.size - 1) f else fits.min()) in w.radii[i] * 0.85f..w.radii[i + 1])
             }
-            println("place $t: ${o.n} objects, by level " + (1..7).map { l -> (0 until o.n).count { o.state[it] == BallObjects.WORLD && HoleKinds.shapes[o.kind[it]].fit * o.scale[it] in w.radii[l - 1]..w.radii[l] } })
+            if (seed < 4) println("place $t: ${o.n} objects, by level " + (1..7).map { l -> (0 until o.n).count { o.state[it] == BallObjects.WORLD && HoleKinds.shapes[o.kind[it]].fit * o.scale[it] in w.radii[l - 1]..w.radii[l] } })
             assertTrue(o.n < 1400)
         }
     }
