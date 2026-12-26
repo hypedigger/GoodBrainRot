@@ -198,8 +198,8 @@ private fun Table(sheet: Sheet, onBack: () -> Unit, onOpenReward: (String) -> Un
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)
-        // (petit téléphone debout : un bouton plus petit et plus bas, qui ne couvre ni la feuille ni les pieds)
-        val tight = !land && maxHeight < 680.dp; val big = if (tight) 72.dp else 96.dp * unit
+        // (petit téléphone ou tablette debout : un bouton plus petit et plus bas, qui ne couvre ni la feuille ni les pieds)
+        val tight = !land && maxHeight < maxWidth * 1.85f; val big = if (tight) minOf(maxWidth * 0.2f, maxHeight * 0.105f) else 96.dp * unit
         val spot = if (land) Modifier.align(Alignment.CenterEnd).padding(end = 26.dp * unit) else Modifier.align(Alignment.BottomCenter).padding(bottom = if (tight) 8.dp else 26.dp * unit)
         val enter = fadeIn() + scaleIn(spring(dampingRatio = 0.5f, stiffness = 300f))
         AnimatedVisibility(shown && act == Act.SHEET, spot, enter = enter, exit = fadeOut()) { SnipButton(big) { Haptics.success(context); scene.wake() } }
