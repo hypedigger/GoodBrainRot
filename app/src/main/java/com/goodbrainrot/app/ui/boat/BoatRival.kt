@@ -82,6 +82,8 @@ internal class BoatRival(val number: Int, val style: BoatStyle, seed: Long) : Bo
             BoatStyle(cruise = 1.050f, turnLoss = 0.13f, driftAt = 0.55f, slew = 1.0f, apex = 0.5f, wander = 1.4f, mass = 1.0f, pushy = false)      // très rapide tout droit, maladroit en virage
         )
         const val LEVELS = 10
+        /** Allure sur un circuit qui freine les adversaires plus que l'enfant ([course] > 1). */
+        fun pace(level: Int, course: Float): Float = pace(level) * (1f + (course - 1f) * (1f - 0.06f * level.coerceIn(0, LEVELS)))
         /** Allure de croisière selon le niveau de l'enfant (0 : tout petit, 10 : pilote). */
         fun pace(level: Int): Float = (0.60f + 0.055f * level.coerceIn(0, LEVELS)).let { if (it > 0.90f) 0.90f + (it - 0.90f) * 0.40f else it }
         /**
@@ -185,7 +187,7 @@ internal class BoatRival(val number: Int, val style: BoatStyle, seed: Long) : Bo
         ad += (adapt(race.me.dist - dist) - ad) * min(1f, dt * 0.6f)
         if (boostLeft > 0f) { boostLeft -= dt; boost = if (boostLeft > 0f) boostAmp * min(1f, boostLeft / boostDur * 2.4f) else 0f } else boost = 0f
         val pull = if (tow > 0f) 1f else boost
-        var target = cruise * pace(level) * style.cruise * form * ad * (1f - style.turnLoss * min(1f, abs(rate) / 0.9f)) * (1f + pull * tu.boostK)
+        var target = cruise * pace(level, BoatTrack.course.rivals) * style.cruise * form * ad * (1f - style.turnLoss * min(1f, abs(rate) / 0.9f)) * (1f + pull * tu.boostK)
         if (errLeft > 0f && errKind == 1) target *= 0.80f
         if (wobble > 0f) target *= 0.78f
         if (slow > 0f) target *= 0.82f

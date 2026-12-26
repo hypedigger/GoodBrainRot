@@ -117,4 +117,10 @@ class BoatLavaTest {
         assertTrue(w.bombs!!.t.all { it < 0f })
         BoatTrack.ensure(BoatCourses.LAGOON); assertEquals(null, BoatWorld(BoatRace(1)).bombs)
     }
+
+    @Test fun `en facile, il faut jouer un peu pour gagner, comme sur les autres circuits`() {
+        BoatTrack.ensure(BoatCourses.LAVA); var won = 0
+        for (seed in 1L..6L) { BoatTuning.autopilot = false; val r = BoatRace(seed); r.level = BoatRace.PACE_START[0]; val w = BoatWorld(r); w.resetRequested = true; var t = 0f; while (r.result == 0 && t < 260f) { w.step(1f / 60f); t += 1f / 60f }; if (r.result == 1) won++ }
+        assertTrue("personne ne touche l'écran : $won victoires sur 6", won <= 2)
+    }
 }
