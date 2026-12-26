@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 9.1 — 2026-12-26
+- **Turbo Bateau, la course :** trois adversaires au départ, à trois allures au choix. Des caisses flottantes donnent un bonus à garder pour le bon moment, et un départ bien calculé fait bondir le bateau.
+- **À l'arrivée :** ta place, ton temps, tes pièces et le bouton pour rejouer. Les meilleurs temps sont gardés pour chaque enfant, avec leur date.
+
 ## 9.0 — 2026-12-26
 - **Balai volant, un vrai jeu d'action :** plus de questions en plein vol. À la place, trois arches de pouvoir : l'aimant qui attire les étoiles, le balai géant qui traverse tout et le turbo. La meilleure est toujours la plus difficile à atteindre.
 - **Le vol du dragon :** plus de questions non plus, et un parcours différent à chaque vol. Des cerfs-volants de fête passent dans le ciel : enflammés à la suite, ils rapportent jusqu'à trois fois plus de points. Les records sont gardés avec leur date.
