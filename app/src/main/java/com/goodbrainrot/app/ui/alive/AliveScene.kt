@@ -113,7 +113,8 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
         val wide = tall * l.puppet.width / l.puppet.height * viewH / viewW
         if (abs(fx - a) < wide * 0.55f + 0.03f && abs(fy - b) < tall * 0.55f + 0.02f) { errand.stop(l); when (swing++ % 3) { 0 -> l.jump(); 1 -> l.turnAround(); else -> l.jump(1.25f) }; done(true); return@post }
         val q = onTable(fx, fy) ?: return@post
-        errand.go(q[0].coerceIn(-sheet.w / 2f - 900f, sheet.w / 2f + 900f), q[1].coerceIn(-sheet.h / 2f - 120f, sheet.h / 2f + 330f)); done(false)
+        // (à gauche de la feuille, il y a les crayons : on ne passe que devant)
+        val z = q[1].coerceIn(-sheet.h / 2f - 120f, sheet.h / 2f + 330f); errand.go(q[0].coerceIn(-sheet.w / 2f - if (z > 640f) 700f else 20f, sheet.w / 2f + 900f), z); done(false)
     }
 
     /** Le point de l'écran (fractions, y vers le bas) sur la table, en points de la feuille depuis son milieu ; null : au-dessus de l'horizon. */
