@@ -201,7 +201,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     val padSide = remember { mutableIntStateOf(0) }
     val driftHeld = remember { mutableStateOf(false) }
     LaunchedEffect(world) {
-        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var wonAt = 0f; var starSum = 0
+        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var wonAt = 0f; var starSum = 0; var paid = false
         while (true) {
             val now = withFrameNanos { it }
             if (t0 == 0L) t0 = now
@@ -213,11 +213,13 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             place = race.place; lapNo = ((race.me.dist / BoatTrack.length).toInt() + 1).coerceIn(1, race.laps)
             gone = world.startLeft <= 0f; lit = BoatRace.lamps(world.startLeft); lampsShown = race.time < 0.9f
             item = race.me.item; rolling = race.me.itemWait > 0f
-            if (race.result == 0) { if (done != null) done = null; wonAt = 0f }
-            else if (done == null) {
+            // ([paid] : « Rejouer » efface l'arrivée avant que la course ne reparte, elle ne doit pas être payée deux fois)
+            if (race.result == 0) { if (done != null) done = null; wonAt = 0f; paid = false }
+            else if (!paid) {
                 if (wonAt == 0f) { wonAt = t; com.goodbrainrot.app.audio.Haptics.party(if (race.result == 1) 2 else 1) }
                 // le temps de voir la ligne passer, puis l'arrivée ; le pilote automatique ne gagne ni pièces ni records
                 if (t - wonAt > 1.3f) {
+                    paid = true
                     val centis = (race.me.finish * 100f).toInt(); val id = BoatTrack.course.id; val auto = BoatTuning.autopilot
                     val best = !auto && com.goodbrainrot.app.data.HighScores.recordBoatTime(id, centis)
                     val coins = if (auto) 0 else com.goodbrainrot.app.data.Rewards.boat(race.result, starSum)
@@ -315,7 +317,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                         for (c in e.changes) {
                             if (c.changedToDown() && !c.isConsumed && n < 10 && c.position.x < panelX && c.position.y < panelY) {
                                 val p = c.position
-                                val role = g.hit(p.x, p.y, scheme == BoatTuning.PAD)
+                                val role = g.hit(p.x, p.y, scheme == BoatTuning.PAD, race.me.item != 0)
                                 if (role == ROLE_ITEM) { if (race.me.item != 0 && race.me.itemWait <= 0f) { world.useRequested = true; com.goodbrainrot.app.audio.Haptics.medium() } }
                                 ids[n] = c.id.value; roles[n] = role; drifts[n] = false
                                 when (role) {
@@ -455,8 +457,9 @@ private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, fre
     }
 
     /** Rôle d'un doigt qui se pose en ([x], [y]). [pad] : schéma manette. */
-    fun hit(x: Float, y: Float, pad: Boolean): Int {
-        if (dist2(x, y, itemCx, itemCy) < itemR * itemR) return ROLE_ITEM
+    fun hit(x: Float, y: Float, pad: Boolean, full: Boolean): Int {
+        // (réserve vide : dans les commandes par moitiés, ce coin sert encore à diriger)
+        if ((pad || full) && dist2(x, y, itemCx, itemCy) < itemR * itemR) return ROLE_ITEM
         if (pad && dist2(x, y, driftCx, driftCy) < driftR * driftR) return ROLE_DRIFT
         if (!pad) return ROLE_HALF
         // la croix : son rectangle élargi, prolongé jusqu'aux bords droit et bas de l'écran
