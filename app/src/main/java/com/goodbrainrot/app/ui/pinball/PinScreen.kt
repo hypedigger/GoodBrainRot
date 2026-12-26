@@ -173,14 +173,16 @@ private fun PinGame(theme: PinTheme, onTheme: (PinTheme) -> Unit, onBack: () -> 
 }
 
 @Composable
-private fun Menu(theme: PinTheme, board: String, land: Boolean, unit: Float, onTheme: (PinTheme) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Menu(theme: PinTheme, board: String, land: Boolean, unit: Float, onTheme: (PinTheme) -> Unit, onPlay: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val best = remember { HighScores.best(board) }
-    val choice: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(10.dp * unit), verticalAlignment = Alignment.CenterVertically) { for (t in PinTheme.entries) Picture(t, t == theme, (if (land) 60.dp else 76.dp) * unit) { onTheme(t) } } }
+    // couché, les trois tables à choisir tiennent à gauche du flipper, jamais dessus
+    val gap = if (land) 6.dp else 10.dp * unit; val card = if (land) minOf(60.dp * unit, (maxWidth * 0.25f - gap * 2) / 3f) else 76.dp * unit
+    val choice: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) { for (t in PinTheme.entries) Picture(t, t == theme, card) { onTheme(t) } } }
     val controls: @Composable () -> Unit = {
         if (best > 0) GlassChip(Modifier, 44.dp * unit) { QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
         PlayButton(96.dp * unit, onClick = onPlay)
     }
-    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 20.dp).fillMaxWidth(0.27f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
+    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 14.dp).fillMaxWidth(0.26f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
         ToyTitle(stringResource(R.string.house_w_pinball), Color(0xFF2B2550), 38f * unit, Modifier.fillMaxWidth()); choice()
     }
     Column(if (land) Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.25f) else Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
