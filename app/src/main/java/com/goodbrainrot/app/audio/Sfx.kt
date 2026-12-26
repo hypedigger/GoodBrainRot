@@ -175,6 +175,10 @@ object Sfx {
         "rl_plush_1" to R.raw.sfx_rl_plush_1, "rl_plush_2" to R.raw.sfx_rl_plush_2, "rl_plush_3" to R.raw.sfx_rl_plush_3, "rl_snow_1" to R.raw.sfx_rl_snow_1,
         "rl_snow_2" to R.raw.sfx_rl_snow_2, "rl_snow_3" to R.raw.sfx_rl_snow_3, "rl_wood_1" to R.raw.sfx_rl_wood_1, "rl_wood_2" to R.raw.sfx_rl_wood_2,
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
+        // La course dans la mine : le dinosaure, la léchouille, le bois brisé (scripts/make_run_sounds.py), voir RunSounds
+        "rn_roar_1" to R.raw.sfx_rn_roar_1, "rn_roar_2" to R.raw.sfx_rn_roar_2, "rn_growl_1" to R.raw.sfx_rn_growl_1, "rn_growl_2" to R.raw.sfx_rn_growl_2, "rn_snort" to R.raw.sfx_rn_snort,
+        "rn_step_1" to R.raw.sfx_rn_step_1, "rn_step_2" to R.raw.sfx_rn_step_2, "rn_step_3" to R.raw.sfx_rn_step_3, "rn_lick_1" to R.raw.sfx_rn_lick_1, "rn_lick_2" to R.raw.sfx_rn_lick_2,
+        "rn_clang" to R.raw.sfx_rn_clang, "rn_smash_1" to R.raw.sfx_rn_smash_1, "rn_smash_2" to R.raw.sfx_rn_smash_2, "rn_smash_3" to R.raw.sfx_rn_smash_3,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
     )

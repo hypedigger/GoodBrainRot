@@ -128,7 +128,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     init { repeat(60) { hero.update(1f / 60f, 0f, false, 0f, false, false, 0f, 0f) } }
 
     fun frame(dt: Float, aspect: Float) {
-        t += dt; val f = shot; f.clear(); f.time = t; f.sway = t; prepare(); val s = sim.s + sim.ahead; val tall = step01(1.3f, 0.7f, aspect); if (sim.running) intro += dt
+        t += dt; val f = shot; f.clear(); f.time = t; f.sway = t; prepare(); val s = sim.s + sim.ahead; val tall = step01(1.3f, 0.7f, aspect); if (sim.running) { if (intro < 0.5f && intro + dt >= 0.5f) extra += Cue.ROAR; intro += dt }
         // le héros
         path.point(s, sim.side, sim.y, p); val yaw = path.angle(s); fin = if (sim.over) fin + dt else 0f; ride += ((if (sim.riding) 1f else 0f) - ride) * (1f - exp(-dt * 6f)); val run = (sim.speed / 5f).coerceIn(0f, 1f); val drift = ((sim.lane * RunCourse.LANE - sim.side) / RunCourse.LANE).coerceIn(-1f, 1f)
         hero.update(dt, sim.speed * dt * 1.72f / (1f + 0.055f * sim.speed), sim.jumping, sim.rise, sim.sliding, sim.stumbling, drift, run * (1f - ride), ride, step01(WET, WET + 0.25f, fin), step01(0.15f, 0.5f, fin) * step01(WET + 0.1f, WET, fin)); f.hero = hero.m; f.heroRoll = 0f; f.heroPitch = 0f; f.heroAt[0] = p[0]; f.heroAt[1] = p[1] + hero.bob + 0.01f; f.heroAt[2] = p[2]; f.heroYaw = yaw + drift * 0.30f; f.heroBlink = false
@@ -195,7 +195,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     }
     /** De temps en temps, ou quand il est tout près : il tend le cou, ouvre grand la gueule, et la claque dans le vide. */
     private fun bite(dt: Float) {
-        if (!sim.running || sim.over) return; if (sim.riding && sim.cues.contains(Cue.SMASH)) jaws = 0.5f; wait -= dt * (if (sim.heels > 0.15f) 2.2f else 1f); if (wait < 0f && dAhead > -3f) { wait = RunFear.pause * r(1f, 1.67f); jaws = 1.05f }; if (jaws > 0f) jaws -= dt
+        if (!sim.running || sim.over) return; if (sim.riding && sim.cues.contains(Cue.SMASH)) jaws = 0.5f; wait -= dt * (if (sim.heels > 0.15f) 2.2f else 1f); if (wait < 0f && dAhead > -3f) { wait = RunFear.pause * r(1f, 1.67f); jaws = 1.05f; extra += if (sim.heels < 0.15f && nr % 3 == 0) Cue.ROAR else Cue.GROWL }; if (jaws > 0f) jaws -= dt
         snap = if (jaws > 0f) step01(1.05f, 0.75f, jaws) * step01(0f, 0.22f, jaws) else 0f; maw = if (jaws > 0.24f) RunFear.jaws * step01(1.05f, 0.62f, jaws) else 0f; dino.reach = snap
         // toutes les quelques secondes, et chaque fois qu'il mord, il se retourne vers BrainRot : on croise son regard
         val u = t % 3.8f; dino.stare = max(snap, step01(0f, 0.35f, u) * step01(2.2f, 1.8f, u))

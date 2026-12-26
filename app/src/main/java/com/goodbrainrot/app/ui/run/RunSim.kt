@@ -7,7 +7,7 @@ import kotlin.math.min
 // ===========================================================================
 // La course — les règles : où est le héros, ce qu'il touche, ce qu'il gagne. Du calcul pur, à pas fixe (1/90 s), sans image ni son.
 // ===========================================================================
-internal enum class Cue { JUMP, SLIDE, LANE, TURN, LAND, NUGGET, HIT, FALL, NEAR, CAUGHT, MULT, STEP, POWER, CLANG, SMASH, RIDE, OFF, HOME, LICK, GULP }
+internal enum class Cue { JUMP, SLIDE, LANE, TURN, LAND, NUGGET, HIT, FALL, NEAR, CAUGHT, MULT, STEP, POWER, CLANG, SMASH, RIDE, OFF, HOME, LICK, GULP, ROAR, GROWL }
 
 internal class RunSim(val seed: Int, val mode: RunMode, show: Boolean = false) {
     val course = RunCourse(seed, mode, show).also { it.grow(170f) }; val path = RunPath(course)

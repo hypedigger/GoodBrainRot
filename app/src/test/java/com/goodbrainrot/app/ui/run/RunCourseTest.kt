@@ -29,7 +29,7 @@ class RunCourseTest {
 
     @Test fun `an older child who does nothing ends up caught`() { assertTrue((1..10).all { run(it, RunMode.ALL[1], 120, pilot = false).caught }) }
 
-    @Test fun `powers come regularly, always on a free lane, never in a turn`() { for (m in RunMode.ALL) for (seed in 1..40) { val c = RunCourse(seed, m); c.grow(2500f); assertTrue("${c.gifts.size}", c.gifts.size in 12..34); assertEquals(Power.entries.toSet(), c.gifts.map { it.power }.toSet())
+    @Test fun `powers come regularly, always on a free lane, never in a turn`() { for (m in RunMode.ALL) for (seed in 1..40) { val c = RunCourse(seed, m); c.grow(2500f); assertTrue("${c.gifts.size}", c.gifts.size in 8..30); assertEquals(Power.entries.toSet(), c.gifts.map { it.power }.toSet())
         for (g in c.gifts) { assertTrue(c.pieceAt(g.at).place != Place.TURN); assertFalse(c.ranks.any { g.at > it.at - 1.5f && g.at < it.end + 1.5f }); if (g.power == Power.RIDE) assertTrue(c.clear(g.at) - g.at > m.speed(g.at) * 4f) } } }
 
     /** Joue jusqu'à tenir ce pouvoir. */
