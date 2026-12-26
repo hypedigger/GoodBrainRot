@@ -41,7 +41,7 @@ internal class Giant(val m: Beast, val foe: Foe, val ring: Ring) {
     private val rest = PI.toFloat() - ring.turn; var yaw = rest; private set
     private val coil = if (foe.kind == Foe.SERPENT) Coil() else null; private val pt = FloatArray(9); private var climb = 0f; private var wing = 0f
     private var clock = 0f; private var hx = 0f; private var hy = 0f; private var jaw = 0f; private val legs = FloatArray(4); private var sway = 0f; private var lean = 0f; private var next = 3f; private val v = Vec()
-    companion object { const val HOVER = 60f; private const val NECK = 1; private const val HEAD = 5; private const val JAW = 6; private const val TAIL = 7; private val UP = intArrayOf(9, 12, 15, 18) }
+    companion object { const val HOVER = 66f; private const val NECK = 1; private const val HEAD = 5; private const val JAW = 6; private const val TAIL = 7; private val UP = intArrayOf(9, 12, 15, 18) }
 
     fun step(d: Duel, s: WingSim, dt: Float) {
         clock += dt; val e = d.rise; val up = e * e * (3f - 2f * e); val calm = if (d.calm) step01(0f, 2.5f, d.calmT) else 0f

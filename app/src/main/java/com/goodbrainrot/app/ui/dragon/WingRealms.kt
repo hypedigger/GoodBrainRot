@@ -27,7 +27,7 @@ internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
     override fun ground(x: Float, t: Float): Float { val n = noise; val bed = abs(x - brook(t) + 6f * n.n(x * 0.03f, t * 0.03f)); val d = abs(x - px(t)); val lake = 1f - step01(92f, 150f, away(x, t) + 16f * n.fbm(x * 0.012f, t * 0.012f, 3)); return mix(1f, 0f, lake) * (4.5f + 11f * n.fbm(x * 0.0062f, t * 0.0062f, 4) + 5f * step01(20f, 90f, d) - 8f * (1f - step01(5f, 20f, bed)) + 1.4f * n.fbm(x * 0.05f, t * 0.05f, 2) + 260f * step01(420f, 1500f, d) * (0.4f + n.ridge(x * 0.0016f, t * 0.0016f, 5))) - 18f * lake }
     override fun wood(x: Float, t: Float, y: Float, flat: Float) = if (y < 1.6f) 0f else step01(0.72f, 0.9f, flat) * (0.25f + 0.75f * step01(-0.1f, 0.25f, noise.fbm(x * 0.017f, t * 0.017f, 3))); override fun leafy(x: Float, t: Float, y: Float) = 0.75f
     private class Big(val x: Float, val t: Float, val y: Float, val s: Float, val k: Int, val yaw: Float)
-    private val bigs: List<Big> by lazy { val o = ArrayList<Big>(); val c = 47f; for (j in -4..66) for (i in -9..9) { val x = (i + 0.5f + 0.75f * (chance2(i, j, 31) - 0.5f)) * c; val t = (j + 0.5f + 0.75f * (chance2(i, j, 32) - 0.5f)) * c; if (chance2(i, j, 33) > 0.80f || t < -120f) continue; val d = abs(x - px(t)); val quiet = t < 130f || t > length - 260f || floatArrayOf(700f, 1620f, 2060f).any { t in it - 110f..it + 30f }; if (d < (if (t > 2230f) 62f else if (quiet) 34f else 8f) || away(x, t) < 138f || t in 2390f..2620f && d < 96f) continue; o += Big(x, t, ground(x, t), 0.82f + 0.45f * chance2(i, j, 34), (chance2(i, j, 35) * 2.99f).toInt(), 0f) }; o }
+    private val bigs: List<Big> by lazy { val o = ArrayList<Big>(); val c = 47f; for (j in -4..66) for (i in -9..9) { val x = (i + 0.5f + 0.75f * (chance2(i, j, 31) - 0.5f)) * c; val t = (j + 0.5f + 0.75f * (chance2(i, j, 32) - 0.5f)) * c; if (chance2(i, j, 33) > 0.80f || t < -120f) continue; val d = abs(x - px(t)); val quiet = t < 130f || t > length - 260f || floatArrayOf(700f, 1620f, 2060f).any { t in it - 110f..it + 30f }; val free = if (t > 2230f) 62f else if (quiet) 34f else 8f; if (d < free || away(x, t) < 138f || (t in 2390f..2620f && d < 96f)) continue; o += Big(x, t, ground(x, t), 0.82f + 0.45f * chance2(i, j, 34), (chance2(i, j, 35) * 2.99f).toInt(), 0f) }; o }
     override fun groves(): List<FloatArray> { val o = ArrayList<FloatArray>(); for (b in bigs) { val l = WingWorks.limbs(b.k); for ((j, q) in l.withIndex()) if (abs(b.x - px(b.t)) < 170f || j > 3) o += floatArrayOf(b.x + q[0] * b.s, b.y + q[1] * b.s - 3f, b.t - q[2] * b.s, q[3] * b.s * 1.12f, 1f) }; return o }
     private val torches = ArrayList<Int>(); private var cage = -1; private val cageAt = 1480f
     override fun furnish(land: Land, set: WingSet) {
@@ -47,7 +47,7 @@ internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
 
 /** 3. Les pics de glace : un canyon de neige, une montée à travers les nuages jusqu'au soleil, des murs de glace à faire fondre. */
 internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
-    override val foe = Foe(Foe.OWL, 2710f, 12f, 5.2f)
+    override val foe = Foe(Foe.OWL, 2710f, 12f, 6.4f)
     override val post = floatArrayOf(1620f, 1810f, 2.45f, 0.30f)
     override val mood = WingMood(yaw = -0.70f, pitch = 0.40f, sunC = lin(0xFFE6C4, 3.5f), skyC = lin(0x88B4F0, 0.86f), gndC = lin(0xA4BCDC, 0.46f), zenith = lin(0x2C66B8, 0.9f), horizon = lin(0xC4DCF2, 1.0f), glow = lin(0xFFD6A0, 1.7f), air = floatArrayOf(0.00105f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.42f, 0.22f), sea = floatArrayOf(118f, 62f, 0.80f), expo = 0.80f, grade = floatArrayOf(1.14f, 1.14f, 0.025f, 0.045f))
     override val soil = Soil(lin(0x7A8A70), lin(0xA0A890), lin(0x4C5666), lin(0x9AA4B2), lin(0xF2F7FF), lin(0xC8D4E2), lin(0x24463C), lin(0x4A6A50), 2f, 26f, lin(0x1C4A66), lin(0x7CC4DC)); override val grove = Grove(46, 0.6f, 1.5f); override val drift = WingAir.SNOW; override val water = -1.5f
@@ -102,7 +102,7 @@ internal class HallsPlan : WingPlan("halls", 41, 2840f), WingAlive {
 
 /** 5. La cité sous l'orage : la mer noire, les éclairs ; puis le ciel s'ouvre sur une ville claire. */
 internal class StormPlan : WingPlan("storm", 53, 2900f), WingAlive {
-    override val foe = Foe(Foe.OWL, 2710f, 14f, 5.2f)
+    override val foe = Foe(Foe.OWL, 2710f, 14f, 6.4f)
     override val post = floatArrayOf(2330f, 2690f, -0.3f, 0.25f)
     override val mood = WingMood(yaw = 0.48f, pitch = 0.36f, sunC = lin(0xFFE2B0, 3.6f), skyC = lin(0x8CB8EC, 0.80f), gndC = lin(0x6E8088, 0.40f), zenith = lin(0x3A78C8, 0.9f), horizon = lin(0xC8DCEA, 1.0f), glow = lin(0xFFD894, 1.9f), air = floatArrayOf(0.00085f, 0.0050f, 0f, 1f), clouds = floatArrayOf(0.50f, 0.22f), sea = floatArrayOf(130f, 90f, 0.60f), expo = 0.88f, grade = floatArrayOf(1.14f, 1.14f, 0.03f, 0.035f))
     override val soil = Soil(lin(0x4E6C34), lin(0x86924A), lin(0x55565A), lin(0xB4AEA2), lin(0xF4F8FF), lin(0x9A9078), lin(0x2C4A2C), lin(0x667C38), 420f, 70f, lin(0x0C3044), lin(0x3C98A4)); override val grove = Grove(60, 0.5f, 1.2f); override val water = 0f
@@ -198,7 +198,7 @@ internal class FirePlan : WingPlan("fire", 71, 2800f), WingAlive {
 
 /** 8. La nuit des îles : l'aurore, des îles qui flottent au-dessus des nuages, des lanternes, et de grandes baleines. */
 internal class IslesPlan : WingPlan("isles", 83, 2900f), WingAlive {
-    override val foe = Foe(Foe.OWL, 2710f, 14f, 5.2f)
+    override val foe = Foe(Foe.OWL, 2710f, 14f, 6.4f)
     override val post = floatArrayOf(860f, 1300f, 2.6f, 0.4f)
     override val mood = WingMood(yaw = -0.50f, pitch = 0.52f, sunC = lin(0xA8C4FF, 1.35f), skyC = lin(0x5674C8, 0.62f), gndC = lin(0x4A5C98, 0.45f), zenith = lin(0x0C1638, 0.75f), horizon = lin(0x3A5A94, 0.62f), glow = lin(0x9CC0FF, 0.7f), air = floatArrayOf(0.00095f, 0.0030f, 0f, 1f), clouds = floatArrayOf(0.30f, 0.20f), sea = floatArrayOf(-62f, 78f, 0.92f), expo = 1.28f, night = 1f, aurora = 1f, stars = 1f, grade = floatArrayOf(1.14f, 1.08f, 0.01f, 0.05f))
     override val soil = Soil(lin(0x4E7040), lin(0x7C9458), lin(0x54546A), lin(0x9C98A8), lin(0xE8F0FF), lin(0x8A8A90), lin(0x2A4A3A), lin(0x5C8058), 2000f, 60f, lin(0x0E2A44), lin(0x3FA79A)); override val airy = true; override val drift = WingAir.FIREFLIES
