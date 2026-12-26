@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.bubbles
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -15,6 +16,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 // ===========================================================================
 // « Les bulles » — rendu OpenGL ES 2.0.
@@ -663,7 +665,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         if (sides == null) synchronized(world) { world.resize(viewW.toFloat(), viewH.toFloat()) }
         if (failed) return
         // décor à ~650 px de petit côté : bien assez pour des ciels et de l'eau, et 3 à 4 fois moins de pixels à calculer
-        fbScale = (650f / min(viewW, viewH)).coerceIn(0.5f, 1f)
+        fbScale = (sqrt(Quality.pixels(650f * 650f)) / min(viewW, viewH)).coerceIn(if (Quality.light) 0.35f else 0.5f, 1f)
         slowT = 0f; frames = 0
         makeTarget()
     }
@@ -711,7 +713,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         // (pas en cadence calme : là, 30 images/s sont voulues)
         if (++frames > 30 && rawDt < 0.2f && !com.goodbrainrot.app.ui.FramePacer.calm) {
             slowT = if (rawDt > 0.022f) slowT + rawDt else max(0f, slowT - rawDt * 2f)
-            if (slowT > 2f && fbScale > 0.34f) {
+            if (slowT > 2f && fbScale > 0.34f && !Quality.fine) {
                 fbScale = max(0.33f, fbScale * 0.75f); slowT = 0f; frames = 0
                 makeTarget()
                 if (failed) return

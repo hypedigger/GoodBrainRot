@@ -3700,16 +3700,6 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
-  "text": "Fir tree",
-  "say": "Fir tree.",
-  "sources": [
-   "ball_w_firtree"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
   "text": "Fire",
   "say": "Fire.",
   "sources": [
@@ -4308,6 +4298,26 @@
   "sources": [
    "flag_jp",
    "flag:jp"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Japanese cherry",
+  "say": "Japanese cherry.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Japanese maple",
+  "say": "Japanese maple.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
@@ -5185,16 +5195,6 @@
   "say": "Palestine.",
   "sources": [
    "flag:ps"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Palm tree",
-  "say": "Palm tree.",
-  "sources": [
-   "hole_w_palm"
   ]
  },
  {
@@ -7433,10 +7433,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "albatross",
   "say": "albatross.",
   "sources": [
    "animals:albatross"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "almond tree",
+  "say": "almond tree.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -7513,10 +7533,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "apple tree",
+  "say": "apple tree.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "apricot tree",
+  "say": "apricot tree.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "armadillo",
   "say": "armadillo.",
   "sources": [
    "animals:armadillo"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocado tree",
+  "say": "avocado tree.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -7547,6 +7597,26 @@
   "say": "badger.",
   "sources": [
    "animals:badger"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "banana tree",
+  "say": "banana tree.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -7607,6 +7677,16 @@
   "say": "beluga.",
   "sources": [
    "animals:beluga_whale"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "birch",
+  "say": "birch.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -7793,6 +7873,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "cedar",
+  "say": "cedar.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "centipede",
   "say": "centipede.",
   "sources": [
@@ -7827,6 +7917,26 @@
   "say": "cheetah.",
   "sources": [
    "animals:cheetah"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cherry tree",
+  "say": "cherry tree.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chestnut tree",
+  "say": "chestnut tree.",
+  "sources": [
+   "trees:chestnut_tree"
   ]
  },
  {
@@ -7923,6 +8033,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "cocoa tree",
+  "say": "cocoa tree.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coconut palm",
+  "say": "coconut palm.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coffee tree",
+  "say": "coffee tree.",
+  "sources": [
+   "trees:coffee_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "cornflower",
   "say": "cornflower.",
   "sources": [
@@ -7998,6 +8138,16 @@
   "say": "cyclamen.",
   "sources": [
    "flowers:cyclamen"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cypress",
+  "say": "cypress.",
+  "sources": [
+   "trees:cypress"
   ]
  },
  {
@@ -8184,6 +8334,27 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "fig tree",
+  "say": "fig tree.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fir tree",
+  "say": "fir tree.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "firefly",
   "say": "firefly.",
   "sources": [
@@ -8314,6 +8485,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "giant sequoia",
+  "say": "giant sequoia.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "giant tortoise",
   "say": "giant tortoise.",
   "sources": [
@@ -8328,6 +8509,16 @@
   "say": "gibbon.",
   "sources": [
    "animals:gibbon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
   ]
  },
  {
@@ -8424,6 +8615,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "hazel tree",
+  "say": "hazel tree.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "heather",
   "say": "heather.",
   "sources": [
@@ -8474,10 +8675,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "holly",
+  "say": "holly.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "hornet",
   "say": "hornet.",
   "sources": [
    "animals:hornet"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "horse chestnut",
+  "say": "horse chestnut.",
+  "sources": [
+   "trees:horse_chestnut"
   ]
  },
  {
@@ -8634,6 +8855,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "larch",
+  "say": "larch.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "lavender",
   "say": "lavender.",
   "sources": [
@@ -8648,6 +8879,16 @@
   "say": "lemming.",
   "sources": [
    "animals:lemming"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lemon tree",
+  "say": "lemon tree.",
+  "sources": [
+   "trees:lemon_tree"
   ]
  },
  {
@@ -8698,6 +8939,16 @@
   "say": "lily of the valley.",
   "sources": [
    "flowers:lily_of_the_valley"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "linden tree",
+  "say": "linden tree.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -8804,10 +9055,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "mango tree",
+  "say": "mango tree.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "manta ray",
   "say": "manta ray.",
   "sources": [
    "animals:manta_ray"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "maple tree",
+  "say": "maple tree.",
+  "sources": [
+   "trees:maple"
   ]
  },
  {
@@ -8868,6 +9139,16 @@
   "say": "mongoose.",
   "sources": [
    "animals:mongoose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "monkey puzzle tree",
+  "say": "monkey puzzle tree.",
+  "sources": [
+   "trees:monkey_puzzle"
   ]
  },
  {
@@ -8964,6 +9245,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "oak tree",
+  "say": "oak tree.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "ocelot",
   "say": "ocelot.",
   "sources": [
@@ -8994,10 +9285,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "olive tree",
+  "say": "olive tree.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "opossum",
   "say": "opossum.",
   "sources": [
    "animals:opossum"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "orange tree",
+  "say": "orange tree.",
+  "sources": [
+   "trees:orange_tree"
   ]
  },
  {
@@ -9064,6 +9375,17 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "palm tree",
+  "say": "palm tree.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -9094,10 +9416,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "papaya tree",
+  "say": "papaya tree.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "parrot",
   "say": "parrot.",
   "sources": [
    "animals:parrot"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peach tree",
+  "say": "peach tree.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pear tree",
+  "say": "pear tree.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -9135,6 +9487,36 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "persimmon tree",
+  "say": "persimmon tree.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pine tree",
+  "say": "pine tree.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "plane tree",
+  "say": "plane tree.",
+  "sources": [
+   "trees:plane_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "platypus",
   "say": "platypus.",
   "sources": [
@@ -9145,10 +9527,40 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "plum tree",
+  "say": "plum tree.",
+  "sources": [
+   "trees:plum_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "polar bear",
   "say": "polar bear.",
   "sources": [
    "animals:polar_bear"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pomegranate tree",
+  "say": "pomegranate tree.",
+  "sources": [
+   "trees:pomegranate_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "poplar",
+  "say": "poplar.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -9229,6 +9641,16 @@
   "say": "python.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quince tree",
+  "say": "quince tree.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -9319,6 +9741,16 @@
   "say": "rose.",
   "sources": [
    "flowers:rose"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rowan tree",
+  "say": "rowan tree.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -9585,6 +10017,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "strawberry tree",
+  "say": "strawberry tree.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "submarine",
   "say": "submarine.",
   "sources": [
@@ -9609,6 +10051,16 @@
   "say": "swan.",
   "sources": [
    "animals:swan"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tangerine tree",
+  "say": "tangerine tree.",
+  "sources": [
+   "trees:tangerine_tree"
   ]
  },
  {
@@ -9745,6 +10197,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "umbrella pine",
+  "say": "umbrella pine.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "violet",
   "say": "violet.",
   "sources": [
@@ -9779,6 +10241,16 @@
   "say": "wallaby.",
   "sources": [
    "animals:wallaby"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "walnut tree",
+  "say": "walnut tree.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -9829,6 +10301,16 @@
   "say": "weasel.",
   "sources": [
    "animals:weasel"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "weeping willow",
+  "say": "weeping willow.",
+  "sources": [
+   "trees:weeping_willow"
   ]
  },
  {
@@ -9899,606 +10381,6 @@
   "say": "zebra.",
   "sources": [
    "animals:zebra"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "1 plus 2?",
-  "say": "One plus two?",
-  "sources": [
-   "broom_say_plus:1,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 minus 5?",
-  "say": "Ten minus five?",
-  "sources": [
-   "broom_say_minus:10,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus 4?",
-  "say": "Ten plus four?",
-  "sources": [
-   "broom_say_plus:10,4"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus 7?",
-  "say": "Ten plus seven?",
-  "sources": [
-   "broom_say_plus:10,7"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus how many makes 13?",
-  "say": "Ten plus how many makes thirteen?",
-  "sources": [
-   "broom_say_hole:10,13"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus how many makes 15?",
-  "say": "Ten plus how many makes fifteen?",
-  "sources": [
-   "broom_say_hole:10,15"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "11 minus 2?",
-  "say": "Eleven minus two?",
-  "sources": [
-   "broom_say_minus:11,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 minus 4?",
-  "say": "Twelve minus four?",
-  "sources": [
-   "broom_say_minus:12,4"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 minus 6?",
-  "say": "Twelve minus six?",
-  "sources": [
-   "broom_say_minus:12,6"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 plus 3?",
-  "say": "Twelve plus three?",
-  "sources": [
-   "broom_say_plus:12,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 plus how many makes 15?",
-  "say": "Twelve plus how many makes fifteen?",
-  "sources": [
-   "broom_say_hole:12,15"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "13 minus 3?",
-  "say": "Thirteen minus three?",
-  "sources": [
-   "broom_say_minus:13,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "14 minus 7?",
-  "say": "Fourteen minus seven?",
-  "sources": [
-   "broom_say_minus:14,7"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 minus 5?",
-  "say": "Fifteen minus five?",
-  "sources": [
-   "broom_say_minus:15,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 plus 5?",
-  "say": "Fifteen plus five?",
-  "sources": [
-   "broom_say_plus:15,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 plus how many makes 20?",
-  "say": "Fifteen plus how many makes twenty?",
-  "sources": [
-   "broom_say_hole:15,20"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "16 minus 8?",
-  "say": "Sixteen minus eight?",
-  "sources": [
-   "broom_say_minus:16,8"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "17 minus 3?",
-  "say": "Seventeen minus three?",
-  "sources": [
-   "broom_say_minus:17,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "18 minus 9?",
-  "say": "Eighteen minus nine?",
-  "sources": [
-   "broom_say_minus:18,9"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 plus 1?",
-  "say": "Two plus one?",
-  "sources": [
-   "broom_say_plus:2,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 plus 2?",
-  "say": "Two plus two?",
-  "sources": [
-   "broom_say_plus:2,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "20 minus 10?",
-  "say": "Twenty minus ten?",
-  "sources": [
-   "broom_say_minus:20,10"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 minus 1?",
-  "say": "Three minus one?",
-  "sources": [
-   "broom_say_minus:3,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 1?",
-  "say": "Three plus one?",
-  "sources": [
-   "broom_say_plus:3,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 2?",
-  "say": "Three plus two?",
-  "sources": [
-   "broom_say_plus:3,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 3?",
-  "say": "Three plus three?",
-  "sources": [
-   "broom_say_plus:3,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 minus 1?",
-  "say": "Four minus one?",
-  "sources": [
-   "broom_say_minus:4,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 minus 2?",
-  "say": "Four minus two?",
-  "sources": [
-   "broom_say_minus:4,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 1?",
-  "say": "Four plus one?",
-  "sources": [
-   "broom_say_plus:4,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 2?",
-  "say": "Four plus two?",
-  "sources": [
-   "broom_say_plus:4,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 3?",
-  "say": "Four plus three?",
-  "sources": [
-   "broom_say_plus:4,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 4?",
-  "say": "Four plus four?",
-  "sources": [
-   "broom_say_plus:4,4"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 minus 1?",
-  "say": "Five minus one?",
-  "sources": [
-   "broom_say_minus:5,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 minus 2?",
-  "say": "Five minus two?",
-  "sources": [
-   "broom_say_minus:5,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 1?",
-  "say": "Five plus one?",
-  "sources": [
-   "broom_say_plus:5,1"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 2?",
-  "say": "Five plus two?",
-  "sources": [
-   "broom_say_plus:5,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 3?",
-  "say": "Five plus three?",
-  "sources": [
-   "broom_say_plus:5,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 5?",
-  "say": "Five plus five?",
-  "sources": [
-   "broom_say_plus:5,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus how many makes 7?",
-  "say": "Five plus how many makes seven?",
-  "sources": [
-   "broom_say_hole:5,7"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus how many makes 8?",
-  "say": "Five plus how many makes eight?",
-  "sources": [
-   "broom_say_hole:5,8"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 minus 3?",
-  "say": "Six minus three?",
-  "sources": [
-   "broom_say_minus:6,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus 2?",
-  "say": "Six plus two?",
-  "sources": [
-   "broom_say_plus:6,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus 6?",
-  "say": "Six plus six?",
-  "sources": [
-   "broom_say_plus:6,6"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus how many makes 10?",
-  "say": "Six plus how many makes ten?",
-  "sources": [
-   "broom_say_hole:6,10"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 minus 2?",
-  "say": "Seven minus two?",
-  "sources": [
-   "broom_say_minus:7,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus 3?",
-  "say": "Seven plus three?",
-  "sources": [
-   "broom_say_plus:7,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus 5?",
-  "say": "Seven plus five?",
-  "sources": [
-   "broom_say_plus:7,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus how many makes 10?",
-  "say": "Seven plus how many makes ten?",
-  "sources": [
-   "broom_say_hole:7,10"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus how many makes 14?",
-  "say": "Seven plus how many makes fourteen?",
-  "sources": [
-   "broom_say_hole:7,14"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 minus 4?",
-  "say": "Eight minus four?",
-  "sources": [
-   "broom_say_minus:8,4"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 3?",
-  "say": "Eight plus three?",
-  "sources": [
-   "broom_say_plus:8,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 4?",
-  "say": "Eight plus four?",
-  "sources": [
-   "broom_say_plus:8,4"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 8?",
-  "say": "Eight plus eight?",
-  "sources": [
-   "broom_say_plus:8,8"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus how many makes 10?",
-  "say": "Eight plus how many makes ten?",
-  "sources": [
-   "broom_say_hole:8,10"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus how many makes 12?",
-  "say": "Eight plus how many makes twelve?",
-  "sources": [
-   "broom_say_hole:8,12"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 minus 3?",
-  "say": "Nine minus three?",
-  "sources": [
-   "broom_say_minus:9,3"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 2?",
-  "say": "Nine plus two?",
-  "sources": [
-   "broom_say_plus:9,2"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 5?",
-  "say": "Nine plus five?",
-  "sources": [
-   "broom_say_plus:9,5"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 9?",
-  "say": "Nine plus nine?",
-  "sources": [
-   "broom_say_plus:9,9"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus how many makes 11?",
-  "say": "Nine plus how many makes eleven?",
-  "sources": [
-   "broom_say_hole:9,11"
   ]
  },
  {
@@ -11569,16 +11451,6 @@
   "say": "Find the pairs!",
   "sources": [
    "little_say_pairs"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Fly through the door…",
-  "say": "Fly through the door…",
-  "sources": [
-   "wing_door"
   ]
  },
  {
@@ -16365,6 +16237,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Your turn! Talk to me!",
+  "say": "Your turn! Talk to me!",
+  "sources": [
+   "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "eight o’clock",
   "say": "Eight o’clock.",
   "sources": [
@@ -19162,16 +19044,6 @@
   "sources": [
    "animal_bee",
    "animals:bee"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Abeto",
-  "say": "Abeto.",
-  "sources": [
-   "ball_w_firtree"
   ]
  },
  {
@@ -23047,16 +22919,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
-  "text": "Palmera",
-  "say": "Palmera.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "name",
   "text": "Paloma",
   "say": "Paloma.",
   "sources": [
@@ -24301,6 +24163,47 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "abedul",
+  "say": "abedul.",
+  "sources": [
+   "trees:birch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "abeto",
+  "say": "abeto.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acebo",
+  "say": "acebo.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "aciano",
   "say": "aciano.",
   "sources": [
@@ -24311,10 +24214,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "aguacate",
+  "say": "aguacate.",
+  "sources": [
+   "trees:avocado_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "ajolote",
   "say": "ajolote.",
   "sources": [
    "animals:axolotl"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albaricoquero",
+  "say": "albaricoquero.",
+  "sources": [
+   "trees:apricot_tree"
   ]
  },
  {
@@ -24335,6 +24258,26 @@
   "say": "alce.",
   "sources": [
    "animals:moose"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "alerce",
+  "say": "alerce.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "almendro",
+  "say": "almendro.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -24401,10 +24344,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "araña",
   "say": "araña.",
   "sources": [
    "animals:spider"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arce",
+  "say": "arce.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arce japonés",
+  "say": "arce japonés.",
+  "sources": [
+   "trees:japanese_maple"
   ]
  },
  {
@@ -24455,6 +24428,16 @@
   "say": "atún.",
   "sources": [
    "animals:tuna"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avellano",
+  "say": "avellano.",
+  "sources": [
+   "trees:hazel"
   ]
  },
  {
@@ -24515,6 +24498,16 @@
   "say": "babuino.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -24661,6 +24654,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "cafeto",
+  "say": "cafeto.",
+  "sources": [
+   "trees:coffee_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "calamar",
   "say": "calamar.",
   "sources": [
@@ -24771,6 +24774,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "caqui",
+  "say": "caqui.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "caracal",
   "say": "caracal.",
   "sources": [
@@ -24812,6 +24825,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "castaño",
+  "say": "castaño.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "castaño de Indias",
+  "say": "castaño de Indias.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "castor",
   "say": "castor.",
   "sources": [
@@ -24842,10 +24875,40 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "cedro",
+  "say": "cedro.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "cerdo hormiguero",
   "say": "cerdo hormiguero.",
   "sources": [
    "animals:aardvark"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerezo",
+  "say": "cerezo.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerezo japonés",
+  "say": "cerezo japonés.",
+  "sources": [
+   "trees:japanese_cherry"
   ]
  },
  {
@@ -24876,6 +24939,16 @@
   "say": "chinchilla.",
   "sources": [
    "animals:chinchilla"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chopo",
+  "say": "chopo.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -24916,6 +24989,26 @@
   "say": "cigüeña.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciprés",
+  "say": "ciprés.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciruelo",
+  "say": "ciruelo.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -24966,6 +25059,16 @@
   "say": "cocodrilo.",
   "sources": [
    "animals:crocodile"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cocotero",
+  "say": "cocotero.",
+  "sources": [
+   "trees:coconut_palm"
   ]
  },
  {
@@ -25332,6 +25435,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "girasol",
   "say": "girasol.",
   "sources": [
@@ -25366,6 +25479,16 @@
   "say": "gorrión.",
   "sources": [
    "animals:sparrow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "granado",
+  "say": "granado.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -25446,6 +25569,16 @@
   "say": "hiena.",
   "sources": [
    "animals:hyena"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "higuera",
+  "say": "higuera.",
+  "sources": [
+   "trees:fig_tree"
   ]
  },
  {
@@ -25672,6 +25805,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "limonero",
+  "say": "limonero.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -25772,6 +25915,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "madroño",
+  "say": "madroño.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "magnolia",
   "say": "magnolia.",
   "sources": [
@@ -25792,10 +25945,30 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarino",
+  "say": "mandarino.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandril",
   "say": "mandril.",
   "sources": [
    "animals:mandrill"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mango",
+  "say": "mango.",
+  "sources": [
+   "trees:mango_tree"
   ]
  },
  {
@@ -25826,6 +25999,16 @@
   "say": "mantis religiosa.",
   "sources": [
    "animals:praying_mantis"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "manzano",
+  "say": "manzano.",
+  "sources": [
+   "trees:apple_tree"
   ]
  },
  {
@@ -25896,6 +26079,26 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melocotonero",
+  "say": "melocotonero.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "membrillero",
+  "say": "membrillero.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -26002,6 +26205,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "naranjo",
+  "say": "naranjo.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "narciso",
   "say": "narciso.",
   "sources": [
@@ -26026,6 +26239,16 @@
   "say": "nenúfar.",
   "sources": [
    "flowers:water_lily"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nogal",
+  "say": "nogal.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -26066,6 +26289,16 @@
   "say": "okapi.",
   "sources": [
    "animals:okapi"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "olivo",
+  "say": "olivo.",
+  "sources": [
+   "trees:olive_tree"
   ]
  },
  {
@@ -26142,6 +26375,17 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "palmera",
+  "say": "palmera.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -26182,6 +26426,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "papayo",
+  "say": "papayo.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "pelícano",
   "say": "pelícano.",
   "sources": [
@@ -26206,6 +26460,16 @@
   "say": "peonía.",
   "sources": [
    "flowers:peony"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peral",
+  "say": "peral.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -26283,10 +26547,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "pino",
+  "say": "pino.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pino piñonero",
+  "say": "pino piñonero.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "pitón",
   "say": "pitón.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platanero",
+  "say": "platanero.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "plátano de sombra",
+  "say": "plátano de sombra.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -26453,6 +26757,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "roble",
+  "say": "roble.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "rododendro",
   "say": "rododendro.",
   "sources": [
@@ -26507,6 +26821,36 @@
   "say": "sapo.",
   "sources": [
    "animals:toad"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sauce llorón",
+  "say": "sauce llorón.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "secuoya",
+  "say": "secuoya.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "serbal",
+  "say": "serbal.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -26617,6 +26961,16 @@
   "say": "tijereta.",
   "sources": [
    "animals:earwig"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tilo",
+  "say": "tilo.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -26817,6 +27171,16 @@
   "say": "águila.",
   "sources": [
    "animals:eagle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "árbol del cacao",
+  "say": "árbol del cacao.",
+  "sources": [
+   "trees:cacao_tree"
   ]
  },
  {
@@ -29943,16 +30307,6 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Pasa por la puerta…",
-  "say": "Pasa por la puerta…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "say": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "sources": [
@@ -32753,6 +33107,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Te toca! ¡Háblame!",
+  "say": "¡Te toca! ¡Háblame!",
+  "sources": [
+   "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Toca al amigo que brilla!",
   "say": "¡Toca al amigo que brilla!",
   "sources": [
@@ -32957,606 +33321,6 @@
   "say": "«¿La llave? Pregunta a la rana. ¡Ella lo ve todo!».",
   "sources": [
    "story"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿1 más 2?",
-  "say": "¿Uno más dos?",
-  "sources": [
-   "broom_say_plus:1,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿10 menos 5?",
-  "say": "¿Diez menos cinco?",
-  "sources": [
-   "broom_say_minus:10,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿10 más 4?",
-  "say": "¿Diez más cuatro?",
-  "sources": [
-   "broom_say_plus:10,4"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿10 más 7?",
-  "say": "¿Diez más siete?",
-  "sources": [
-   "broom_say_plus:10,7"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿10 más cuánto son 13?",
-  "say": "¿Diez más cuánto son trece?",
-  "sources": [
-   "broom_say_hole:10,13"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿10 más cuánto son 15?",
-  "say": "¿Diez más cuánto son quince?",
-  "sources": [
-   "broom_say_hole:10,15"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿11 menos 2?",
-  "say": "¿Once menos dos?",
-  "sources": [
-   "broom_say_minus:11,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿12 menos 4?",
-  "say": "¿Doce menos cuatro?",
-  "sources": [
-   "broom_say_minus:12,4"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿12 menos 6?",
-  "say": "¿Doce menos seis?",
-  "sources": [
-   "broom_say_minus:12,6"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿12 más 3?",
-  "say": "¿Doce más tres?",
-  "sources": [
-   "broom_say_plus:12,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿12 más cuánto son 15?",
-  "say": "¿Doce más cuánto son quince?",
-  "sources": [
-   "broom_say_hole:12,15"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿13 menos 3?",
-  "say": "¿Trece menos tres?",
-  "sources": [
-   "broom_say_minus:13,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿14 menos 7?",
-  "say": "¿Catorce menos siete?",
-  "sources": [
-   "broom_say_minus:14,7"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿15 menos 5?",
-  "say": "¿Quince menos cinco?",
-  "sources": [
-   "broom_say_minus:15,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿15 más 5?",
-  "say": "¿Quince más cinco?",
-  "sources": [
-   "broom_say_plus:15,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿15 más cuánto son 20?",
-  "say": "¿Quince más cuánto son veinte?",
-  "sources": [
-   "broom_say_hole:15,20"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿16 menos 8?",
-  "say": "¿Dieciséis menos ocho?",
-  "sources": [
-   "broom_say_minus:16,8"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿17 menos 3?",
-  "say": "¿Diecisiete menos tres?",
-  "sources": [
-   "broom_say_minus:17,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿18 menos 9?",
-  "say": "¿Dieciocho menos nueve?",
-  "sources": [
-   "broom_say_minus:18,9"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿2 más 1?",
-  "say": "¿Dos más uno?",
-  "sources": [
-   "broom_say_plus:2,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿2 más 2?",
-  "say": "¿Dos más dos?",
-  "sources": [
-   "broom_say_plus:2,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿20 menos 10?",
-  "say": "¿Veinte menos diez?",
-  "sources": [
-   "broom_say_minus:20,10"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿3 menos 1?",
-  "say": "¿Tres menos uno?",
-  "sources": [
-   "broom_say_minus:3,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿3 más 1?",
-  "say": "¿Tres más uno?",
-  "sources": [
-   "broom_say_plus:3,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿3 más 2?",
-  "say": "¿Tres más dos?",
-  "sources": [
-   "broom_say_plus:3,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿3 más 3?",
-  "say": "¿Tres más tres?",
-  "sources": [
-   "broom_say_plus:3,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 menos 1?",
-  "say": "¿Cuatro menos uno?",
-  "sources": [
-   "broom_say_minus:4,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 menos 2?",
-  "say": "¿Cuatro menos dos?",
-  "sources": [
-   "broom_say_minus:4,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 más 1?",
-  "say": "¿Cuatro más uno?",
-  "sources": [
-   "broom_say_plus:4,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 más 2?",
-  "say": "¿Cuatro más dos?",
-  "sources": [
-   "broom_say_plus:4,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 más 3?",
-  "say": "¿Cuatro más tres?",
-  "sources": [
-   "broom_say_plus:4,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿4 más 4?",
-  "say": "¿Cuatro más cuatro?",
-  "sources": [
-   "broom_say_plus:4,4"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 menos 1?",
-  "say": "¿Cinco menos uno?",
-  "sources": [
-   "broom_say_minus:5,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 menos 2?",
-  "say": "¿Cinco menos dos?",
-  "sources": [
-   "broom_say_minus:5,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más 1?",
-  "say": "¿Cinco más uno?",
-  "sources": [
-   "broom_say_plus:5,1"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más 2?",
-  "say": "¿Cinco más dos?",
-  "sources": [
-   "broom_say_plus:5,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más 3?",
-  "say": "¿Cinco más tres?",
-  "sources": [
-   "broom_say_plus:5,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más 5?",
-  "say": "¿Cinco más cinco?",
-  "sources": [
-   "broom_say_plus:5,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más cuánto son 7?",
-  "say": "¿Cinco más cuánto son siete?",
-  "sources": [
-   "broom_say_hole:5,7"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿5 más cuánto son 8?",
-  "say": "¿Cinco más cuánto son ocho?",
-  "sources": [
-   "broom_say_hole:5,8"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿6 menos 3?",
-  "say": "¿Seis menos tres?",
-  "sources": [
-   "broom_say_minus:6,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿6 más 2?",
-  "say": "¿Seis más dos?",
-  "sources": [
-   "broom_say_plus:6,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿6 más 6?",
-  "say": "¿Seis más seis?",
-  "sources": [
-   "broom_say_plus:6,6"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿6 más cuánto son 10?",
-  "say": "¿Seis más cuánto son diez?",
-  "sources": [
-   "broom_say_hole:6,10"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿7 menos 2?",
-  "say": "¿Siete menos dos?",
-  "sources": [
-   "broom_say_minus:7,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿7 más 3?",
-  "say": "¿Siete más tres?",
-  "sources": [
-   "broom_say_plus:7,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿7 más 5?",
-  "say": "¿Siete más cinco?",
-  "sources": [
-   "broom_say_plus:7,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿7 más cuánto son 10?",
-  "say": "¿Siete más cuánto son diez?",
-  "sources": [
-   "broom_say_hole:7,10"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿7 más cuánto son 14?",
-  "say": "¿Siete más cuánto son catorce?",
-  "sources": [
-   "broom_say_hole:7,14"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 menos 4?",
-  "say": "¿Ocho menos cuatro?",
-  "sources": [
-   "broom_say_minus:8,4"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 más 3?",
-  "say": "¿Ocho más tres?",
-  "sources": [
-   "broom_say_plus:8,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 más 4?",
-  "say": "¿Ocho más cuatro?",
-  "sources": [
-   "broom_say_plus:8,4"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 más 8?",
-  "say": "¿Ocho más ocho?",
-  "sources": [
-   "broom_say_plus:8,8"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 más cuánto son 10?",
-  "say": "¿Ocho más cuánto son diez?",
-  "sources": [
-   "broom_say_hole:8,10"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿8 más cuánto son 12?",
-  "say": "¿Ocho más cuánto son doce?",
-  "sources": [
-   "broom_say_hole:8,12"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿9 menos 3?",
-  "say": "¿Nueve menos tres?",
-  "sources": [
-   "broom_say_minus:9,3"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿9 más 2?",
-  "say": "¿Nueve más dos?",
-  "sources": [
-   "broom_say_plus:9,2"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿9 más 5?",
-  "say": "¿Nueve más cinco?",
-  "sources": [
-   "broom_say_plus:9,5"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿9 más 9?",
-  "say": "¿Nueve más nueve?",
-  "sources": [
-   "broom_say_plus:9,9"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "¿9 más cuánto son 11?",
-  "say": "¿Nueve más cuánto son once?",
-  "sources": [
-   "broom_say_hole:9,11"
   ]
  },
  {
@@ -39803,16 +39567,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
-  "text": "Palmier",
-  "say": "Palmier.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -40325,16 +40079,6 @@
   "say": "Sao Tomé-et-Principe.",
   "sources": [
    "flag:st"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Sapin",
-  "say": "Sapin.",
-  "sources": [
-   "ball_w_firtree"
   ]
  },
  {
@@ -41096,6 +40840,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "abricotier",
+  "say": "abricotier.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "aigle",
   "say": "aigle.",
   "sources": [
@@ -41120,6 +40884,16 @@
   "say": "alpaga.",
   "sources": [
    "animals:alpaca"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "amandier",
+  "say": "amandier.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -41196,10 +40970,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arbousier",
+  "say": "arbousier.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "arbre à kakis",
+  "say": "arbre à kakis.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "autruche",
   "say": "autruche.",
   "sources": [
    "animals:ostrich"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocatier",
+  "say": "avocatier.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -41220,6 +41034,26 @@
   "say": "babouin.",
   "sources": [
    "animals:baboon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bananier",
+  "say": "bananier.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -41270,6 +41104,16 @@
   "say": "boa.",
   "sources": [
    "animals:boa_genus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bouleau",
+  "say": "bouleau.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -41336,6 +41180,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cacaoyer",
+  "say": "cacaoyer.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cacatoès",
   "say": "cacatoès.",
   "sources": [
@@ -41350,6 +41204,16 @@
   "say": "cafard.",
   "sources": [
    "animals:cockroach"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "caféier",
+  "say": "caféier.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -41496,6 +41360,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cerisier",
+  "say": "cerisier.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cerisier du Japon",
+  "say": "cerisier du Japon.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chacal",
   "say": "chacal.",
   "sources": [
@@ -41576,10 +41460,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "châtaignier",
+  "say": "châtaignier.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chêne",
+  "say": "chêne.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cigogne",
   "say": "cigogne.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "citronnier",
+  "say": "citronnier.",
+  "sources": [
+   "trees:lemon_tree"
   ]
  },
  {
@@ -41610,6 +41524,26 @@
   "say": "cochon d'Inde.",
   "sources": [
    "animals:guinea_pig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cocotier",
+  "say": "cocotier.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cognassier",
+  "say": "cognassier.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -41726,6 +41660,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cyprès",
+  "say": "cyprès.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cèdre",
+  "say": "cèdre.",
+  "sources": [
+   "trees:cedar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "dahlia",
   "say": "dahlia.",
   "sources": [
@@ -41810,6 +41764,16 @@
   "say": "faucon.",
   "sources": [
    "animals:falcon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "figuier",
+  "say": "figuier.",
+  "sources": [
+   "trees:fig_tree"
   ]
  },
  {
@@ -41936,6 +41900,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "girafe",
   "say": "girafe.",
   "sources": [
@@ -41970,6 +41944,16 @@
   "say": "gorille.",
   "sources": [
    "animals:gorilla"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "grenadier",
+  "say": "grenadier.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -42101,6 +42085,16 @@
   "say": "hortensia.",
   "sources": [
    "flowers:hydrangea"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "houx",
+  "say": "houx.",
+  "sources": [
+   "trees:holly"
   ]
  },
  {
@@ -42428,6 +42422,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarinier",
+  "say": "mandarinier.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandrill",
   "say": "mandrill.",
   "sources": [
@@ -42448,6 +42452,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "manguier",
+  "say": "manguier.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mante religieuse",
   "say": "mante religieuse.",
   "sources": [
@@ -42462,6 +42476,16 @@
   "say": "marguerite.",
   "sources": [
    "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "marronnier",
+  "say": "marronnier.",
+  "sources": [
+   "trees:horse_chestnut"
   ]
  },
  {
@@ -42628,10 +42652,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mélèze",
+  "say": "mélèze.",
+  "sources": [
+   "trees:larch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "narval",
   "say": "narval.",
   "sources": [
    "animals:narwhal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noisetier",
+  "say": "noisetier.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noyer",
+  "say": "noyer.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -42668,6 +42722,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "olivier",
+  "say": "olivier.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "opossum",
   "say": "opossum.",
   "sources": [
@@ -42682,6 +42746,16 @@
   "say": "orang-outan.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "oranger",
+  "say": "oranger.",
+  "sources": [
+   "trees:orange_tree"
   ]
  },
  {
@@ -42758,6 +42832,17 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "palmier",
+  "say": "palmier.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -42792,6 +42877,16 @@
   "say": "panthère nébuleuse.",
   "sources": [
    "animals:clouded_leopard"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "papayer",
+  "say": "papayer.",
+  "sources": [
+   "trees:papaya_tree"
   ]
  },
  {
@@ -42878,6 +42973,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "peuplier",
+  "say": "peuplier.",
+  "sources": [
+   "trees:poplar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "phacochère",
   "say": "phacochère.",
   "sources": [
@@ -42928,6 +43033,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pin",
+  "say": "pin.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pin parasol",
+  "say": "pin parasol.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "pissenlit",
   "say": "pissenlit.",
   "sources": [
@@ -42942,6 +43067,26 @@
   "say": "pivoine.",
   "sources": [
    "flowers:peony"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platane",
+  "say": "platane.",
+  "sources": [
+   "trees:plane_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "poirier",
+  "say": "poirier.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -42988,6 +43133,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pommier",
+  "say": "pommier.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "porc-épic",
   "say": "porc-épic.",
   "sources": [
@@ -43002,6 +43157,16 @@
   "say": "primevère.",
   "sources": [
    "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "prunier",
+  "say": "prunier.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -43062,6 +43227,16 @@
   "say": "pélican.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pêcher",
+  "say": "pêcher.",
+  "sources": [
+   "trees:peach_tree"
   ]
  },
  {
@@ -43218,6 +43393,27 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sapin",
+  "say": "sapin.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "saule pleureur",
+  "say": "saule pleureur.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "saumon",
   "say": "saumon.",
   "sources": [
@@ -43278,6 +43474,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sorbier",
+  "say": "sorbier.",
+  "sources": [
+   "trees:rowan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "souci",
   "say": "souci.",
   "sources": [
@@ -43302,6 +43508,16 @@
   "say": "suricate.",
   "sources": [
    "animals:meerkat"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "séquoia",
+  "say": "séquoia.",
+  "sources": [
+   "trees:sequoia"
   ]
  },
  {
@@ -43372,6 +43588,16 @@
   "say": "thon.",
   "sources": [
    "animals:tuna"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tilleul",
+  "say": "tilleul.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -43721,6 +43947,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "érable",
+  "say": "érable.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "érable du Japon",
+  "say": "érable du Japon.",
+  "sources": [
+   "trees:japanese_maple"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "étoile de mer",
   "say": "étoile de mer.",
   "sources": [
@@ -43735,606 +43981,6 @@
   "say": "œillet.",
   "sources": [
    "flowers:carnation"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "1 plus 2 ?",
-  "say": "Un plus deux ?",
-  "sources": [
-   "broom_say_plus:1,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 moins 5 ?",
-  "say": "Dix moins cinq ?",
-  "sources": [
-   "broom_say_minus:10,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus 4 ?",
-  "say": "Dix plus quatre ?",
-  "sources": [
-   "broom_say_plus:10,4"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus 7 ?",
-  "say": "Dix plus sept ?",
-  "sources": [
-   "broom_say_plus:10,7"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus combien font 13 ?",
-  "say": "Dix plus combien font treize ?",
-  "sources": [
-   "broom_say_hole:10,13"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 plus combien font 15 ?",
-  "say": "Dix plus combien font quinze ?",
-  "sources": [
-   "broom_say_hole:10,15"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "11 moins 2 ?",
-  "say": "Onze moins deux ?",
-  "sources": [
-   "broom_say_minus:11,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 moins 4 ?",
-  "say": "Douze moins quatre ?",
-  "sources": [
-   "broom_say_minus:12,4"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 moins 6 ?",
-  "say": "Douze moins six ?",
-  "sources": [
-   "broom_say_minus:12,6"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 plus 3 ?",
-  "say": "Douze plus trois ?",
-  "sources": [
-   "broom_say_plus:12,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 plus combien font 15 ?",
-  "say": "Douze plus combien font quinze ?",
-  "sources": [
-   "broom_say_hole:12,15"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "13 moins 3 ?",
-  "say": "Treize moins trois ?",
-  "sources": [
-   "broom_say_minus:13,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "14 moins 7 ?",
-  "say": "Quatorze moins sept ?",
-  "sources": [
-   "broom_say_minus:14,7"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 moins 5 ?",
-  "say": "Quinze moins cinq ?",
-  "sources": [
-   "broom_say_minus:15,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 plus 5 ?",
-  "say": "Quinze plus cinq ?",
-  "sources": [
-   "broom_say_plus:15,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 plus combien font 20 ?",
-  "say": "Quinze plus combien font vingt ?",
-  "sources": [
-   "broom_say_hole:15,20"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "16 moins 8 ?",
-  "say": "Seize moins huit ?",
-  "sources": [
-   "broom_say_minus:16,8"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "17 moins 3 ?",
-  "say": "Dix-sept moins trois ?",
-  "sources": [
-   "broom_say_minus:17,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "18 moins 9 ?",
-  "say": "Dix-huit moins neuf ?",
-  "sources": [
-   "broom_say_minus:18,9"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 plus 1 ?",
-  "say": "Deux plus un ?",
-  "sources": [
-   "broom_say_plus:2,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 plus 2 ?",
-  "say": "Deux plus deux ?",
-  "sources": [
-   "broom_say_plus:2,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "20 moins 10 ?",
-  "say": "Vingt moins dix ?",
-  "sources": [
-   "broom_say_minus:20,10"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 moins 1 ?",
-  "say": "Trois moins un ?",
-  "sources": [
-   "broom_say_minus:3,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 1 ?",
-  "say": "Trois plus un ?",
-  "sources": [
-   "broom_say_plus:3,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 2 ?",
-  "say": "Trois plus deux ?",
-  "sources": [
-   "broom_say_plus:3,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 plus 3 ?",
-  "say": "Trois plus trois ?",
-  "sources": [
-   "broom_say_plus:3,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 moins 1 ?",
-  "say": "Quatre moins un ?",
-  "sources": [
-   "broom_say_minus:4,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 moins 2 ?",
-  "say": "Quatre moins deux ?",
-  "sources": [
-   "broom_say_minus:4,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 1 ?",
-  "say": "Quatre plus un ?",
-  "sources": [
-   "broom_say_plus:4,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 2 ?",
-  "say": "Quatre plus deux ?",
-  "sources": [
-   "broom_say_plus:4,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 3 ?",
-  "say": "Quatre plus trois ?",
-  "sources": [
-   "broom_say_plus:4,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 plus 4 ?",
-  "say": "Quatre plus quatre ?",
-  "sources": [
-   "broom_say_plus:4,4"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 moins 1 ?",
-  "say": "Cinq moins un ?",
-  "sources": [
-   "broom_say_minus:5,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 moins 2 ?",
-  "say": "Cinq moins deux ?",
-  "sources": [
-   "broom_say_minus:5,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 1 ?",
-  "say": "Cinq plus un ?",
-  "sources": [
-   "broom_say_plus:5,1"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 2 ?",
-  "say": "Cinq plus deux ?",
-  "sources": [
-   "broom_say_plus:5,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 3 ?",
-  "say": "Cinq plus trois ?",
-  "sources": [
-   "broom_say_plus:5,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus 5 ?",
-  "say": "Cinq plus cinq ?",
-  "sources": [
-   "broom_say_plus:5,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus combien font 7 ?",
-  "say": "Cinq plus combien font sept ?",
-  "sources": [
-   "broom_say_hole:5,7"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 plus combien font 8 ?",
-  "say": "Cinq plus combien font huit ?",
-  "sources": [
-   "broom_say_hole:5,8"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 moins 3 ?",
-  "say": "Six moins trois ?",
-  "sources": [
-   "broom_say_minus:6,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus 2 ?",
-  "say": "Six plus deux ?",
-  "sources": [
-   "broom_say_plus:6,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus 6 ?",
-  "say": "Six plus six ?",
-  "sources": [
-   "broom_say_plus:6,6"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 plus combien font 10 ?",
-  "say": "Six plus combien font dix ?",
-  "sources": [
-   "broom_say_hole:6,10"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 moins 2 ?",
-  "say": "Sept moins deux ?",
-  "sources": [
-   "broom_say_minus:7,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus 3 ?",
-  "say": "Sept plus trois ?",
-  "sources": [
-   "broom_say_plus:7,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus 5 ?",
-  "say": "Sept plus cinq ?",
-  "sources": [
-   "broom_say_plus:7,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus combien font 10 ?",
-  "say": "Sept plus combien font dix ?",
-  "sources": [
-   "broom_say_hole:7,10"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 plus combien font 14 ?",
-  "say": "Sept plus combien font quatorze ?",
-  "sources": [
-   "broom_say_hole:7,14"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 moins 4 ?",
-  "say": "Huit moins quatre ?",
-  "sources": [
-   "broom_say_minus:8,4"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 3 ?",
-  "say": "Huit plus trois ?",
-  "sources": [
-   "broom_say_plus:8,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 4 ?",
-  "say": "Huit plus quatre ?",
-  "sources": [
-   "broom_say_plus:8,4"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus 8 ?",
-  "say": "Huit plus huit ?",
-  "sources": [
-   "broom_say_plus:8,8"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus combien font 10 ?",
-  "say": "Huit plus combien font dix ?",
-  "sources": [
-   "broom_say_hole:8,10"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 plus combien font 12 ?",
-  "say": "Huit plus combien font douze ?",
-  "sources": [
-   "broom_say_hole:8,12"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 moins 3 ?",
-  "say": "Neuf moins trois ?",
-  "sources": [
-   "broom_say_minus:9,3"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 2 ?",
-  "say": "Neuf plus deux ?",
-  "sources": [
-   "broom_say_plus:9,2"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 5 ?",
-  "say": "Neuf plus cinq ?",
-  "sources": [
-   "broom_say_plus:9,5"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus 9 ?",
-  "say": "Neuf plus neuf ?",
-  "sources": [
-   "broom_say_plus:9,9"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 plus combien font 11 ?",
-  "say": "Neuf plus combien font onze ?",
-  "sources": [
-   "broom_say_hole:9,11"
   ]
  },
  {
@@ -48101,16 +47747,6 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Passe par la porte…",
-  "say": "Passe par la porte…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "fr",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Pchhh ! Elle te douche de la tête aux pieds.",
   "say": "Pchhh ! Elle te douche de la tête aux pieds.",
   "sources": [
@@ -50651,6 +50287,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "À toi ! Parle-moi !",
+  "say": "À toi ! Parle-moi !",
+  "sources": [
+   "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
   "say": "Ça pétille, puis ça retombe. Avec du savon, la mousse tient.",
   "sources": [
@@ -52807,16 +52453,6 @@
   "say": "Zeta.",
   "sources": [
    "letter"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
-  "text": "Abete",
-  "say": "Abete.",
-  "sources": [
-   "ball_w_firtree"
   ]
  },
  {
@@ -56622,16 +56258,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
-  "text": "Palma",
-  "say": "Palma.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "name",
   "text": "Panama",
   "say": "Panama.",
   "sources": [
@@ -58006,10 +57632,61 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "abete",
+  "say": "abete.",
+  "sources": [
+   "trees:fir",
+   "ball_w_firtree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acacia",
+  "say": "acacia.",
+  "sources": [
+   "trees:acacia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acero",
+  "say": "acero.",
+  "sources": [
+   "trees:maple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "acero giapponese",
+  "say": "acero giapponese.",
+  "sources": [
+   "trees:japanese_maple"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "afide",
   "say": "afide.",
   "sources": [
    "animals:aphid"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "agrifoglio",
+  "say": "agrifoglio.",
+  "sources": [
+   "trees:holly"
   ]
  },
  {
@@ -58030,6 +57707,26 @@
   "say": "albatro.",
   "sources": [
    "animals:albatross"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albero del cacao",
+  "say": "albero del cacao.",
+  "sources": [
+   "trees:cacao_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "albicocco",
+  "say": "albicocco.",
+  "sources": [
+   "trees:apricot_tree"
   ]
  },
  {
@@ -58126,6 +57823,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "arancio",
+  "say": "arancio.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "araucaria",
+  "say": "araucaria.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "armadillo",
   "say": "armadillo.",
   "sources": [
@@ -58150,6 +57867,16 @@
   "say": "astice.",
   "sources": [
    "animals:lobster"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avocado",
+  "say": "avocado.",
+  "sources": [
+   "trees:avocado_tree"
   ]
  },
  {
@@ -58186,6 +57913,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "banano",
+  "say": "banano.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "baobab",
+  "say": "baobab.",
+  "sources": [
+   "trees:baobab"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "begonia",
   "say": "begonia.",
   "sources": [
@@ -58200,6 +57947,16 @@
   "say": "beluga.",
   "sources": [
    "animals:beluga_whale"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "betulla",
+  "say": "betulla.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -58280,6 +58037,16 @@
   "say": "cacatua.",
   "sources": [
    "animals:cockatoo"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cachi",
+  "say": "cachi.",
+  "sources": [
+   "trees:persimmon_tree"
   ]
  },
  {
@@ -58416,6 +58183,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "castagno",
+  "say": "castagno.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "castoro",
   "say": "castoro.",
   "sources": [
@@ -58450,6 +58227,16 @@
   "say": "cavalluccio marino.",
   "sources": [
    "animals:seahorse"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cedro",
+  "say": "cedro.",
+  "sources": [
+   "trees:cedar"
   ]
  },
  {
@@ -58516,6 +58303,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ciliegio",
+  "say": "ciliegio.",
+  "sources": [
+   "trees:cherry_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ciliegio giapponese",
+  "say": "ciliegio giapponese.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "cincillà",
   "say": "cincillà.",
   "sources": [
@@ -58530,6 +58337,16 @@
   "say": "cinghiale.",
   "sources": [
    "animals:boar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cipresso",
+  "say": "cipresso.",
+  "sources": [
+   "trees:cypress"
   ]
  },
  {
@@ -58576,10 +58393,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "corbezzolo",
+  "say": "corbezzolo.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "cornacchia",
   "say": "cornacchia.",
   "sources": [
    "animals:crow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cotogno",
+  "say": "cotogno.",
+  "sources": [
+   "trees:quince_tree"
   ]
  },
  {
@@ -58806,6 +58643,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "fico",
+  "say": "fico.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "fiordaliso",
   "say": "fiordaliso.",
   "sources": [
@@ -59016,6 +58863,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ginkgo",
+  "say": "ginkgo.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "giraffa",
   "say": "giraffa.",
   "sources": [
@@ -59117,6 +58974,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "ippocastano",
+  "say": "ippocastano.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "ippopotamo",
   "say": "ippopotamo.",
   "sources": [
@@ -59181,6 +59048,16 @@
   "say": "lamantino.",
   "sources": [
    "animals:manatee"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "larice",
+  "say": "larice.",
+  "sources": [
+   "trees:larch"
   ]
  },
  {
@@ -59287,6 +59164,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "limone",
+  "say": "limone.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "lince",
   "say": "lince.",
   "sources": [
@@ -59377,10 +59264,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "mandarino",
+  "say": "mandarino.",
+  "sources": [
+   "trees:tangerine_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mandorlo",
+  "say": "mandorlo.",
+  "sources": [
+   "trees:almond_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "mandrillo",
   "say": "mandrillo.",
   "sources": [
    "animals:mandrill"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mango",
+  "say": "mango.",
+  "sources": [
+   "trees:mango_tree"
   ]
  },
  {
@@ -59441,6 +59358,26 @@
   "say": "medusa.",
   "sources": [
    "animals:jellyfish"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melo",
+  "say": "melo.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "melograno",
+  "say": "melograno.",
+  "sources": [
+   "trees:pomegranate_tree"
   ]
  },
  {
@@ -59567,6 +59504,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "nocciolo",
+  "say": "nocciolo.",
+  "sources": [
+   "trees:hazel"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noce",
+  "say": "noce.",
+  "sources": [
+   "trees:walnut_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "nontiscordardimé",
   "say": "nontiscordardimé.",
   "sources": [
@@ -59591,6 +59548,16 @@
   "say": "okapi.",
   "sources": [
    "animals:okapi"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "olivo",
+  "say": "olivo.",
+  "sources": [
+   "trees:olive_tree"
   ]
  },
  {
@@ -59677,6 +59644,27 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "palma",
+  "say": "palma.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "palma da cocco",
+  "say": "palma da cocco.",
+  "sources": [
+   "trees:coconut_palm"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "panda",
   "say": "panda.",
   "sources": [
@@ -59711,6 +59699,16 @@
   "say": "papavero.",
   "sources": [
    "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "papaya",
+  "say": "papaya.",
+  "sources": [
+   "trees:papaya_tree"
   ]
  },
  {
@@ -59757,6 +59755,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pero",
+  "say": "pero.",
+  "sources": [
+   "trees:pear_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pesce gatto",
   "say": "pesce gatto.",
   "sources": [
@@ -59797,10 +59805,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pesco",
+  "say": "pesco.",
+  "sources": [
+   "trees:peach_tree"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pettirosso",
   "say": "pettirosso.",
   "sources": [
    "animals:robin"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pianta del caffè",
+  "say": "pianta del caffè.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -59828,6 +59856,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "pino",
+  "say": "pino.",
+  "sources": [
+   "trees:pine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pino domestico",
+  "say": "pino domestico.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pioppo",
+  "say": "pioppo.",
+  "sources": [
+   "trees:poplar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "pipistrello",
   "say": "pipistrello.",
   "sources": [
@@ -59842,6 +59900,16 @@
   "say": "pitone.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "platano",
+  "say": "platano.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -59922,6 +59990,16 @@
   "say": "puma.",
   "sources": [
    "animals:cougar"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quercia",
+  "say": "quercia.",
+  "sources": [
+   "trees:oak"
   ]
  },
  {
@@ -60058,6 +60136,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "salice piangente",
+  "say": "salice piangente.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "salmone",
   "say": "salmone.",
   "sources": [
@@ -60128,6 +60216,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "sequoia",
+  "say": "sequoia.",
+  "sources": [
+   "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "serpente a sonagli",
   "say": "serpente a sonagli.",
   "sources": [
@@ -60142,6 +60240,16 @@
   "say": "serval.",
   "sources": [
    "animals:serval"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sorbo",
+  "say": "sorbo.",
+  "sources": [
+   "trees:rowan"
   ]
  },
  {
@@ -60222,6 +60330,16 @@
   "say": "suricato.",
   "sources": [
    "animals:meerkat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "susino",
+  "say": "susino.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -60312,6 +60430,16 @@
   "say": "termite.",
   "sources": [
    "animals:termite"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tiglio",
+  "say": "tiglio.",
+  "sources": [
+   "trees:linden"
   ]
  },
  {
@@ -60502,606 +60630,6 @@
   "say": "zecca.",
   "sources": [
    "animals:tick"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "1 più 2?",
-  "say": "Uno più due?",
-  "sources": [
-   "broom_say_plus:1,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 meno 5?",
-  "say": "Dieci meno cinque?",
-  "sources": [
-   "broom_say_minus:10,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 più 4?",
-  "say": "Dieci più quattro?",
-  "sources": [
-   "broom_say_plus:10,4"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 più 7?",
-  "say": "Dieci più sette?",
-  "sources": [
-   "broom_say_plus:10,7"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 più quanto fa 13?",
-  "say": "Dieci più quanto fa tredici?",
-  "sources": [
-   "broom_say_hole:10,13"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 più quanto fa 15?",
-  "say": "Dieci più quanto fa quindici?",
-  "sources": [
-   "broom_say_hole:10,15"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "11 meno 2?",
-  "say": "Undici meno due?",
-  "sources": [
-   "broom_say_minus:11,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 meno 4?",
-  "say": "Dodici meno quattro?",
-  "sources": [
-   "broom_say_minus:12,4"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 meno 6?",
-  "say": "Dodici meno sei?",
-  "sources": [
-   "broom_say_minus:12,6"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 più 3?",
-  "say": "Dodici più tre?",
-  "sources": [
-   "broom_say_plus:12,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 più quanto fa 15?",
-  "say": "Dodici più quanto fa quindici?",
-  "sources": [
-   "broom_say_hole:12,15"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "13 meno 3?",
-  "say": "Tredici meno tre?",
-  "sources": [
-   "broom_say_minus:13,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "14 meno 7?",
-  "say": "Quattordici meno sette?",
-  "sources": [
-   "broom_say_minus:14,7"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 meno 5?",
-  "say": "Quindici meno cinque?",
-  "sources": [
-   "broom_say_minus:15,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 più 5?",
-  "say": "Quindici più cinque?",
-  "sources": [
-   "broom_say_plus:15,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 più quanto fa 20?",
-  "say": "Quindici più quanto fa venti?",
-  "sources": [
-   "broom_say_hole:15,20"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "16 meno 8?",
-  "say": "Sedici meno otto?",
-  "sources": [
-   "broom_say_minus:16,8"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "17 meno 3?",
-  "say": "Diciassette meno tre?",
-  "sources": [
-   "broom_say_minus:17,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "18 meno 9?",
-  "say": "Diciotto meno nove?",
-  "sources": [
-   "broom_say_minus:18,9"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 più 1?",
-  "say": "Due più uno?",
-  "sources": [
-   "broom_say_plus:2,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "2 più 2?",
-  "say": "Due più due?",
-  "sources": [
-   "broom_say_plus:2,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "20 meno 10?",
-  "say": "Venti meno dieci?",
-  "sources": [
-   "broom_say_minus:20,10"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 meno 1?",
-  "say": "Tre meno uno?",
-  "sources": [
-   "broom_say_minus:3,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 più 1?",
-  "say": "Tre più uno?",
-  "sources": [
-   "broom_say_plus:3,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 più 2?",
-  "say": "Tre più due?",
-  "sources": [
-   "broom_say_plus:3,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "3 più 3?",
-  "say": "Tre più tre?",
-  "sources": [
-   "broom_say_plus:3,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 meno 1?",
-  "say": "Quattro meno uno?",
-  "sources": [
-   "broom_say_minus:4,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 meno 2?",
-  "say": "Quattro meno due?",
-  "sources": [
-   "broom_say_minus:4,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 più 1?",
-  "say": "Quattro più uno?",
-  "sources": [
-   "broom_say_plus:4,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 più 2?",
-  "say": "Quattro più due?",
-  "sources": [
-   "broom_say_plus:4,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 più 3?",
-  "say": "Quattro più tre?",
-  "sources": [
-   "broom_say_plus:4,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "4 più 4?",
-  "say": "Quattro più quattro?",
-  "sources": [
-   "broom_say_plus:4,4"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 meno 1?",
-  "say": "Cinque meno uno?",
-  "sources": [
-   "broom_say_minus:5,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 meno 2?",
-  "say": "Cinque meno due?",
-  "sources": [
-   "broom_say_minus:5,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più 1?",
-  "say": "Cinque più uno?",
-  "sources": [
-   "broom_say_plus:5,1"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più 2?",
-  "say": "Cinque più due?",
-  "sources": [
-   "broom_say_plus:5,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più 3?",
-  "say": "Cinque più tre?",
-  "sources": [
-   "broom_say_plus:5,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più 5?",
-  "say": "Cinque più cinque?",
-  "sources": [
-   "broom_say_plus:5,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più quanto fa 7?",
-  "say": "Cinque più quanto fa sette?",
-  "sources": [
-   "broom_say_hole:5,7"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 più quanto fa 8?",
-  "say": "Cinque più quanto fa otto?",
-  "sources": [
-   "broom_say_hole:5,8"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 meno 3?",
-  "say": "Sei meno tre?",
-  "sources": [
-   "broom_say_minus:6,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 più 2?",
-  "say": "Sei più due?",
-  "sources": [
-   "broom_say_plus:6,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 più 6?",
-  "say": "Sei più sei?",
-  "sources": [
-   "broom_say_plus:6,6"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 più quanto fa 10?",
-  "say": "Sei più quanto fa dieci?",
-  "sources": [
-   "broom_say_hole:6,10"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 meno 2?",
-  "say": "Sette meno due?",
-  "sources": [
-   "broom_say_minus:7,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 più 3?",
-  "say": "Sette più tre?",
-  "sources": [
-   "broom_say_plus:7,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 più 5?",
-  "say": "Sette più cinque?",
-  "sources": [
-   "broom_say_plus:7,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 più quanto fa 10?",
-  "say": "Sette più quanto fa dieci?",
-  "sources": [
-   "broom_say_hole:7,10"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 più quanto fa 14?",
-  "say": "Sette più quanto fa quattordici?",
-  "sources": [
-   "broom_say_hole:7,14"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 meno 4?",
-  "say": "Otto meno quattro?",
-  "sources": [
-   "broom_say_minus:8,4"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 più 3?",
-  "say": "Otto più tre?",
-  "sources": [
-   "broom_say_plus:8,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 più 4?",
-  "say": "Otto più quattro?",
-  "sources": [
-   "broom_say_plus:8,4"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 più 8?",
-  "say": "Otto più otto?",
-  "sources": [
-   "broom_say_plus:8,8"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 più quanto fa 10?",
-  "say": "Otto più quanto fa dieci?",
-  "sources": [
-   "broom_say_hole:8,10"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 più quanto fa 12?",
-  "say": "Otto più quanto fa dodici?",
-  "sources": [
-   "broom_say_hole:8,12"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 meno 3?",
-  "say": "Nove meno tre?",
-  "sources": [
-   "broom_say_minus:9,3"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 più 2?",
-  "say": "Nove più due?",
-  "sources": [
-   "broom_say_plus:9,2"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 più 5?",
-  "say": "Nove più cinque?",
-  "sources": [
-   "broom_say_plus:9,5"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 più 9?",
-  "say": "Nove più nove?",
-  "sources": [
-   "broom_say_plus:9,9"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 più quanto fa 11?",
-  "say": "Nove più quanto fa undici?",
-  "sources": [
-   "broom_say_hole:9,11"
   ]
  },
  {
@@ -64968,16 +64496,6 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Passa per la porta…",
-  "say": "Passa per la porta…",
-  "sources": [
-   "wing_door"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Per bere deve allargare le sue lunghe zampe.",
   "say": "Per bere deve allargare le sue lunghe zampe.",
   "sources": [
@@ -66012,6 +65530,16 @@
   "say": "Tieni premuto per svuotare la scatola.",
   "sources": [
    "matter_empty_how"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tocca a te! Parlami!",
+  "say": "Tocca a te! Parlami!",
+  "sources": [
+   "parrot_say_turn"
   ]
  },
  {
@@ -72812,16 +72340,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
-  "text": "Пальма",
-  "say": "Пальма.",
-  "sources": [
-   "hole_w_palm"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "name",
   "text": "Панама",
   "say": "Панама.",
   "sources": [
@@ -74888,10 +74406,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "абрикосовое дерево",
+  "say": "абрикосовое дерево.",
+  "sources": [
+   "trees:apricot_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "авокадо",
+  "say": "авокадо.",
+  "sources": [
+   "trees:avocado_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "аист",
   "say": "аист.",
   "sources": [
    "animals:stork"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "айва",
+  "say": "айва.",
+  "sources": [
+   "trees:quince_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "акация",
+  "say": "акация.",
+  "sources": [
+   "trees:acacia"
   ]
  },
  {
@@ -74978,6 +74536,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "апельсиновое дерево",
+  "say": "апельсиновое дерево.",
+  "sources": [
+   "trees:orange_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ара",
   "say": "ара.",
   "sources": [
@@ -74988,10 +74556,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "араукария",
+  "say": "араукария.",
+  "sources": [
+   "trees:monkey_puzzle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "бабочка",
   "say": "бабочка.",
   "sources": [
    "animals:butterfly"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "банановое дерево",
+  "say": "банановое дерево.",
+  "sources": [
+   "trees:banana_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "баобаб",
+  "say": "баобаб.",
+  "sources": [
+   "trees:baobab"
   ]
  },
  {
@@ -75053,6 +74651,16 @@
   "sources": [
    "animals:polar_bear",
    "mu_polar_bear"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "берёза",
+  "say": "берёза.",
+  "sources": [
+   "trees:birch"
   ]
  },
  {
@@ -75379,6 +74987,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "гинкго",
+  "say": "гинкго.",
+  "sources": [
+   "trees:ginkgo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "глициния",
   "say": "глициния.",
   "sources": [
@@ -75439,10 +75057,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "гранатовое дерево",
+  "say": "гранатовое дерево.",
+  "sources": [
+   "trees:pomegranate_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "гремучая змея",
   "say": "гремучая змея.",
   "sources": [
    "animals:rattlesnake"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "грецкий орех",
+  "say": "грецкий орех.",
+  "sources": [
+   "trees:walnut_tree"
   ]
  },
  {
@@ -75463,6 +75101,16 @@
   "say": "грузовик.",
   "sources": [
    "vehicles:truck"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "груша",
+  "say": "груша.",
+  "sources": [
+   "trees:pear_tree"
   ]
  },
  {
@@ -75519,6 +75167,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "дуб",
+  "say": "дуб.",
+  "sources": [
+   "trees:oak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "дымчатый леопард",
   "say": "дымчатый леопард.",
   "sources": [
@@ -75533,6 +75191,16 @@
   "say": "дятел.",
   "sources": [
    "animals:woodpecker"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ель",
+  "say": "ель.",
+  "sources": [
+   "trees:fir"
   ]
  },
  {
@@ -75630,6 +75298,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "земляничное дерево",
+  "say": "земляничное дерево.",
+  "sources": [
+   "trees:strawberry_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "зимородок",
   "say": "зимородок.",
   "sources": [
@@ -75670,6 +75348,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "инжир",
+  "say": "инжир.",
+  "sources": [
+   "trees:fig_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ирис",
   "say": "ирис.",
   "sources": [
@@ -75704,6 +75392,16 @@
   "say": "какаду.",
   "sources": [
    "animals:cockatoo"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "какао-дерево",
+  "say": "какао-дерево.",
+  "sources": [
+   "trees:cacao_tree"
   ]
  },
  {
@@ -75760,10 +75458,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "каштан",
+  "say": "каштан.",
+  "sources": [
+   "trees:chestnut_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "квакша",
   "say": "квакша.",
   "sources": [
    "animals:tree_frog"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кедр",
+  "say": "кедр.",
+  "sources": [
+   "trees:cedar"
   ]
  },
  {
@@ -75790,10 +75508,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "кипарис",
+  "say": "кипарис.",
+  "sources": [
+   "trees:cypress"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "клещ",
   "say": "клещ.",
   "sources": [
    "animals:tick"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "клён",
+  "say": "клён.",
+  "sources": [
+   "trees:maple"
   ]
  },
  {
@@ -75824,6 +75562,16 @@
   "say": "койот.",
   "sources": [
    "animals:coyote"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кокосовая пальма",
+  "say": "кокосовая пальма.",
+  "sources": [
+   "trees:coconut_palm"
   ]
  },
  {
@@ -75871,6 +75619,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "конский каштан",
+  "say": "конский каштан.",
+  "sources": [
+   "trees:horse_chestnut"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "корабль",
   "say": "корабль.",
   "sources": [
@@ -75895,6 +75653,16 @@
   "say": "косатка.",
   "sources": [
    "animals:orca"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "кофейное дерево",
+  "say": "кофейное дерево.",
+  "sources": [
+   "trees:coffee_tree"
   ]
  },
  {
@@ -76101,10 +75869,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "лимонное дерево",
+  "say": "лимонное дерево.",
+  "sources": [
+   "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "липа",
+  "say": "липа.",
+  "sources": [
+   "trees:linden"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "лиса",
   "say": "лиса.",
   "sources": [
    "animals:fox"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "лиственница",
+  "say": "лиственница.",
+  "sources": [
+   "trees:larch"
   ]
  },
  {
@@ -76201,10 +75999,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "манговое дерево",
+  "say": "манговое дерево.",
+  "sources": [
+   "trees:mango_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "мангуст",
   "say": "мангуст.",
   "sources": [
    "animals:mongoose"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "мандариновое дерево",
+  "say": "мандариновое дерево.",
+  "sources": [
+   "trees:tangerine_tree"
   ]
  },
  {
@@ -76255,6 +76073,16 @@
   "say": "мимоза.",
   "sources": [
    "flowers:mimosa"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "миндаль",
+  "say": "миндаль.",
+  "sources": [
+   "trees:almond_tree"
   ]
  },
  {
@@ -76471,6 +76299,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "оливковое дерево",
+  "say": "оливковое дерево.",
+  "sources": [
+   "trees:olive_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "омар",
   "say": "омар.",
   "sources": [
@@ -76495,6 +76333,16 @@
   "say": "орангутан.",
   "sources": [
    "animals:orangutan"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "орешник",
+  "say": "орешник.",
+  "sources": [
+   "trees:hazel"
   ]
  },
  {
@@ -76531,6 +76379,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "остролист",
+  "say": "остролист.",
+  "sources": [
+   "trees:holly"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "осьминог",
   "say": "осьминог.",
   "sources": [
@@ -76561,6 +76419,17 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "пальма",
+  "say": "пальма.",
+  "sources": [
+   "trees:palm_tree",
+   "hole_w_palm"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "панголин",
   "say": "панголин.",
   "sources": [
@@ -76581,6 +76450,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "папайя",
+  "say": "папайя.",
+  "sources": [
+   "trees:papaya_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "паук",
   "say": "паук.",
   "sources": [
@@ -76595,6 +76474,16 @@
   "say": "пеликан.",
   "sources": [
    "animals:pelican"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "персиковое дерево",
+  "say": "персиковое дерево.",
+  "sources": [
+   "trees:peach_tree"
   ]
  },
  {
@@ -76622,6 +76511,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "пиния",
+  "say": "пиния.",
+  "sources": [
+   "trees:umbrella_pine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "пион",
   "say": "пион.",
   "sources": [
@@ -76636,6 +76535,26 @@
   "say": "питон.",
   "sources": [
    "animals:python_genus"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "плакучая ива",
+  "say": "плакучая ива.",
+  "sources": [
+   "trees:weeping_willow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "платан",
+  "say": "платан.",
+  "sources": [
+   "trees:plane_tree"
   ]
  },
  {
@@ -76802,6 +76721,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "рябина",
+  "say": "рябина.",
+  "sources": [
+   "trees:rowan"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "сакура",
+  "say": "сакура.",
+  "sources": [
+   "trees:japanese_cherry"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "саламандра",
   "say": "саламандра.",
   "sources": [
@@ -76826,6 +76765,16 @@
   "say": "северный олень.",
   "sources": [
    "animals:reindeer"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "секвойя",
+  "say": "секвойя.",
+  "sources": [
+   "trees:sequoia"
   ]
  },
  {
@@ -76886,6 +76835,16 @@
   "say": "скунс.",
   "sources": [
    "animals:skunk"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "слива",
+  "say": "слива.",
+  "sources": [
+   "trees:plum_tree"
   ]
  },
  {
@@ -76956,6 +76915,16 @@
   "say": "сороконожка.",
   "sources": [
    "animals:centipede"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "сосна",
+  "say": "сосна.",
+  "sources": [
+   "trees:pine"
   ]
  },
  {
@@ -77036,6 +77005,16 @@
   "say": "тля.",
   "sources": [
    "animals:aphid"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "тополь",
+  "say": "тополь.",
+  "sources": [
+   "trees:poplar"
   ]
  },
  {
@@ -77232,6 +77211,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "хурма",
+  "say": "хурма.",
+  "sources": [
+   "trees:persimmon_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "цапля",
   "say": "цапля.",
   "sources": [
@@ -77256,6 +77245,16 @@
   "say": "черепаха.",
   "sources": [
    "animals:turtle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "черешня",
+  "say": "черешня.",
+  "sources": [
+   "trees:cherry_tree"
   ]
  },
  {
@@ -77352,6 +77351,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "яблоня",
+  "say": "яблоня.",
+  "sources": [
+   "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ягуар",
   "say": "ягуар.",
   "sources": [
@@ -77382,6 +77391,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "японский клён",
+  "say": "японский клён.",
+  "sources": [
+   "trees:japanese_maple"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "ястреб",
   "say": "ястреб.",
   "sources": [
@@ -77406,126 +77425,6 @@
   "say": "ёж.",
   "sources": [
    "animals:hedgehog"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 плюс сколько будет 13?",
-  "say": "Десять плюс сколько будет тринадцать?",
-  "sources": [
-   "broom_say_hole:10,13"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "10 плюс сколько будет 15?",
-  "say": "Десять плюс сколько будет пятнадцать?",
-  "sources": [
-   "broom_say_hole:10,15"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "12 плюс сколько будет 15?",
-  "say": "Двенадцать плюс сколько будет пятнадцать?",
-  "sources": [
-   "broom_say_hole:12,15"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "15 плюс сколько будет 20?",
-  "say": "Пятнадцать плюс сколько будет двадцать?",
-  "sources": [
-   "broom_say_hole:15,20"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 плюс сколько будет 7?",
-  "say": "Пять плюс сколько будет семь?",
-  "sources": [
-   "broom_say_hole:5,7"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "5 плюс сколько будет 8?",
-  "say": "Пять плюс сколько будет восемь?",
-  "sources": [
-   "broom_say_hole:5,8"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "6 плюс сколько будет 10?",
-  "say": "Шесть плюс сколько будет десять?",
-  "sources": [
-   "broom_say_hole:6,10"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 плюс сколько будет 10?",
-  "say": "Семь плюс сколько будет десять?",
-  "sources": [
-   "broom_say_hole:7,10"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "7 плюс сколько будет 14?",
-  "say": "Семь плюс сколько будет четырнадцать?",
-  "sources": [
-   "broom_say_hole:7,14"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 плюс сколько будет 10?",
-  "say": "Восемь плюс сколько будет десять?",
-  "sources": [
-   "broom_say_hole:8,10"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "8 плюс сколько будет 12?",
-  "say": "Восемь плюс сколько будет двенадцать?",
-  "sources": [
-   "broom_say_hole:8,12"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "9 плюс сколько будет 11?",
-  "say": "Девять плюс сколько будет одиннадцать?",
-  "sources": [
-   "broom_say_hole:9,11"
   ]
  },
  {
@@ -79456,16 +79355,6 @@
   "say": "Лес.",
   "sources": [
    "story"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Лети в ворота…",
-  "say": "Лети в ворота…",
-  "sources": [
-   "wing_door"
   ]
  },
  {
@@ -82032,486 +81921,6 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
-  "text": "Сколько будет 1 плюс 2?",
-  "say": "Сколько будет один плюс два?",
-  "sources": [
-   "broom_say_plus:1,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 10 минус 5?",
-  "say": "Сколько будет десять минус пять?",
-  "sources": [
-   "broom_say_minus:10,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 10 плюс 4?",
-  "say": "Сколько будет десять плюс четыре?",
-  "sources": [
-   "broom_say_plus:10,4"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 10 плюс 7?",
-  "say": "Сколько будет десять плюс семь?",
-  "sources": [
-   "broom_say_plus:10,7"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 11 минус 2?",
-  "say": "Сколько будет одиннадцать минус два?",
-  "sources": [
-   "broom_say_minus:11,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 12 минус 4?",
-  "say": "Сколько будет двенадцать минус четыре?",
-  "sources": [
-   "broom_say_minus:12,4"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 12 минус 6?",
-  "say": "Сколько будет двенадцать минус шесть?",
-  "sources": [
-   "broom_say_minus:12,6"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 12 плюс 3?",
-  "say": "Сколько будет двенадцать плюс три?",
-  "sources": [
-   "broom_say_plus:12,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 13 минус 3?",
-  "say": "Сколько будет тринадцать минус три?",
-  "sources": [
-   "broom_say_minus:13,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 14 минус 7?",
-  "say": "Сколько будет четырнадцать минус семь?",
-  "sources": [
-   "broom_say_minus:14,7"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 15 минус 5?",
-  "say": "Сколько будет пятнадцать минус пять?",
-  "sources": [
-   "broom_say_minus:15,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 15 плюс 5?",
-  "say": "Сколько будет пятнадцать плюс пять?",
-  "sources": [
-   "broom_say_plus:15,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 16 минус 8?",
-  "say": "Сколько будет шестнадцать минус восемь?",
-  "sources": [
-   "broom_say_minus:16,8"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 17 минус 3?",
-  "say": "Сколько будет семнадцать минус три?",
-  "sources": [
-   "broom_say_minus:17,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 18 минус 9?",
-  "say": "Сколько будет восемнадцать минус девять?",
-  "sources": [
-   "broom_say_minus:18,9"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 2 плюс 1?",
-  "say": "Сколько будет два плюс один?",
-  "sources": [
-   "broom_say_plus:2,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 2 плюс 2?",
-  "say": "Сколько будет два плюс два?",
-  "sources": [
-   "broom_say_plus:2,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 20 минус 10?",
-  "say": "Сколько будет двадцать минус десять?",
-  "sources": [
-   "broom_say_minus:20,10"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 3 минус 1?",
-  "say": "Сколько будет три минус один?",
-  "sources": [
-   "broom_say_minus:3,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 3 плюс 1?",
-  "say": "Сколько будет три плюс один?",
-  "sources": [
-   "broom_say_plus:3,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 3 плюс 2?",
-  "say": "Сколько будет три плюс два?",
-  "sources": [
-   "broom_say_plus:3,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 3 плюс 3?",
-  "say": "Сколько будет три плюс три?",
-  "sources": [
-   "broom_say_plus:3,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 минус 1?",
-  "say": "Сколько будет четыре минус один?",
-  "sources": [
-   "broom_say_minus:4,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 минус 2?",
-  "say": "Сколько будет четыре минус два?",
-  "sources": [
-   "broom_say_minus:4,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 плюс 1?",
-  "say": "Сколько будет четыре плюс один?",
-  "sources": [
-   "broom_say_plus:4,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 плюс 2?",
-  "say": "Сколько будет четыре плюс два?",
-  "sources": [
-   "broom_say_plus:4,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 плюс 3?",
-  "say": "Сколько будет четыре плюс три?",
-  "sources": [
-   "broom_say_plus:4,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 4 плюс 4?",
-  "say": "Сколько будет четыре плюс четыре?",
-  "sources": [
-   "broom_say_plus:4,4"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 минус 1?",
-  "say": "Сколько будет пять минус один?",
-  "sources": [
-   "broom_say_minus:5,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 минус 2?",
-  "say": "Сколько будет пять минус два?",
-  "sources": [
-   "broom_say_minus:5,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 плюс 1?",
-  "say": "Сколько будет пять плюс один?",
-  "sources": [
-   "broom_say_plus:5,1"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 плюс 2?",
-  "say": "Сколько будет пять плюс два?",
-  "sources": [
-   "broom_say_plus:5,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 плюс 3?",
-  "say": "Сколько будет пять плюс три?",
-  "sources": [
-   "broom_say_plus:5,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 5 плюс 5?",
-  "say": "Сколько будет пять плюс пять?",
-  "sources": [
-   "broom_say_plus:5,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 6 минус 3?",
-  "say": "Сколько будет шесть минус три?",
-  "sources": [
-   "broom_say_minus:6,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 6 плюс 2?",
-  "say": "Сколько будет шесть плюс два?",
-  "sources": [
-   "broom_say_plus:6,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 6 плюс 6?",
-  "say": "Сколько будет шесть плюс шесть?",
-  "sources": [
-   "broom_say_plus:6,6"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 7 минус 2?",
-  "say": "Сколько будет семь минус два?",
-  "sources": [
-   "broom_say_minus:7,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 7 плюс 3?",
-  "say": "Сколько будет семь плюс три?",
-  "sources": [
-   "broom_say_plus:7,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 7 плюс 5?",
-  "say": "Сколько будет семь плюс пять?",
-  "sources": [
-   "broom_say_plus:7,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 8 минус 4?",
-  "say": "Сколько будет восемь минус четыре?",
-  "sources": [
-   "broom_say_minus:8,4"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 8 плюс 3?",
-  "say": "Сколько будет восемь плюс три?",
-  "sources": [
-   "broom_say_plus:8,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 8 плюс 4?",
-  "say": "Сколько будет восемь плюс четыре?",
-  "sources": [
-   "broom_say_plus:8,4"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 8 плюс 8?",
-  "say": "Сколько будет восемь плюс восемь?",
-  "sources": [
-   "broom_say_plus:8,8"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 9 минус 3?",
-  "say": "Сколько будет девять минус три?",
-  "sources": [
-   "broom_say_minus:9,3"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 9 плюс 2?",
-  "say": "Сколько будет девять плюс два?",
-  "sources": [
-   "broom_say_plus:9,2"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 9 плюс 5?",
-  "say": "Сколько будет девять плюс пять?",
-  "sources": [
-   "broom_say_plus:9,5"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
-  "text": "Сколько будет 9 плюс 9?",
-  "say": "Сколько будет девять плюс девять?",
-  "sources": [
-   "broom_say_plus:9,9"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "soft",
-  "kind": "prompt",
   "text": "Сколько всего?",
   "say": "Сколько всего?",
   "sources": [
@@ -82906,6 +82315,16 @@
   "say": "Твоя музыка зовёт танцевать!",
   "sources": [
    "mascot_say_dance1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Твоя очередь! Скажи мне что-нибудь!",
+  "say": "Твоя очередь! Скажи мне что-нибудь!",
+  "sources": [
+   "parrot_say_turn"
   ]
  },
  {
