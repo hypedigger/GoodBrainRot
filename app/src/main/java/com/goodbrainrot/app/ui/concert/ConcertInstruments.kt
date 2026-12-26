@@ -43,7 +43,7 @@ internal class ConcertInstruments(private val b: MB) {
 
     /** Caisse d'un instrument à cordes : silhouette (y, demi-largeur), épaisseur ; table claire bordée d'un filet, dos et éclisses sombres. */
     private fun MB.corpus(ys: FloatArray, ws: FloatArray, deep: Float, arch: Float, side: FloatArray, front: FloatArray, burst: FloatArray, line: FloatArray, gloss: Float) {
-        val (y, w) = smoothProfile(ys, ws, 64); val rows = y.size; val seg = 72; val cols = seg + 1; val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size); val cl = FloatArray(rows * cols * 4); val top = ws.max(); val mid = (ys.first() + ys.last()) * 0.5f; val span = (ys.last() - ys.first()) * 0.5f
+        val (y, w) = smoothProfile(ys, ws, 44); val rows = y.size; val seg = 48; val cols = seg + 1; val p = FloatArray(rows * cols * 3); val ref = FloatArray(p.size); val cl = FloatArray(rows * cols * 4); val top = ws.max(); val mid = (ys.first() + ys.last()) * 0.5f; val span = (ys.last() - ys.first()) * 0.5f
         for (i in 0 until rows) for (j in 0..seg) { val a = TAU * j / seg; val c = cos(a); val s = sin(a); val k = i * cols + j; val fill = sqrt((w[i] / top).coerceIn(0f, 1f)); val e = abs(sq(c))
             p[k * 3] = sq(c) * w[i]; p[k * 3 + 1] = y[i]; p[k * 3 + 2] = sq(s) * (deep + arch * (1f - e * e)) * (0.55f + 0.45f * fill); ref[k * 3] = c; ref[k * 3 + 1] = (y[i] - mid) * 0.6f; ref[k * 3 + 2] = s
             val f = sstep(0.42f, 0.55f, s); val r = max(e, 0.62f + 0.38f * sstep(0.80f, 1f, abs(y[i] - mid) / span)); val edge = sstep(0.62f, 0.98f, r); val rim = f * (1f - sstep(0.55f, 0.72f, s))

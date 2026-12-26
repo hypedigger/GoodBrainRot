@@ -69,7 +69,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
 
     // ---- le décor
     private var painting: Backdrop? = null
-    private lateinit var deckM: SMesh; private lateinit var skirtM: SMesh; private lateinit var sliceMs: List<SMesh>; private lateinit var postM: SMesh; private lateinit var beamM: SMesh; private lateinit var veilM: SMesh; private lateinit var tiedM: SMesh; private lateinit var lampMs: List<SMesh>; private lateinit var bulbM: SMesh
+    private lateinit var deckM: SMesh; private lateinit var skirtM: SMesh; private lateinit var sliceMs: List<SMesh>; private lateinit var postM: SMesh; private lateinit var beamM: SMesh; private lateinit var veilM: SMesh; private lateinit var tiedMs: List<SMesh>; private lateinit var lampMs: List<SMesh>; private lateinit var bulbM: SMesh
     private lateinit var groundM: SMesh; private lateinit var grassMs: List<SMesh>; private lateinit var fernMs: List<SMesh>; private lateinit var trunkMs: List<SMesh>; private lateinit var bitsM: SMesh; private lateinit var leavesM: SMesh; private lateinit var daisyM: SMesh; private lateinit var heartF: SMesh
     private lateinit var guitarM: SMesh; private lateinit var bassM: SMesh; private lateinit var reedM: SMesh; private lateinit var boxM: SMesh; private lateinit var bellowsM: SMesh
     private lateinit var kickM: SMesh; private lateinit var kickHeadM: SMesh; private lateinit var tomAM: SMesh; private lateinit var tomBM: SMesh; private lateinit var floorTomM: SMesh; private lateinit var snareM: SMesh; private lateinit var rackM: SMesh; private lateinit var stoolM: SMesh; private lateinit var hatM: SMesh; private lateinit var crashM: SMesh; private lateinit var stickM: SMesh; private lateinit var malletM: SMesh
@@ -83,12 +83,12 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
 
     override fun build() {
         val b = MB(); earth(b); painting = Backdrop(picture, "arena_jardin", floatArrayOf(0.70f, 0.70f))
-        val s = ConcertStage(b); deckM = s.deck(); skirtM = s.skirt(); sliceMs = List(2) { s.slice(3 + it * 4) }; postM = s.post(POST); beamM = s.beam(1f); veilM = s.drape(false, 2.6f, DROP); tiedM = s.drape(true, 0.62f, DROP); lampMs = List(3) { s.lantern(it) }; bulbM = s.bulb()
+        val s = ConcertStage(b); deckM = s.deck(); skirtM = s.skirt(); sliceMs = List(2) { s.slice(3 + it * 4) }; postM = s.post(POST); beamM = s.beam(1f); veilM = s.drape(false, 2.6f, DROP); tiedMs = listOf(s.drape(true, 0.62f, DROP), s.drape(true, -0.62f, DROP)); lampMs = List(3) { s.lantern(it) }; bulbM = s.bulb()
         groundM = s.ground(); grassMs = s.grass(); fernMs = s.ferns(); trunkMs = s.trunks(); bitsM = s.bits(); leavesM = s.leaves(); daisyM = s.daisy(); heartF = s.heart()
         val i = ConcertInstruments(b); guitarM = i.guitar(colour); bassM = i.bass(); reedM = i.clarinet(); boxM = i.box(); bellowsM = i.bellows()
         kickM = i.kick(); kickHeadM = i.kickHead(); tomAM = i.tom(0.135f, 0.135f); tomBM = i.tom(0.152f, 0.150f); floorTomM = i.tom(0.190f, 0.340f); snareM = i.snare(); rackM = i.rack(); stoolM = i.stool(SEAT); hatM = i.cymbal(0.170f); crashM = i.cymbal(0.235f); stickM = if (colour == Colour.PICNIC) i.stick() else i.brush(); malletM = i.mallet(); legM = i.leg()
         table(i)
-        warm(listOf(deckM, skirtM, postM, beamM, veilM, tiedM, bulbM, groundM, bitsM, leavesM, guitarM, bassM, reedM, boxM, bellowsM, kickM, kickHeadM, tomAM, tomBM, floorTomM, snareM, rackM, stoolM, hatM, crashM, stickM, malletM, legM, caseM) + sliceMs + lampMs + grassMs + fernMs + trunkMs + keyMs)
+        warm(listOf(deckM, skirtM, postM, beamM, veilM, bulbM, groundM, bitsM, leavesM, guitarM, bassM, reedM, boxM, bellowsM, kickM, kickHeadM, tomAM, tomBM, floorTomM, snareM, rackM, stoolM, hatM, crashM, stickM, malletM, legM, caseM) + sliceMs + tiedMs + lampMs + grassMs + fernMs + trunkMs + keyMs)
     }
     /** L'instrument du lapin ; mêmes touches (ou lames) et mêmes couleurs que sous les doigts de l'enfant. */
     private fun table(i: ConcertInstruments) {
@@ -324,7 +324,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         for (s in intArrayOf(-1, 1)) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, s * px, 0f, PZ); if (s < 0) Matrix.rotateM(m, 0, 180f, 0f, 1f, 0f); put(postM, m, 0.2f)
             // fermé : un grand pan ; ouvert : ramassé par sa cordelière
             val w = (px - 0.05f) * (1f - ease(o)) + 0.10f; if (o < 0.97f) { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, s * (px - 0.05f), POST - 0.10f, PZ); Matrix.scaleM(m, 0, -s * max(0.42f, w) / 2.6f, 1f, 1f + 0.8f * o); val it = put(veilM, m, 0.2f, false, false); it.twoSided = true; it.wave[0] = 0.02f + 0.10f * abs(curtainV); it.wave[1] = 4f; it.wave[2] = clock * 1.3f; it.wave[3] = 0.6f }
-            else { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, s * (px - 0.05f), POST - 0.10f, PZ); Matrix.scaleM(m, 0, -s * at(0.72f, 1f), 1f, 1f); val it = put(tiedM, m, 0.2f, false, false); it.twoSided = true; it.wave[0] = 0.008f; it.wave[1] = 3f; it.wave[2] = clock * 0.9f; it.wave[3] = 0.6f } }
+            else { Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, s * (px - 0.05f), POST - 0.10f, PZ); Matrix.scaleM(m, 0, at(0.72f, 1f), 1f, 1f); val it = put(tiedMs[if (s < 0) 0 else 1], m, 0.2f, false, false); it.twoSided = true; it.wave[0] = 0.008f; it.wave[1] = 3f; it.wave[2] = clock * 0.9f; it.wave[3] = 0.6f } }
         Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, 0f, POST - 0.09f, PZ); Matrix.scaleM(m, 0, px + 0.16f, 1f, 1f); lying(m); put(beamM, m, 0.2f, false, false)
     }
     private val lampAt = Array(5) { FloatArray(3) }
