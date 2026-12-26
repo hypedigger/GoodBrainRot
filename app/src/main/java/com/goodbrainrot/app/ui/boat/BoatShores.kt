@@ -341,7 +341,7 @@ internal class BoatShores(private val b: BoatMeshBuilder) {
 
     /** Arche naturelle au-dessus du chenal : deux gros piliers posés sur les berges, une voûte haute (≥ 8 m) et de l'herbe dessus. */
     private fun arch() {
-        val i = tr.at(BoatTrack.ARCH_M)
+        val i = tr.at(BoatCourses.LAGOON_ARCH_M)
         val rx = -tr.tz[i]; val rz = tr.tx[i]; val fx = tr.tx[i]; val fz = tr.tz[i]
         val wl = tr.edge[0][i] + 4.3f; val wr = tr.edge[1][i] + 4.3f
         val na = 30; val ns = 14
@@ -380,7 +380,7 @@ internal class BoatShores(private val b: BoatMeshBuilder) {
         // éboulis au pied des piliers
         for (sd in 0..1) for (k in -2..2) if (k != 0) {
             val r = 1.3f + 0.6f * rf()
-            if (at(tr.at(BoatTrack.ARCH_M + k * 2.6f), sd, r * 1.15f)) boulder(r, 0.45f, 1f, 8)
+            if (at(tr.at(BoatCourses.LAGOON_ARCH_M + k * 2.6f), sd, r * 1.15f)) boulder(r, 0.45f, 1f, 8)
         }
         for (k in -1..1) {
             x = tr.px[i] + rx * k * 3.2f; z = tr.pz[i] + rz * k * 3.2f; h = 13.0f - abs(k) * 0.5f
