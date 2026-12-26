@@ -176,19 +176,19 @@ internal class ConcertInstruments(private val b: MB) {
     /** Le meuble du piano, couché : y du maillage court de gauche à droite (voir [ConcertScene]), x vers le public, z vers le haut. */
     fun case(half: Float): SMesh = take {
         wild(WOOD, 0.30f) {
-            paint(WALNUT); brick(0.02f, 0f, -0.010f, 0.285f, half + 0.055f, 0.050f, 0.018f)                         // le fond
-            paint(WALNUT, 1.10f); brick(-0.282f, 0f, 0.085f, 0.030f, half + 0.060f, 0.085f, 0.016f)                   // le dos
-            for (s in intArrayOf(-1, 1)) { paint(WALNUT, 1.16f); brick(0.02f, s * (half + 0.038f), 0.055f, 0.290f, 0.032f, 0.072f, 0.022f) }
-            paint(WALNUT, 0.72f); brick(0.300f, 0f, -0.012f, 0.007f, half + 0.012f, 0.026f, 0.004f)                   // un bandeau sombre sur le devant
+            paint(WALNUT); brick(0.02f, 0f, -0.010f, 0.245f, half + 0.055f, 0.050f, 0.018f)                         // le fond
+            paint(WALNUT, 1.10f); brick(-0.226f, 0f, 0.046f, 0.022f, half + 0.060f, 0.066f, 0.014f)                   // le dos, bas : les pattes passent au-dessus
+            for (s in intArrayOf(-1, 1)) { paint(WALNUT, 1.16f); brick(0.02f, s * (half + 0.038f), 0.048f, 0.250f, 0.032f, 0.070f, 0.022f) }
+            paint(WALNUT, 0.72f); brick(0.260f, 0f, -0.012f, 0.007f, half + 0.012f, 0.026f, 0.004f)                   // un bandeau sombre sur le devant
         }
         // une frise de feuilles incrustées sur le devant
-        run { val n = 13; for (i in 0 until n) for (s in intArrayOf(-1, 1)) { push(); translate(0.3085f, (i + 0.5f - n / 2f) / n * 2f * (half - 0.02f), -0.012f); rotate(90f, 0f, 1f, 0f); rotate(s * 62f, 0f, 0f, 1f); motif(0.044f, 0.0095f, MAPLE, WALNUT); pop() } }
-        wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) for (x in floatArrayOf(-0.20f, 0.24f)) pebble(x, s * (half + 0.072f), 0.055f, 0.013f, 0.006f, 0.013f, 6, 12) }
+        run { val n = 13; for (i in 0 until n) for (s in intArrayOf(-1, 1)) { push(); translate(0.2685f, (i + 0.5f - n / 2f) / n * 2f * (half - 0.02f), -0.012f); rotate(90f, 0f, 1f, 0f); rotate(s * 62f, 0f, 0f, 1f); motif(0.044f, 0.0095f, MAPLE, WALNUT); pop() } }
+        wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) for (x in floatArrayOf(-0.16f, 0.20f)) pebble(x, s * (half + 0.072f), 0.055f, 0.013f, 0.006f, 0.013f, 6, 12) }
     }
     /** Pied tourné, le haut en y = 0, long d'une unité. */
     fun leg(): SMesh = take { wild(WOOD, 0.28f) { paint(WALNUT, 1.05f); turned(floatArrayOf(-1f, -0.985f, -0.93f, -0.86f, -0.78f, -0.50f, -0.24f, -0.16f, -0.09f, 0f, 0.02f), floatArrayOf(0.014f, 0.026f, 0.030f, 0.019f, 0.022f, 0.029f, 0.037f, 0.024f, 0.042f, 0.046f, 0f), 22, 60) } }
-    fun white(w: Float): SMesh = take { wild(SMOOTH, 0.34f) { paint(BONE, 0.93f); brick(0f, 0f, 0f, w * 0.468f, 0.034f, 0.235f, 0.012f) } }
-    fun black(w: Float): SMesh = take { wild(SMOOTH, 0.40f) { paint(EBONY, 0.95f); brick(0f, 0f, 0f, w * 0.27f, 0.036f, 0.140f, 0.014f) } }
+    fun white(w: Float): SMesh = take { wild(SMOOTH, 0.34f) { paint(BONE, 0.93f); brick(0f, 0f, 0f, w * 0.468f, 0.034f, 0.205f, 0.012f) } }
+    fun black(w: Float): SMesh = take { wild(SMOOTH, 0.40f) { paint(EBONY, 0.95f); brick(0f, 0f, 0f, w * 0.25f, 0.030f, 0.098f, 0.013f) } }
     /** Une lame : le fil du bois en y, long de 2 [len] ; à coucher. */
     fun bar(w: Float, len: Float, c: FloatArray): SMesh = take { wild(WOOD, 0.22f) { paint(c); brick(0f, 0f, 0f, w * 0.43f, len, 0.024f, 0.014f) }; wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) pebble(0f, s * len * 0.72f, 0.024f, 0.012f, 0.012f, 0.007f, 6, 12) } }
     /** Le châssis du xylophone, couché comme [case] : deux longerons qui se resserrent vers l'aigu, deux joues, un cordon de feutre. */
