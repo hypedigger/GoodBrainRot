@@ -65,6 +65,12 @@ internal object BoatSound {
     fun star(chain: Int) { starChain = chain; post(STAR) }
     /** Bulle turbo éclatée : « pop » + le son du turbo de palier 3. */
     fun bubble() { post(BUBBLE); boost(3) }
+    /** Un feu du départ s'allume : la même note, plus haute au dernier. */
+    fun lamp(k: Int) { post(if (k >= 3) LV3 else LV1) }
+    /** Une caisse prise, un bonus lancé, deux bateaux qui se touchent : les sons du jeu, sans turbo. */
+    fun crate() { post(BUBBLE) }
+    fun item() { post(LV2) }
+    fun touch() { post(BUMP) }
     fun update(speedFrac: Float, drift: Float, boost: Float) {
         tSpeed = speedFrac; tDrift = drift; tBoost = boost
         if (drift < 0.5f) tLevel = 0

@@ -92,8 +92,8 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             if (place?.course === c) return
             place = null
             Thread({
-                detailPixels.size; boatData.size; starData.size; boltData.size; sphereData.size; whaleData.size
-                synchronized(BoatTrack) { if (BoatTrack.course === c && place?.course !== c) { BoatTrack.ensure(); BoatPickups.ensure(); place = Place(c) } }
+                detailPixels.size; boatData.size; starData.size; boltData.size; sphereData.size; whaleData.size; BoatProps.meshes.size
+                synchronized(BoatTrack) { if (BoatTrack.course === c && place?.course !== c) { BoatTrack.ensure(); BoatPickups.ensure(); BoatItems.ensure(); place = Place(c) } }
             }, "boat-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start()
         }
         val SUN = floatArrayOf(0.58f, 0.62f, 0.52f).also { val l = sqrt(it[0] * it[0] + it[1] * it[1] + it[2] * it[2]); it[0] /= l; it[1] /= l; it[2] /= l }
@@ -110,6 +110,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     private var boatVbo = 0; private var boatCount = 0
     private var starVbo = 0; private var starCount = 0; private var boltVbo = 0; private var boltCount = 0; private var sphereVbo = 0; private var sphereCount = 0
     private var quadVbo = 0
+    private val propVbo = IntArray(BoatProps.COUNT); private val propCount = IntArray(BoatProps.COUNT); private val shade = FloatArray(16)
     private var seaVbo = 0; private var seaCount = 0; private var whaleVbo = 0; private var whaleCount = 0
 
     // programmes et emplacements
@@ -165,6 +166,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         loader.add { sceneryVbo = emptyVbo(all); sceneryCount = pl.scenery.vertices }
         for (at in 0 until all step part) loader.add { fill(sceneryVbo, pl.scenery.data, at, min(part, all - at)) }
         loader.add { boatVbo = packedVbo(BoatMeshBuilder.packed(boatData)); boatCount = boatData.size / BoatMeshBuilder.STRIDE }
+        for (k in 0 until BoatProps.COUNT) loader.add { val d = BoatProps.meshes[k]; propVbo[k] = packedVbo(BoatMeshBuilder.packed(d)); propCount[k] = d.size / BoatMeshBuilder.STRIDE }
         loader.add { starVbo = packedVbo(BoatMeshBuilder.packed(starData)); starCount = starData.size / BoatMeshBuilder.STRIDE }
         loader.add { boltVbo = packedVbo(BoatMeshBuilder.packed(boltData)); boltCount = boltData.size / BoatMeshBuilder.STRIDE }
         loader.add { sphereVbo = packedVbo(BoatMeshBuilder.packed(sphereData)); sphereCount = sphereData.size / BoatMeshBuilder.STRIDE }
@@ -482,6 +484,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniformMatrix4fv(lModel, 1, false, model, 0)
         GLES20.glUniform2f(lMat, 0.55f, 0f)
         litMesh(boatVbo, boatCount)
+        w.race?.let { race(it, fx, fz) }
         pickups(fx, fz)
         GLES20.glDisableVertexAttribArray(lPos); GLES20.glDisableVertexAttribArray(lNrm); GLES20.glDisableVertexAttribArray(lCol); GLES20.glDisableVertexAttribArray(lAnc)
 
@@ -496,7 +499,9 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         GLES20.glUniform3f(wSun, SUN[0], SUN[1], SUN[2])
         GLES20.glUniform4f(wGMap, BoatTrack.mapX0, BoatTrack.mapZ0, 1f / BoatTrack.mapSize, 0f)
         GLES20.glUniform4f(wFMap, foamOx, foamOz, 1f / FOAM_SIZE, 0f)
-        GLES20.glUniform4f(wBoat, w.x, w.z, if (w.airborne) 0.55f else 1f, 0f)
+        shade.fill(0f); shade[0] = w.x; shade[1] = w.z; shade[2] = if (w.airborne) 0.55f else 1f
+        w.race?.rivals?.let { rs -> for (k in rs.indices) { val r = rs[k]; shade[k * 4 + 4] = r.x; shade[k * 4 + 5] = r.z; shade[k * 4 + 6] = if (r.airborne) 0.55f else 1f } }
+        GLES20.glUniform4fv(wBoat, 4, shade, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, detailTex); GLES20.glUniform1i(wDetail, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, groundTex); GLES20.glUniform1i(wGround, 1)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE2); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, foamTex[foamSrc]); GLES20.glUniform1i(wFoam, 2)
@@ -542,6 +547,73 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
             GLES20.glUniform1f(bAspect, viewW.toFloat() / viewH)
             GLES20.glUniform2f(bCenter, 0.5f + curSx * 0.5f, 0.42f + curSy * 0.5f)
             quad(bPos)
+        }
+    }
+
+    // ------------------------------------------------------------------ la course
+    private val hull = FloatArray(16); private val part = FloatArray(16); private val local = FloatArray(16)
+    private fun prop(k: Int, m: FloatArray) { GLES20.glUniformMatrix4fv(lModel, 1, false, m, 0); litMesh(propVbo[k], propCount[k]) }
+
+    /** Adversaires, caisses et bonus en cours (programme éclairé déjà actif ; [model] : la pose du bateau de l'enfant). */
+    private fun race(race: BoatRace, fx: Float, fz: Float) {
+        val w = world; val t = w.time
+        System.arraycopy(model, 0, hull, 0, 16); gear(race.me, t)
+        for (r in race.rivals) {
+            val dx = r.x - w.camX; val dz = r.z - w.camZ
+            // (juste contre la caméra, il boucherait la vue)
+            if (dx * dx + dz * dz < 3f * 3f || !visible(r.x, r.z, fx, fz, 420f)) continue
+            Matrix.setIdentityM(hull, 0); Matrix.translateM(hull, 0, r.x, r.y + 0.07f, r.z)
+            Matrix.rotateM(hull, 0, r.yaw * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(hull, 0, -r.pitch * 57.29578f, 1f, 0f, 0f); Matrix.rotateM(hull, 0, r.roll * 57.29578f, 0f, 0f, 1f)
+            GLES20.glUniform2f(lMat, 0.40f, 0f); prop(r.number, hull); gear(r, t)
+        }
+        GLES20.glUniform2f(lMat, 0.12f, 0f)
+        for (k in 0 until BoatItems.n) {
+            val back = race.crateWait[k]; if (back > 0.35f) continue
+            val x = BoatItems.cx[k]; val z = BoatItems.cz[k]; if (!visible(x, z, fx, fz, 190f)) continue
+            val s = 1f - back / 0.35f
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, BoatWaves.height(x, z, t) * 0.95f + 0.22f, z)
+            Matrix.rotateM(part, 0, 6f * sin(t * 1.5f + k), 0f, 0f, 1f); Matrix.rotateM(part, 0, t * 26f + k * 37f, 0f, 1f, 0f); Matrix.scaleM(part, 0, s * 1.12f, s * 1.12f, s * 1.12f)
+            prop(BoatProps.CRATE, part)
+        }
+        for (k in 0 until BoatItems.SOAP_MAX) {
+            val left = race.soapT[k]; if (left <= 0f || !visible(race.soapX[k], race.soapZ[k], fx, fz, 190f)) continue
+            val s = min(1f, min((BoatItems.SOAP_T - left) * 4f + 0.2f, left * 1.5f)) * (1f + 0.03f * sin(t * 3f + k))
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, race.soapX[k], BoatWaves.height(race.soapX[k], race.soapZ[k], t) - 0.02f, race.soapZ[k]); Matrix.scaleM(part, 0, s, s, s)
+            prop(BoatProps.SUDS, part)
+        }
+        GLES20.glUniform2f(lMat, 0.45f, 0f)
+        for (k in 0 until BoatItems.WAVE_MAX) {
+            val left = race.waveT[k]; if (left <= 0f) continue
+            val i = BoatTrack.at(race.waveM[k]); val x = BoatTrack.px[i] - BoatTrack.tz[i] * race.waveLat[k]; val z = BoatTrack.pz[i] + BoatTrack.tx[i] * race.waveLat[k]
+            val s = min(1f, min((BoatItems.WAVE_T - left) * 3f, left * 2f))
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, 0.05f, z); Matrix.rotateM(part, 0, BoatTrack.heading(i) * 57.29578f, 0f, 1f, 0f); Matrix.scaleM(part, 0, 1f, max(s, 0.05f), 1f)
+            prop(BoatProps.WAVE, part)
+        }
+    }
+
+    /** Ce qu'un bateau porte en ce moment : grande bouée, ventilateur, dauphins ([hull] : sa pose). */
+    private fun gear(b: BoatRacer, t: Float) {
+        GLES20.glUniform2f(lMat, 0.22f, 0f)
+        if (b.shield > 0f && (b.shield > 1.5f || (b.shield * 7f).toInt() % 2 == 0)) {
+            val s = min(1f, (BoatItems.RING_T - b.shield) * 5f + 0.3f)
+            Matrix.translateM(part, 0, hull, 0, 0f, 0.20f, 0.05f); Matrix.scaleM(part, 0, s, s, s); prop(BoatProps.FLOAT, part)
+        }
+        if (b.fan > 0f) {
+            val s = min(1f, min((BoatItems.FAN_T - b.fan) * 6f + 0.2f, b.fan * 5f))
+            Matrix.translateM(part, 0, hull, 0, 0f, 1.42f, -1.02f); Matrix.scaleM(part, 0, s, s, s); prop(BoatProps.STAND, part)
+            Matrix.rotateM(part, 0, (t * 1300f) % 360f, 0f, 0f, 1f); prop(BoatProps.BLADES, part)
+        }
+        if (b.tow > 0f) for (e in -1..1 step 2) {
+            // ils bondent en cadence devant l'étrave, dans l'axe de la route
+            val u = t * 5.2f + (if (e > 0) 1.3f else 0f); val h = sin(u); val go = min(1f, min((BoatItems.TOW_T - b.tow) * 3f, b.tow * 3f))
+            val fx = sin(b.vHead); val fz = cos(b.vHead); val ahead = 2.6f + 3.2f * go; val side = 1.25f * e
+            val x = b.x + fx * ahead - fz * side; val z = b.z + fz * ahead + fx * side; val y = BoatWaves.height(x, z, t) - 0.30f + 0.85f * h
+            Matrix.setIdentityM(part, 0); Matrix.translateM(part, 0, x, y, z); Matrix.rotateM(part, 0, b.vHead * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(part, 0, -34f * cos(u), 1f, 0f, 0f)
+            prop(BoatProps.DOLPHIN, part)
+            // la corde, de l'étrave au dauphin
+            val ax = b.x + fx * 1.7f; val az = b.z + fz * 1.7f; val ay = BoatWaves.height(b.x, b.z, t) + 0.75f; val dx = x - ax; val dy = y + 0.25f - ay; val dz = z - az; val l = max(sqrt(dx * dx + dy * dy + dz * dz), 0.1f)
+            Matrix.setIdentityM(local, 0); Matrix.translateM(local, 0, ax, ay, az); Matrix.rotateM(local, 0, kotlin.math.atan2(dx, dz) * 57.29578f, 0f, 1f, 0f); Matrix.rotateM(local, 0, -kotlin.math.asin(dy / l) * 57.29578f, 1f, 0f, 0f); Matrix.scaleM(local, 0, 1f, 1f, l)
+            prop(BoatProps.ROPE, local)
         }
     }
 

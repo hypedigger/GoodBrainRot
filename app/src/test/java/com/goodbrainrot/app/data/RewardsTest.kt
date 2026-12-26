@@ -47,6 +47,16 @@ class RewardsTest {
         for (b in bands) assertTrue("$b", Rewards.ball(9999, 99) < usualRound(b))
     }
 
+    /** Turbo Bateau : gagner rapporte comme une course de Vroum, finir dernier la moitié, et ramasser sans fin ne change rien. */
+    @Test
+    fun a_boat_race_pays_like_a_race() {
+        val race = vroumRaceCoins(80, place = 1, endless = false, dist = 0)
+        assertTrue("${Rewards.boat(1, 20)} $race", Rewards.boat(1, 20) in race * 3 / 4..race * 5 / 4)
+        assertTrue(Rewards.boat(4, 0) >= 40)
+        for (p in 1..3) assertTrue(Rewards.boat(p, 10) > Rewards.boat(p + 1, 10))
+        for (b in bands) assertTrue("$b", Rewards.boat(1, 999) < usualRound(b))
+    }
+
     /** Un vol à dos de dragon rapporte comme une course ; refait, il paie encore, mais moins qu'une manche d'école. */
     @Test
     fun a_flight_pays_like_a_race() {
