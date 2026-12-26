@@ -173,8 +173,10 @@ internal fun HandsPlacing(play: HandsPlay, world: BubblesWorld, onReady: () -> U
 
 @Composable
 internal fun HandsNote(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.widthIn(max = 560.dp).glass(RoundedCornerShape(22.dp)).heightIn(min = 44.dp).padding(horizontal = 18.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 22.sp, textAlign = TextAlign.Center, style = TextStyle(shadow = SoftShadow, lineBreak = LineBreak.Heading))
+    // (lue de loin : plus grande sur une tablette)
+    val k = (androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp / 420f).coerceIn(1f, 1.7f)
+    Box(modifier.widthIn(max = 560.dp * k).glass(RoundedCornerShape(22.dp * k)).heightIn(min = 44.dp).padding(horizontal = 18.dp * k, vertical = 10.dp * k), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontFamily = BubbleFont, fontWeight = FontWeight.Bold, fontSize = 18.sp * k, lineHeight = 22.sp * k, textAlign = TextAlign.Center, style = TextStyle(shadow = SoftShadow, lineBreak = LineBreak.Heading))
     }
 }
 
