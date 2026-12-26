@@ -36,7 +36,7 @@ internal class GiantsPlan : WingPlan("giants", 23, 2800f), WingAlive {
         set.put(WingWorks.rock(), px(cageAt) + 4f, py(cageAt) + 0.3f, -cageAt, 1f, 0.8f); cage = set.put(WingWorks.cage("wood", 0x7A5E44, Mat.BARK), px(cageAt) + 4f, py(cageAt) + 1.2f, -cageAt)
         WingFinish.perch(set, land, length); val gx = px(length); for (j in 0 until 46) { val a = j * 2.39996f; val r = 9f + 34f * chance(j, 7); set.fire(gx + cos(a) * r * 1.4f, py(length) + 12f + 40f * chance(j, 8), -length - 26f + sin(a) * r * 0.7f, 0.30f, WingSet.GOLDEN, 0f, 20f) }
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(700f, 1620f, 2260f); for (b in bigs) { val d = abs(b.x - px(b.t)); if (d < 40f) { val y = py(b.t); val r = (5.9f - 1.6f * sat(y / 120f)) * b.s; c.blocks += Block(b.t, b.x, -20f, b.y + 110f, r, r) } }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.openAt += listOf(700f, 1620f, 2260f); for (b in bigs) { val d = abs(b.x - px(b.t)); if (d < 40f) { val y = py(b.t); val r = (5.9f - 1.6f * sat(y / 120f)) * b.s; c.blocks += Block(b.t, b.x, -20f, b.y + 110f, r, r) } }
         c.melt(Target.FRIEND, cageAt, px(cageAt) + 4f, py(cageAt) + 1.8f, 4f, set.row(WingWorks.cage("wood", 0x7A5E44, Mat.BARK)), cage); c.drafts += Draft(1150f, -8f, 0f, 9f); c.drafts += Draft(2150f, 8f, 0f, 9f) }
     override fun begin(s: WingSim, stage: WingStage) {}
     override fun live(s: WingSim, stage: WingStage, dt: Float) { // rais de soleil entre les cimes
@@ -64,7 +64,7 @@ internal class PeaksPlan : WingPlan("peaks", 37, 2900f) {
         for ((i, t) in floatArrayOf(430f, 1060f, 1700f, 2010f, 2360f, 2560f).withIndex()) post(set, torches, t, if (i % 2 == 0) 11f else -11f)
         set.put(WingWorks.rock(), px(cageAt) - 4f, py(cageAt) + 0.3f, -cageAt, 1f, 0.8f); cage = set.put(WingWorks.cage("ice", 0xC8E8FA, Mat.ICE), px(cageAt) - 4f, py(cageAt) + 1.2f, -cageAt); WingFinish.perch(set, land, length)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); for ((i, t) in walls.withIndex()) c.melt(Target.ICE, t, px(t), py(t), 14f, set.row(WingWorks.ice()), wallAt[i]); c.melt(Target.FRIEND, cageAt, px(cageAt) - 4f, py(cageAt) + 1.8f, 4f, set.row(WingWorks.cage("ice", 0xC8E8FA, Mat.ICE)), cage); c.gateAt += listOf(780f, 2170f); c.drafts += Draft(1370f, 0f, 0f, 14f) }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); for ((i, t) in walls.withIndex()) c.melt(Target.ICE, t, px(t), py(t), 14f, set.row(WingWorks.ice()), wallAt[i]); c.melt(Target.FRIEND, cageAt, px(cageAt) - 4f, py(cageAt) + 1.8f, 4f, set.row(WingWorks.cage("ice", 0xC8E8FA, Mat.ICE)), cage); c.openAt += listOf(780f, 2170f); c.drafts += Draft(1370f, 0f, 0f, 14f) }
 }
 
 /** 4. La montagne creuse : on entre dans la roche, entre des piliers taillés à facettes, au-dessus d'un fleuve de métal fondu. */
@@ -91,7 +91,7 @@ internal class HallsPlan : WingPlan("halls", 41, 2700f), WingAlive {
         for (j in 0 until 30) { val q = c1 + 40f + j * 17f; val s = if (j % 2 == 0) 1f else -1f; val x = px(q) + s * (30f + 26f * chance(j, 4)); set.put(WingWorks.basalt(j % 3), x, land.at(x, q) + 4f, -q, 0f, 0.6f + 0.5f * chance(j, 5), 0xE8DCD0) }
         WingFinish.perch(set, land, length)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(730f, 1800f, 2050f); for ((j, q) in floatArrayOf(1110f, 1200f, 1290f, 1480f, 1570f, 1660f).withIndex()) c.blocks += Block(q, (if (j % 2 == 0) 1f else -1f) * 11f, lvl - 30f, lvl + 70f, 4.2f, 4.2f); c.drafts += Draft(1040f, 0f, 0f, 12f) }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.openAt += listOf(730f, 1800f, 2050f); for ((j, q) in floatArrayOf(1110f, 1200f, 1290f, 1480f, 1570f, 1660f).withIndex()) c.blocks += Block(q, (if (j % 2 == 0) 1f else -1f) * 11f, lvl - 30f, lvl + 70f, 4.2f, 4.2f); c.drafts += Draft(1040f, 0f, 0f, 12f) }
     override fun perchY() = lvl - 4f
     override fun begin(s: WingSim, stage: WingStage) {}
     override fun live(s: WingSim, stage: WingStage, dt: Float) { if (stage.fx.rnd() < dt * 9f) { val q = s.t + 30f + 130f * stage.fx.rnd(); val x = px(q) + (stage.fx.rnd() - 0.5f) * 20f; for (k in 0..5) stage.fx.add(x, water, -q, (stage.fx.rnd() - 0.5f) * 5f, 8f + 9f * stage.fx.rnd(), (stage.fx.rnd() - 0.5f) * 5f, 1.4f, 0.20f, 0.03f, WingFx.EMBER) } }
@@ -121,7 +121,7 @@ internal class StormPlan : WingPlan("storm", 53, 2900f), WingAlive {
         for (i in 0 until 16) { val t = 2180f + i * 44f; val s = if (i % 2 == 0) 1f else -1f; val x = px(t) + s * (36f + 60f * chance(i, 81)); if (land.at(x, t) < -3f) set.put(set.row(WingWorks.boat(), 1600f), x, 0.4f, -t, chance(i, 82) * TAU_F, 1.2f) }
         WingFinish.perch(set, land, length)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(640f, 1610f, 2300f); c.drafts += Draft(1180f, 7f, 0f, 9f); c.moments += 1660f }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.openAt += listOf(640f, 1610f, 2300f); c.drafts += Draft(1180f, 7f, 0f, 9f); c.moments += 1660f }
     // l'orage : lumière d'ardoise, pluie, éclairs ; il se déchire vers t = 1700
     private var wild = 1f; private var next = 3f; private var bolt = 9f; private var bx = 0f; private var bt0 = 0f; private var bk = 0f; private var ready = false; private val keep = ArrayList<Pair<FloatArray, FloatArray>>(); private val dark = ArrayList<FloatArray>(); private var expo0 = 0f
     override fun begin(s: WingSim, stage: WingStage) { if (!ready) { ready = true; expo0 = mood.expo; val m = mood; for ((a, b) in listOf(m.sunC to lin(0xA8BCD4, 0.85f), m.skyC to lin(0x6E86A0, 0.62f), m.gndC to lin(0x3A4A54, 0.40f), m.zenith to lin(0x28343F, 0.75f), m.horizon to lin(0x6C8490, 0.62f), m.glow to lin(0xA8B8C0, 0.4f), m.air to floatArrayOf(0.0022f, 0.0036f, 0f, 1f), m.clouds to floatArrayOf(0.98f, 0.30f), m.sea to floatArrayOf(96f, 110f, 0.98f))) { keep += a to a.copyOf(); dark += b } }; wild = if (s.show) 0f else 1f; paint(wild); next = 2.5f }
@@ -152,7 +152,7 @@ internal class HarbourPlan : WingPlan("harbour", 61, 2700f), WingAlive {
         for ((i, t) in floatArrayOf(300f, 540f, 860f, 1130f, 1420f, 1700f, 1950f, 2120f, 2400f).withIndex()) post(set, torches, t, if (i % 2 == 0) 14f else -14f, -7f, wet = true); WingFinish.perch(set, land, length)
         val l = set.row(WingWorks.lantern(), 900f, false); lights = l; l.n = 0; for (i in 0 until 90) set.put(l, 0f, -50f, 0f, 0f, 0f)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(740f, 1300f, 2260f); c.drafts += Draft(960f, 9f, 0f, 9f); c.drafts += Draft(2030f, -9f, 0f, 9f) }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.openAt += listOf(740f, 1300f, 2260f); c.drafts += Draft(960f, 9f, 0f, 9f); c.drafts += Draft(2030f, -9f, 0f, 9f) }
     override fun begin(s: WingSim, stage: WingStage) { val l = lights; if (l != null) for (i in 0 until l.n) l.size(i, 0f) }
     override fun live(s: WingSim, stage: WingStage, dt: Float) {
         val t0 = stage.clock; stage.near = 0.5f; val b = boats; if (b != null) for (i in 0 until b.n) { val sp = if (chance(i, 21) < 0.5f) 2.2f else -2.6f; val t = 90f + (((i * 61f + t0 * sp) % 2900f) + 2900f) % 2900f; var x = px(t) + (if (i % 2 == 0) 1f else -1f) * (15f + 52f * chance(i, 22)); if (s.land.at(x, t) > -4f) x = px(t) + 8f * (chance(i, 23) - 0.5f); val yaw = (if (sp > 0) 0f else PI_F) - kotlin.math.atan2(px(t + 4f) - px(t - 4f), 8f); b.move(i, x, 0.35f + 0.16f * sin(t0 * 1.1f + i), -t); b.turn(i, yaw, 0.03f * sin(t0 * 0.9f + i), 0.05f * sin(t0 * 1.3f + i * 2f)); b.size(i, 0.95f + 0.5f * chance(i, 24)) }
@@ -179,7 +179,7 @@ internal class FirePlan : WingPlan("fire", 71, 2800f), WingAlive {
         for (i in 0 until 26) { val t = 180f + i * 98f; val s = if (chance(i, 5) < 0.5f) -1f else 1f; val x = set.rim(land, t, s, 38f); if (!x.isNaN()) set.spout(x - s * 1f, 40f, t, -s, 0f, 7f + 6f * chance(i, 6), 0f, hot = true) }
         for ((i, t) in floatArrayOf(410f, 800f, 1200f, 1450f, 1980f, 2230f, 2480f).withIndex()) post(set, torches, t, if (i % 2 == 0) -13f else 13f, -5f, 0x82746E); set.put(WingWorks.rock(), px(cageAt) + 4f, py(cageAt) + 0.3f, -cageAt, 1f, 0.8f, 0x8A7E78); for (j in 0 until 6) { val a = -PI_F / 2f + (j - 2.5f) * 0.30f; set.flow(land, vx + cos(a) * 172f, vt + sin(a) * 172f, cos(a), sin(a), 8f + 7f * chance(j, 9), 36 + (18 * chance(j, 10)).toInt(), 13f, 9f) }; cage = set.put(WingWorks.cage("stone", 0x4A4442, Mat.ROCK), px(cageAt) + 4f, py(cageAt) + 1.2f, -cageAt); WingFinish.perch(set, land, length)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); for (q in towers) c.blocks += Block(q[0], q[1], -40f, py(q[0]) + 7f, 5f, 5f); c.melt(Target.FRIEND, cageAt, px(cageAt) + 4f, py(cageAt) + 1.8f, 4f, set.row(WingWorks.cage("stone", 0x4A4442, Mat.ROCK)), cage); c.gateAt += listOf(660f, 1250f, 2040f); c.drafts += Draft(720f, 0f, 0f, 12f); c.drafts += Draft(1740f, 8f, 0f, 9f) }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); for (q in towers) c.blocks += Block(q[0], q[1], -40f, py(q[0]) + 7f, 5f, 5f); c.melt(Target.FRIEND, cageAt, px(cageAt) + 4f, py(cageAt) + 1.8f, 4f, set.row(WingWorks.cage("stone", 0x4A4442, Mat.ROCK)), cage); c.openAt += listOf(660f, 1250f, 2040f); c.drafts += Draft(720f, 0f, 0f, 12f); c.drafts += Draft(1740f, 8f, 0f, 9f) }
     private var next = 2f; private var hot = 0f; private class Rock(val x: Float, val y: Float, val t: Float, val vx: Float, val vy: Float, val vt: Float) { var a = 0f }; private val rocks = ArrayList<Rock>()
     override fun begin(s: WingSim, stage: WingStage) { rocks.clear(); next = 2f; hot = 0f }
     override fun live(s: WingSim, stage: WingStage, dt: Float) {
@@ -206,7 +206,7 @@ internal class IslesPlan : WingPlan("isles", 83, 2900f), WingAlive {
         set.put(set.row(WingKit.bridge(120f, 20f), 1600f), px(1700f), py(1700f) + 15f, -1700f); set.put(WingKit.bowl(), px(length), perchY() - 0.4f, -length - 9f, 0f, 0.70f); set.put(set.row(WingKit.perch(), 2600f), px(length), perchY(), -length)
         val w = set.row(WingWorks.whale(), 2600f, false, WingWorks.SWIM); whales = w; w.n = 0; for (i in 0 until 4) set.put(w, 0f, 0f, 0f, 0f, 5f); val l = set.row(WingWorks.lantern(), 700f, false); lights = l; l.n = 0; for (i in 0 until 230) set.put(l, 0f, 0f, 0f, 0f, 0.8f)
     }
-    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.gateAt += listOf(820f, 1600f, 2330f); c.drafts += Draft(700f, 9f, 0f, 9f); c.drafts += Draft(1420f, -9f, 0f, 9f); c.drafts += Draft(2060f, 0f, 0f, 9f) }
+    override fun script(c: Course, set: WingSet) { c.fires(set, torches); c.openAt += listOf(820f, 1600f, 2330f); c.drafts += Draft(700f, 9f, 0f, 9f); c.drafts += Draft(1420f, -9f, 0f, 9f); c.drafts += Draft(2060f, 0f, 0f, 9f) }
     override fun begin(s: WingSim, stage: WingStage) {}
     override fun live(s: WingSim, stage: WingStage, dt: Float) {
         val c = stage.clock; val w = whales; if (w != null) for (i in 0 until w.n) { val lag = floatArrayOf(60f, 170f, -30f, 330f)[i]; val g = floatArrayOf(-1f, 1f, 1f, -1f)[i]; val f = if (s.state == WingSim.State.FEAST) step01(0f, 9f, s.since) else 0f; val t = s.t + lag + 34f * sin(c * 0.05f + i * 2f) - f * 0f; val x = px(t) + g * (62f + 26f * i + 9f * sin(c * 0.11f + i)); val y = py(t) - 26f + 9f * i + 9f * sin(c * 0.17f + i * 1.7f) + f * 30f; val x2 = px(t + 8f) + g * (62f + 26f * i + 9f * sin((c + 0.3f) * 0.11f + i)); w.move(i, x, y, -t); w.turn(i, -kotlin.math.atan2(x2 - x, 8f), 0.10f * cos(c * 0.17f + i * 1.7f), 0.08f * sin(c * 0.2f + i)); w.size(i, floatArrayOf(5.5f, 7f, 3.2f, 8f)[i]) }

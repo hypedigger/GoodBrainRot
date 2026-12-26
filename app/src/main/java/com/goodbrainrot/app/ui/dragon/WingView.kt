@@ -3,14 +3,9 @@ package com.goodbrainrot.app.ui.dragon
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.util.Log
-import androidx.core.content.res.ResourcesCompat
-import com.goodbrainrot.app.R
 import com.goodbrainrot.app.ui.FramePacer
 import com.goodbrainrot.app.ui.PacedGlView
 import java.nio.ByteBuffer
@@ -30,11 +25,6 @@ internal class WingAssets(private val ctx: Context) : WingFiles {
         return direct(a.size).put(a).also { it.position(0) }
     }
     override fun raw(name: String): ByteBuffer { val a = ctx.assets.open("dragon/$name").use { it.readBytes() }; return direct(a.size).put(a).also { it.position(0) } }
-    override fun runes(): ByteBuffer {
-        val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ALPHA_8); val c = Canvas(bmp); val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 46f; textAlign = Paint.Align.CENTER; typeface = ResourcesCompat.getFont(ctx, R.font.rubik_bold) }
-        for ((i, ch) in WingRunes.ALL.withIndex()) c.drawText("$ch", (i % 8) * 64f + 32f, (i / 8) * 64f + 48f, p)
-        val b = ByteBuffer.allocate(bmp.rowBytes * 512); bmp.copyPixelsToBuffer(b); val r = b.array(); val a = ByteArray(512 * 512) { r[(it / 512) * bmp.rowBytes + it % 512] }; bmp.recycle(); return direct(512 * 512).put(WingRunes.halo(a)).also { it.position(0) }
-    }
 }
 
 internal class WingGlView(ctx: Context, val renderer: WingRenderer) : PacedGlView(ctx) {

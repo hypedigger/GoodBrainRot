@@ -115,7 +115,7 @@ object Rewards {
     fun tower(stars: Int, before: Int): Int = 10 + 12 * stars + 25 * (stars - before).coerceAtLeast(0)
 
     /** Un vol à dos de dragon mené jusqu'au grand feu : [stars] étoiles (1 à 3), dont celles gagnées pour la première fois, et [right] bonnes portes. */
-    fun wings(stars: Int, before: Int, right: Int): Int = 30 + 14 * stars + 25 * (stars - before).coerceAtLeast(0) + 6 * right.coerceIn(0, 4)
+    fun wings(stars: Int, before: Int, kites: Int): Int = 30 + 14 * stars + 25 * (stars - before).coerceAtLeast(0) + 2 * kites.coerceIn(0, 12)
 
     /**
      * Première ouverture de la bourse commune : les pièces de Vroum et celles du jardin s'additionnent. Un enfant qui

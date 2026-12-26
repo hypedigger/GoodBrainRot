@@ -78,7 +78,7 @@ internal class Land(val plan: WingPlan) {
         rows(NT) { j -> val sl = FloatArray(2); for (i in 0 until NX) { val o = j * NX + i; val x = X0 + i * CELL; val t = T0 + j * CELL; a[o * 2] = h[o]; if (plan.grove.perTile > 0) { slope(x, t, sl); a[o * 2 + 1] = plan.wood(x, t, h[o], 1f / sqrt(1f + sl[0] * sl[0] + sl[1] * sl[1])) } } }
         rows(FT) { j -> for (i in 0 until FX) { val o = j * FX + i; b[o * 2] = far[o]; if (plan.grove.perTile > 0) { val gx = (far[o + (if (i < FX - 1) 1 else 0)] - far[o - (if (i > 0) 1 else 0)]) / 64f; val gt = (far[o + (if (j < FT - 1) FX else 0)] - far[o - (if (j > 0) FX else 0)]) / 64f; b[o * 2 + 1] = plan.wood(FX0 + i * FAR, FT0 + j * FAR, far[o], 1f / sqrt(1f + gx * gx + gt * gt)) } } }
         hBuf = direct(a.size * 4).asFloatBuffer(); hBuf.put(a).position(0); farBuf = direct(b.size * 4).asFloatBuffer(); farBuf.put(b).position(0)
-        plant(); set.land = this; plan.furnish(this, set); clearFalls(); plan.script(course, set); course.sow()
+        plant(); set.land = this; plan.furnish(this, set); clearFalls(); plan.script(course, set)
     }
 
     /** Hauteur du sol, lissée. */
