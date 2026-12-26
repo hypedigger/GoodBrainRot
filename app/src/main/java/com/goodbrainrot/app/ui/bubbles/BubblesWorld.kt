@@ -767,6 +767,13 @@ internal class BubblesWorld(val dp: Float) {
         return if (giant) HIT_GIANT else HIT_NORMAL
     }
 
+    /** Une main passe ici, sans toucher l'écran : une poussière d'étoile s'en détache. */
+    fun dust(x: Float, y: Float) {
+        if (mode != MODE_PLAY || paused) return
+        val a = rnd.nextFloat() * 6.2832f; val sp = (18f + 42f * rnd.nextFloat()) * dp
+        emit(K_STAR, x, y, cos(a) * sp, sin(a) * sp - 14f * dp, (3.5f + 5.5f * rnd.nextFloat()) * dp, 0.5f + 0.5f * rnd.nextFloat(), 1f, 0.90f, 0.62f, 1f, 70f * dp, 1.4f, 0f, rnd.nextFloat())
+    }
+
     // ------------------------------------------------------------------ avance
 
     fun update(dtRaw: Float) {
