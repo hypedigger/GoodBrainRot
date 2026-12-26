@@ -406,10 +406,10 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
             }
 
-            BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
+            if (done == null) BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
             if (picking) BoatPaces(pace, landscape) { pace = it; again() }
             done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
-            if (!panel) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
+            if (!panel && done == null) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
                 val shape = if (landscape) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
