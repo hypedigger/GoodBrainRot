@@ -102,6 +102,8 @@ object HighScores {
         const val BROOM = "broom_"
         /** La course dans la mine : le score, une clé par niveau, comme le balai. */
         const val RUN = "run_"
+        /** Boa glouton : les points, une clé par allure (« boa_0 » doux, 1 normal, 2 corsé). */
+        const val BOA = "boa_"
         /** Le vol du dragon : les points, une clé par pays (« wings_0 »…). */
         const val WINGS = "wings_"
         /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */

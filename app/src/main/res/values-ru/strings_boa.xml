@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Boa glouton » (ui/boa). -->
+    <string name="activity_boa">Удав-обжора</string>
+    <string name="boa_status">Очки: %d</string>
+</resources>

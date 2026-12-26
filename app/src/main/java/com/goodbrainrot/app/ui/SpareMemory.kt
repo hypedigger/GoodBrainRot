@@ -3,6 +3,8 @@ package com.goodbrainrot.app.ui
 import android.content.ComponentCallbacks2
 import android.util.Log
 import com.goodbrainrot.app.ui.ball.BallGlView
+import com.goodbrainrot.app.ui.boa.BoaGlView
+import com.goodbrainrot.app.ui.boa.BoaTextures
 import com.goodbrainrot.app.ui.broom.BroomGlView
 import com.goodbrainrot.app.ui.broom.BroomTextures
 import com.goodbrainrot.app.ui.cubes.CubeGlView
@@ -29,6 +31,7 @@ internal object SpareMemory {
         if (!PacedGlView.isOpen(BallGlView::class.java)) { HoleKinds.forget(); MineTextures.forget() }   // (la même vue que Roulacolle)
         if (!PacedGlView.isOpen(CubeGlView::class.java)) CubeTextures.forget()
         if (!PacedGlView.isOpen(BroomGlView::class.java)) BroomTextures.forget()
+        if (!PacedGlView.isOpen(BoaGlView::class.java)) BoaTextures.forget()
         if (!PacedGlView.isOpen(MarbleGlView::class.java)) MarbleTextures.forget()
         if (!PacedGlView.isOpen(RunGlView::class.java)) RunTextures.forget()
         Log.i("SpareMemory", "level $level: models and textures dropped")
