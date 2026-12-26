@@ -1295,7 +1295,8 @@ cat and dog recordings (see "Animal sounds", above). The garage motor and the cl
 | `sfx_hs_pin_bell_2.ogg` | [Bell Ding](https://freesound.org/s/411749/) | Natty23 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `sfx_hs_cat_meow.ogg`, `sfx_hs_cat_meow_small.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
 | `sfx_hs_dog_bark.ogg`, `sfx_hs_dog_bark_2.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
-| `sfx_hs_claw_motor.ogg`, `sfx_hs_garage_door.ogg` | Original recording (`sfx_gt_mini_loop.ogg`, a power tool), slowed (`scripts/make_house_sounds.py`) | — | repository licence |
+| `sfx_hs_claw_motor.ogg` | [Cordless Drill Drilling Wood](https://freesound.org/s/383446/), slowed | deleted_user_7146007 | CC0 |
+| `sfx_hs_garage_door.ogg` | [Cordless Drill Drilling Wood](https://freesound.org/s/383446/), slowed, with [Impact Sounds](https://kenney.nl/assets/impact-sounds) | deleted_user_7146007, Kenney | CC0 |
 | `sfx_hs_claw_grab.ogg`, `sfx_hs_claw_drop.ogg`, `sfx_hs_pin_flipper.ogg`, `sfx_hs_pin_bumper.ogg`, `sfx_hs_pin_target.ogg`, `sfx_hs_pin_bell.ogg`, `sfx_hs_pin_ball_out.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 
 ## MPC kits (hip-hop / electro)
