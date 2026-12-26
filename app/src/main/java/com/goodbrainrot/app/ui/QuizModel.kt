@@ -153,13 +153,14 @@ internal fun buildPool(context: Context, type: QuizType): List<QuizItem> =
         QuizType.SHAPE -> QUIZ_SHAPE_ITEMS.map { (kind, nameRes) ->
             QuizItem("sh_$kind", context.getString(nameRes), QuizDisplay.ShapeIcon(kind))
         }
-        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED -> {
+        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_TREE, QuizType.IMG_MIXED -> {
             val categories = when (type) {
                 QuizType.IMG_ANIMAL -> listOf(ContentCategory.ANIMAL)
                 QuizType.IMG_VEHICLE -> listOf(ContentCategory.VEHICLE)
                 QuizType.IMG_DINO -> listOf(ContentCategory.DINO)
                 QuizType.IMG_FLOWER -> listOf(ContentCategory.FLOWER)
-                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO, ContentCategory.FLOWER)
+                QuizType.IMG_TREE -> listOf(ContentCategory.TREE)
+                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO, ContentCategory.FLOWER, ContentCategory.TREE)
             }
             // Trié du plus classique au plus exotique (fenêtre gérée à l'appel)
             ContentRepository.rankedGuessPool(context, categories).map { item ->
@@ -189,6 +190,7 @@ internal fun categoryKey(type: QuizType): String = when (type) {
     QuizType.IMG_VEHICLE -> "vehicles"
     QuizType.IMG_DINO -> "dinos"
     QuizType.IMG_FLOWER -> "flowers"
+    QuizType.IMG_TREE -> "trees"
     QuizType.IMG_MIXED -> "mixed"
     else -> type.name.lowercase()
 }

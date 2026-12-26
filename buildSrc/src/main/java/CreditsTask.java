@@ -65,7 +65,7 @@ public abstract class CreditsTask extends DefaultTask {
     private static final Pattern QUOTED = Pattern.compile("\u201C(.+?)\u201D");
     private static final Pattern CROPPED = Pattern.compile("\\s+\\(cropped(, resized)?\\)$");
     private static final Pattern CC = Pattern.compile("CC BY(-SA)? (\\d\\.\\d)");
-    private static final Set<String> GROUPS = Set.of("animals", "flowers", "vehicles", "dinos", "flags", "sounds", "music",
+    private static final Set<String> GROUPS = Set.of("animals", "flowers", "trees", "vehicles", "dinos", "flags", "sounds", "music",
         "sprites", "fonts", "ai", "software");
     private static final Set<String> CHANGES = Set.of("none", "resized", "cropped", "audio", "layered", "reencoded", "mixed", "edited");
     private static final String KEEP_OUT = "Not redistributable";
