@@ -1,6 +1,7 @@
 package com.goodbrainrot.app.ui.concert
 
 import android.opengl.Matrix
+import com.goodbrainrot.app.ui.Quality
 import com.goodbrainrot.app.ui.forest.Actor
 import com.goodbrainrot.app.ui.forest.Backdrop
 import com.goodbrainrot.app.ui.forest.Beast
@@ -126,7 +127,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         over = if (endAt < 0f) 0f else clock - endAt; joy = ease((over - 0.25f) / 0.5f)
         val to = if (open) 1f else 0f; curtainV += (to - curtain) * dt * 7f; curtainV *= exp(-dt * 4.2f); curtain += curtainV * dt * 2.2f
         amp = (if (started) 0.55f + 0.25f * level else 0.38f) * (1f - 0.40f * look)
-        beasts.clear(); view(); lighting(); solo(); drums(); guitarist(); bassist(); winds(); scenery(); crowd(); bouquet(); dusts(dt)
+        beasts.clear(); beasts.layers = PELTS[step]; view(); lighting(); solo(); drums(); guitarist(); bassist(); winds(); scenery(); crowd(); bouquet(); dusts(dt)
     }
     private fun onHit(i: Int, pu: BandPulse) {
         if (i == Drum.CRASH.ordinal) crashV += 9f
@@ -341,7 +342,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f; val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * min(1f, dt * 0.6f); val n = if (!AUDIENCE) 0 else if (lay > 0.5f) 6 else 4
         for (k in fans.indices) { val a = fans[k]; if (k >= n) continue; val ph = (k * 0.618f) % 1f; val s = 0.86f; val wide = lay > 0.5f
             val u = if (wide) WIDEFANS[k * 2] else (k - (n - 1) / 2f) / ((n - 1) / 2f) * 0.86f; val x = u * fanSpan; val b = a.beast ?: continue; val tall = b.a.crown * a.rig.scaleOf(b)
-            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f) + 0.04f * sin(k * 2.3f) + cheer * (0.07f * abs(sin(clock * 6f + ph * 6f)) - 0.10f), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
+            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f - 0.36f * sstep(0.95f, 1.45f, asp)) + 0.04f * sin(k * 2.3f) + cheer * (0.07f * abs(sin(clock * 6f + ph * 6f)) - 0.10f), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
             a.extra = { r, _ -> sway(a, r, ph * 0.12f, 0.6f + 0.25f * level); val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val o = 0.10f + 0.26f * (1f - e); r.hx = o; r.ox = o; r.hy = 0.62f + 0.62f * handsUp * (1f - joy); r.oy = r.hy; r.hz = 0.30f; r.oz = 0.30f; r.quick = 26f }
             a.act(dt); beasts.add(a.rig, b, null, 1f, 0.5f) }
     }
@@ -366,7 +367,13 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         motes(); drawFx()
     }
 
+    /** Le téléphone peine : moins de couches de poils ; retenu pour les concerts suivants. */
+    override fun lighten(): Boolean { if (step >= PELTS.lastIndex) return false; step++; return true }
+    override fun enrich(): Boolean { if (step <= (if (Quality.light) 1 else 0)) return false; step--; return true }
+    init { if (Quality.light) step = max(step, 1) else if (Quality.fine) step = 0 }
     private companion object {
+        /** Couches de poils à chaque cran, et le cran trouvé sur ce téléphone. */
+        private val PELTS = intArrayOf(12, 9, 7); private var step = 0
         const val TAU = 6.2831853f; const val G = 6.2f; const val FANZ = 3.0f; const val LOWER = -0.02f
         /** Le poteau du rideau : hauteur, et place vers le public. */
         /** Le public, de dos, devant la scène ; faux : la scène seule. */
