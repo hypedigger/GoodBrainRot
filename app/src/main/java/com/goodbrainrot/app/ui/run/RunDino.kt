@@ -21,12 +21,14 @@ import kotlin.math.sqrt
 
 // ===========================================================================
 // La course — le dinosaure : un grand prédateur à deux pattes, dix mètres du museau à la queue. Le corps et la tête sont modelés
-// (la tête deux fois plus finement) ; dents, griffes et cornes sont des cônes courbes. Vingt-quatre os.
+// (la tête deux fois plus finement) ; dents, griffes et cornes sont des cônes courbes. Vingt-quatre os, et huit de plus pour la langue.
 // Il regarde vers les z positifs, les pieds à zéro ; le dos passe à trois mètres et demi, le crâne à près de cinq.
 // ===========================================================================
 internal object RunDino {
     // les os, le parent toujours avant l'enfant
     const val HIPS = 0; const val CHEST = 1; const val NECK = 2; const val NAPE = 3; const val HEAD = 4; const val JAW = 5; const val TONGUE = 6; const val TAIL = 7; const val THIGH_L = 10; const val SHIN_L = 11; const val FOOT_L = 12; const val TOE_L = 13; const val THIGH_R = 14; const val TOE_R = 17; const val ARM_L = 18; const val HAND_L = 19; const val ARM_R = 20; const val LID_L = 22; const val LID_R = 23; const val N = 24
+    /** La langue : neuf os en file, le premier est [TONGUE], les autres suivent [N]. Au repos elle est droite, de [TZ] à [TZ] + 1, à la hauteur [TY]. */
+    const val LINKS = 9; const val TY = 3.76f; const val TZ = 3.0f; fun link(k: Int) = if (k == 0) TONGUE else N + k - 1
     val PARENT = intArrayOf(-1, 0, 1, 2, 3, 4, 5, 0, 7, 8, 0, 10, 11, 12, 0, 14, 15, 16, 1, 18, 1, 20, 4, 4)
     /** L'œil : petit, enfoncé sous l'arcade, tourné vers l'avant comme chez les chasseurs. */
     const val EX = 0.385f; const val EY = 4.47f; const val EZ = 3.20f; const val ER = 0.122f; const val EYAW = 0.52f
@@ -35,7 +37,7 @@ internal object RunDino {
         LX, 2.62f, -0.45f, 0.74f, 1.72f, 0.30f, AX, 0.92f, -0.46f, AX, 0.18f, 0.02f, -LX, 2.62f, -0.45f, -0.74f, 1.72f, 0.30f, -AX, 0.92f, -0.46f, -AX, 0.18f, 0.02f,
         0.60f, 2.50f, 1.42f, 0.76f, 2.10f, 1.52f, -0.60f, 2.50f, 1.42f, -0.76f, 2.10f, 1.52f, EX, EY, EZ, -EX, EY, EZ)
 
-    private val HIDE = Look.of(0x5A5642, 0.08f); private val PAW = Look.of(0x494637, 0.08f); private val MOUTH = Look.of(0x4A2420, 0.42f); private val LICK = Look.of(0x9A5660, 0.62f); private val PIT = Look.of(0x17130E, 0.09f)
+    private val HIDE = Look.of(0x5A5642, 0.08f); private val PAW = Look.of(0x494637, 0.08f); private val MOUTH = Look.of(0x4A2420, 0.42f); private val PIT = Look.of(0x17130E, 0.09f)
     private const val TOOTH = 0xA89A78; private const val CLAW = 0x2B241C; private const val HORN = 0x3E3524
 
     /** Le corps, la queue, les pattes et l'encolure. */
@@ -71,7 +73,12 @@ internal object RunDino {
         carve(0f, 3.885f, 4.05f, 0.80f, 0.10f, 1.02f, 0.045f, MOUTH); carve(0f, 3.88f, 3.72f, 0.235f, 0.17f, 0.86f, 0.06f, MOUTH)
         for (s in intArrayOf(-1, 1)) { carve(s * 0.49f, 4.455f, 3.27f, 0.155f, 0.095f, 0.17f, 0.04f, PIT); carve(s * 0.42f, 4.42f, 3.74f, 0.22f, 0.13f, 0.44f, 0.10f); carve(s * 0.20f, 4.29f, 4.60f, 0.075f, 0.045f, 0.085f, 0.03f, PIT); carve(s * 0.60f, 4.42f, 2.78f, 0.12f, 0.15f, 0.12f, 0.12f) }
     }
-    private fun tongue() = Sculpt(0.02f, 0.04f).apply { limb(0f, 3.70f, 3.0f, 0f, 3.70f, 3.80f, 0.13f, 0.12f, LICK, 0.05f, TONGUE); egg(0f, 3.70f, 3.92f, 0.15f, 0.055f, 0.20f, LICK, 0.08f, TONGUE) }
+    private const val TR = 40; private const val TS = 20
+    /** Un point de la langue au repos : large et plate, un sillon au milieu, les bords un peu relevés, le bout rond. */
+    private fun flesh(u: Float, a: Float, o: FloatArray) {
+        val e = if (u > 0.80f) sqrt(max(0f, 1f - ((u - 0.80f) / 0.20f).let { it * it })) else 1f; val w = lerp(0.140f, 0.200f, step01(0.1f, 0.75f, u)) * e; val h = lerp(0.105f, 0.085f, step01(0f, 0.8f, u)) * sqrt(e); val c = cs(a); val s = sn(a)
+        o[0] = w * c; o[1] = TY + h * s * (1f - 0.42f * max(0f, s) * exp(-c * c * 22f)) + 0.028f * c * c * e; o[2] = TZ + u
+    }
 
     /** Un cône courbe : base, pointe, flèche de la courbure, rayon, os. */
     private class Spike(val a: FloatArray, val b: FloatArray, val c: FloatArray, val r: Float, val rgb: Int, val bone: Int, val flat: Float)
@@ -100,14 +107,14 @@ internal object RunDino {
     @Volatile var far: BMesh? = null; private set
     private class Part(val s: Sculpt, val r: Nets.Raw)
     @Synchronized fun build() {
-        if (near != null) return; val out = arrayOfNulls<Part>(3); val th = List(2) { k -> Thread({ if (k == 0) { val s = head(); out[1] = Part(s, Nets.mesh(s, s.lo, s.hi, 0.047f, 0.30f)) } else { val s = tongue(); out[2] = Part(s, Nets.mesh(s, s.lo, s.hi, 0.045f, 0.2f)) } }, "run-dino-$k").apply { start() } }
-        val s = body(); out[0] = Part(s, Nets.mesh(s, s.lo, s.hi, 0.105f, 0.55f)); th.forEach { it.join() }; val m = mesh(out.map { it!! }); far = m; near = m
+        if (near != null) return; val out = arrayOfNulls<Part>(2); val th = Thread({ val s = head(); out[1] = Part(s, Nets.mesh(s, s.lo, s.hi, 0.047f, 0.30f)) }, "run-dino-head").apply { start() }
+        val s = body(); out[0] = Part(s, Nets.mesh(s, s.lo, s.hi, 0.105f, 0.55f)); th.join(); val m = mesh(out.map { it!! }); far = m; near = m
     }
 
     private const val SEG = 7; private const val RINGS = 4
     private fun mesh(parts: List<Part>): BMesh {
-        val sp = spikes(); val o = FloatArray(16); val total = parts.sumOf { it.r.n }; val per = SEG * RINGS + 1; val eyes = 2 * (25 * 17) + 2 * (25 * 11); val nv = total + sp.size * per + eyes; val b = ByteBuffer.allocateDirect(nv * 32).order(ByteOrder.nativeOrder())
-        val ni = parts.sumOf { it.r.ix.size } + sp.size * (SEG * (RINGS - 1) * 6 + SEG * 3) + 2 * (16 * 24 * 6) + 2 * (10 * 24 * 6); val ix = IntArray(ni); var n = 0
+        val sp = spikes(); val o = FloatArray(16); val total = parts.sumOf { it.r.n }; val per = SEG * RINGS + 1; val eyes = 2 * (25 * 17) + 2 * (25 * 11); val nv = total + sp.size * per + eyes + (TR + 1) * (TS + 1); val b = ByteBuffer.allocateDirect(nv * 32).order(ByteOrder.nativeOrder())
+        val ni = parts.sumOf { it.r.ix.size } + sp.size * (SEG * (RINGS - 1) * 6 + SEG * 3) + 2 * (16 * 24 * 6) + 2 * (10 * 24 * 6) + TR * TS * 6; val ix = IntArray(ni); var n = 0
         fun s8(a: Float) { b.put((a.coerceIn(-1f, 1f) * 127f).toInt().toByte()) }; fun u8(a: Float) { b.put((a.coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()) }
         fun one(bone: Int) { b.put(bone.toByte()).put(0).put(0).put(0); u8(1f); u8(0f); u8(0f); u8(0f) }
         var first = 0
@@ -131,6 +138,13 @@ internal object RunDino {
                     b.putFloat(px + rx * r).putFloat(py + ry * r).putFloat(pz + rz * r); s8(nx / nl); s8(ny / nl); s8(nz / nl); s8(0f); u8(cr * k); u8(cg * k); u8(cb * k); u8(lerp(0.55f, 1f, t)); one(q.bone); s8(nx / nl); s8(ny / nl); s8(nz / nl); b.put(6) } }
             for (j in 0 until RINGS) for (i in 0 until SEG) { val p0 = first + j * SEG + i; val p1 = first + j * SEG + (i + 1) % SEG; if (j < RINGS - 1) { ix[n++] = p0; ix[n++] = p1; ix[n++] = p0 + SEG; ix[n++] = p1; ix[n++] = p1 + SEG; ix[n++] = p0 + SEG } else { ix[n++] = p0; ix[n++] = p1; ix[n++] = first + RINGS * SEG } }
             first += per }
+        // la langue : un ruban charnu, chaque anneau partagé entre deux os voisins
+        val f0 = FloatArray(3); val f1 = FloatArray(3); val f2 = FloatArray(3)
+        for (j in 0..TR) { val t = j / TR.toFloat(); val u = if (t < 0.6f) t / 0.6f * 0.8f else 0.8f + 0.2f * sn((t - 0.6f) / 0.4f * PIF / 2f); for (i in 0..TS) { val a = i / TS.toFloat() * 2f * PIF; val v = min(u, 0.9985f); flesh(v, a, f0); flesh(v, a + 0.02f, f1); flesh(min(1f, v + 0.001f), a, f2)
+            val ax = f1[0] - f0[0]; val ay = f1[1] - f0[1]; val az = f1[2] - f0[2]; val bx = f2[0] - f0[0]; val by = f2[1] - f0[1]; val bz = f2[2] - f0[2]; var nx = ay * bz - az * by; var ny = az * bx - ax * bz; var nz = ax * by - ay * bx; val l = sqrt(nx * nx + ny * ny + nz * nz).coerceAtLeast(1e-9f); nx /= l; ny /= l; nz /= l; if (nx * cs(a) + ny * sn(a) + nz * 0.2f < 0f) { nx = -nx; ny = -ny; nz = -nz }; if (j == TR) { nx = 0f; ny = 0f; nz = 1f }
+            flesh(u, a, f0); b.putFloat(f0[0]).putFloat(f0[1]).putFloat(f0[2]); s8(nx); s8(ny); s8(nz); s8(0f); val m = 0.86f + 0.14f * cs(a) * cs(a); u8(0.520f * m); u8(0.335f * m); u8(0.345f * m); u8(lerp(0.45f, 1f, step01(0.15f, 0.5f, u)))
+            val k = min(LINKS - 2, (u * (LINKS - 1)).toInt()); val w = u * (LINKS - 1) - k; b.put(link(k).toByte()).put(link(k + 1).toByte()).put(0).put(0); u8(1f - w); u8(w); u8(0f); u8(0f); s8(nx); s8(ny); s8(nz); b.put(7) } }
+        for (j in 0 until TR) for (i in 0 until TS) { val p = first + j * (TS + 1) + i; ix[n++] = p; ix[n++] = p + 1; ix[n++] = p + TS + 1; ix[n++] = p + 1; ix[n++] = p + TS + 2; ix[n++] = p + TS + 1 }; first += (TR + 1) * (TS + 1)
         // les yeux : la couleur dit où l'on est sur le globe, l'axe z sort de la tête
         for (s0 in intArrayOf(1, -1)) { val c = cs(s0 * EYAW); val q0 = sn(s0 * EYAW)
             for (j in 0..16) for (i in 0..24) { val a = i / 24f * 2f * PIF; val t = j / 16f * PIF; val qx = sn(t) * cs(a); val qy = sn(t) * sn(a); val qz = cs(t); val nx = qx * c + qz * q0; val nz = -qx * q0 + qz * c; b.putFloat(s0 * EX + nx * ER).putFloat(EY + qy * ER).putFloat(EZ + nz * ER); s8(nx); s8(qy); s8(nz); s8(0f); u8(qx * 0.5f + 0.5f); u8(qy * 0.5f + 0.5f); u8(qz * 0.5f + 0.5f); u8(1f); one(HEAD); s8(nx); s8(qy); s8(nz); b.put(3) }
@@ -148,6 +162,7 @@ internal object RunDino {
 }
 
 /** Ses gestes : une charge lourde sur deux pattes, le cou tendu, la gueule qui s'ouvre avant de mordre. Écrit les os dans le monde. */
+private const val STEPS = 60
 internal class DinoPose {
     val world = FloatArray(RunShaders.BONES * 16); private val m = FloatArray(16); private val rot = FloatArray(RunDino.N * 3); private val p = FloatArray(3)
     var phase = 0f; var pace = 1f; var time = 0f
@@ -158,8 +173,8 @@ internal class DinoPose {
     val at = floatArrayOf(0f, 1f, 0f); var maw = 0f; var lids = 0f; var low = 0.5f; var reach = 0f
     /** Il se retourne franchement vers sa proie : 1, les deux yeux droit sur elle. */
     var stare = 0f
-    /** Sa langue : de combien elle sort, et de combien elle se relève. */
-    var tongue = 0f; var curl = 0f; var wag = 0f
+    /** Sa langue : de combien elle sort (0 à 1), et par où elle passe une fois dehors : quatre points du monde, et vers où regarde son dessus à chacun. */
+    var tongue = 0f; val way = FloatArray(12); val face = FloatArray(12)
     private var trim = 0f; private var hy = 0f; private var hx = 0f; private var blinkAt = 2f; private var blink = 0f; private var sink = 0f; private var jaw = 0f
     /** Vrai l'instant où un pied touche terre : 1 à gauche, -1 à droite. */
     var step = 0; private set
@@ -182,9 +197,9 @@ internal class DinoPose {
         val ang = PIF - yaw; val dx = at[0] - x; val dz = at[2] - z; val lx = (cs(ang) * dx - sn(ang) * dz) / scale; val lz = (sn(ang) * dx + cs(ang) * dz) / scale - 1.9f; val dy = (at[1] - y) / scale - 4.1f + 0.7f * low; val fl = sqrt(lx * lx + lz * lz); val turn = 2.2f + 0.50f * stare
         val wy = atan2(lx, lz).let { if (abs(it) > 2.7f) turn * (if (hy < 0f) -1f else 1f) else it }.coerceIn(-turn, turn); val wx = (-atan2(dy, max(1.2f, fl))).coerceIn(-0.45f, 0.75f); val e = 1f - exp(-dt * 5f); hy += (wy - hy) * e; hx += (wx - hx) * e; jaw += (maw - jaw) * (1f - exp(-dt * (if (maw < jaw) 26f else 11f)))
         val drop = 0.42f * low + 0.30f * reach; val sway = 0.05f * k * sn(2f * phase + 0.4f); r(RunDino.NECK, drop - sway, hy * 0.30f, 0f); r(RunDino.NAPE, drop * 0.55f - 0.10f * jaw, hy * 0.33f, 0f); r(RunDino.HEAD, trim - drop * 1.55f - tip + sway * 0.7f - 0.16f * jaw + 0.015f * breath, hy * 0.36f, -hy * 0.10f + 0.03f * sn(time * 0.9f))
-        r(RunDino.JAW, -0.11f + 0.035f * breath + 0.02f * k * sn(2f * phase + 1f) + 0.62f * jaw); r(RunDino.TONGUE, 0.05f * sn(2f * phase + 2f) * k - 0.12f * jaw - curl, wag)
+        r(RunDino.JAW, -0.11f + 0.035f * breath + 0.02f * k * sn(2f * phase + 1f) + 0.62f * jaw)
         blinkAt -= dt; if (blinkAt < 0f) { blink += dt / 0.16f; if (blink >= 1f) { blink = 0f; blinkAt = 3f + 4f * Haze.hash((time * 60f).toInt(), 1, 2) } }; val cl = max(lids, if (blink > 0f) sn(blink * PIF) else 0f); val lid = RunFear.frown + (1.03f - RunFear.frown) * cl; r(RunDino.LID_L, lid); r(RunDino.LID_R, lid)
-        build(); look()
+        build(); look(); tongue()
         // la tête tournée, les inclinaisons du cou ne s'ajoutent plus : on mesure où pointe le museau et on le ramène vers sa proie
         val h = RunDino.HEAD * 16; val up = (world[h + 9] / scale).coerceIn(-1f, 1f); trim = (trim + (up + sn(hx.coerceIn(-0.12f, 0.6f)) - 0.35f * jaw) * (1f - exp(-dt * 7f))).coerceIn(-0.9f, 1.2f)
     }
@@ -198,10 +213,28 @@ internal class DinoPose {
         for (pass in 0..1) {
             for (i in 0 until RunDino.N) { val q = RunDino.PARENT[i]; val o = RunDino.PIVOT; MascotDraw.id(m); if (q < 0) { MascotDraw.translate(m, x, y - sink * scale, z); MascotDraw.rotY(m, PIF - yaw); MascotDraw.rotZ(m, lean); MascotDraw.scale(m, scale) } else System.arraycopy(world, q * 16, m, 0, 16)
                 MascotDraw.translate(m, o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); if (rot[i * 3 + 1] != 0f) MascotDraw.rotY(m, rot[i * 3 + 1])
-                if (i == RunDino.LID_L || i == RunDino.LID_R) { val a = if (i == RunDino.LID_L) RunDino.EYAW else -RunDino.EYAW; MascotDraw.rotY(m, a); MascotDraw.rotX(m, rot[i * 3]); MascotDraw.rotY(m, -a) } else MascotDraw.rotX(m, rot[i * 3]); if (i == RunDino.TONGUE && tongue > 0f) { for (c in 0..2) { m[c] *= 1f + 1.25f * tongue; m[8 + c] *= 1f + 1.25f * tongue } }
+                if (i == RunDino.LID_L || i == RunDino.LID_R) { val a = if (i == RunDino.LID_L) RunDino.EYAW else -RunDino.EYAW; MascotDraw.rotY(m, a); MascotDraw.rotX(m, rot[i * 3]); MascotDraw.rotY(m, -a) } else MascotDraw.rotX(m, rot[i * 3])
                 if (rot[i * 3 + 2] != 0f) MascotDraw.rotZ(m, rot[i * 3 + 2]); MascotDraw.translate(m, -o[i * 3], -o[i * 3 + 1], -o[i * 3 + 2]); System.arraycopy(m, 0, world, i * 16, 16) }
             if (pass == 0) { var l = 9f; for (f in intArrayOf(RunDino.TOE_L, RunDino.TOE_R)) { val s = if (f == RunDino.TOE_L) 1f else -1f; for (e in 0..1) { spot(f, s * 0.76f, 0.02f, if (e == 0) 0.75f else -0.12f, p); l = min(l, (p[1] - y) / scale) } }; val was = sink; sink = was + l; if (abs(l) < 1e-4f) return }
         }
+    }
+    private val key = FloatArray(7 * 3); private val top = FloatArray(7 * 3); private val run = FloatArray(STEPS + 1); private val c0 = FloatArray(3); private val c1 = FloatArray(3); private val t0 = FloatArray(3); private val side = FloatArray(3); private val e0 = FloatArray(3); private val e1 = FloatArray(3)
+    /** La courbe que suit la langue : trois points dans la gueule, quatre dehors ; [a] : les points, ou leurs dessus. */
+    private fun along(a: FloatArray, u: Float, o: FloatArray) { val f = u.coerceIn(0f, 1f) * 6f; val i = min(5, f.toInt()); val w = f - i; for (c in 0..2) { val p1 = a[i * 3 + c]; val p2 = a[i * 3 + 3 + c]; val p0 = if (i > 0) a[i * 3 - 3 + c] else 2f * p1 - p2; val p3 = if (i < 5) a[i * 3 + 6 + c] else 2f * p2 - p1; o[c] = 0.5f * (2f * p1 + (p2 - p0) * w + (2f * p0 - 5f * p1 + 4f * p2 - p3) * w * w + (3f * p1 - p0 - 3f * p2 + p3) * w * w * w) } }
+    /** Du fond de la gueule, par-dessus les dents de devant, puis là où [way] la mène : elle garde sa longueur le long de la courbe et ne traverse rien. */
+    private fun tongue() {
+        val out = tongue; spot(RunDino.JAW, 0f, RunDino.TY, RunDino.TZ, c0); spot(RunDino.JAW, 0f, RunDino.TY + 1f, RunDino.TZ, c1); val ux = (c1[0] - c0[0]) / scale; val uy = (c1[1] - c0[1]) / scale; val uz = (c1[2] - c0[2]) / scale
+        for (i in 0..2) { spot(RunDino.JAW, 0f, RunDino.TY + (if (i == 1) 0.05f + 0.07f * out else if (i == 2) 0.03f + 0.21f * out else 0f), if (i == 0) RunDino.TZ else if (i == 1) 3.70f else 4.42f, c1); for (c in 0..2) key[i * 3 + c] = c1[c]; top[i * 3] = ux; top[i * 3 + 1] = uy; top[i * 3 + 2] = uz }
+        if (out > 0.001f) for (c in 0..11) { key[9 + c] = way[c]; top[9 + c] = face[c] } else for (i in 3..6) for (c in 0..2) { key[i * 3 + c] = key[6 + c] + (key[6 + c] - key[3 + c]) * 0.3f * (i - 2); top[i * 3 + c] = top[c] }
+        along(key, 0f, c0); for (i in 1..STEPS) { along(key, i / STEPS.toFloat(), c1); run[i] = run[i - 1] + sqrt((c1[0] - c0[0]) * (c1[0] - c0[0]) + (c1[1] - c0[1]) * (c1[1] - c0[1]) + (c1[2] - c0[2]) * (c1[2] - c0[2])); for (c in 0..2) c0[c] = c1[c] }
+        val rest = 1.12f * scale; val len = lerp(min(rest, run[STEPS]), run[STEPS], out); val h = RunDino.HEAD * 16; for (c in 0..2) side[c] = world[h + c] / scale
+        for (k in 0 until RunDino.LINKS) { val d = len * k / (RunDino.LINKS - 1); var i = 0; while (i < STEPS - 1 && run[i + 1] < d) i++; val u = (i + (d - run[i]) / max(1e-5f, run[i + 1] - run[i])) / STEPS
+            along(key, u, c0); along(key, u - 0.02f, e0); along(key, u + 0.02f, e1); var l = 0f; for (c in 0..2) { t0[c] = e1[c] - e0[c]; l += t0[c] * t0[c] }; l = sqrt(l).coerceAtLeast(1e-6f); for (c in 0..2) t0[c] /= l; along(top, u, c1)
+            // le côté est perpendiculaire à la marche et au dessus voulu ; il ne se retourne jamais d'un os au suivant
+            var sx = c1[1] * t0[2] - c1[2] * t0[1]; var sy = c1[2] * t0[0] - c1[0] * t0[2]; var sz = c1[0] * t0[1] - c1[1] * t0[0]; l = sqrt(sx * sx + sy * sy + sz * sz); if (l < 0.05f) { sx = side[0]; sy = side[1]; sz = side[2] } else { sx /= l; sy /= l; sz /= l }; side[0] = sx; side[1] = sy; side[2] = sz
+            val nx = t0[1] * sz - t0[2] * sy; val ny = t0[2] * sx - t0[0] * sz; val nz = t0[0] * sy - t0[1] * sx; val w = scale * lerp(1f, 1.25f, out * step01(0.35f, 0.7f, u)); val o = RunDino.link(k) * 16; val z = RunDino.TZ + k / (RunDino.LINKS - 1f)
+            world[o] = sx * w; world[o + 1] = sy * w; world[o + 2] = sz * w; world[o + 3] = 0f; world[o + 4] = nx * w; world[o + 5] = ny * w; world[o + 6] = nz * w; world[o + 7] = 0f; world[o + 8] = t0[0] * len; world[o + 9] = t0[1] * len; world[o + 10] = t0[2] * len; world[o + 11] = 0f
+            for (c in 0..2) world[o + 12 + c] = c0[c] - world[o + 4 + c] * RunDino.TY - world[o + 8 + c] * z; world[o + 15] = 1f }
     }
     /** Un point de la peau au repos, porté par l'os [b], dans le monde. */
     fun spot(b: Int, px: Float, py: Float, pz: Float, o: FloatArray) { val k = b * 16; for (i in 0..2) o[i] = world[k + i] * px + world[k + 4 + i] * py + world[k + 8 + i] * pz + world[k + 12 + i] }
