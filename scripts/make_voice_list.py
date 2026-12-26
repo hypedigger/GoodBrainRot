@@ -313,7 +313,7 @@ def build():
     assert len(count_res) >= 20 and len(baby_res) >= 10 and len(cheer_res) == 3, (len(count_res), len(baby_res), cheer_res)
 
     content = {}
-    for cat in ("animals", "vehicles", "dinos", "flowers"):
+    for cat in ("animals", "vehicles", "dinos", "flowers", "trees"):
         content[cat] = json.loads((ASSETS / "content" / f"{cat}.json").read_text(encoding="utf-8"))
     flags = json.loads((ASSETS / "content" / "flags.json").read_text(encoding="utf-8"))
     letters = alphabets()
