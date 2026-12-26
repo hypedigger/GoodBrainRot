@@ -177,7 +177,7 @@ object Sfx {
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
-    )
+    ) + GameBanks.ALL
 
     fun init(context: Context) {
         if (pool != null) return
