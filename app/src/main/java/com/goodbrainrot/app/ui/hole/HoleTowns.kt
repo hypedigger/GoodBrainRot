@@ -85,7 +85,7 @@ internal class CastleTown(seed: Int) : HoleTown(
         when (n(0, 2)) { 0 -> ring("stand", marketX, marketZ, 5.5f, 8, -1, 0.95f, turned); 1 -> { ring("stand", marketX, marketZ, 5.4f, 5, 1, 0.95f, turned); ring("bench", marketX, marketZ, 3.4f, 5, -1) }; else -> { ring("stand bench", marketX, marketZ, 5.2f, 10, 1, 0.95f, turned); ring("lantern", marketX, marketZ, 3.2f, 8) } }
         rare(2, "carousel windmill bigtop", 14f, 34f, 0.9f); rare(1, "helicopter rocket fir", 9f, 22f)
         for (i in 0 until 2) { val b = a + PI_F + (if (i == 0) 0.6f else -0.6f) + f(-0.2f, 0.2f); put("tent", castleX + cos(b) * 9.4f, castleZ + sin(b) * 9.4f, 0f, 0.8f, 0.3f) }
-        houses(3, "church", 1.1f, 0.72f, 1); houses(33, "shop bighouse house shop", 1.0f, 0.93f, 5)
+        houses(3, "church", 1.1f, 0.72f, 1); houses(5, "shop", 1.0f, 0.93f, 2); houses(28, "shop bighouse house shop", 1.0f, 0.93f, 5)      // (cinq boutiques d'abord : il en faut toujours)
         for (i in 0 until 2) { val b = f() * TWO_PI; put("fountain", castleX + cos(b) * 12.8f, castleZ + sin(b) * 12.8f, 0f, 0.85f, 0.3f) }
         val clear: Ground = { x, z -> lawn(x, z) && soil(x, z) < -1.6f }; atLeast("fountain", 4, 0.85f, clear)      // (tôt, tant qu'il y a la place)
         // les fleurs du départ, en rangs dans leur terre
@@ -99,7 +99,7 @@ internal class CastleTown(seed: Int) : HoleTown(
         rare(0, "piano balloons penguin", 7f, 13f, ok = land)
         along("lamp", 18, 0.8f, 6f, 0.8f); sow(28, "roundtree tree roundtree fir", 0f, 0f, 12f, 44f, 0.05f, 0.8f, 1.1f, lawn); sow(12, "car motorbike car police", 0f, 0f, 9f, 43f, 0.2f)
         sow(66, "barrel crate bench bush barrel crate mailbox hydrant bicycle clown firefighter bush", 0f, 0f, 8f, 43f, 0.15f); sow(100, "football hen cat flowerpot dog lantern cone gift", 0f, 0f, 8f, 43f, 0.15f, 1f, 1.35f)
-        atLeast("fountain", 4, 0.85f, lawn); atLeast("cat", 8); atLeast("sheep", 10); atLeast("horse", 8); atLeast("barrel", 12); atLeast("apple", 8); atLeast("roundtree", 14, 0.9f, lawn); houses(4, "shop", 0.9f, 0.92f, 2)
+        atLeast("fountain", 4, 0.85f, lawn); atLeast("cat", 8); atLeast("sheep", 10); atLeast("horse", 8); atLeast("barrel", 12); atLeast("apple", 8); atLeast("roundtree", 14, 0.9f, lawn); houses(4, "shop", 0.9f, 0.92f, 2); sow(40, "apple flowerpot duckling lantern hen cup", 0f, 0f, 8f, 43f, 0.08f, 1f, 1.3f)
     }
 }
 
