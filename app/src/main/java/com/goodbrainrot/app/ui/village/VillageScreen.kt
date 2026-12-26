@@ -114,7 +114,9 @@ private fun demo(): VillageSim {
 /** Où montrer le geste : tant que l'enfant n'a pas réussi trois fusions, ou quand il hésite longtemps. */
 private fun hintAt(sim: VillageSim, learned: Int, idle: Float): Int {
     if (idle < (if (learned < LESSONS) 1.6f else 14f)) return -1
-    return (0 until sim.size).firstOrNull { if (sim.hand == Piece.BONE) sim.fits(it) else sim.fits(it) && sim.preview(it).isNotEmpty() } ?: -1
+    val free = (0 until sim.size).filter { sim.fits(it) }; if (sim.hand == Piece.BONE) return free.firstOrNull() ?: -1
+    // d'abord une fusion ; au début, sinon, une case à côté d'une pareille : c'est ainsi qu'on en prépare une
+    return free.firstOrNull { sim.preview(it).isNotEmpty() } ?: if (learned >= LESSONS) -1 else free.firstOrNull { c -> sim.near(c).any { sim.at(it) == sim.hand } } ?: free.firstOrNull() ?: -1
 }
 
 /** Le village aux cerbères : l'accueil, la partie, la fin. */
@@ -131,9 +133,11 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     DisposableEffect(Unit) { GameMusic.playRes(context, R.raw.gz_lofi); onDispose { sounds.release(); GameMusic.stop() } }
 
     val sim = table.sim
-    fun keep() { ChildData.put("village_${sim.side}" to if (sim.over) null else sim.save()) }
+    // (toujours la partie du moment, [table] : la boucle d'images garde ces fonctions telles qu'elles étaient à l'ouverture de l'écran)
+    fun keep() { val sim = table.sim; ChildData.put("village_${sim.side}" to if (sim.over) null else sim.save()) }
     /** La partie est finie, ou l'enfant en recommence une : ce qu'il a gagné est gagné. */
     fun finish(show: Boolean) {
+        val sim = table.sim
         val board = HighScores.Games.VILLAGE + sim.side; val old = HighScores.best(board); val record = sim.score >= 30 && HighScores.record(board, sim.score); val coins = Rewards.village(sim.score)
         Settings.addCoins(coins); ChildData.put("village_${sim.side}" to null); if (show) result = VillageResult(sim.score, max(old, sim.score), record && old > 0, coins, sim.finest)
     }
@@ -146,7 +150,7 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val now = clock.floatValue; if (cell < 0 || ending) return
         if (now - table.began < table.show.ready) table.settle()
         val e = table.play(cell, now); if (e.isEmpty()) { sounds.no(); return }
-        turn++; idle = now; keep(); if (sim.over) ending = true
+        turn++; idle = now; keep(); if (table.sim.over) ending = true
         if (learned < LESSONS && e.any { it is Ev.Merge }) { learned++; ChildData.put("village_learned" to learned) }
         val best = e.filterIsInstance<Ev.Merge>().maxOfOrNull { it.piece }
         if (best != null && best >= Piece.HOUSE) mascot.act(if (best >= Piece.MANOR) Mascot.Act.CHEER else Mascot.Act.CLAP) else if (e.any { it is Ev.Sleep }) mascot.tickle(0.8f)
