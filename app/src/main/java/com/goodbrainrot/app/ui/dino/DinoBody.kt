@@ -47,6 +47,8 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     var earBack = 0f; var flap = 0f; var dash = 1f
     /** Rappelé quand un pied se pose : x, z, force. */
     var onStep: (Float, Float, Float) -> Unit = { _, _, _ -> }
+    /** De combien le sol est plus haut, là (un tapis) ; null : il est plat. */
+    var under: ((Float, Float) -> Float)? = null
 
     // ---- état
     var x = 0f; var z = 0f; var yaw = 0f; var speed = 0f; private set
@@ -75,6 +77,9 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
         x = px; z = pz; yaw = deg; wantYaw = deg; speed = 0f; wantSpeed = 0f; turn = 0f; gait = 0f
         for (f in feet) { home(f, 0f, u); f.x = u[0]; f.y = 0f; f.z = u[2]; f.yaw = deg; f.pitch = 0f; f.step = -1f }
     }
+
+    /** À l'arrêt, tout de suite. */
+    fun halt() { speed = 0f; wantSpeed = 0f; turn = 0f }
 
     /** Où ce pied devrait être, si le corps se trouvait [ahead] secondes plus loin. */
     private fun home(f: Foot, ahead: Float, out: FloatArray) {
@@ -258,7 +263,7 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
     private fun leg(i: Int) {
         val f = feet[i]; val r = if (f.front) plan.front else plan.rear; val s = if (f.left) 1f else -1f; val body = if (f.front) chest else hips; val bp = if (f.front) chestPivot else hipPivot
         // le pied
-        M4.id(c); M4.move(c, f.x, f.y + hop, f.z); M4.ry(c, f.yaw + s * (4f + 10f * lie)); M4.rx(c, f.pitch); M4.size(c, size); u[0] = r[2][0] * s; u[1] = 0f; u[2] = r[2][2]
+        M4.id(c); M4.move(c, f.x, f.y + hop + (under?.invoke(f.x, f.z) ?: 0f), f.z); M4.ry(c, f.yaw + s * (4f + 10f * lie)); M4.rx(c, f.pitch); M4.size(c, size); u[0] = r[2][0] * s; u[1] = 0f; u[2] = r[2][2]
         if (loose > 0f) {
             // la patte suit le corps : tendue dans le bond, repliée sur le dos
             val fr = if (f.front) 1f else -1f; val cu = curlS.x; M4.copy(body, a); M4.move(a, r[2][0] * s * (1f + 0.12f * cu) - bp[0], leap * 0.07f + cu * (0.085f + 0.022f * sin(t * 8f + i * 1.9f)) - bp[1], r[2][2] + fr * (0.17f * leap - 0.02f * cu) + cu * 0.035f * sin(t * 6.3f + i * 2.4f) - bp[2])

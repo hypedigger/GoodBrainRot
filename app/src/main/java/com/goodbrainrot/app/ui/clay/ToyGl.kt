@@ -9,6 +9,7 @@ import com.goodbrainrot.app.ui.PacedGlView
 import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotDraw
 import com.goodbrainrot.app.ui.mascot.MascotEgl
+import com.goodbrainrot.app.ui.mascot.MascotGeo
 import com.goodbrainrot.app.ui.mascot.MascotGl
 import com.goodbrainrot.app.ui.mascot.MascotMesh
 import com.goodbrainrot.app.ui.mascot.MascotMeshes
@@ -31,6 +32,8 @@ internal class Toy(val name: String, val make: () -> MascotMesh) {
     internal fun build(): MascotMesh { val m = make(); val lo = floatArrayOf(1e3f, 1e3f, 1e3f); val hi = floatArrayOf(-1e3f, -1e3f, -1e3f)
         for (i in m.v.indices step MascotMesh.STRIDE) for (k in 0..2) { lo[k] = min(lo[k], m.v[i + k]); hi[k] = max(hi[k], m.v[i + k]) }
         box = floatArrayOf(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]); return m }
+    /** Le même en environ quatre fois moins de triangles, pour les vues d'ensemble ([ToyDraw.coarse]). */
+    val small: Toy by lazy { Toy("${name}_s") { MascotGeo.thin(ToyMeshes.keep(this)) } }
 }
 
 /** Les maillages des jouets, modelés une seule fois, hors du fil de l'interface. */
@@ -39,6 +42,8 @@ internal object ToyMeshes {
     private val asked = ConcurrentHashMap.newKeySet<String>()
     private val workers = Executors.newFixedThreadPool(2) { r -> Thread(r, "toy-mesh").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
     fun ready(name: String): MascotMesh? = ready[name]
+    /** Le maillage d'un jouet, tout de suite (hors du fil de l'interface). */
+    internal fun keep(t: Toy): MascotMesh = ready[t.name] ?: t.build().also { ready[t.name] = it }
     fun has(t: Toy): Boolean {
         if (ready.containsKey(t.name)) return true
         if (asked.add(t.name)) workers.execute { try { ready[t.name] = t.build() } catch (e: Throwable) { Log.w("Toy", "mesh ${t.name}", e) } }
@@ -56,8 +61,15 @@ internal interface ToySink : MascotSink {
     fun sharp(): Boolean
     /** Ne dessine plus que dans ce cadre (parts de la vue, depuis le haut à gauche), comme par une fenêtre ; (0, 0, 1, 1) : partout. La profondeur y repart de zéro. */
     fun window(left: Float, top: Float, right: Float, bottom: Float) {}
+    /** Un animal à poil est-il sculpté ? Son dessin, dans la pose [bones], avec [layers] couches de poils (programme [FUR], déjà réglé). */
+    fun has(f: Fur): Boolean = false
+    fun fur(f: Fur, bones: FloatArray, face: FloatArray, layers: Int, alpha: Float) {}
 
-    companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7 }
+    companion object { const val TOY = 3; const val DECAL = 4; const val BACK = 5; const val SPRITE = 6; const val CLEAR = 7
+        /** Une vitre ou de l'eau : un rectangle, voir [ToyShaders.PANE_FRAG]. */
+        const val PANE = 8
+        /** Un animal à poil, voir [FurShaders]. */
+        const val FUR = 9 }
 }
 
 /** Une scène, sans rien savoir d'OpenGL. */
@@ -87,8 +99,10 @@ internal class ToyDraw {
         s.program(kind); s.mat("uVP", vp); s.vec("uEye", eye[0], eye[1], eye[2]); s.vec("uAlpha", 1f); s.vec("uTint", 1f, 1f, 1f, 0f)
         s.vec("uPat", 0f); s.vec("uHot", 0f); s.vec("uRoomH", 0f); s.vec("uLampA", 0f); s.vec("uLampB", 0f); s.vec("uLampC", 0f)
     }
-    fun toy(s: ToySink, t: Toy, pal: FloatArray): Boolean {
-        if (!s.has(t)) return false
+    /** Vue de loin : les jouets allégés ([Toy.small]) ; l'autre finesse les remplace tant qu'elle seule est prête. */
+    var coarse = false
+    fun toy(s: ToySink, toy: Toy, pal: FloatArray): Boolean {
+        val a = if (coarse) toy.small else toy; val t = if (s.has(a)) a else { val b = if (coarse) toy else toy.small; if (b.box != null && s.has(b)) b else return false }
         s.mat("uM", m); s.vec("uInv", 1f / (sx * sx), 1f / (sy * sy), 1f / (sz * sz)); s.palette(pal); s.draw(t.name); return true
     }
     /** Ombre (ou lumière si [add]) de demi-côtés [a] × [c], aux bords flous de [soft]. */
@@ -166,10 +180,13 @@ internal class ToyGl : MascotGl(), ToySink {
 
     override fun programs() = super.programs() + listOf(
         Triple(ToySink.TOY, ToyShaders.VERT, ToyShaders.FRAG), Triple(ToySink.DECAL, ToyShaders.DECAL_VERT, ToyShaders.DECAL_FRAG),
-        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG)
+        Triple(ToySink.BACK, ToyShaders.BACK_VERT, ToyShaders.BACK_FRAG), Triple(ToySink.SPRITE, ToyShaders.SPRITE_VERT, ToyShaders.SPRITE_FRAG), Triple(ToySink.PANE, ToyShaders.PANE_VERT, ToyShaders.PANE_FRAG), Triple(ToySink.FUR, FurShaders.VERT, FurShaders.FRAG)
     )
     override fun same(kind: Int) = if (kind == ToySink.CLEAR) ToySink.TOY else kind
-    override fun create() { super.create(); quads = 0; buf = null }
+    override fun create() { super.create(); quads = 0; buf = null; furs.clear() }
+    private val furs = FurGl()
+    override fun has(f: Fur) = f.ready()
+    override fun fur(f: Fur, bones: FloatArray, face: FloatArray, layers: Int, alpha: Float) { unbind(); furs.draw(f, bones, face, layers, alpha) { place(it) } }
     override fun mesh(name: String): MascotMesh? = ToyMeshes.ready(name) ?: super.mesh(name)
     override fun has(t: Toy) = ToyMeshes.has(t)
     override fun ready(c: Mascot, fine: Boolean) = super<MascotGl>.ready(c, fine)
@@ -186,7 +203,7 @@ internal class ToyGl : MascotGl(), ToySink {
     override fun state(kind: Int) {
         if (kind < ToySink.TOY) { super.state(kind); return }
         if (kind == ToySink.BACK) GLES20.glDisable(GLES20.GL_DEPTH_TEST) else GLES20.glEnable(GLES20.GL_DEPTH_TEST)
-        GLES20.glDepthMask(kind == ToySink.TOY)
+        GLES20.glDepthMask(kind == ToySink.TOY || kind == ToySink.FUR)
         if (kind == ToySink.DECAL) { GLES20.glEnable(GLES20.GL_POLYGON_OFFSET_FILL); GLES20.glPolygonOffset(-2f, -4f) } else GLES20.glDisable(GLES20.GL_POLYGON_OFFSET_FILL)
     }
 
