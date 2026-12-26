@@ -86,9 +86,11 @@ void main() {
   // au ras de l'eau, le bois et la pierre sont mouillés
   float wet = smoothstep(1.1, 0.05, vP.y - uClip.z + (t.r - 0.5) * 0.6); col *= mix(1.0, 0.45, wet); gloss = mix(gloss, 0.7, wet * 0.8);
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.25, dif, sp); vec3 c;
+  // ce que l'enfant doit lire (la voie, les obstacles) reste clair même au fond d'une galerie
+  float lift = max(-vM.z, 0.0); if (lift > 0.0) dif += vec3(1.0, 0.80, 0.56) * lift * (0.45 + 0.55 * clamp(dot(n, v) * 0.6 + 0.4, 0.0, 1.0)) * mix(ao, 1.0, 0.4) * (1.3 - 0.9 * env(vP).y);
   if (vL > 9.5) { vec3 r = reflect(-v, n); float up = smoothstep(-0.3, 0.8, r.y); c = base * (dif * 0.55 + mix(vec3(0.05, 0.03, 0.015), vec3(0.62, 0.47, 0.27), up * up)) * (0.5 + 0.7 * t.r) + sp * base * 1.8 + base * 0.05; }
   else c = col * dif + sp * 0.10 * mix(0.4, 1.0, t.r);
-  float nv = clamp(dot(n, v), 0.0, 1.0); c += uSkyC * pow(1.0 - nv, 4.0) * 0.35 * ao * (0.2 + gloss); c += base * vM.x * 5.0; c += vec3(1.0, 0.80, 0.50) * vM.z * 0.6;
+  float nv = clamp(dot(n, v), 0.0, 1.0); c += uSkyC * pow(1.0 - nv, 4.0) * 0.35 * ao * (0.2 + gloss); c += base * vM.x * 5.0; c += vec3(1.0, 0.80, 0.50) * max(vM.z, 0.0) * 0.6;
   o = leave(fog(c, vP), 1.0);
 }
 """

@@ -31,11 +31,11 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
     private val rock = RunRock(path).also { it.ranks = ranks }; private val ranks = ranks; private val shot = RunShot(); private val lamps = ArrayList<Float>(); private val glows = ArrayList<Float>(); private val p = FloatArray(3); private var salt = 0
     private fun r(): Float = rnd(salt++, seed); private fun r(a: Float, b: Float) = a + (b - a) * r()
     private fun piece(s: Float): Piece { var i = pieces.size - 1; while (i > 0 && pieces[i].at > s) i--; return pieces[i] }
-    private fun put(k: Kind, s: Float, x: Float, y: Float, size: Float = 1f, turn: Float = 0f, stretch: Float = 1f, ax: Float = 0f, az: Float = 0f) {
+    private fun put(k: Kind, s: Float, x: Float, y: Float, size: Float = 1f, turn: Float = 0f, stretch: Float = 1f, ax: Float = 0f, az: Float = 0f, glow: Float = 0f) {
         path.point(s, x, y, p); val h = (-path.angle(s) + turn) / 2f; val c = cs(h); val sn1 = sn(h)
         // tour autour de y, puis bascule autour de x ou de z
         val a = ax / 2f; val b = az / 2f; val ca = cs(a) * cs(b); val qx = sn(a) * cs(b); val qz = cs(a) * sn(b); val qy = -sn(a) * sn(b)
-        shot.put(k, p[0], p[1], p[2], size, c * qx + sn1 * qz, c * qy + sn1 * ca, c * qz - sn1 * qx, c * ca - sn1 * qy, stretch = stretch, phase = r())
+        shot.put(k, p[0], p[1], p[2], size, c * qx + sn1 * qz, c * qy + sn1 * ca, c * qz - sn1 * qx, c * ca - sn1 * qy, stretch = stretch, phase = r(), glow = glow)
     }
     private fun lamp(s: Float, x: Float, y: Float, reach: Float, cr: Float, cg: Float, cb: Float) { path.point(s, x, y, p); for (v in floatArrayOf(p[0], p[1], p[2], reach, cr, cg, cb)) lamps += v }
     private fun glow(kind: Int, s: Float, x: Float, y: Float, size: Float, rgb: Int, a: Float, wide: Float = 1f, angle: Float = 0f) { path.point(s, x, y, p); for (v in floatArrayOf(kind.toFloat(), p[0], p[1], p[2], size, rgb.toFloat(), a, wide, angle, r())) glows += v }
@@ -46,8 +46,8 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
     fun dress(index: Int): RunSet {
         salt = index * 7919; shot.clear(); lamps.clear(); glows.clear(); val from = index * RunRock.LEN; val to = from + RunRock.LEN; val slice = rock.slice(from); fun gap(s: Float, m: Float) = ranks.any { it.gap > 0f && s > it.at - m && s < it.end + m }
         // la voie
-        var s = floor(from / 0.56f + 1f) * 0.56f; while (s < to) { if (!gap(s, 0.12f)) put(RunProps.sleepers[(r() * 3f).toInt().coerceIn(0, 2)], s, r(-0.07f, 0.07f), r(-0.012f, 0.006f), turn = r(-0.045f, 0.045f), az = r(-0.008f, 0.008f)); s += 0.56f }
-        for (k in ranks) if (k.gap > 0f) { if (k.at >= from && k.at < to) put(RunProps.broken, k.at, 0f, 0f); if (k.end >= from && k.end < to) put(RunProps.broken, k.end, 0f, 0f, turn = PIF) }
+        var s = floor(from / 0.56f + 1f) * 0.56f; while (s < to) { if (!gap(s, 0.12f)) put(RunProps.sleepers[(r() * 3f).toInt().coerceIn(0, 2)], s, r(-0.07f, 0.07f), r(-0.012f, 0.006f), turn = r(-0.045f, 0.045f), az = r(-0.008f, 0.008f), glow = VOIE); s += 0.56f }
+        for (k in ranks) if (k.gap > 0f) { if (k.at >= from && k.at < to) put(RunProps.broken, k.at, 0f, 0f, glow = 2f * VOIE); if (k.end >= from && k.end < to) put(RunProps.broken, k.end, 0f, 0f, turn = PIF, glow = 2f * VOIE) }
         s = from; while (s < to) { val f = piece(s); when (f.place) { Place.LEDGE -> ledge(s, f); Place.VIADUCT -> viaduct(s, f); Place.GALLERY -> gallery(s, f); Place.TURN -> Unit }; s += 1f }
         for (t in pieces) if (t.place == Place.TURN && t.at >= from && t.at < to) turn(t)
         val kinds = shot.kind.copyOf(shot.ni); val inst = shot.inst.copyOf(shot.ni * RunShot.INST); return RunSet(index, slice, shot.ni, kinds, inst, lamps.toFloatArray(), glows.toFloatArray())
@@ -90,6 +90,10 @@ internal class RunDresser(private val path: RunPath, private val pieces: List<Pi
     private fun gapNear(s: Float) = ranks.any { it.gap > 0f && s > it.at - 0.8f && s < it.end + 0.8f }
 }
 
+/** La clarté ajoutée à la voie et aux obstacles, pour les lire d'un coup d'œil même en plein jour. */
+private const val VOIE = -0.34f
+private const val LISIBLE = -0.62f
+
 internal class RunStage(val sim: RunSim, private val worker: Executor, private val drop: (RunSlice) -> Unit = {}) {
     val shot = RunShot(); val hero = RunHero(Mascot(7).also { it.costume = Costume.EXPLORER }); val dino = DinoPose()
     private val sets = ConcurrentHashMap<Int, RunSet>(); private val asked = HashSet<Int>(); private val path = sim.path; private val p = FloatArray(3); private val q = FloatArray(3); private var t = 0f
@@ -112,6 +116,9 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     val step get() = dino.step != 0 && sim.running
     val ahead get() = dAhead
     fun ready(): Boolean { val c = floor(sim.s / RunRock.LEN).toInt(); return (c - 1..c + 5).all { sets.containsKey(it) } }
+
+    /** Le héros est déjà à sa taille quand le rideau se lève. */
+    init { repeat(60) { hero.update(1f / 60f, 0f, false, 0f, false, false, 0f, 0f) } }
 
     fun frame(dt: Float, aspect: Float) {
         t += dt; val f = shot; f.clear(); f.time = t; f.sway = t; prepare(); val s = sim.s + sim.ahead; val tall = step01(1.3f, 0.7f, aspect); if (sim.running) intro += dt
@@ -158,9 +165,9 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
             o = 0; while (o < e.glows.size) { val g = e.glows; f.spark(g[o].toInt(), g[o + 1], g[o + 2], g[o + 3], g[o + 4], g[o + 5].toInt(), g[o + 6], g[o + 8], g[o + 7], g[o + 9]); o += 10 } }
         // ce qui barre la route
         for (k in sim.course.ranks) { if (k.at < s - 8f || k.at > s + 95f || k.gap > 0f) continue; path.point(k.at, 0f, 0f, p); val yw = -path.angle(k.at); val x = p[0]; val z = p[2]
-            if (k.high) { f.put(RunProps.barrier, x, 0f, z, 1f, yw); f.put(RunProps.lantern, x, 1.04f + 0.02f, z, 0.62f, yw + 0.3f); f.light(x, 1.4f, z, 6.5f, 4.0f, 1.9f, 0.6f); f.spark(RunShot.FLAME, x, 1.26f, z, 0.07f, 0xFFFFFF, 1f); f.spark(RunShot.HALO, x, 1.26f, z, 0.9f, 0xFF9A40, 0.42f) } else if (k.low) { f.put(RunProps.logs, x, 0f, z, 1f, yw) }
-            else for (l in 0..2) when (k.lanes[l]) { Bar.FULL -> if (l == 1) { f.put(RunProps.cart, x, 0f, z, 1f, yw) } else { path.point(k.at, (l - 1) * 1.5f, 0f, p); f.put(RunProps.boulders[k.seed % 3], p[0], 0.42f, p[2], 0.92f, yw + k.seed, stretch = 1.35f); path.point(k.at + 0.4f, (l - 1) * 1.95f, 0f, p); f.put(RunProps.boulders[(k.seed + 1) % 3], p[0], 0.15f, p[2], 0.45f, yw + 2f * k.seed) }
-                Bar.LOW -> { path.point(k.at, (l - 1) * 1.4f, 0f, p); f.put(RunProps.boulders[(k.seed + 2) % 3], p[0], 0.12f, p[2], 0.55f, yw + k.seed) } } }
+            if (k.high) { f.put(RunProps.barrier, x, 0f, z, 1f, yw, glow = LISIBLE); f.put(RunProps.lantern, x, 1.04f + 0.02f, z, 0.62f, yw + 0.3f); f.light(x, 1.4f, z, 6.5f, 4.0f, 1.9f, 0.6f); f.spark(RunShot.FLAME, x, 1.26f, z, 0.07f, 0xFFFFFF, 1f); f.spark(RunShot.HALO, x, 1.26f, z, 0.9f, 0xFF9A40, 0.42f) } else if (k.low) { f.put(RunProps.logs, x, 0f, z, 1f, yw, glow = 1.9f * LISIBLE) }
+            else for (l in 0..2) when (k.lanes[l]) { Bar.FULL -> if (l == 1) { f.put(RunProps.cart, x, 0f, z, 1f, yw, glow = LISIBLE) } else { path.point(k.at, (l - 1) * 1.5f, 0f, p); f.put(RunProps.boulders[k.seed % 3], p[0], 0.42f, p[2], 0.92f, yw + k.seed, stretch = 1.35f, glow = LISIBLE); path.point(k.at + 0.4f, (l - 1) * 1.95f, 0f, p); f.put(RunProps.boulders[(k.seed + 1) % 3], p[0], 0.15f, p[2], 0.45f, yw + 2f * k.seed, glow = LISIBLE) }
+                Bar.LOW -> { path.point(k.at, (l - 1) * 1.4f, 0f, p); f.put(RunProps.boulders[(k.seed + 2) % 3], p[0], 0.12f, p[2], 0.55f, yw + k.seed, glow = LISIBLE) } } }
         for (n in sim.course.nuggets) { if (n.at < s - 2.2f || n.at > s + 70f) continue; if (n.got >= 0f) continue; path.point(n.at, n.lane * RunCourse.LANE, n.y, p); val a = t * 2.4f + n.at * 0.5f; f.put(RunProps.nugget, p[0], p[1] + 0.05f * sn(t * 3f + n.at), p[2], 1.05f, a); f.spark(RunShot.HALO, p[0], p[1], p[2], 0.55f, 0xFFA63C, 0.10f); val g = sn(t * 2.1f + n.at * 1.7f); if (g > 0.86f) f.spark(RunShot.STAR, p[0] + 0.08f, p[1] + 0.10f, p[2], 0.20f * (g - 0.86f) / 0.14f, 0xFFE6A8, 0.8f) }
         // lucioles et poussière dans l'air
         for (i in 0 until 46) { val u = rnd(i, 3) * 60f; val a = s - 4f + Math.floorMod((u * 10f - s * 10f).toInt(), 600) / 10f; path.point(max(0f, a), (rnd(i, 4) - 0.5f) * 13f + sn(t * 0.4f + i), 0.4f + 4.5f * rnd(i, 5) + 0.4f * sn(t * 0.7f + i * 2f), p); f.spark(RunShot.DOT, p[0], p[1], p[2], 0.022f + 0.018f * rnd(i, 6), if (i % 3 == 0) 0x8FF0E0 else 0xFFCB8A, (0.35f + 0.35f * sn(t * 1.7f + i * 1.3f)) * step01(a.let { 0f }, 1f, 1f)) }
@@ -183,7 +190,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         val far0 = lerp(9f, 8.5f, tall); val tight = step01(0.30f, 1.15f, abs(path.angle(s + far0) - path.angle(s - back))); val far = lerp(far0, lerp(3.4f, 2.0f, tall), tight); val dip = 1.35f + (high - 1.35f) * (1f - (back + far) / (back + far0)); path.point(s + far, cs1 * lerp(0.75f, 1f, tight) + sd * lerp(0.9f, 0.95f, tall) * open, dip + cy * 0.7f, q); f.look[0] = q[0] + jx * 0.4f; f.look[1] = q[1] + jy * 0.4f; f.look[2] = q[2]
         val bend = path.angle(s + 9f) - path.angle(s); cx += (bend.coerceIn(-0.8f, 0.8f) * 0.07f - cx) * (1f - exp(-dt * 4f)); f.roll = cx; f.fov = lerp(47f, 63f, tall) + 5f * (sim.speed / 14f).coerceIn(0f, 1f) + (if (aspect < 0.5f) 2f else 0f)
         // au départ : face à eux deux, puis la caméra passe derrière
-        val k = 1f - step01(1.3f, 3.1f, intro); if (k > 0f) { val turn = k * 2.75f; val rad = lerp(back, lerp(5.6f, 6.6f, tall), k); val a = yaw + turn * sign(sd); path.point(s, 0f, 0f, p); val ex = p[0] - sn(a) * rad; val ez = p[2] + cs(a) * rad; val h = lerp(high, 1.5f, k); f.eye[0] = lerp(f.eye[0], ex, step01(0f, 0.25f, k)); f.eye[1] = lerp(f.eye[1], h, k); f.eye[2] = lerp(f.eye[2], ez, step01(0f, 0.25f, k)); path.point(s - 2.6f * k, dSide * 0.40f * k * k, lerp(1.35f, 2.15f, k), q); val w = step01(0f, 0.5f, k); for (i in 0..2) f.look[i] = lerp(f.look[i], q[i], w); f.fov = lerp(f.fov, lerp(48f, 66f, tall), k) }
+        val k = 1f - step01(1.3f, 3.1f, intro); if (k > 0f) { val turn = k * 2.75f; val rad = lerp(back, lerp(5.6f, 7.9f, tall), k); val a = yaw + turn * sign(sd); path.point(s, 0f, 0f, p); val ex = p[0] - sn(a) * rad; val ez = p[2] + cs(a) * rad; val h = lerp(high, 1.5f, k); f.eye[0] = lerp(f.eye[0], ex, step01(0f, 0.25f, k)); f.eye[1] = lerp(f.eye[1], h, k); f.eye[2] = lerp(f.eye[2], ez, step01(0f, 0.25f, k)); path.point(s - 2.6f * k, dSide * 0.40f * k * k, lerp(1.35f, 2.15f, k), q); path.point(s, 0f, 0f, p); val both = 0.47f * step01(0.10f, 0.40f, k); q[0] = lerp(q[0], lerp(p[0], dino.x, both), tall); q[2] = lerp(q[2], lerp(p[2], dino.z, both), tall); val w = step01(0f, lerp(0.5f, 0.26f, tall), k); for (i in 0..2) f.look[i] = lerp(f.look[i], q[i], w); f.fov = lerp(f.fov, lerp(48f, 66f, tall), k) }
     }
     private fun lights(f: RunShot, s: Float, yaw: Float) {
         val op = step01(6f, 13f, path.form(max(0f, s), RunPath.H)); val a = path.angle(max(0f, s + 2f)); val rx = cs(a); val rz = sn(a); val bx = -sn(a); val bz = cs(a); val sd = -sideOf(sim.course.pieceAt(max(0f, s)))
