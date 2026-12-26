@@ -64,6 +64,11 @@ class Mascot(seed: Long = System.nanoTime()) {
     /** Elle porte quelque chose devant elle, des deux mains (0 à 1). */
     @Volatile var carry = 0f
 
+    /** L'œuf de Pâques de l'accueil : verte, recousue, les bras devant elle. */
+    @Volatile var undead = false
+        set(v) { if (field != v) { field = v; synchronized(this) { vel[SQUASH] -= 5.5f; wobble = 0.05f; if (v) act(Act.SPIN) else act(Act.CHEER) } } }
+    internal var zombie = 0f; private set
+
     /** Dit [text] en bougeant les lèvres ; faux si elle doit se taire. */
     fun say(text: String): Boolean = voice?.say(text) == true
 
@@ -156,6 +161,8 @@ class Mascot(seed: Long = System.nanoTime()) {
         breathe(m, dt)
         idle(m, t)
         moodPose(m, t)
+        zombie += ((if (undead) 1f else 0f) - zombie) * (1f - exp(-dt * 5f)); if (zombie < 0.004f && !undead) zombie = 0f
+        if (zombie > 0f) shamble(t, zombie)
         actPose(dt)
         attend(dt)
         speak(dt)
@@ -242,6 +249,15 @@ class Mascot(seed: Long = System.nanoTime()) {
     /** Un long soupir toutes les sept secondes ; une tête qui tombe puis se redresse. */
     private fun sigh(t: Float): Float { val c = t % 7f; return if (c < 1.6f) sin(c / 1.6f * PI.toFloat()) else 0f }
     private fun nod(t: Float): Float { val c = t % 5.5f; return if (c < 2.6f) MascotGeo.smooth(c / 2.6f) else MascotGeo.smooth(1f - (c - 2.6f) / 0.25f) }
+
+    /** La démarche du zombie, sur place : les bras tendus, les mains qui pendent, le corps qui tangue. */
+    private fun shamble(t: Float, w: Float) {
+        val s = sin(t * 1.9f)
+        for (k in SIDES) arm(k, 0.70f, 0.06f + 0.07f * sin(t * 1.9f + (if (k > 0) 0.9f else 0f)), 1.22f, 0.02f, -0.62f, 0.55f, w)
+        tgt[ROLL] += 0.085f * s * w; tgt[LEAN] += 0.09f * s * w; tgt[YAW] += 0.06f * sin(t * 0.95f) * w; tgt[PITCH] += 0.05f * w
+        mix(M_OPEN, 0.40f + 0.12f * sin(t * 1.3f), w); mix(M_SMILE, 0.45f, w); mix(M_WIDE, 0.175f, w); mix(CHEEK, 0.15f, w)
+        mix(BROW_L, 0.09f, w); mix(BROW_R, -0.01f, w); mix(BROW_TL, 0.25f, w); mix(BROW_TR, -0.10f, w)
+    }
 
     private fun actPose(dt: Float) {
         val a = act ?: return

@@ -81,7 +81,7 @@ fun OptionsScreen(initialTab: String, onOpenCredits: () -> Unit, onOpenParents: 
         title = stringResource(R.string.options), onBack = onBack, iconRes = R.drawable.ic_gear, scrollKey = tab, left = 1,
         header = { SettingsTabs(TABS.map { stringResource(it.labelRes) }, selectedTab) { selectedTab = it } },
         cards = when (tab) {
-            OptionsTab.GENERAL -> listOf({ BabySheet() }, { ParentsSheet(onOpenParents) }, { LanguageSheet() }, { AboutSheet(onOpenCredits) })
+            OptionsTab.GENERAL -> listOf({ BabySheet() }, { ParentsSheet(onOpenParents) }, { ImageSheet() }, { LanguageSheet() }, { AboutSheet(onOpenCredits) })
             OptionsTab.QUIZ -> listOf({ QuizLevelSheet() }, { QuizDisplaySheet() }, { QuizCountSheet() })
             else -> listOf({ SheetTitle(stringResource(R.string.trophies_title), R.drawable.ic_trophy); GameRecords() }, { ResetSheet() })
         }
@@ -125,6 +125,25 @@ private fun LanguageSheet() {
         }
     }
 
+}
+
+/** La finesse de l'image des jeux en 3D. */
+@Composable
+private fun ImageSheet() {
+    SheetTitle(stringResource(R.string.image_title))
+    val now = Settings.imageQuality.intValue
+    listOf(Triple(Quality.LIGHT, R.string.image_light, R.string.image_light_hint), Triple(Quality.NORMAL, R.string.image_normal, R.string.image_normal_hint), Triple(Quality.FINE, R.string.image_fine, R.string.image_fine_hint)).forEach { (q, name, hint) ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = now == q, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = { Settings.setImageQuality(q) }).padding(vertical = 4.dp)
+        ) {
+            RadioButton(selected = now == q, onClick = null)
+            Column(Modifier.padding(start = 8.dp)) {
+                Text(stringResource(name), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(hint), fontSize = 13.sp, lineHeight = 17.sp)
+            }
+        }
+    }
 }
 
 /** L'espace parents : temps de jeu, suivi, limites. */

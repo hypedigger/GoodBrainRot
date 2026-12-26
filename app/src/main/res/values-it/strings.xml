@@ -125,7 +125,7 @@
 
     <string name="hub_music">Musica</string>
     <string name="hub_guess">Riconosci</string>
-    <string name="hub_devine">Indovina</string>
+    <string name="hub_devine">Impara</string>
     <string name="hub_listen">Scopri</string>
     <string name="hub_games">Giochi</string>
     <string name="hub_create">Crea</string>
@@ -768,4 +768,11 @@
     <string name="vroum_3d_rainbow">L\'isola arcobaleno</string>
     <string name="vroum_3d_night">La notte delle lanterne</string>
     <string name="vroum_3d_sunset">Le cime del tramonto</string>
+    <string name="image_title">Qualità dell’immagine</string>
+    <string name="image_light">Leggera</string>
+    <string name="image_light_hint">Un po’ meno dettagli ed effetti, per un tablet lento.</string>
+    <string name="image_normal">Normale</string>
+    <string name="image_normal_hint">Ogni gioco si adatta al dispositivo.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Tutto al massimo, per un dispositivo potente.</string>
 </resources>

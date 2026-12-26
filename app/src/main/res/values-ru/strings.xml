@@ -125,7 +125,7 @@
 
     <string name="hub_music">Музыка</string>
     <string name="hub_guess">Узнавай</string>
-    <string name="hub_devine">Угадай</string>
+    <string name="hub_devine">Учись</string>
     <string name="hub_listen">Открывай</string>
     <string name="hub_games">Игры</string>
     <string name="hub_create">Твори</string>
@@ -769,4 +769,11 @@
     <string name="vroum_3d_rainbow">Радужный остров</string>
     <string name="vroum_3d_night">Ночь фонариков</string>
     <string name="vroum_3d_sunset">Закатные вершины</string>
+    <string name="image_title">Качество изображения</string>
+    <string name="image_light">Лёгкое</string>
+    <string name="image_light_hint">Чуть меньше деталей и эффектов, для медленного планшета.</string>
+    <string name="image_normal">Обычное</string>
+    <string name="image_normal_hint">Каждая игра подстраивается под устройство.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Всё на максимум, для мощного устройства.</string>
 </resources>
