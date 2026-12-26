@@ -112,7 +112,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
         Triple(Routes.SLING, R.string.activity_sling, R.drawable.ic_sling) to (sling.first == 0),
-        Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0),
+        Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0 && Routes.DRAGON !in records),
         Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
         Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
         Triple(Routes.HUB_GUESS, R.string.tab_quiz, R.drawable.ic_hub_recognize) to quizzes.isEmpty()
@@ -160,7 +160,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.DRAGON to R.string.activity_dragon, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -181,10 +181,11 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         if (boat.second > 0) ValueRow(stringResource(R.string.trophies_starfish), "${boat.second}") { quizStar(center, size.width * 0.42f, true) }
                     }
                 }
-                if (wings.first > 0) item {
+                if (wings.first > 0 || Routes.DRAGON in records) item {
                     Shelf(31, stringResource(R.string.activity_dragon), { TrophyIcon(R.drawable.ic_dragon) }, onPlay = { onOpenActivity(Routes.DRAGON) }) {
                         ValueRow(stringResource(R.string.sling_stars), "${wings.first} / ${3 * WingBook.LEVELS}") { quizStar(center, size.width * 0.42f, true) }
                         if (wings.second > 0) ValueRow(stringResource(R.string.wing_medals), "${wings.second} / ${2 * WingBook.LEVELS}") { trophyCup() }
+                        for (r in records[Routes.DRAGON].orEmpty()) RecordRow(r)
                     }
                 }
                 if (sling.first > 0) item {
