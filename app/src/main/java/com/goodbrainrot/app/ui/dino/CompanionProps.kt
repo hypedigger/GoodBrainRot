@@ -86,10 +86,10 @@ internal fun meal(b: MB, s: Species, n: Int) {
         }
         Species.BAN -> { // un grand verre de lait, avec sa paille
             val glass = rgb(0xDDEFF2); val milk = rgb(0xFFFBF0); val coral = rgb(0xEE6B55); val linen = rgb(0xFFF1D6); val top = floatArrayOf(-0.100f, -0.030f, 0.055f, 0.130f)[n]
-            b.mat(0.10f) { b.paint(milk); b.drum(0f, -0.115f, 0f, 0.083f, top + 0.115f, 0.010f, 36) }
-            b.mat(0.75f) { b.paint(glass); b.drum(0f, -0.150f, 0f, 0.096f, 0.036f, 0.012f, 36); b.lathe(floatArrayOf(0.165f, 0.172f, 0.180f, 0.172f, 0.165f), floatArrayOf(0.088f, 0.086f, 0.092f, 0.099f, 0.097f), 36)
-                // le verre lui-même : quelques reflets, pour voir le lait au travers
-                for (a in floatArrayOf(0.5f, 1.1f, 2.7f, 3.9f, 5.2f)) b.tube(sin(a) * 0.092f, -0.12f, cos(a) * 0.092f, sin(a) * 0.092f, 0.165f, cos(a) * 0.092f, 0.0045f, 0.0045f, 6) }
+            b.mat(0.45f) { b.paint(glass); b.drum(0f, -0.150f, 0f, 0.092f, 0.040f, 0.012f, 40)
+                // le lait d'abord, puis le verre vide au-dessus, d'un bleu très pâle
+                b.lathe(floatArrayOf(-0.115f, -0.112f, top - 0.004f, top), floatArrayOf(0.086f, 0.090f, 0.094f, 0.094f), 40, null, { _, _ -> b.paint(milk) })
+                b.lathe(floatArrayOf(top, top + 0.003f, 0.150f, 0.156f, 0.156f, 0.150f, 0.146f), floatArrayOf(0.094f, 0.095f, 0.098f, 0.096f, 0.088f, 0.085f, 0f), 40, null, { _, v -> b.paintMix(glass, milk, if (v > 0.75f) 0.35f else 0f) }) }
             b.mat(0.12f) { for (k in 0..9) { b.paint(if (k % 2 == 0) coral else linen); val u0 = k / 10f; val u1 = (k + 1) / 10f; b.tube(-0.045f + 0.10f * u0, -0.10f + 0.42f * u0, 0f, -0.045f + 0.10f * u1, -0.10f + 0.42f * u1, 0f, 0.0125f, 0.0125f, 10) } }
         }
         else -> { // un pilon bien doré, autour de son os

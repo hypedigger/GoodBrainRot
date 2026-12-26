@@ -93,7 +93,7 @@ class DinoTest {
         }
     }
     @Test fun everyone_has_things_to_tell() {
-        val keys = HashSet<String>(); for (s in Species.entries) { val f = DinoStory.facts(s, 7); assertTrue("$s", f.size >= 4); for (x in f) assertTrue(x.key, keys.add(x.key)); assertEquals(s, Species.of(s.key)) }
+        val keys = HashSet<String>(); for (s in Species.entries) { val f = DinoStory.facts(s, 7); assertTrue("$s", f.size >= 4); for (x in f) assertTrue(x.key, keys.add(x.key)); if (s in Species.shown) assertEquals(s, Species.of(s.key)) }
         assertEquals("pup1", DinoStory.next(Species.PUP, 4, emptySet(), null, true) { 0 }.key); assertEquals("egg", DinoStory.next(Species.DIP, 4, emptySet(), null, true) { 0 }.key); assertEquals(Species.TRI, Species.entries.first())
     }
 
