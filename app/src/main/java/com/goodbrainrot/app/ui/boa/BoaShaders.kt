@@ -33,7 +33,7 @@ float shade(vec3 p, vec3 n) {
   return a;
 }
 /** Ce que le corps du boa cache du ciel au ras du sol : 1 loin de lui. */
-float near(vec3 p) { float k = texture(uNear, (p.xz - uMap.xy) * uMap.zw).r; float d = max(0.0, (1.0 - k) * 1.5 - 0.42); return mix(1.0, smoothstep(-0.25, 0.75, d + p.y * 0.55), 0.72 * smoothstep(0.0, 0.12, k)); }
+float near(vec3 p) { float k = texture(uNear, (p.xz - uMap.xy) * uMap.zw).r; float d = max(0.0, (1.0 - k) * 1.5 - 0.42); return mix(1.0, smoothstep(-0.25, 0.75, d + p.y * 0.9), 0.72 * smoothstep(0.0, 0.12, k)); }
 void light(vec3 p, vec3 g, vec3 n, vec3 v, float ao, float gloss, float wrap, out vec3 dif, out vec3 spec) {
   float up = n.y * 0.5 + 0.5; dif = mix(uGndC, uSkyC, up) * ao; float kl = dot(n, uKey); float gl = dot(g, uKey); float sh = gl > -0.25 ? shade(p, g) : 0.0; float d0 = clamp((kl + wrap) / (1.0 + wrap), 0.0, 1.0);
   vec3 key = uKeyC * d0 * sh * mix(ao, 1.0, 0.60); dif += key; vec3 h = normalize(uKey + v); float pw = mix(6.0, 90.0, gloss); spec = uKeyC * sh * step(0.0, gl) * pow(max(dot(n, h), 0.0), pw) * (0.10 + 1.6 * gloss) * ao;
@@ -73,12 +73,12 @@ void main() {
     vec3 dx = dFdx(vP); vec3 dy = dFdy(vP); vec2 ux = dFdx(vUv); vec2 uy = dFdy(vUv); vec3 px = cross(dy, g); vec3 py = cross(g, dx); vec3 tu = px * ux.x + py * uy.x; vec3 tv = px * ux.y + py * uy.y; float k = max(dot(tu, tu), dot(tv, tv)); if (k > 1e-16) { vec2 b = (t.ba - 0.502) * 2.0; n = normalize(g + (tu * b.x + tv * b.y) * inversesqrt(k) * 0.8); }
 #endif
   }
-  vec3 col = base * (0.36 + 1.28 * t.r); ao *= mix(0.45, 1.0, t.g) * near(vP); 
+  vec3 col = base * (0.36 + 1.28 * t.r); ao *= mix(0.45, 1.0, t.g) * (lay == FRUIT ? mix(0.45, 1.0, smoothstep(0.0, 0.30, vP.y)) : near(vP)); 
   if (lay == ROCK) { // un peu de mousse sur les dessus, de la terre au pied
     float mo = smoothstep(0.60, 0.95, n.y * 0.55 + texture(uTex, vec3(vP.xz * 0.21, MOSS)).r * 0.75) * smoothstep(1.4, 0.2, vP.y); col = mix(col, vec3(0.070, 0.066, 0.022) * (0.5 + t.r), mo * 0.6); col *= mix(0.55, 1.0, smoothstep(0.0, 0.45, vP.y)); }
   if (lay == MOSS) { vec4 q = texture(uTex, vec3(vP.xz * 0.11 + 0.2, MOSS)); col *= mix(vec3(0.50, 0.40, 0.36), vec3(0.86, 0.90, 0.90), smoothstep(0.22, 0.55, q.r)); }
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, lay == MOSS ? 0.30 : 0.08, dif, sp); vec3 c = col * dif + sp * 0.12 * mix(0.4, 1.0, t.r); float nv = clamp(dot(n, v), 0.0, 1.0);
-  if (lay == FRUIT) { c += base * vec3(1.0, 0.55, 0.25) * uKeyC * 0.10 * pow(1.0 - nv, 2.0) + uSkyC * pow(1.0 - nv, 3.0) * 0.30 * ao; }
+  if (lay == FRUIT) { float up = smoothstep(0.02, 0.42, vP.y); c = c * mix(0.42, 1.0, up) + (base * vec3(1.0, 0.55, 0.25) * uKeyC * 0.10 * pow(1.0 - nv, 2.0) + uSkyC * pow(1.0 - nv, 3.0) * 0.20 * ao) * up; }
   c += vec3(1.0, 0.7, 0.3) * vM.z; o = leave(c, 1.0); }
 """)
     fun solidShadowVs() = HEAD + "layout(location = 0) in vec3 aP; layout(location = 5) in vec4 iPos; layout(location = 6) in vec4 iRot; layout(location = 8) in vec3 iFx; uniform float uSway; uniform float uThin; uniform mat4 uVp;\n" + TURN + """
@@ -107,7 +107,7 @@ void main() {
     fun trailVs() = HEAD + "layout(location = 0) in vec4 aQ; layout(location = 1) in vec4 aD; uniform vec4 uMap; out vec4 vD; out float vX; void main() { vD = aD; vX = aQ.z; gl_Position = vec4(((aQ.xy - uMap.xy) * uMap.zw) * 2.0 - 1.0, 0.0, 1.0); }"
     /** En travers : un creux ratissé de fines rides, deux bourrelets. Pente dans le jardin, hauteur, présence. */
     fun trailFs() = HEAD + "in vec4 vD; in float vX; out vec4 o; void main() { float x = vX; float r = abs(x); float s = sign(x); float in1 = smoothstep(0.62, 0.50, r); float w = x * 6.28318 * 5.0; float dh = cos(w) * 0.42 * in1; float berm = exp(-pow((r - 0.72) / 0.11, 2.0)); dh += -s * (r - 0.72) / 0.11 * berm * 0.95; float h = 0.42 + 0.16 * sin(w) * in1 - 0.18 * in1 + 0.42 * berm; float a = smoothstep(1.0, 0.86, r); vec2 sl = vD.xy * clamp(dh, -1.0, 1.0); o = vec4(sl * 0.5 + 0.5, clamp(h, 0.0, 1.0), a * vD.z); }"
-    fun nearVs() = HEAD + "layout(location = 0) in vec2 aQ; layout(location = 1) in vec4 aC; uniform vec4 uMap; out vec2 vQ; flat out float vR; void main() { vQ = aQ; vR = aC.z; gl_Position = vec4(((aC.xy + aQ * 1.5 - uMap.xy) * uMap.zw) * 2.0 - 1.0, 0.0, 1.0); }"
+    fun nearVs() = HEAD + "layout(location = 0) in vec2 aQ; layout(location = 1) in vec4 aC; uniform vec4 uMap; out vec2 vQ; flat out float vR; void main() { vQ = aQ; vR = aC.z; gl_Position = vec4(((aC.xy + aQ * (aC.w > 0.0 ? aC.w : 1.5) - uMap.xy) * uMap.zw) * 2.0 - 1.0, 0.0, 1.0); }"
     fun nearFs() = HEAD + "in vec2 vQ; flat in float vR; out vec4 o; void main() { o = vec4(max(0.0, 1.0 - length(vQ) * 1.0) * vR, 0.0, 0.0, 1.0); }"
 
     // ------------------------------------------------------------------ le boa

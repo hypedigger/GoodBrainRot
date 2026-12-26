@@ -68,11 +68,11 @@ internal object BoaProps {
             for (k in 0 until 4) { val a = k * 1.7f + i; val r = b[o + 3] * 0.8f; call = 0; tube(Loom.curve(3, b[o] * 0.7f, b[o + 1] - 0.18f, b[o + 2] * 0.75f, b[o] + cs(a) * r * 0.5f, b[o + 1] + 0.05f, b[o + 2] + sn(a) * r * 0.5f, b[o] + cs(a) * r, b[o + 1] + 0.12f, b[o + 2] + sn(a) * r), 4) { t -> note(0.035f * (1f - 0.7f * t)) } } }; flex = null
     }
 
-    /** Kaki : quatre lobes à peine marqués, un calice en étoile, un bout de tige. Posé au sol, rayon 0,42. */
+    /** Kaki : trapu, assis sur une large base, quatre lobes à peine marqués, un calice en étoile, un bout de tige. Posé au sol, rayon 0,42. */
     val kaki = Kind("kaki", farAt = 900f) {
-        ink(0xC9601A, BoaTex.FRUIT, 1.1f, 0.20f); val r = 0.42f; val hy = 0.345f
+        ink(0xC9601A, BoaTex.FRUIT, 1.1f, 0.20f); val r = 0.42f; val hy = 0.30f
         dye = { x, y, z, c -> val t = step01(0.55f, 0.02f, y / (2f * hy)); Loom.mix(Loom.mix(c, 0xD27422, step01(0.3f, 0.9f, y / (2f * hy))), 0xB24A14, t * 0.6f) }
-        sheet(40, 26, 2.4f, 1.2f) { u, w, o -> val a = u * 2f * PIF; val p = w * PIF; val lobe = 1f + 0.035f * cs(4f * a) * sn(p); val rr = r * max(0f, sn(p)).pow(0.86f) * lobe; o[0] = sn(a) * rr; o[2] = cs(a) * rr; o[1] = hy - hy * cs(p) - 0.075f * step01(0.72f, 1f, w).pow(1.6f) }
+        sheet(40, 26, 2.4f, 1.2f) { u, w, o -> val a = u * 2f * PIF; val p = w * PIF; val lobe = 1f + 0.035f * cs(4f * a) * sn(p); val rr = r * max(0f, sn(p)).pow(lerp(0.50f, 0.86f, step01(0.15f, 0.55f, w))) * lobe; o[0] = sn(a) * rr; o[2] = cs(a) * rr; o[1] = hy - hy * cs(p) - 0.075f * step01(0.72f, 1f, w).pow(1.6f) }
         dye = null; val top = 2f * hy - 0.055f; ink(0x7D7340, BoaTex.LEAF, 0.6f, 0.05f)
         for (k in 0..3) at(0f, top, 0f, ay = 90f * k + 45f) { dye = { _, _, z, c -> Loom.mix(Loom.mix(0x4F5428, c, step01(0f, 0.12f, z)), 0x6E4A2A, step01(0.15f, 0.27f, z)) }
             sheet(6, 7, 0.24f, 0.3f, both = true) { u, w, o -> val s = u * 2f - 1f; val wd = 0.115f * max(0f, sn(PIF * (0.24f + 0.76f * w))).pow(0.7f); o[0] = s * wd; o[2] = w * 0.27f; o[1] = 0.022f + 0.012f * s * s - 0.040f * w * w + 0.095f * step01(0.70f, 1f, w) } }
