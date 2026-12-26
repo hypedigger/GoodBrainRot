@@ -41,6 +41,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
@@ -326,6 +328,9 @@ fun MenuGrid(
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         rowEntries.forEachIndexed { colIndex, entry ->
                             val index = rowIndex * cols + colIndex
+                            // « Tout mélangé » garde le coin en bas à droite, même quand la dernière rangée n'est pas pleine
+                            val missing = cols - rowEntries.size
+                            if (missing > 0 && index == entries.lastIndex && entry.route == Routes.QUIZ_IMG_MIXED) Spacer(Modifier.width((tileW + gap) * missing - gap))
                             MenuCard(
                                 entry = entry,
                                 color = PastelRainbow[index % PastelRainbow.size],
