@@ -146,12 +146,32 @@ internal class BoatMeshBuilder(capVerts: Int) {
         }
     }
 
+    /** Rocher taillé : une boule cabossée à deux échelles, facettes franches, plus sombre vers le pied. */
+    fun crag(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, seg: Int, seed: Float, r: Float, g: Float, b: Float, r2: Float, g2: Float, b2: Float, split: Float) {
+        val lat = max((seg + 1) / 2, 4); val w = seg + 1
+        val p = FloatArray((lat + 1) * w * 3)
+        for (j in 0..lat) for (i in 0..seg) {
+            val th = j * PI.toFloat() / lat; val ph = (i % seg) * 2f * PI.toFloat() / seg + (if (j % 2 == 0) 0f else PI.toFloat() / seg)
+            val nx = sin(th) * cos(ph); val ny = cos(th); val nz = sin(th) * sin(ph)
+            val k = 0.72f + 0.42f * BoatTrack.noise(nx * 1.6f + seed, nz * 1.6f + ny * 1.3f - seed) + 0.26f * BoatTrack.noise(nx * 4.3f - seed, nz * 4.3f + ny * 3.7f + seed)
+            val o = (j * w + i) * 3; p[o] = cx + nx * rx * k; p[o + 1] = cy + (if (ny > 0.72f) 0.72f + (ny - 0.72f) * 0.45f else ny) * ry * k; p[o + 2] = cz + nz * rz * k
+        }
+        for (j in 0 until (lat * 3 + 3) / 4) for (i in 0 until seg) for (t in 0..1) {
+            val a = (j * w + i) * 3; val c = ((j + 1) * w + i) * 3
+            val o0 = if (t == 0) a else a + 3; val o1 = c + (if (t == 0) 3 else 3); val o2 = if (t == 0) c else a
+            if (j == 0 && t == 1) continue
+            val up = cos(PI.toFloat() * (j + 0.5f) / lat); val low = up < split; val q = 0.86f + 0.28f * BoatTrack.noise(i * 1.3f + seed, j * 1.7f + t)
+            tri(p[o0], p[o0 + 1], p[o0 + 2], p[o1], p[o1 + 1], p[o1 + 2], p[o2], p[o2 + 1], p[o2 + 2], (if (low) r2 else r) * q, (if (low) g2 else g) * q, (if (low) b2 else b) * q)
+        }
+    }
+
     private fun bv(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, u: Float, t: Float, bump: Float, seed: Float, r: Float, g: Float, b: Float) {
         val th = t * PI.toFloat(); val ph = u * 2f * PI.toFloat()
         val nx = sin(th) * cos(ph); val ny = cos(th); val nz = sin(th) * sin(ph)
         var k = 1f
         if (bump > 0f) k += bump * (BoatTrack.noise(nx * 2.1f + seed, nz * 2.1f + ny * 1.7f - seed) - 0.5f) * 2f
-        v(cx + nx * rx * k, cy + ny * ry * k, cz + nz * rz * k, nx, ny, nz, r, g, b)
+        val c = if (bump > 0.12f) 0.80f + 0.40f * BoatTrack.noise(nx * 3.7f + seed, nz * 3.7f + ny * 3.1f + seed) else 1f      // teinte irrégulière : feuillage, pierre
+        v(cx + nx * rx * k, cy + ny * ry * k, cz + nz * rz * k, nx, ny, nz, r * c, g * c, b * c)
     }
 
     /**
@@ -394,7 +414,7 @@ internal object BoatMeshes {
                 val s = 0.7f + 1.3f * rnd.nextFloat()
                 val gr = 0.56f + 0.12f * rnd.nextFloat()
                 b.ax = 0f; b.az = 0f; b.flag = 0f
-                b.ball(x, BoatTrack.groundAt(x, z) + s * 0.25f, z, s * 1.2f, s * 0.8f, s, 8, gr, gr * 0.97f, gr * 0.93f, 0.32f, rnd.nextFloat() * 30f, cut = 0.75f)
+                b.crag(x, BoatTrack.groundAt(x, z) + s * 0.25f, z, s * 1.2f, s * 0.8f, s, 9, rnd.nextFloat() * 30f, gr, gr * 0.96f, gr * 0.90f, gr * 0.7f, gr * 0.68f, gr * 0.66f, -0.2f)
             }
             // cabane de plage et ponton sur les îles assez grandes
             if (rad >= 14f && !home) {
@@ -404,25 +424,27 @@ internal object BoatMeshes {
             }
             k += 4
         }
-        lighthouse(b, isl[0], isl[1])
+        val lagoon = BoatTrack.course === BoatCourses.LAGOON
+        if (lagoon) lighthouse(b, isl[0], isl[1])
         // rochers isolés dans le lagon
-        for (i in 0 until 26) {
+        for (i in 0 until (if (lagoon) 26 else 0)) {
             val x = BoatTrack.mapX0 + 60f + rnd.nextFloat() * (BoatTrack.mapSize - 120f)
             val z = BoatTrack.mapZ0 + 60f + rnd.nextFloat() * (BoatTrack.mapSize - 120f)
             if (BoatTrack.edgeAt(x, z) < 6f) continue
             val h = BoatTrack.groundAt(x, z)
             if (h > -0.3f || h < -2.2f) continue
             val s = 0.9f + 1.4f * rnd.nextFloat(); val gr = 0.54f + 0.1f * rnd.nextFloat()
-            b.ball(x, h + s * 0.7f, z, s * 1.1f, s * 1.3f, s, 8, gr, gr * 0.97f, gr * 0.94f, 0.34f, rnd.nextFloat() * 30f)
+            b.crag(x, h + s * 0.7f, z, s * 1.1f, s * 1.3f, s, 9, rnd.nextFloat() * 30f, gr, gr * 0.96f, gr * 0.90f, gr * 0.7f, gr * 0.68f, gr * 0.66f, -0.2f)
         }
         gate(b)
-        chevrons(b)
+        if (!BoatTrack.course.inland) chevrons(b)
         android.util.Log.i("BoatGl", "scenery: ${shores.buoyCount} buoys, shores $land + islands ${b.count - land} vertices")
         return b
     }
 
     /** Couleur des rochers selon l'endroit : ocre à l'épingle, beige doré à l'arche, gris-bleu clair ailleurs. */
     fun rockColor(x: Float, z: Float, out: FloatArray) {
+        if (BoatTrack.course !== BoatCourses.LAGOON) { val k = BoatTrack.course.look.rock; out[0] = k[0]; out[1] = k[1]; out[2] = k[2]; return }
         val ochre = (1f - smooth(0f, 28f, z)) * smooth(104f, 120f, x)
         val beige = (1f - smooth(16f, 36f, z)) * (1f - smooth(100f, 116f, x))
         out[0] = 0.62f + (0.90f - 0.62f) * ochre + (0.86f - 0.62f) * beige
@@ -431,6 +453,8 @@ internal object BoatMeshes {
     }
 
     private val rc = FloatArray(3)
+    /** Vue d'avion (images de travail) : garde aussi le plateau qu'on ne voit jamais depuis l'eau. */
+    var wholeLand = false
 
     private fun terrain(b: BoatMeshBuilder) {
         val cell = 2.0f
@@ -442,6 +466,7 @@ internal object BoatMeshes {
             val h00 = BoatTrack.groundAt(x0, z0); val h10 = BoatTrack.groundAt(x1, z0)
             val h01 = BoatTrack.groundAt(x0, z1); val h11 = BoatTrack.groundAt(x1, z1)
             if (max(max(h00, h10), max(h01, h11)) < -0.6f) continue
+            if (BoatTrack.course.inland && !wholeLand && (BoatTrack.edgeAt(x0, z0) > 24f || BoatTrack.edgeAt(x1, z1) in 0.2f..4.5f && BoatTrack.edgeAt(x0, z0) in 0.2f..4.5f)) continue      // plateau caché, ou derrière la paroi dessinée à part
             tv2(b, x0, h00, z0); tv2(b, x1, h11, z1); tv2(b, x1, h10, z0)
             tv2(b, x0, h00, z0); tv2(b, x0, h01, z1); tv2(b, x1, h11, z1)
         }
@@ -453,13 +478,16 @@ internal object BoatMeshes {
         val gz = (BoatTrack.groundAt(x, z + e) - BoatTrack.groundAt(x, z - e)) / (2f * e)
         val l = sqrt(gx * gx + 1f + gz * gz)
         val n = BoatTrack.noise(x * 0.35f, z * 0.35f)
-        val grass = smooth(0.85f, 1.5f, h + (n - 0.5f) * 0.5f)
+        val look = BoatTrack.course.look; val ice = BoatTrack.course === BoatCourses.ICE
+        val grass = if (BoatTrack.course.inland) smooth(0.50f, 0.66f, BoatTrack.noise(x * 0.12f, z * 0.12f)) * smooth(2f, 5f, h) else smooth(0.85f, 1.5f, h + (n - 0.5f) * 0.5f)
         val rock = BoatTrack.rockAt(x, z); val mud = BoatTrack.mudAt(x, z)
         val slope = sqrt(gx * gx + gz * gz)
         // la roche affleure sur les pentes des rivages rocheux ; le sable, lui, reste du sable jusqu'à l'eau
-        val steep = smooth(0.95f, 1.6f, slope) * 0.6f * (1f - rock) + rock * smooth(0.35f, 0.75f, slope + (1f - smooth(0.6f, 2.0f, h)) * 0.8f)
-        var r = 0.97f - 0.07f * n; var g = 0.90f - 0.07f * n; var bl = 0.70f - 0.08f * n       // sable
-        r += (0.40f + 0.12f * n - r) * grass; g += (0.74f + 0.08f * n - g) * grass; bl += (0.36f + 0.05f * n - bl) * grass
+        val steep = if (ice) smooth(0.55f, 0.9f, slope + 0.25f * n) * 0.85f else smooth(0.95f, 1.6f, slope) * 0.6f * (1f - rock) + rock * smooth(0.35f, 0.75f, slope + (1f - smooth(0.6f, 2.0f, h)) * 0.8f)
+        // deux échelles de taches : aucune grande surface d'une seule couleur
+        val n2 = BoatTrack.noise(x * 0.09f + 40f, z * 0.09f); val tone = 0.86f + 0.16f * n + 0.14f * n2
+        var r = look.sand[0] * tone; var g = look.sand[1] * tone; var bl = look.sand[2] * tone
+        r += ((look.grass[0] + 0.10f * (n2 - 0.5f)) * tone - r) * grass; g += ((look.grass[1] + 0.05f * (n2 - 0.5f)) * tone - g) * grass; bl += (look.grass[2] * tone - bl) * grass
         r += (0.50f + 0.06f * n - r) * mud * 0.75f; g += (0.56f + 0.08f * n - g) * mud * 0.75f; bl += (0.32f - bl) * mud * 0.75f      // vase et mousse
         rockColor(x, z, rc)
         val band = 0.92f + 0.12f * n + 0.05f * sin(h * 3.2f)
@@ -495,7 +523,7 @@ internal object BoatMeshes {
                 val w0 = 0.62f * sin(PI.toFloat() * (0.12f + 0.88f * s0)); val w1 = 0.62f * sin(PI.toFloat() * (0.12f + 0.88f * s1))
                 val c0x = px + fx * len * s0; val c0z = pz + fz * len * s0
                 val c1x = px + fx * len * s1; val c1z = pz + fz * len * s1
-                val r = 0.24f * gcol; val g = 0.66f * gcol; val bl = 0.30f * gcol
+                val r = 0.30f * gcol; val g = 0.47f * gcol; val bl = 0.18f * gcol
                 for (side in -1..1 step 2) {
                     val sd = side.toFloat()
                     b.quad(c0x, y0, c0z, c1x, y1, c1z, c1x + sx * w1 * sd, y1 - 0.22f * w1 / 0.62f, c1z + sz * w1 * sd,

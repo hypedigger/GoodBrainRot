@@ -11,21 +11,33 @@ internal object BoatShaders {
     private const val PREC = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
 
     /** Ciel procédural : dégradé, soleil et halo. Les nuages s'ajoutent à part (plein écran seulement). */
-    private const val SKY_FN = """
-uniform vec3 uSun;
+    private fun g(v: FloatArray) = BoatLook.glsl(v)
+    private fun g(v: Float) = BoatLook.glsl(v)
+    private fun sky(l: BoatLook) = """
+const vec3 uSun = ${g(l.sun)};
 vec3 gbrSky(vec3 d) {
   float h = max(d.y, 0.0);
-  vec3 c = mix(vec3(0.76, 0.91, 0.98), vec3(0.15, 0.48, 0.92), 1.0 - exp(-h * 3.0));
+  vec3 c = mix(${g(l.skyLow)}, ${g(l.skyHigh)}, 1.0 - exp(-h * 2.6));
   float s = max(dot(d, uSun), 0.0);
-  c += vec3(1.0, 0.92, 0.72) * (pow(s, 14.0) * 0.20 + pow(s, 900.0) * 3.0);
+  c += ${g(l.glow)} * (pow(s, 6.0) * 0.16 + pow(s, 40.0) * 0.18 + smoothstep(0.9990, 0.9996, s) * 1.6);
   return c;
 }
 """
 
-    const val FOG = "vec3(0.76, 0.91, 0.98)"
+    /**
+     * Ombres portées et reflets des berges, lus dans une carte vue de dessus (voir BoatMaps.relief) : L = altitude sous
+     * laquelle on est à l'ombre du soleil, A = hauteur du sol et des arbres. Mètres = valeur * 32 - 2.
+     */
+    private const val SHADE_FN = """
+uniform sampler2D uRelief; uniform vec4 uGMap;
+float gbrLit(vec3 w) {
+  float s = texture2D(uRelief, (w.xz - uGMap.xy) * uGMap.z).r * 32.0 - 2.0;
+  return 1.0 - smoothstep(-0.25, 0.55, s - w.y);
+}
+"""
 
     // ------------------------------------------------------------------ eau
-    fun waterVs(): String = """
+    fun waterVs(l: BoatLook): String = """
 uniform mat4 uVP; uniform vec2 uCamXZ; uniform vec2 uRight; uniform vec2 uFwd; uniform float uTime;
 attribute vec2 aLocal;
 varying vec3 vW; varying vec3 vN; varying float vDist;
@@ -35,19 +47,19 @@ void main() {
   float dist = length(aLocal);
   float fade = 1.0 - smoothstep(150.0, 520.0, dist);
   vec3 n;
-  vec3 d = gbrWave(p, fade, n);
+  vec3 d = gbrWave(p, fade * ${g(l.swell)}, n);
   vW = vec3(p.x + d.x, d.y, p.y + d.z);
   vN = n; vDist = dist;
   gl_Position = uVP * vec4(vW, 1.0);
 }
 """
 
-    val WATER_FS = PREC + """
+    fun waterFs(l: BoatLook, rich: Boolean): String = PREC + (if (rich) "#define RICH\n" else "") + """
 uniform sampler2D uDetail; uniform sampler2D uGround; uniform sampler2D uFoam;
 uniform vec3 uCam; uniform float uTime;
-uniform vec4 uGMap; uniform vec4 uFMap; uniform vec4 uBoat;
+uniform vec4 uFMap; uniform vec4 uBoat[4];
 varying vec3 vW; varying vec3 vN; varying float vDist;
-""" + SKY_FN + """
+""" + sky(l) + SHADE_FN + """
 void main() {
   vec2 p = vW.xz;
   vec4 d1 = texture2D(uDetail, p * 0.085 + uTime * vec2(0.020, 0.011));
@@ -74,15 +86,16 @@ void main() {
 
   // couleur selon la profondeur : turquoise sur le sable, bleu franc dans le chenal, bleu profond au large
   float t = exp(-path * 0.21);
-  vec3 body = mix(vec3(0.01, 0.22, 0.47), vec3(0.00, 0.50, 0.72), smoothstep(0.03, 0.40, t));
-  body = mix(body, vec3(0.12, 0.82, 0.80), smoothstep(0.40, 0.95, t));
+  vec3 body = mix(${g(l.deep)}, ${g(l.mid)}, smoothstep(0.03, 0.40, t));
+  body = mix(body, ${g(l.shallow)}, smoothstep(0.40, 0.95, t));
+  float lit = gbrLit(vec3(vW.x, max(vW.y, 0.0) + 0.1, vW.z));
   // caustiques : deux trames fines qui glissent l'une sur l'autre, on ne garde que leurs croisements
   float ca = min(d2.a, d3.a * 1.3 + 0.12); ca = ca * ca * 2.4;
   // le fond : sable clair, rochers sombres, roche nue au pied des rivages rocheux, massifs de corail sur les récifs et dans le lagon
   vec2 sq = p + N.xz * 0.9;
   float nr = texture2D(uDetail, sq * 0.041 + vec2(0.37, 0.11)).b;
   float nc = texture2D(uDetail, sq * 0.13 + vec2(0.71, 0.53)).b;
-  vec3 sand = vec3(0.98, 0.92, 0.72) * (0.92 + 0.16 * nc);
+  vec3 sand = ${g(l.bottom)} * (0.92 + 0.16 * nc);
   float rock = smoothstep(0.63, 0.70, nr) * (1.0 - smoothstep(-0.6, -0.2, h));
   sand = mix(sand, vec3(0.42, 0.50, 0.46) * (0.75 + 0.5 * nc), rock * 0.85);
   sand = mix(sand, vec3(0.50, 0.55, 0.56) * (0.70 + 0.55 * nc), gm.g * 0.75);
@@ -90,21 +103,33 @@ void main() {
   vec3 cc = mix(vec3(1.0, 0.40, 0.55), vec3(1.0, 0.66, 0.22), smoothstep(0.38, 0.55, nr));
   cc = mix(cc, vec3(0.66, 0.42, 1.0), smoothstep(0.58, 0.72, nr));
   sand = mix(sand, cc * (0.80 + 0.50 * smoothstep(0.60, 0.80, nc)), coral);
-  sand *= 0.80 + 0.90 * ca;
+  sand *= 0.80 + 0.80 * ca * lit * exp(-depth * 0.42);
   float vis = exp(-path * 0.21);
   vec3 refr = mix(body, sand * vec3(0.58, 0.95, 0.92), min(vis * 1.05, 0.90));
-  refr += vec3(0.0, 0.15, 0.13) * smoothstep(-0.15, 0.55, vW.y);     // crêtes traversées par la lumière
+  refr += ${g(l.shallow)} * 0.17 * smoothstep(-0.15, 0.55, vW.y) * lit;     // crêtes traversées par la lumière
 
   vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.03; R = normalize(R);
-  vec3 col = mix(refr, gbrSky(R), fres);
-  float sp = max(dot(R, uSun), 0.0);
-  col += vec3(1.0, 0.96, 0.82) * (pow(sp, 420.0) * 3.6 + pow(sp, 48.0) * 0.22);
+  refr *= mix(vec3(0.50, 0.58, 0.72), vec3(1.0), lit);
+  vec3 rs = gbrSky(R);
+#ifdef RICH
+  // la berge se reflète : deux pas le long du rayon renvoyé, comparés à la hauteur du terrain
+  vec2 rd = R.xz / max(length(R.xz), 0.05); float slope = R.y / max(length(R.xz), 0.05);
+  float h1 = texture2D(uRelief, (p + rd * 5.0 - uGMap.xy) * uGMap.z).a * 32.0 - 2.0;
+  float h2 = texture2D(uRelief, (p + rd * 13.0 - uGMap.xy) * uGMap.z).a * 32.0 - 2.0;
+  float bk = max(smoothstep(-0.6, 1.4, h1 - slope * 5.0), smoothstep(-1.0, 2.2, h2 - slope * 13.0));
+  rs = mix(rs, ${g(l.bank)} * (0.62 + 0.5 * d2.b), bk * 0.86);
+#else
+  float bk = 0.0;
+#endif
+  vec3 col = mix(refr, rs, fres);
+  float sp = max(dot(R, uSun), 0.0) * lit * (1.0 - bk);
+  col += ${g(l.sunCol)} * (pow(sp, 420.0) * 2.4 + pow(sp, 40.0) * 0.16);
   // paillettes : les facettes des vaguelettes qui renvoient le soleil scintillent
   float spark = smoothstep(0.70, 0.84, d3.b * 0.55 + d2.a * 0.30 + d1.b * 0.25);
-  col += vec3(1.0, 0.97, 0.86) * spark * pow(sp, 26.0) * (0.30 + 0.90 * nearK);
+  col += ${g(l.sunCol)} * spark * pow(sp, 26.0) * (0.24 + 0.70 * nearK);
 
-  // ombre du bateau sur l'eau
-  col *= 1.0 - 0.30 * uBoat.z * smoothstep(2.4, 0.7, length(p - uBoat.xy));
+  // ombres des bateaux, décalées à l'opposé du soleil
+  for (int i = 0; i < 4; i++) { vec2 q = p - uBoat[i].xy + uSun.xz * 0.7; col *= 1.0 - 0.36 * uBoat[i].z * smoothstep(2.3, 0.6, length(q)); }
 
   // écume : carte (sillage, gerbes), rivage, moutons sur les crêtes
   vec2 fu = (p - uFMap.xy) * uFMap.z;
@@ -114,13 +139,13 @@ void main() {
   float crest = smoothstep(0.42, 0.72, vW.y) * 0.5;
   float fo = clamp(fm * 1.05 + shore * 0.9 + crest, 0.0, 1.05);
   float pat = d2.b * 0.30 + d3.b * 0.54 + (1.0 - max(d3.a, d2.a * 0.7)) * 0.16;      // dentelle : l'écume suit une trame de cellules
-  col = mix(col, vec3(0.42, 0.86, 0.86), smoothstep(0.03, 0.55, fm) * 0.45);      // eau brassée, laiteuse
+  col = mix(col, ${g(l.shallow)} * 1.05 * (0.6 + 0.4 * lit), smoothstep(0.03, 0.55, fm) * 0.45);      // eau brassée, laiteuse
   float foam = smoothstep(0.0, 0.20, fo - pat * 1.22);
-  vec3 fcol = mix(vec3(0.74, 0.90, 0.96), vec3(1.0), smoothstep(0.0, 0.5, fo - pat * 1.22)) * (0.92 + 0.10 * max(dot(N, uSun), 0.0));
+  vec3 fcol = mix(vec3(0.74, 0.90, 0.96), vec3(1.0), smoothstep(0.0, 0.5, fo - pat * 1.22)) * mix(${g(l.ambHigh)} * 1.12, vec3(0.97, 0.96, 0.93), lit) * (0.92 + 0.10 * max(dot(N, uSun), 0.0));
   col = mix(col, fcol, foam * 0.96);
 
-  float fog = 1.0 - exp(-vDist * 0.0020);
-  col = mix(col, """ + FOG + """, fog);
+  float fog = 1.0 - exp(-vDist * ${g(l.fogK)});
+  col = mix(col, ${g(l.fog)}, fog);
   gl_FragColor = vec4(col, 1.0);
 }
 """
@@ -136,19 +161,19 @@ void main() {
 }
 """
 
-    val SKY_FS = PREC + """
+    fun skyFs(l: BoatLook): String = PREC + """
 uniform sampler2D uDetail; uniform float uTime;
 varying vec3 vDir;
-""" + SKY_FN + """
+""" + sky(l) + """
 void main() {
   vec3 d = normalize(vDir);
   vec3 c = gbrSky(d);
   // nuages : deux couches de bruit projetées sur un plafond
   vec2 uv = d.xz / (max(d.y, 0.0) + 0.16);
-  float n = texture2D(uDetail, uv * 0.075 + uTime * 0.0030).b * 0.66 + texture2D(uDetail, uv * 0.21 - uTime * 0.0021).b * 0.34;
-  float cl = smoothstep(0.57, 0.72, n) * smoothstep(0.02, 0.16, d.y);
+  float n = texture2D(uDetail, uv * vec2(0.10, 0.15) + uTime * 0.0030).b * 0.62 + texture2D(uDetail, uv * vec2(0.31, 0.43) - uTime * 0.0021).b * 0.38;
+  float cl = smoothstep(0.54, 0.74, n) * smoothstep(0.02, 0.16, d.y);
   float lit = smoothstep(0.52, 0.86, n);
-  c = mix(c, mix(vec3(1.0, 0.99, 0.97), vec3(0.80, 0.88, 0.96), lit * 0.55), cl * 0.92);
+  c = mix(c, mix(${g(l.cloud)}, ${g(l.cloudShade)}, lit * 0.62), cl * 0.86);
   gl_FragColor = vec4(c, 1.0);
 }
 """
@@ -157,16 +182,17 @@ void main() {
     fun litVs(): String = """
 uniform mat4 uVP; uniform mat4 uModel; uniform float uTime;
 attribute vec3 aPos; attribute vec4 aNrm; attribute vec3 aCol; attribute vec2 aAnc;      // aNrm.w : comportement / 127
-varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vFall;
 ${BoatWaves.glsl()}
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
   vNrm = (uModel * vec4(aNrm.xyz, 0.0)).xyz;
   float kind = aNrm.w * 127.0;
+  vFall = kind > 3.5 ? 2.0 : (kind > 2.5 ? 1.0 : 0.0);          // 3 : eau qui tombe (cascade), 4 : roche en couches
   if (kind > 0.5 && kind < 1.5) {
     vec3 n; vec3 d = gbrWave(aAnc, 1.0, n);
     w.y += d.y; w.xz += d.xz * 0.6;
-  } else if (kind > 1.5) {
+  } else if (kind > 1.5 && kind < 2.5) {
     float k = max(aPos.y, 0.0) * 0.016;
     w.x += sin(uTime * 1.4 + aAnc.x * 0.37) * k; w.z += cos(uTime * 1.1 + aAnc.y * 0.41) * k;
   }
@@ -175,27 +201,48 @@ void main() {
 }
 """
 
-    val LIT_FS = PREC + """
-uniform vec3 uSun; uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow;
-varying vec3 vCol; varying vec3 vNrm; varying vec3 vW;
+    /**
+     * Matières mates : grain, une lumière chaude qui porte ombre, une lumière de ciel fraîche dans les creux. [uMat].x : part
+     * de satiné (bateaux), .y : pied mouillé près de l'eau.
+     */
+    fun litFs(l: BoatLook): String = PREC + """
+uniform vec3 uCam; uniform vec2 uMat; uniform vec3 uGlow; uniform sampler2D uDetail; uniform float uTime;
+varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vFall;
+const vec3 uSun = ${g(l.sun)};
+""" + SHADE_FN + """
 void main() {
   vec3 n = normalize(vNrm);
   vec3 toCam = uCam - vW;
   float dist = length(toCam);
   vec3 V = toCam / dist;
   if (dot(n, V) < 0.0) n = -n;
-  float d = 0.5 + 0.5 * dot(n, uSun); d = d * sqrt(d);
-  vec3 amb = mix(vec3(0.50, 0.66, 0.70), vec3(0.74, 0.84, 0.96), 0.5 + 0.5 * n.y);
-  vec3 c = vCol * (amb * 0.84 + vec3(1.0, 0.94, 0.82) * d * 0.50);
-  c += vCol * max(dot(n, V), 0.0) * (0.06 + uMat.x * 0.40);
+  vec2 gu = abs(n.y) > 0.6 ? vW.xz : vec2(vW.x + vW.z, vW.y * 1.6);
+  float gr = texture2D(uDetail, gu * 0.17).b * 0.6 + texture2D(uDetail, gu * 0.83).b * 0.4;
+  vec3 al = vCol * (0.80 + 0.40 * mix(gr, 0.5, uMat.x));
+  float alpha = 0.0;
+  if (vFall > 1.5) {                                       // couches de pierre : lits clairs et sombres, joints fins
+    float yy = vW.y + (gr - 0.5) * 0.9;
+    float bd = texture2D(uDetail, vec2(0.31 + gu.x * 0.0021, yy * 0.052)).b * 0.55 + texture2D(uDetail, vec2(0.77 + gu.x * 0.004, yy * 0.17)).b * 0.45;
+    al *= 0.66 + 0.62 * smoothstep(0.36, 0.62, bd);
+  } else if (vFall > 0.5) {                                       // cascade : des filets blancs qui descendent
+    float f = texture2D(uDetail, vec2(gu.x * 0.23, vW.y * 0.045 + uTime * 0.55)).b * 0.6 + texture2D(uDetail, vec2(gu.x * 0.61, vW.y * 0.09 + uTime * 0.95)).b * 0.4;
+    al = mix(vCol * 0.90, vec3(1.0), smoothstep(0.34, 0.62, f)) * 1.15;
+  }
+  float nl = dot(n, uSun);
+  float lit = gbrLit(vW + n * 0.7 + vec3(0.0, 0.3, 0.0));
+  if (vFall > 0.5 && vFall < 1.5) { nl = 0.75; lit = 0.55 + 0.45 * lit; }
+  float d = clamp(nl * 0.85 + 0.15, 0.0, 1.0) * lit;
+  vec3 amb = mix(${g(l.ambLow)}, ${g(l.ambHigh)}, 0.5 + 0.5 * n.y);
+  vec3 c = al * (amb + ${g(l.sunCol)} * d * 0.92);
+  c += al * ${g(l.sunCol)} * pow(1.0 - max(dot(n, V), 0.0), 3.0) * lit * 0.16;        // liseré doux
   vec3 H = normalize(uSun + V);
-  c += vec3(1.0, 0.98, 0.92) * pow(max(dot(n, H), 0.0), 36.0) * uMat.x;
-  c += vec3(0.5, 0.7, 0.8) * pow(1.0 - max(dot(n, V), 0.0), 3.0) * uMat.x * 0.35;
-  c *= 1.0 - 0.28 * uMat.y * smoothstep(0.40, 0.02, vW.y);       // sable mouillé près de l'eau
-  c += uGlow * (0.6 + 0.4 * vCol);                                 // objets lumineux (étoiles de mer, éclair)
-  float fog = 1.0 - exp(-dist * 0.0020);
+  c += ${g(l.sunCol)} * pow(max(dot(n, H), 0.0), 26.0) * uMat.x * 0.34 * lit;
+  c *= 1.0 - 0.30 * uMat.y * smoothstep(0.40, 0.02, vW.y);       // pied mouillé près de l'eau
+  c += uGlow * (0.6 + 0.4 * vCol);
+  c = 1.0 - exp(-c * 1.62);                                   // les hautes lumières s'adoucissent au lieu de brûler
+  float fog = 1.0 - exp(-dist * ${g(l.fogK)});
   // alpha 0 : rien ne transparaît sous l'eau ici (l'eau ne laisse voir que la vie marine, alpha > 0)
-  gl_FragColor = vec4(mix(c, """ + FOG + """, fog), 0.0);
+  gl_FragColor = vec4(mix(c, ${g(l.fog)}, fog), 0.0);
 }
 """
 
@@ -235,8 +282,8 @@ void main() {
      * qui transparaîtra à travers la surface (moins au loin et aux angles rasants, où la surface reflète le ciel).
      * L'eau se mélange ensuite par-dessus selon cet alpha. [uUnder] = 0 : ce qui dépasse de l'eau (baleines), opaque.
      */
-    val SEA_FS = PREC + """
-uniform vec3 uSun; uniform vec3 uCam; uniform float uUnder; uniform float uTime; uniform sampler2D uDetail;
+    fun seaFs(l: BoatLook): String = PREC + """
+const vec3 uSun = ${g(l.sun)}; uniform vec3 uCam; uniform float uUnder; uniform float uTime; uniform sampler2D uDetail;
 varying vec3 vCol; varying vec3 vNrm; varying vec3 vW; varying float vKind;
 void main() {
   vec3 n = normalize(vNrm);
@@ -255,13 +302,13 @@ void main() {
     t *= 1.0 - 0.75 * pow(1.0 - vy, 5.0);                                     // aux angles rasants, la surface reflète
     t *= exp(-max(dist - 18.0, 0.0) * (vKind > 2.5 ? 0.0035 : 0.007));
     c = mix(vec3(dot(c, vec3(0.333))), c, 1.35);                               // couleurs franches (lisibles sous l'eau)
-    vec3 tint = mix(vec3(0.02, 0.30, 0.48), vec3(0.10, 0.60, 0.66), exp(-depth * 0.35));
+    vec3 tint = mix(${g(l.deep)}, ${g(l.mid)}, exp(-depth * 0.35)) * 1.1;
     c = mix(tint, c * vec3(0.95, 1.08, 1.08), 0.45 + 0.55 * exp(-depth * 0.22));
     gl_FragColor = vec4(c, clamp(t, 0.0, 0.86));
   } else {
     if (vW.y < -0.25) discard;
-    float fog = 1.0 - exp(-dist * 0.0020);
-    gl_FragColor = vec4(mix(c, """ + FOG + """, fog), 1.0);
+    float fog = 1.0 - exp(-dist * ${g(l.fogK)});
+    gl_FragColor = vec4(mix(c, ${g(l.fog)}, fog), 1.0);
   }
 }
 """

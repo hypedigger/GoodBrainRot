@@ -38,6 +38,7 @@ internal object BoatTrack {
 
     // --- rivages --------------------------------------------------------------
     const val BEACH = 0; const val REEF = 1; const val ROCK = 2; const val MANGROVE = 3; const val REEDS = 4; const val CLIFF = 5; const val SANDBAR = 6
+    const val CANYON = 7; const val ICE = 8; const val SNOW = 9
 
     // profil de chaque genre : largeur et profondeur du haut-fond, crête du rivage, hauteur et largeur de la terre, roche, corail, vase
     private const val NP = 9
@@ -48,7 +49,10 @@ internal object BoatTrack {
         3.0f, 0.70f, 0.70f, 0.9f, 13f, 0f, 0f, 1f,          // mangrove
         4.0f, 0.60f, 0.75f, 0.9f, 9f, 0f, 0f, 0.45f,        // roselière
         1.4f, 1.20f, 0.50f, 5.0f, 17f, 0.75f, 0f, 0f,       // falaise
-        6.0f, 0.55f, 0.80f, 0.75f, 5f, 0f, 0f, 0f           // banc de sable nu
+        6.0f, 0.55f, 0.80f, 0.75f, 5f, 0f, 0f, 0f,          // banc de sable nu
+        1.3f, 1.40f, 0.60f, 10.0f, 18f, 1f, 0f, 0f,         // haute paroi des gorges
+        1.0f, 1.60f, 0.60f, 3.0f, 14f, 0f, 0f, 0f,          // falaise de glace
+        4.0f, 0.80f, 0.60f, 2.4f, 17f, 0f, 0f, 0f           // berge enneigée
     )
     /** Par rive (0 gauche, 1 droite) : genre, distance axe → ligne d'eau et largeur du haut-fond, à chaque échantillon. */
     lateinit var kind: Array<IntArray>; private set
@@ -210,7 +214,7 @@ internal object BoatTrack {
             else -> crest + (land - crest) * smooth(1.8f, min(lw * 0.6f, 9f), e)
         }
         val back = smooth(lw, lw + 6f, e)
-        return h + (-1.0f - 0.7f * nz - h) * back
+        return h + ((if (course.inland) 8.5f + 2.5f * nz else -1.0f - 0.7f * nz) - h) * back
     }
 
     private fun hyp(a: Float, b: Float) = sqrt(a * a + b * b)
@@ -262,7 +266,8 @@ internal object BoatTrack {
                     rockMap[o] = prof[sd][6][i] * fade; mudMap[o] = prof[sd][8][i] * fade
                     // corail : le récif, et des massifs épars dans le lagon derrière les rivages
                     coralMap[o] = max(prof[sd][7][i] * smooth(-prof[sd][1][i] - 1f, -0.5f, e), 0.8f * (1f - fade))
-                } else { e = 20f; h = -1.0f - 0.7f * nz; coralMap[o] = 0.8f }
+                } else { e = 20f; h = if (course.inland) 8.5f + 2.5f * nz else -1.0f - 0.7f * nz; coralMap[o] = 0.8f }
+                if (course !== BoatCourses.LAGOON) coralMap[o] = 0f
                 edgeMap[o] = e
                 // îles (jamais sur le chenal ni sur son haut-fond)
                 val room = smooth(3f, 12f, e)
@@ -281,7 +286,7 @@ internal object BoatTrack {
                 // le large : fond qui plonge au-delà du lagon
                 val ox = max(max(bx0 - wx, wx - bx1), 0f); val oz = max(max(bz0 - wz, wz - bz1), 0f)
                 val out = smooth(0f, 70f, sqrt(ox * ox + oz * oz))
-                h = h + (-8f - h) * out
+                if (!course.inland) h = h + (-8f - h) * out
                 height[o] = h
             }
         }
