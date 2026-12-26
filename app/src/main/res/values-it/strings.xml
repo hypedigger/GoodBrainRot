@@ -801,4 +801,18 @@
     <string name="image_normal_hint">Ogni gioco si adatta al dispositivo.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Tutto al massimo, per un dispositivo potente.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_words">Il Pappaparole</string>
+    <string name="words_calm">Tranquillo</string>
+    <string name="words_hungry">Affamato</string>
+    <string name="words_calm_note">Prenditi il tuo tempo</string>
+    <string name="words_hungry_note">Nutrilo prima che la pancia sia vuota</string>
+    <string name="words_continue">Continua</string>
+    <string name="words_new">Nuova partita</string>
+    <string name="words_batch">Infornata %1$d</string>
+    <string name="words_wish">BrainRot ha voglia di</string>
+    <string name="words_how">Collega le lettere che si toccano</string>
+    <string name="words_hint">Aiuto</string>
+    <string name="words_shake">Scuoti la teglia</string>
+    <string name="words_eat">Mangia la parola</string>
 </resources>

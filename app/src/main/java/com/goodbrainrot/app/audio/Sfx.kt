@@ -164,6 +164,11 @@ object Sfx {
         "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_open" to R.raw.sfx_mi_open, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
         "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
         "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
+        // Le jeu des mots, à la boulangerie (scripts/make_words_sounds.py), voir WordsSounds
+        "wo_touch_1" to R.raw.sfx_wo_touch_1, "wo_touch_2" to R.raw.sfx_wo_touch_2, "wo_touch_3" to R.raw.sfx_wo_touch_3, "wo_touch_4" to R.raw.sfx_wo_touch_4, "wo_touch_5" to R.raw.sfx_wo_touch_5,
+        "wo_touch_6" to R.raw.sfx_wo_touch_6, "wo_touch_7" to R.raw.sfx_wo_touch_7, "wo_touch_8" to R.raw.sfx_wo_touch_8, "wo_short" to R.raw.sfx_wo_short, "wo_long" to R.raw.sfx_wo_long,
+        "wo_huge" to R.raw.sfx_wo_huge, "wo_land" to R.raw.sfx_wo_land, "wo_chew" to R.raw.sfx_wo_chew, "wo_ember" to R.raw.sfx_wo_ember, "wo_burn" to R.raw.sfx_wo_burn,
+        "wo_ice" to R.raw.sfx_wo_ice, "wo_level" to R.raw.sfx_wo_level, "wo_over" to R.raw.sfx_wo_over, "wo_danger" to R.raw.sfx_wo_danger,
         // Badaboum Pastèque : sa banque à lui (scripts/make_sling_sounds.py), voir SlingMix ; dans l'ordre où l'enfant les entend
         "sl_tap" to R.raw.sfx_sl_tap, "sl_wood_1" to R.raw.sfx_sl_wood_1, "sl_wood_2" to R.raw.sfx_sl_wood_2, "sl_wood_3" to R.raw.sfx_sl_wood_3, "sl_wood_4" to R.raw.sfx_sl_wood_4,
         "sl_wood_5" to R.raw.sfx_sl_wood_5, "sl_wood_6" to R.raw.sfx_sl_wood_6, "sl_beam_1" to R.raw.sfx_sl_beam_1, "sl_beam_2" to R.raw.sfx_sl_beam_2, "sl_beam_3" to R.raw.sfx_sl_beam_3,

@@ -121,6 +121,8 @@ object HighScores {
         const val JELLY_CALM = "jelly_calm"
         /** Drôles d'enquêtes : le plus de phrases lues sans aide dans une affaire. */
         const val SLEUTH = "sleuth"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS)
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS, WORDS, WORDS_HUNGRY)
+        const val WORDS = "words_calm"
+        const val WORDS_HUNGRY = "words_hungry"
     }
 }

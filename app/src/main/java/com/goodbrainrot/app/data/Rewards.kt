@@ -78,6 +78,8 @@ object Rewards {
     fun pinball(score: Int): Int = if (score <= 0) 0 else 10 + (score / 4000).coerceAtMost(50)
     /** Le poisson-lune de la borne d'arcade : une partie d'une à deux minutes. */
     fun puffer(score: Int): Int = if (score <= 0) 0 else 6 + (score / 40).coerceAtMost(44)
+    /** Le jeu des mots : une partie ; un peu le score, surtout les lieux traversés. */
+    fun words(score: Int, places: Int): Int = if (score <= 0) 0 else 10 + (score / 200).coerceAtMost(40) + 15 * places.coerceIn(0, 4)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
     /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */

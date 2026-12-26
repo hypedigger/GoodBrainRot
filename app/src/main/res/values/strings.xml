@@ -810,4 +810,18 @@
     <string name="image_normal_hint">Each game adapts to your device.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Everything at its best, for a powerful device.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_words">The Word Gobbler</string>
+    <string name="words_calm">Relaxed</string>
+    <string name="words_hungry">Hungry</string>
+    <string name="words_calm_note">Take your time</string>
+    <string name="words_hungry_note">Feed him before his belly is empty</string>
+    <string name="words_continue">Continue</string>
+    <string name="words_new">New game</string>
+    <string name="words_batch">Batch %1$d</string>
+    <string name="words_wish">BrainRot fancies</string>
+    <string name="words_how">Link the letters that touch</string>
+    <string name="words_hint">Hint</string>
+    <string name="words_shake">Shake the tray</string>
+    <string name="words_eat">Eat the word</string>
 </resources>
