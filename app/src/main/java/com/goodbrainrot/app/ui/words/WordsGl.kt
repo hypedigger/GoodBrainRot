@@ -161,7 +161,8 @@ internal class WordsRenderer(private val stage: WordsStage, private val art: Wor
             val a = if (l.wide) 1728f / 800f else 800f / 1728f; val s = l.w / l.h; val cu = if (s > a) 0.5f else 0.5f * s / a; val cv = if (s > a) 0.5f * a / s else 0.5f
             picture(back!!, tex[if (l.wide) 3 else 2], -1f, 1f, 1f, -1f, 0.5f - cu, 0.5f - cv, 0.5f + cu, 0.5f + cv, tr, tg, tb, glow)
             val jolt = stage.shake * stage.shake * sin(stage.time * 61f) * 0.10f; val dx = jolt * l.k
-            fun nx(px: Float) = px / l.w * 2f - 1f; fun ny(py: Float) = 1f - py / l.h * 2f
+            fun nx(px: Float) = px / l.w * 2f - 1f
+            fun ny(py: Float) = 1f - py / l.h * 2f
             // la plaque pose une ombre sur le mur
             view(l, dx); paint.clear(); paint.color(0.05f, 0.02f, 0.01f, 0.62f); paint.soft(0.15f, WordsLayout.MID - 0.45f, 6.7f, 9.0f, 0.55f); flush(l, dx)
             picture(tray!!, tex[1], nx(l.tray.x + dx), ny(l.tray.y), nx(l.tray.right + dx), ny(l.tray.bottom), 0f, 0f, 1f, 1f, tr, 0.5f + tg / 2, 0.45f + tb * 0.55f, stage.warm * 0.5f)
