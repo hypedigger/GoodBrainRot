@@ -101,12 +101,19 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
     private var stN = 0; private var stT = 0L; private var born = 0L
     private var sizing: ArrayDeque<() -> Unit>? = null; private var backAt = 0L
 
+    @Volatile private var closed = false
+    private val pool: java.util.concurrent.ExecutorService
+    /** On ne reviendra pas : la préparation en cours s'arrête et les modèles sont rendus. */
+    fun close() { closed = true; pool.shutdownNow(); built = null }
+
     init {
         val jobs = scene.build()
-        val pool = Executors.newFixedThreadPool(3) { r -> Thread(r, "toy-build").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
+        pool = Executors.newFixedThreadPool(3) { r -> Thread(r, "toy-build").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }
         val out = arrayOfNulls<ToyMesh>(jobs.size); val left = java.util.concurrent.atomic.AtomicInteger(jobs.size); val t0 = System.nanoTime()
         fun sculpt() = jobs.forEachIndexed { i, job -> pool.execute {
+            if (closed) return@execute
             try { out[i] = job() } catch (t: Throwable) { Log.e(TAG, "mesh $i", t); failed = true }
+            if (closed) return@execute
             if (left.decrementAndGet() == 0 && !failed) {
                 built = out.map { it!! }
                 Log.i(TAG, "meshes ${jobs.size}, ${out.sumOf { it!!.count } / 3} triangles, ${(System.nanoTime() - t0) / 1_000_000} ms")
@@ -115,7 +122,7 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
             if (left.get() == 0) pool.shutdown()
         } }
         // les jouets d'une visite précédente, sinon on les sculpte
-        pool.execute { val old = cache?.read(jobs.size); if (old == null) sculpt() else { built = old; Log.i(TAG, "meshes from cache, ${(System.nanoTime() - t0) / 1_000_000} ms"); pool.shutdown() } }
+        pool.execute { val old = cache?.read(jobs.size); if (closed) Unit else if (old == null) try { sculpt() } catch (_: java.util.concurrent.RejectedExecutionException) { } else { built = old; Log.i(TAG, "meshes from cache, ${(System.nanoTime() - t0) / 1_000_000} ms"); pool.shutdown() } }
     }
 
     override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { Log.i(TAG, "new graphics context"); sizing = null; ready = false; shown = 0; steps = gfx.begin(); given = false; last = 0L; born = System.nanoTime() }
