@@ -5,6 +5,7 @@ import android.opengl.GLES20
 import android.opengl.Matrix
 import com.goodbrainrot.app.ui.garden.MB
 import com.goodbrainrot.app.ui.garden.SMesh
+import com.goodbrainrot.app.ui.garden.SV
 import com.goodbrainrot.app.ui.garden.sstep
 import com.goodbrainrot.app.ui.toy.ToyProg
 import com.goodbrainrot.app.ui.toy.ToyScene
@@ -300,6 +301,15 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
 
     // ------------------------------------------------------------------ caméra et lumière
     private var lift = 0f
+    /** Le plus haut point du compagnon habillé, coiffe comprise (m) ; et ce que le menu cède pour le montrer entier : un peu plus bas, puis un peu plus loin. */
+    private var peak = 0f; private var peaked: Beast? = null; private var slip = 0f; private var farther = 1f
+    private fun whole(asp: Float, th: Float, dt: Float, d: Float): Float {
+        val b = meBeast ?: return d
+        if (peaked !== b) { var m = 0f; val v = b.mesh.v; for (i in 1 until v.size step SV) m = max(m, v[i]); peak = m * meRig.scaleOf(b); if (peaked == null) slip = -1f; peaked = b }
+        val h = peak - 0.80f; val low = (h / (d * th) + petY - 0.97f).coerceIn(0f, if (asp <= 1f) 0.18f else 0.08f); val far = max(1f, h / (th * (0.97f - petY + low)) / d)
+        if (slip < 0f) { slip = low; farther = far } else { val q = 1f - exp(-dt * 5f); slip += (low - slip) * q; farther += (far - farther) * q }
+        return d * farther
+    }
     private fun view(dt: Float) {
         val asp = viewW.toFloat() / max(1, viewH); val target = if (phase == Phase.PET) 0f else 1f; mix += (target - mix) * (1f - exp(-dt * 3.2f)); val k = sstep(0f, 1f, mix)
         val fov = 36f; val th = tan(Math.toRadians(fov / 2.0)).toFloat()
@@ -315,14 +325,15 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         lift = if (k < 0.05f) aim else lift + (aim - lift) * (1f - exp(-dt * 4f))
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
         val dF = max(1.35f / (th * asp), 1.32f / th) * zoom
-        val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom * (if (meBeast?.look?.kind == Kind.YETI) 1.15f else 1f)      // plus grand et plus large que les autres
+        val dP = whole(asp, th, dt, max(0.98f / (th * asp), 1.05f / th) * petZoom * (if (meBeast?.look?.kind != Kind.YETI) 1f else if (asp > 1f && asp < 1.75f) 1.28f else 1.15f))      // plus grand et plus large que les autres
         val d = dP + (dF - dP) * k; dist = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
         val sx = shake * sin(clock * 71f); val sy = shake * sin(clock * 83f + 1f)
         val tx = focusX * k; val ty = 0.80f + (focusY - 0.80f) * k; val el = 0.075f
-        val sh = (petY * (1f - k) + lift * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = petX * (1f - k + k * rest)
+        val sh = ((petY - slip) * (1f - k) + lift * k); val rest = if (phase == Phase.PARTY && asp > 1f) sstep(1.5f, 2.6f, party) else 0f; val hx = (petX + (if (petX < -0.1f && petX > -0.5f && meBeast?.look?.kind == Kind.YETI) (if (asp < 1.75f) 0.10f else 0.06f) else 0f)) * (1f - k + k * rest)      // écran couché : la place de ce qu'il tient à bout de bras
         val ca = cos(a); val sa = sin(a); val off = -hx * d * th * asp                      // le compagnon se range d'un côté quand le menu occupe l'autre
         camera(tx + off * ca + sa * cos(el) * d + sx * ca, ty + sin(el) * d + sy, ca * cos(el) * d - off * sa, tx + off * ca + sx * 0.5f, ty + sy * 0.5f, -off * sa, fov, 0.4f, 90f, -sh)
+        sight.side = if (phase == Phase.PET && meBeast?.look?.kind == Kind.YETI) (if (asp > 1f) 2.2f else 4f) else 0.8f
         look(1f - 2f * (if (phase == Phase.PET) max(bar, 0.13f) else if (roof <= 0f) 0.18f else roof) - 0.07f)
         light.focusNear = max(d - 2.9f, d * 0.45f); light.focusFar = d + 1.9f + 1.4f * k; light.blurNear = 1.45f / (light.focusNear - d * 0.17f); light.blurFar = 0.16f; light.blurMax = 0.50f      // au-delà, les grands troncs resteraient illisibles
     }
