@@ -78,6 +78,18 @@ class BoatRaceTest {
         }
     }
 
+    /** Chaque circuit se court d'un bout à l'autre, à chaque allure, par un enfant habile comme par un petit ; les caisses y flottent. */
+    @Test fun everyCircuitCanBeRaced() {
+        for (c in BoatCourses.ALL) {
+            BoatTrack.ensure(c); BoatPickups.ensure(); cratesFloatInOpenWater()
+            for (level in BoatRace.PACE_START) for (child in arrayOf(Child.GOOD, Child.BEGINNER)) {
+                val r = play(level, 5L, child).race!!
+                println("${c.id} level $level $child: %.0f s, place ${r.result}, rivals ${r.rivals.joinToString { "%.0f".format(it.finish) }}".format(r.me.finish))
+                assertTrue("${c.id}: tous arrivent", r.all.all { it.finish > 40f })
+            }
+        }
+    }
+
     @Test fun everyRivalFinishesAtEveryLevelAndTheySpreadOut() {
         var closest = 0; val wins = IntArray(3)
         for (level in intArrayOf(0, 3, 6, 10)) for (seed in 1L..4L) {
