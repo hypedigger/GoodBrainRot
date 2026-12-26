@@ -402,10 +402,12 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
         GlossButton(stringResource(R.string.replay), true, lay.replayCx, lay.replayCy, lay.replayW, lay.replayH, anim, T_BUTTONS, onReplay)
         GlossButton(stringResource(R.string.back), false, lay.backCx, lay.backCy, lay.backW, lay.backH, anim, T_BUTTONS + 0.12f, onBack)
         if (hands != null) {
-            // sans toucher l'écran : agiter la main sur « Rejouer »
-            val l = lay.replayCx - lay.replayW / 2f; val t = lay.replayCy - lay.replayH / 2f
-            DisposableEffect(hands, l, t, ox, oy) { hands.key = androidx.compose.ui.geometry.Rect(l + ox, t + oy - lay.replayH * 0.4f, l + ox + lay.replayW, t + oy + lay.replayH); onDispose { hands.key = null } }
-            HandsReplay(hands, (anim.tEnd * 1000f).toLong() + 1600L, Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }.size(with(density) { lay.replayW.toDp() }, with(density) { lay.replayH.toDp() }), onReplay)
+            // sans toucher l'écran : « Rejouer » est tout en bas, hors de portée des mains ; une bulle à leur hauteur fait pareil
+            val free = lay.w - lay.bigCx - lay.bigR; val r = if (lay.land) lay.h * 0.115f else free * 0.45f
+            val cx = if (lay.land) lay.w * 0.93f - r else lay.w - free / 2f; val cy = if (lay.land) lay.h * 0.60f else lay.bigCy
+            DisposableEffect(hands, cx, cy, r, ox, oy) { hands.key = androidx.compose.ui.geometry.Rect(cx + ox - r * 1.15f, cy + oy - r * 1.15f, cx + ox + r * 1.15f, cy + oy + r * 1.15f); onDispose { hands.key = null } }
+            val side = with(density) { (r * 2f).toDp() }
+            HandsReplay(hands, (anim.tEnd * 1000f).toLong() + 1600L, Modifier.offset { IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()) }.size(side), onReplay) { replayIcon(Color(0xFF07294A)) }
         }
         BubbleBackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
     }
