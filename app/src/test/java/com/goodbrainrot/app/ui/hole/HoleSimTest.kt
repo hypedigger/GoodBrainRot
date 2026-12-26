@@ -19,7 +19,7 @@ class HoleSimTest {
         while (!sim.done && sim.time < limit) {
             goalT -= DT
             if (goalT <= 0f || goal < 0 || !sim.world(goal)) { goal = sim.nearest(); goalT = 1.2f; mood = if (rnd.nextFloat() < skill) 0 else 1 + rnd.nextInt(2); if (mood == 1) { sim.inX = rnd.nextFloat() * 2f - 1f; sim.inY = rnd.nextFloat() * 2f - 1f } }
-            if (mood == 0 && goal >= 0) { val dx = sim.o.x[goal] - sim.x; val dz = sim.o.z[goal] - sim.z; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f); val k = minOf(1f, d / (0.5f * sim.r)) * 0.9f; sim.inX = dx / d * k; sim.inY = -dz / d * k } else if (mood == 2) { sim.inX = 0f; sim.inY = 0f }
+            if (mood == 0 && goal >= 0) { val dx = sim.midX(goal) - sim.x; val dz = sim.midZ(goal) - sim.z; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f); val k = minOf(1f, d / (0.5f * sim.r)) * 0.9f; sim.inX = dx / d * k; sim.inY = -dz / d * k } else if (mood == 2) { sim.inX = 0f; sim.inY = 0f }
             sim.step(DT)
             while (true) { val e = sim.poll() ?: break; if (e.type == BallEvent.STEP) at.add(sim.time); if (e.type == BallEvent.QUEST_DONE) quests++ }
             assertTrue("position", sim.x.isFinite() && sim.z.isFinite())
@@ -71,8 +71,9 @@ class HoleSimTest {
     @Test fun aMonumentLyingAcrossTheHoleStillFallsIn() {
         for (t in 0 until HoleTown.COUNT) {
             val sim = HoleSim(HoleTown.of(t)); val i = sim.finalIndex; for (j in 0 until sim.o.n) if (j != i) sim.o.state[j] = BallObjects.DECO
-            val h = HoleKinds.shapes[sim.o.kind[i]].h * sim.o.scale[i]; sim.r = sim.town.radii.last(); sim.rv = sim.r; sim.level = sim.town.steps.size; sim.x = 0f; sim.z = 4f; sim.o.x[i] = h / 2f; sim.o.y[i] = 0.4f * sim.r; sim.o.z[i] = 4f
-            sim.q[i * 4] = 0f; sim.q[i * 4 + 1] = 0f; sim.q[i * 4 + 2] = sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); var s = 0f; while (s < 12f && sim.world(i)) { sim.step(DT); s += DT }
+            val h = HoleKinds.shapes[sim.o.kind[i]].h * sim.o.scale[i]; sim.r = sim.town.radii.last(); sim.rv = sim.r; sim.level = sim.town.steps.size; val side = if (sim.o.x[i] > 0f) 1f else -1f; sim.o.y[i] = 0.4f * sim.r
+            sim.q[i * 4] = 0f; sim.q[i * 4 + 1] = 0f; sim.q[i * 4 + 2] = side * sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); sim.x = sim.o.x[i] - side * h / 2f; sim.z = sim.o.z[i]      // (couché vers le milieu du lieu, le trou dessous)
+            var s = 0f; while (s < 12f && sim.world(i)) { sim.step(DT); s += DT }
             println("monument $t lying: $s s"); assertTrue("monument $t stays across the hole", !sim.world(i))
         }
     }

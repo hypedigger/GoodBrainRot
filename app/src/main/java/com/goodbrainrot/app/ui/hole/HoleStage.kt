@@ -119,7 +119,7 @@ internal class HoleStage {
         // le chemin de lumière vers ce qu'on peut avaler
         hintT -= dt; val i = sim.hint
         if (i >= 0 && hintT <= 0f && !(scene?.show ?: true)) {
-            hintT = 0.09f; val dx = sim.o.x[i] - sim.x; val dz = sim.o.z[i] - sim.z; val d = sqrt(dx * dx + dz * dz); val k = (clock * 0.9f) % 1f; val a = sim.rv * 1.2f + (d - sim.rv * 1.2f) * k
+            hintT = 0.09f; val dx = sim.midX(i) - sim.x; val dz = sim.midZ(i) - sim.z; val d = sqrt(dx * dx + dz * dz); val k = (clock * 0.9f) % 1f; val a = sim.rv * 1.2f + (d - sim.rv * 1.2f) * k
             if (d > sim.rv) fx.add(BallFx.GLOW, sim.x + dx / d * a, sim.rv * (0.15f + 0.5f * sin(k * PI_F)), sim.z + dz / d * a, 0f, 0f, 0f, 0.8f, sim.rv * 0.17f, sim.rv * 0.04f, 0xFFD65A, 0.9f, 0f, 0f)
         }
     }
