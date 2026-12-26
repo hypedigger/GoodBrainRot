@@ -85,9 +85,9 @@ internal class Duel(private val s: WingSim, val foe: Foe, val ring: Ring) {
     private val p = FloatArray(3)
     /** La lanterne à portée de souffle, devant ou sur le côté. */
     fun aim(): Target? { var best: Target? = null; var bv = 0f; if (rise < 0.8f) return null; for (l in lamps) { if (l.done) continue; val v = bears(l); if (v > bv) { bv = v; best = l } }; return best }
-    private fun bears(l: Target): Float { val ex = l.x - s.x; val ey = l.y - s.y; val et = l.t - s.t; val d = sqrt(ex * ex + ey * ey + et * et); val far = if (s.band == 0) 85f else if (s.band == 1) 74f else 64f; if (d > far) return 0f; val h = s.heading(s.r); val f = (ex * sin(h) + et * cos(h)) / d; val need = if (s.band == 0) -0.05f else if (s.band == 1) 0.12f else 0.26f; return if (f < need) 0f else 1f + (far - d) / far + f * 0.4f }
+    private fun bears(l: Target): Float { val ex = l.x - s.x; val ey = l.y - s.y; val et = l.t - s.t; val d = sqrt(ex * ex + ey * ey + et * et); val far = if (s.band == 0) 85f else if (s.band == 1) 76f else 70f; if (d > far) return 0f; val h = s.heading(s.r); val f = (ex * sin(h) + et * cos(h)) / d; val need = if (s.band == 0) -0.05f else if (s.band == 1) 0.12f else 0.16f; return if (f < need) 0f else 1f + (far - d) / far + f * 0.4f }
     /** Le feu souffle : la lanterne visée chauffe, puis s'allume. */
-    fun warm(l: Target, dt: Float) { l.heat += dt; if (l.heat < (if (s.band == 2) 0.30f else 0.18f) + sqrt((l.x - s.x) * (l.x - s.x) + (l.t - s.t) * (l.t - s.t)) / 95f) return; l.done = true; lit++; s.earn(POINTS); s.tell(WingEvent.LAMP, lit.toFloat() / lamps.size); if (lit == lamps.size) { calm = true; s.earn(GRAND); s.tell(WingEvent.SOOTHED) } }
+    fun warm(l: Target, dt: Float) { l.heat += dt; if (l.heat < (if (s.band == 2) 0.30f else 0.18f) + sqrt((l.x - s.x) * (l.x - s.x) + (l.t - s.t) * (l.t - s.t)) / 95f) return; l.done = true; lit++; s.earn(if (s.active) POINTS else POINTS / 3); s.tell(WingEvent.LAMP, lit.toFloat() / lamps.size); if (lit == lamps.size) { calm = true; s.earn(GRAND); s.tell(WingEvent.SOOTHED) } }
 }
 
 /** Ce que chaque créature porte et comment on la contourne. */
@@ -154,7 +154,7 @@ internal class Rival(private val s: WingSim, val look: Int) {
     /** L'enfant est devant. */
     val beaten: Boolean get() = mood == Mood.BEHIND || (mood == Mood.AWAY && won)
     var won = false; private set
-    private val lead = when (s.band) { 0 -> 15f; 1 -> 21f; else -> 26f }; private val take = when (s.band) { 0 -> 0f; 1 -> 0.34f; else -> 0.55f }
+    private val lead = when (s.band) { 0 -> 15f; 1 -> 21f; else -> 24f }; private val take = when (s.band) { 0 -> 0f; 1 -> 0.34f; else -> 0.55f }
 
     fun step(dt: Float) {
         since += dt; push = max(0f, push - dt); fire = max(0f, fire - dt * 1.6f)
@@ -164,7 +164,7 @@ internal class Rival(private val s: WingSim, val look: Int) {
             Mood.WAIT -> { r = s.r - 30f; if (s.time > 7.5f) { mood = Mood.COMING; side = if (s.ox > 0f) -1f else 1f }; return }
             Mood.COMING -> { speed = approach(speed, s.speed + 13f, 2.5f, dt); if (gap > 3f) { mood = Mood.AHEAD; tired = 0f; since = 0f; s.tell(WingEvent.PASSED) } }
             Mood.AHEAD -> { // il garde son avance, mais se fatigue : les petits finissent toujours par le doubler
-                tired += dt * (if (s.band == 0) 0.75f else if (s.band == 1) 0.30f else 0.10f); val want = lead - tired; speed = approach(speed, s.base + ((want - gap) * 0.35f).coerceIn(-5f, 7f) + (if (push > 0f) 6f else 0f), 2.2f, dt)
+                tired += dt * (if (s.band == 0) 0.75f else if (s.band == 1) 0.30f else 0.24f); val want = lead - tired; speed = approach(speed, s.base + ((want - gap) * 0.35f).coerceIn(-5f, 7f) + (if (push > 0f) 6f else 0f), 2.2f, dt)
                 if (gap < -3f) { mood = Mood.BEHIND; passes++; since = 0f; left = (if (s.band == 2) 6f else 8.5f) + 3f * chance(passes, s.seedOf); s.earn(15); s.surge(1.3f); s.tell(WingEvent.OVERTAKE) } }
             Mood.BEHIND -> { left -= dt; speed = approach(speed, s.speed + ((-27f - gap) * 0.5f).coerceIn(-9f, 9f), 2.5f, dt); if (left < 0f && s.r < stop - 220f) { mood = Mood.COMING; side = if (s.ox > 0f) -1f else 1f } }
         }
