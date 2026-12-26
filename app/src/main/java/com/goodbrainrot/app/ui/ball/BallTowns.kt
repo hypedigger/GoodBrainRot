@@ -165,8 +165,8 @@ internal class SunnyTown(seed: Int) : BallTown(
         garden("marble button candy ladybug die eraser star", 120, "apple block duckling cup strawberry mushroom snail butterfly cherry mouse pencil heart icecream", 56, "football book drum flowerpot hedgehog gift xylophone guitar watermelon", 44, "hen cone dog rabbit cat teddy tulip sunflower daisy watermelon", 9)
         rare(0, "piano balloons penguin", 9f, 17f, ok = land)
         // un peu de tout partout : la ville vit
-        along("lamp", 26, 0.75f, 6.2f); sow(22, "tree roundtree", 0f, 0f, 21f, 62f, 0.1f, 0.8f, 1.15f, lawn); sow(34, "barrel crate mailbox hydrant bicycle bush motorbike bush bench crate", 0f, 0f, 9f, 60f, 0.2f)
-        sow(60, "football hen cat apple flowerpot dog tulip cone rabbit gift", 0f, 0f, 9f, 60f, 0.2f, 1f, 1.3f); sow(24, "tulip daisy sunflower", 0f, 0f, 21f, 61f, 0.2f, 1f, 1.4f, lawn)
+        along("lamp", 22, 0.75f, 6.2f); sow(16, "tree roundtree", 0f, 0f, 21f, 62f, 0.1f, 0.8f, 1.15f, lawn); sow(26, "barrel crate mailbox hydrant bicycle bush motorbike bush bench crate", 0f, 0f, 9f, 60f, 0.2f)
+        sow(42, "football hen cat apple flowerpot dog tulip cone rabbit gift", 0f, 0f, 9f, 60f, 0.2f, 1f, 1.3f); sow(14, "tulip daisy sunflower", 0f, 0f, 21f, 61f, 0.2f, 1f, 1.4f, lawn)
         atLeast("sheep", 14); atLeast("cow", 8); atLeast("hen", 8); atLeast("apple", 8); atLeast("tree", 8, 0.9f, lawn); houses(4, "house", 1.3f, 0.94f, 2)
     }
 }

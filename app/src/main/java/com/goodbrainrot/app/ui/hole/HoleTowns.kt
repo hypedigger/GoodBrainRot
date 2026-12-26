@@ -223,7 +223,7 @@ internal class FarmTown(seed: Int) : HoleTown(
         sow(6, "bush roundtree", startX, startZ, 6.4f, 10f, 0.1f, 0.6f, 0.75f, lawn)
         garden("ladybug marble button candy star", 72, "apple mushroom duckling snail strawberry mouse butterfly daisy cherry tulip", 60, "pumpkin hen flowerpot watermelon hedgehog lantern football rabbit", 40, "hen rabbit cat dog watermelon sunflower pumpkin lantern", 9, 0.78f)
         rare(0, "piano balloons clown", 7f, 13f, ok = land)
-        sow(30, "tree roundtree tree", 0f, 0f, 9f, 44f, 0.1f, 0.8f, 1.12f, lawn); sow(40, "barrel crate bush barrel bicycle bench crate", 0f, 2f, 7f, 42f, 0.15f); sow(44, "hen pumpkin dog cat watermelon rabbit flowerpot", 0f, 0f, 9f, 42f, 0.15f, 1f, 1.35f)
+        sow(22, "tree roundtree tree", 0f, 0f, 9f, 44f, 0.1f, 0.8f, 1.12f, lawn); sow(28, "barrel crate bush barrel bicycle bench crate", 0f, 2f, 7f, 42f, 0.15f); sow(30, "hen pumpkin dog cat watermelon rabbit flowerpot", 0f, 0f, 9f, 42f, 0.15f, 1f, 1.35f)
         atLeast("pig", 10); atLeast("cow", 12); atLeast("tractor", 6); atLeast("tree", 14, 0.95f, lawn); atLeast("pumpkin", 14); atLeast("hay", 8, 1.05f, lawn)
     }
 }
