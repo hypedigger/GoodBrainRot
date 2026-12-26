@@ -137,8 +137,8 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val k = keys.firstOrNull { it.midi == midi } ?: return; k.down = 1f; k.glow = 1f; started = true
         useR = if (abs(k.x) < 0.13f) !useR else k.x > 0f; if (useR) { strikeR = 1f; kr = k.x } else { strikeL = 1f; kl = k.x }
         world(k.x, k.y + 0.05f, 0.16f, q); val wi = whiteIndex(midi).let { if (it < 0) whiteIndex(midi - 1) else it }; val c = rainbowNoteColor(wi)
-        // la note s'envole, de la couleur de sa touche
-        part(NOTE, q[0], q[1] + 0.03f, q[2] + 0.05f, 0.092f, (if (k.x < 0f) -1f else 1f) * rf(0.42f, 0.58f), rf(0.42f, 0.58f), 0.10f, 1.8f, -0.10f, 0.35f, c.red, c.green, c.blue).also { it.floor = false; it.spin = rf(1.5f, 2.6f) * (if (k.x < 0f) -1f else 1f); it.rot = 0f }
+        // la note s’envole, de la couleur de sa touche ; debout elle s’éteint avant le visage du renard ou du chat
+        part(NOTE, q[0], q[1] + 0.03f, q[2] + 0.05f, 0.092f, (if (k.x < 0f) -1f else 1f) * at(rf(0.24f, 0.34f), rf(0.42f, 0.58f)), rf(0.42f, 0.58f), 0.10f, at(1.15f, 1.8f), -0.10f, 0.35f, c.red, c.green, c.blue).also { it.floor = false; it.spin = rf(1.5f, 2.6f) * (if (k.x < 0f) -1f else 1f); it.rot = 0f }
         glow(q[0], q[1], q[2] + 0.04f, 0.26f, c.red, c.green, c.blue, 0f, 0.05f, 0f, 0.38f)
         for (n in 0 until 3) glow(q[0], q[1], q[2], rf(0.03f, 0.05f), 0.5f + c.red * 0.5f, 0.5f + c.green * 0.5f, 0.4f + c.blue * 0.5f, rf(-0.35f, 0.35f), rf(0.4f, 0.8f), rf(0f, 0.3f), rf(0.5f, 0.9f))
     }
@@ -241,7 +241,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private fun drums() {
         val x = at(0.74f, 1.27f); val y = at(0.92f, 0.17f); val z = at(-1.42f, -0.62f); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, LOWER, z - 0.12f); Matrix.scaleM(m, 0, 1.02f, y - LOWER, 0.86f); put(sliceMs[0], m, 0.2f)
         Matrix.setIdentityM(km, 0); Matrix.translateM(km, 0, x, y, z); val kick = att[Drum.KICK.ordinal]; val s = 0.335f
-        kit(0f, s + 0.012f, 0.02f, kickM, 90f); System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, s + 0.012f, 0.384f); val ks = 1f + 0.02f * kick; Matrix.scaleM(m, 0, ks, ks, 1f + 1.4f * kick * cos(clock * 70f)); put(kickHeadM, m, 0.2f)
+        kit(0f, s + 0.012f, 0.02f, kickM, 90f); System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, s + 0.012f, 0.384f); val ks = 1f + 0.02f * kick; Matrix.scaleM(m, 0, ks, ks, 1f + 0.6f * kick * cos(clock * 70f)); put(kickHeadM, m, 0.2f)
         kit(-0.165f, 0.690f, 0.12f, tomAM, 14f, 5f); kit(0.175f, 0.690f, 0.12f, tomBM, 14f, -5f); kit(-0.47f, 0.05f, 0.02f, floorTomM); kit(SNAREX, 0.420f, SNAREZ, snareM, 6f); kit(0f, 0f, 0f, rackM); kit(0f, 0f, -0.56f, stoolM)
         val hat = max(att[Drum.HAT.ordinal], att[Drum.SHAKER.ordinal]); val crash = att[Drum.CRASH.ordinal]
         for (k in 0..1) kit(HATX, 0.655f + k * (0.026f + 0.020f * (1f - hat)), HATZ, hatM, if (k == 0) 180f else 4f * hat * sin(clock * 50f)); crashV += -crashSw * dt * 120f; crashV *= exp(-dt * 2.2f); crashSw = (crashSw + crashV * dt * 6f).coerceIn(-22f, 22f); kit(CRASHX, 0.985f, CRASHZ, crashM, 12f + crashSw)
