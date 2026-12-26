@@ -68,6 +68,8 @@ object Rewards {
     fun hole(things: Int, counted: Int): Int = 40 + (things / 6).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Mine de rien : une descente ; surtout les galeries finies, un peu le score. */
     fun mine(score: Int, galleries: Int): Int = 10 + (score / 150).coerceAtMost(40) + 20 * galleries.coerceAtMost(4)
+    /** Le jeu des mots : une partie ; un peu le score, surtout les lieux traversés. */
+    fun words(score: Int, places: Int): Int = if (score <= 0) 0 else 10 + (score / 200).coerceAtMost(40) + 15 * places.coerceIn(0, 4)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
     /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */

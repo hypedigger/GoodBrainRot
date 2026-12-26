@@ -23,9 +23,9 @@ class WordGameTest {
     private fun WordGame.whole() { for (i in 0 until board.size) assertNotNull(board[i]); assertEquals(board.size, board.tiles.map { it!!.id }.toSet().size) }
 
     @Test fun booksKnowPluralsAndVerbsButNoNamesNorInsults() {
-        val yes = mapOf("en" to "cat cats running quizzes zebra", "fr" to "chat chats mangeaient oeuf ecole zebre connexion salopette kiwi", "it" to "gatto gattini mangiavano segreto piscina",
+        val yes = mapOf("en" to "cat cats running quizzes zebra", "fr" to "chat chats mangeaient oeuf ecole maman papa monsieur zebre connexion salopette kiwi", "it" to "gatto gattini mangiavano segreto piscina capra noci zebra",
             "es" to "gato gatos cantaban niño pajaro", "ru" to "кошка кошки собакой жидкость большой ссылка")
-        val no = mapOf("en" to "london xqz ab shit nigger", "fr" to "paris pierre xqz merde pute negre", "it" to "roma xqz cazzo negro", "es" to "madrid xqz puta mierda", "ru" to "москва ъъъ сука жид")
+        val no = mapOf("en" to "london xqz ab shit nigger", "fr" to "lyon marseille xqz merde pute negre", "it" to "milano xqz cazzo negro", "es" to "barcelona xqz puta mierda", "ru" to "москва ъъъ сука жид")
         for (l in langs) { for (w in yes.getValue(l).split(" ")) assertTrue("$l $w", w in open(l)); for (w in no.getValue(l).split(" ")) assertFalse("$l $w", w in open(l)) }
     }
 
@@ -130,6 +130,10 @@ class WordGameTest {
             assertTrue(l, means[0] < means[2])
         }
         File("build/words_report.txt").apply { parentFile.mkdirs() }.writeText(report.toString())
+    }
+
+    @Test fun coinsStayNearARace() {
+        assertEquals(0, com.goodbrainrot.app.data.Rewards.words(0, 0)); assertEquals(110, com.goodbrainrot.app.data.Rewards.words(99_999, 30)); assertTrue(com.goodbrainrot.app.data.Rewards.words(1500, 2) in 40..60)
     }
 
     @Test fun searchingIsFast() { val g = game("ru"); g.finder.count(g.board, 1, 9999, 8); val t = System.nanoTime(); repeat(20) { g.finder.count(g.board, 1, 9999, 8) }; val ms = (System.nanoTime() - t) / 2e7; assertTrue("$ms ms", ms < 60) }

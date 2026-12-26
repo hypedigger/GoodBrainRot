@@ -42,7 +42,7 @@ def french(d):
         p = l.rstrip("\n").split("\t")
         if len(p) < 11 or l[0] in "#i" and p[0] == "id": continue
         tags = p[4].split()
-        if {"npr", "prn", "patr", "titr"} & set(tags) or any(t.startswith(("loc.", "pfx", "sfx", "symb", "err")) for t in tags): continue
+        if {"npr", "prn", "patr", "titr"} & set(tags) or any(t.startswith(("loc.", "pfx", "sfx", "symb", "err")) for t in tags): continue      # titles: see words_added.txt
         if p[10].startswith("X"): continue               # doubtful forms
         out.add(p[2])
     return out
@@ -135,9 +135,13 @@ def graph(words):
             for i in [top] + [i for i in range(len(nodes)) if i != top] for j, (c, level, to) in enumerate(nodes[i])]
 
 
+def added(lang):
+    return {w for l in open(f"{ROOT}/scripts/words_added.txt", encoding="utf8") if l.startswith(lang + ":") for w in l.split()[1:]}
+
+
 def build(lang, src, report):
     abc = ALPHABET[lang]; ok = re.compile(f"[{abc}]{{{SHORTEST},{LONGEST}}}"); bad = blocker(lang); shy = blocker(lang + "-hint")
-    raw = SOURCES[lang](src); words = set(); removed = set()
+    raw = SOURCES[lang](src) | added(lang); words = set(); removed = set()
     for w in raw:
         if w != w.lower() and lang != "en": continue
         w = fold(w, lang)

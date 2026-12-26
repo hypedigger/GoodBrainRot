@@ -96,8 +96,8 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
     /** Secoue le plateau : les lettres changent de place, une braise tombe en haut. */
     fun shake(): Meal? {
         if (over) return null
-        val m = Meal(); mix(); val top = (0 until board.cols).filter { board[board.at(it, board.rows - 1)]!!.flavour == Flavour.PLAIN }
-        if (top.isNotEmpty()) { val i = board.at(top[rnd.nextInt(top.size)], board.rows - 1); board[i]!!.flavour = Flavour.EMBER; m.ember = true }
+        val m = Meal(); mix(); val top = topPlain()
+        if (top.isNotEmpty()) { board[top[rnd.nextInt(top.size)]]!!.flavour = Flavour.EMBER; m.ember = true }
         ensure(m)
         return m
     }
@@ -157,6 +157,8 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
             for (r in 0 until board.rows) { val t = board.tiles[board.at(c, r)] ?: continue; board.tiles[board.at(c, r)] = null; board.tiles[board.at(c, to++)] = t } }
     }
 
+    private fun topPlain(): List<Int> = (0 until board.cols).map { board.at(it, board.rows - 1) }.filter { board[it]?.flavour == Flavour.PLAIN }
+
     private fun refill(m: Meal) {
         val holes = (0 until board.size).filter { board[it] == null }
         for (i in holes) board.tiles[i] = newTile()
@@ -164,7 +166,11 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
         // la braise et la saveur tombent avec les nouvelles lettres, dans deux colonnes si possible
         val free = holes.toMutableList()
         fun put(f: Flavour): Boolean { if (free.isEmpty()) return false; val i = free.removeAt(rnd.nextInt(free.size)); board[i]!!.flavour = f; return true }
-        if (m.ember) { free.sortByDescending { board.row(it) }; m.ember = free.isNotEmpty(); if (m.ember) board[free.removeAt(0)]!!.flavour = Flavour.EMBER }
+        if (m.ember) {
+            // rien ne tombe (la faim, sans autre braise) : une tuile du haut prend feu toute seule
+            val spots = if (free.isEmpty()) topPlain() else { val r = free.maxOf { board.row(it) }; free.filter { board.row(it) == r } }
+            m.ember = spots.isNotEmpty(); if (m.ember) { val i = spots[rnd.nextInt(spots.size)]; free.remove(i); board[i]!!.flavour = Flavour.EMBER }
+        }
         m.bonus?.let { if (!put(it)) m.bonus = null }
         for (i in holes) m.fresh += board[i]!!.id
         ensure(m)

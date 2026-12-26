@@ -900,3 +900,17 @@ TRELLIS.2, then rigged, retouched and animated by this repository's own code. Th
 |---|---|---|---|
 | `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
 | `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+
+## Word books of the letter game (`assets/words/`)
+
+Built by `scripts/build_word_lists.py`: words of 3 to 12 letters, accents folded onto the plain letter, no proper nouns nor
+abbreviations, unsuitable words removed. No official tournament list was used. Each file stays under the licence of its source.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `en.words` | [ENABLE](https://github.com/dolph/dictionary) | Alan Beale, M. Cooper and contributors | Public domain |
+| `fr.words` | [Lexique Grammalecte 7.7](https://grammalecte.net/) | Olivier R. and the Dicollecte contributors | [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/) |
+| `it.words` | [Morph-it! 0.4.8](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it) | Marco Baroni, Eros Zanchetta | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `es.words` | [RLA-ES](https://github.com/LibreOffice/dictionaries/tree/master/es) | RLA-ES project | [MPL 1.1](https://www.mozilla.org/en-US/MPL/1.1/) (chosen among GPL 3, LGPL 3, MPL 1.1) |
+| `ru.words` | [Russian dictionary for Hunspell](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) (modified version) | Copyright (c) 1997-2008, Alexander I. Lebedev | BSD style, see `licenses/words-ru.txt` |
+| how common a word is, all files | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
