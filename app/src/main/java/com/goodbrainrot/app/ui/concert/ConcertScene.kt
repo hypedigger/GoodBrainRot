@@ -148,7 +148,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private var fanTop = 0f; private var fanSpan = 1f; private var half = 1f; private var asp = 1f; private var eyeZ = 7f
     private fun view() {
         asp = viewW.toFloat() / max(1, viewH); lay = sstep(1.25f, 2.3f, asp)
-        half = max(1.12f, at(2.02f, 2.98f) / asp); val push = 0.05f * ease(over / 4f); val h = half * (1f - push); val d = at(7.4f, 6.8f)
+        half = max(1.12f, at(2.02f, 3.80f) / asp); val push = 0.05f * ease(over / 4f); val h = half * (1f - push); val d = at(7.4f, 6.8f)
         val sway = sin(clock * 0.23f) * 0.16f; val short = sstep(0.78f, 0.92f, asp) * (1f - sstep(1.1f, 1.3f, asp)) * (1f - sstep(440f, 560f, viewH / dp))
         val ty = at(1.02f + 0.16f * (half - 1.6f).coerceIn(0f, 1.6f) + 0.30f * short, 0.88f); val ey = at(2.05f, 1.62f) + 0.05f * sin(clock * 0.17f); eyeZ = d - 0.2f
         camera(sway, ey, eyeZ, sway * 0.25f, ty, 0f, 2f * atan(h / d) * 57.29578f, 0.5f, 60f)
@@ -342,7 +342,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
         val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f; val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * min(1f, dt * 0.6f); val n = if (!AUDIENCE) 0 else if (lay > 0.5f) 6 else 4
         for (k in fans.indices) { val a = fans[k]; if (k >= n) continue; val ph = (k * 0.618f) % 1f; val s = 0.86f; val wide = lay > 0.5f
             val u = if (wide) WIDEFANS[k * 2] else (k - (n - 1) / 2f) / ((n - 1) / 2f) * 0.86f; val x = u * fanSpan; val b = a.beast ?: continue; val tall = b.a.crown * a.rig.scaleOf(b)
-            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f - 0.36f * sstep(0.95f, 1.45f, asp)) + 0.04f * sin(k * 2.3f) + cheer * (0.07f * abs(sin(clock * 6f + ph * 6f)) - 0.10f), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
+            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f - 0.36f * sstep(0.80f, 1.40f, asp)) + 0.04f * sin(k * 2.3f) + cheer * (0.07f * abs(sin(clock * 6f + ph * 6f)) - 0.10f), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
             a.extra = { r, _ -> sway(a, r, ph * 0.12f, 0.6f + 0.25f * level); val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val o = 0.10f + 0.26f * (1f - e); r.hx = o; r.ox = o; r.hy = 0.62f + 0.62f * handsUp * (1f - joy); r.oy = r.hy; r.hz = 0.30f; r.oz = 0.30f; r.quick = 26f }
             a.act(dt); beasts.add(a.rig, b, null, 1f, 0.5f) }
     }
