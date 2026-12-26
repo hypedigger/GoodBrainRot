@@ -95,6 +95,9 @@ internal const val CONCERT_OPEN = true
 /** Le perroquet farceur : ouvert depuis qu'il répète la voix de l'enfant telle quelle. */
 internal const val PARROT_OPEN = true
 
+/** Drôles d'enquêtes : les affaires ne sont écrites et dites qu'en français pour l'instant ; ailleurs, le jeu n'existe nulle part. */
+internal fun sleuthOpen(language: String = com.goodbrainrot.app.audio.Tts.currentLocale().language) = language == "fr"
+
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
     Routes.HUB_MUSIC -> listOf(
@@ -140,8 +143,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.FIRST_SOUND, "", R.string.activity_first_sound, iconRes = R.drawable.school_sound),
         MenuEntry(Routes.FIRST_WORDS, "", R.string.activity_words, iconRes = R.drawable.school_words),
         MenuEntry(Routes.SLEUTH, "", R.string.activity_sleuth, iconRes = R.drawable.ic_sleuth)
-        // (les enquêtes ne sont écrites qu'en français pour l'instant)
-    ).filter { it.route != Routes.SLEUTH || com.goodbrainrot.app.audio.Tts.currentLocale().language == "fr" }
+    ).filter { it.route != Routes.SLEUTH || sleuthOpen() }
     Routes.HUB_MATHS -> listOf(
         MenuEntry(Routes.COUNT_FAR, "", R.string.activity_count_far, iconRes = R.drawable.school_count),
         MenuEntry(Routes.COMPARE, "", R.string.activity_compare, iconRes = R.drawable.school_compare),

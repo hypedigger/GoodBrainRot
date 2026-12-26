@@ -14,6 +14,8 @@ internal object SleuthProgress {
     /** La meilleure récolte d'étoiles de chaque affaire, deux bits chacune. */
     private val harvest: Int get() = ChildData.int(STARS, 0)
     fun stars(a: Affair): Int = if (done(a)) ((harvest shr (2 * a.ordinal)) and 3).coerceAtLeast(1) else 0
+    /** Pour la salle des trophées : affaires résolues, étoiles gagnées. */
+    fun trophies() = Affair.entries.count(::done) to Affair.entries.sumOf(::stars)
     fun done(a: Affair) = has(cases, a)
     fun open(a: Affair) = open(cases, a)
     /** La prochaine affaire à résoudre ; null : elles le sont toutes. */

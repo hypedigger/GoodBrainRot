@@ -200,6 +200,9 @@ object Sfx {
         "rl_plush_1" to R.raw.sfx_rl_plush_1, "rl_plush_2" to R.raw.sfx_rl_plush_2, "rl_plush_3" to R.raw.sfx_rl_plush_3, "rl_snow_1" to R.raw.sfx_rl_snow_1,
         "rl_snow_2" to R.raw.sfx_rl_snow_2, "rl_snow_3" to R.raw.sfx_rl_snow_3, "rl_wood_1" to R.raw.sfx_rl_wood_1, "rl_wood_2" to R.raw.sfx_rl_wood_2,
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
+        // Drôles d'enquêtes : la cloche, la flûte-carotte et la bulle (scripts/make_sleuth_sounds.py)
+        "eq_ding" to R.raw.sfx_eq_ding, "eq_dong" to R.raw.sfx_eq_dong, "eq_flute" to R.raw.sfx_eq_flute, "eq_concert" to R.raw.sfx_eq_concert,
+        "eq_waltz" to R.raw.sfx_eq_waltz, "eq_bubble" to R.raw.sfx_eq_bubble, "eq_plop" to R.raw.sfx_eq_plop,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
         // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un
