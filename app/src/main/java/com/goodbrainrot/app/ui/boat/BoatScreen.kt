@@ -136,7 +136,8 @@ fun BoatScreen(onBack: () -> Unit) {
     }
     val w = world
     if (w == null) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0))))) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
+        Box(Modifier.fillMaxSize()) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
         }
     } else BoatGame(w, onBack)
