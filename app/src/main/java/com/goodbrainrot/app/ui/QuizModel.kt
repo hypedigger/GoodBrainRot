@@ -65,7 +65,12 @@ internal data class QuizItem(
     val spoken: String,
     val display: QuizDisplay,
     val animal: Animal? = null
-)
+) {
+    /** Une photo d'animal, quel que soit le jeu qui la montre. */
+    val isAnimal: Boolean get() = animal != null || (display as? QuizDisplay.Content)?.item?.folder == ContentCategory.ANIMAL.folder
+    /** L'animal lui-même, s'il est de ceux qui peuvent avoir un cri. */
+    val beast: Animal? get() = animal ?: if (isAnimal) Animals.byKey(id) else null
+}
 
 internal data class QuizRound(
     val target: QuizItem,
@@ -148,13 +153,14 @@ internal fun buildPool(context: Context, type: QuizType): List<QuizItem> =
         QuizType.SHAPE -> QUIZ_SHAPE_ITEMS.map { (kind, nameRes) ->
             QuizItem("sh_$kind", context.getString(nameRes), QuizDisplay.ShapeIcon(kind))
         }
-        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED -> {
+        QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_TREE, QuizType.IMG_MIXED -> {
             val categories = when (type) {
                 QuizType.IMG_ANIMAL -> listOf(ContentCategory.ANIMAL)
                 QuizType.IMG_VEHICLE -> listOf(ContentCategory.VEHICLE)
                 QuizType.IMG_DINO -> listOf(ContentCategory.DINO)
                 QuizType.IMG_FLOWER -> listOf(ContentCategory.FLOWER)
-                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO, ContentCategory.FLOWER)
+                QuizType.IMG_TREE -> listOf(ContentCategory.TREE)
+                else -> listOf(ContentCategory.ANIMAL, ContentCategory.VEHICLE, ContentCategory.DINO, ContentCategory.FLOWER, ContentCategory.TREE)
             }
             // Trié du plus classique au plus exotique (fenêtre gérée à l'appel)
             ContentRepository.rankedGuessPool(context, categories).map { item ->
@@ -184,6 +190,7 @@ internal fun categoryKey(type: QuizType): String = when (type) {
     QuizType.IMG_VEHICLE -> "vehicles"
     QuizType.IMG_DINO -> "dinos"
     QuizType.IMG_FLOWER -> "flowers"
+    QuizType.IMG_TREE -> "trees"
     QuizType.IMG_MIXED -> "mixed"
     else -> type.name.lowercase()
 }
@@ -201,7 +208,8 @@ internal fun buildRound(
     catKey: String,
     focus: Set<String> = emptySet(),   // mode révision : cibles prises parmi ces items
     mamaKeys: List<String> = emptyList(),   // « Maman et bébé » : paires dont la photo du bébé existe
-    previousId: String? = null   // cible de la question précédente : jamais deux fois de suite
+    previousId: String? = null,   // cible de la question précédente : jamais deux fois de suite
+    known: List<QuizItem> = emptyList()   // ce qui a sa médaille : plus demandé, seulement mauvaise réponse s'il en manque
 ): QuizRound {
     val near = pool.take(window)
 
@@ -223,9 +231,9 @@ internal fun buildRound(
     }
 
     fun choices(target: QuizItem): List<QuizItem> {
-        val byId = pool.associateBy { it.id }
+        val byId = (pool + known).associateBy { it.id }
         val others = QuizRules.distractors(
-            type, target.id, near = near.map { it.id }, far = pool.drop(window).map { it.id },
+            type, target.id, near = near.map { it.id }, far = pool.drop(window).map { it.id } + known.map { it.id },
             count = choiceCount - 1, met = Stats.metKeys(catKey), band = Profiles.current().age
         )
         return (others.mapNotNull { byId[it] } + target).shuffled()

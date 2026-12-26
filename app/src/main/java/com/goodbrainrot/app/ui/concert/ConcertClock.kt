@@ -11,6 +11,7 @@ import kotlin.math.max
  *  - La bonne note jouée, l'orchestre part au même instant qu'elle.
  *  - Le tempo se règle sur l'enfant : ses écarts entre deux notes, lissés. Une hésitation (il cherche sa touche) ne compte
  *    pas ; s'il est simplement lent, l'orchestre devient lent avec lui.
+ *  - Avant l'enfant, le groupe joue seul l'introduction ([begin]) ; une touche pressée plus tôt l'interrompt.
  *  - Pendant une longue attente, un accompagnement tout doux tient l'accord en cours : le silence ne tombe jamais.
  */
 class ConcertClock(private val score: ConcertScore, songBpm: Int = score.song.bpm) {
@@ -26,16 +27,24 @@ class ConcertClock(private val score: ConcertScore, songBpm: Int = score.song.bp
     val waiting: Boolean get() = waited > 0.0
     val allPlayed: Boolean get() = next >= score.notes.size
     /** L'accord final a fini de sonner. */
-    val finished: Boolean get() = allPlayed && pos >= score.total + TAIL_BEATS
+    val finished: Boolean get() = allPlayed && pos >= score.end + TAIL_BEATS
+
+    /** Temps de l'introduction, ou -1 quand elle est finie. */
+    var intro = -1.0; private set
+    private var introEv = 0
 
     private var ev = 0
     private var sincePress = 0.0
     private var slowInRow = 0
     private var vampAt = 0
 
+    /** Le groupe commence, seul. */
+    fun begin() { if (next == 0) { intro = 0.0; introEv = 0 } }
+
     /** L'enfant vient de jouer la bonne note. [emit] reçoit ce qui sonne avec elle. */
     fun press(emit: (BandEvent, Double) -> Unit) {
         if (allPlayed) return
+        intro = -1.0
         val target = score.at[next].toDouble()
         if (next > 0) follow(target - score.at[next - 1])
         // l'enfant est en avance : ce qui restait à jouer avant sa note est sauté, on ne le rattrape pas en vitesse
@@ -55,10 +64,16 @@ class ConcertClock(private val score: ConcertScore, songBpm: Int = score.song.bp
 
     /** Avance de [dt] secondes ; [emit](événement, retard en secondes depuis le début du pas). */
     fun advance(dt: Double, emit: (BandEvent, Double) -> Unit) {
+        if (intro >= 0.0) {
+            val to = intro + dt * bps
+            while (introEv < score.intro.size && score.intro[introEv].beat < to) { val e = score.intro[introEv++]; emit(e, max(0.0, (e.beat - intro) / bps)) }
+            intro = if (to >= score.introBeats) -1.0 else to
+            return
+        }
         sincePress += dt
-        // dernière note jouée : le morceau s'achève en ralentissant un peu
-        val rate = if (allPlayed) bps * ENDING else bps
-        val limit = if (allPlayed) score.total + TAIL_BEATS + 1.0 else score.at[next].toDouble()
+        // dernière note jouée : la coda ralentit jusqu'au dernier accord
+        val rate = if (allPlayed) bps * (1.0 - RITARD * ((pos - score.total) / (score.end - score.total)).coerceIn(0.0, 1.0)) else bps
+        val limit = if (allPlayed) score.end + TAIL_BEATS + 1.0 else score.at[next].toDouble()
         val from = pos
         val to = pos + dt * rate
         while (ev < score.events.size) {
@@ -70,7 +85,7 @@ class ConcertClock(private val score: ConcertScore, songBpm: Int = score.song.bp
         if (to < limit) { pos = to; return }
         pos = limit
         waited += dt * rate - (limit - from)
-        vamp(emit)
+        if (!allPlayed) vamp(emit)
     }
 
     /** Attente : un battement léger à chaque temps, quelques notes de l'accord de temps en temps. */
@@ -80,24 +95,23 @@ class ConcertClock(private val score: ConcertScore, songBpm: Int = score.song.bp
         vampAt = k
         val long = k > 6 * score.meter
         if (long && k % 2 == 1) return
-        emit(BandEvent(0f, Part.DRUMS, Drum.SHAKER.ordinal, if (long) 0.18f else 0.3f), 0.0)
+        emit(BandEvent(0f, Part.DRUMS, (if (score.colour == Colour.PICNIC) Drum.SHAKER else Drum.STIR).ordinal, if (long) 0.18f else 0.3f), 0.0)
         val ch = score.chordNear(pos.toFloat() - 0.01f)
         val m = k % score.meter
         if (long && k % (score.meter * 2) != 0) return
-        val low = (43..54).first { ch.has(it) }
-        val tones = (low..low + 14).filter { ch.has(it) }
+        val tones = score.waitingNotes(ch)
         if (m == 1 || m == score.meter - 1) emit(BandEvent(0f, Part.GUITAR, tones[(k / 2) % tones.size], 0.34f, 3f), 0.0)
     }
 
     companion object {
-        const val START_PACE = 0.85
+        const val START_PACE = 0.92
         /** Bornes du tempo suivi, par rapport à celui du morceau. */
         const val SLOWEST = 0.35
         const val FASTEST = 1.2
         /** En dessous de cette part du tempo, une note tardive est une hésitation, pas un nouveau tempo. */
         const val HESITATION = 0.45
         const val FOLLOW = 0.35
-        const val ENDING = 0.88
+        const val RITARD = 0.3
         const val TAIL_BEATS = 3.0
         const val EPS = 1e-3
     }

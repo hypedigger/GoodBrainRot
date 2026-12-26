@@ -22,12 +22,12 @@ internal class Dab {
 }
 internal fun interface Tone { fun Dab.at(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float) }
 
-/** Ce qui porte un morceau : le corps souple, la tête (mâchoire et oreilles comprises), ou un seul os (son double à droite). */
-internal enum class Hold { BODY, HEAD, BONE }
+/** Ce qui porte un morceau : le corps souple, la tête (mâchoire et oreilles comprises), un seul os (son double à droite), ou ses propres boules ([Part.own]). */
+internal enum class Hold { BODY, HEAD, BONE, SOFT }
 
 /** Un morceau : son champ, sa boîte, sa maille. [head] : il est donné dans le repère de la tête, avant son grossissement ;
- * [ready] : sa peau, déjà faite (moustaches). */
-internal class Part(val field: Field, val box: FloatArray, val h: Float, val hold: Hold, val bone: Int = 0, val head: Boolean = hold == Hold.HEAD, val furry: Boolean = false, val ready: Skin? = null, val tone: Tone)
+ * [ready] : sa peau, déjà faite (moustaches) ; [own] : les boules qui le portent ; [face] : le visage y est dessiné. */
+internal class Part(val field: Field, val box: FloatArray, val h: Float, val hold: Hold, val bone: Int = 0, val head: Boolean = hold == Hold.HEAD, val furry: Boolean = false, val ready: Skin? = null, val own: List<Prim> = emptyList(), val face: Boolean = false, val tone: Tone)
 
 /** Le pelage : [long] longueur du poil (unités), [fine] poils par unité, [lay] à quel point il est couché, [mark] couleur des rayures ;
  * [trimA], [trimB] : garnitures des vêtements. */

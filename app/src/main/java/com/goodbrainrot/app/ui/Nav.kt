@@ -97,6 +97,7 @@ object Routes {
     const val DINO = "dino"
     const val HUNT = "color_hunt"
     const val QUIZ_IMG_FLOWER = "quiz_img_flower"
+    const val QUIZ_IMG_TREE = "quiz_img_tree"
     const val QUIZ_IMG_MIXED = "quiz_img_mixed"
     const val QUIZ_MAMA = "quiz_mama"
     const val QUIZ_FLAG = "quiz_flag"
@@ -309,7 +310,7 @@ fun AppNavHost() {
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
         composable(Routes.CONCERT) {
             com.goodbrainrot.app.ui.concert.ConcertListScreen(
-                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onLearn = { i, s -> openActivity(Routes.learnLesson(i.key, s)) }, onBack = back
+                onPlay = { i, s -> openActivity(Routes.concert(i.key, s)) }, onBack = back
             )
         }
         composable(
@@ -357,6 +358,7 @@ fun AppNavHost() {
         composable(Routes.HUNT) { com.goodbrainrot.app.ui.hunt.HuntScreen(onBack = back, onOpenActivity = openActivity) }
         composable(Routes.QUIZ_IMG_DINO) { QuizScreen(type = QuizType.IMG_DINO, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_IMG_FLOWER) { QuizScreen(type = QuizType.IMG_FLOWER, onBack = back, onOpenReward = openReward) }
+        composable(Routes.QUIZ_IMG_TREE) { QuizScreen(type = QuizType.IMG_TREE, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_IMG_MIXED) { QuizScreen(type = QuizType.IMG_MIXED, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_MAMA) { QuizScreen(type = QuizType.MAMA, onBack = back, onOpenReward = openReward) }
         composable(Routes.QUIZ_FLAG) { QuizScreen(type = QuizType.FLAG, onBack = back, onOpenReward = openReward) }
@@ -394,7 +396,7 @@ fun AppNavHost() {
         }
         composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
         composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
-        composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onOpenActivity = openActivity, onBack = back) }
+        composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onBack = back) }
         composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back) }
         composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back) }

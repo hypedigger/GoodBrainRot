@@ -67,7 +67,7 @@ internal open class MascotGl : MascotSink {
     private class Prog(val id: Int) { val loc = HashMap<String, Int>(); fun u(n: String): Int { var l = loc[n]; if (l == null) { l = GLES20.glGetUniformLocation(id, n); loc[n] = l }; return l } }
     private class Buf(val v: Int, val i: Int, val n: Int)
 
-    private val progs = arrayOfNulls<Prog>(8)
+    private val progs = arrayOfNulls<Prog>(10)
     private val bufs = HashMap<String, Buf>()
     private var prog: Prog? = null
     private var bound: Buf? = null
@@ -86,6 +86,8 @@ internal open class MascotGl : MascotSink {
     protected open fun same(kind: Int) = kind
     protected open fun mesh(name: String): MascotMesh? = MascotMeshes.get(name)
     protected fun unbind() { bound = null }
+    /** Où ranger l'uniforme [name] du programme en cours. */
+    protected fun place(name: String): Int = prog!!.u(name)
 
     open fun create() {
         bufs.clear(); prog = null; failed = false
@@ -180,6 +182,7 @@ internal open class MascotGl : MascotSink {
             GLES20.glAttachShader(p, s)
         }
         GLES20.glBindAttribLocation(p, 0, "aP"); GLES20.glBindAttribLocation(p, 1, "aN"); GLES20.glBindAttribLocation(p, 2, "aX")
+        GLES20.glBindAttribLocation(p, 3, "aC"); GLES20.glBindAttribLocation(p, 4, "aBi"); GLES20.glBindAttribLocation(p, 5, "aBw")
         GLES20.glLinkProgram(p); GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, st, 0)
         if (st[0] == 0) throw IllegalStateException(GLES20.glGetProgramInfoLog(p))
         return Prog(p)
@@ -188,7 +191,7 @@ internal open class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd", "uZombie")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }
@@ -248,7 +251,7 @@ internal class MascotGlView(ctx: Context, val mascot: Mascot, private val frame:
             px = tall / h * 1.25f; unit = 1f / tall
         }
         override fun onDrawFrame(g: GL10?) {
-            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else min(0.05f, (now - last) / 1e9f)
+            val now = FramePacer.glTime(); val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0f, 0.05f)
             if (last != 0L && mascot.presence > 0.5f && thrift.tick((now - last) / 1e9f, FramePacer.calm)) post { fit() }
             last = now
             GLES20.glClearColor(0f, 0f, 0f, 0f); GLES20.glDepthMask(true)

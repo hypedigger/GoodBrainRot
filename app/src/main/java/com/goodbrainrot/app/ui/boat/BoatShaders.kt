@@ -45,7 +45,7 @@ void main() {
     val WATER_FS = PREC + """
 uniform sampler2D uDetail; uniform sampler2D uGround; uniform sampler2D uFoam;
 uniform vec3 uCam; uniform float uTime;
-uniform vec4 uGMap; uniform vec4 uFMap; uniform vec4 uBoat;
+uniform vec4 uGMap; uniform vec4 uFMap; uniform vec4 uBoat[4];
 varying vec3 vW; varying vec3 vN; varying float vDist;
 """ + SKY_FN + """
 void main() {
@@ -103,8 +103,10 @@ void main() {
   float spark = smoothstep(0.70, 0.84, d3.b * 0.55 + d2.a * 0.30 + d1.b * 0.25);
   col += vec3(1.0, 0.97, 0.86) * spark * pow(sp, 26.0) * (0.30 + 0.90 * nearK);
 
-  // ombre du bateau sur l'eau
-  col *= 1.0 - 0.30 * uBoat.z * smoothstep(2.4, 0.7, length(p - uBoat.xy));
+  // ombre des bateaux sur l'eau (z : force, 0 = pas de bateau)
+  float sh = max(max(uBoat[0].z * smoothstep(2.4, 0.7, length(p - uBoat[0].xy)), uBoat[1].z * smoothstep(2.4, 0.7, length(p - uBoat[1].xy))),
+                 max(uBoat[2].z * smoothstep(2.4, 0.7, length(p - uBoat[2].xy)), uBoat[3].z * smoothstep(2.4, 0.7, length(p - uBoat[3].xy))));
+  col *= 1.0 - 0.30 * sh;
 
   // écume : carte (sillage, gerbes), rivage, moutons sur les crêtes
   vec2 fu = (p - uFMap.xy) * uFMap.z;

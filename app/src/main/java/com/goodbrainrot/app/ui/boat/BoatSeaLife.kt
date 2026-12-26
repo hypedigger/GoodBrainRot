@@ -24,8 +24,8 @@ internal object BoatSeaLife {
     const val STRIDE = 17
     private const val TWO_PI = (2.0 * PI).toFloat()
 
-    /** Petit peuple (un seul maillage). */
-    val small: FloatArray by lazy { buildSmall() }
+    /** Petit peuple du circuit en place (un seul maillage). */
+    fun small(): FloatArray = buildSmall()
     /** Baleine (une seule, dessinée deux fois avec deux matrices). */
     val whale: FloatArray by lazy { buildWhale() }
 

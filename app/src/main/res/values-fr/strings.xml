@@ -28,6 +28,13 @@
     <string name="boat_btn_drift">Glisser</string>
     <string name="boat_dpad_desc">Croix directionnelle : gauche et droite</string>
     <string name="boat_btn_drift_desc">Bouton Glisser : maintiens pour déraper, lâche pour le turbo</string>
+    <string name="boat_place_desc">Place : %1$d sur %2$d</string>
+    <string name="boat_lap_desc">Tour %1$d sur %2$d</string>
+    <string name="boat_item_desc">Bouton du bonus</string>
+    <string name="boat_place_1">Première place !</string>
+    <string name="boat_place_2">Deuxième place !</string>
+    <string name="boat_place_3">Troisième place !</string>
+    <string name="boat_place_4">Quatrième place !</string>
     <string name="activity_stars">Pluie d\'étoiles</string>
     <string name="activity_jump">La grenouille sauteuse</string>
     <string name="activity_toss">Le lancer du yéti</string>
@@ -114,11 +121,12 @@
     <string name="activity_guess_vehicle">Devine le véhicule</string>
     <string name="activity_guess_dino">Devine le dinosaure</string>
     <string name="activity_guess_flower">Devine la fleur</string>
+    <string name="activity_guess_tree">Devine l\'arbre</string>
     <string name="activity_guess_mixed">Tout mélangé</string>
 
     <string name="hub_music">Musique</string>
     <string name="hub_guess">Reconnais</string>
-    <string name="hub_devine">Devine</string>
+    <string name="hub_devine">Apprends</string>
     <string name="hub_listen">Découvre</string>
     <string name="hub_games">Jeux</string>
     <string name="hub_create">Crée</string>
@@ -776,4 +784,11 @@
     <string name="vroum_3d_rainbow">L\'île arc-en-ciel</string>
     <string name="vroum_3d_night">La nuit des lanternes</string>
     <string name="vroum_3d_sunset">Les pics du couchant</string>
+    <string name="image_title">Qualité de l’image</string>
+    <string name="image_light">Mollo</string>
+    <string name="image_light_hint">Un peu moins fin et moins d’effets, pour une tablette lente.</string>
+    <string name="image_normal">Normal</string>
+    <string name="image_normal_hint">Chaque jeu s’adapte à l’appareil.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Tout au maximum, pour un appareil puissant.</string>
 </resources>
