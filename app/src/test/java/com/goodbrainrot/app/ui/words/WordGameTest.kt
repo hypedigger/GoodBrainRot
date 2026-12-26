@@ -10,7 +10,7 @@ import java.io.File
 
 class WordGameTest {
     private val langs = listOf("en", "fr", "it", "es", "ru")
-    private fun open(l: String) = books.getOrPut(l) { WordBook(File("src/main/assets/words/$l.words").readBytes()) }
+    private fun open(l: String) = books.getOrPut(l) { WordBook(File("src/main/assets/words/$l.words").readBytes(), File("src/main/assets/words/$l.known").readBytes()) }
     private fun wishes(l: String) = File("src/main/assets/words/wishes.txt").readLines(Charsets.UTF_8).first { it.startsWith("$l:") }.substringAfter(": ").split(" ")
     private fun game(l: String = "fr", mode: WordGame.Mode = WordGame.Mode.CALM, seed: Long = 1) = WordGame(open(l), wishes(l), mode, seed)
 
@@ -27,6 +27,12 @@ class WordGameTest {
             "es" to "gato gatos cantaban niño pajaro", "ru" to "кошка кошки собакой жидкость большой ссылка")
         val no = mapOf("en" to "london xqz ab shit nigger", "fr" to "lyon marseille xqz merde pute negre", "it" to "milano xqz cazzo negro", "es" to "barcelona xqz puta mierda", "ru" to "москва ъъъ сука жид")
         for (l in langs) { for (w in yes.getValue(l).split(" ")) assertTrue("$l $w", w in open(l)); for (w in no.getValue(l).split(" ")) assertFalse("$l $w", w in open(l)) }
+    }
+
+    /** Les mots courants viennent d'une autre source, sous une autre licence : le grand dictionnaire n'en garde aucune trace. */
+    @Test fun commonWordsLiveInTheirOwnFile() {
+        for (l in langs) { val all = WordBook(File("src/main/assets/words/$l.words").readBytes()); val w = wishes(l).first(); assertEquals(1, all.level(w)); assertTrue(l, wishes(l).count { open(l).level(it) > 1 } > 60)
+            val g = game(l); g.finder.visit(g.board, 2, 5) { _, _, x, v -> assertTrue("$l $x", v >= 2 && x.toString() in all); false } }
     }
 
     @Test fun everyWishIsAWordTheBookKnows() { for (l in langs) { assertTrue(wishes(l).size > 90); assertEquals(l, emptyList<String>(), wishes(l).filter { it !in open(l) || it.length !in 3..9 }) } }

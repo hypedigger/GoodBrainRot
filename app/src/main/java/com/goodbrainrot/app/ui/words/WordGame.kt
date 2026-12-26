@@ -58,6 +58,23 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
 
     init { wish = pickWish(); for (i in 0 until board.size) board.tiles[i] = newTile(); enrich((0 until board.size).toList()) }
 
+    // ------------------------------------------------------------------ garder une partie en cours
+    /** Toute la partie en une ligne ; voir [resume]. */
+    fun save(): String = listOf(FORMAT, mode.name, score, level, inLevel, words, longest, best, ice.joinToString("") { if (it) "1" else "0" }, wish, (heat * 1000).toInt(), (belly * 1000).toInt(),
+        board.tiles.joinToString("") { t -> "${book.letters[t!!.letter]}${t.flavour.ordinal}" }).joinToString(";")
+
+    /** Reprend la partie écrite par [save] ; faux, et rien ne change, si elle n'est pas lisible (autre langue, autre version). */
+    fun resume(text: String): Boolean {
+        val p = text.split(";"); if (p.size != 13 || p[0] != FORMAT || p[1] != mode.name) return false
+        val n = intArrayOf(2, 3, 4, 5, 7, 10, 11).map { p[it].toIntOrNull() ?: return false }
+        if (n[1] < 1 || p[8].length != board.cols || p[12].length != 2 * board.size) return false
+        val t = List(board.size) { i -> val l = book.letter(p[12][2 * i]); val f = Flavour.entries.getOrNull(p[12][2 * i + 1] - '0'); if (l < 0 || f == null) return false; l to f }
+        score = n[0]; level = n[1]; inLevel = n[2]; words = n[3]; longest = p[6]; best = n[4]; for (c in ice.indices) ice[c] = p[8][c] == '1'
+        wish = p[9].takeIf { it in book } ?: pickWish(); heat = n[5] / 1000f; belly = n[6] / 1000f; over = false
+        for (i in t.indices) board.tiles[i] = Tile(nextId++, t[i].first, t[i].second)
+        return true
+    }
+
     // ------------------------------------------------------------------ jouer
     fun read(path: List<Int>): Found? = finder.read(board, path)
 
@@ -239,6 +256,7 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
     }
 
     companion object {
+        private const val FORMAT = "1"
         /** Le multiplicateur d'un mot de [n] lettres : les longs valent beaucoup plus. */
         fun stretch(n: Int): Int = when (n) { in 0..3 -> 1; 4 -> 2; 5 -> 4; 6 -> 7; 7 -> 11; else -> 16 + 6 * (n - 8) }
         fun goalOf(level: Int): Int = 300 + 200 * (level - 1) + 25 * (level - 1) * (level - 1)

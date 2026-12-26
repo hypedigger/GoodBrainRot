@@ -1,4 +1,6 @@
-"""Builds app/src/main/assets/words/{en,fr,it,es,ru}.words, the dictionaries of the letter game.
+"""Builds the dictionaries of the letter game in app/src/main/assets/words: for each language, two files under two licences.
+  <lang>.words  every accepted word; comes from the dictionary of that language only, and keeps its licence
+  <lang>.known  the common words, how common they are, and how often each letter comes; made from FrequencyWords, CC BY-SA 4.0
 
 python scripts/build_word_lists.py <folder with the downloaded sources> [report folder] [languages]
 
@@ -12,7 +14,7 @@ Sources (all redistributable, see CREDITS-ASSETS.md; never an official tournamen
 
 File format (big endian): "GBW1", number of letters n, n x (UTF-16 letter, weight byte, points byte, vowel byte),
 number of edges, then one int per edge: letter (5 bits) | last edge of its node (1) | word that ends here (2) | first edge
-of the next node (24). Word that ends here: 0 none, 1 accepted, 2 known by most people, 3 known by children.
+of the next node (24). Word that ends here: 0 none, 1 accepted, 2 known by most people, 3 known by children (2 and 3 in .known only).
 """
 import collections, io, math, os, re, struct, sys, unicodedata
 
@@ -153,20 +155,19 @@ def build(lang, src, report):
         w = fold(l.split()[0].lower(), lang)
         if w in words and w not in rank: rank[w] = len(rank)
     level = {w: 1 if rank.get(w, 1 << 30) > KNOWN or shy(w) or len(w) > 9 else 3 if rank[w] < EASY and len(w) <= 6 else 2 for w in words}
-    # letters: as often as in the words people know, so that the board is full of them
-    count = collections.Counter(c for w, v in level.items() if v > 1 for c in w); total = sum(count.values())
-    weight = {c: max(1, round(1000 * count[c] / total / 4)) for c in abc}
-    if lang != "ru": weight["q"] = max(1, weight["q"])
-    points = {c: min(9, max(1, round(1 + 1.9 * math.log2(max(1.0, 0.05 / max(count[c] / total, 1e-4)))))) for c in abc}
-    edges = graph(sorted(level.items()))
-    out = bytearray(b"GBW1" + struct.pack(">i", len(abc)))
-    for c in abc: out += struct.pack(">HBBB", ord(c), weight[c], points[c], c in VOWELS[lang])
-    out += struct.pack(">i", len(edges))
-    for c, last, v, to in edges: out += struct.pack(">I", abc.index(c) << 27 | last << 26 | v << 24 | to)
-    d = f"{ROOT}/app/src/main/assets/words"; os.makedirs(d, exist_ok=True); open(f"{d}/{lang}.words", "wb").write(out)
-    import zlib
-    print(f"{lang}: {len(words)} words ({sum(v == 3 for v in level.values())} easy, {sum(v == 2 for v in level.values())} known), {len(removed)} removed, {len(edges)} edges, "
-          f"{len(out) // 1024} KB, {len(zlib.compress(bytes(out), 9)) // 1024} KB in the APK")
+    import zlib; said = []
+    # the letters and their points: in .known, as in the words people know, so that the board is full of them; in .words, as in the dictionary itself
+    for ext, some in (("words", dict.fromkeys(words, 1)), ("known", {w: v for w, v in level.items() if v > 1})):
+        count = collections.Counter(c for w in some for c in w); total = sum(count.values())
+        weight = {c: max(1, round(1000 * count[c] / total / 4)) for c in abc}
+        points = {c: min(9, max(1, round(1 + 1.9 * math.log2(max(1.0, 0.05 / max(count[c] / total, 1e-4)))))) for c in abc}
+        edges = graph(sorted(some.items())); out = bytearray(b"GBW1" + struct.pack(">i", len(abc)))
+        for c in abc: out += struct.pack(">HBBB", ord(c), weight[c], points[c], c in VOWELS[lang])
+        out += struct.pack(">i", len(edges))
+        for c, last, v, to in edges: out += struct.pack(">I", abc.index(c) << 27 | last << 26 | v << 24 | to)
+        d = f"{ROOT}/app/src/main/assets/words"; os.makedirs(d, exist_ok=True); open(f"{d}/{lang}.{ext}", "wb").write(out)
+        said.append(f"{ext} {len(some)} words, {len(out) // 1024} KB ({len(zlib.compress(bytes(out), 9)) // 1024} KB in the APK)")
+    print(f"{lang}: " + "; ".join(said) + f"; {sum(v == 3 for v in level.values())} easy, {len(removed)} removed")
     if report:
         for name, s in (("words", sorted(words)), ("removed", sorted(removed)), ("easy", sorted((w for w in level if level[w] == 3), key=rank.get)), ("known", sorted((w for w in level if level[w] == 2), key=rank.get))):
             open(f"{report}/{lang}_{name}.txt", "w", encoding="utf8").write("\n".join(s))

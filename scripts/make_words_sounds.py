@@ -1,8 +1,8 @@
 """Sounds of the letter game: real recordings only (Freesound CC0, see the numbers below, and the CC0 instruments of assets/concert).
 
-python scripts/make_words_sounds.py <folder with the Freesound previews, named by number> <output folder>
+python scripts/make_words_sounds.py <folder with the Freesound previews, named by number> <output folder> [app]
 Needs numpy, scipy and ffmpeg. Writes one mp3 per sound to listen to, and mix.mp3: twenty seconds of play.
-Nothing here is in the app until the owner has listened to it.
+With "app", also writes the same sounds as res/raw/sfx_wo_*.ogg.
 """
 import os, subprocess, sys
 import numpy as np
@@ -75,7 +75,14 @@ def save(name, y, target, wet=.10):
     y = room(y, wet); y *= 10 ** ((target - loud(y)) / 20); p = abs(y).max()
     if p > .89: y = np.tanh(y / p * 1.2) / np.tanh(1.2) * .89
     end = np.nonzero(abs(y) > 10 ** (-58 / 20))[0]; y = fade(y[:end[-1] + 1], .001, .03); MADE[name] = y; write(name, y); print(f"{name:12} {len(y) / R:.2f} s  {loud(y):.0f} dB")
-def write(name, y): subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-b:a", "192k", f"{OUT}/{name}.mp3"], input=y.astype("<f4").tobytes(), check=True)
+APP = {**{f"touche_{k}": f"touch_{k}" for k in range(1, 9)}, "mot_court": "short", "mot_long": "long", "mot_enorme": "huge", "chute": "land", "braise": "ember", "brule": "burn",
+       "glace": "ice", "danger": "danger", "lieu_suivant": "level", "fin": "over", "mastication": "chew"}
+def write(name, y):
+    c = ["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-"]; x = y.astype("<f4").tobytes()
+    subprocess.run(c + ["-b:a", "192k", f"{OUT}/{name}.mp3"], input=x, check=True)
+    if sys.argv[3:] == ["app"] and name in APP:
+        raw = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app/src/main/res/raw")
+        subprocess.run(c + ["-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags", "+bitexact", f"{raw}/sfx_wo_{APP[name]}.ogg"], input=x, check=True)
 
 
 # ---- the finger touches a tile: a small wooden tap under one xylophone note, one step higher each time

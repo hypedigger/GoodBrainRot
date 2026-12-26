@@ -502,6 +502,8 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `cs_*.ogg`, `vv_*.ogg`, `gz_lofi.ogg` (music of the games) | [MusicGen large](https://huggingface.co/facebook/musicgen-large) | Meta | Model weights: CC BY-NC 4.0 |
 | `jobs/*.jpg` (the 52 pictures of the jobs quiz) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `hunt_play.webp`, `hunt_kitchen.webp`, `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` and `ic_house.webp` are not among them: they are pictures of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `words_bakery_*.webp` (word game, the bakery behind the tray) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `words_pieces.webp`, `words_tray.webp` (word game biscuits, ice and tray) | Original, modelled and rendered by `scripts/make_words_art.py` | — | repository licence |
 | `school_*.webp` (menu icons of the letters and numbers activities, assembled by a script of this repository from the stickers above and shapes drawn by the script) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `drawn_*.webp` (animals of the letters that come alive, drawn entirely by a script of this repository) | — | — | repository licence |
 
@@ -608,6 +610,7 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
 | `sfx_bv_*.ogg` (Flying Broom) | Original synthesis (`scripts/make_broom_sounds.py`) | — | repository licence |
 | `sfx_mi_*.ogg` (miner's gallery) | Original synthesis (`scripts/make_mine_sounds.py`) | — | repository licence |
+| `sfx_wo_*.ogg` (word game) | Our own mix (`scripts/make_words_sounds.py`) of the recordings listed under *Word game sounds* | — | CC0 sources |
 | `sfx_mb_roll_*.ogg` (Marble Machine: a marble rolling on wood, metal and glass) | Original synthesis (`scripts/make_marble_roll.py`) | — | repository licence |
 
 ## Vroum engine loop
@@ -629,6 +632,31 @@ A steady 1.6 s full-throttle excerpt, cross-faded into a loop.
 | `sfx_gz_bamboo*.ogg`, `sfx_gz_buy.ogg`, `sfx_gz_chew*.ogg`, `sfx_gz_coin.ogg`, `sfx_gz_combo*.ogg`, `sfx_gz_dead*.ogg`, `sfx_gz_done*.ogg`, `sfx_gz_error*.ogg`, `sfx_gz_gold*.ogg`, `sfx_gz_launch*.ogg`, `sfx_gz_miss*.ogg`, `sfx_gz_nest*.ogg`, `sfx_gz_newbush*.ogg`, `sfx_gz_slowmo*.ogg`, `sfx_gz_splat*.ogg`, `sfx_gz_sting*.ogg`, `sfx_gz_tick.ogg`, `sfx_gz_timeup*.ogg`, `sfx_gz_watered*.ogg` | Original synthesis (`scripts/make_garden_sfx.py`) | — | repository licence |
 | `sfx_gt_saber_loop.ogg` (lightsaber hum) | Original synthesis (`scripts/make_garden_tool_sfx.py`) | — | repository licence |
 | `sfx_gt_flame_ignite.ogg`, `sfx_gt_flame_swing.ogg`, `sfx_gt_flame_cut.ogg` | Original synthesis (filtered fire noise, crystal arpeggio, shimmer) | — | repository licence |
+
+## Word game sounds (Freesound, CC0)
+
+Bites, taps, flames and ice in `sfx_wo_*.ogg`, cut and mixed with our own notes:
+
+| Freesound | Author | Title |
+|---|---|---|
+| [119116](https://freesound.org/s/119116/) | domrodrig | Water; sizzling_1-2.aif |
+| [206155](https://freesound.org/s/206155/) | ahill86 | IceFromFreezer44.wav |
+| [218460](https://freesound.org/s/218460/) | thomasjaunism | Wood block hit |
+| [256799](https://freesound.org/s/256799/) | HunteR4708 | Match Ignition 8 |
+| [398448](https://freesound.org/s/398448/) | brachern | Match Ignite (No Strike) |
+| [400374](https://freesound.org/s/400374/) | sabbyt2 | gulp.wav |
+| [426897](https://freesound.org/s/426897/) | joe_anderson22 | Belchy Burp 1.aif |
+| [521010](https://freesound.org/s/521010/) | Sheyvan | Impact: Wood - Hitting Blocks |
+| [535012](https://freesound.org/s/535012/) | ursenfuns | Crunchy Bite |
+| [588401](https://freesound.org/s/588401/) | FunWithSound | Campfire Close Crackling Sticks.mp3 |
+| [618147](https://freesound.org/s/618147/) | AddictPunk | Tummy Rumble.wav |
+| [676457](https://freesound.org/s/676457/) | NearTheAtmoshphere | Wooden Blocks |
+| [690478](https://freesound.org/s/690478/) | MutilatorBCB | Bite and chew pork rind |
+| [699846](https://freesound.org/s/699846/) | 8bitmyketison | Biting a Chip.wav |
+| [718593](https://freesound.org/s/718593/) | JoMungus | Crispy bite |
+| [745030](https://freesound.org/s/745030/) | poenia | Domino_sfx_putOnBoard |
+| [807393](https://freesound.org/s/807393/) | Vrymaa | Food - Eating a fruit |
+| [855116](https://freesound.org/s/855116/) | Oldome | Ice, break, crack, squeak, close-up, small, sheet |
 
 ## Garden tool sounds (Freesound, CC0)
 
@@ -975,4 +1003,4 @@ abbreviations, unsuitable words removed. No official tournament list was used. E
 | `it.words` | [Morph-it! 0.4.8](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it) | Marco Baroni, Eros Zanchetta | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
 | `es.words` | [RLA-ES](https://github.com/LibreOffice/dictionaries/tree/master/es) | RLA-ES project | [MPL 1.1](https://www.mozilla.org/en-US/MPL/1.1/) (chosen among GPL 3, LGPL 3, MPL 1.1) |
 | `ru.words` | [Russian dictionary for Hunspell](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) (modified version) | Copyright (c) 1997-2008, Alexander I. Lebedev | BSD style, see `licenses/words-ru.txt` |
-| how common a word is, all files | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `en.known` `fr.known` `it.known` `es.known` `ru.known` (common words and letter frequencies, separate files, adapted) | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |

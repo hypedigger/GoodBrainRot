@@ -777,4 +777,18 @@
     <string name="image_normal_hint">Каждая игра подстраивается под устройство.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Всё на максимум, для мощного устройства.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_words">Словоглот</string>
+    <string name="words_calm">Спокойно</string>
+    <string name="words_hungry">Голодный</string>
+    <string name="words_calm_note">Не торопись</string>
+    <string name="words_hungry_note">Корми его, пока живот не опустел</string>
+    <string name="words_continue">Продолжить</string>
+    <string name="words_new">Новая игра</string>
+    <string name="words_batch">Противень %1$d</string>
+    <string name="words_wish">BrainRot хочет слово</string>
+    <string name="words_how">Соединяй соседние буквы</string>
+    <string name="words_hint">Подсказка</string>
+    <string name="words_shake">Встряхнуть противень</string>
+    <string name="words_eat">Съесть слово</string>
 </resources>

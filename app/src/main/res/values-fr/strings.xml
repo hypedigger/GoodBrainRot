@@ -776,4 +776,18 @@
     <string name="image_normal_hint">Chaque jeu s’adapte à l’appareil.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Tout au maximum, pour un appareil puissant.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_words">Le Goulu des mots</string>
+    <string name="words_calm">Tranquille</string>
+    <string name="words_hungry">Affamé</string>
+    <string name="words_calm_note">Prends ton temps</string>
+    <string name="words_hungry_note">Nourris-le avant que son ventre soit vide</string>
+    <string name="words_continue">Continuer</string>
+    <string name="words_new">Nouvelle partie</string>
+    <string name="words_batch">Fournée %1$d</string>
+    <string name="words_wish">BrainRot a envie de</string>
+    <string name="words_how">Relie les lettres qui se touchent</string>
+    <string name="words_hint">Indice</string>
+    <string name="words_shake">Secouer la plaque</string>
+    <string name="words_eat">Manger le mot</string>
 </resources>

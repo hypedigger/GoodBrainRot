@@ -57,7 +57,7 @@ class WordFinder(private val book: WordBook) {
     fun isQu(letter: Int) = letter >= 0 && letter == q
 
     /** La lettre [l] à partir de [node] : la flèche atteinte (après « qu » pour la tuile Qu), ou -1. */
-    private fun follow(node: Int, l: Int): Int { val e = book.step(node, l); return if (l == q && e >= 0) book.step(book.next(e), u) else e }
+    private fun follow(g: WordBook, node: Int, l: Int): Int { val e = g.step(node, l); return if (l == q && e >= 0) g.step(g.next(e), u) else e }
 
     /** Lit le [path] ; les jokers prennent la lettre qui donne le mot le plus connu. Nul : pas un mot. */
     fun read(b: WordBoard, path: List<Int>): Found? {
@@ -67,9 +67,9 @@ class WordFinder(private val book: WordBook) {
             if (node < 0) return
             val t = b[path[k]]!!; val wild = t.flavour == Flavour.RAINBOW
             for (l in if (wild) book.letters.indices else t.letter..t.letter) {
-                val e = follow(node, l); if (e < 0) continue
+                val e = follow(book, node, l); if (e < 0) continue
                 val n = sb.length; write(sb, l)
-                if (k == path.size - 1) { val v = book.level(e); if (v > (best?.level ?: 0) && sb.length >= SHORTEST) best = Found(path.toIntArray(), sb.toString(), v) }
+                if (k == path.size - 1) { val v = if (book.level(e) > 0) book.level(sb) else 0; if (v > (best?.level ?: 0) && sb.length >= SHORTEST) best = Found(path.toIntArray(), sb.toString(), v) }
                 else go(k + 1, book.next(e))
                 sb.setLength(n)
             }
@@ -84,14 +84,15 @@ class WordFinder(private val book: WordBook) {
      * [longest] : nombre de tuiles au plus. Les jokers ne sont pas essayés (le joueur s'en sert lui-même).
      */
     fun visit(b: WordBoard, least: Int = 1, longest: Int = 8, see: (path: IntArray, n: Int, word: CharSequence, level: Int) -> Boolean): Boolean {
+        val g = if (least > 1) book.known ?: book else book          // (les mots courants ont leur propre graphe, bien plus petit)
         val path = IntArray(longest); val used = BooleanArray(b.size); val sb = StringBuilder()
         fun go(k: Int, i: Int, node: Int): Boolean {
             val t = b[i] ?: return false; if (used[i] || t.flavour == Flavour.RAINBOW) return false
-            val e = follow(node, t.letter); if (e < 0) return false
+            val e = follow(g, node, t.letter); if (e < 0) return false
             val n = sb.length; write(sb, t.letter); path[k] = i; used[i] = true
-            val v = book.level(e)
+            val v = g.level(e)
             var stop = v >= least && sb.length >= SHORTEST && see(path, k + 1, sb, v)
-            val next = book.next(e)
+            val next = g.next(e)
             if (!stop && k + 1 < longest && next >= 0) for (j in b.around[i]) if (go(k + 1, j, next)) { stop = true; break }
             used[i] = false; sb.setLength(n); return stop
         }
