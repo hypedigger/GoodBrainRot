@@ -36,8 +36,9 @@ internal class FurGl {
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, b.v); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, b.i); var at = 0
         for (k in SIZES.indices) { GLES20.glEnableVertexAttribArray(k); GLES20.glVertexAttribPointer(k, SIZES[k], GLES20.GL_FLOAT, false, FurMesh.STRIDE * 4, at * 4); at += SIZES[k] }
         val coat = loc("uCoat"); fun layer(h: Float, n: Int) { GLES20.glUniform4f(coat, f.coat[0], f.coat[1], h, f.coat[3]); GLES20.glDrawElements(GLES20.GL_TRIANGLES, n, GLES20.GL_UNSIGNED_SHORT, 0) }
-        GLES20.glDepthMask(true); if (alpha < 0.99f) { GLES20.glColorMask(false, false, false, false); layer(0f, b.n); GLES20.glColorMask(true, true, true, true) }
+        GLES20.glDepthMask(true); if (alpha < 0.99f) { GLES20.glColorMask(false, false, false, false); layer(0f, b.n); GLES20.glColorMask(true, true, true, true); GLES20.glDepthFunc(GLES20.GL_LEQUAL) }
         layer(0f, b.n); GLES20.glDepthMask(false); for (k in 1..layers) layer(k.toFloat() / layers, b.furry); GLES20.glDepthMask(true)
+        if (alpha < 0.99f) GLES20.glDepthFunc(GLES20.GL_LESS)
         for (k in 3 until SIZES.size) GLES20.glDisableVertexAttribArray(k)
     }
     private fun upload(m: FurMesh): Buf {
@@ -56,11 +57,11 @@ internal class FurGl {
  */
 internal object FurShaders {
     /** Autant d'os que ui.dino.Bones. */
-    const val BONES = 26
+    const val BONES = 30
     const val VERT = """
 precision highp float;
 attribute vec3 aP; attribute vec3 aN; attribute vec2 aX; attribute vec4 aC; attribute vec4 aBi; attribute vec4 aBw;
-uniform mat4 uVP; uniform mat4 uM; uniform vec4 uBone[78]; uniform vec4 uCoat; uniform vec4 uMuzzle;
+uniform mat4 uVP; uniform mat4 uM; uniform vec4 uBone[90]; uniform vec4 uCoat; uniform vec4 uMuzzle;
 varying vec3 vO; varying vec3 vN; varying vec3 vW; varying vec4 vC; varying vec4 vK; varying vec3 vTx; varying vec3 vTy;   // vK : brillance, rayure, genre, poil
 void main() {
   vec3 p = aP; vec3 n = aN; float k = aBw.w;

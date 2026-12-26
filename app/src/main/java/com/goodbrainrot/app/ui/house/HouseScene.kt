@@ -117,7 +117,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         if (focus < 0) { far(o); return }
         close?.let { p -> val t = thing(p); val free = (1f - top - bottom).coerceIn(0.4f, 1f); o[2] = max(2.05f / free, 1.7f / aspect); o[0] = t.cx; o[1] = t.cy + 0.88f + (top - bottom) * 0.5f * o[2]; return }
         if (distant) { val free = (1f - top - bottom).coerceIn(0.4f, 1f); val t = max(10.5f / free, 7.6f / aspect); o[0] = pad.fx * 0.94f; o[1] = max(HouseRooms.LOW - 0.6f + t * 0.5f, pad.fy - 0.9f + (top - bottom) * 0.5f * t); o[2] = t; return }
-        val r = Room.entries[focus]; val free = (1f - top - bottom).coerceIn(0.4f, 1f); val w = 2 * r.hw + (if (r == Room.PAD) -0.02f else 0.34f); val h = r.hh + (when (r) { Room.POOL -> 1.75f; Room.CABIN -> 1.62f; else -> 0.42f }); val t = max(h / free, w / aspect)
+        val r = Room.entries[focus]; val free = (1f - top - bottom).coerceIn(0.4f, 1f); val w = 2 * r.hw + (if (r == Room.PAD) 0.26f else 0.34f); val h = r.hh + (when (r) { Room.POOL -> 1.75f; Room.CABIN -> 1.62f; else -> 0.42f }); val t = max(h / free, w / aspect)
         // debout, il reste de la place : la maison la remplit, plutôt que la terre ou le ciel
         val low = when { r.row != 0 -> -3.5f; r == Room.POOL -> -2.3f; r.col in 0..1 -> -3.5f; else -> -1.5f }
         val mid = r.y + r.hh / 2f - (when (r) { Room.POOL -> 0.62f; Room.CABIN -> -0.60f; else -> 0.02f }) + (top - bottom) * 0.5f * t
@@ -495,7 +495,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         /** Jusqu'où elle nage vers la droite : la bouée et le ballon flottent au-delà. */
         private const val SWIM = 12.46f
         val CARS = java.util.EnumSet.of(Piece.CITY, Piece.OFFROAD, Piece.RACER)
-        private val TREES = floatArrayOf(-16.5f, -2.1f, 1.55f, -19.2f, -2.8f, 1.9f, 16.9f, -2.3f, 1.7f, 20.2f, -3.0f, 1.9f, -8.4f, -3.6f, 1.75f)
+        private val TREES = floatArrayOf(-16.5f, -2.1f, 1.55f, -19.2f, -2.8f, 1.9f, 16.9f, -2.3f, 1.7f, 20.2f, -3.0f, 1.9f, -14.1f, -3.6f, 1.45f)
         /** Au clair de la lune, sur le piano. */
         private val NOTES = intArrayOf(60, 60, 60, 62, 64, 62, 60, 64, 62, 62, 60)
         private val CLOUD = floatArrayOf(0f, 0f, 0.62f, -0.70f, -0.12f, 0.46f, 0.72f, -0.10f, 0.50f, 0.15f, 0.22f, 0.48f)
