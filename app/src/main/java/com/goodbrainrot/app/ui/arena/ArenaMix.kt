@@ -22,7 +22,7 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
         fun tone(side: Int) = if (side < 0) 1.05f else 0.94f
         fun light(k: Kind) = k == Kind.FLOP || k == Kind.CREST || k == Kind.PRANCE || k == Kind.ASTRO || k == Kind.DROP
         /** Niveau de chaque voix : les cris clairs percent plus que les grognements. */
-        fun loud(k: Kind) = when (k) { Kind.TUFT -> 1f; Kind.CLOUD, Kind.PRANCE -> 0.70f; Kind.DROP, Kind.CREST, Kind.ASTRO -> 0.62f; else -> 0.85f }
+        fun loud(k: Kind) = when (k) { Kind.TUFT -> 1.30f; Kind.CLOUD, Kind.PRANCE -> 0.91f; Kind.DROP, Kind.CREST, Kind.ASTRO -> 0.81f; else -> 1.10f }
 
         /** Un son d'un numéro : à [at] secondes, la famille [key] ([n] prises : tirée au sort ; [n] 0 : fichier unique). [when_] : toujours, s'il touche, s'il passe dessous. */
         class Cue(val at: Float, val key: String, val n: Int, val volume: Float, val rate: Float = 1f, val whom: Int = ALWAYS, val big: Boolean = false)
@@ -110,8 +110,8 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
 
     /** La petite assemblée, [k] comme l'élan de la scène : rien pour une touche ordinaire, un « oh » ou un rire pour un beau geste, des bravos à la fin. */
     fun crowd(now: Long, k: Float) {
-        if (k >= 1.5f) { if (gap("crowd", now, 2500, 2f)) { shot(now, "clap", 0.60f, 1f, P_MID); shot(now, pick("woah", 2), 0.55f, 1f, P_LOW) } }
-        else if (k >= 0.45f && gap("crowd", now, 3200)) shot(now, if (k > 0.9f || rnd.nextBoolean()) pick("woah", 2) else pick("giggle", 2), min(0.62f, 0.30f + 0.28f * max(0f, k)), near(0.03f), P_LOW)
+        if (k >= 1.5f) { if (gap("crowd", now, 2500, 2f)) { shot(now, "clap", 0.75f, 1f, P_MID); shot(now, pick("woah", 2), 0.69f, 1f, P_LOW) } }
+        else if (k >= 0.45f && gap("crowd", now, 3200)) shot(now, if (k > 0.9f || rnd.nextBoolean()) pick("woah", 2) else pick("giggle", 2), min(0.78f, 0.38f + 0.35f * max(0f, k)), near(0.03f), P_LOW)
     }
 
     // ------------------------------------------------------------------ dans les menus

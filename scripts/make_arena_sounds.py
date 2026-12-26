@@ -243,9 +243,9 @@ def crowd():
         return seamless(bp(x[:n_(sec + 1.2)], lo, hi), 1.2)
     a = even(bp(src("427085")[n_(2.):n_(12.)], 1800, 6500), .8, 1.)                      # oiseaux de sous-bois, tous au même plan, et le vent dans les feuilles
     w = even(bp(src("129427")[n_(1.):n_(11.)], 220, 4500), .5, 1.)
-    put("amb_day", bed(.75 * norm(a) + .8 * norm(lp(w, 2600)), 8.4, 200, 6000), -32, top=6000, low=180, loop=True, q=1, sr=32000)
+    put("amb_day", bed(.75 * norm(a) + .8 * norm(lp(w, 2600)), 8.4, 200, 6000), -28, top=6000, low=180, loop=True, q=1, sr=32000)
     a = even(bp(src("33794")[n_(6.):n_(16.)], 2500, 7000), .8, 1.)                       # le soir : les grillons, au loin
-    put("amb_dusk", bed(.55 * norm(a) + .9 * norm(lp(w, 1500)), 8.4, 180, 6000), -33, top=6000, low=150, loop=True, q=1, sr=32000)
+    put("amb_dusk", bed(.55 * norm(a) + .9 * norm(lp(w, 1500)), 8.4, 180, 6000), -29, top=6000, low=150, loop=True, q=1, sr=32000)
 
 
 # ------------------------------------------------------------------------------------- les pouvoirs
