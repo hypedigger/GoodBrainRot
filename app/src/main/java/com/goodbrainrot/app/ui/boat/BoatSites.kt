@@ -185,8 +185,8 @@ internal class BoatSites(private val s: BoatShores) {
     }
 
     // ------------------------------------------------------------------ le fjord des glaces
-    private val iceE = floatArrayOf(0.0f, 0.10f, 0.30f, 0.45f, 0.75f, 1.5f, 3.6f)
-    private val iceY = floatArrayOf(-1.7f, 0.55f, 1.5f, 2.4f, 2.95f, 3.2f, 0f)
+    private val iceE = floatArrayOf(0.0f, 0.08f, 0.30f, 0.40f, 0.62f, 0.80f, 1.25f, 2.1f, 3.8f)
+    private val iceY = floatArrayOf(-1.7f, 0.45f, 1.15f, 1.9f, 2.6f, 3.0f, 3.25f, 3.3f, 0f)
 
     fun ice() {
         for (sd in 0..1) {
@@ -217,25 +217,22 @@ internal class BoatSites(private val s: BoatShores) {
 
     private fun snowRock(r: Float) {
         s.anchor(0f); val k = 0.8f + 0.25f * rf()
-        b.crag(s.x, s.h + r * 0.3f, s.z, r * 1.25f, r * 0.9f, r, 9, rf() * 40f, 0.92f, 0.95f, 1f, 0.36f * k, 0.37f * k, 0.42f * k, 0.42f)
+        b.crag(s.x, s.h + r * 0.3f, s.z, r * 1.25f, r * 0.9f, r, 9, rf() * 40f, 0.92f, 0.95f, 1f, 0.36f * k, 0.37f * k, 0.42f * k, 0.30f, 5f)
     }
 
-    /** Iceberg à facettes : arêtes franches, flancs bleutés, dessus neigeux. */
+    /** Iceberg : masses adoucies par le vent, pied creusé et bleu, dessus neigeux. */
     private fun berg(x: Float, y: Float, z: Float, r: Float, blue: Boolean) {
-        s.anchor(0f); val n = 9; val rows = 5; val sd = rf() * 50f; val lx = (rf() - 0.5f) * 0.9f; val lz = (rf() - 0.5f) * 0.9f; val tall = 0.8f + 0.9f * rf()
-        fun p(q: Int, w: Int, o: FloatArray) {
-            val t = q / (rows - 1f); val an = (w % n) * 6.2832f / n + q * 0.33f; val rr = r * (1f - 0.72f * t * t) * (0.72f + 0.6f * BoatTrack.noise(cos(an) * 1.7f + sd, sin(an) * 1.7f + q * 0.7f))
-            o[0] = x + cos(an) * rr + lx * t * r; o[1] = y + r * tall * t * (0.75f + 0.5f * BoatTrack.noise(cos(an) + sd, sin(an) + 9f)); o[2] = z + sin(an) * rr + lz * t * r
+        s.anchor(0f); val nc = 22; val nr = 11; val sd = rf() * 50f; val lx = (rf() - 0.5f) * 0.9f; val lz = (rf() - 0.5f) * 0.9f; val tall = 0.8f + 0.9f * rf(); val p = FloatArray(nc * nr * 3)
+        for (c in 0 until nc) for (q in 0 until nr) {
+            val t = q / (nr - 1f); val an = c * 6.2832f / nc + t * 0.8f; val ca = cos(an); val si = sin(an)
+            val ridge = 1f - abs(BoatTrack.noise(ca * 1.9f + sd, si * 1.9f + t * 0.8f) - 0.5f) * 2f
+            val rr = if (q == nr - 1) 0f else r * (1f - 0.80f * t * t) * (0.55f + 0.55f * ridge) * (if (t < 0.16f) 0.90f else 1f)
+            val o = (c * nr + q) * 3; p[o] = x + ca * rr + lx * t * r; p[o + 2] = z + si * rr + lz * t * r
+            p[o + 1] = y + r * tall * t * (if (q == nr - 1) 1f else 0.78f + 0.34f * BoatTrack.noise(ca * 1.2f + sd, si * 1.2f + 9f))
         }
-        val a = FloatArray(3); val c = FloatArray(3); val d = FloatArray(3); val e = FloatArray(3)
-        for (q in 0 until rows) for (w in 0 until n) {
-            p(q, w, a); p(q, w + 1, c)
-            if (q == rows - 1) { d[0] = x + lx * r; d[1] = y + r * tall * 1.08f; d[2] = z + lz * r; b.tri(a[0], a[1], a[2], d[0], d[1], d[2], c[0], c[1], c[2], 0.93f, 0.96f, 1f); continue }
-            p(q + 1, w + 1, d); p(q + 1, w, e)
-            val t = (q + 0.4f * rf()) / rows; val k = if (blue) 1f else 0.6f
-            val cr = 0.93f - 0.50f * k * (1f - t); val cg = 0.96f - 0.24f * k * (1f - t); val cb = 1f - 0.10f * k * (1f - t)
-            b.tri(a[0], a[1], a[2], d[0], d[1], d[2], c[0], c[1], c[2], cr, cg, cb); b.tri(a[0], a[1], a[2], e[0], e[1], e[2], d[0], d[1], d[2], cr * 0.97f, cg * 0.98f, cb)
-        }
+        b.flag = 5f; val top = r * tall; val k = if (blue) 1f else 0.7f
+        b.sheet(p, nc, nr, true, col) { _, yy, _, up -> val w = ((yy - y) / top * 1.2f + 0.25f * up).coerceIn(0f, 1f).let { 1f - (1f - it) * k }; col[0] = 0.36f + 0.56f * w; col[1] = 0.62f + 0.33f * w; col[2] = 0.78f + 0.21f * w }
+        b.flag = 0f
     }
 
     /** Plaque de glace qui flotte (elle suit la houle). */
@@ -250,7 +247,7 @@ internal class BoatSites(private val s: BoatShores) {
     private fun ridges() {
         val cx = tr.mapX0 + tr.mapSize / 2f; val cz = tr.mapZ0 + tr.mapSize / 2f; s.anchor(0f)
         for (layer in 0..1) {
-            val d0 = tr.mapSize * 0.55f + 90f + 190f * layer; val n = 150; val rows = 7; val hh = 62f + 60f * layer
+            val d0 = tr.mapSize * 0.55f + 90f + 190f * layer; val n = 260; val rows = 10; val hh = 62f + 60f * layer
             fun p(w: Int, q: Int, o: FloatArray) {
                 val an = (w % n) * 6.2832f / n; val nx = cos(an); val nz = sin(an); val t = q / (rows - 1f)
                 val big = BoatTrack.noise(nx * 3.1f + layer * 9f + 20f, nz * 3.1f); val peak = 1f - abs(BoatTrack.noise(nx * 8f + 5f, nz * 8f + layer * 4f) - 0.5f) * 2f
@@ -258,12 +255,12 @@ internal class BoatSites(private val s: BoatShores) {
                 val y = -4f + (top + 4f) * t; val d = d0 + 80f * t * (0.8f + 0.5f * BoatTrack.noise(nx * 14f + q * 0.9f, nz * 14f)) + 18f * (BoatTrack.noise(nx * 30f, nz * 30f + q) - 0.5f)
                 o[0] = cx + nx * d; o[1] = y + (if (q in 1 until rows - 1) 7f * (BoatTrack.noise(nx * 40f + q * 3f, nz * 40f) - 0.5f) else 0f); o[2] = cz + nz * d
             }
-            val a = FloatArray(3); val c = FloatArray(3); val d = FloatArray(3); val e = FloatArray(3)
-            for (w in 0 until n) for (q in 0 until rows - 1) {
-                p(w, q, a); p(w + 1, q, c); p(w + 1, q + 1, d); p(w, q + 1, e)
-                val y = (a[1] + d[1]) / 2f; val sn = ((y - 10f) / 26f + 0.7f * (BoatTrack.noise(w * 0.7f, q * 1.3f) - 0.5f)).coerceIn(0f, 1f)
-                val r = 0.30f + 0.62f * sn; val g = 0.32f + 0.62f * sn; val bl = 0.40f + 0.58f * sn
-                b.tri(a[0], a[1], a[2], d[0], d[1], d[2], c[0], c[1], c[2], r, g, bl); b.tri(a[0], a[1], a[2], e[0], e[1], e[2], d[0], d[1], d[2], r * 0.96f, g * 0.96f, bl * 0.98f)
+            // (versants lisses ; la neige tient sur les pentes douces et sur les hauteurs)
+            val pts = FloatArray(n * rows * 3); val o = FloatArray(3)
+            for (w in 0 until n) for (q in 0 until rows) { p(w, q, o); val at = (w * rows + q) * 3; pts[at] = o[0]; pts[at + 1] = o[1]; pts[at + 2] = o[2] }
+            b.sheet(pts, n, rows, true, col) { x, y, z, up ->
+                val sn = ((y - 14f) / 30f + 0.9f * (BoatTrack.noise(x * 0.05f, z * 0.05f + y * 0.03f) - 0.5f) + 0.5f * (up - 0.5f)).coerceIn(0f, 1f)
+                col[0] = 0.30f + 0.62f * sn; col[1] = 0.32f + 0.62f * sn; col[2] = 0.40f + 0.58f * sn
             }
         }
     }

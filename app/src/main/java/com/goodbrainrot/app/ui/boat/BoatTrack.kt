@@ -82,6 +82,9 @@ internal object BoatTrack {
     lateinit var edgeMap: FloatArray; private set
     /** Part de roche, de corail et de vase/verdure du sol (0..1). */
     lateinit var rockMap: FloatArray; private set
+    /** Cases couvertes par une paroi dessinée à part : le sol y plonge sous l'eau au lieu de la traverser. */
+    lateinit var wallMap: BooleanArray; private set
+    fun walled(x: Float, z: Float): Boolean { val c = cellAt(x, z); return c >= 0 && wallMap[c] }
     lateinit var coralMap: FloatArray; private set
     lateinit var mudMap: FloatArray; private set
 
@@ -96,7 +99,7 @@ internal object BoatTrack {
     /** Construit le tracé et la carte du relief de [c] (~100 ms) ; rien à faire si ce circuit est déjà en place. */
     @Synchronized fun ensure(c: BoatCourse = course) {
         if (built === c) return
-        course = c
+        course = c; BoatWaves.swell = c.look.swell
         val t0 = System.nanoTime()
         buildPath()
         buildShores()
@@ -247,7 +250,7 @@ internal object BoatTrack {
         }
         for (i in dist.indices) dist[i] = sqrt(dist[i])
         height = FloatArray(MAP_N * MAP_N); edgeMap = FloatArray(MAP_N * MAP_N)
-        rockMap = FloatArray(MAP_N * MAP_N); coralMap = FloatArray(MAP_N * MAP_N); mudMap = FloatArray(MAP_N * MAP_N)
+        wallMap = BooleanArray(MAP_N * MAP_N); rockMap = FloatArray(MAP_N * MAP_N); coralMap = FloatArray(MAP_N * MAP_N); mudMap = FloatArray(MAP_N * MAP_N)
         val bx0 = minX - 55f; val bx1 = maxX + 55f; val bz0 = minZ - 55f; val bz1 = maxZ + 55f
         for (zz in 0 until MAP_N) {
             val wz = mapZ0 + (zz + 0.5f) * cell
@@ -263,6 +266,7 @@ internal object BoatTrack {
                     e = d - edge[sd][i]
                     h = profile(e, sd, i, nz)
                     val fade = 1f - smooth(prof[sd][5][i], prof[sd][5][i] + 6f, e)
+                    wallMap[o] = e in -2.6f..2.4f && kind[sd][i].let { it == ROCK || it == CLIFF || it == CANYON || it == ICE }
                     rockMap[o] = prof[sd][6][i] * fade; mudMap[o] = prof[sd][8][i] * fade
                     // corail : le récif, et des massifs épars dans le lagon derrière les rivages
                     coralMap[o] = max(prof[sd][7][i] * smooth(-prof[sd][1][i] - 1f, -0.5f, e), 0.8f * (1f - fade))

@@ -59,6 +59,12 @@ object HighScores {
         version.value++
     }
 
+    /** Turbo Bateau, course entière : les meilleurs temps datés (centièmes) sur ce circuit, du plus court au plus long. */
+    fun boatTimes(course: String): List<ScoreEntry> = top(BOAT_RACE + course).map { ScoreEntry(it.name, BOAT_MAX - it.score) }
+    /** Vrai si c'est le nouveau meilleur temps (le tout premier compte aussi). */
+    fun recordBoatTime(course: String, centis: Int): Boolean = record(BOAT_RACE + course, BOAT_MAX - centis)
+    private const val BOAT_RACE = "boat_race_"; private const val BOAT_MAX = 360_000
+
     fun reset(game: String) = save(game, emptyList())
 
     /** Efface tous les records de l'enfant actif (ses pièces, étoiles et achats restent ; les autres enfants aussi). */

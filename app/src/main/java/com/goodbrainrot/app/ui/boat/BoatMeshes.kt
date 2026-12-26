@@ -147,22 +147,43 @@ internal class BoatMeshBuilder(capVerts: Int) {
     }
 
     /** Rocher taillé : une boule cabossée à deux échelles, facettes franches, plus sombre vers le pied. */
-    fun crag(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, seg: Int, seed: Float, r: Float, g: Float, b: Float, r2: Float, g2: Float, b2: Float, split: Float) {
-        val lat = max((seg + 1) / 2, 4); val w = seg + 1
-        val p = FloatArray((lat + 1) * w * 3)
-        for (j in 0..lat) for (i in 0..seg) {
-            val th = j * PI.toFloat() / lat; val ph = (i % seg) * 2f * PI.toFloat() / seg + (if (j % 2 == 0) 0f else PI.toFloat() / seg)
+    /**
+     * Nappe de points ([nc] colonnes de [nr] rangées, x y z) aux normales lissées : rochers, parois, glace. [wrap] : la dernière
+     * colonne rejoint la première. [color] remplit [tint] d'après le point et sa normale.
+     */
+    fun sheet(p: FloatArray, nc: Int, nr: Int, wrap: Boolean, tint: FloatArray, color: (Float, Float, Float, Float) -> Unit) {
+        val nn = FloatArray(nc * nr * 3); val cc = FloatArray(nc * nr * 3)
+        for (c in 0 until nc) for (q in 0 until nr) {
+            val a = ((if (wrap) (c + nc - 1) % nc else max(c - 1, 0)) * nr + q) * 3; val d = ((if (wrap) (c + 1) % nc else kotlin.math.min(c + 1, nc - 1)) * nr + q) * 3
+            val e = (c * nr + max(q - 1, 0)) * 3; val f = (c * nr + kotlin.math.min(q + 1, nr - 1)) * 3; val o = (c * nr + q) * 3
+            val ux = p[d] - p[a]; val uy = p[d + 1] - p[a + 1]; val uz = p[d + 2] - p[a + 2]; val vx = p[f] - p[e]; val vy = p[f + 1] - p[e + 1]; val vz = p[f + 2] - p[e + 2]
+            var nx = uy * vz - uz * vy; var ny = uz * vx - ux * vz; var nz = ux * vy - uy * vx; val l = sqrt(nx * nx + ny * ny + nz * nz)
+            if (l < 1e-6f) { nx = 0f; ny = 1f; nz = 0f } else { nx /= l; ny /= l; nz /= l }
+            nn[o] = nx; nn[o + 1] = ny; nn[o + 2] = nz
+            color(p[o], p[o + 1], p[o + 2], abs(ny)); cc[o] = tint[0]; cc[o + 1] = tint[1]; cc[o + 2] = tint[2]
+        }
+        fun w(c: Int, q: Int) { val o = ((c % nc) * nr + q) * 3; v(p[o], p[o + 1], p[o + 2], nn[o], nn[o + 1], nn[o + 2], cc[o], cc[o + 1], cc[o + 2]) }
+        for (c in 0 until (if (wrap) nc else nc - 1)) for (q in 0 until nr - 1) { w(c, q); w(c + 1, q); w(c + 1, q + 1); w(c, q); w(c + 1, q + 1); w(c, q + 1) }
+    }
+
+    /** Rocher usé par l'eau : bosses larges, gradins doux, dessus aplati. [kind] : matière du shader (4 pierre en couches, 5 glace et neige). */
+    fun crag(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, seg: Int, seed: Float, r: Float, g: Float, b: Float, r2: Float, g2: Float, b2: Float, split: Float, kind: Float = 4f) {
+        val nc = seg + 4; val nr = 9; val p = FloatArray(nc * nr * 3); val tint = FloatArray(3)
+        for (c in 0 until nc) for (q in 0 until nr) {
+            val th = (q / (nr - 1f)) * PI.toFloat() * 0.74f; val ph = c * 2f * PI.toFloat() / nc
             val nx = sin(th) * cos(ph); val ny = cos(th); val nz = sin(th) * sin(ph)
-            val k = 0.72f + 0.42f * BoatTrack.noise(nx * 1.6f + seed, nz * 1.6f + ny * 1.3f - seed) + 0.26f * BoatTrack.noise(nx * 4.3f - seed, nz * 4.3f + ny * 3.7f + seed)
-            val o = (j * w + i) * 3; p[o] = cx + nx * rx * k; p[o + 1] = cy + (if (ny > 0.72f) 0.72f + (ny - 0.72f) * 0.45f else ny) * ry * k; p[o + 2] = cz + nz * rz * k
+            // (au sommet, tous les points d'une rangée se confondent : le bruit y dépend à peine de l'angle)
+            val step = ((ny + 1f) * 2.1f + seed + 0.7f * BoatTrack.noise(nx * 1.1f + seed, nz * 1.1f)); val u = step - kotlin.math.floor(step)
+            val ledge = 0.13f * (u * u * (3f - 2f * u) - 0.5f) * sin(th)
+            val k = 0.74f + 0.52f * BoatTrack.noise(nx * 1.5f + seed, nz * 1.5f + ny * 1.1f - seed) + 0.12f * BoatTrack.noise(nx * 3.6f - seed, nz * 3.6f + ny * 2.9f + seed) - ledge
+            val o = (c * nr + q) * 3; p[o] = cx + nx * rx * k; p[o + 1] = cy + (if (ny > 0.62f) 0.62f + (ny - 0.62f) * 0.42f else ny) * ry * k; p[o + 2] = cz + nz * rz * k
         }
-        for (j in 0 until (lat * 3 + 3) / 4) for (i in 0 until seg) for (t in 0..1) {
-            val a = (j * w + i) * 3; val c = ((j + 1) * w + i) * 3
-            val o0 = if (t == 0) a else a + 3; val o1 = c + (if (t == 0) 3 else 3); val o2 = if (t == 0) c else a
-            if (j == 0 && t == 1) continue
-            val up = cos(PI.toFloat() * (j + 0.5f) / lat); val low = up < split; val q = 0.86f + 0.28f * BoatTrack.noise(i * 1.3f + seed, j * 1.7f + t)
-            tri(p[o0], p[o0 + 1], p[o0 + 2], p[o1], p[o1 + 1], p[o1 + 2], p[o2], p[o2 + 1], p[o2 + 2], (if (low) r2 else r) * q, (if (low) g2 else g) * q, (if (low) b2 else b) * q)
+        val old = flag; flag = kind
+        sheet(p, nc, nr, true, tint) { x, y, z, _ ->
+            val low = (((cy + split * ry) - y) / (0.5f * ry) + 0.5f + 0.5f * (BoatTrack.noise(x * 1.3f, z * 1.3f) - 0.5f)).coerceIn(0f, 1f)
+            tint[0] = r + (r2 - r) * low; tint[1] = g + (g2 - g) * low; tint[2] = b + (b2 - b) * low
         }
+        flag = old
     }
 
     private fun bv(cx: Float, cy: Float, cz: Float, rx: Float, ry: Float, rz: Float, u: Float, t: Float, bump: Float, seed: Float, r: Float, g: Float, b: Float) {
@@ -456,6 +477,7 @@ internal object BoatMeshes {
     /** Vue d'avion (images de travail) : garde aussi le plateau qu'on ne voit jamais depuis l'eau. */
     var wholeLand = false
 
+    private fun soil(x: Float, z: Float): Float { val h = BoatTrack.groundAt(x, z); return if (BoatTrack.walled(x, z)) min(h, -0.9f) else h }
     private fun terrain(b: BoatMeshBuilder) {
         val cell = 2.0f
         val nx = (BoatTrack.mapSize / cell).toInt()
@@ -463,8 +485,8 @@ internal object BoatMeshes {
         for (j in 0 until nx) for (i in 0 until nx) {
             val x0 = BoatTrack.mapX0 + i * cell; val z0 = BoatTrack.mapZ0 + j * cell
             val x1 = x0 + cell; val z1 = z0 + cell
-            val h00 = BoatTrack.groundAt(x0, z0); val h10 = BoatTrack.groundAt(x1, z0)
-            val h01 = BoatTrack.groundAt(x0, z1); val h11 = BoatTrack.groundAt(x1, z1)
+            val h00 = soil(x0, z0); val h10 = soil(x1, z0)
+            val h01 = soil(x0, z1); val h11 = soil(x1, z1)
             if (max(max(h00, h10), max(h01, h11)) < -0.6f) continue
             if (BoatTrack.course.inland && !wholeLand && (BoatTrack.edgeAt(x0, z0) > 24f || BoatTrack.edgeAt(x1, z1) in 0.2f..4.5f && BoatTrack.edgeAt(x0, z0) in 0.2f..4.5f)) continue      // plateau caché, ou derrière la paroi dessinée à part
             tv2(b, x0, h00, z0); tv2(b, x1, h11, z1); tv2(b, x1, h10, z0)

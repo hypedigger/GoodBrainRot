@@ -71,16 +71,15 @@ internal class BoatShores(val b: BoatMeshBuilder) {
         b.crag(x, h + r * squash * (1f - sink), z, r * (1.05f + 0.35f * rf()), r * squash, r, max(seg, 9), rf() * 40f, min(1f, col[0] * k), min(1f, col[1] * k), min(1f, col[2] * k), col[0] * k * 0.66f, col[1] * k * 0.66f, col[2] * k * 0.68f, -0.15f)
     }
 
-    /** Muret de gros galets ronds, au ras de l'eau ; un second rang plus haut derrière, et quelques buissons. */
+    // profil du rivage rocheux : une dalle basse en gradins (jamais plus haute que 2,6 m : la caméra passe à 3,5 m de l'eau)
+    private val shelfE = floatArrayOf(0.0f, 0.22f, 0.50f, 1.05f, 1.35f, 2.1f, 2.4f, 3.3f, 5.2f)
+    private val shelfY = floatArrayOf(-1.4f, 0.55f, 0.95f, 1.08f, 1.65f, 1.80f, 2.30f, 2.45f, 0f)
+
+    /** Dalle de calcaire en gradins, usée par l'eau ; des blocs détachés à son pied et sur ses marches, et quelques buissons. */
     private fun rocks(sd: Int) {
-        along(sd, BoatTrack.ROCK, 2.5f) { i ->
-            val r = 1.15f + 0.65f * rf()
-            if (at(i, sd, r * 1.12f)) boulder(r, 0.45f, 0.95f, 8)
-        }
-        along(sd, BoatTrack.ROCK, 6.5f) { i ->
-            val r = 1.5f + 0.8f * rf()           // (pas plus haut : la caméra passe tout près, à 3,5 m de l'eau)
-            if (at(i, sd, 3.9f + 1.4f * rf())) boulder(r, 0.40f, 1.05f, 9)
-        }
+        cliffFace(sd, BoatTrack.ROCK, shelfE, shelfY)
+        along(sd, BoatTrack.ROCK, 8f) { i -> val r = 0.7f + 0.6f * rf(); if (at(i, sd, r * 1.15f)) { h = -0.1f; boulder(r, 0.55f, 0.9f, 10) } }
+        along(sd, BoatTrack.ROCK, 10f) { i -> val r = 0.9f + 0.7f * rf(); if (at(i, sd, 3.6f + 1.2f * rf())) { h = 1.5f; boulder(r, 0.35f, 0.8f, 11) } }
         along(sd, BoatTrack.ROCK, 9f) { i -> if (at(i, sd, 5.5f + 2f * rf()) && h > 0.6f) bush(0.8f + 0.5f * rf()) }
     }
 
@@ -90,7 +89,7 @@ internal class BoatShores(val b: BoatMeshBuilder) {
 
     /** Paroi de pierre en gradins ronds, posée sur la ligne d'eau ; l'herbe commence sur le replat du dessus. */
     fun cliffFace(sd: Int, kind: Int = BoatTrack.CLIFF, faceE: FloatArray = this.faceE, faceY: FloatArray = this.faceY) {
-        val step = if (kind == BoatTrack.ICE) 5 else 2; val rows = faceE.size; val top = rows - 2
+        val step = 2; val rows = faceE.size; val top = rows - 2
         val big = kind == BoatTrack.CANYON; val icy = kind == BoatTrack.ICE
         var i0 = 0
         while (i0 < tr.n) {
@@ -106,7 +105,7 @@ internal class BoatShores(val b: BoatMeshBuilder) {
                 val tall = (1f - 0.12f * crease) * (0.86f + 0.34f * BoatTrack.noise(m * 0.10f, 5f + sd)) * (0.35f + 0.65f * grow)
                 for (q in 0 until rows) {
                     // piliers ronds côte à côte (creux entre deux), un peu décalés d'une couche à l'autre
-                    val bulge = if (q in 1..top) (BoatTrack.noise(m * (if (big) 0.16f else 0.33f) + (if (icy) q * 1.7f else 0f), (if (big) faceE[q] * 0.55f else q * 0.8f) + sd * 9f) - 0.5f) * (if (big) 1.3f else if (icy) 2.0f else 0.7f) else 0f
+                    val bulge = if (q in 1..top) (BoatTrack.noise(m * (if (big) 0.16f else if (icy) 0.21f else 0.33f), (if (big) faceE[q] * 0.55f else if (icy) q * 0.13f else q * 0.8f) + sd * 9f) - (if (icy) 0.15f else 0.5f)) * (if (big) 1.3f else if (icy) 1.7f else 0.7f) else 0f
                     at(i, sd, max(0.05f, faceE[q] + bulge + (if (q in 1 until top) (if (big) 1.3f else 0.95f) * crease else 0f)))
                     val o = (c * rows + q) * 3
                     p[o] = x; p[o + 2] = z
@@ -123,17 +122,8 @@ internal class BoatShores(val b: BoatMeshBuilder) {
                 val l = max(sqrt(nx * nx + ny * ny + nz * nz), 1e-6f) * (if (ny < 0f) -1f else 1f); nx /= l; ny /= l; nz /= l
                 val o = (c * rows + q) * 3; nn[o] = nx; nn[o + 1] = ny; nn[o + 2] = nz
             }
-            anchor(0f); if (kind != BoatTrack.ICE) b.flag = 4f
+            anchor(0f); b.flag = if (kind == BoatTrack.ICE) 5f else 4f
             for (c in 0 until nc) for (q in 0 until rows - 1) {
-                if (kind == BoatTrack.ICE) {
-                    // glace : facettes franches
-                    for (t in 0..1) {
-                        val o0 = (c * rows + q) * 3; val o1 = (if (t == 0) (c + 1) * rows + q else (c + 1) * rows + q + 1) * 3; val o2 = (if (t == 0) (c + 1) * rows + q + 1 else c * rows + q + 1) * 3
-                        val u = ((p[o0 + 1] + p[o1 + 1] + p[o2 + 1]) / 9f).coerceIn(0f, 1f); val w = u * (0.78f + 0.22f * BoatTrack.noise(c * 0.9f, q * 2.1f + t))
-                        b.tri(p[o0], p[o0 + 1], p[o0 + 2], p[o2], p[o2 + 1], p[o2 + 2], p[o1], p[o1 + 1], p[o1 + 2], 0.30f + 0.63f * w, 0.56f + 0.39f * w, 0.74f + 0.25f * w)
-                    }
-                    continue
-                }
                 face(p, nn, c * rows + q, q, kind); face(p, nn, (c + 1) * rows + q, q, kind); face(p, nn, (c + 1) * rows + q + 1, q + 1, kind)
                 face(p, nn, c * rows + q, q, kind); face(p, nn, (c + 1) * rows + q + 1, q + 1, kind); face(p, nn, c * rows + q + 1, q + 1, kind)
             }
@@ -159,8 +149,8 @@ internal class BoatShores(val b: BoatMeshBuilder) {
         BoatMeshes.rockColor(p[o], p[o + 2], col)
         val n = BoatTrack.noise(p[o] * 0.35f, p[o + 2] * 0.35f)
         // couches de pierre bien visibles, pied assombri par l'eau
-        val band = strata[q] + 0.14f * (n - 0.5f)
-        val g = if (q >= 5) 1f else if (q == 4) 0.55f else 0f
+        val band = (if (kind == BoatTrack.ROCK) (if (q == 0) 0.55f else if (q == 1) 0.72f else 1f) else strata[q]) + 0.14f * (n - 0.5f)
+        val g = if (kind == BoatTrack.ROCK) (if (q >= 8) 1f else 0f) else if (q >= 5) 1f else if (q == 4) 0.55f else 0f
         b.v(p[o], p[o + 1], p[o + 2], nn[o], nn[o + 1], nn[o + 2],
             min(1f, col[0] * band * (1f - g) + (0.40f + 0.12f * n) * g), min(1f, col[1] * band * (1f - g) + (0.74f + 0.08f * n) * g), min(1f, col[2] * band * (1f - g) + (0.36f + 0.05f * n) * g))
     }

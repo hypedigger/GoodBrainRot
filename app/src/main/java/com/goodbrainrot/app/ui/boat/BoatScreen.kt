@@ -120,24 +120,33 @@ private fun lapText(sec: Float, hundredths: Boolean): String {
     else String.format(Locale.US, "%d:%02d.%d", m, s, (cs / 10) % 10)
 }
 
+/** L'allure choisie en dernier (0 à 2) et, pour chacune, le niveau des adversaires, ajusté après chaque course de cet enfant. */
+private const val PACE_KEY = "boat_pace"
+private const val COURSE_KEY = "boat_course"
+private fun levelKey(pace: Int) = "boat_level_$pace"
+private fun levelOf(pace: Int) = com.goodbrainrot.app.data.ChildData.int(levelKey(pace), BoatRace.PACE_START[pace]).coerceIn(BoatRace.PACE_LOW[pace], BoatRace.PACE_HIGH[pace])
+
 @Composable
 fun BoatScreen(onBack: () -> Unit) {
-    // le lagon (tracé, relief, géométrie) se prépare hors du fil principal : l'écran s'ouvre tout de suite
+    // le circuit (tracé, relief, géométrie) se prépare hors du fil principal : l'écran s'ouvre tout de suite
     var world by remember { mutableStateOf<BoatWorld?>(null) }
-    LaunchedEffect(Unit) {
-        BoatTuning.loadControls()
-        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(BoatCourses.LAGOON); BoatRenderer.prewarm(BoatCourses.LAGOON); BoatWorld() }
+    var course by remember { mutableIntStateOf(com.goodbrainrot.app.data.ChildData.int(COURSE_KEY, 0).coerceIn(0, BoatCourses.ALL.lastIndex)) }
+    LaunchedEffect(course) {
+        // changer de circuit : la vue 3D s'arrête d'abord, rien ne doit lire le tracé pendant qu'il change
+        if (world != null) { world = null; repeat(3) { withFrameNanos { } } }
+        BoatTuning.loadControls(); val c = BoatCourses.ALL[course]
+        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(c); BoatRenderer.prewarm(c); BoatWorld(BoatRace()).also { it.waiting = true } }
     }
     val w = world
     if (w == null) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0))))) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
         }
-    } else BoatGame(w, onBack)
+    } else androidx.compose.runtime.key(w) { BoatGame(w, course, { course = it; com.goodbrainrot.app.data.ChildData.put(COURSE_KEY to it) }, onBack) }
 }
 
 @Composable
-private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
+private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val renderer = remember { BoatRenderer(world) }
     val glView = remember { BoatGlView(context, renderer) }
@@ -173,7 +182,6 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     val boost = remember { mutableFloatStateOf(0f) }
     val pulse = remember { mutableFloatStateOf(0f) }
     var timeText by remember { mutableStateOf(lapText(0f, false)) }
-    var bestText by remember { mutableStateOf("") }
     var popText by remember { mutableStateOf("") }
     var popBest by remember { mutableStateOf(false) }
     var popUntil by remember { mutableFloatStateOf(0f) }
@@ -185,25 +193,58 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     var popStars by remember { mutableStateOf("") }
     var popStarsBest by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf("") }
+    // la course : place, tour, feux, réserve, arrivée
+    val race = world.race!!
+    var place by remember { mutableIntStateOf(BoatRace.BOATS) }
+    var lapNo by remember { mutableIntStateOf(1) }
+    var lit by remember { mutableIntStateOf(0) }
+    var gone by remember { mutableStateOf(false) }
+    var lampsShown by remember { mutableStateOf(true) }
+    var item by remember { mutableIntStateOf(0) }
+    var rolling by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<BoatDone?>(null) }
+    var pace by remember { mutableIntStateOf(com.goodbrainrot.app.data.ChildData.int(PACE_KEY, 0).coerceIn(0, 2)) }
+    var picking by remember { mutableStateOf(true) }
     // état des commandes tactiles (dessin des appuis)
     val padSide = remember { mutableIntStateOf(0) }
     val driftHeld = remember { mutableStateOf(false) }
     LaunchedEffect(world) {
-        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1
+        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var wonAt = 0f; var starSum = 0; var paid = false
         while (true) {
             val now = withFrameNanos { it }
             if (t0 == 0L) t0 = now
             val t = (now - t0) / 1e9f
             charge.floatValue = world.charge; boost.floatValue = world.boost; pulse.floatValue = t
-            val tn = (world.lapTime * 10f).toInt()
-            if (tn != tenth) { tenth = tn; timeText = lapText(world.lapTime, false) }
+            val clock = if (race.me.finish > 0f) race.me.finish else race.time
+            val tn = (clock * 10f).toInt()
+            if (tn != tenth) { tenth = tn; timeText = lapText(clock, false) }
+            place = race.place; lapNo = ((race.me.dist / BoatTrack.length).toInt() + 1).coerceIn(1, race.laps)
+            gone = world.startLeft <= 0f; lit = BoatRace.lamps(world.startLeft); lampsShown = race.time < 0.9f
+            item = race.me.item; rolling = race.me.itemWait > 0f
+            // ([paid] : « Rejouer » efface l'arrivée avant que la course ne reparte, elle ne doit pas être payée deux fois)
+            if (race.result == 0) { if (done != null) done = null; wonAt = 0f; paid = false }
+            else if (!paid) {
+                if (wonAt == 0f) { wonAt = t; com.goodbrainrot.app.audio.Haptics.party(if (race.result == 1) 2 else 1) }
+                // le temps de voir la ligne passer, puis l'arrivée ; le pilote automatique ne gagne ni pièces ni records
+                if (t - wonAt > 1.3f) {
+                    paid = true
+                    val centis = (race.me.finish * 100f).toInt(); val id = BoatTrack.course.id; val auto = BoatTuning.autopilot
+                    val best = !auto && com.goodbrainrot.app.data.HighScores.recordBoatTime(id, centis)
+                    val coins = if (auto) 0 else com.goodbrainrot.app.data.Rewards.boat(race.result, starSum)
+                    if (!auto) {
+                        com.goodbrainrot.app.Settings.addCoins(coins)
+                        com.goodbrainrot.app.data.ChildData.put(levelKey(pace) to BoatRace.nextLevel(race.level, race.result, race.gap, pace))
+                    }
+                    done = BoatDone(race.result, centis, best, com.goodbrainrot.app.data.HighScores.boatTimes(id), coins)
+                }
+            }
+
             if (world.stars != st) { st = world.stars; starCount = st; starText = "$st/$starTotal" }
             if (world.lapToken != token) {
-                token = world.lapToken
-                if (!BoatTuning.autopilot) com.goodbrainrot.app.data.HighScores.recordBoatLap((world.lastLap * 100f).toInt(), world.lastStars)
-                popText = lapText(world.lastLap, true); popBest = world.lastWasBest; popUntil = t + 2.6f
+                token = world.lapToken; if (world.lap <= 1) starSum = 0; starSum += world.lastStars
+                if (!BoatTuning.autopilot && world.lap <= race.laps) com.goodbrainrot.app.data.HighScores.recordBoatLap((world.lastLap * 100f).toInt(), world.lastStars)
+                popText = lapText(world.lastLap, true); popBest = world.lastWasBest; if (race.result == 0) popUntil = t + 2.2f
                 popStars = "${world.lastStars}/$starTotal"; popStarsBest = world.lastStarsBest
-                bestText = if (world.bestLap > 0f) lapText(world.bestLap, true) else ""
             }
             if (BoatTuning.autopilot) {
                 // (pilote auto : la manette montre ce qu'il fait — démo, vidéos)
@@ -212,6 +253,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                 if (driftHeld.value != world.autoShowDrift) driftHeld.value = world.autoShowDrift
             }
             popShown = t < popUntil
+            if (picking) t0 = now
             if (hint && (world.input != 0 || t > 9f || BoatTuning.autopilot)) hint = false
             if (panel && t > infoAt) {
                 infoAt = t + 0.5f
@@ -220,6 +262,11 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         }
     }
     val pause = rememberGamePause(true)
+    // une course neuve, à l'allure choisie
+    val again = {
+        com.goodbrainrot.app.data.ChildData.put(PACE_KEY to pace); race.level = levelOf(pace)
+        world.input = 0; world.inputDrift = false; done = null; picking = false; world.resetRequested = true; world.waiting = false
+    }
     LaunchedEffect(pause.open) { world.input = 0; world.inputDrift = false }
     androidx.activity.compose.BackHandler(enabled = panel) { panel = false }
 
@@ -262,7 +309,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                 // Autres schémas : moitié gauche / moitié droite de la zone libre, le dernier doigt posé commande ;
                 // double tape = un nouvel appui sur un côté moins de [BoatTuning.dtapWin] après le dernier lever de
                 // doigt de ce même côté — ce doigt-là demande la glissade.
-                val g = ControlGeom(androidx.compose.ui.unit.Density(this.density * big, fontScale), freeW, freeH)
+                val g = ControlGeom(androidx.compose.ui.unit.Density(this.density * big, fontScale), freeW, freeH, landscape, pad)
                 awaitPointerEventScope {
                     val ids = LongArray(10); val roles = IntArray(10); val sides = IntArray(10); val drifts = BooleanArray(10); var n = 0
                     val lastUp = LongArray(2) { Long.MIN_VALUE / 2 }      // [0] gauche, [1] droite (ms, horloge des évènements)
@@ -283,7 +330,8 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                         for (c in e.changes) {
                             if (c.changedToDown() && !c.isConsumed && n < 10 && c.position.x < panelX && c.position.y < panelY) {
                                 val p = c.position
-                                val role = g.hit(p.x, p.y, scheme == BoatTuning.PAD)
+                                val role = g.hit(p.x, p.y, scheme == BoatTuning.PAD, race.me.item != 0)
+                                if (role == ROLE_ITEM) { if (race.me.item != 0 && race.me.itemWait <= 0f) { world.useRequested = true; com.goodbrainrot.app.audio.Haptics.medium() } }
                                 ids[n] = c.id.value; roles[n] = role; drifts[n] = false
                                 when (role) {
                                     ROLE_DRIFT -> com.goodbrainrot.app.audio.Haptics.light()
@@ -330,25 +378,28 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             // --- zone de jeu libre : jauge, commandes, repères du début, temps du tour bouclé
             androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density * big, density.fontScale)) {
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
-                if (hint && !pad) SideHints(pulse)
-                ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (hint && !pad && !picking) SideHints(pulse)
+                if (done == null && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
+                if (minimap && done == null && !picking) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
                 ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
+                if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
+                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
                 if (landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TimePill(timeText, bestText, Modifier)
+                    TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
                     StarPill(starText, starDesc)
                 } else Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    TimePill(timeText, bestText, Modifier)
+                    TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.height(6.dp))
                     StarPill(starText, starDesc)
                 }
                 // --- commandes : croix en bas à droite, Glisser en bas à gauche (les anciens schémas dirigent par moitiés d'écran)
-                if (pad) {
+                if (done == null && !picking) ItemButton(item, rolling, pulse, Modifier.align(Alignment.BottomStart).padding(start = itemX(landscape, pad), bottom = itemY(landscape, pad)))
+                if (pad && done == null && !picking) {
                     DPad(padSide, pulse, hint, Modifier.align(Alignment.BottomEnd).padding(end = PAD_END, bottom = PAD_BOTTOM).size(PAD_W, PAD_H))
                     DriftButton(
                         stringResource(R.string.boat_btn_drift), stringResource(R.string.boat_btn_drift_desc), DRIFT_D, driftHeld, charge,
@@ -359,17 +410,19 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
 
             BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
+            if (picking) BoatPaces(pace, course, onCourse, landscape) { pace = it; again() }
+            done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
             if (!panel) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
                 val shape = if (landscape) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
                 val m = if (landscape) Modifier.align(Alignment.CenterEnd).width(panelW).fillMaxHeight()
                 else Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(panelH)
-                TuningPanel(m.clip(shape), info, onClose = { panel = false }, onRestart = { world.resetRequested = true })
+                TuningPanel(m.clip(shape), info, onClose = { panel = false }, onRestart = again)
             }
             if (glFailed) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
         }
-        GamePauseMenu(pause, Color(0xFF0E7185), onRestart = { world.resetRequested = true }, onQuit = onBack)
+        GamePauseMenu(pause, Color(0xFF0E7185), onRestart = again, onQuit = onBack)
     }
 }
 
@@ -378,6 +431,7 @@ private const val ROLE_NONE = 0
 private const val ROLE_HALF = 1
 private const val ROLE_PAD = 2
 private const val ROLE_DRIFT = 3
+private const val ROLE_ITEM = 4
 
 /** Croix : 160 × 116 dp, à 10 dp du bord droit et 20 dp du bas. */
 private val PAD_W = 160.dp
@@ -394,9 +448,15 @@ private val LABEL_EXTRA = 10.dp
 /** Marge tactile autour des commandes (doigts d'enfant). */
 private val HIT_SLOP = 16.dp
 private val MINIMAP_PORTRAIT = 112.dp
+/** La place, sous le bouton retour. */
+private val PLACE_TOP = 58.dp
+/** Le bonus : à droite de Glisser quand l'écran est couché, au-dessus sinon (même pouce) ; seul au coin pour les anciennes commandes. */
+private fun itemX(landscape: Boolean, pad: Boolean) = if (landscape && pad) 106.dp else 14.dp
+private fun itemY(landscape: Boolean, pad: Boolean) = if (!pad) 26.dp else if (landscape) 30.dp else 184.dp
 
 /** Zones tactiles en pixels (mêmes cotes que le dessin), dans le repère de la zone de jeu. */
-private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, freeH: Float) {
+private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, freeH: Float, landscape: Boolean, pad: Boolean) {
+    private val itemCx: Float; private val itemCy: Float; private val itemR: Float
     val padCx: Float; val padCy: Float; val padHw: Float; val padHh: Float
     val driftCx: Float; val driftCy: Float; val driftR: Float
     val hyst: Float
@@ -406,11 +466,14 @@ private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, fre
             padHw = (PAD_W / 2 + HIT_SLOP).toPx(); padHh = (PAD_H / 2 + HIT_SLOP).toPx()
             driftCx = (BTN_START + DRIFT_D / 2).toPx(); driftCy = freeH - (DRIFT_BOTTOM + DRIFT_D / 2).toPx(); driftR = (DRIFT_D / 2 + HIT_SLOP).toPx()
             hyst = 7.dp.toPx()
+            itemCx = (itemX(landscape, pad) + ITEM_D / 2).toPx(); itemCy = freeH - (itemY(landscape, pad) + ITEM_D / 2).toPx(); itemR = (ITEM_D / 2 + 8.dp).toPx()
         }
     }
 
     /** Rôle d'un doigt qui se pose en ([x], [y]). [pad] : schéma manette. */
-    fun hit(x: Float, y: Float, pad: Boolean): Int {
+    fun hit(x: Float, y: Float, pad: Boolean, full: Boolean): Int {
+        // (réserve vide : dans les commandes par moitiés, ce coin sert encore à diriger)
+        if ((pad || full) && dist2(x, y, itemCx, itemCy) < itemR * itemR) return ROLE_ITEM
         if (pad && dist2(x, y, driftCx, driftCy) < driftR * driftR) return ROLE_DRIFT
         if (!pad) return ROLE_HALF
         // la croix : son rectangle élargi, prolongé jusqu'aux bords droit et bas de l'écran
@@ -423,7 +486,7 @@ private class ControlGeom(d: androidx.compose.ui.unit.Density, freeW: Float, fre
 
 // ------------------------------------------------------------------ affichage de jeu (sans mots)
 @Composable
-private fun TimePill(time: String, best: String, modifier: Modifier) {
+private fun TimePill(time: String, lap: Int, laps: Int, modifier: Modifier) {
     val shape = RoundedCornerShape(50)
     Row(
         modifier = modifier.clip(shape).background(Glass).border(1.dp, Color(0xCCFFFFFF), shape).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -432,12 +495,8 @@ private fun TimePill(time: String, best: String, modifier: Modifier) {
         Canvas(Modifier.size(17.dp)) { stopwatch(Ink) }
         Spacer(Modifier.width(5.dp))
         Text(time, style = Digits, fontSize = 18.sp, maxLines = 1)
-        if (best.isNotEmpty()) {
-            Spacer(Modifier.width(11.dp))
-            Canvas(Modifier.size(16.dp)) { star(Color(0xFFF2A100)) }
-            Spacer(Modifier.width(4.dp))
-            Text(best, style = Digits, fontSize = 15.sp, maxLines = 1)
-        }
+        Spacer(Modifier.width(11.dp))
+        LapMark(lap, laps, Digits)
     }
 }
 
@@ -526,6 +585,7 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                     drawLine(Color(0xFF16232E), Offset(sx0 - gx, sy0 - gy), Offset(sx0 + gx, sy0 + gy), 3.dp.toPx(), StrokeCap.Round)
                     drawLine(Color.White, Offset(sx0 - gx * 0.5f, sy0 - gy * 0.5f), Offset(sx0 + gx * 0.5f, sy0 + gy * 0.5f), 1.4.dp.toPx(), StrokeCap.Round)
                     val dot = 1.9.dp.toPx()
+                    world.race?.rivals?.forEach { r -> drawCircle(Color.White, 4.2.dp.toPx(), Offset(mx(r.x), my(r.z))); drawCircle(RivalDots[r.number], 3.2.dp.toPx(), Offset(mx(r.x), my(r.z))) }
                     for (s in 0 until pk.starN) if (world.starOn[s]) drawCircle(Color(0xFFFFB627), dot, Offset(mx(pk.sx[s]), my(pk.sz[s])))
                     for (b in 0 until pk.bubN) if (world.bubWait[b] <= 0f) {
                         val c = Offset(mx(pk.bx[b]), my(pk.bz[b]))
@@ -543,6 +603,7 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
     )
 }
 
+private val RivalDots = Array(3) { BoatProps.PAINTS[it].top.let { c -> Color(c[0], c[1], c[2]) } }
 private val GAUGE_H = 22.dp
 private val GAUGE_PAD_PORTRAIT = 30.dp
 /** Portrait + manette : la jauge passe au-dessus des boutons et de la croix. */
