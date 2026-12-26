@@ -118,13 +118,13 @@ internal class PinScene(private val theme: PinTheme, private val rules: PinRules
     // ------------------------------------------------------------------ caméra et lumière
     private val seen = FloatArray(4)
     /**
-     * Toute la table à l'écran, dans tous les formats : debout, on la regarde d'assez haut ; couchée, de plus bas, et la
+     * Toute la table à l'écran, dans tous les formats : debout, on la regarde de haut, d'autant plus que l'écran est étroit ; couchée, de plus bas, et la
      * perspective la raccourcit. La distance est cherchée pour que les bords tiennent sous les compteurs.
      */
     private fun camera(aspect: Float, dt: Float, g: ToyGfx) {
         near = if (fresh) (if (playing) 1f else 0f) else ease(near, if (playing) 1f else 0f, 2.4f, dt); fresh = false
         val cam = g.cam; cam.fov = 30f; cam.near = 4f; cam.far = 160f
-        val wide = ((aspect - 0.6f) / 0.9f).coerceIn(0f, 1f); val tilt = (62f - 21f * wide) * PI.toFloat() / 180f
+        val wide = ((aspect - 0.6f) / 0.9f).coerceIn(0f, 1f); val tall = ((0.62f - aspect) / 0.16f).coerceIn(0f, 1f); val tilt = (62f - 21f * wide + 13f * tall) * PI.toFloat() / 180f
         val hi = 1f - 2f * (top * near + 0.03f); val lo = -0.975f; val side = 0.985f
         val tv = tan(cam.fov * PI.toFloat() / 360f); val sn = sin(tilt); val cs = cos(tilt)
         var z0 = 16f; var z1 = 130f; var mid = -8f
@@ -151,7 +151,7 @@ internal class PinScene(private val theme: PinTheme, private val rules: PinRules
     private fun light(g: ToyGfx) {
         val l = g.light
         set(l.top, 0.10f, 0.09f, 0.15f); set(l.mid, 0.17f, 0.12f, 0.17f); set(l.low, 0.12f, 0.08f, 0.10f); l.horizon = 0f; l.haloCol[3] = 0f; l.veil[3] = 0f
-        set(l.key, -0.45f, 0.95f, 0.30f); set(l.keyCol, 2.15f, 1.92f, 1.66f); set(l.rim, 0.7f, 0.35f, -0.6f); set(l.rimCol, 0.55f, 0.62f, 0.95f)
+        set(l.key, -0.45f, 0.95f, 0.30f); set(l.keyCol, 1.90f, 1.62f, 1.34f); set(l.rim, 0.7f, 0.35f, -0.6f); set(l.rimCol, 0.55f, 0.62f, 0.95f)
         val p = 1f + 0.10f * glow; if (theme == PinTheme.LAGOON) set(l.sky, 0.46f * p, 0.52f * p, 0.66f * p) else set(l.sky, 0.54f * p, 0.50f * p, 0.58f * p); set(l.gnd, 0.42f, 0.32f, 0.36f); l.expo = 0.80f; l.shadowDark = 0.30f; l.fog[3] = 0f
         l.focus[0] = 0f; l.focus[1] = 0f; l.focus[2] = -8.8f; l.reach = 12.2f; l.glow1 = 0.45f; l.glow2 = 0.55f; l.vignette = 0.55f
     }
@@ -170,6 +170,7 @@ internal class PinScene(private val theme: PinTheme, private val rules: PinRules
         for (f in w.flippers) g.draw(part(PinPart.FLIPPER), at(f.x, 0f, -f.y, f.a * DEG))
         for (s in slings) { val k = sling[s.id]; val out = if (s.id == 0) 1f else -1f; val yaw = kotlin.math.atan2(s.y2 - s.y1, s.x2 - s.x1); val len = kotlin.math.hypot(s.x2 - s.x1, s.y2 - s.y1)
             at(s.cx + out * 0.16f * k, 0.30f, -s.cy, yaw * DEG); Matrix.scaleM(a, 0, len, 1f, 1f); g.draw(part(PinPart.SLING), a) }
+        if (theme == PinTheme.WORKSHOP) g.draw(part(PinPart.INLAY), at(table.center, 0f, -6.6f))
         for ((i, s) in bumpers.withIndex()) {
             val size = s.r / 0.70f; g.draw(part(PinPart.BUMPER_BASE), at(s.x1, 0f, -s.y1, 0f, size))
             val k = bump[i]; at(s.x1, 0f, -s.y1, if (theme == PinTheme.WORKSHOP) turn[i] else 40f * i + 4f * sin(t * 1.1f + i)); Matrix.scaleM(a, 0, size * (1f + 0.9f * k), size * (1f - 1.1f * k).coerceIn(0.5f, 1.5f), size * (1f + 0.9f * k))

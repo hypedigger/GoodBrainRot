@@ -5,25 +5,27 @@ import com.goodbrainrot.app.ui.toybox.Sculpt
 import com.goodbrainrot.app.ui.toybox.ToyMesh
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
 
 /** Les modèles de « L'atelier de l'horloger » : laiton mat, noyer, velours ; ni chiffre ni lettre sur les cadrans. */
 internal object PinWorkshop {
     private const val P = PI.toFloat()
-    private const val BRASS = 0xC99B50; private const val WOOD = 0x8E4A3C; private const val DARK = 0x4A2F33; private const val CREAM = 0xF4E6C6; private const val VELVET = 0x7E3142
-    private fun brass() = Look.of(BRASS, 0.44f, sss = 0.05f)
+    private const val BRASS = 0x9A7238; private const val WOOD = 0x70382E; private const val DARK = 0x4A2F33; private const val CREAM = 0xF4E6C6; private const val VELVET = 0x64242F
+    private fun brass() = Look.of(BRASS, 0.60f, sss = 0f)
 
     fun make(p: PinPart, t: PinTable): ToyMesh = when (p) {
-        PinPart.PEARL -> ToyMesh.globe(0xE2B768, 0.72f)
+        PinPart.PEARL -> ToyMesh.globe(0xB98A48, 0.86f)
         PinPart.BUMPER -> cog()
         PinPart.BUMPER_BASE -> ToyMesh.sculpt(Sculpt().apply { ring(0f, 0.15f, 0f, 0.50f, 0.13f, Look.of(VELVET, 0.16f), k = 0.03f); limb(0f, 0f, 0f, 0f, 0.36f, 0f, 0.16f, 0.13f, Look.of(DARK, 0.3f), 0.03f) }, 0.035f)
         PinPart.BOWL -> watch(); PinPart.LID -> cover()
         PinPart.TARGET -> bell()
-        PinPart.LANE -> ToyMesh.sculpt(Sculpt().apply { egg(0f, 0.01f, 0f, 0.29f, 0.045f, 0.29f, Look.of(0xE6C27C, 0.42f)); ring(0f, 0.04f, 0f, 0.22f, 0.02f, brass(), k = 0.01f) }, 0.03f)
+        PinPart.LANE -> ToyMesh.sculpt(Sculpt().apply { egg(0f, 0.01f, 0f, 0.29f, 0.045f, 0.29f, Look.of(0xC9A05C, 0.46f)); ring(0f, 0.04f, 0f, 0.22f, 0.02f, brass(), k = 0.01f) }, 0.03f)
         PinPart.SLEEPER -> clock(); PinPart.TAIL -> door(); PinPart.EYE -> bird()
         PinPart.HAND -> ToyMesh.sculpt(Sculpt().apply { val l = Look.of(DARK, 0.3f); limb(0f, 0f, 0.05f, 0f, 0f, -0.52f, 0.040f, 0.022f, l, 0.02f); egg(0f, 0f, 0f, 0.07f, 0.045f, 0.07f, l, 0.02f) }, 0.018f)
         PinPart.GLOWER -> lamp()
+        // un grand cadran marqueté dans le bois, sans chiffre
+        PinPart.INLAY -> ToyMesh.sculpt(Sculpt().apply { ring(0f, 0f, 0f, 1.24f, 0.030f, brass(), k = 0.005f); ring(0f, 0f, 0f, 0.62f, 0.018f, brass(), k = 0.005f)
+            for (i in 0 until 12) { val a = i * P / 6f; val q = if (i % 3 == 0) 0.80f else 0.94f; limb(q * cos(a), 0f, q * sin(a), 1.10f * cos(a), 0f, 1.10f * sin(a), if (i % 3 == 0) 0.036f else 0.024f, if (i % 3 == 0) 0.036f else 0.024f, brass(), 0.005f) } }, 0.022f)
         else -> decor()
     }
 
@@ -39,21 +41,18 @@ internal object PinWorkshop {
     private fun watch(): ToyMesh {
         val s = Sculpt(); val z = 0.95f; val b = brass()
         s.ring(0f, 0.14f, z, 0.92f, 0.13f, b, k = 0.03f); s.egg(0f, 0.04f, z, 0.90f, 0.08f, 0.90f, Look.of(VELVET, 0.14f), 0.02f)
-        gear(s, -0.26f, 0.16f, z - 0.14f, 0.42f, 10, Look.of(0xB98A55, 0.4f)); gear(s, 0.34f, 0.15f, z + 0.24f, 0.32f, 8, Look.of(0xC9A06A, 0.4f), 0.3f)
+        gear(s, -0.26f, 0.16f, z - 0.14f, 0.42f, 10, Look.of(0x8E6640, 0.55f)); gear(s, 0.34f, 0.15f, z + 0.24f, 0.32f, 8, Look.of(0xA07C4C, 0.55f), 0.3f)
         s.limb(-0.24f, 0.24f, 0f, 0.24f, 0.24f, 0f, 0.06f, 0.06f, b, 0.03f)
+        // l'anneau denté marqueté autour d'elle
+        s.ring(0f, 0f, z, 1.32f, 0.032f, b, k = 0.004f); for (i in 0 until 20) { val a = i * P / 10f; s.limb(1.36f * cos(a), 0f, z + 1.36f * sin(a), 1.50f * cos(a), 0f, z + 1.50f * sin(a), 0.052f, 0.044f, b, 0.004f) }
         return ToyMesh.sculpt(s, 0.032f)
     }
     /** Le couvercle-cadran : douze traits, pas de chiffre. */
     private fun cover(): ToyMesh {
         val s = Sculpt(); val z = 0.95f
         s.egg(0f, 0.02f, z, 0.97f, 0.09f, 0.97f, brass(), 0.02f); s.ring(0f, 0.05f, z, 0.88f, 0.065f, brass(), k = 0.03f); s.egg(0f, 0.06f, z, 0.82f, 0.09f, 0.82f, Look.of(CREAM, 0.30f, sss = 0.3f), 0.01f)
-        return ToyMesh.sculpt(s, 0.030f) { x, y, w, o -> if (y > 0.07f) dial(x, w - z, 0.78f, o) }
-    }
-    /** Peint un cadran de rayon [r] : douze traits bruns, plus larges aux quatre quarts. */
-    private fun dial(x: Float, y: Float, r: Float, o: FloatArray) {
-        val d = hypot(x, y) / r; if (d !in 0.70f..0.90f) return
-        val a = kotlin.math.atan2(y, x) * 6f / P; val near = kotlin.math.abs(a - Math.round(a)) * P / 6f * d * r; val big = Math.floorMod(Math.round(a), 3) == 0
-        if (near < (if (big) 0.045f else 0.026f)) { o[0] = 0.36f; o[1] = 0.22f; o[2] = 0.20f }
+        for (i in 0 until 12) { val a = i * P / 6f; val big = i % 3 == 0; s.limb((if (big) 0.52f else 0.58f) * cos(a), 0.125f, z + (if (big) 0.52f else 0.58f) * sin(a), 0.68f * cos(a), 0.105f, z + 0.68f * sin(a), if (big) 0.034f else 0.020f, if (big) 0.034f else 0.020f, Look.of(DARK, 0.3f), 0.004f) }
+        return ToyMesh.sculpt(s, 0.024f)
     }
 
     /** Un timbre de comptoir : pied de bois, cloche de laiton, bouton. */
@@ -72,7 +71,8 @@ internal object PinWorkshop {
         for (k in intArrayOf(-1, 1)) { s.limb(k * 0.98f, 0.18f, 0.40f, k * 0.98f, 0.62f, 0.40f, 0.06f, 0.06f, brass(), 0.02f) }
         s.egg(0f, 1.08f, 0.50f, 0.42f, 0.42f, 0.14f, Look.of(CREAM, 0.30f, emis = 0.10f, sss = 0.3f), 0.01f); s.ring(0f, 1.08f, 0.54f, 0.43f, 0.055f, brass(), k = 0.02f, ax = 90f)
         s.carve(0f, 0.40f, 0.60f, 0.21f, 0.22f, 0.40f, 0.02f, d); s.ball(0f, 1.66f, 0f, 0.085f, brass(), 0.03f)
-        return ToyMesh.sculpt(s, 0.038f) { x, y, z, o -> if (z > 0.5f && hypot(x, y - 1.08f) < 0.37f) dial(x, y - 1.08f, 0.40f, o) }
+        for (i in 0 until 12) { val a = i * P / 6f; val big = i % 3 == 0; s.limb((if (big) 0.25f else 0.28f) * cos(a), 1.08f + (if (big) 0.25f else 0.28f) * sin(a), 0.612f, 0.325f * cos(a), 1.08f + 0.325f * sin(a), 0.592f, if (big) 0.024f else 0.015f, if (big) 0.024f else 0.015f, Look.of(DARK, 0.3f), 0.004f) }
+        return ToyMesh.sculpt(s, 0.026f)
     }
     /** La petite porte ; les gonds sont à l'origine, le battant vers x. */
     private fun door(): ToyMesh { val s = Sculpt(); s.box(0.23f, 0f, 0f, 0.23f, 0.235f, 0.035f, 0.03f, Look.of(0xC0793F, 0.26f), 0.01f); s.ball(0.39f, 0f, 0.055f, 0.035f, brass(), 0.01f); for (y in floatArrayOf(-0.14f, 0.14f)) s.limb(0.02f, y, 0.036f, 0.18f, y, 0.036f, 0.022f, 0.016f, brass(), 0.01f); return ToyMesh.sculpt(s, 0.020f) }

@@ -10,7 +10,7 @@ import kotlin.math.sin
 /** Les modèles de « La serre aux lucioles » : fleurs dodues, cloche de cuivre, lanternes, et la grande fleur de lune. */
 internal object PinGreenhouse {
     private const val P = PI.toFloat()
-    private const val LEAF = 0x6D8F52; private const val DARK = 0x4B3A44; private const val COPPER = 0xC98262; private const val PETAL = 0xF7E8C8
+    private const val LEAF = 0x5A7C45; private const val DARK = 0x4B3A44; private const val COPPER = 0xB06B4C; private const val PETAL = 0xEFDDB8
 
     fun make(p: PinPart, t: PinTable): ToyMesh = when (p) {
         PinPart.PEARL -> ToyMesh.globe(0xFFE7A0, 0.6f)
@@ -22,15 +22,15 @@ internal object PinGreenhouse {
         PinPart.LANE -> ToyMesh.sculpt(Sculpt().apply { val l = Look.of(0xB9D98C, 0.35f, sss = 0.6f); for (i in 0 until 4) { val a = P / 4f + i * P / 2f; egg(0.15f * cos(a), 0.015f, 0.15f * sin(a), 0.16f, 0.045f, 0.16f, l, 0.04f) } }, 0.03f)
         PinPart.SLEEPER -> calyx(); PinPart.TAIL -> petal()
         PinPart.GLOWER -> mushrooms()
-        PinPart.HAND -> ToyMesh.sculpt(Sculpt().apply { ball(0f, 0f, 0f, 0.05f, Look.of(LEAF, 0.3f)) }, 0.03f)
+        PinPart.HAND, PinPart.INLAY -> ToyMesh.sculpt(Sculpt().apply { ball(0f, 0f, 0f, 0.05f, Look.of(LEAF, 0.3f)) }, 0.03f)
         else -> decor()
     }
 
     /** Six pétales ronds autour d'un cœur ; rayon 0,7, posée sur ses feuilles. */
     private fun flower(): ToyMesh {
         val s = Sculpt(); val l = Look.of(PETAL, 0.24f, sss = 0.7f)
-        for (i in 0 until 6) { val a = i * P / 3f; s.limb(0.20f * cos(a), 0.58f, 0.20f * sin(a), 0.47f * cos(a), 0.63f, 0.47f * sin(a), 0.13f, 0.225f, l, 0.025f) }
-        s.egg(0f, 0.74f, 0f, 0.20f, 0.15f, 0.20f, Look.of(0xEE8A66, 0.28f, sss = 0.5f), 0.02f)
+        for (i in 0 until 6) { val a = i * P / 3f; s.egg(0.43f * cos(a), 0.62f, 0.43f * sin(a), 0.285f, 0.105f, 0.235f, l, 0.02f, ay = -a * 180f / P, az = 9f) }
+        s.egg(0f, 0.74f, 0f, 0.20f, 0.15f, 0.20f, Look.of(0xD9724F, 0.24f, sss = 0.5f), 0.02f)
         return ToyMesh.sculpt(s, 0.035f) { x, y, z, o -> val d = kotlin.math.hypot(x, z); if (d > 0.22f && y < 0.90f) { val k = 0.86f + 0.14f * ((d - 0.22f) / 0.3f).coerceIn(0f, 1f); for (i in 0..2) o[i] *= k } }
     }
     private fun leaves(): ToyMesh {
@@ -49,6 +49,9 @@ internal object PinGreenhouse {
         s.egg(0f, 0.06f, z, 0.86f, 0.18f, 0.86f, Look.of(0x7A5644, 0.14f), 0.05f)
         val stone = Look.of(0xC9B79C, 0.24f); val leaf = Look.of(0x8FB266, 0.26f, sss = 0.6f)
         for (i in 0 until 7) { val a = i * 2.4f; val d = 0.18f + 0.075f * i; s.egg(d * cos(a), 0.22f, z + d * sin(a), 0.12f, 0.08f, 0.10f, stone, 0.02f) }
+        // huit grandes feuilles à plat, avec leur nervure
+        for (i in 0 until 8) { val a = i * P / 4f; val l = Look.of(if (i % 2 == 0) 0x55773F else 0x64874B, 0.22f, sss = 0.5f); s.egg(1.36f * cos(a), 0.0f, z + 1.36f * sin(a), 0.48f, 0.035f, 0.25f, l, 0.01f, ay = -a * 180f / P)
+            s.limb(1.0f * cos(a), 0.030f, z + 1.0f * sin(a), 1.76f * cos(a), 0.008f, z + 1.76f * sin(a), 0.020f, 0.012f, Look.of(0x86A862, 0.22f), 0.01f) }
         for (i in 0 until 4) { val a = 0.8f + i * 1.6f; s.limb(0.42f * cos(a), 0.18f, z + 0.42f * sin(a), 0.50f * cos(a), 0.46f, z + 0.50f * sin(a), 0.05f, 0.09f, leaf, 0.03f) }
         return ToyMesh.sculpt(s, 0.04f)
     }
@@ -87,7 +90,7 @@ internal object PinGreenhouse {
     }
 
     private fun mushrooms(): ToyMesh {
-        val s = Sculpt(); val stem = Look.of(0xF1E3CB, 0.24f, sss = 0.6f); val cap = Look.of(0xF2B06A, 0.30f, emis = 0.20f, sss = 0.8f)
+        val s = Sculpt(); val stem = Look.of(0xF1E3CB, 0.24f, sss = 0.6f); val cap = Look.of(0xE39A52, 0.28f, emis = 0.08f, sss = 0.8f)
         for ((x, z, h) in listOf(Triple(0f, 0f, 0.62f), Triple(0.20f, 0.34f, 0.40f), Triple(-0.12f, -0.36f, 0.34f))) { val r = 0.36f * h + 0.07f
             s.limb(x, 0f, z, x, h, z, 0.09f * h + 0.05f, 0.06f, stem, 0.02f); s.egg(x, h, z, r, r * 0.72f, r, cap, 0.02f); s.carve(x, h - r * 0.72f, z, r * 0.95f, r * 0.62f, r * 0.95f, 0.03f, stem); s.limb(x, h * 0.4f, z, x, h, z, 0.055f, 0.055f, stem, 0.02f) }
         return ToyMesh.sculpt(s, 0.03f)
