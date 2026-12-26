@@ -93,6 +93,8 @@ internal class BoatWorld(
     private var tauCur = 0.1f
     private var idx = 0
     private var startT = 1.4f
+    /** Vrai tant que l'enfant n'a pas choisi son allure : les bateaux attendent sur la grille, feux éteints. */
+    @Volatile var waiting = false
     /** Éclair de passage de palier (1 → 0). */
     var flash = 0f; private set
     var flashLevel = 0; private set
@@ -227,8 +229,8 @@ internal class BoatWorld(
         // (pilote auto : ce qu'il « appuie », pour que la manette à l'écran le montre)
         if (tu.autopilot) { autoShowSide = want; autoShowDrift = autoDrift } else if (autoShowSide != 0 || autoShowDrift) { autoShowSide = 0; autoShowDrift = false }
         if (startT > 0f) {
-            if (race != null) startTrick(if (pad) inputDrift else input != 0)
-            startT -= dt; want = 0
+            if (race != null && !waiting) startTrick(if (pad) inputDrift else input != 0)
+            if (!waiting) startT -= dt; want = 0
             if (startT <= 0f) {
                 BoatSound.go(); if (race != null) { race.go(); driftArmed = true }
                 if (startLevel > 0) { turbo(startLevel); burst(x, 0.3f, z, 60, 4f, 4f, startLevel) }

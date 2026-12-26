@@ -203,4 +203,25 @@ class BoatRaceTest {
         repeat(40) { w.step(dt) }; w.useRequested = true; w.step(dt)
         assertEquals(BoatItems.NONE, r.me.item); assertTrue(w.boost > 0.9f)
     }
+
+    /** Les trois allures : le niveau s'ajuste sans jamais en sortir, et chacune commence dans sa plage. */
+    @Test
+    fun each_pace_keeps_its_range() {
+        for (p in 0..2) {
+            assertTrue(BoatRace.PACE_START[p] in BoatRace.PACE_LOW[p]..BoatRace.PACE_HIGH[p])
+            var up = BoatRace.PACE_START[p]; var down = up
+            repeat(20) { up = BoatRace.nextLevel(up, 1, 300f, p); down = BoatRace.nextLevel(down, 4, 300f, p) }
+            assertEquals(BoatRace.PACE_HIGH[p], up); assertEquals(BoatRace.PACE_LOW[p], down)
+        }
+    }
+
+    /** Tant que l'allure n'est pas choisie, personne ne part ; ensuite les feux font leur temps entier. */
+    @Test
+    fun nobody_leaves_before_the_pace_is_chosen() {
+        val race = BoatRace(3); val w = BoatWorld(race).also { it.waiting = true }
+        repeat(600) { w.step(1f / 60f) }
+        assertEquals(0f, race.time, 0f); assertEquals(BoatRace.START_T, w.startLeft, 0.001f)
+        w.waiting = false; repeat((BoatRace.START_T * 60).toInt() + 30) { w.step(1f / 60f) }
+        assertTrue(race.time > 0f)
+    }
 }
