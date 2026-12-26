@@ -100,7 +100,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     var hardN = 0; private set
     var lightN = 0; private set
     var kiteN = 0; private set
-    /** Cerfs-volants embrasés à la suite, sans en laisser filer un ; et les points du vol. */
+    /** Cerfs-volants embrasés à la suite, sans en laisser filer un (la série ne multiplie les points que si l'enfant pilote) ; et les points du vol. */
     var chain = 0; private set
     var score = 0; private set
     var bumps = 0; private set
@@ -189,7 +189,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         if (w.sort == KiteWay.RUN && q.t - t < 58f && w.ran < 190f) w.ran += speed * 0.62f * dt; val dx = when (w.sort) { KiteWay.ROUND -> w.amp * c; KiteWay.RISE -> 0.8f * c; else -> w.amp * s }; val dy = when (w.sort) { KiteWay.ROUND -> w.amp * 0.8f * s; KiteWay.RISE -> w.amp * s; else -> 1.3f * sin(a * 0.7f + 1f) }
         w.lean = w.rate * (when (w.sort) { KiteWay.ROUND -> -w.amp * s; KiteWay.RISE -> 0f; else -> w.amp * c }); q.t = w.t0 + w.ran; val h = plan.half(q.t); val l = plan.lift(q.t); q.x = plan.px(q.t) + (w.ox + dx).coerceIn(-h, h); q.y = max(plan.py(q.t) + (w.oy + dy).coerceIn(-l, l + 3f), max(land.at(q.x, q.t) + 7f, plan.water + 6f))
     }
-    private fun burn(q: Target) { q.done = true; when (q.kind) { Target.KITE -> { kiteN++; chain++; score += 10 * min(chain, 3); say(WingEvent.KITE, chain); if (targets.none { !it.done && it.way?.flock == q.way?.flock }) { boost = max(boost, 2.4f); say(WingEvent.FLOCK) } }; Target.TORCH -> { lightN++; score += 5; land.set.hearths.getOrNull(q.id)?.lit = 1f; say(WingEvent.LIGHT, lightN) }; Target.ICE -> say(WingEvent.MELT); else -> { friend = 0.01f; score += 20; say(WingEvent.FRIEND) } } }
+    private fun burn(q: Target) { q.done = true; when (q.kind) { Target.KITE -> { kiteN++; chain++; score += 10 * (if (fireHeld || holding || steered < 3f) min(chain, 3) else 1); say(WingEvent.KITE, chain); if (targets.none { !it.done && it.way?.flock == q.way?.flock }) { boost = max(boost, 2.4f); say(WingEvent.FLOCK) } }; Target.TORCH -> { lightN++; score += 5; land.set.hearths.getOrNull(q.id)?.lit = 1f; say(WingEvent.LIGHT, lightN) }; Target.ICE -> say(WingEvent.MELT); else -> { friend = 0.01f; score += 20; say(WingEvent.FRIEND) } } }
 
     /** Le dragon plane jusqu'au perchoir et s'y pose. */
     private fun land(dt: Float) {
