@@ -1,6 +1,5 @@
 package com.goodbrainrot.app.ui.dino
 
-import com.goodbrainrot.app.ui.Quality
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -207,13 +206,6 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     // (pendant la question d'Android, l'image 3D rend sa mémoire : voir preserveEGLContextOnPause)
     LaunchedEffect(ready, asking) { if (ready && !asking) scene.spare() }
     LaunchedEffect(Unit) { var w = 0; while (!scene.failed && scene.frames < 3 && w < 15000) { delay(30); w += 30 }; failed = scene.failed; ready = true }
-    // téléphone modeste : on dessine un peu moins fin plutôt que de perdre en fluidité
-    LaunchedEffect(ready) {
-        if (!ready || failed || Quality.fine) return@LaunchedEffect
-        var k = 1f; scene.pace = 16f; delay(2500)
-        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && scene.bare && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(Quality.pixels(1_700_000f) / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
-    }
-
     fun tell(hatching: Boolean) { val f = DinoStory.next(kind, rules.facts, DinoStory.known, last, hatching) { Random.nextInt(it) }; last = f.key; fresh = DinoStory.learn(f); if (fresh) Settings.addCoins(Rewards.DINO_FACT); fact = f; told++ }
     fun snap() {
         val r = view.holder.surfaceFrame; if (r.width() <= 0) return; val b = Bitmap.createBitmap(r.width(), r.height(), Bitmap.Config.ARGB_8888)
@@ -261,11 +253,11 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     val line = fact?.let { stringResource(it.text) }
     LaunchedEffect(told) { if (told > 0 && line != null) { Tts.speak(line); delay(7500); fact = null } }
     val watch = stringResource(R.string.dino_watch)
-    LaunchedEffect(real) { if (real && !warned) { warned = true; warn = true; Tts.speak(watch); delay(4500); warn = false } }
+    LaunchedEffect(real) { warn = false; if (real && !warned) { warned = true; warn = true; Tts.speak(watch); delay(4500); warn = false } }
     BackHandler(album || blocked) { album = false; blocked = false }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val count = if (FRIENDS_NEW) 4 else if (kind.dino) 4 else 5; val btn = (if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp).coerceAtMost(if (wide) (maxHeight - 64.dp - 5.dp * (count - 1)) / count else (maxWidth - 24.dp - 8.dp * (count - 1)) / count); val w = maxWidth; val h = maxHeight
+        val wide = maxWidth > maxHeight; val low = maxHeight < 420.dp; val big = min(maxWidth.value, maxHeight.value) >= 600f; val count = if (FRIENDS_NEW) 4 else if (kind.dino) 4 else 5; val btn = (if (big && FRIENDS_NEW && !wide) 104.dp else if (big) 84.dp else if (maxHeight < 380.dp) 53.dp else if (low) 58.dp else 68.dp).coerceAtMost(if (wide) (maxHeight - 64.dp - 5.dp * (count - 1)) / count else (maxWidth - 24.dp - 8.dp * (count - 1)) / count); val w = maxWidth; val h = maxHeight
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF7EEE2), Color(0xFFE9CDA4))))) {
             if (!failed) AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture {
@@ -321,7 +313,7 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
             // les boutons cachent un bout de l'image, la carte des secrets un autre : la scène se cale entre les deux
             if (FRIENDS_NEW) { val on = stage == Stage.ALIVE || stage == Stage.EGG; val vx = if (on && wide) (btn * 2 + 32.dp) / w else 0f; val vy = if (on && !wide) ((btn * 2 + 40.dp - 62.dp - 74.dp) / h).coerceAtLeast(0f) else 0f; LaunchedEffect(vx, vy) { scene.veilX = vx; scene.veilY = vy } }
             if (stage == Stage.ALIVE && FRIENDS_NEW) {
-                val gap = if (low) 5.dp else if (wide) 14.dp else if (w < 370.dp) 8.dp else 12.dp
+                val gap = if (low) 5.dp else if (wide) 14.dp else if (w < 370.dp) 8.dp else if (big) 18.dp else 12.dp
                 val tricks: @Composable () -> Unit = { for ((i, a) in kind.acts.withIndex()) Round(stringResource(a.label(kind)), btn, TRICK[i], 80 + i, { fact = null; scene.play(a); Sfx.play("vv_pick3", 0.35f) }) { trick(a, kind) } }
                 val care: @Composable () -> Unit = {
                     Round(stringResource(R.string.dino_call), btn, Color(0xFFFFE08A), 71, { scene.call(); Sfx.play("vv_pick3", 0.5f, 1.2f) }) { bell() }
@@ -357,16 +349,18 @@ private val Species.food get() = when (this) { Species.TRI, Species.DIP -> R.str
 /** Qui vient à la maison ? Les portraits en deux rangées, ou une seule quand l'écran est couché. Un point tourne sur celui qu'on prépare encore. */
 @Composable
 private fun Friends(kind: Species, able: Set<Species>, wide: Boolean, w: Dp, h: Dp, modifier: Modifier, onPick: (Species, String) -> Unit) {
-    val cols = Species.shown.size.let { if (wide) it else (it + 1) / 2 }; val gap = if (h < 420.dp) 7.dp else 10.dp; val cell = ((w - 20.dp - gap * (cols - 1)) / cols).coerceAtMost(if (h < 420.dp) 92.dp else if (min(w.value, h.value) >= 600f) 150.dp else 112.dp)
+    val cols = Species.shown.size.let { if (wide) it else (it + 1) / 2 }; val gap = if (h < 420.dp) 7.dp else if (w < 460.dp) 6.dp else 10.dp; val cell = ((w - 14.dp - gap * (cols - 1)) / cols).coerceAtMost(if (h < 420.dp) 92.dp else if (min(w.value, h.value) >= 600f) 150.dp else 112.dp)
     // sans jamais couvrir le rond au sol, un peu plus bas que le milieu de l'écran
     val art = minOf(cell - 14.dp, if (wide) h * 0.21f else h * 0.125f - 16.dp).coerceAtLeast(40.dp)
+    // tous les noms à la même taille : celle du plus long
+    val sp = ((cell - 12.dp).value / (Species.shown.maxOf { stringResource(it.title).length } * 0.66f)).coerceIn(9f, 16f)
     Column(modifier.padding(bottom = if (h < 420.dp) 6.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
         for (row in Species.shown.chunked(cols)) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             for (s in row) { val on = s == kind; val name = stringResource(s.title)
                 Column(Modifier.width(cell).quizPaper(60 + s.ordinal, 20.dp, color = if (on) Color(0xFFFFEFB0) else Color(0xFFFFFBF2), lift = if (on) 7.dp else 3.dp).then(if (on) Modifier.border(3.dp, Color(0xFFFFB31F), RoundedCornerShape(20.dp)) else Modifier)
-                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(s, name) }.semantics { contentDescription = name }.padding(horizontal = if (cell < 80.dp) 2.dp else 6.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(s, name) }.semantics { contentDescription = name }.padding(horizontal = 6.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(contentAlignment = Alignment.Center) { Image(painterResource(s.portrait), null, Modifier.size(art).clip(RoundedCornerShape(14.dp)).alpha(if (on && s !in able) 0.45f else 1f)); if (on && s !in able) Waiting(art * 0.5f) }
-                    if (cell >= 72.dp) QuizText(name, 16f, color = INK) } }   // trop étroit pour un nom entier : le portrait suffit, et la voix le dit
+                    if (cell >= 72.dp) Box(Modifier.height((sp * 1.5f).dp), contentAlignment = Alignment.Center) { QuizText(name, sp, minSp = 7f, color = INK) } } }   // trop étroit pour un nom entier : le portrait suffit, et la voix le dit
         }
     }
 }

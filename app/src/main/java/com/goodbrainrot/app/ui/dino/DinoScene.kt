@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui.dino
 
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
+import com.goodbrainrot.app.ui.Quality
 import com.goodbrainrot.app.ui.toy.SkinMesh
 import com.goodbrainrot.app.ui.toy.ToyProg
 import com.goodbrainrot.app.ui.toy.ToyScene
@@ -47,11 +48,13 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     @Volatile var lost = false; private set
     /** L'animal est hors de l'image : direction en degrés (0 = à droite, 90 = en bas) ; NaN s'il se voit. */
     @Volatile var away = Float.NaN; private set
-    /** Rien à alléger : plus (ou pas) de poils à retirer avant de dessiner moins fin. */
-    val bare get() = species.dino || layers <= FEW
+    // ---- téléphone modeste (réglage Normal) : moins de couches de poils d'abord, l'image moins fine ensuite ; Mollo part déjà léger, HD ne cède rien
+    override val brisk get() = true
+    override val shadowSize = if (Quality.light) 1024 else 2048
+    override fun lighten(): Boolean { if (stage != Stage.ALIVE || plan.coat == null || layers <= FEW) return false; layers = max(FEW, layers - 3); return true }
+    override fun enrich(): Boolean { if (Quality.light || layers >= MANY) return false; layers = min(MANY, layers + 3); return true }
     /** Les compagnons déjà sculptés, prêts à poser. */
     @Volatile var able: Set<Species> = emptySet(); private set
-    @Volatile var pace = 16f; private var beat = 0L
     val cues = ConcurrentLinkedQueue<Cue>()
     private val todo = ConcurrentLinkedQueue<() -> Unit>()
 
@@ -113,7 +116,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     @Volatile private var kit: FriendProps? = null; private val stages = HashMap<Species, FriendStage>()
 
     // ---- ce qui vit
-    private var mind: DinoMind? = null; private var plan = Plan.of(species); private var layers = MANY; private var weigh = 0f; private val skins = HashMap<Species, SkinMesh>(); private val props = HashMap<Species, DinoProps>(); private lateinit var room: DinoRoom
+    private var mind: DinoMind? = null; private var plan = Plan.of(species); private var layers = if (Quality.light) FEW else MANY; private val skins = HashMap<Species, SkinMesh>(); private val props = HashMap<Species, DinoProps>(); private lateinit var room: DinoRoom
     private var laid = 0f; private var yaw = 24f; private var pitch = 13f; private var zoom = 1f; private var yawV = 0f; private var restT = 0f
     private val follow = FloatArray(3); private val p3 = FloatArray(3); private val r3 = FloatArray(3); private val e3 = FloatArray(3); private val uv = FloatArray(2); private val m = FloatArray(16); private val vm = FloatArray(16); private var fov = 50f
     private val aim = FloatArray(3); private var aimed = false; private val stem = rgb(0x8A6A3C)
@@ -176,9 +179,6 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
 
     // ---- une image
     override fun frame(dt: Float) {
-        val now = System.nanoTime(); if (beat != 0L) pace += ((now - beat) / 1e6f - pace) * 0.03f; beat = now
-        // téléphone modeste : moins de couches de poils d'abord (l'écran ne réduit l'image qu'ensuite)
-        if (stage == Stage.ALIVE) { weigh += dt; if (weigh > 1.4f) { weigh = 0f; if (pace > 19f && !bare) { layers = max(FEW, layers - 3); pace = 17f } } } else weigh = -1f
         while (true) (todo.poll() ?: break)()
         val asp = viewW.toFloat() / viewH
         if (!look(dt, asp)) { M4.id(vm); camera(vm, 0f, 2f, 0f, 50f, 0.1f, 60f); shadowBox(0f, 0.5f, 0f, 3f); if (!real) drawRoom(); return }
@@ -275,6 +275,8 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
             if (!touch(vm, e3, fov, asp, leafAt[0], leafAt[1], lv, p3)) { ray(vm, fov, asp, leafAt[0], leafAt[1], p3); for (i in 0..2) p3[i] = e3[i] + p3[i] * 3f; p3[1] = lv }
             if (real) { val dx = p3[0] - e3[0]; val dz = p3[2] - e3[2]; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(0.01f); val k = d.coerceIn(1.1f, 3.5f) / d; p3[0] = e3[0] + dx * k; p3[2] = e3[2] + dz * k }
             else { val r = sqrt(p3[0] * p3[0] + p3[2] * p3[2]); if (r > 2.1f) { p3[0] *= 2.1f / r; p3[2] *= 2.1f / r } }
+            // le repas reste du côté de l'enfant : son ami ne lui tourne jamais le dos pour manger
+            if (FRIENDS_NEW) { val ux = e3[0] - b.x; val uz = e3[2] - b.z; val l = sqrt(ux * ux + uz * uz).coerceAtLeast(0.01f); val lack = plan.rig.reach - ((p3[0] - b.x) * ux + (p3[2] - b.z) * uz) / l; if (lack > 0f) { p3[0] += ux / l * lack; p3[2] += uz / l * lack } }
             val k = ease(9f, dt); if (!leafOut) { md.leafX = p3[0]; md.leafY = p3[1]; md.leafZ = p3[2] } else { md.leafX += (p3[0] - md.leafX) * k; md.leafY += (p3[1] - md.leafY) * k; md.leafZ += (p3[2] - md.leafZ) * k }
         }
         val before = md.mood; md.update(dt); mood = md.mood; knocked = md.knocks; leafOut = md.leaf; if (md.mood != Mood.EGG) stage = Stage.ALIVE
@@ -309,6 +311,9 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         fun ball(i: Int, x: Float, y: Float, z: Float, r: Float) { s[i * 4] = x; s[i * 4 + 1] = y; s[i * 4 + 2] = z; s[i * 4 + 3] = r }
         // boules d'ombre pour le sol seulement : l'ombre propre de la peau est déjà peinte
         if (md.mood == Mood.EGG) ball(0, b.x, 0.36f, b.z, if (box != null) 0.40f else 0.33f)
+        // couché sur le dos, il cache le ciel au tapis tout contre lui
+        val laying = ((abs(b.tip) - 30f) / 40f).coerceIn(0f, 1f)
+        if (FRIENDS_NEW && laying > 0f && md.mood != Mood.EGG) for (i in 0..2) { val o = (if (i == 0) Bones.HIPS else if (i == 1) Bones.CHEST else Bones.HEAD) * 16; val y = LAYING[i] * plan.tall; val q = b.bones; ball(2 + i, q[o + 4] * y + q[o + 12], q[o + 5] * y + q[o + 13] + 0.02f, q[o + 6] * y + q[o + 14], 0.19f * laying) }
         if (toy != null && toy.size > 0.5f && !real) ball(1, toy.x, toy.y, toy.z, Toy.RADIUS)
     }
     private val m2 = FloatArray(16); private val at4 = FloatArray(16)
@@ -337,13 +342,17 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
     private fun drawRoom() {
         M4.id(m); put(room.floor, m, 0.1f, casts = false).also { it.gloss = 1f }; put(room.felt, m, 0.2f, casts = false).kind = 2f
         for (s in room.solids) put(s, m, 0.25f); put(room.sky, m, 0f, casts = false)
+        // un jouet qui passerait entre l'enfant et son ami rentre dans le sol, le temps que la caméra tourne
+        val gx = follow[0] - e3[0]; val gz = follow[2] - e3[2]; val far = sqrt(gx * gx + gz * gz).coerceAtLeast(0.1f)
+        for (t in room.toys) { val s = if (FRIENDS_NEW && mind != null) 1f - smooth(0.10f, 0.75f, far - ((t.x - e3[0]) * gx + (t.z - e3[2]) * gz) / far) else 1f; if (s > 0.02f) { M4.id(m); M4.move(m, t.x, -DinoRoom.RUG, t.z); M4.size(m, s); put(t.mesh, m, 0.25f) } }
+        M4.id(m)
         M4.move(m, -DinoRoom.HALF + 0.12f, 0f, 0f); M4.ry(m, 90f)
         put(room.cloth, m, 0.8f, casts = false).also { it.twoSided = true; it.wave[0] = 0.05f; it.wave[1] = 2.6f; it.wave[2] = clock * 0.8f; it.wave[3] = 1f }
     }
 
     // ---- éclats : coquilles, miettes du repas, étincelles
     private class Bit { var x = 0f; var y = 0f; var z = 0f; var vx = 0f; var vy = 0f; var vz = 0f; var a = 0f; var va = 0f; var life = 0f; var all = 1f; var s = 1f; var kind = 0; var r = 1f; var g = 1f; var b = 1f }
-    private val bits = Array(if (FRIENDS_NEW) 140 else 80) { Bit() }; private var at = 0; private val rnd = Random(3)
+    private val bits = Array(if (!FRIENDS_NEW) 80 else if (Quality.light) 60 else 140) { Bit() }; private var at = 0; private val rnd = Random(3)
     private fun bit(kind: Int, x: Float, y: Float, z: Float, life: Float, s: Float): Bit { val b = bits[at]; at = (at + 1) % bits.size; b.kind = kind; b.x = x; b.y = y; b.z = z; b.life = life; b.all = life; b.s = s; b.a = rnd.nextFloat() * 360f; b.va = (rnd.nextFloat() - 0.5f) * 700f; return b }
     private fun shells(b: DinoBody) { for (i in 0 until 16) { val a = i * 2.4f; val h = 0.15f + 0.75f * ((i * 7) % 16) / 16f; val r = DinoProps.radius(h); val q = bit(0, b.x + cos(a) * r, h, b.z + sin(a) * r, 5f, 1.15f + rnd.nextFloat() * 0.6f); val v = 0.9f + rnd.nextFloat() * 0.8f; q.vx = cos(a) * v; q.vz = sin(a) * v; q.vy = 1.6f + rnd.nextFloat() * 1.8f } }
     private fun crumbs(p: FloatArray) { for (i in 0 until 7) { val q = bit(1, p[0], p[1], p[2], 1.1f, 0.045f + rnd.nextFloat() * 0.03f); q.vx = (rnd.nextFloat() - 0.5f) * 1.6f; q.vz = (rnd.nextFloat() - 0.5f) * 1.6f; q.vy = 0.5f + rnd.nextFloat(); val c = crumb; if (c == null) { q.r = 0.45f + rnd.nextFloat() * 0.2f; q.g = 0.80f; q.b = 0.32f } else { val k = 0.85f + rnd.nextFloat() * 0.35f; q.r = c[0] * k; q.g = c[1] * k; q.b = c[2] * k } } }
@@ -396,6 +405,8 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
         /** Couches de poils : au mieux, au moins. */
         /** Longueur de la main, en unités. */
         private const val HAND = 0.44f
+        /** Où poser les boules d'ombre le long du corps couché, en part de sa taille. */
+        private val LAYING = floatArrayOf(0.36f, 0.54f, 0.78f)
         private const val MANY = 11; private const val FEW = 5
         /** L'image de la caméra a sa propre place : la carte d'ombre garde la première, sans se gêner. */
         private const val CAM = GLES20.GL_TEXTURE4

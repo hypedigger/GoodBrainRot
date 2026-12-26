@@ -44,5 +44,13 @@ class FriendActsTest {
             for (z in Zone.entries) { val f = friend(s, 4); repeat(90) { f.stroke(z, 1f, 0.02f, 0.1f); f.update(1f / 60f) }; assertEquals("$s $z", Mood.PET, f.mood); val seen = HashSet<Cue>(); repeat(200) { f.stroke(z, 1f, 0.02f, 0.1f); f.update(1f / 60f); for (q in f.body.bones) assertTrue(q.isFinite()); while (true) seen += f.poll() ?: break }; assertTrue("$s $z $seen", Cue.STROKE in seen && seen.any { it == Cue.PURR || it == Cue.HAPPY || it == Cue.GIGGLE }); repeat(60 * 5) { f.update(1f / 60f) }; assertNotEquals(Mood.PET, f.mood) }
         }
     }
+    /** La glissade : il tombe pour de bon (la peau touche le tapis), rebondit un peu, puis reste posé. Mesuré sur les vrais sommets. */
+    @Test fun the_banana_lands_on_the_carpet() {
+        val mesh = DinoMesh.of(Species.BAN); val m = friend(Species.BAN, 1); m.play(Act.SLIP); val b = m.body; val high = ArrayList<Float>(); var t = 0f; var hit = -1f
+        fun skin(): Float { var low = 9f; for (k in 0 until mesh.v.size / 12 step 3) { val i = k * 8; if (mesh.w[i].toInt() >= Bones.JAW) continue; var y = 0f; for (q in 0..2) { val g = mesh.w[i + 4 + q]; val o = mesh.w[i + q].toInt() * 16; if (g > 0f) y += g * (b.bones[o + 1] * mesh.v[k * 12] + b.bones[o + 5] * mesh.v[k * 12 + 1] + b.bones[o + 9] * mesh.v[k * 12 + 2] + b.bones[o + 13]) }; low = min(low, y) }; return low }
+        while (m.mood == Mood.PLAY && t < 20f) { m.update(1f / 60f); t += 1f / 60f; if (b.tip < -70f) { val y = skin(); if (hit < 0f && y < 0.01f) hit = t; if (hit >= 0f && t - hit < 2.6f) high += y } }
+        println("slip: down at %.2f s, %s".format(hit, high.filterIndexed { i, _ -> i % 4 == 0 }.joinToString(" ") { "%.3f".format(it) }))
+        assertTrue("never touches", hit > 0f); val jump = high.take(18).max(); assertTrue("bounce of $jump", jump in 0.03f..0.12f); for (y in high.drop(36)) assertTrue("floats or sinks at $y", y in -0.045f..0.008f)
+    }
     @Test fun new_friends_wait_for_the_go_ahead() { assertEquals(FRIENDS_NEW, Species.DRA in Species.shown); assertEquals(FRIENDS_NEW, Species.of("ban") == Species.BAN); assertEquals(6, Species.entries.indexOf(Species.DRA)) }
 }
