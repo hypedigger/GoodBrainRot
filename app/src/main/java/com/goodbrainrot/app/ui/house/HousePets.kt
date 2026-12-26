@@ -59,7 +59,7 @@ internal class HousePets(private val h: HouseScene) {
     /** Ils ne se traversent pas : celui qui peut fait un pas de côté, le chat vers le fond, le chien vers le bord. */
     private fun apart(dt: Float) {
         val k = touching(); if (k <= 0f) return; val a = all[0]; val b = all[1]; var x = near[0]; var z = near[1] + 0.10f; val d = max(0.02f, hypot(x, z)); x /= d; z /= d
-        val step = min(k, min(1f, k / 0.06f) * 0.75f * dt); val u = if (a.busy == b.busy) 0.5f else if (a.busy) 0f else 1f; a.nudge(-x * step * u, -z * step * u); b.nudge(x * step * (1f - u), z * step * (1f - u))
+        val step = min(k, min(1f, k / 0.03f) * 3.2f * dt); val u = if (a.busy == b.busy) 0.5f else if (a.busy) 0f else 1f; a.nudge(-x * step * u, -z * step * u); b.nudge(x * step * (1f - u), z * step * (1f - u))
     }
     /** Quelqu'un d'autre est-il installé là, ou en chemin ? */
     fun taken(s: Nest, by: HousePet) = all.any { it !== by && it.here && it.nest === s }
@@ -326,7 +326,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         if (settled && n != null && n.piece != Piece.SOFA && n.piece != Piece.BED && n !== basket && h.wants() == n.piece && act != Act.IDLE) { set(Act.STROLL); stroll(room); }
         when (act) {
             Act.IDLE -> if (t > 0.3f) choose()
-            Act.STROLL -> if (travel(dt)) { set(Act.SIT); long = 3.5f + 5f * rnd.nextFloat(); lean = (rnd.nextFloat() - 0.5f) * 70f }
+            Act.STROLL -> if (travel(dt)) { set(Act.SIT); long = 3.5f + 5f * rnd.nextFloat(); lean = (rnd.nextFloat() - 0.5f) * 70f; if (!cat && rnd.nextFloat() < 0.35f) HousePetSounds.sniff() }
             Act.SIT -> { rest(dt); if (t > long && heat < 0.05f) { if (rnd.nextFloat() < 0.30f && !settled) set(Act.STRETCH) else choose() } }
             Act.GREET -> greet(dt)
             Act.NAP -> nap(dt)
@@ -356,7 +356,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         val l = when (h.here.row) { -1 -> HouseTrail.CELLAR; 0 -> HouseTrail.GROUND; 1 -> HouseTrail.UP; else -> HouseTrail.CABIN }
         when (step) {
             0 -> { val r = h.here; val lo = max(r.x - r.hw + 0.40f, HouseTrail.LEVELS[l].lo); val hi = min(r.x + r.hw - 0.40f, HouseTrail.LEVELS[l].hi); var side = if (level != l) (if (h.mx > r.x) -1f else 1f) else if (wx < h.mx) -1f else 1f; if (h.mx + side * 0.72f !in lo..hi) side = -side
-                val x = (h.mx + side * 0.72f).coerceIn(lo, hi); if (goLevel != l || abs(x - goX) > 0.12f) goal(l, x, if (l == HouseTrail.CABIN) 0.66f else own - 0.06f, speed = if (cat) 1f else 1.25f); goYaw = -90f * side + side * 38f; b.happy = 0.5f; if (travel(dt)) { next(); h.met(this) } }
+                val x = (h.mx + side * 0.72f).coerceIn(lo, hi); if (goLevel != l || abs(x - goX) > 0.12f) goal(l, x, if (l == HouseTrail.CABIN) 0.66f else own - 0.06f, speed = if (cat) 1f else 1.25f); goYaw = -90f * side + side * 38f; b.happy = 0.5f; if (travel(dt)) { next(); h.met(this); if (cat) HousePetSounds.hello(true) else HousePetSounds.bark(true) } }
             1 -> { if (abs(h.mx - wx) > 1.15f) { if (rnd.nextFloat() < 0.6f && t < 12f) { step = 0 } else set(Act.IDLE); return }
                 seeMascot(); b.look = 1f; b.happy = if (cat) 0.5f else 1f; b.sit = smooth(if (cat) 0.8f else 1.6f, if (cat) 1.4f else 2.2f, t); b.squint = if (cat) bump(t - 1.2f, 2f) else 0f; b.tilt = 12f * bump(t - 0.4f, 2.4f) * sign(h.mx - wx); if (!cat) b.jaw = 0.5f * bump(t, 3.5f); if (t > 4.5f) { if (rnd.nextFloat() < 0.5f && playable(h.here)) set(Act.BALL) else { set(Act.SIT); long = 4f + 4f * rnd.nextFloat(); lean = body.yaw.coerceIn(-60f, 60f) } } }
         }
@@ -400,7 +400,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
             4 -> { carry(smooth(0f, 0.16f, t)); if (t > 0.25f) { val x = h.mx + way * 0.74f; if (walk(x, own, 1.7f, dt) || t > 9f) next() }; b.jaw = 0.62f }
             5 -> { carry(1f); b.wantYaw = -90f * way; b.turnMax = 200f; if (abs(wrap(b.wantYaw - b.yaw)) < 12f && t > 0.25f || t > 2.5f) next() }
             6 -> { val k = smooth(0f, 0.3f, t); seeMascot(); if (t < 0.32f) { carry(1f); b.nod = 26f * k; b.bow = 12f * k } else { if (ball.held) { ball.held = false; val q = h.mx + way * 0.10f - ball.x * scale; ball.vx = q / scale / 0.42f; ball.vz = (h.mz + 0.18f - ball.z * scale) / scale / 0.42f; ball.vy = 2.6f }; if (t > 0.66f) { ball.vx = 0f; ball.vz = 0f; ball.size = max(0f, ball.size - dt * 5f) }; b.sit = smooth(0.4f, 0.7f, t); b.jaw = 0.45f }
-                if (t > 1.7f) { turns++; if (turns < 2 + (if (rnd.nextFloat() < 0.4f) 1 else 0)) { next(1) } else { h.met(this); set(Act.SIT); long = 4f; lean = -50f * way } } }
+                if (t > 1.7f) { turns++; if (turns < 2 + (if (rnd.nextFloat() < 0.4f) 1 else 0)) { next(1) } else { h.met(this); HousePetSounds.bark(true); set(Act.SIT); long = 4f; lean = -50f * way } } }
         }
     }
     private fun carry(k: Float) { val s = sin(body.yaw * RAD); val c = cos(body.yaw * RAD); val p = body.snout; val x = p[0] + s * 0.035f; val y = p[1] - 0.075f; val z = p[2] + c * 0.035f; ball.x = ax + (x - ax) * k; ball.y = ay + (y - ay) * k; ball.z = az + (z - az) * k }
@@ -433,12 +433,12 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     }
     /** Le doigt vient de se poser : il s'arrête et se tourne vers l'enfant. */
     fun touch() {
-        touched = 0f; heat = min(1f, heat + 0.30f); h.hearts(this, 1)
+        touched = 0f; heat = min(1f, heat + 0.30f); h.hearts(this, 1); if (cat) HousePetSounds.hello(true) else HousePetSounds.bark(false)
         if (climb != null || air >= 0f || wind >= 0f || settled || act == Act.BELLY || act == Act.JOY || act == Act.BALL && !cat && step > 0) return
         if (act != Act.SIT) set(Act.SIT) else t = max(t, 0.8f); long = 5f; lean = (body.yaw).coerceIn(-40f, 40f)
     }
     /** Il le caresse : [amount], de 0 à 1 par largeur d'écran ; [to] : de quel côté va le doigt. */
-    fun stroke(amount: Float, to: Float) { heat = min(1f, heat + amount * 3.2f); touched = min(touched, 1.2f); if (abs(to) > 0.0005f) side += (sign(to) - side) * 0.12f; loved += amount; if (loved > 0.45f) { loved = 0f; h.hearts(this, 1) } }
+    fun stroke(amount: Float, to: Float) { heat = min(1f, heat + amount * 3.2f); touched = min(touched, 1.2f); if (abs(to) > 0.0005f) side += (sign(to) - side) * 0.12f; loved += amount; if (loved > 0.45f) { loved = 0f; h.hearts(this, 1); if (cat) HousePetSounds.purr() else HousePetSounds.pant() } }
     private var loved = 0f; private var held = 0f
     private fun petted() {
         val k = smooth(0.05f, 0.5f, heat); if (k <= 0f || climb != null || air >= 0f || act == Act.BALL) { held = 0f; return }
