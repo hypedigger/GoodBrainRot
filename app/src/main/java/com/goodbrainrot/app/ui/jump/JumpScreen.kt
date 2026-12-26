@@ -93,12 +93,14 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     DarkEdges(); KeepFullFrameRate(playing || over)
     DisposableEffect(Unit) {
-        Sfx.prefer("bt_hop", "vv_star", "bt_bubble", "gz_launch", "vv_applause"); SoundEngine.warmJingles(); GameMusic.playRes(context, R.raw.gz_lofi)
-        onDispose { GameMusic.stop(); }
+        if (JUMP_SOUNDS_NEW) JumpSound.load() else { Sfx.prefer("bt_hop", "vv_star", "bt_bubble", "gz_launch", "vv_applause"); SoundEngine.warmJingles() }
+        GameMusic.playRes(context, R.raw.gz_lofi)
+        onDispose { GameMusic.stop(); JumpSound.hush() }
     }
     fun begin(again: Boolean) {
         height = 0; fuel = 0; saves = rules.saves; result = null; over = false; playing = true
-        Sfx.play("gz_launch", 0.8f, 1.1f); if (again) scene.load(fresh(), now = true) else scene.play()
+        if (JUMP_SOUNDS_NEW) JumpSound.start() else Sfx.play("gz_launch", 0.8f, 1.1f)
+        if (again) scene.load(fresh(), now = true) else scene.play()
     }
     fun finish() {
         val b = ToyScores.of(HighScores.Games.JUMP, scene.best); val coins = Rewards.jump(scene.best, scene.starCount); Settings.addCoins(coins); earned = coins; result = b
@@ -117,7 +119,17 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         while (true) {
             withFrameNanos { }
             while (true) {
-                when (val e = scene.heard.poll() ?: break) {
+                val e = scene.heard.poll() ?: break
+                if (JUMP_SOUNDS_NEW) { JumpSound.hear(e); when (e) {
+                    is JumpEvent.Land -> if (e.fresh) { height = e.cloud.step; popAt++; Haptics.tap(context) }
+                    JumpEvent.Blast -> { fuel = 0; Haptics.success(context) }
+                    is JumpEvent.Zoom -> { height = e.step; popAt++ }
+                    is JumpEvent.Star -> if (scene.fuel > 0) fuel = scene.fuel
+                    is JumpEvent.Spring -> Haptics.tap(context)
+                    is JumpEvent.Station -> Haptics.success(context)
+                    is JumpEvent.Caught -> saves = e.left
+                    is JumpEvent.Over -> { playing = false; over = true }
+                } } else when (e) {
                     is JumpEvent.Land -> if (e.fresh) {
                         height = e.cloud.step; popAt++
                         SoundEngine.playXylo(SCALE[(e.cloud.step - 1).coerceAtLeast(0) % SCALE.size], 420, 0.42f); Haptics.tap(context)
@@ -131,6 +143,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     is JumpEvent.Over -> { playing = false; over = true; if (e.moon) { SoundEngine.playMagic(); Sfx.play("vv_applause", 0.7f, 1f) } }
                 }
             }
+            if (JUMP_SOUNDS_NEW) JumpSound.frame(scene.air, (playing || over && result == null) && !pause.open)
         }
     }
     LaunchedEffect(over) { if (over) { delay(if (scene.best >= rules.goal && rules.goal > 0) 2600 else 1500); if (over) finish() } }
@@ -161,7 +174,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
     }
     result?.let { r ->
-        ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward) { m, u -> ToyBoard(r, "", m, u) }
+        ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), earned, r.record, onBack = onBack, onReplay = { begin(true) }, onOpenReward = onOpenReward, sound = { if (JUMP_SOUNDS_NEW) JumpSound.result(r.record) else SoundEngine.playFanfare() }) { m, u -> ToyBoard(r, "", m, u) }
     }
     GamePauseMenu(pause, Color(0xFF5A4590), onRestart = { begin(true) }, onQuit = { menu() })
 }
