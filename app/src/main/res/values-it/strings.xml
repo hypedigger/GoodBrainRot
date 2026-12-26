@@ -711,6 +711,8 @@
     <string name="sleuth_gift_glass">Una bella lente!</string>
     <string name="sleuth_gift_hat">Un cappello da detective!</string>
     <string name="sleuth_gift_badge">Un distintivo da detective!</string>
+    <string name="sleuth_cases">Misteri risolti</string>
+    <string name="sleuth_alone">Frasi lette senza aiuto</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libri animati</string>

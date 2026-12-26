@@ -13551,6 +13551,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "New power! Snowball",
+  "say": "New power! Snowball.",
+  "sources": [
+   "arena_new_power:arena_p_snow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "New power! Spinning top",
   "say": "New power! Spinning top.",
   "sources": [
@@ -14365,6 +14375,16 @@
   "say": "Stronger! Sneezy flower.",
   "sources": [
    "arena_stronger:arena_p_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Stronger! Snowball",
+  "say": "Stronger! Snowball.",
+  "sources": [
+   "arena_stronger:arena_p_snow"
   ]
  },
  {
@@ -33462,6 +33482,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Más fuerte! Bola de nieve",
+  "say": "¡Más fuerte! Bola de nieve.",
+  "sources": [
+   "arena_stronger:arena_p_snow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Más fuerte! Canción de cuna",
   "say": "¡Más fuerte! Canción de cuna.",
   "sources": [
@@ -33616,6 +33646,16 @@
   "say": "¡Nuevo poder! Barriga gigante.",
   "sources": [
    "arena_new_power:arena_p_giant"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Nuevo poder! Bola de nieve",
+  "say": "¡Nuevo poder! Bola de nieve.",
+  "sources": [
+   "arena_new_power:arena_p_snow"
   ]
  },
  {
@@ -36307,7 +36347,8 @@
   "text": "A",
   "say": "A.",
   "sources": [
-   "letter"
+   "letter",
+   "sleuth"
   ]
  },
  {
@@ -36387,7 +36428,8 @@
   "text": "I",
   "say": "I.",
   "sources": [
-   "letter"
+   "letter",
+   "sleuth"
   ]
  },
  {
@@ -36853,7 +36895,8 @@
   "text": "Banc",
   "say": "Banc.",
   "sources": [
-   "ball_w_bench"
+   "ball_w_bench",
+   "sleuth"
   ]
  },
  {
@@ -37006,7 +37049,8 @@
   "text": "Bleu",
   "say": "Bleu.",
   "sources": [
-   "color_blue"
+   "color_blue",
+   "sleuth"
   ]
  },
  {
@@ -37308,7 +37352,8 @@
   "text": "Cadeau",
   "say": "Cadeau.",
   "sources": [
-   "ball_w_gift"
+   "ball_w_gift",
+   "sleuth"
   ]
  },
  {
@@ -37318,7 +37363,8 @@
   "text": "Caisse",
   "say": "Caisse.",
   "sources": [
-   "ball_w_crate"
+   "ball_w_crate",
+   "sleuth"
   ]
  },
  {
@@ -37370,7 +37416,8 @@
   "say": "Canard.",
   "sources": [
    "animal_duck",
-   "animals:duck"
+   "animals:duck",
+   "sleuth"
   ]
  },
  {
@@ -37440,7 +37487,8 @@
   "text": "Champignon",
   "say": "Champignon.",
   "sources": [
-   "ball_w_mushroom"
+   "ball_w_mushroom",
+   "sleuth"
   ]
  },
  {
@@ -37472,7 +37520,8 @@
   "sources": [
    "animal_cat",
    "animals:cat",
-   "dino_cat"
+   "dino_cat",
+   "sleuth"
   ]
  },
  {
@@ -37779,7 +37828,8 @@
   "text": "Crayon",
   "say": "Crayon.",
   "sources": [
-   "ball_w_pencil"
+   "ball_w_pencil",
+   "sleuth"
   ]
  },
  {
@@ -38064,7 +38114,8 @@
   "text": "Fleur",
   "say": "Fleur.",
   "sources": [
-   "cube_m_flower"
+   "cube_m_flower",
+   "sleuth"
   ]
  },
  {
@@ -38247,7 +38298,8 @@
   "say": "Grenouille.",
   "sources": [
    "animal_frog",
-   "animals:frog"
+   "animals:frog",
+   "sleuth"
   ]
  },
  {
@@ -38565,7 +38617,8 @@
   "text": "Jaune",
   "say": "Jaune.",
   "sources": [
-   "color_yellow"
+   "color_yellow",
+   "sleuth"
   ]
  },
  {
@@ -38685,7 +38738,8 @@
   "text": "L'eau",
   "say": "L'eau.",
   "sources": [
-   "matter_water"
+   "matter_water",
+   "sleuth"
   ]
  },
  {
@@ -39087,7 +39141,8 @@
   "say": "Lapin.",
   "sources": [
    "animal_rabbit",
-   "animals:rabbit"
+   "animals:rabbit",
+   "sleuth"
   ]
  },
  {
@@ -39177,7 +39232,8 @@
   "text": "Le chat",
   "say": "Le chat.",
   "sources": [
-   "house_w_cat"
+   "house_w_cat",
+   "sleuth"
   ]
  },
  {
@@ -39929,7 +39985,8 @@
   "text": "Livre",
   "say": "Livre.",
   "sources": [
-   "ball_w_book"
+   "ball_w_book",
+   "sleuth"
   ]
  },
  {
@@ -39950,7 +40007,8 @@
   "text": "Luge",
   "say": "Luge.",
   "sources": [
-   "ball_w_sled"
+   "ball_w_sled",
+   "sleuth"
   ]
  },
  {
@@ -39960,7 +40018,8 @@
   "text": "Lune",
   "say": "Lune.",
   "sources": [
-   "shape_moon"
+   "shape_moon",
+   "sleuth"
   ]
  },
  {
@@ -40392,7 +40451,8 @@
   "say": "Mouton.",
   "sources": [
    "animal_sheep",
-   "animals:sheep"
+   "animals:sheep",
+   "sleuth"
   ]
  },
  {
@@ -40798,7 +40858,8 @@
   "text": "Pierre",
   "say": "Pierre.",
   "sources": [
-   "cube_m_stone"
+   "cube_m_stone",
+   "sleuth"
   ]
  },
  {
@@ -40900,7 +40961,8 @@
   "text": "Porte",
   "say": "Porte.",
   "sources": [
-   "cube_m_door"
+   "cube_m_door",
+   "sleuth"
   ]
  },
  {
@@ -41022,7 +41084,8 @@
   "text": "Rouge",
   "say": "Rouge.",
   "sources": [
-   "color_red"
+   "color_red",
+   "sleuth"
   ]
  },
  {
@@ -41184,7 +41247,8 @@
   "text": "Seau",
   "say": "Seau.",
   "sources": [
-   "hole_w_bucket"
+   "hole_w_bucket",
+   "sleuth"
   ]
  },
  {
@@ -41327,7 +41391,8 @@
   "say": "Souris.",
   "sources": [
    "animal_mouse",
-   "animals:mouse"
+   "animals:mouse",
+   "sleuth"
   ]
  },
  {
@@ -41560,7 +41625,8 @@
   "text": "Tonneau",
   "say": "Tonneau.",
   "sources": [
-   "ball_w_barrel"
+   "ball_w_barrel",
+   "sleuth"
   ]
  },
  {
@@ -41766,7 +41832,8 @@
   "text": "Vert",
   "say": "Vert.",
   "sources": [
-   "color_green"
+   "color_green",
+   "sleuth"
   ]
  },
  {
@@ -41936,10 +42003,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ai",
+  "say": "ai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "aigle",
   "say": "aigle.",
   "sources": [
    "animals:eagle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ajouter",
+  "say": "ajouter.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42086,6 +42173,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "avaient",
+  "say": "avaient.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avait",
+  "say": "avait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "avec",
+  "say": "avec.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "avocatier",
   "say": "avocatier.",
   "sources": [
@@ -42116,6 +42233,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "bain",
+  "say": "bain.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "bananier",
   "say": "bananier.",
   "sources": [
@@ -42130,6 +42257,36 @@
   "say": "baobab.",
   "sources": [
    "trees:baobab"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "barque",
+  "say": "barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bas",
+  "say": "bas.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "beau",
+  "say": "beau.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42166,6 +42323,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "bleue",
+  "say": "bleue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "bleuet",
   "say": "bleuet.",
   "sources": [
@@ -42176,10 +42343,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "bli",
+  "say": "bli.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "boa",
   "say": "boa.",
   "sources": [
    "animals:boa_genus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bon",
+  "say": "bon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bonhomme",
+  "say": "bonhomme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bonnet",
+  "say": "bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bonnets",
+  "say": "bonnets.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bou",
+  "say": "bou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bougies",
+  "say": "bougies.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42216,6 +42453,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "boîte",
+  "say": "boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "brosse",
+  "say": "brosse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "bruyère",
   "say": "bruyère.",
   "sources": [
@@ -42230,6 +42487,36 @@
   "say": "buffle.",
   "sources": [
    "animals:buffalo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bâ",
+  "say": "bâ.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bâton",
+  "say": "bâton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "bée",
+  "say": "bée.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42256,6 +42543,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "c'est",
+  "say": "c'est.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ca",
+  "say": "ca.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "cacaoyer",
   "say": "cacaoyer.",
   "sources": [
@@ -42270,6 +42577,26 @@
   "say": "cacatoès.",
   "sources": [
    "animals:cockatoo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "caché",
+  "say": "caché.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cachés",
+  "say": "cachés.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42376,6 +42703,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "car",
+  "say": "car.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "caracal",
   "say": "caracal.",
   "sources": [
@@ -42396,10 +42733,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "carottes",
+  "say": "carottes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "carpe",
   "say": "carpe.",
   "sources": [
    "animals:carp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cas",
+  "say": "cas.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42419,7 +42776,18 @@
   "text": "castor",
   "say": "castor.",
   "sources": [
-   "animals:beaver"
+   "animals:beaver",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ce",
+  "say": "ce.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42456,10 +42824,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cette",
+  "say": "cette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ceur",
+  "say": "ceur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cha",
+  "say": "cha.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chacal",
   "say": "chacal.",
   "sources": [
    "animals:jackal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cham",
+  "say": "cham.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42476,10 +42884,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "chapeau",
+  "say": "chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chardon",
   "say": "chardon.",
   "sources": [
    "flowers:thistle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "charpe",
+  "say": "charpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chaus",
+  "say": "chaus.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chaussette",
+  "say": "chaussette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chaussettes",
+  "say": "chaussettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chaussons",
+  "say": "chaussons.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42506,6 +42974,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cherche",
+  "say": "cherche.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chimpanzé",
   "say": "chimpanzé.",
   "sources": [
@@ -42520,6 +42998,26 @@
   "say": "chinchilla.",
   "sources": [
    "animals:chinchilla"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chou",
+  "say": "chou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "chouette",
+  "say": "chouette.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42546,10 +43044,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ché",
+  "say": "ché.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "chêne",
   "say": "chêne.",
   "sources": [
    "trees:oak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ci",
+  "say": "ci.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42570,6 +43088,16 @@
   "say": "citronnier.",
   "sources": [
    "trees:lemon_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cloche",
+  "say": "cloche.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42636,10 +43164,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "com",
+  "say": "com.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "comment",
+  "say": "comment.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "coquelicot",
   "say": "coquelicot.",
   "sources": [
    "flowers:poppy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "corde",
+  "say": "corde.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42656,10 +43214,60 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cou",
+  "say": "cou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "couronne",
+  "say": "couronne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cous",
+  "say": "cous.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "coussin",
+  "say": "coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "coyote",
   "say": "coyote.",
   "sources": [
    "animals:coyote"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cra",
+  "say": "cra.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42696,6 +43304,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "cri",
+  "say": "cri.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "crire",
+  "say": "crire.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cro",
+  "say": "cro.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "crocodile",
   "say": "crocodile.",
   "sources": [
@@ -42710,6 +43348,56 @@
   "say": "crocus.",
   "sources": [
    "flowers:crocus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "croque",
+  "say": "croque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "croquées",
+  "say": "croquées.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cu",
+  "say": "cu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cuil",
+  "say": "cuil.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "cuillère",
+  "say": "cuillère.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42756,10 +43444,130 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "d'é",
+  "say": "d'é.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "d'écharpe",
+  "say": "d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "d'écrire",
+  "say": "d'écrire.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "dahlia",
   "say": "dahlia.",
   "sources": [
    "flowers:dahlia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dan",
+  "say": "dan.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dans",
+  "say": "dans.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "danse",
+  "say": "danse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "danser",
+  "say": "danser.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "de",
+  "say": "de.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "deau",
+  "say": "deau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "der",
+  "say": "der.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "derrière",
+  "say": "derrière.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "des",
+  "say": "des.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42796,10 +43604,130 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "dis",
+  "say": "dis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "disparu",
+  "say": "disparu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "don",
+  "say": "don.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "donné",
+  "say": "donné.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dor",
+  "say": "dor.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dormais",
+  "say": "dormais.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dormait",
+  "say": "dormait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dort",
+  "say": "dort.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dos",
+  "say": "dos.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "dou",
+  "say": "dou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "doudou",
+  "say": "doudou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "dragon de Komodo",
   "say": "dragon de Komodo.",
   "sources": [
    "animals:komodo_dragon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "drap",
+  "say": "drap.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42816,6 +43744,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "drôle",
+  "say": "drôle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "du",
+  "say": "du.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "due",
+  "say": "due.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "edelweiss",
   "say": "edelweiss.",
   "sources": [
@@ -42826,10 +43784,181 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "elles",
+  "say": "elles.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "en",
+  "say": "en.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "es",
+  "say": "es.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "escargot",
   "say": "escargot.",
   "sources": [
-   "animals:snail"
+   "animals:snail",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "est",
+  "say": "est.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "et",
+  "say": "et.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ette",
+  "say": "ette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fa",
+  "say": "fa.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fai",
+  "say": "fai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "faim",
+  "say": "faim.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fais",
+  "say": "fais.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "faisait",
+  "say": "faisait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fait",
+  "say": "fait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fan",
+  "say": "fan.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fantôme",
+  "say": "fantôme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "far",
+  "say": "far.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "farceur",
+  "say": "farceur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "farine",
+  "say": "farine.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42846,6 +43975,66 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "fe",
+  "say": "fe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fenêtre",
+  "say": "fenêtre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fer",
+  "say": "fer.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fermés",
+  "say": "fermés.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "feuille",
+  "say": "feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fi",
+  "say": "fi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "figuier",
   "say": "figuier.",
   "sources": [
@@ -42856,10 +44045,60 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "filet",
+  "say": "filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fin",
+  "say": "fin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "flamant rose",
   "say": "flamant rose.",
   "sources": [
    "animals:flamingo"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "fleurs",
+  "say": "fleurs.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "flûtes",
+  "say": "flûtes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "four",
+  "say": "four.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42896,6 +44135,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "froid",
+  "say": "froid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "frotte",
+  "say": "frotte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "fuchsia",
   "say": "fuchsia.",
   "sources": [
@@ -42916,10 +44175,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "fête",
+  "say": "fête.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "galago",
   "say": "galago.",
   "sources": [
    "animals:bushbaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "garde",
+  "say": "garde.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -42976,6 +44255,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "gie",
+  "say": "gie.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "ginkgo",
   "say": "ginkgo.",
   "sources": [
@@ -43006,6 +44295,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "gnon",
+  "say": "gnon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "gnou",
   "say": "gnou.",
   "sources": [
@@ -43016,10 +44315,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "go",
+  "say": "go.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "gorille",
   "say": "gorille.",
   "sources": [
    "animals:gorilla"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gratte",
+  "say": "gratte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gre",
+  "say": "gre.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43081,6 +44410,26 @@
   "say": "guêpe.",
   "sources": [
    "animals:wasp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gâ",
+  "say": "gâ.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "gâteau",
+  "say": "gâteau.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43157,6 +44506,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "homme",
+  "say": "homme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "hor",
+  "say": "hor.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "hortensia",
   "say": "hortensia.",
   "sources": [
@@ -43187,10 +44556,21 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "hé",
+  "say": "hé.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "hérisson",
   "say": "hérisson.",
   "sources": [
-   "animals:hedgehog"
+   "animals:hedgehog",
+   "sleuth"
   ]
  },
  {
@@ -43207,6 +44587,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ici",
+  "say": "ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "iguane",
   "say": "iguane.",
   "sources": [
@@ -43217,10 +44607,60 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "il",
+  "say": "il.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "iris",
   "say": "iris.",
   "sources": [
    "flowers:iris"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "j'ai",
+  "say": "j'ai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "j'ap",
+  "say": "j'ap.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "j'apprends",
+  "say": "j'apprends.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "j'en",
+  "say": "j'en.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43247,10 +44687,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "je",
+  "say": "je.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "jonquille",
   "say": "jonquille.",
   "sources": [
    "flowers:daffodil"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "jou",
+  "say": "jou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "joue",
+  "say": "joue.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43287,6 +44757,86 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "l'arbre",
+  "say": "l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "l'en",
+  "say": "l'en.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "l'envers",
+  "say": "l'envers.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "l'é",
+  "say": "l'é.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "l'écharpe",
+  "say": "l'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "l'étang",
+  "say": "l'étang.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "la",
+  "say": "la.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lai",
+  "say": "lai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lama",
   "say": "lama.",
   "sources": [
@@ -43307,6 +44857,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lan",
+  "say": "lan.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lanternes",
+  "say": "lanternes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lavande",
   "say": "lavande.",
   "sources": [
@@ -43317,10 +44887,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "le",
+  "say": "le.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lemming",
   "say": "lemming.",
   "sources": [
    "animals:lemming"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ler",
+  "say": "ler.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "les",
+  "say": "les.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lettre",
+  "say": "lettre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "leur",
+  "say": "leur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "li",
+  "say": "li.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43357,6 +44987,56 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lire",
+  "say": "lire.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lis",
+  "say": "lis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lisait",
+  "say": "lisait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lit",
+  "say": "lit.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "livres",
+  "say": "livres.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lièvre",
   "say": "lièvre.",
   "sources": [
@@ -43367,10 +45047,31 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lon",
+  "say": "lon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "loutre",
   "say": "loutre.",
   "sources": [
-   "animals:otter"
+   "animals:otter",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lu",
+  "say": "lu.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43381,6 +45082,36 @@
   "say": "luciole.",
   "sources": [
    "animals:firefly"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lui",
+  "say": "lui.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lumière",
+  "say": "lumière.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "lunettes",
+  "say": "lunettes.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43427,6 +45158,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "lère",
+  "say": "lère.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "lémurien",
   "say": "lémurien.",
   "sources": [
@@ -43467,6 +45208,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ma",
+  "say": "ma.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "macareux",
   "say": "macareux.",
   "sources": [
@@ -43481,6 +45232,46 @@
   "say": "magnolia.",
   "sources": [
    "flowers:magnolia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mai",
+  "say": "mai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mais",
+  "say": "mais.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "malle",
+  "say": "malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "man",
+  "say": "man.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43518,6 +45309,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mange",
+  "say": "mange.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mangouste",
   "say": "mangouste.",
   "sources": [
@@ -43538,6 +45339,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "manque",
+  "say": "manque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mante religieuse",
   "say": "mante religieuse.",
   "sources": [
@@ -43548,10 +45359,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "manteau",
+  "say": "manteau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "marguerite",
   "say": "marguerite.",
   "sources": [
    "flowers:oxeye_daisy"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "marionnettes",
+  "say": "marionnettes.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43578,6 +45409,56 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "me",
+  "say": "me.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "men",
+  "say": "men.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mes",
+  "say": "mes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mi",
+  "say": "mi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mide",
+  "say": "mide.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "mille-pattes",
   "say": "mille-pattes.",
   "sources": [
@@ -43598,10 +45479,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "minuit",
+  "say": "minuit.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mière",
+  "say": "mière.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "moineau",
   "say": "moineau.",
   "sources": [
    "animals:sparrow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mon",
+  "say": "mon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "monde",
+  "say": "monde.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43632,6 +45553,16 @@
   "say": "moto.",
   "sources": [
    "vehicles:motorcycle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "mou",
+  "say": "mou.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43718,6 +45649,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "mé",
+  "say": "mé.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "méduse",
   "say": "méduse.",
   "sources": [
@@ -43738,10 +45679,140 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "n'a",
+  "say": "n'a.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "n'est",
+  "say": "n'est.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "n'y",
+  "say": "n'y.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nappe",
+  "say": "nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nar",
+  "say": "nar.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "narval",
   "say": "narval.",
   "sources": [
    "animals:narwhal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ne",
+  "say": "ne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "neau",
+  "say": "neau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "neige",
+  "say": "neige.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nette",
+  "say": "nette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nez",
+  "say": "nez.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nid",
+  "say": "nid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nier",
+  "say": "nier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "noir",
+  "say": "noir.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43758,10 +45829,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "nom",
+  "say": "nom.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nouille",
+  "say": "nouille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nous",
+  "say": "nous.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "noyer",
   "say": "noyer.",
   "sources": [
    "trees:walnut_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nui",
+  "say": "nui.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "nuit",
+  "say": "nuit.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "né",
+  "say": "né.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43778,10 +45909,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "nêtre",
+  "say": "nêtre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "ocelot",
   "say": "ocelot.",
   "sources": [
    "animals:ocelot"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "oi",
+  "say": "oi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "oiseaux",
+  "say": "oiseaux.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43888,6 +46049,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ou",
+  "say": "ou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "oublié",
+  "say": "oublié.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "ouistiti",
   "say": "ouistiti.",
   "sources": [
@@ -43902,6 +46083,26 @@
   "say": "ours polaire.",
   "sources": [
    "animals:polar_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "où",
+  "say": "où.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pa",
+  "say": "pa.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43933,6 +46134,16 @@
   "say": "pangolin.",
   "sources": [
    "animals:pangolin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "panier",
+  "say": "panier.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -43972,7 +46183,8 @@
   "text": "papillon",
   "say": "papillon.",
   "sources": [
-   "animals:butterfly"
+   "animals:butterfly",
+   "sleuth"
   ]
  },
  {
@@ -43989,10 +46201,100 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "par",
+  "say": "par.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pardon",
+  "say": "pardon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "paresseux",
   "say": "paresseux.",
   "sources": [
    "animals:sloth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "parler",
+  "say": "parler.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "parti",
+  "say": "parti.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "partout",
+  "say": "partout.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pas",
+  "say": "pas.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pe",
+  "say": "pe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peau",
+  "say": "peau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peint",
+  "say": "peint.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44019,6 +46321,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "per",
+  "say": "per.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "perce-neige",
   "say": "perce-neige.",
   "sources": [
@@ -44039,6 +46351,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "perdue",
+  "say": "perdue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "perroquet",
   "say": "perroquet.",
   "sources": [
@@ -44049,10 +46371,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "personne",
+  "say": "personne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "petits",
+  "say": "petits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "peuplier",
   "say": "peuplier.",
   "sources": [
    "trees:poplar"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "peut",
+  "say": "peut.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44073,6 +46425,16 @@
   "say": "phoque.",
   "sources": [
    "animals:seal"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pi",
+  "say": "pi.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44109,10 +46471,21 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pil",
+  "say": "pil.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "pin",
   "say": "pin.",
   "sources": [
-   "trees:pine"
+   "trees:pine",
+   "sleuth"
   ]
  },
  {
@@ -44149,6 +46522,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pla",
+  "say": "pla.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "placard",
+  "say": "placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "platane",
   "say": "platane.",
   "sources": [
@@ -44159,10 +46552,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "plus",
+  "say": "plus.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "poirier",
   "say": "poirier.",
   "sources": [
    "trees:pear_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pois",
+  "say": "pois.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "poisson",
+  "say": "poisson.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44209,10 +46632,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "poissons",
+  "say": "poissons.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "pommier",
   "say": "pommier.",
   "sources": [
    "trees:apple_tree"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pon",
+  "say": "pon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ponton",
+  "say": "ponton.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44229,10 +46682,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "pot",
+  "say": "pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pour",
+  "say": "pour.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pourquoi",
+  "say": "pourquoi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pren",
+  "say": "pren.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "primevère",
   "say": "primevère.",
   "sources": [
    "flowers:primrose"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "prin",
+  "say": "prin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "printemps",
+  "say": "printemps.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "pris",
+  "say": "pris.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44263,6 +46786,16 @@
   "say": "puceron.",
   "sources": [
    "animals:aphid"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "puits",
+  "say": "puits.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44319,6 +46852,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "que",
+  "say": "que.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "qui",
+  "say": "qui.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quoi",
+  "say": "quoi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "quée",
+  "say": "quée.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "raie",
   "say": "raie.",
   "sources": [
@@ -44369,10 +46942,31 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "re",
+  "say": "re.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "regarde",
+  "say": "regarde.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "renard",
   "say": "renard.",
   "sources": [
-   "animals:fox"
+   "animals:fox",
+   "sleuth"
   ]
  },
  {
@@ -44399,6 +46993,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "reuil",
+  "say": "reuil.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "rhinocéros",
   "say": "rhinocéros.",
   "sources": [
@@ -44419,10 +47023,120 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ri",
+  "say": "ri.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rideau",
+  "say": "rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rien",
+  "say": "rien.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rine",
+  "say": "rine.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rion",
+  "say": "rion.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ris",
+  "say": "ris.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rière",
+  "say": "rière.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ro",
+  "say": "ro.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "roir",
+  "say": "roir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "roitelet",
   "say": "roitelet.",
   "sources": [
    "animals:goldcrest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ronne",
+  "say": "ronne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "roseaux",
+  "say": "roseaux.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44439,10 +47153,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "rotte",
+  "say": "rotte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "rouge-gorge",
   "say": "rouge-gorge.",
   "sources": [
    "animals:robin"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ru",
+  "say": "ru.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "rêve",
+  "say": "rêve.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sa",
+  "say": "sa.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sac",
+  "say": "sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sai",
+  "say": "sai.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44469,11 +47243,22 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sans",
+  "say": "sans.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "sapin",
   "say": "sapin.",
   "sources": [
    "trees:fir",
-   "ball_w_firtree"
+   "ball_w_firtree",
+   "sleuth"
   ]
  },
  {
@@ -44530,6 +47315,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sen",
+  "say": "sen.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sentait",
+  "say": "sentait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ser",
+  "say": "ser.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "serpent à sonnette",
   "say": "serpent à sonnette.",
   "sources": [
@@ -44550,10 +47365,90 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sette",
+  "say": "sette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "seules",
+  "say": "seules.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sin",
+  "say": "sin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "soir",
+  "say": "soir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "son",
+  "say": "son.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sonne",
+  "say": "sonne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sont",
+  "say": "sont.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "sorbier",
   "say": "sorbier.",
   "sources": [
    "trees:rowan"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sou",
+  "say": "sou.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44570,10 +47465,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "soupe",
+  "say": "soupe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sous",
+  "say": "sous.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "sous-marin",
   "say": "sous-marin.",
   "sources": [
    "vehicles:submarine"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "suis",
+  "say": "suis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "sur",
+  "say": "sur.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44590,10 +47525,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "sèche",
+  "say": "sèche.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "séquoia",
   "say": "séquoia.",
   "sources": [
    "trees:sequoia"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ta",
+  "say": "ta.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "table",
+  "say": "table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tai",
+  "say": "tai.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44610,10 +47585,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "tan",
+  "say": "tan.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "tapir",
   "say": "tapir.",
   "sources": [
    "animals:tapir"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tapis",
+  "say": "tapis.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44650,10 +47645,60 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "teau",
+  "say": "teau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "teinte",
+  "say": "teinte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tem",
+  "say": "tem.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ter",
+  "say": "ter.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "termite",
   "say": "termite.",
   "sources": [
    "animals:termite"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "terne",
+  "say": "terne.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44670,6 +47715,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "ti",
+  "say": "ti.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tient",
+  "say": "tient.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "tilleul",
   "say": "tilleul.",
   "sources": [
@@ -44680,10 +47745,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "timide",
+  "say": "timide.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tion",
+  "say": "tion.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "tique",
   "say": "tique.",
   "sources": [
    "animals:tick"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tiroir",
+  "say": "tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tom",
+  "say": "tom.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tombée",
+  "say": "tombée.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ton",
+  "say": "ton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tor",
+  "say": "tor.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44710,6 +47845,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "tou",
+  "say": "tou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "toucan",
   "say": "toucan.",
   "sources": [
@@ -44730,10 +47875,70 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "tous",
+  "say": "tous.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tout",
+  "say": "tout.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "triton",
   "say": "triton.",
   "sources": [
    "animals:newt"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "trop",
+  "say": "trop.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "trou",
+  "say": "trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "trouves",
+  "say": "trouves.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tu",
+  "say": "tu.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44750,10 +47955,100 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "tête",
+  "say": "tête.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "tôme",
+  "say": "tôme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "un",
+  "say": "un.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "une",
+  "say": "une.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vai",
+  "say": "vai.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vaie",
+  "say": "vaie.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "vautour",
   "say": "vautour.",
   "sources": [
    "animals:vulture"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vec",
+  "say": "vec.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vent",
+  "say": "vent.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "ver",
+  "say": "ver.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44770,10 +48065,80 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "verte",
+  "say": "verte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "violette",
   "say": "violette.",
   "sources": [
    "flowers:violet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vo",
+  "say": "vo.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "volait",
+  "say": "volait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vont",
+  "say": "vont.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vou",
+  "say": "vou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "voulais",
+  "say": "voulais.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "vous",
+  "say": "vous.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44814,6 +48179,26 @@
   "say": "yack.",
   "sources": [
    "animals:yak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "yeux",
+  "say": "yeux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "yon",
+  "say": "yon.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -44973,10 +48358,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "à",
+  "say": "à.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "é",
+  "say": "é.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "écharpe",
+  "say": "écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "échidné",
   "say": "échidné.",
   "sources": [
    "animals:echidna"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "écrit",
+  "say": "écrit.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -45043,10 +48468,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "était",
+  "say": "était.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "éteintes",
+  "say": "éteintes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "étions",
+  "say": "étions.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "étoile de mer",
   "say": "étoile de mer.",
   "sources": [
    "animals:starfish"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "être",
+  "say": "être.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -45483,6 +48948,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C'est mon drap.",
+  "say": "C'est mon drap.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'est toi !",
+  "say": "C'est toi !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'est un manteau vert.",
+  "say": "C'est un manteau vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "C'est une longue écharpe rouge, assez longue pour deux !",
   "say": "C'est une longue écharpe rouge, assez longue pour deux !",
   "sources": [
@@ -45523,10 +49018,350 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ce n'est pas dans la barque.",
+  "say": "Ce n'est pas dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans la boîte.",
+  "say": "Ce n'est pas dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans la caisse.",
+  "say": "Ce n'est pas dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans la malle.",
+  "say": "Ce n'est pas dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le four.",
+  "say": "Ce n'est pas dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le panier.",
+  "say": "Ce n'est pas dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le placard.",
+  "say": "Ce n'est pas dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le pot.",
+  "say": "Ce n'est pas dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le puits.",
+  "say": "Ce n'est pas dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le sac.",
+  "say": "Ce n'est pas dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le seau.",
+  "say": "Ce n'est pas dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le tiroir.",
+  "say": "Ce n'est pas dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le tonneau.",
+  "say": "Ce n'est pas dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas dans le trou.",
+  "say": "Ce n'est pas dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas derrière l'arbre.",
+  "say": "Ce n'est pas derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas derrière la porte.",
+  "say": "Ce n'est pas derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas derrière le rideau.",
+  "say": "Ce n'est pas derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas derrière le sapin.",
+  "say": "Ce n'est pas derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas derrière les roseaux.",
+  "say": "Ce n'est pas derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous la feuille.",
+  "say": "Ce n'est pas sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous la luge.",
+  "say": "Ce n'est pas sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous la nappe.",
+  "say": "Ce n'est pas sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous la pierre.",
+  "say": "Ce n'est pas sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous la table.",
+  "say": "Ce n'est pas sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le banc.",
+  "say": "Ce n'est pas sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le bonnet.",
+  "say": "Ce n'est pas sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le coussin.",
+  "say": "Ce n'est pas sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le filet.",
+  "say": "Ce n'est pas sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le livre.",
+  "say": "Ce n'est pas sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le ponton.",
+  "say": "Ce n'est pas sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce n'est pas sous le tapis.",
+  "say": "Ce n'est pas sous le tapis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ce soir, les chaussettes vont parler !",
+  "say": "Ce soir, les chaussettes vont parler !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
   "say": "Certains chiens aident les secouristes à retrouver des gens perdus dans la neige.",
   "sources": [
    "dino_pup_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cette fête est pour toi !",
+  "say": "Cette fête est pour toi !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cette lettre est pour vous tous.",
+  "say": "Cette lettre est pour vous tous.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -45597,6 +49432,316 @@
   "say": "Chaque tigre a ses rayures à lui. Il n’y en a pas deux pareils !",
   "sources": [
    "dino_tig_2"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans la barque.",
+  "say": "Cherche dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans la boîte.",
+  "say": "Cherche dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans la caisse.",
+  "say": "Cherche dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans la malle.",
+  "say": "Cherche dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le four.",
+  "say": "Cherche dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le panier.",
+  "say": "Cherche dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le placard.",
+  "say": "Cherche dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le pot.",
+  "say": "Cherche dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le puits.",
+  "say": "Cherche dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le sac.",
+  "say": "Cherche dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le seau.",
+  "say": "Cherche dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le tiroir.",
+  "say": "Cherche dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le tonneau.",
+  "say": "Cherche dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche dans le trou.",
+  "say": "Cherche dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche derrière l'arbre.",
+  "say": "Cherche derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche derrière la porte.",
+  "say": "Cherche derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche derrière le rideau.",
+  "say": "Cherche derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche derrière le sapin.",
+  "say": "Cherche derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche derrière les roseaux.",
+  "say": "Cherche derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous la feuille.",
+  "say": "Cherche sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous la luge.",
+  "say": "Cherche sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous la nappe.",
+  "say": "Cherche sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous la pierre.",
+  "say": "Cherche sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous la table.",
+  "say": "Cherche sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le banc.",
+  "say": "Cherche sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le bonnet.",
+  "say": "Cherche sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le coussin.",
+  "say": "Cherche sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le filet.",
+  "say": "Cherche sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le livre.",
+  "say": "Cherche sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le ponton.",
+  "say": "Cherche sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche sous le tapis.",
+  "say": "Cherche sous le tapis.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -45777,6 +49922,16 @@
   "say": "Combien y en a-t-il ?",
   "sources": [
    "maths_how_many"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Comment lit-il ?",
+  "say": "Comment lit-il ?",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46063,6 +50218,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "De la farine !",
+  "say": "De la farine !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "De la neige !",
+  "say": "De la neige !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Dedans, le gâteau est prêt, et tout le monde t'attendait.",
   "say": "Dedans, le gâteau est prêt, et tout le monde t'attendait.",
   "sources": [
@@ -46247,6 +50422,66 @@
   "say": "Elle sent le linge propre et l'été.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont dans la barque.",
+  "say": "Elles sont dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont dans le panier.",
+  "say": "Elles sont dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont dans le seau.",
+  "say": "Elles sont dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont derrière les roseaux.",
+  "say": "Elles sont derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont ici.",
+  "say": "Elles sont ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Elles sont sous le ponton.",
+  "say": "Elles sont sous le ponton.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46543,6 +50778,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il a des lunettes.",
+  "say": "Il a des lunettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il a environ trois cents dents, sur plusieurs rangées.",
   "say": "Il a environ trois cents dents, sur plusieurs rangées.",
   "sources": [
@@ -46557,6 +50802,266 @@
   "say": "Il a grandi !",
   "sources": [
    "arena_grown"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau bleu et pas d'écharpe.",
+  "say": "Il a un chapeau bleu et pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau bleu.",
+  "say": "Il a un chapeau bleu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau et pas d'écharpe.",
+  "say": "Il a un chapeau et pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau jaune et pas d'écharpe.",
+  "say": "Il a un chapeau jaune et pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau jaune.",
+  "say": "Il a un chapeau jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau rouge et pas d'écharpe.",
+  "say": "Il a un chapeau rouge et pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau rouge.",
+  "say": "Il a un chapeau rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau vert et pas d'écharpe.",
+  "say": "Il a un chapeau vert et pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau vert.",
+  "say": "Il a un chapeau vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau, mais pas le bleu.",
+  "say": "Il a un chapeau, mais pas le bleu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau, mais pas le jaune.",
+  "say": "Il a un chapeau, mais pas le jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau, mais pas le rouge.",
+  "say": "Il a un chapeau, mais pas le rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau, mais pas le vert.",
+  "say": "Il a un chapeau, mais pas le vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a un chapeau.",
+  "say": "Il a un chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une couronne.",
+  "say": "Il a une couronne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une fleur.",
+  "say": "Il a une fleur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe bleue et pas de chapeau.",
+  "say": "Il a une écharpe bleue et pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe et pas de chapeau.",
+  "say": "Il a une écharpe et pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe jaune et pas de chapeau.",
+  "say": "Il a une écharpe jaune et pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe rouge et pas de chapeau.",
+  "say": "Il a une écharpe rouge et pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe verte et pas de chapeau.",
+  "say": "Il a une écharpe verte et pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe, mais pas la bleue.",
+  "say": "Il a une écharpe, mais pas la bleue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe, mais pas la jaune.",
+  "say": "Il a une écharpe, mais pas la jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe, mais pas la rouge.",
+  "say": "Il a une écharpe, mais pas la rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe, mais pas la verte.",
+  "say": "Il a une écharpe, mais pas la verte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il a une écharpe.",
+  "say": "Il a une écharpe.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46633,6 +51138,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il fait tout noir !",
+  "say": "Il fait tout noir !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il manque une chaussette partout !",
+  "say": "Il manque une chaussette partout !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il marchait sur deux pattes, comme les oiseaux, ses cousins.",
   "say": "Il marchait sur deux pattes, comme les oiseaux, ses cousins.",
   "sources": [
@@ -46683,10 +51208,360 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il n'a pas d'écharpe.",
+  "say": "Il n'a pas d'écharpe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'a pas de chapeau.",
+  "say": "Il n'a pas de chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'a pas de lunettes.",
+  "say": "Il n'a pas de lunettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.",
   "say": "Il n'a pas encore tout à fait sommeil. Il a envie de faire quelques pas, tout doucement.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a plus de lumière !",
+  "say": "Il n'y a plus de lumière !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans la barque.",
+  "say": "Il n'y a rien dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans la boîte.",
+  "say": "Il n'y a rien dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans la caisse.",
+  "say": "Il n'y a rien dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans la malle.",
+  "say": "Il n'y a rien dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le four.",
+  "say": "Il n'y a rien dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le panier.",
+  "say": "Il n'y a rien dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le placard.",
+  "say": "Il n'y a rien dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le pot.",
+  "say": "Il n'y a rien dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le puits.",
+  "say": "Il n'y a rien dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le sac.",
+  "say": "Il n'y a rien dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le seau.",
+  "say": "Il n'y a rien dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le tiroir.",
+  "say": "Il n'y a rien dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le tonneau.",
+  "say": "Il n'y a rien dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien dans le trou.",
+  "say": "Il n'y a rien dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien derrière l'arbre.",
+  "say": "Il n'y a rien derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien derrière la porte.",
+  "say": "Il n'y a rien derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien derrière le rideau.",
+  "say": "Il n'y a rien derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien derrière le sapin.",
+  "say": "Il n'y a rien derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien derrière les roseaux.",
+  "say": "Il n'y a rien derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous la feuille.",
+  "say": "Il n'y a rien sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous la luge.",
+  "say": "Il n'y a rien sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous la nappe.",
+  "say": "Il n'y a rien sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous la pierre.",
+  "say": "Il n'y a rien sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous la table.",
+  "say": "Il n'y a rien sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le banc.",
+  "say": "Il n'y a rien sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le bonnet.",
+  "say": "Il n'y a rien sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le coussin.",
+  "say": "Il n'y a rien sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le filet.",
+  "say": "Il n'y a rien sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le livre.",
+  "say": "Il n'y a rien sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le ponton.",
+  "say": "Il n'y a rien sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il n'y a rien sous le tapis.",
+  "say": "Il n'y a rien sous le tapis.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46753,6 +51628,46 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il porte une écharpe bleue.",
+  "say": "Il porte une écharpe bleue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il porte une écharpe jaune.",
+  "say": "Il porte une écharpe jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il porte une écharpe rouge.",
+  "say": "Il porte une écharpe rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il porte une écharpe verte.",
+  "say": "Il porte une écharpe verte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il respire lentement. Le soir sent l'herbe et le miel.",
   "say": "Il respire lentement. Le soir sent l'herbe et le miel.",
   "sources": [
@@ -46777,6 +51692,46 @@
   "say": "Il sortait d’un œuf, comme tous les dinosaures.",
   "sources": [
    "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il sèche à la fenêtre.",
+  "say": "Il sèche à la fenêtre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tient un bâton.",
+  "say": "Il tient un bâton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tient un champignon.",
+  "say": "Il tient un champignon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il tient une feuille.",
+  "say": "Il tient une feuille.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46813,10 +51768,210 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "J'ai caché le gâteau dans le four.",
+  "say": "J'ai caché le gâteau dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'ai caché le gâteau dans le panier.",
+  "say": "J'ai caché le gâteau dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'ai caché le gâteau dans le placard.",
+  "say": "J'ai caché le gâteau dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'ai caché le gâteau dehors.",
+  "say": "J'ai caché le gâteau dehors.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'ai caché le gâteau derrière le rideau.",
+  "say": "J'ai caché le gâteau derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'ai caché le gâteau sous la table.",
+  "say": "J'ai caché le gâteau sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'apprends à danser et je suis timide.",
+  "say": "J'apprends à danser et je suis timide.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'en fais des flûtes.",
+  "say": "J'en fais des flûtes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "J'en fais des marionnettes.",
+  "say": "J'en fais des marionnettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je danse.",
+  "say": "Je danse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je dormais.",
+  "say": "Je dormais.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je fais des flûtes.",
+  "say": "Je fais des flûtes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je lis la tête en bas.",
+  "say": "Je lis la tête en bas.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je lis le soir.",
+  "say": "Je lis le soir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je lui ai donné un bain.",
+  "say": "Je lui ai donné un bain.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je lui ai peint un manteau vert.",
+  "say": "Je lui ai peint un manteau vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je me frotte à la corde.",
+  "say": "Je me frotte à la corde.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Je t'aime bien, toi !",
   "say": "Je t'aime bien, toi !",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je voulais ajouter les bougies.",
+  "say": "Je voulais ajouter les bougies.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je voulais des bougies.",
+  "say": "Je voulais des bougies.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Je voulais lire la fin.",
+  "say": "Je voulais lire la fin.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46897,6 +52052,46 @@
   "say": "L'ours porte le renard, le renard porte le lapin, et le lapin te porte !",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'écharpe a disparu !",
+  "say": "L'écharpe a disparu !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'écharpe est dans le nid.",
+  "say": "L'écharpe est dans le nid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'écharpe est dans leur nid.",
+  "say": "L'écharpe est dans leur nid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'écharpe perdue",
+  "say": "L'écharpe perdue.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -46993,6 +52188,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La cloche de minuit",
+  "say": "La cloche de minuit.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La cloche sonne la nuit !",
+  "say": "La cloche sonne la nuit !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La clé en fer coule.",
   "say": "La clé en fer coule.",
   "sources": [
@@ -47053,6 +52268,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La fin est peut-être plus drôle.",
+  "say": "La fin est peut-être plus drôle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La fête est pour toi.",
+  "say": "La fête est pour toi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La graine boit de l'eau, et la fleur pousse !",
   "say": "La graine boit de l'eau, et la fleur pousse !",
   "sources": [
@@ -47107,6 +52342,26 @@
   "say": "La lanterne brille maintenant sur la neige. La marmotte regarde la lumière dorée, et ses yeux se ferment.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La lettre est pour tous.",
+  "say": "La lettre est pour tous.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La lettre sans nom",
+  "say": "La lettre sans nom.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -47543,6 +52798,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le bonhomme de neige est vert !",
+  "say": "Le bonhomme de neige est vert !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bonhomme est vert !",
+  "say": "Le bonhomme est vert !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bonhomme vert",
+  "say": "Le bonhomme vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le bouchon de liège flotte, il est très léger.",
   "say": "Le bouchon de liège flotte, il est très léger.",
   "sources": [
@@ -47923,6 +53208,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le doudou a pris un bain.",
+  "say": "Le doudou a pris un bain.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le doudou parti",
+  "say": "Le doudou parti.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le fantôme de l'étang",
+  "say": "Le fantôme de l'étang.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le grand éventail derrière sa tête s’appelle une collerette.",
   "say": "Le grand éventail derrière sa tête s’appelle une collerette.",
   "sources": [
@@ -47937,6 +53252,86 @@
   "say": "Le gros nuage gronde, et la pluie se met à tomber.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau a disparu !",
+  "say": "Le gâteau a disparu !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau disparu",
+  "say": "Le gâteau disparu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est dans le four.",
+  "say": "Le gâteau est dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est dans le panier.",
+  "say": "Le gâteau est dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est dans le placard.",
+  "say": "Le gâteau est dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est dehors.",
+  "say": "Le gâteau est dehors.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est derrière le rideau.",
+  "say": "Le gâteau est derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le gâteau est sous la table.",
+  "say": "Le gâteau est sous la table.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -48273,10 +53668,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les carottes croquées",
+  "say": "Les carottes croquées.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Les champignons dorment sous leur chapeau. La mousse est douce comme un tapis.",
   "say": "Les champignons dorment sous leur chapeau. La mousse est douce comme un tapis.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les chaussettes seules",
+  "say": "Les chaussettes seules.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -48313,10 +53728,220 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les fleurs sont dans la boîte.",
+  "say": "Les fleurs sont dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les fleurs sont dans le seau.",
+  "say": "Les fleurs sont dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les fleurs sont derrière la porte.",
+  "say": "Les fleurs sont derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les fleurs sont derrière le sapin.",
+  "say": "Les fleurs sont derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les fleurs sont ici.",
+  "say": "Les fleurs sont ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les fleurs sont sous la luge.",
+  "say": "Les fleurs sont sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont dans la caisse.",
+  "say": "Les flûtes sont dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont dans le panier.",
+  "say": "Les flûtes sont dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont dans le tonneau.",
+  "say": "Les flûtes sont dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont derrière l'arbre.",
+  "say": "Les flûtes sont derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont ici.",
+  "say": "Les flûtes sont ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont sous la nappe.",
+  "say": "Les flûtes sont sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les flûtes sont sous le banc.",
+  "say": "Les flûtes sont sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
   "say": "Les globules rouges portent l’oxygène de l’air dans tout ton corps.",
   "sources": [
    "body_say_blood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes sont dans le pot.",
+  "say": "Les lanternes sont dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes sont dans le puits.",
+  "say": "Les lanternes sont dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes sont derrière l'arbre.",
+  "say": "Les lanternes sont derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes sont ici.",
+  "say": "Les lanternes sont ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes sont sous le banc.",
+  "say": "Les lanternes sont sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les lanternes éteintes",
+  "say": "Les lanternes éteintes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les livres sont à l'envers !",
+  "say": "Les livres sont à l'envers !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les livres à l'envers",
+  "say": "Les livres à l'envers.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -48357,6 +53982,26 @@
   "say": "Les nuages se serrent les uns contre les autres, et le ciel s'endort.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les oiseaux avaient froid.",
+  "say": "Les oiseaux avaient froid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les petits oiseaux avaient froid.",
+  "say": "Les petits oiseaux avaient froid.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -48473,6 +54118,56 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ma brosse est ici.",
+  "say": "Ma brosse est ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ma brosse est tombée dans le pot.",
+  "say": "Ma brosse est tombée dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ma brosse est tombée dans le puits.",
+  "say": "Ma brosse est tombée dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ma brosse est tombée derrière l'arbre.",
+  "say": "Ma brosse est tombée derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ma brosse est tombée sous le banc.",
+  "say": "Ma brosse est tombée sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Maintenant, tu as une clé, et des amis pour toujours.",
   "say": "Maintenant, tu as une clé, et des amis pour toujours.",
   "sources": [
@@ -48543,6 +54238,66 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Mes chaussons sont dans la barque.",
+  "say": "Mes chaussons sont dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mes chaussons sont dans le panier.",
+  "say": "Mes chaussons sont dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mes chaussons sont dans le seau.",
+  "say": "Mes chaussons sont dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mes chaussons sont derrière les roseaux.",
+  "say": "Mes chaussons sont derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mes chaussons sont ici.",
+  "say": "Mes chaussons sont ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mes chaussons sont sous le ponton.",
+  "say": "Mes chaussons sont sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mets de la poudre blanche dans le volcan, puis verse le vinaigre.",
   "say": "Mets de la poudre blanche dans le volcan, puis verse le vinaigre.",
   "sources": [
@@ -48557,6 +54312,126 @@
   "say": "Mets le rond sur un objet, puis ne bouge plus !",
   "sources": [
    "hunt_say_how"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est dans la caisse.",
+  "say": "Mon crayon est dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est dans le panier.",
+  "say": "Mon crayon est dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est dans le tonneau.",
+  "say": "Mon crayon est dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est derrière l'arbre.",
+  "say": "Mon crayon est derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est ici.",
+  "say": "Mon crayon est ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est sous la nappe.",
+  "say": "Mon crayon est sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon crayon est sous le banc.",
+  "say": "Mon crayon est sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon dos me gratte.",
+  "say": "Mon dos me gratte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon livre est dans la malle.",
+  "say": "Mon livre est dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon livre est dans le panier.",
+  "say": "Mon livre est dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon livre est derrière le rideau.",
+  "say": "Mon livre est derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mon livre est ici.",
+  "say": "Mon livre est ici.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -48617,6 +54492,16 @@
   "say": "Nouveau pouvoir ! Berceuse.",
   "sources": [
    "arena_new_power:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nouveau pouvoir ! Boule de neige",
+  "say": "Nouveau pouvoir ! Boule de neige.",
+  "sources": [
+   "arena_new_power:arena_p_snow"
   ]
  },
  {
@@ -48843,6 +54728,126 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Où est l'ours ?",
+  "say": "Où est l'ours ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est l'écureuil ?",
+  "say": "Où est l'écureuil ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est la chouette ?",
+  "say": "Où est la chouette ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est la loutre ?",
+  "say": "Où est la loutre ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le castor ?",
+  "say": "Où est le castor ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le chat ?",
+  "say": "Où est le chat ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le doudou ?",
+  "say": "Où est le doudou ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le hérisson ?",
+  "say": "Où est le hérisson ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le lapin ?",
+  "say": "Où est le lapin ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le mouton ?",
+  "say": "Où est le mouton ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où est le renard ?",
+  "say": "Où est le renard ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Où sont les chaussettes ?",
+  "say": "Où sont les chaussettes ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Où vas-tu demander ton chemin ?",
   "say": "Où vas-tu demander ton chemin ?",
   "sources": [
@@ -48873,6 +54878,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Où était le gâteau ?",
+  "say": "Où était le gâteau ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Paie le juste prix",
   "say": "Paie le juste prix.",
   "sources": [
@@ -48887,6 +54902,116 @@
   "say": "Paie les deux ensemble.",
   "sources": [
    "maths_pay_both"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon !",
+  "say": "Pardon !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Ce n'est pas un fantôme, c'est mon drap.",
+  "say": "Pardon ! Ce n'est pas un fantôme, c'est mon drap.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! J'ai oublié d'écrire mon nom.",
+  "say": "Pardon ! J'ai oublié d'écrire mon nom.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Je fais des marionnettes.",
+  "say": "Pardon ! Je fais des marionnettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Je lis la tête en bas.",
+  "say": "Pardon ! Je lis la tête en bas.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Je ne mange pas les carottes.",
+  "say": "Pardon ! Je ne mange pas les carottes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Le bonhomme rêve du printemps.",
+  "say": "Pardon ! Le bonhomme rêve du printemps.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Le doudou sentait la soupe.",
+  "say": "Pardon ! Le doudou sentait la soupe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Mon dos me gratte.",
+  "say": "Pardon ! Mon dos me gratte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Mon livre est trop beau.",
+  "say": "Pardon ! Mon livre est trop beau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pardon ! Nous étions tous cachés.",
+  "say": "Pardon ! Nous étions tous cachés.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -49023,6 +55148,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Plus fort ! Boule de neige",
+  "say": "Plus fort ! Boule de neige.",
+  "sources": [
+   "arena_stronger:arena_p_snow"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Plus fort ! Cri de l'alphabet",
   "say": "Plus fort ! Cri de l'alphabet.",
   "sources": [
@@ -49153,6 +55288,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Plus personne !",
+  "say": "Plus personne !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pose des pièces sur le panneau, puis lâche les billes.",
   "say": "Pose des pièces sur le panneau, puis lâche les billes.",
   "sources": [
@@ -49233,6 +55378,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pour qui est la fête ?",
+  "say": "Pour qui est la fête ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pour qui est la lettre ?",
+  "say": "Pour qui est la lettre ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pourquoi la cloche sonne ?",
+  "say": "Pourquoi la cloche sonne ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Promène l’aimant au-dessus des objets. Lesquels sautent ?",
   "say": "Promène l’aimant au-dessus des objets. Lesquels sautent ?",
   "sources": [
@@ -49303,6 +55478,56 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Que faisait-il le soir ?",
+  "say": "Que faisait-il le soir ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Que fait le doudou à la fenêtre ?",
+  "say": "Que fait le doudou à la fenêtre ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Que fait-il avec les carottes ?",
+  "say": "Que fait-il avec les carottes ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Que peint le farceur ?",
+  "say": "Que peint le farceur ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Que sont les chaussettes ?",
+  "say": "Que sont les chaussettes ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quel signe va au milieu ?",
   "say": "Quel signe va au milieu ?",
   "sources": [
@@ -49337,6 +55562,46 @@
   "say": "Quelle rigolade !",
   "sources": [
    "arena_lost"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Qui a écrit cette lettre ?",
+  "say": "Qui a écrit cette lettre ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Qui avait froid ?",
+  "say": "Qui avait froid ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Qui croque les carottes ?",
+  "say": "Qui croque les carottes ?",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Qui danse sous le drap ?",
+  "say": "Qui danse sous le drap ?",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -49403,10 +55668,630 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Regarde dans la barque,",
+  "say": "Regarde dans la barque,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la barque.",
+  "say": "Regarde dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la boîte,",
+  "say": "Regarde dans la boîte,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la boîte.",
+  "say": "Regarde dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la caisse,",
+  "say": "Regarde dans la caisse,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la caisse.",
+  "say": "Regarde dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la malle,",
+  "say": "Regarde dans la malle,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans la malle.",
+  "say": "Regarde dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le four,",
+  "say": "Regarde dans le four,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le four.",
+  "say": "Regarde dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le panier,",
+  "say": "Regarde dans le panier,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le panier.",
+  "say": "Regarde dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le placard,",
+  "say": "Regarde dans le placard,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le placard.",
+  "say": "Regarde dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le pot,",
+  "say": "Regarde dans le pot,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le pot.",
+  "say": "Regarde dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le puits,",
+  "say": "Regarde dans le puits,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le puits.",
+  "say": "Regarde dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le sac,",
+  "say": "Regarde dans le sac,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le sac.",
+  "say": "Regarde dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le seau,",
+  "say": "Regarde dans le seau,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le seau.",
+  "say": "Regarde dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le tiroir,",
+  "say": "Regarde dans le tiroir,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le tiroir.",
+  "say": "Regarde dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le tonneau,",
+  "say": "Regarde dans le tonneau,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le tonneau.",
+  "say": "Regarde dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le trou,",
+  "say": "Regarde dans le trou,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde dans le trou.",
+  "say": "Regarde dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière l'arbre,",
+  "say": "Regarde derrière l'arbre,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière l'arbre.",
+  "say": "Regarde derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière la porte,",
+  "say": "Regarde derrière la porte,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière la porte.",
+  "say": "Regarde derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière le rideau,",
+  "say": "Regarde derrière le rideau,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière le rideau.",
+  "say": "Regarde derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière le sapin,",
+  "say": "Regarde derrière le sapin,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière le sapin.",
+  "say": "Regarde derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière les roseaux,",
+  "say": "Regarde derrière les roseaux,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde derrière les roseaux.",
+  "say": "Regarde derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Regarde où tu marches !",
   "say": "Regarde où tu marches !",
   "sources": [
    "dino_watch"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la feuille,",
+  "say": "Regarde sous la feuille,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la feuille.",
+  "say": "Regarde sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la luge,",
+  "say": "Regarde sous la luge,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la luge.",
+  "say": "Regarde sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la nappe,",
+  "say": "Regarde sous la nappe,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la nappe.",
+  "say": "Regarde sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la pierre,",
+  "say": "Regarde sous la pierre,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la pierre.",
+  "say": "Regarde sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la table,",
+  "say": "Regarde sous la table,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous la table.",
+  "say": "Regarde sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le banc,",
+  "say": "Regarde sous le banc,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le banc.",
+  "say": "Regarde sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le bonnet,",
+  "say": "Regarde sous le bonnet,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le bonnet.",
+  "say": "Regarde sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le coussin,",
+  "say": "Regarde sous le coussin,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le coussin.",
+  "say": "Regarde sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le filet,",
+  "say": "Regarde sous le filet,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le filet.",
+  "say": "Regarde sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le livre,",
+  "say": "Regarde sous le livre,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le livre.",
+  "say": "Regarde sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le ponton,",
+  "say": "Regarde sous le ponton,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le ponton.",
+  "say": "Regarde sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le tapis,",
+  "say": "Regarde sous le tapis,.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde sous le tapis.",
+  "say": "Regarde sous le tapis.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50146,7 +57031,8 @@
   "text": "Toi",
   "say": "Toi.",
   "sources": [
-   "story"
+   "story",
+   "sleuth"
   ]
  },
  {
@@ -50157,6 +57043,56 @@
   "say": "Ton bateau rouge grimpe sur les vagues, et redescend.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cadeau est dans le pot.",
+  "say": "Ton cadeau est dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cadeau est dans le puits.",
+  "say": "Ton cadeau est dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cadeau est derrière l'arbre.",
+  "say": "Ton cadeau est derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cadeau est ici.",
+  "say": "Ton cadeau est ici.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ton cadeau est sous le banc.",
+  "say": "Ton cadeau est sous le banc.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50187,6 +57123,16 @@
   "say": "Touche l’ami qui brille !",
   "sources": [
    "jelly_tap_power"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Tout le monde a disparu !",
+  "say": "Tout le monde a disparu !",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50503,6 +57449,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Tu trouves tout.",
+  "say": "Tu trouves tout.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un agneau cherche sa maman",
   "say": "Un agneau cherche sa maman.",
   "sources": [
@@ -50583,6 +57539,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un canard !",
+  "say": "Un canard !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un caneton cherche sa maman",
   "say": "Un caneton cherche sa maman.",
   "sources": [
@@ -50653,6 +57619,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un escargot !",
+  "say": "Un escargot !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un fantôme danse !",
+  "say": "Un fantôme danse !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un fantôme danse sur l'eau !",
+  "say": "Un fantôme danse sur l'eau !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un ourson cherche sa maman",
   "say": "Un ourson cherche sa maman.",
   "sources": [
@@ -50663,10 +57659,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un papillon !",
+  "say": "Un papillon !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
   "say": "Un petit dragon est enfermé ! Crache du feu pour le libérer.",
   "sources": [
    "wing_cage"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un poisson !",
+  "say": "Un poisson !",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50813,6 +57829,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Une chaussette !",
+  "say": "Une chaussette !",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Une clochette tinte, très loin, puis se tait.",
   "say": "Une clochette tinte, très loin, puis se tait.",
   "sources": [
@@ -50827,6 +57853,16 @@
   "say": "Une clé en fer.",
   "sources": [
    "lab_say_key"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une cuillère !",
+  "say": "Une cuillère !",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50857,6 +57893,16 @@
   "say": "Une grande baleine monte te dire bonjour.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une grenouille !",
+  "say": "Une grenouille !",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -50917,6 +57963,16 @@
   "say": "Une plume blanche descend en tournant, lentement. Elle se pose sur le nez du petit ours.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une souris !",
+  "say": "Une souris !",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -51007,6 +58063,267 @@
   "say": "Cinq heures moins le quart.",
   "sources": [
    "maths_times:15"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans la barque",
+  "say": "dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans la boîte",
+  "say": "dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans la caisse",
+  "say": "dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans la malle",
+  "say": "dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le four",
+  "say": "dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le panier",
+  "say": "dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le placard",
+  "say": "dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le pot",
+  "say": "dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le puits",
+  "say": "dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le sac",
+  "say": "dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le seau",
+  "say": "dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le tiroir",
+  "say": "dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le tonneau",
+  "say": "dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans le trou",
+  "say": "dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dans son lit",
+  "say": "dans son lit.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "dehors",
+  "say": "dehors.",
+  "sources": [
+   "sleuth",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "derrière l'arbre",
+  "say": "derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "derrière la porte",
+  "say": "derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "derrière le rideau",
+  "say": "derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "derrière le sapin",
+  "say": "derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "derrière les roseaux",
+  "say": "derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "des bonnets",
+  "say": "des bonnets.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "des flûtes",
+  "say": "des flûtes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "des lunettes",
+  "say": "des lunettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "des marionnettes",
+  "say": "des marionnettes.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "des poissons",
+  "say": "des poissons.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -51173,6 +58490,238 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "il a faim",
+  "say": "il a faim.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il a froid",
+  "say": "il a froid.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il dormait",
+  "say": "il dormait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il dort",
+  "say": "il dort.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il joue",
+  "say": "il joue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il lisait",
+  "say": "il lisait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il sèche",
+  "say": "il sèche.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "il volait",
+  "say": "il volait.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l'ours",
+  "say": "l'ours.",
+  "sources": [
+   "sleuth",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "l'écureuil",
+  "say": "l'écureuil.",
+  "sources": [
+   "sleuth",
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la chouette",
+  "say": "la chouette.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la loutre",
+  "say": "la loutre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "la tête en bas",
+  "say": "la tête en bas.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le bonhomme",
+  "say": "le bonhomme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le castor",
+  "say": "le castor.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le farceur",
+  "say": "le farceur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le hérisson",
+  "say": "le hérisson.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le lapin",
+  "say": "le lapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le mouton",
+  "say": "le mouton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le renard",
+  "say": "le renard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "le vent",
+  "say": "le vent.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "les oiseaux",
+  "say": "les oiseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "les yeux fermés",
+  "say": "les yeux fermés.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "neuf heures",
   "say": "Neuf heures.",
   "sources": [
@@ -51247,6 +58796,366 @@
   "say": "Onze heures moins le quart.",
   "sources": [
    "maths_times:39"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans la barque.",
+  "say": "pas dans la barque.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans la boîte.",
+  "say": "pas dans la boîte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans la caisse.",
+  "say": "pas dans la caisse.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans la malle.",
+  "say": "pas dans la malle.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le four.",
+  "say": "pas dans le four.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le panier.",
+  "say": "pas dans le panier.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le placard.",
+  "say": "pas dans le placard.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le pot.",
+  "say": "pas dans le pot.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le puits.",
+  "say": "pas dans le puits.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le sac.",
+  "say": "pas dans le sac.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le seau.",
+  "say": "pas dans le seau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le tiroir.",
+  "say": "pas dans le tiroir.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le tonneau.",
+  "say": "pas dans le tonneau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas dans le trou.",
+  "say": "pas dans le trou.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas derrière l'arbre.",
+  "say": "pas derrière l'arbre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas derrière la porte.",
+  "say": "pas derrière la porte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas derrière le rideau.",
+  "say": "pas derrière le rideau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas derrière le sapin.",
+  "say": "pas derrière le sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas derrière les roseaux.",
+  "say": "pas derrière les roseaux.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous la feuille.",
+  "say": "pas sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous la luge.",
+  "say": "pas sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous la nappe.",
+  "say": "pas sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous la pierre.",
+  "say": "pas sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous la table.",
+  "say": "pas sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le banc.",
+  "say": "pas sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le bonnet.",
+  "say": "pas sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le coussin.",
+  "say": "pas sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le filet.",
+  "say": "pas sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le livre.",
+  "say": "pas sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le ponton.",
+  "say": "pas sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pas sous le tapis.",
+  "say": "pas sous le tapis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pour la lune",
+  "say": "pour la lune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pour le farceur",
+  "say": "pour le farceur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pour le lapin",
+  "say": "pour le lapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pour toi",
+  "say": "pour toi.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "pour tous",
+  "say": "pour tous.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -51373,6 +59282,136 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "son dos le gratte",
+  "say": "son dos le gratte.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous la feuille",
+  "say": "sous la feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous la luge",
+  "say": "sous la luge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous la nappe",
+  "say": "sous la nappe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous la pierre",
+  "say": "sous la pierre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous la table",
+  "say": "sous la table.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le banc",
+  "say": "sous le banc.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le bonnet",
+  "say": "sous le bonnet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le coussin",
+  "say": "sous le coussin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le filet",
+  "say": "sous le filet.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le livre",
+  "say": "sous le livre.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le ponton",
+  "say": "sous le ponton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "sous le tapis",
+  "say": "sous le tapis.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "trois heures",
   "say": "Trois heures.",
   "sources": [
@@ -51413,6 +59452,146 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "un bâton",
+  "say": "un bâton.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un champignon",
+  "say": "un champignon.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un chapeau",
+  "say": "un chapeau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un chapeau bleu",
+  "say": "un chapeau bleu.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un chapeau jaune",
+  "say": "un chapeau jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un chapeau rouge",
+  "say": "un chapeau rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un chapeau vert",
+  "say": "un chapeau vert.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un fantôme",
+  "say": "un fantôme.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un manteau",
+  "say": "un manteau.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un nez",
+  "say": "un nez.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "un sapin",
+  "say": "un sapin.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une couronne",
+  "say": "une couronne.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une feuille",
+  "say": "une feuille.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une fleur",
+  "say": "une fleur.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "une heure",
   "say": "Une heure.",
   "sources": [
@@ -51447,6 +59626,56 @@
   "say": "Une heure moins le quart.",
   "sources": [
    "maths_times:47"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une soupe",
+  "say": "une soupe.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une écharpe bleue",
+  "say": "une écharpe bleue.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une écharpe jaune",
+  "say": "une écharpe jaune.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une écharpe rouge",
+  "say": "une écharpe rouge.",
+  "sources": [
+   "sleuth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "une écharpe verte",
+  "say": "une écharpe verte.",
+  "sources": [
+   "sleuth"
   ]
  },
  {
@@ -65883,6 +74112,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nuovo potere! Palla di neve",
+  "say": "Nuovo potere! Palla di neve.",
+  "sources": [
+   "arena_new_power:arena_p_snow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nuovo potere! Pancione gigante",
   "say": "Nuovo potere! Pancione gigante.",
   "sources": [
@@ -66237,6 +74476,16 @@
   "say": "Più forte! Ninna nanna.",
   "sources": [
    "arena_stronger:arena_p_lullaby"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Più forte! Palla di neve",
+  "say": "Più forte! Palla di neve.",
+  "sources": [
+   "arena_stronger:arena_p_snow"
   ]
  },
  {
@@ -80675,6 +88924,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ещё сильнее! Снежный ком",
+  "say": "Ещё сильнее! Снежный ком.",
+  "sources": [
+   "arena_stronger:arena_p_snow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ещё сильнее! Цветок-апчхи",
   "say": "Ещё сильнее! Цветок-апчхи.",
   "sources": [
@@ -82529,6 +90788,16 @@
   "say": "Новая суперсила! Раз, два, три меня.",
   "sources": [
    "arena_new_power:arena_p_twins"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Новая суперсила! Снежный ком",
+  "say": "Новая суперсила! Снежный ком.",
+  "sources": [
+   "arena_new_power:arena_p_snow"
   ]
  },
  {

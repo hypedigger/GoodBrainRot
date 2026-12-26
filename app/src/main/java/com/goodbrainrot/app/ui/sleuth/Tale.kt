@@ -96,7 +96,7 @@ internal abstract class Tale(b: MB, protected val p: Place) : Props(b, 17) {
     protected fun pop(t: Float, a: Float, d: Float = 0.45f): Float { val u = ((t - a) / d).coerceIn(0f, 1f); return if (u <= 0f) 0f else 1f + 2.4f * (u - 1f).pow(3) + 1.4f * (u - 1f).pow(2) }
     protected fun SMesh.show(g: SleuthScene, m: FloatArray, shade: Boolean = true) = g.put(this, m, 0f, shade, p.mirror == p.mirror).also { it.twoSided = true }
     /** L'air [song] : hauteur (Hz) et durée de chaque note, à partir de [at]. */
-    protected fun play(g: SleuthScene, was: Float, t: Float, at: Float, beat: Float, song: IntArray, each: (Int) -> Unit) { var x = at; var i = 0; while (i < song.size) { if (song[i] > 0 && hit(was, t, x)) { g.snd("note", 0.55f, 440f * 2f.pow((song[i] - 69) / 12f)); each(i / 2) }; x += beat * song[i + 1]; i += 2 } }
+    protected fun play(g: SleuthScene, was: Float, t: Float, at: Float, beat: Float, song: IntArray, tune: String, each: (Int) -> Unit) { if (hit(was, t, at)) g.snd(tune, 0.75f); var x = at; var i = 0; while (i < song.size) { if (song[i] > 0 && hit(was, t, x)) each(i / 2); x += beat * song[i + 1]; i += 2 } }
     companion object { /** « Au clair de la lune », air traditionnel. */ val MOON = intArrayOf(72, 1, 72, 1, 72, 1, 74, 1, 76, 2, 74, 2, 72, 1, 76, 1, 74, 1, 74, 1, 72, 4)
         /** La chose est revenue à sa place, à la fête. */ const val HOME = 1.5f }
 }

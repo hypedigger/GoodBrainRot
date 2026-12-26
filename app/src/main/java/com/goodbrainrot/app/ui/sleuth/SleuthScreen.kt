@@ -77,6 +77,7 @@ import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.Instruments
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.Tts
+import com.goodbrainrot.app.data.HighScores
 import com.goodbrainrot.app.data.Rewards
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.DarkEdges
@@ -117,6 +118,9 @@ private val TAPS get() = MutableInteractionSource()
 /** Les affaires dont la fête se regarde un peu plus longtemps : un concert, une danse, un spectacle. */
 private val SHOWS = setOf(Affair.CARROTS, Affair.BELL, Affair.GHOST, Affair.LIBRARY, Affair.SOCKS, Affair.PARTY)
 
+/** Les airs joués d'un bout à l'autre pendant la fête : le concert de carottes, la valse du fantôme. */
+private val TUNES = setOf("eq_concert", "eq_waltz")
+
 /** Drôles d'enquêtes : douze affaires ; ce que l'enfant lit lui dit où chercher et qui écarter. */
 @Composable
 fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
@@ -137,11 +141,12 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var ready by remember { mutableStateOf(false) }; var failed by remember { mutableStateOf(false) }
     KeepFullFrameRate(); DarkEdges()
     val owner = LocalLifecycleOwner.current
+    val band = remember { mutableIntStateOf(0) }      // l'air que jouent les amis : la musique du jeu se tait pour lui
     DisposableEffect(owner) {
-        scene.sound = { k, v, r -> if (k == "note") Instruments.xylophone.play(r.toDouble(), v) else Sfx.play(k, v, r) }; Sfx.prefer("vv_", "gz_", "rl_paper", "rl_wood", "br_squeeze", "bv_", "rl_glass", "rl_plush")
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); reader.stop() }; if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        scene.sound = { k, v, r -> when (k) { "note" -> Instruments.xylophone.play(r.toDouble(), v); in TUNES -> { band.intValue = Sfx.playEx(k, v, r, 3); if (band.intValue != 0) GameMusic.stop() }; else -> Sfx.play(k, v, r) } }; Sfx.prefer("eq_", "vv_", "gz_", "rl_paper", "rl_wood", "br_squeeze", "bv_", "rl_glass", "rl_plush")
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { view.onPause(); reader.stop(); Sfx.stopStream(band.intValue) }; if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         owner.lifecycle.addObserver(obs); GameMusic.playRes(context, R.raw.gz_lofi)
-        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; scene.close(); GameMusic.stop(); Tts.stop() }
+        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); scene.sound = { _, _, _ -> }; scene.close(); Sfx.stopStream(band.intValue); GameMusic.stop(); Tts.stop() }
     }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { Instruments.xylophone.preload(context) } }
     // une affaire commence : on attend que les deux amis soient là, puis la lampe s'éteint
@@ -194,9 +199,10 @@ fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
     }
     LaunchedEffect(at) { if (at == Scene.PARTY) { delay(if (case.affair in SHOWS) 9500 else 6500); if (at == Scene.PARTY) at = Scene.QUESTION } }
+    LaunchedEffect(at) { if (band.intValue == 0 || at == Scene.PARTY) return@LaunchedEffect; if (at == Scene.QUESTION) Sfx.setStreamVolume(band.intValue, 0.3f) else { Sfx.stopStream(band.intValue); band.intValue = 0; GameMusic.playRes(context, R.raw.gz_lofi) } }
     fun answer(ok: Boolean) { if (!ok) { wrong++; first = false; return }; read[talk.question(case.affair)] = true
         val alone = if (read.isEmpty()) 0f else read.keys.count { helped[it] != true } / read.size.toFloat(); val self = read.keys.count { helped[it] != true }
-        stars = 1 + (if (first) 1 else 0) + (if (alone >= 0.5f) 1 else 0); coins = Rewards.sleuth(self); Settings.addCoins(coins); won = SleuthProgress.finish(case.affair, stars, wrong, alone, case.suspects[case.culprit].folk); scene.gift = won; Sfx.play("vv_fanfare2", 0.6f); at = Scene.END }
+        stars = 1 + (if (first) 1 else 0) + (if (alone >= 0.5f) 1 else 0); coins = Rewards.sleuth(self); Settings.addCoins(coins); HighScores.record(HighScores.Games.SLEUTH, self); won = SleuthProgress.finish(case.affair, stars, wrong, alone, case.suspects[case.culprit].folk); scene.gift = won; Sfx.play("vv_fanfare2", 0.6f); at = Scene.END }
     val home = run > 1 || SleuthProgress.cases != 0 || everything      // le tableau existe dès la première affaire résolue
     BackHandler(at != Scene.BOARD && home) { board() }; BackHandler(peek) { next() }
     // pour les essais automatiques seulement (adb shell setprop log.tag.SleuthCase DEBUG) : ce que le jeu attend
@@ -324,7 +330,7 @@ private fun Question(case: Case, talk: Speech, cake: Spot?, opened: List<Spot>, 
 @Composable
 private fun End(stars: Int, coins: Int, won: Int, wide: Boolean, scene: SleuthScene, onAgain: () -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val goal = remember { Settings.coins.intValue.let { now -> Rewards.justWithinReach(shopGoals(), now - coins, now) } }; val prize = remember { RewardParty(coins, goal, emptyList(), if (won >= 0) com.goodbrainrot.app.ui.fx.Party.BIG else com.goodbrainrot.app.ui.fx.Party.MEDIUM) }; RunRewardParty(prize, 1200L)
-    val title = stringResource(when (won) { 0 -> R.string.sleuth_gift_glass; 1 -> R.string.sleuth_gift_hat; 2 -> R.string.sleuth_gift_badge; else -> R.string.sleuth_solved }); LaunchedEffect(Unit) { delay(500); if (Tts.recorded(title)) Tts.speak(title) }; PaperRain(Modifier.bleed().fillMaxSize()); val view = LocalView.current
+    val title = stringResource(when (won) { 0 -> R.string.sleuth_gift_glass; 1 -> R.string.sleuth_gift_hat; 2 -> R.string.sleuth_gift_badge; else -> R.string.sleuth_solved }); PaperRain(Modifier.bleed().fillMaxSize()); val view = LocalView.current
     BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) { val low = maxHeight < 420.dp
         Column((if (wide) Modifier.fillMaxWidth(if (maxWidth < 660.dp) 0.62f else 0.50f).widthIn(max = 480.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp)).onGloballyPositioned { val b = it.boundsInWindow(); if (view.width > 0) scene.room = if (wide) floatArrayOf(0f, 0f, (b.left / view.width + 0.03f).coerceIn(0.38f, 1f), 1f) else floatArrayOf(0f, 0f, 1f, (b.top / view.height).coerceIn(0.4f, 1f)) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 7.dp else 12.dp)) {
             PaperTitle(title, Modifier.fillMaxWidth().height(if (low) 54.dp else 82.dp))
