@@ -115,9 +115,9 @@ internal class RunCourse(val seed: Int, val mode: RunMode, private val show: Boo
     private fun trail(k: Rank, v: Float) {
         val free = (0..2).filter { k.lanes[it] != Bar.FULL }; val l = (if (free.size == 3) free[(r() * 3f).toInt().coerceIn(0, 2)] else free.minBy { abs(it - 1) + r() * 0.5f }) - 1f; val what = k.lanes[(l + 1f).toInt()]
         val mid = k.at + k.gap / 2f; val half = v * AIR / 2f
-        if (what == Bar.LOW) for (i in -3..3) { val t = i / 3f * 0.82f; nuggets += Nugget(mid + t * half, l, 0.55f + JUMP * (1f - t * t)) }
-        else for (i in -4..(if (what == Bar.HIGH) 0 else 3)) nuggets += Nugget(mid + i * 1.35f, l, if (what == Bar.HIGH && i > -2) 0.34f else 0.55f)
-        if (r() < 0.5f) { val a = k.end + v * 0.9f; for (i in 0..4) nuggets += Nugget(a + i * 1.4f, if (r() < 0.02f) 0f else l, 0.55f) }
+        if (what == Bar.LOW) for (i in -2..2) { val t = i / 2f * 0.80f; nuggets += Nugget(mid + t * half, l, 0.55f + JUMP * (1f - t * t)) }
+        else for (i in -2..(if (what == Bar.HIGH) 0 else 2)) nuggets += Nugget(mid + i * 2.3f, l, if (what == Bar.HIGH && i > -1) 0.34f else 0.55f)
+        if (r() < 0.5f) { val a = k.end + v * 0.9f; for (i in 0..3) nuggets += Nugget(a + i * 2.3f, if (r() < 0.02f) 0f else l, 0.55f) }
     }
 
     companion object { const val TURN_LEN = 13.4f

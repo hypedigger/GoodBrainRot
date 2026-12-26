@@ -20,7 +20,7 @@ internal object RunProps {
     val ALL = ArrayList<Kind>()
     private fun kind(id: String, cast: Boolean = true, farAt: Float = 14f, farQ: Float = 0.5f, thin: Boolean = false, make: Loom.() -> Unit): Kind = Kind(id, 0, cast, false, farAt, farQ, thin, make).also { it.index = ALL.size; ALL += it }
 
-    private const val OAK = 0x7B5638; private const val PINE = 0x8E6A45; private const val GREY = 0x73604E; private const val IRON = 0x3B3633; private const val BRASS = 0x7A5A34
+    private const val OAK = 0x6A5644; private const val PINE = 0x80684E; private const val GREY = 0x6C5F52; private const val IRON = 0x3B3633; private const val BRASS = 0x7A5A34
 
     private fun Loom.wood(c: Int = OAK, size: Float = 1.3f) = ink(c, TexR.WOOD, size, 0.14f)
     private fun Loom.iron(c: Int = IRON) = ink(c, TexR.METAL, 0.5f, 0.55f)
@@ -29,10 +29,15 @@ internal object RunProps {
 
     // ------------------------------------------------------------------ la voie
     val sleepers = List(3) { v -> kind("sleeper$v", cast = false, farAt = 11f, farQ = 0.4f) {
-        val c = intArrayOf(0x7B5A3E, 0x6C4C33, 0x856748)[v]; ink(c, TexR.WOOD, 1.15f, 0.20f); shade = { _, y, _ -> if (y < -0.1f) 0.45f else 1f }
-        dye = { x, _, z, k -> val w = Haze.noise(x * 2.1f + v * 9f, 0f, z * 5f); Loom.mul(k, 0.78f + 0.44f * w) }
-        box(0.03f * (v - 1), -0.075f, 0f, 2.12f + 0.05f * v, 0.075f, 0.185f - 0.012f * v, 0.028f, 0); dye = null; shade = null
-        if (fine) for (sd in intArrayOf(-1, 1)) { iron(0x5A4A40); box(sd * RunRock.RAIL, 0.006f, 0f, 0.15f, 0.012f, 0.10f, 0.006f); for (q in intArrayOf(-1, 1)) box(sd * RunRock.RAIL + q * 0.115f, 0.03f, 0.03f * q, 0.022f, 0.022f, 0.022f, 0.012f) } } }
+        val c = intArrayOf(0x6F5B49, 0x5E4C3D, 0x7A6754)[v]; ink(c, TexR.WOOD, 0.95f, 0.10f); shade = { _, y, _ -> if (y < -0.1f) 0.45f else 1f }
+        dye = { x, _, z, k -> val w = Haze.fbm(x * 1.3f + v * 9f, 3f, z * 7f, 3); val e = step01(1.55f, 2.15f, abs(x) + 0.25f * w); Loom.mix(Loom.mul(k, 0.55f + 0.85f * w), 0x3A342B, 0.45f * e) }
+        val hz = 0.175f - 0.020f * v; val hx = 2.10f + 0.07f * v
+        // une planche usée : le dessus creusé, les arêtes mangées, les bouts fendus
+        if (fine) sheet(26, 12, hx * 2f, 0.62f, flip = true) { u, w, o -> val x = (u * 2f - 1f) * hx; val a = w * 2f * PIF; val ca = cs(a); val sa = sn(a); val e = 0.32f; val nz = (if (ca < 0f) -1f else 1f) * Math.pow(abs(ca).toDouble(), e.toDouble()).toFloat(); val ny = (if (sa < 0f) -1f else 1f) * Math.pow(abs(sa).toDouble(), e.toDouble()).toFloat(); val n1 = Haze.fbm(x * 1.1f + v * 5f, ny * 1.5f, nz * 2f, 3) - 0.5f; val end = step01(hx * 0.90f, hx, abs(x)); o[0] = x + end * 0.10f * (Haze.noise(nz * 3f + v, ny * 2f, sn(x)) - 0.5f); o[1] = -0.075f + ny * 0.075f * (1f + 0.30f * n1) + 0.022f * n1; o[2] = nz * hz * (1f + 0.26f * n1 - 0.10f * end) }
+        else box(0f, -0.075f, 0f, hx, 0.075f, hz, 0.028f, 0)
+        if (fine) for (s in intArrayOf(-1, 1)) box(s * (hx - 0.04f), -0.078f, 0f, 0.022f, 0.064f, hz * 0.86f, 0.01f, 2)
+        dye = null; shade = null
+        if (fine) for (sd in intArrayOf(-1, 1)) { iron(0x4E3B2E); box(sd * RunRock.RAIL, 0.010f, 0f, 0.15f, 0.012f, 0.10f, 0.006f); for (q in intArrayOf(-1, 1)) box(sd * RunRock.RAIL + q * 0.115f, 0.03f, 0.03f * q, 0.022f, 0.022f, 0.022f, 0.012f) } } }
 
     // ------------------------------------------------------------------ lanternes
     /** Le corps d'une lampe-tempête : pied posé en y = 0, verre centré à 0,33, haute de 0,72. */
@@ -48,7 +53,7 @@ internal object RunProps {
     private fun ring(r: Float, y: Float, n: Int): FloatArray { val o = FloatArray((n + 1) * 3); for (i in 0..n) { val a = i / n.toFloat() * 2f * PIF; o[i * 3] = sn(a) * r; o[i * 3 + 1] = y; o[i * 3 + 2] = cs(a) * r }; return o }
     val lantern = kind("lantern", farAt = 16f, farQ = 0.45f) { lamp() }
     /** Un billot cerclé au bout des traverses, où se pose une lanterne (dessus à 0,34). */
-    val stump = kind("stump", farAt = 16f) { wood(0x5E4630); box(0f, 0.10f, 0f, 0.25f, 0.24f, 0.25f, 0.03f, 1); wood(GREY); box(0f, 0.355f, 0f, 0.29f, 0.03f, 0.29f, 0.015f); iron(); box(0f, 0.02f, 0f, 0.258f, 0.025f, 0.258f, 0.008f); wood(0x5E4630); box(-0.2f, -0.22f, 0f, 0.42f, 0.07f, 0.12f, 0.02f, 0) }
+    val stump = kind("stump", farAt = 16f) { wood(0x5A4736); box(0f, -0.02f, 0f, 0.25f, 0.36f, 0.25f, 0.03f, 1); wood(GREY); box(0f, 0.355f, 0f, 0.29f, 0.03f, 0.29f, 0.015f); iron(); box(0f, 0.02f, 0f, 0.258f, 0.025f, 0.258f, 0.008f); wood(0x5E4630); box(-0.2f, -0.22f, 0f, 0.42f, 0.07f, 0.12f, 0.02f, 0) }
     /** Un poteau à potence : la lanterne pend en (-0,62 ; 1,62). */
     val gallows = kind("gallows", farAt = 18f) { wood(0x6A4C33); box(0f, 1.05f, 0f, 0.085f, 1.55f, 0.085f, 0.02f, 1); beam(0.12f, 2.38f, -0.78f, 2.44f, 0f, 0.06f, 0.06f); beam(-0.02f, 1.92f, -0.48f, 2.40f, 0f, 0.045f, 0.045f); iron(); box(0f, 2.41f, 0f, 0.10f, 0.03f, 0.10f, 0.01f); tube(floatArrayOf(-0.62f, 2.40f, 0f, -0.62f, 2.33f, 0f), 5) { 0.012f } }
 
@@ -60,7 +65,7 @@ internal object RunProps {
     /** Un cadre de galerie : deux montants, un chapeau, deux jambes de force. La lanterne pend au milieu, à 3,35. */
     val frame = kind("frame", farAt = 22f, farQ = 0.4f) {
         for (s in intArrayOf(-1, 1)) { wood(0x6B4E37, 1.5f); beam(s * 2.72f, -0.4f, s * 2.52f, 3.86f, 0f, 0.17f, 0.18f); wood(0x7A5B40, 1.5f); beam(s * 2.50f, 2.75f, s * 1.62f, 3.82f, 0f, 0.09f, 0.10f); iron(); box(s * 2.55f, 3.52f, 0f, 0.20f, 0.05f, 0.205f, 0.01f); wood(0x4F3B2C); box(s * 2.74f, -0.3f, 0f, 0.30f, 0.12f, 0.30f, 0.04f) }
-        wood(0x76563C, 1.5f); box(0f, 4.02f, 0f, 3.05f, 0.19f, 0.20f, 0.045f, 0); iron(); tube(floatArrayOf(0f, 3.84f, 0f, 0f, 3.46f, 0f), 5) { 0.014f } }
+        wood(0x76563C, 1.5f); box(0f, 4.02f, 0f, 3.05f, 0.19f, 0.20f, 0.045f, 0); iron(); for (s in intArrayOf(-1, 1)) tube(floatArrayOf(s * 1.72f, 3.84f, 0f, s * 1.72f, 3.42f, 0f), 5) { 0.014f } }
     /** Planches de calage entre les cadres, sur les flancs et le ciel de la galerie. */
     val lagging = kind("lagging", farAt = 16f, farQ = 0.4f) { for (s in intArrayOf(-1, 1)) for (k in 0..3) { wood(Loom.mix(0x5B4431, 0x7D6147, rnd(k + 7 * s, 3)), 1.6f); at(s * (2.95f - 0.045f * k), 0.75f + 0.86f * k + 0.1f * rnd(k, s + 5), 0f, az = s * 2.7f, ax = (rnd(k, s + 9) - 0.5f) * 5f) { box(0f, 0f, 0f, 0.045f, 0.14f + 0.05f * rnd(k, 2), 1.55f, 0.015f, 2) } }
         for (k in 0..4) { wood(Loom.mix(0x5B4431, 0x7D6147, rnd(k, 21)), 1.6f); box(-2.0f + 1.0f * k + 0.2f * rnd(k, 23), 4.26f, 0f, 0.16f + 0.05f * rnd(k, 2), 0.04f, 1.6f, 0.015f, 2) } }
@@ -88,7 +93,7 @@ internal object RunProps {
     /** La barrière basse : on passe dessous. Une lampe y pend, à (0 ; 0,95). */
     val barrier = kind("barrier", farAt = 40f) {
         for (s in intArrayOf(-1, 1)) { wood(0x7A583B, 1.2f); box(s * 2.18f, 0.55f, 0f, 0.125f, 0.92f, 0.125f, 0.03f, 1); iron(); box(s * 2.18f, 1.18f, 0f, 0.14f, 0.045f, 0.14f, 0.01f); wood(0x5E4531); beam(s * 2.62f, -0.12f, s * 2.24f, 0.72f, 0f, 0.06f, 0.06f) }
-        ink(0xA87C50, TexR.WOOD, 1.2f, 0.16f); dye = { x, _, _, c -> if (((x + 9f) * 1.28f).toInt() % 2 == 0) Loom.mix(c, 0xD9C7A0, 0.75f) else Loom.mix(c, 0x9A3B22, 0.62f) }; val n = 14; for (i in 0 until n) { val x0 = -2.52f + 5.04f * i / n; box(x0 + 2.52f / n, 1.16f, 0f, 2.52f / n + 0.001f, 0.125f, 0.115f, 0.02f, 0) }; dye = null
+        ink(0xA98A62, TexR.WOOD, 1.0f, 0.10f); dye = { x, y, z, c -> Loom.mul(c, 0.70f + 0.55f * Haze.fbm(x * 1.6f, y * 5f, z * 5f, 3)) }; tube(Loom.curve(16, -2.62f, 1.15f, 0.01f, -1.2f, 1.19f, -0.01f, 0.3f, 1.16f, 0.02f, 1.4f, 1.20f, 0f, 2.60f, 1.17f, 0.01f), 9) { t -> 0.128f * (1f + 0.10f * sn(t * 23f)) }; dye = null
         iron(); for (s in intArrayOf(-1, 1)) box(s * 2.18f, 1.16f, 0.13f, 0.06f, 0.06f, 0.02f, 0.01f) }
     /** Deux rondins et des planches cassées en travers : on saute. */
     val logs = kind("logs", farAt = 40f) {
@@ -110,7 +115,7 @@ internal object RunProps {
         ink(0xE8B04A, TexR.WOOD, 1.1f, 0.14f, 0.10f); for (q in 0..2) for (h in intArrayOf(-1, 1)) at(d * (-0.98f + 0.98f * q), 1.64f + 0.27f * h, 0.06f, az = -d * h * 42f) { box(0f, 0f, 0f, 0.44f, 0.125f, 0.018f, 0.01f, 0) } } }
 
     // ------------------------------------------------------------------ pépites, cabanes
-    val nugget = kind("nugget", farAt = 9f, farQ = 0.6f) { ink(0xF2B93C, TexR.GOLD, 0.8f, 0.85f, 0.02f); sheet(16, 10, 1f, 0.6f, flip = true) { u, w, o -> val a = (if (u >= 1f) 0f else u) * 2f * PIF; val b = w * PIF; val x = sn(b) * cs(a); val y = -cs(b); val z = sn(b) * sn(a); val k = 1f + 0.55f * (Haze.ridge(x * 1.4f + 3f, y * 1.4f, z * 1.4f, 2) - 0.42f) + 0.35f * (Haze.fbm(x * 2.2f, y * 2.2f + 8f, z * 2.2f, 2) - 0.5f); o[0] = x * 0.215f * k; o[1] = y * 0.165f * k; o[2] = z * 0.17f * k } }
+    val nugget = kind("nugget", farAt = 9f, farQ = 0.6f) { ink(0xD9A038, TexR.GOLD, 0.8f, 0.8f); sheet(16, 10, 1f, 0.6f, flip = true) { u, w, o -> val a = (if (u >= 1f) 0f else u) * 2f * PIF; val b = w * PIF; val x = sn(b) * cs(a); val y = -cs(b); val z = sn(b) * sn(a); val k = 1f + 0.55f * (Haze.ridge(x * 1.4f + 3f, y * 1.4f, z * 1.4f, 2) - 0.42f) + 0.35f * (Haze.fbm(x * 2.2f, y * 2.2f + 8f, z * 2.2f, 2) - 0.5f); o[0] = x * 0.215f * k; o[1] = y * 0.165f * k; o[2] = z * 0.17f * k } }
     /** Une cabane de mineurs sur sa plate-forme, face à +z, fenêtres allumées. */
     val huts = List(2) { v -> kind("hut$v", farAt = 200f) { val w = if (v == 0) 1.5f else 1.1f; val h = if (v == 0) 1.9f else 2.7f
         wood(0x5A4331, 2f); box(0f, -0.15f, 0.2f, w + 0.6f, 0.12f, 1.7f, 0.03f, 0); for (s in intArrayOf(-1, 1)) for (z in intArrayOf(0, 1)) beam(s * (w + 0.35f), -0.2f, s * (w - 0.1f), -3.2f, 1.6f - z * 2f, 0.11f, 0.11f); val rows = (h / 0.3f).toInt()

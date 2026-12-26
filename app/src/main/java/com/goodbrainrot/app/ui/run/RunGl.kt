@@ -115,7 +115,7 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     var tris = 0; private set
     var calls = 0; private set
     private val mirror get() = tier >= 2
-    private val shells get() = intArrayOf(0, 6, 10, 14)[tier]
+    private val shells get() = intArrayOf(0, 5, 8, 12)[tier]
 
     // ------------------------------------------------------------------ création
     fun create(t: Int) {
@@ -144,7 +144,7 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
         if (RunProps.ALL.any { it.far!! !in gpu }) return true
         ready = true; say("engine ready in ${(System.nanoTime() - bornNs) / 1_000_000} ms, tier $tier, ${GLES30.glGetString(GLES30.GL_RENDERER)}"); return false
     }
-    fun heroReady(m: Mascot) = heroGl.ready(m, false)
+    fun heroReady(m: Mascot) = heroGl.ready(m, false) && (!m.costume.solid || com.goodbrainrot.app.ui.mascot.MascotMeshes.get(com.goodbrainrot.app.ui.mascot.MascotDraw.COSTUME + m.costume.name) != null)
     fun quality(t: Int) { if (t == tier) return; val old = listOf(pSolid, pRock, pWater, pDino, pFur, pFinal); tier = t; for (f in lit(t)) f(); for (p in old) GLES30.glDeleteProgram(p.id); targets() }
     private fun compile(type: Int, src: String): Int {
         val s = GLES30.glCreateShader(type); GLES30.glShaderSource(s, src); GLES30.glCompileShader(s); val ok = IntArray(1); GLES30.glGetShaderiv(s, GLES30.GL_COMPILE_STATUS, ok, 0)
@@ -246,8 +246,8 @@ internal class RunEngine(private val say: (String) -> Unit = {}) {
     }
     private fun hero(f: RunShot, gl: MascotGl, m: FloatArray, eye: FloatArray) { val h = f.hero ?: return; if (f.heroBlink) return
         Matrix.multiplyMM(hvp, 0, m, 0, hm, 0); v4[0] = eye[0]; v4[1] = eye[1]; v4[2] = eye[2]; v4[3] = 1f; Matrix.multiplyMV(v4, 4, hinv, 0, v4, 0); val dx = f.eye[0] - f.heroAt[0]; val dy = f.eye[1] - f.heroAt[1]; val dz = f.eye[2] - f.heroAt[2]
-        if (gl === heroGl) { local(key, heroGl.sun, 0.35f); val s = f.heroSun; for (i in 0..2) { heroGl.sunC[i] = s[i] * 0.62f; heroGl.sky[i] = 0.34f + 1.05f * f.sky[i]; heroGl.gnd[i] = 0.30f + 0.9f * f.gnd[i] }; v4[0] = f.glow[0]; v4[1] = 0.55f; v4[2] = f.glow[2]; local(v4, heroGl.rim, 0f); heroGl.rimC[0] = 0.10f; heroGl.rimC[1] = 0.26f; heroGl.rimC[2] = 0.27f; Matrix.multiplyMV(v4, 4, hinv, 0, floatArrayOf(eye[0], eye[1], eye[2], 1f), 0) }
-        val ex = v4[4]; val ey = v4[5]; val ez = v4[6]; gl.draw(h, hvp, ex, ey, ez, sqrt(dx * dx + dy * dy + dz * dz) * 2f * tan(f.fov * PIF / 360f) / fbH / f.heroS, false); for (k in 0..2) GLES30.glEnableVertexAttribArray(k); for (k in 0..2) GLES30.glDisableVertexAttribArray(k)
+        if (gl === heroGl) { local(key, heroGl.sun, 0.35f); val s = f.heroSun; for (i in 0..2) { heroGl.sunC[i] = s[i] * 0.58f; heroGl.sky[i] = 0.25f + 1.0f * f.sky[i]; heroGl.gnd[i] = 0.17f + 0.9f * f.gnd[i] }; v4[0] = f.glow[0]; v4[1] = 0.55f; v4[2] = f.glow[2]; local(v4, heroGl.rim, 0f); heroGl.rimC[0] = 0.10f; heroGl.rimC[1] = 0.26f; heroGl.rimC[2] = 0.27f; Matrix.multiplyMV(v4, 4, hinv, 0, floatArrayOf(eye[0], eye[1], eye[2], 1f), 0) }
+        val ex = v4[4]; val ey = v4[5]; val ez = v4[6]; gl.draw(h, hvp, ex, ey, ez, sqrt(dx * dx + dy * dy + dz * dz) * 2f * tan(f.fov * PIF / 360f) / fbH / f.heroS, false, 0xD4508E, 0.16f); for (k in 0..2) GLES30.glEnableVertexAttribArray(k); for (k in 0..2) GLES30.glDisableVertexAttribArray(k)
     }
     private fun local(d: FloatArray, o: FloatArray, w: Float) { var l = 0f; for (i in 0..2) { val a = hinv[i] * d[0] + hinv[4 + i] * d[1] + hinv[8 + i] * d[2]; o[i] = a; l += a * a }; l = sqrt(l); for (i in 0..2) o[i] /= l; o[3] = w }
 

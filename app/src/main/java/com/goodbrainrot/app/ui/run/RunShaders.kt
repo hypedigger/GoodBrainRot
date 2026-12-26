@@ -17,7 +17,7 @@ internal object RunShaders {
 uniform vec3 uEye; uniform float uTime; uniform vec3 uFogA; uniform vec3 uFogB; uniform vec4 uFogP; uniform vec4 uGlowD; uniform vec3 uGlowC; uniform vec4 uClip;
 vec3 air(vec3 r) { float m = max(dot(r, uGlowD.xyz), 0.0); return mix(uFogA, uFogB, smoothstep(-0.15, 0.75, r.y)) + uGlowC * (pow(m, 3.0) * 0.30 + pow(m, 14.0) * 0.55) * uGlowD.w; }
 vec3 fog(vec3 c, vec3 p) { vec3 e = p - uEye; float d = length(e); float f = 1.0 - exp(-pow(max(d - uFogP.x, 0.0) * uFogP.y, 1.25)); float low = exp(-max(p.y - uFogP.w, 0.0) * 0.55) * uFogP.z * smoothstep(9.0, 38.0, d); return mix(c, air(e / d), clamp(f + low * (1.0 - f), 0.0, 1.0)); }
-vec3 tone(vec3 c) { float l = dot(c, vec3(0.25, 0.62, 0.13)); c = mix(vec3(l), c, mix(1.06, 0.78, smoothstep(0.8, 3.5, l))); c = (c * (2.35 * c + 0.04)) / (c * (2.25 * c + 0.60) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
+vec3 tone(vec3 c) { c *= 1.22; float l = dot(c, vec3(0.25, 0.62, 0.13)); c = mix(vec3(l), c, mix(1.06, 0.78, smoothstep(0.8, 3.5, l))); c = (c * (2.35 * c + 0.04)) / (c * (2.25 * c + 0.60) + 0.14); return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); }
 float hash1(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 vec4 leave(vec3 c, float a) { return vec4(tone(c) + (hash1(gl_FragCoord.xy) - 0.5) / 200.0, a); }
 vec3 lin(vec3 c) { return c * c * (0.30 + 0.70 * c); }
@@ -77,7 +77,7 @@ void main() {
     float nv = clamp(dot(g, v), 0.0, 1.0); vec3 c = mix(vec3(0.75, 0.24, 0.05), vec3(2.6, 1.55, 0.62), smoothstep(0.15, 0.95, nv) * (0.55 + 0.45 * vC.a)) * (1.0 + 0.10 * sin(uTime * 9.0 + vP.x * 3.0 + vP.z * 5.0)) * vC.rgb; o = leave(fog(c, vP), 1.0); return; }
   if (vL > 7.5 && vL < 8.5) { // cristal : clair au bord des facettes, une lueur qui monte du pied
     float nv = clamp(dot(g, v), 0.0, 1.0); vec3 n2 = normalize(g + (texture(uTex, vec3(vUv * 1.7, 5.0)).ba - 0.502).xyx * 0.9); vec3 r = reflect(-v, n2); float vein = texture(uTex, vec3(vUv * 0.9 + 0.3, 5.0)).r; vec3 dif; vec3 sp; light(vP, g, n2, v, 1.0, 0.75, 0.6, dif, sp);
-    vec3 c = base * (0.55 + 2.1 * vC.a * vC.a) * (0.55 + 0.9 * vein) + base * dif * 0.6 + sp * 0.35 + vec3(0.55, 0.95, 0.90) * pow(1.0 - nv, 2.6) * 0.55 + vec3(0.6, 1.0, 0.95) * pow(max(r.y, 0.0), 5.0) * 0.30; o = leave(fog(c, vP), 1.0); return; }
+    vec3 c = base * (0.20 + 1.30 * vC.a * vC.a) * (0.45 + 1.0 * vein) + base * dif * 0.6 + sp * 0.35 + vec3(0.55, 0.95, 0.90) * pow(1.0 - nv, 2.6) * 0.55 + vec3(0.6, 1.0, 0.95) * pow(max(r.y, 0.0), 5.0) * 0.30; o = leave(fog(c, vP), 1.0); return; }
   float lay = vL > 9.5 ? 3.0 : vL; vec4 t = texture(uTex, vec3(vUv, lay)); vec3 n = g;
 #ifdef FINE
   { vec3 dx = dFdx(vP); vec3 dy = dFdy(vP); vec2 ux = dFdx(vUv); vec2 uy = dFdy(vUv); vec3 px = cross(dy, g); vec3 py = cross(g, dx); vec3 tu = px * ux.x + py * uy.x; vec3 tv = px * ux.y + py * uy.y; float k = max(dot(tu, tu), dot(tv, tv)); if (k > 1e-16) { vec2 b = (t.ba - 0.502) * 2.0; n = normalize(g + (tu * b.x + tv * b.y) * inversesqrt(k) * 1.1); } }
@@ -86,7 +86,7 @@ void main() {
   // au ras de l'eau, le bois et la pierre sont mouillés
   float wet = smoothstep(1.1, 0.05, vP.y - uClip.z + (t.r - 0.5) * 0.6); col *= mix(1.0, 0.45, wet); gloss = mix(gloss, 0.7, wet * 0.8);
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.25, dif, sp); vec3 c;
-  if (vL > 9.5) { vec3 r = reflect(-v, n); float up = smoothstep(-0.3, 0.8, r.y); c = base * (dif * 0.9 + mix(vec3(0.10, 0.06, 0.03), vec3(1.1, 0.82, 0.45), up * up)) * (0.6 + 0.6 * t.r) + sp * base * 1.6 + base * 0.16; }
+  if (vL > 9.5) { vec3 r = reflect(-v, n); float up = smoothstep(-0.3, 0.8, r.y); c = base * (dif * 0.55 + mix(vec3(0.05, 0.03, 0.015), vec3(0.62, 0.47, 0.27), up * up)) * (0.5 + 0.7 * t.r) + sp * base * 1.8 + base * 0.05; }
   else c = col * dif + sp * 0.10 * mix(0.4, 1.0, t.r);
   float nv = clamp(dot(n, v), 0.0, 1.0); c += uSkyC * pow(1.0 - nv, 4.0) * 0.35 * ao * (0.2 + gloss); c += base * vM.x * 5.0; c += vec3(1.0, 0.80, 0.50) * vM.z * 0.6;
   o = leave(fog(c, vP), 1.0);
@@ -107,7 +107,7 @@ void main() {
 #endif
   vec3 col = lin(vC.rgb) * (0.30 + 1.55 * t.r); float ao = vC.a * mix(0.40, 1.0, t.g); float gloss = 0.16;
   // de la mousse là où ça retient l'eau, surtout près du sol
-  float mo = smoothstep(0.42, 0.80, n.y * 0.8 + (t.r - 0.45) * 0.5 + 0.10) * smoothstep(4.5, 0.0, vP.y) * smoothstep(-2.2, -1.2, vP.y); if (mo > 0.01) { vec4 m = texture(uTex, vec3(vP.xz * 0.55, 4.0)); vec3 mc = mix(vec3(0.030, 0.045, 0.012), vec3(0.13, 0.17, 0.035), m.r); float k = smoothstep(0.35, 0.65, mo + (m.r - 0.5) * 0.9); col = mix(col, mc, k * 0.85); gloss = mix(gloss, 0.03, k); ao *= mix(1.0, 0.5 + 0.5 * m.g, k); }
+  float mo = smoothstep(0.62, 0.92, n.y * 0.62 + texture(uTex, vec3(vP.xz * 0.045 + 0.3, 6.0)).g * 0.56 + (t.r - 0.45) * 0.4) * smoothstep(4.5, 0.0, vP.y) * smoothstep(-2.2, -1.2, vP.y); if (mo > 0.01) { vec4 m = texture(uTex, vec3(vP.xz * 0.55, 4.0)); vec3 mc = mix(vec3(0.020, 0.028, 0.009), vec3(0.085, 0.100, 0.028), m.r); float k = smoothstep(0.35, 0.65, mo + (m.r - 0.5) * 0.9); col = mix(col, mc, k * 0.85); gloss = mix(gloss, 0.03, k); ao *= mix(1.0, 0.5 + 0.5 * m.g, k); }
   float wet = smoothstep(1.5, 0.1, vP.y - uClip.z + (t.r - 0.5) * 1.3); col *= mix(1.0, 0.38, wet); gloss = mix(gloss, 0.75, wet);
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.20, dif, sp); vec3 c = col * dif + sp * (0.045 + 0.10 * wet);
   float line = smoothstep(0.16, 0.02, abs(vP.y - uClip.z - 0.03 - 0.04 * sin(uTime * 1.3 + vP.x * 0.9 + vP.z * 0.7))); c += uLakeC * line * 0.45 * env(vP).x;
@@ -124,12 +124,12 @@ void main() {
   vec4 a = texture(uTex, vec3(p * 0.085 + uTime * vec2(0.011, 0.007), 6.0)); vec4 b = texture(uTex, vec3(p.yx * 0.21 - uTime * vec2(0.016, -0.012), 6.0)); vec4 c4 = texture(uTex, vec3(p * 0.034 + uTime * 0.003, 6.0));
   vec2 s = (a.ba - 0.502) * 0.9 + (b.ba - 0.502) * 0.8 * near + (c4.ba - 0.502) * 0.5; vec3 n = normalize(vec3(s.x, 1.35, s.y)); float nv = clamp(dot(n, v), 0.0, 1.0); float fr = 0.05 + 0.95 * pow(1.0 - nv, 3.6);
   vec2 en = env(vP); float lace = smoothstep(0.62, 1.0, a.r * 0.62 + b.r * 0.48); float deep = smoothstep(0.30, 0.75, c4.g * 0.6 + a.g * 0.4);
-  vec3 body = mix(vec3(0.012, 0.150, 0.150), vec3(0.030, 0.420, 0.390), deep) * (0.65 + 0.35 * en.x) + vec3(0.12, 0.62, 0.55) * lace * 0.50 * near; body *= 0.55 + 0.45 * pow(nv, 0.6);
+  vec3 body = mix(vec3(0.012, 0.150, 0.150), vec3(0.018, 0.370, 0.355), deep) * (0.65 + 0.35 * en.x) + vec3(0.12, 0.62, 0.55) * lace * 0.26 * near; body *= 0.55 + 0.45 * pow(nv, 0.6);
   vec3 r = reflect(-v, n); vec3 sky = air(normalize(vec3(r.x, abs(r.y), r.z)));
 #ifdef FINE
-  vec2 uv = gl_FragCoord.xy * uView + s * vec2(0.055, 0.11) * (0.35 + 0.65 * near); vec3 m = texture(uMirror, clamp(uv, 0.002, 0.998)).rgb; m = m * m * (0.55 + 1.5 * m); sky = m;
+  vec2 uv = gl_FragCoord.xy * uView + s * vec2(0.055, 0.11) * (0.35 + 0.65 * near); vec3 m = texture(uMirror, clamp(uv, 0.002, 0.998)).rgb; m = m * m * (0.45 + 1.0 * m); sky = min(m * vec3(0.66, 0.92, 0.90), vec3(0.42, 0.60, 0.58));
 #endif
-  vec3 c = mix(body, sky, clamp(fr * 1.15, 0.0, 1.0));
+  vec3 c = mix(body, sky, clamp(fr * 0.86, 0.0, 1.0));
   // les lampes proches font des paillettes dans les vagues
   ivec2 ce = ivec2(floor(p / CELL)) & (GRID - 1); uvec4 id = texelFetch(uCell, ce, 0); for (int i = 0; i < 2; i++) { uint k = id[i]; if (k == 255u) break; vec4 q = texelFetch(uLamp, ivec2(int(k), 0), 0); vec3 rgb = texelFetch(uLamp, ivec2(int(k), 1), 0).rgb; vec3 l = q.xyz - vP; float l2 = dot(l, l); float w = max(0.0, 1.0 - l2 / (q.w * q.w)); vec3 h = normalize(l * inversesqrt(l2) + v); c += rgb * w * (pow(max(dot(n, h), 0.0), 90.0) * 0.9 + 0.012); }
   { vec3 h = normalize(uKey + v); c += uKeyC * pow(max(dot(n, h), 0.0), 140.0) * 1.2 * en.y; }
@@ -148,7 +148,7 @@ mat4 bones() { return uBone[int(aB.x * 255.0 + 0.5)] * aW.x + uBone[int(aB.y * 2
 uniform vec4 uDrag; uniform float uShells; uniform float uTall; out vec3 vP; out vec3 vN; out vec3 vO; out vec4 vC; out vec3 vT; out vec2 vH; flat out float vK;
 void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 n = normalize(R * aN.xyz); vec3 p = (B * vec4(aP, 1.0)).xyz; float len = max(aN.w, 0.0) * 0.30 * uTall; float h = 0.0; vec3 t = n;
 #ifdef SHELL
-  h = (uShells - float(gl_InstanceID)) / uShells; vec3 b = normalize(R * (aD.xyz + vec3(1e-4))) * 0.95 + uDrag.xyz; p += (n * h * (1.0 - 0.25 * h) + b * h * h) * len; t = normalize(n * (1.0 - 0.4 * h) + b * 1.8 * h);
+  h = (uShells - float(gl_InstanceID)) / uShells; vec3 b = normalize(R * (aD.xyz + vec3(1e-4))) * 0.95 + uDrag.xyz; p += (n * h * (1.0 - 0.25 * h) + b * h * h) * len + n * 0.006; t = normalize(n * (1.0 - 0.4 * h) + b * 1.8 * h);
 #endif
   vP = p; vN = n; vO = aP; vC = aC; vT = t; vH = vec2(h, len); vK = floor(aD.w * 127.0 + 0.5); gl_Position = uVp * vec4(p, 1.0); }
 """
@@ -157,21 +157,21 @@ in vec3 vP; in vec3 vN; in vec3 vO; in vec4 vC; in vec3 vT; in vec2 vH; flat in 
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); vec3 base = lin(vC.rgb); vec3 dif; vec3 sp; float nv = clamp(dot(g, v), 0.0, 1.0);
 #ifdef SHELL
-  if (vH.y < 0.004) discard; vec2 f = texture(uDown, vO * 5.2).rg; float tuft = texture(uDown, vO * 1.25 + 0.37).r; float h = vH.x / (0.46 + 0.26 * f.g + 0.50 * tuft); float far = smoothstep(0.012, 0.030, length(fwidth(vO)));
+  if (vH.y < 0.004) discard; vec2 f = texture(uDown, vO * 2.5).rg; float tuft = texture(uDown, vO * 0.62 + 0.37).r; float h = vH.x / (0.46 + 0.26 * f.g + 0.50 * tuft); float far = smoothstep(0.018, 0.045, length(fwidth(vO)));
   float e = f.r - (0.14 + 0.60 * h) + 0.07 * (14.0 / uShells - 1.0) + 0.06 * far; float a = clamp(e / max(fwidth(f.r), 0.05) * 0.9 + 0.5, 0.0, 1.0) * step(h, 1.0);
 #ifdef NOCOVER
   if (a < 0.45) discard;
 #else
   if (a < 0.08) discard;
 #endif
-  vec3 n = normalize(g + (vT - g) * 0.45); light(vP, g, n, v, vC.a, 0.05, 0.42, dif, sp); vec3 hk = normalize(uKey + v); float th = dot(vT, hk); float root = mix(mix(0.34, 1.18, smoothstep(0.0, 0.85, vH.x)), 0.86, 0.7 * far);
+  vec3 n = normalize(g + (vT - g) * 0.45); light(vP, g, n, v, vC.a, 0.05, 0.42, dif, sp); vec3 hk = normalize(uKey + v); float th = dot(vT, hk); float root = mix(mix(0.58, 1.20, smoothstep(0.0, 0.85, vH.x)), 0.90, 0.7 * far);
   vec3 c = base * dif * root * (0.72 + 0.50 * f.g + 0.22 * (tuft - 0.4)) + base * uKeyC * pow(max(1.0 - th * th, 0.0), 12.0) * 0.20 * vC.a; c += (uSkyC * 0.9 + uKeyC * 0.30) * pow(1.0 - nv, 2.6) * (0.25 + base * 2.2) * (0.25 + vH.x) * vC.a * 0.5; o = vec4(leave(fog(c, vP), 1.0).rgb, a);
 #else
   if (vK > 2.5 && vK < 3.5) { // œil : blanc doux, iris ambre, grande pupille, deux reflets
-    vec3 q = normalize(vC.rgb * 2.0 - 1.0); vec2 p = q.xy * 1.0 - uLook.xy * 0.42; float r = length(p); float side = step(0.0, q.z); vec3 w = vec3(0.80, 0.78, 0.72) * mix(0.55, 1.0, smoothstep(1.0, 0.35, length(q.xy))); float ir = 0.62; vec3 iris = mix(vec3(0.10, 0.042, 0.014), vec3(0.50, 0.24, 0.06), smoothstep(0.30, 0.02, abs(r - 0.42)) * (0.6 + 0.4 * sin(atan(p.y, p.x) * 23.0) * 0.4 + 0.2 * smoothstep(0.2, -0.5, p.y)));
+    vec3 q = normalize(vC.rgb * 2.0 - 1.0); vec2 p = q.xy * 1.0 - uLook.xy * 0.42; float r = length(p); float side = step(0.0, q.z); vec3 w = vec3(0.80, 0.78, 0.72) * mix(0.55, 1.0, smoothstep(1.0, 0.35, length(q.xy))); float ir = 0.60; vec3 iris = mix(vec3(0.10, 0.042, 0.014), vec3(0.50, 0.24, 0.06), smoothstep(0.30, 0.02, abs(r - 0.42)) * (0.6 + 0.4 * sin(atan(p.y, p.x) * 23.0) * 0.4 + 0.2 * smoothstep(0.2, -0.5, p.y)));
     vec3 col = mix(w, iris, smoothstep(ir + 0.02, ir - 0.03, r) * side); col = mix(col, vec3(0.008, 0.006, 0.010), smoothstep(uLook.w + 0.025, uLook.w - 0.025, r) * side); col *= mix(1.0, 0.62, smoothstep(ir - 0.10, ir, r) * smoothstep(ir + 0.05, ir, r) * side);
     light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif + 0.10); float lid = smoothstep(0.10, 0.75, q.y); c *= 1.0 - 0.45 * lid; vec2 h1 = q.xy - vec2(-0.26, 0.40); vec2 h2 = q.xy - vec2(0.26, -0.24); c += vec3(1.0, 0.94, 0.84) * (smoothstep(0.20, 0.13, length(h1 * vec2(1.0, 0.85))) * 1.6 + smoothstep(0.09, 0.05, length(h2)) * 0.7) * side + sp * 0.25; o = leave(fog(c, vP), 1.0); return; }
-  float gloss = vK > 4.5 ? 0.62 : vK > 3.5 ? 0.42 : vK > 0.5 ? 0.30 : 0.10; vec2 uv = vO.zy * 1.6 + vO.x * vec2(0.9, 0.4); vec4 t = texture(uTex, vec3(uv, 7.0)); vec3 col = base * (0.45 + 1.1 * t.r); vec3 n = g; float under = vH.y > 0.004 ? 0.55 : 1.0;
+  float gloss = vK > 4.5 ? 0.62 : vK > 3.5 ? 0.42 : vK > 0.5 ? 0.30 : 0.10; vec2 uv = vO.zy * 1.6 + vO.x * vec2(0.9, 0.4); vec4 t = texture(uTex, vec3(uv, 7.0)); vec3 col = base * (vH.y > 0.004 ? 0.85 + 0.3 * t.r : 0.45 + 1.1 * t.r); vec3 n = g; float under = vH.y > 0.004 ? 0.72 : 1.0;
   light(vP, g, n, v, vC.a, gloss, 0.40, dif, sp); vec3 c = col * dif * under + sp * (vK > 3.5 ? 0.12 : 0.05) + uSkyC * pow(1.0 - nv, 3.0) * 0.4 * vC.a * (0.1 + base); c += base * base * dif * 0.35 * (vK > 3.5 ? 1.0 : 0.0); o = leave(fog(c, vP), 1.0);
 #endif
 }

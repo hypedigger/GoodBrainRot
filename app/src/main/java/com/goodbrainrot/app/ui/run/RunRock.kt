@@ -28,7 +28,7 @@ internal class RunRock(private val path: RunPath) {
     /** Le relief du sol à [x] mètres de la ligne : terre au ras des traverses, rive découpée, fond du lac. */
     fun floorAt(s: Float, x: Float): Float {
         path.point(s, x, 0f, p); val n = Haze.fbm(p[0] * 0.33f, 0f, p[2] * 0.33f, 3) - 0.5f; val side = if (x < 0f) path.form(s, RunPath.DL) else path.form(s, RunPath.DR); val under = path.form(s, RunPath.UNDER); val ax = abs(x)
-        val shore = 3.0f + n * 3.4f; val wet = max(under, side * step01(shore, shore + 1.8f, ax)); val rise = step01(3.4f, 8f, ax) * (1f - side) * 0.9f
+        val shore = 2.35f + n * 2.2f; val wet = max(under, side * step01(shore, shore + 1.5f, ax)); val rise = step01(3.4f, 8f, ax) * (1f - side) * 0.9f
         var y = lerp(-0.34f + n * 0.5f * step01(2.2f, 4.2f, ax) + rise, -5.2f + n * 1.6f, wet)
         // un trou dans la voie : le sol s'ouvre dessous
         val g = gapAt(s, 1.2f); if (g != null) { val d = min(s - (g.at - 0.5f), g.end + 0.5f - s) + n * 0.9f; y = min(y, lerp(y, -5f, step01(-0.5f, 0.45f, d) * step01(6.4f, 4.6f, ax + n * 2f))) }
@@ -75,10 +75,10 @@ internal class RunRock(private val path: RunPath) {
         fun bar(side: Float, prof: FloatArray, soft: Float) { val k = prof.size / 2; var prev = -1
             for (j in 0..n) { val s = from + j * 0.75f; val broken = gapAt(s, 0.15f) != null || s < -30f; if (broken) { prev = -1; continue }; val an = path.angle(s); val c = cos(an); val sn = sin(an); val base = m.n; val sag = soft * (Haze.noise(s * 0.4f, side * 3f, 1f) - 0.5f)
                 for (i in 0..k) { val q = i % k; val e = (q + 1) % k; val w = (q + k - 1) % k; val tx = prof[e * 2] - prof[w * 2]; val ty = prof[e * 2 + 1] - prof[w * 2 + 1]; path.point(s, side + prof[q * 2] + sag, prof[q * 2 + 1] + sag * 0.4f, p); m.v(p[0], p[1], p[2], ty * c, -tx, ty * sn, s, i * 0.09f) }
-                if (prev >= 0) for (i in 0 until k) m.quad(prev + i, prev + i + 1, base + i + 1, base + i); prev = base } }
+                if (prev >= 0) for (i in 0 until k) m.quad(prev + i, base + i, base + i + 1, prev + i + 1); prev = base } }
         for (sd in intArrayOf(-1, 1)) {
-            m.ink(0x7A6353, TexR.METAL, 0.7f, 0.62f); bar(sd * RAIL, floatArrayOf(-0.052f, 0.150f, -0.052f, 0.095f, -0.018f, 0.080f, -0.018f, 0.035f, -0.085f, 0.012f, -0.085f, -0.02f, 0.085f, -0.02f, 0.085f, 0.012f, 0.018f, 0.035f, 0.018f, 0.080f, 0.052f, 0.095f, 0.052f, 0.150f, 0.030f, 0.166f, -0.030f, 0.166f), 0f)
-            m.ink(0x6E4B31, TexR.WOOD, 1.1f, 0.15f); bar(sd * 1.62f, floatArrayOf(-0.13f, -0.14f, -0.13f, -0.44f, 0.13f, -0.44f, 0.13f, -0.14f), 0.04f)
+            m.ink(0x7A5138, TexR.METAL, 0.7f, 0.22f); bar(sd * RAIL, floatArrayOf(-0.052f, 0.150f, -0.052f, 0.095f, -0.018f, 0.080f, -0.018f, 0.035f, -0.085f, 0.012f, -0.085f, -0.02f, 0.085f, -0.02f, 0.085f, 0.012f, 0.018f, 0.035f, 0.018f, 0.080f, 0.052f, 0.095f, 0.052f, 0.150f, 0.030f, 0.166f, -0.030f, 0.166f), 0f)
+            m.ink(0x55402F, TexR.WOOD, 1.1f, 0.12f); bar(sd * 1.62f, floatArrayOf(-0.13f, -0.14f, -0.13f, -0.44f, 0.13f, -0.44f, 0.13f, -0.14f), 0.04f)
         }
         return m.build()
     }
