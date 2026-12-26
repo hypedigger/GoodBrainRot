@@ -110,6 +110,8 @@ object HighScores {
         const val WINGS = "wings_"
         /** Le trou gourmand : pareil, par lieu et par mode (« hole_castle_calm »…). */
         const val HOLE = "hole_"
+        /** Le village aux cerbères : les points, une clé par grandeur (« village_5 », « village_6 »). */
+        const val VILLAGE = "village_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */
         const val MINE = "mine"
         /** Le dessin qui prend vie : les étoiles de papier attrapées en une course. */
