@@ -238,6 +238,8 @@ internal class PinWorld(val table: PinTable, val rules: PinRules, seed: Long = 1
         b.x -= nx * gap; b.y -= ny * gap
         // la vitesse du batteur à l'endroit touché : le bout frappe plus fort et plus en travers que la base, c'est ainsi qu'on vise
         val w = f.omega; val cx = ux * t + nx * r; val cy = uy * t + ny * r
+        // la face est un peu bombée quand il se lève : la base renvoie vers son côté, le bout en travers, sans zone où tout part pareil
+        if (f.up && f.speed > 0f) { val q = f.side * BOW * (t / Flipper.LEN - 0.5f); val c = cos(q); val s = sin(q); val x = nx * c - ny * s; ny = nx * s + ny * c; nx = x }
         val v = hit(b, nx, ny, 0.42f, 0.25f, -w * cy, w * cx)
         if (v > 0.5f) { b.played = true; if (v > 3f && abs(w) < 0.1f) events.add(PinEvent.Knock(v * 0.5f)) }
     }
@@ -290,6 +292,8 @@ internal class PinWorld(val table: PinTable, val rules: PinRules, seed: Long = 1
         const val R = 0.30f
         const val H = 1f / 600f
         const val TOP_SPEED = 33f
+        /** Bombé des batteurs qui se lèvent, d'un bout à l'autre, en radians. */
+        private const val BOW = 0.40f
         private const val DRAG = 0.10f; private const val MAGNUS = 0.010f
         private const val REACH2 = (Flipper.LEN + Flipper.BASE + R) * (Flipper.LEN + Flipper.BASE + R)
     }

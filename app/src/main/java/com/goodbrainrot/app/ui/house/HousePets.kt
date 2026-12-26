@@ -179,7 +179,13 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     }
     private var moving = false; private var patience = 0f; private var waited = 0f
     /** Attend que la place au sol soit libre (pas indéfiniment). */
-    private fun blocked(l: Int, x: Float, z: Float, dt: Float): Boolean { if (waited < 9f && !pets.free(this, l, x, z)) { waited += dt; return true }; waited = 0f; return false }
+    private fun blocked(l: Int, x: Float, z: Float, dt: Float): Boolean { if (waited < 9f && !pets.free(this, l, x, z)) { waited += dt; if (waited > 1.2f) pets.all.first { it !== this }.makeRoom(x); return true }; waited = 0f; return false }
+    /** L'autre attend de sauter là, en [x] : s'il n'y fait que se reposer, il va s'asseoir plus loin. */
+    private fun makeRoom(x: Float) {
+        if (!walking || busy || act != Act.SIT && act != Act.STRETCH && act != Act.IDLE) return; val q = HouseTrail.LEVELS[level]
+        val to = floatArrayOf(1f, -1f, 1.8f, -1.8f).map { x + it }.firstOrNull { it in q.lo..q.hi && !(with() && abs(it - h.mx) < 0.7f) } ?: return
+        set(Act.STROLL); goal(level, to)
+    }
     /** Son épaisseur ; un point de son corps, de la croupe (0) au museau (5) ; ne peut-il pas se pousser ? */
     val girth = if (cat) 0.075f else 0.105f
     fun along(i: Int, x: Boolean): Float { val f = (-0.34f + i * 0.17f) * scale; return if (x) wx + sin(body.yaw * RAD) * f else wz + cos(body.yaw * RAD) * f }
@@ -198,7 +204,9 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun see(x: Float, y: Float, z: Float) { M4.local(frame, x, y, z, v4); body.lookX = v4[0] / scale; body.lookY = v4[1] / scale; body.lookZ = v4[2] / scale }
     private fun seeChild() = see(h.g.eye[0], h.g.eye[1] * 0.6f + wy * 0.4f, max(4f, h.g.eye[2] * 0.6f))
     private fun seeMascot() = see(h.mx, h.my + 0.5f, h.mz)
-    private fun with(): Boolean = h.home && HouseTrail.LEVELS[level].row == h.here.row
+    private fun with(): Boolean = h.home && h.here != Room.PAD && HouseTrail.LEVELS[level].row == h.here.row
+    /** Peut-il rejoindre la mascotte ? Le chien ne monte pas ; l'héliport, à la hauteur de l'étage mais dehors, n'est relié à aucun sol des animaux. */
+    private fun joins(): Boolean = h.home && h.here != Room.PAD && (cat || h.here.row <= 0)
 
     // ------------------------------------------------------------------------------------------ marcher
     /** Va vers (x, z) sur ce niveau, par le bord ; vrai quand il y est. */
@@ -303,7 +311,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun choose() {
         val w = ArrayList<Pair<Float, Act>>(); fun may(k: Float, a: Act) { if (k > 0f) w.add((if (a == last) k * 0.15f else k) to a) }
         val near = with() && (cat || level <= HouseTrail.GROUND); val f = h.focus
-        may(if (!h.home || !cat && h.here.row > 0) 0f else if (near) 2.2f else 2.8f, Act.GREET)
+        may(if (!joins()) 0f else if (near) 2.2f else 2.8f, Act.GREET)
         if (nests().isNotEmpty()) may(if (h.night) 2.2f else 0.8f, Act.NAP)
         if (cat && free(SOFA) && free(SILL)) may(if (h.night) 0.6f else 1.3f, Act.WINDOW)
         may(0.8f, Act.LOOKOUT); may(0.9f, Act.DRINK); if (near && (cat || h.here.row <= 0) && playable(h.here)) may(1.9f, Act.BALL)
@@ -359,7 +367,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         if (!cat) { b.jaw = 0.26f + 0.10f * sin(time * 8.5f); b.happy = 0.35f }
     }
     private fun greet(dt: Float) {
-        val b = body; if (!h.home || !cat && h.here.row > 0) { set(Act.IDLE); return }
+        val b = body; if (!joins()) { set(Act.IDLE); return }
         val l = when (h.here.row) { -1 -> HouseTrail.CELLAR; 0 -> HouseTrail.GROUND; 1 -> HouseTrail.UP; else -> HouseTrail.CABIN }
         when (step) {
             0 -> { val r = h.here; val lo = max(r.x - r.hw + 0.40f, HouseTrail.LEVELS[l].lo); val hi = min(r.x + r.hw - 0.40f, HouseTrail.LEVELS[l].hi); var side = if (level != l) (if (h.mx > r.x) -1f else 1f) else if (wx < h.mx) -1f else 1f; if (h.mx + side * 0.72f !in lo..hi) side = -side

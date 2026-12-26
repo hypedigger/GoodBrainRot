@@ -46,6 +46,10 @@ class HousePetsTest {
         }
         assertTrue("$nests", nests.size >= 6)
     }
+    @Test fun `they greet the mascot in every room they can reach, and leave it alone on the helipad`() {
+        for (r in Room.entries) { val s = house(); s.go(r.ordinal); repeat(900) { _ -> s.update(1f / 60) }; assertEquals(r, s.here); for (p in s.pets.all) p.ask("GREET")
+            repeat(1800) { _ -> s.update(1f / 60); if (r == Room.PAD) for (p in s.pets.all) assertTrue("${p.piece} ${p.what}", !p.what.startsWith("GREET")) } }
+    }
     @Test fun `a caress makes them happy, and only where they are`() {
         val s = house(); s.go(Room.LIVING.ordinal); repeat(200) { _ -> s.update(1f / 60) }; val cat = s.pets.of(Piece.CAT)!!; val o = FloatArray(3)
         s.g.project(cat.wx, cat.wy + 0.2f, cat.wz, o); assertTrue(s.pat(o[0], o[1])); assertEquals(Piece.CAT, s.patted()); repeat(60) { _ -> s.stroke(0.01f, 0f); s.update(1f / 60) }; assertTrue("${cat.body.squint}", cat.body.squint > 0.9f)
