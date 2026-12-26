@@ -110,7 +110,13 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     private var focusX = 0f; private var focusY = 0.8f; private var zoom = 1f; private var landed = false; private var landedFoe = false; private var bounce = 0
     private var dist = 6f; private var camA = 0f
 
+    /** Les anciens bruits se taisent depuis que l'arène a les siens ([ArenaSound]). */
+    override fun snd(k: String, v: Float, r: Float) { if (!ARENA_SOUNDS_NEW) super.snd(k, v, r) }
     fun jolt(k: Float) { shake = max(shake, k) }
+    fun kind(sd: Int) = (if (sd < 0) meBeast else foeBeast)?.look?.kind ?: Kind.TUFT
+    /** Les pas entendus : où en était chaque patte à l'image d'avant (gauche, droite de chacun). */
+    private val feet = BooleanArray(4); private val rolled = BooleanArray(2)
+    private fun paw(sd: Int, i: Int, down: Boolean, v: Float = 1f) { val j = (if (sd < 0) 0 else 2) + i; if (down && !feet[j]) { val k = kind(sd); ArenaSound.say { step(it, sd, k, v) } }; feet[j] = down }
     fun roar(k: Float) { cheer = min(1.6f, cheer + k) }
 
     /** Les curieux : trois petits habitants de la forêt, à moitié cachés, suivent le match des yeux. Fabriqués après l'ouverture, ils sortent la tête un par un. */
@@ -135,7 +141,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         // ([over] tombe avant que [sim] change : qui voit le nouveau match ne voit jamais la fin de l'ancien)
         nextFight?.let { nextFight = null; if (it.ticket != ticket.get()) return@let; over = false; sim = it.sim; foeBeast = it.foe; go(it.place); phase = Phase.INTRO; intro = 0f; party = 0f; bounce = 0; landed = false; landedFoe = false; shouts.clear(); carry = 0f; show.reset(); laughMe = 0f; laughFoe = 0f; energy = 0f; foeEnergy = 0f; ring = -1f; danger = -1f }
         while (true) command(inbox.poll() ?: break)
-        val d = dt * tempo
+        val d = dt * tempo; ArenaSound.air.let { it.place = place; it.dim = show.dim; it.match = phase != Phase.PET }; ArenaSound.frame()
         shake *= exp(-dt * 7f); cheer += ((if (phase == Phase.PARTY) 1f else if (phase == Phase.PET) 0.12f else 0.32f) - cheer) * (1f - exp(-dt * 1.6f))
         light.balls.fill(0f); beasts.clear()
         meRig.rest(clock); foeRig.rest(clock + 1.7f)
@@ -158,8 +164,8 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     private fun command(c: Cmd) {
         val s = sim
         when (c) {
-            Cmd.POKE -> if (phase == Phase.PET && trickT > 0.5f) { trick = 1 + (trick + rnd.nextInt(3)) % 4; trickT = 0f; idle = 0f; snd("br_squeeze", 0.5f, 1.2f + rnd.nextFloat() * 0.3f) }
-            Cmd.TWIRL -> { trick = 3; trickT = 0f }
+            Cmd.POKE -> if (phase == Phase.PET && trickT > 0.5f) { trick = 1 + (trick + rnd.nextInt(3)) % 4; trickT = 0f; idle = 0f; snd("br_squeeze", 0.5f, 1.2f + rnd.nextFloat() * 0.3f); val k = kind(-1); ArenaSound.say { poke(it, k) } }
+            Cmd.TWIRL -> { trick = 3; trickT = 0f; ArenaSound.say { twirl(it) } }
             Cmd.PET -> { go(CLEARING); phase = Phase.PET; sim = null; foeBeast = null; over = false; show.reset(); sweep(); trick = 1; trickT = 0f }
             else -> if (phase == Phase.FIGHT && s != null) when (c) { Cmd.HOP -> s.hop(); Cmd.POWER -> s.power(); else -> s.act() }
         }
@@ -171,7 +177,8 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         r.gazeX = sin(petT * 0.7f) * 0.8f; r.headTurn = sin(petT * 0.7f) * 9f; r.mood = if (sin(petT * 0.5f) > 0.2f) Mood.GLAD else Mood.CALM
         if (meBeast?.look?.kind == Kind.CLOUD) { r.hy -= 0.15f; r.oy -= 0.17f; r.hx -= 0.05f; r.ox -= 0.06f; r.hz += 0.06f; r.oz += 0.06f }      // la laine écarte les bras : l'agneau les tient plus bas
         if (idle > 5.5f) { idle = 0f; trick = 1 + rnd.nextInt(4); trickT = 0f }
-        val t = trickT
+        val t = trickT; val was = t - dt
+        if (trick == 1) { val k = kind(-1); if (was < 0.12f && t >= 0.12f) ArenaSound.say { hop(it, -1, 0.7f) }; if (was < 0.74f && t >= 0.74f) ArenaSound.say { land(it, -1, k, 0.7f) } }
         when (trick) {
             1 -> if (t < 0.9f) { hopOn(r, t, 0.12f, 0.62f, 0.42f); r.mood = Mood.LAUGH }                                             // saut de joie
             2 -> if (t < 1.5f) { r.mood = Mood.LAUGH; r.leanTo = -8f; r.squashTo = 1f + 0.06f * sin(t * 34f); r.headNod = -10f; r.ox = 0.16f; r.oy = 0.42f; r.oz = 0.34f; r.stepL = max(0f, sin(t * 17f)) * 0.5f }   // il se tord de rire
@@ -191,9 +198,9 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     private fun opening(dt: Float) {
         val was = intro; intro += dt
         drop(meRig, sim!!.me, intro - 0.15f, was - 0.15f); drop(foeRig, sim!!.foe, intro - 0.75f, was - 0.75f)
-        if (was < 0.02f) { roar(0.8f); snd("vv_fanfare2", 0.55f) }
+        if (was < 0.02f) { roar(0.8f); snd("vv_fanfare2", 0.55f); ArenaSound.say { call(it) } }
         if (intro > 1.9f) for (r in arrayOf(meRig, foeRig)) { val t = intro - 1.9f; r.mood = if (t < 0.55f) Mood.FIERCE else Mood.GLAD; r.hy = 0.95f; r.ha = -10f; r.hz = 0.2f; if (t in 0.05f..0.5f) { r.hy = 1.02f + 0.06f * sin(t * 30f) } }
-        if (was < 2.45f && intro >= 2.45f) snd("vv_go", 0.8f)
+        if (was < 2.45f && intro >= 2.45f) { snd("vv_go", 0.8f); ArenaSound.say { go(it) } }
     }
     private fun drop(r: Rig, f: Fighter, t: Float, was: Float) {
         r.x = f.side * MARK; r.z = 0f; r.yaw = -f.side * FACE
@@ -201,7 +208,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         r.visible = true
         val fall = 0.42f
         if (t < fall) { r.y = 6f * (1f - (t / fall) * (t / fall)); r.squashTo = 1.28f; r.mood = Mood.WOW; r.hy = 1.1f; r.oy = 1.1f; r.quick = 30f; r.flip = -360f * (1f - t / fall) }
-        else { val u = t - fall; if (was < fall) { r.squash.v = 0.52f; r.squash.d = 0f; puffs(r.x, 0.06f, 0f, 14, 1.5f); snd("vv_land", 0.8f, if (f.side < 0) 1.1f else 0.85f); jolt(0.09f) }
+        else { val u = t - fall; if (was < fall) { r.squash.v = 0.52f; r.squash.d = 0f; puffs(r.x, 0.06f, 0f, 14, 1.5f); snd("vv_land", 0.8f, if (f.side < 0) 1.1f else 0.85f); jolt(0.09f); val k = kind(f.side); ArenaSound.say { fall(it, f.side, k) } }
             if (u in 0.12f..0.55f) { val k = (u - 0.12f) / 0.43f; r.y = 0.42f * 4f * k * (1f - k); r.tuck = 0.5f }; r.mood = Mood.GLAD }
     }
 
@@ -218,6 +225,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
 
     private fun hear(s: ArenaSim, e: ArenaEvent) {
         val r = if (e.side < 0) meRig else foeRig; val o = if (e.side < 0) foeRig else meRig; val mine = e.side < 0; val pitch = if (mine) 1.08f else 0.90f
+        if (ARENA_SOUNDS_NEW) { val a = kind(-1); val b = kind(1); ArenaSound.say { event(it, e, a, b) } }
         when (e.type) {
             Ev.WINDUP -> { snd("gz_swish_3", 0.28f, 0.7f * pitch) }
             Ev.SWING -> { snd("gz_swish", 0.7f, pitch); puffs(r.x, 0.05f, r.z, 5, 0.7f) }
@@ -241,6 +249,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         r.gazeX = -sd * 0.6f; r.gazeY = (o.y * 0.4f).coerceIn(-0.4f, 0.8f)
         // plus il rit, plus il se tortille
         val giggle = sstep(0.55f, 0.95f, f.laugh)
+        if (ARENA_SOUNDS_NEW) { val i = if (sd < 0) 0 else 1; val down = f.act == Act.TUMBLE; if (down && !rolled[i]) ArenaSound.say { tumble(it, sd) }; rolled[i] = down }
         when (f.act) {
             Act.READY -> { stance(r, sd); r.mood = if (giggle > 0.5f) Mood.LAUGH else if (f.ready >= 0f) Mood.GLAD else Mood.CALM
                 // ce qu'il tient reste levé, à l'écart des visages
@@ -266,15 +275,15 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     private fun stance(r: Rig, sd: Int) {
         val kind = (if (r === meRig) meBeast else foeBeast)?.look?.kind; val light = kind == Kind.FLOP || kind == Kind.CREST || kind == Kind.PRANCE || kind == Kind.ASTRO || kind == Kind.DROP
         val b = sin(clock * (if (light) 2.6f else 2.9f) + sd * 1.3f)
-        if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val w = sin(PI.toFloat() * min(1f, u / 0.68f)); val up = w * w; r.bob = 0.080f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - 0.05f * sstep(0.62f, 0.72f, u) * sstep(0.95f, 0.75f, u); r.rollTo = 3f * b
+        if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val w = sin(PI.toFloat() * min(1f, u / 0.68f)); val up = w * w; r.bob = 0.080f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - 0.05f * sstep(0.62f, 0.72f, u) * sstep(0.95f, 0.75f, u); r.rollTo = 3f * b; paw(sd, 0, u > 0.66f)
             r.ox = 0.56f + 0.02f * b; r.oy = 0.62f + 0.10f * up; r.oz = 0.10f }
-        else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); r.stepL = max(0f, -b - 0.55f) * 0.7f; r.stepR = max(0f, b - 0.55f) * 0.7f
+        else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); r.stepL = max(0f, -b - 0.55f) * 0.7f; r.stepR = max(0f, b - 0.55f) * 0.7f; paw(sd, 0, b > -0.55f); paw(sd, 1, b < 0.55f)
             r.ox = 0.58f; r.oy = 0.60f + 0.05f * b; r.oz = 0.14f }
         r.headTilt = 4f * sin(clock * 1.1f + sd)
     }
     private fun party(r: Rig, t: Float, sd: Int) {
         r.yaw = -sd * FACE * (1f - sstep(0.1f, 0.6f, t)); val u = (t / 0.56f) % 1f; r.y = 0.46f * 4f * u * (1f - u); r.squashTo = if (u < 0.12f || u > 0.9f) 0.80f else 1.10f; r.tuck = 0.7f * sin(PI.toFloat() * u); r.mood = Mood.LAUGH
-        r.hy = 1.05f; r.oy = 1.05f; r.hx = 0.46f; r.ox = 0.46f; r.ha = 12f * sin(t * 12f); r.hout = 26f; r.quick = 24f; if ((t / 0.56f).toInt() % 3 == 2) r.spin = 360f * sstep(0.05f, 0.95f, u); r.gazeX = 0f
+        r.hy = 1.05f; r.oy = 1.05f; r.hx = 0.46f; r.ox = 0.46f; r.ha = 12f * sin(t * 12f); r.hout = 26f; r.quick = 24f; if ((t / 0.56f).toInt() % 3 == 2) r.spin = 360f * sstep(0.05f, 0.95f, u); r.gazeX = 0f; paw(sd, 0, u < 0.12f, 1.25f)
         r.x += (0f - r.x) * sstep(0.2f, 1.4f, t) * 0.55f; r.z += 0.35f * sstep(0.2f, 1.4f, t)
     }
     /** Il s'envole en riant, rebondit deux fois et finit dans les coussins, au fond. */
@@ -284,8 +293,8 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         r.mood = Mood.LAUGH; r.hy = 0.95f; r.oy = 0.95f; r.hx = 0.6f; r.ox = 0.6f; r.quick = 20f; r.armed = t < 0.25f; r.gazeX = 0f
         if (t < seg[3]) { val i = if (t < seg[1]) 0 else if (t < seg[2]) 1 else 2; val u = (t - seg[i]) / (seg[i + 1] - seg[i]); val k = t / seg[3]
             r.x = x0 + (x1 - x0) * k + sd * 0.55f * sin(PI.toFloat() * k); r.z = z1 * k; r.y = hs[i] * 4f * u * (1f - u) + 0.12f * k; r.flip = -(360f * (i + u)); r.squashTo = if (u < 0.12f) 0.62f else 1.14f; r.tuck = 1f; r.yaw = -sd * 30f
-            if (i > bounce - 0 && i > 0) { bounce = i; snd("vv_jump", 0.6f, 0.9f + 0.2f * i); snd("br_squeeze", 0.35f, 1f + 0.2f * i); puffs(r.x, 0.1f, r.z, 10, 1.2f); r.squash.v = 0.55f }
-        } else { if (bounce < 3) { bounce = 3; snd("vv_thud", 0.6f, 1.2f); puffs(x1, 0.3f, z1, 14, 1.4f); r.squash.v = 0.5f }
+            if (i > bounce - 0 && i > 0) { bounce = i; snd("vv_jump", 0.6f, 0.9f + 0.2f * i); snd("br_squeeze", 0.35f, 1f + 0.2f * i); kind(sd).let { k -> ArenaSound.say { outside(it, sd, i, k) } }; puffs(r.x, 0.1f, r.z, 10, 1.2f); r.squash.v = 0.55f }
+        } else { if (bounce < 3) { bounce = 3; snd("vv_thud", 0.6f, 1.2f); kind(sd).let { k -> ArenaSound.say { outside(it, sd, 3, k) } }; puffs(x1, 0.3f, z1, 14, 1.4f); r.squash.v = 0.5f }
             val q = t - seg[3]; r.x = x1; r.z = z1; r.y = 0.12f + 0.10f * abs(sin(q * 6f)); r.yaw = 0f; r.tuck = 0.9f; r.spread = 0.06f; r.leanTo = -8f; r.rollTo = 9f * sin(q * 6f); r.squashTo = 0.92f + 0.06f * sin(q * 24f); if (q > 1.1f) { r.oy = 1.05f; r.ox = 0.52f + 0.08f * sin(q * 13f); r.mood = if (sin(q * 1.8f) > -0.2f) Mood.LAUGH else Mood.GLAD } }
     }
 

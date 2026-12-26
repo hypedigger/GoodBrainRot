@@ -40,7 +40,7 @@ internal class JellySound(private val context: Context, private val scope: Corou
     init {
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) synchronized(ready) { ready.add(id) } }
         cries = JELLY_KEYS.map { k -> try { context.assets.openFd("sounds/$k.ogg").use { pool.load(it, 1) } } catch (_: Exception) { 0 } }
-        Sfx.prefer("mn_create", "mn_home", "gz_combo", "gz_splat", "gz_done", "gz_gold", "mn_boom_games", "mn_recog")
+        if (JELLY_SOUNDS_NEW) Sfx.prefer(JellySfx.PREFIX) else Sfx.prefer("mn_create", "mn_home", "gz_combo", "gz_splat", "gz_done", "gz_gold", "mn_boom_games", "mn_recog")
     }
 
     /** Le cri de l'animal, 1,2 s au plus, en s'éteignant doucement. */
@@ -57,7 +57,16 @@ internal class JellySound(private val context: Context, private val scope: Corou
 
     private fun bloup(rate: Float, vol: Float) { Sfx.play("mn_create_${1 + Random.nextInt(4)}", vol, rate * (0.96f + Random.nextFloat() * 0.08f)) }
 
+    private val ear = JellyEar { key, volume, rate, priority -> JellySfx.play(key, volume, rate, priority) }
+    private val born = SystemClock.uptimeMillis()
+
     fun play(e: JEvent) {
+        if (JELLY_SOUNDS_NEW) {
+            ear.hear(e, (SystemClock.uptimeMillis() - born) / 1000f)
+            // (les vrais cris restent ceux d'avant, aux mêmes moments)
+            when (e.type) { JEvent.BURST -> if (e.b in 0..6) cry(e.b, 0.42f, 1600L); JEvent.GOAL_DONE -> cry(e.b, 0.8f, 0L); JEvent.POKE -> cry(e.a, 0.6f, 500L) }
+            return
+        }
         when (e.type) {
             JEvent.GRAB -> bloup(1.25f, 0.45f)
             JEvent.SWAP -> Sfx.play("gz_swish_2", 0.30f, 1.3f)
