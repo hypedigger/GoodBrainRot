@@ -156,6 +156,8 @@ internal class DinoPose {
     var yaw = 0f; var lean = 0f; var scale = 1f
     /** Ce qu'il fixe, dans le monde ; sa gueule (0 entrouverte, 1 grande ouverte) ; ses paupières ; de combien il baisse la tête et tend le cou. */
     val at = floatArrayOf(0f, 1f, 0f); var maw = 0f; var lids = 0f; var low = 0.5f; var reach = 0f
+    /** Il se retourne franchement vers sa proie : 1, les deux yeux droit sur elle. */
+    var stare = 0f
     private var trim = 0f; private var hy = 0f; private var hx = 0f; private var blinkAt = 2f; private var blink = 0f; private var sink = 0f; private var jaw = 0f
     /** Vrai l'instant où un pied touche terre : 1 à gauche, -1 à droite. */
     var step = 0; private set
@@ -167,7 +169,7 @@ internal class DinoPose {
         time += dt; val old = phase; phase += stride; step = 0; val a = Math.floorMod(((old + 0.9f) / PIF).toInt(), 2); val b = Math.floorMod(((phase + 0.9f) / PIF).toInt(), 2); if (a != b) step = if (b == 0) 1 else -1
         val s = sn(phase); val c = cs(phase); val k = pace.coerceIn(0f, 1.2f); val breath = sn(time * 1.6f)
         // le tronc : il s'écrase à chaque appui et bascule d'une hanche à l'autre
-        val tip = 0.02f + 0.07f * low + 0.035f * k * sn(2f * phase); r(RunDino.HIPS, tip, 0.09f * k * s, 0.05f * k * c); r(RunDino.CHEST, 0.02f + 0.03f * k * sn(2f * phase + 0.8f) + 0.012f * breath, -0.13f * k * s, -0.04f * k * c)
+        val tip = 0.02f + 0.07f * low + 0.035f * k * sn(2f * phase); r(RunDino.HIPS, tip, 0.09f * k * s, 0.05f * k * c); r(RunDino.CHEST, 0.02f + 0.03f * k * sn(2f * phase + 0.8f) + 0.012f * breath, -0.13f * k * s + hy * 0.10f * stare, -0.04f * k * c)
         for (q in 0..1) { val t = if (q == 0) RunDino.THIGH_L else RunDino.THIGH_R; val ph = phase + q * PIF; val f = sn(ph); val lift = max(0f, cs(ph)); val th = 0.02f - (0.58f * f + 0.20f * lift) * k; val sh = (0.92f * lift * lift + 0.16f * max(0f, -f)) * k; val ft = (0.34f * f * (1f - lift) - 0.62f * lift * lift - 0.10f) * k; r(t, th); r(t + 1, sh); r(t + 2, ft)
             // les doigts restent à plat tant que le pied porte, puis se replient
             r(t + 3, lerp(-(tip + th + sh + ft), 0.75f, lift * lift * k.coerceAtMost(1f)))
@@ -175,11 +177,11 @@ internal class DinoPose {
         // la queue contrebalance la tête
         for (i in 0..2) r(RunDino.TAIL + i, -tip * 0.5f + (0.035f * sn(2f * phase - 0.8f * i)) * k + 0.015f, -0.14f * k * sn(phase - 0.7f * i) - hy * 0.10f + 0.05f * sn(time * 1.1f - i), 0f)
         // le regard part de la base du cou ; le cou et la tête se partagent le chemin, les yeux finissent
-        val ang = PIF - yaw; val dx = at[0] - x; val dz = at[2] - z; val lx = (cs(ang) * dx - sn(ang) * dz) / scale; val lz = (sn(ang) * dx + cs(ang) * dz) / scale - 1.9f; val dy = (at[1] - y) / scale - 4.1f + 0.7f * low; val fl = sqrt(lx * lx + lz * lz)
-        val wy = atan2(lx, lz).let { if (abs(it) > 2.7f) 2.2f * (if (hy < 0f) -1f else 1f) else it }.coerceIn(-2.2f, 2.2f); val wx = (-atan2(dy, max(1.2f, fl))).coerceIn(-0.45f, 0.75f); val e = 1f - exp(-dt * 5f); hy += (wy - hy) * e; hx += (wx - hx) * e; jaw += (maw - jaw) * (1f - exp(-dt * (if (maw < jaw) 26f else 11f)))
+        val ang = PIF - yaw; val dx = at[0] - x; val dz = at[2] - z; val lx = (cs(ang) * dx - sn(ang) * dz) / scale; val lz = (sn(ang) * dx + cs(ang) * dz) / scale - 1.9f; val dy = (at[1] - y) / scale - 4.1f + 0.7f * low; val fl = sqrt(lx * lx + lz * lz); val turn = 2.2f + 0.50f * stare
+        val wy = atan2(lx, lz).let { if (abs(it) > 2.7f) turn * (if (hy < 0f) -1f else 1f) else it }.coerceIn(-turn, turn); val wx = (-atan2(dy, max(1.2f, fl))).coerceIn(-0.45f, 0.75f); val e = 1f - exp(-dt * 5f); hy += (wy - hy) * e; hx += (wx - hx) * e; jaw += (maw - jaw) * (1f - exp(-dt * (if (maw < jaw) 26f else 11f)))
         val drop = 0.42f * low + 0.30f * reach; val sway = 0.05f * k * sn(2f * phase + 0.4f); r(RunDino.NECK, drop - sway, hy * 0.30f, 0f); r(RunDino.NAPE, drop * 0.55f - 0.10f * jaw, hy * 0.33f, 0f); r(RunDino.HEAD, trim - drop * 1.55f - tip + sway * 0.7f - 0.16f * jaw + 0.015f * breath, hy * 0.36f, -hy * 0.10f + 0.03f * sn(time * 0.9f))
         r(RunDino.JAW, -0.11f + 0.035f * breath + 0.02f * k * sn(2f * phase + 1f) + 0.62f * jaw); r(RunDino.TONGUE, 0.05f * sn(2f * phase + 2f) * k - 0.12f * jaw)
-        blinkAt -= dt; if (blinkAt < 0f) { blink += dt / 0.16f; if (blink >= 1f) { blink = 0f; blinkAt = 3f + 4f * Haze.hash((time * 60f).toInt(), 1, 2) } }; val cl = max(lids, if (blink > 0f) sn(blink * PIF) else 0f); val lid = -0.13f + 1.16f * cl; r(RunDino.LID_L, lid); r(RunDino.LID_R, lid)
+        blinkAt -= dt; if (blinkAt < 0f) { blink += dt / 0.16f; if (blink >= 1f) { blink = 0f; blinkAt = 3f + 4f * Haze.hash((time * 60f).toInt(), 1, 2) } }; val cl = max(lids, if (blink > 0f) sn(blink * PIF) else 0f); val lid = RunFear.frown + (1.03f - RunFear.frown) * cl; r(RunDino.LID_L, lid); r(RunDino.LID_R, lid)
         build(); look()
         // la tête tournée, les inclinaisons du cou ne s'ajoutent plus : on mesure où pointe le museau et on le ramène vers sa proie
         val h = RunDino.HEAD * 16; val up = (world[h + 9] / scale).coerceIn(-1f, 1f); trim = (trim + (up + sn(hx.coerceIn(-0.12f, 0.6f)) - 0.35f * jaw) * (1f - exp(-dt * 7f))).coerceIn(-0.9f, 1.2f)

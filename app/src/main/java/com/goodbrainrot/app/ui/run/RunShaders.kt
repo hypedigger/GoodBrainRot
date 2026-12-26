@@ -151,7 +151,7 @@ out vec3 vP; out vec3 vN; out vec3 vO; out vec3 vNo; out vec4 vC; out float vPl;
 void main() { mat4 B = bones(); mat3 R = mat3(B); vec3 p = (B * vec4(aP, 1.0)).xyz; vP = p; vN = R * aN.xyz; vO = aP; vNo = aD.xyz; vC = aC; vPl = aN.w; vR = R; vK = floor(aD.w * 127.0 + 0.5); gl_Position = uVp * vec4(p, 1.0); }
 """
     fun dinoFs(soft: Boolean, fine: Boolean, near: Int) = HEAD + defs(soft, fine, near) + AIR + LIGHT + """
-in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vNo; in vec4 vC; in float vPl; in mat3 vR; flat in float vK; uniform sampler2DArray uTex; uniform vec4 uLook; out vec4 o;
+in vec3 vP; in vec3 vN; in vec3 vO; in vec3 vNo; in vec4 vC; in float vPl; in mat3 vR; flat in float vK; uniform sampler2DArray uTex; uniform vec4 uLook; uniform float uGlow; out vec4 o;
 /** Une balafre de a à b, vue de côté : 1 au milieu. */
 float scar(vec2 p, vec2 a, vec2 b, float w) { vec2 d = b - a; float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0); return smoothstep(w * (1.0 - 0.7 * abs(2.0 * t - 1.0)), 0.0, length(p - a - d * t)); }
 void main() {
@@ -161,7 +161,7 @@ void main() {
     float fib = 0.5 + 0.5 * sin(an * 34.0 + 3.0 * sin(an * 7.0)); vec3 iris = mix(vec3(0.95, 0.50, 0.07), vec3(0.46, 0.13, 0.015), smoothstep(0.16, 0.74, r)) * (0.72 + 0.40 * fib);
     float slit = length(vec2(p.x / 0.135, p.y / 0.60)); float pup = smoothstep(1.12, 0.90, slit) * side; iris = mix(iris, vec3(1.25, 0.72, 0.16), smoothstep(1.9, 1.05, slit) * 0.55);
     vec3 col = mix(vec3(0.10, 0.045, 0.02), iris, smoothstep(0.82, 0.70, r) * side); col = mix(col, vec3(0.004, 0.003, 0.003), pup);
-    light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif * 0.55 + vec3(0.42, 0.35, 0.26)); c *= 1.0 - 0.60 * smoothstep(0.15, 0.62, q.y); vec2 h1 = q.xy - vec2(-0.24, 0.26); c += vec3(1.0, 0.84, 0.58) * smoothstep(0.13, 0.06, length(h1)) * 1.3 * side + sp * 0.30; o = leave(fog(c, vP), 1.0); return; }
+    light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif * 0.55 + vec3(0.42, 0.35, 0.26) * uGlow); c *= 1.0 - 0.60 * smoothstep(0.15, 0.62, q.y); vec2 h1 = q.xy - vec2(-0.24, 0.26); c += vec3(1.0, 0.84, 0.58) * smoothstep(0.13, 0.06, length(h1)) * 1.3 * side + sp * 0.30; o = leave(fog(c, vP), 1.0); return; }
   if (vK > 5.5) { // dents, griffes, cornes : de l'os mat, strié dans la longueur
     float st = texture(uTex, vec3(vO.xz * 2.7 + vO.y * 0.4, 7.0)).r; light(vP, g, g, v, vC.a, 0.34, 0.35, dif, sp); vec3 c = base * dif * (0.62 + 0.62 * st) + sp * 0.035 + uSkyC * pow(1.0 - nv, 3.0) * 0.25 * vC.a * base; o = leave(fog(c, vP), 1.0); return; }
   if (vK > 3.5) { // la gueule : humide, sombre vers le fond
