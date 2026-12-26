@@ -48,6 +48,11 @@ class AliveTest {
         assertEquals(0, a.drawing[480 * d.w + 455] ushr 24)
     }
 
+    @Test fun `an eye whose pupil melts into its circle is still the other eye`() {
+        val d = figure(eyes = false); for (x in listOf(455f, 625f)) d.ring(x, 480f, 56f); d.dot(455f, 480f, 17f, BLUE); d.dot(610f, 505f, 20f, BLUE)
+        val p = d.puppet()!!; val e = EyeFinder.find(p.cut, p.bones); assertEquals(2, e.size); assertTrue(e.all { it.drawn }); assertTrue(e[0].pr > 0f); assertEquals(0f, e[1].pr, 0f); assertEquals(625f, e[1].x, 10f); assertTrue("${e[1].rx}", e[1].rx in 56f..84f)
+    }
+
     @Test fun `paper eyes are stuck on the empty circles the child drew`() {
         val d = figure(eyes = false); for (x in listOf(455f, 625f)) d.ring(x, 480f, 46f); val p = d.puppet()!!
         assertTrue(EyeFinder.find(p.cut, p.bones).isEmpty()); val e = EyeFinder.rings(p.cut, p.bones)

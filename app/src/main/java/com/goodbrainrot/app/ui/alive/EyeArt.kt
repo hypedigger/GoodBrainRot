@@ -61,6 +61,7 @@ internal class EyeArt(val drawing: IntArray, val atlas: IntArray) {
                     ring[a * 4] += q / 12f; ring[a * 4 + 1] += q * (c shr 16 and 255) / 12f; ring[a * 4 + 2] += q * (c shr 8 and 255) / 12f; ring[a * 4 + 3] += q * (c and 255) / 12f } }
             // la couleur la plus courante autour l'emporte sur un trait qui passe par là
             for (j in 0..3) { val v = FloatArray(n) { ring[it * 4 + j] }.sorted(); all[j] = (v[n / 2] + v[n / 2 - 4] + v[n / 2 + 4]) / 3f }
+            if ((0 until n).count { ring[it * 4] < 0.08f } > n / 4) all.fill(0f)          // du papier nu autour : du papier nu dessous
             // un trait tout proche (l'autre œil, le bord du visage) ne bave pas dans le trou
             for (a in 0 until n) if (abs(ring[a * 4] - all[0]) + (1..3).sumOf { abs(ring[a * 4 + it] - all[it]).toDouble() } / 255 > 0.30) for (j in 0..3) ring[a * 4 + j] = all[j]
             for (y in max(0, (e.y - gy).toInt())..min(h - 1, (e.y + gy).toInt())) for (x in max(0, (e.x - gx).toInt())..min(w - 1, (e.x + gx).toInt())) {

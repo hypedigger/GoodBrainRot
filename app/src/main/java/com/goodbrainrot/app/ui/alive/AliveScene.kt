@@ -213,7 +213,7 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE); GLES20.glDepthMask(false)
         c.paper.eyes(gen) { i ->
             val e = l.eyes[i]; val dot = e.drawn && e.pr <= 0f; val r = min(e.rx, e.ry)
-            GLES20.glUniform4f(y.u("uEyeA"), i.toFloat(), l.open, 1f, (if (dot) 0.20f else 3.6f / e.ry).coerceIn(0.05f, 0.22f))
+            GLES20.glUniform4f(y.u("uEyeA"), i.toFloat(), l.open, 1f, (if (dot && e.ry < 40f) 0.20f else 3.6f / e.ry).coerceIn(0.05f, 0.22f))
             if (dot) GLES20.glUniform4f(y.u("uEyeB"), 0f, 0f, 0f, 0f)
             else { val roam = max(0f, r * 0.80f - e.pr); val dx = e.px - e.x; val dy = e.py - e.y
                 GLES20.glUniform4f(y.u("uEyeB"), (dx * 0.35f + l.gazeX * roam) / (e.rx * EyeArt.GLOBE), (dy * 0.35f - l.gazeY * roam) / (e.ry * EyeArt.GLOBE), e.pr * EyeArt.PUPIL / (e.rx * EyeArt.GLOBE), e.pr * EyeArt.PUPIL / (e.ry * EyeArt.GLOBE)) }
