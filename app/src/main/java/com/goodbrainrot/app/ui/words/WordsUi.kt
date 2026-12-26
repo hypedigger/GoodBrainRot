@@ -115,7 +115,7 @@ internal fun WordsHudLayer(l: WordsLayout, hud: WordsHud, onHint: () -> Unit, on
     val dens = LocalDensity.current; val u = l.u; fun dp(px: Float): Dp = with(dens) { px.toDp() }
     Box(Modifier.fillMaxSize()) {
         // en haut : le score, la fournée et son avancement ; la place du bouton retour reste libre
-        val barW = if (l.wide) l.tray.x - l.l - 74f * l.d else l.w - l.l - l.r - 74f * l.d
+        val barW = if (l.wide) (l.hero.cx - l.hero.h * 0.42f - l.l - 74f * l.d).coerceAtLeast(150f * u * l.d) else l.w - l.l - l.r - 74f * l.d
         Row(Modifier.offset(dp(l.l) + 64.dp, dp(l.t) + 8.dp).width(dp(barW)).height((46f * u).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Label("${counted(hud.score)}", 29f * u, color = Color(0xFFFFF6E4), shadow = true)
             Column(Modifier.weight(1f).widthIn(max = 260.dp * u), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -163,7 +163,7 @@ private class Speech(val tip: Float) : androidx.compose.ui.graphics.Shape {
             else {
                 val ok = hud.worth > 0; val s by animateFloatAsState(if (ok) 1f else 0.94f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "word"); val what = stringResource(R.string.words_eat)
                 Row(Modifier.graphicsLayer { scaleX = s; scaleY = s }.shadow(if (ok) 6.dp else 2.dp, RoundedCornerShape(20.dp)).background(if (ok) Cream else Color(0xE0E9D3B4), RoundedCornerShape(20.dp)).then(if (ok) Modifier.semantics { contentDescription = what }.clickable(role = Role.Button, onClick = onEat) else Modifier).padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    QuizText(hud.word, maxSp = 27f * u, minSp = 11f, modifier = Modifier.weight(1f, fill = false), color = if (ok) WordsInk else Color(0xFF8A6A50))
+                    Label(hud.word, 27f * u * min(1f, 6.5f / hud.word.length), color = if (ok) WordsInk else Color(0xFF8A6A50))
                     if (ok) Label("+${hud.worth}", 19f * u, color = if (hud.craved) Hot else Sub)
                 }
             }
