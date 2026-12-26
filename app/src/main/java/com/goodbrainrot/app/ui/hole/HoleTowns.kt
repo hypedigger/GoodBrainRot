@@ -87,6 +87,7 @@ internal class CastleTown(seed: Int) : HoleTown(
         for (i in 0 until 2) { val b = a + PI_F + (if (i == 0) 0.6f else -0.6f) + f(-0.2f, 0.2f); put("tent", castleX + cos(b) * 9.4f, castleZ + sin(b) * 9.4f, 0f, 0.8f, 0.3f) }
         houses(3, "church", 1.1f, 0.72f, 1); houses(33, "shop bighouse house shop", 1.0f, 0.93f, 5)
         for (i in 0 until 2) { val b = f() * TWO_PI; put("fountain", castleX + cos(b) * 12.8f, castleZ + sin(b) * 12.8f, 0f, 0.85f, 0.3f) }
+        val clear: Ground = { x, z -> lawn(x, z) && soil(x, z) < -1.6f }; atLeast("fountain", 4, 0.85f, clear)      // (tôt, tant qu'il y a la place)
         // les fleurs du départ, en rangs dans leur terre
         val earth: Ground = { x, z -> soil(x, z) > 0.12f }; val kinds = "tulip daisy sunflower".split(' ').shuffled(rnd)
         for ((i, b) in beds.withIndex()) if (b[3] == 0f) { for (j in 0..1) ring(kinds[i % 3], b[0], b[1], 0.45f + 0.62f * j, 4 + 5 * j, ok = earth) } else for (j in 0..2) for (k in 0..3) put(kinds[i % 3], b[0] + (k - 1.5f) * b[2] * 0.52f, b[1] + (j - 1) * b[3] * 0.62f, 0f, ok = earth)

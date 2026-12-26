@@ -28,13 +28,15 @@ class HoleSimTest {
     }
 
     @Test fun everyPlaceCanBeFinishedAtEverySkill() {
+        val counts = IntArray(HoleTown.COUNT)
         for (t in 0 until HoleTown.COUNT) for (skill in floatArrayOf(1f, 0.6f, 0.3f)) for (seed in 1..4) {
             val t0 = System.nanoTime(); val p = play(t, skill, seed); val ms = (System.nanoTime() - t0) / 1e6
             println("place $t skill $skill: ${p.time.toInt()} s, ${p.eaten} eaten, ${p.quests} counts, score ${p.sim.score.points}, ${p.sim.score.rare.count { it }} rares, steps ${p.levels.map { it.toInt() }}, ${"%.2f".format(ms / (p.time / DT))} ms/step")
             assertTrue("place $t skill $skill not finished", p.done); assertTrue("place $t skill $skill: ${p.time} s", p.time in 50f..260f)
-            assertEquals(7, p.levels.size); assertTrue(p.sim.world(p.sim.finalIndex).not()); if (skill > 0.5f) assertTrue("counts", p.quests >= 1)
+            assertEquals(7, p.levels.size); assertTrue(p.sim.world(p.sim.finalIndex).not()); if (skill > 0.5f) counts[t] += p.quests
             for (i in 0 until p.sim.o.n) for (k in 0..3) assertTrue(p.sim.q[i * 4 + k].isFinite())
         }
+        println("counts by place, 8 games: ${counts.toList()}"); assertTrue("counts ${counts.toList()}", counts.all { it >= 8 })      // (une partie peut n'en offrir aucune, pas un lieu)
     }
 
     /** La course : deux minutes pile, monument avalé ou non, et l'adresse se voit au score. */
