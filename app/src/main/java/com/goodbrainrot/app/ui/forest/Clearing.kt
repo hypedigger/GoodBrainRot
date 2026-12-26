@@ -102,11 +102,7 @@ internal class Clearing(private val b: MB) {
                 if (u < 0.62f) { val a = 1.5708f - side * 1.5708f * (r.nextFloat() * 1.12f - 0.12f); val rr = foot + 0.14f + 0.46f * r.nextFloat(); x = cos(a) * rr; y = top + sin(a) * rr } else { x = side * (foot + 0.08f + 0.50f * r.nextFloat()); y = top - 1.5f * r.nextFloat().pow(1.6f) + 0.1f }
                 m.push(); m.translate(x, y, zz + 0.30f + 0.09f * r.nextFloat()); m.rotate(150f + 60f * r.nextFloat(), 0f, 0f, 1f); m.rotate(-(18f + 40f * r.nextFloat()), 1f, 0f, 0f); m.paintMix(deep, lite, r.nextFloat()); val l = 0.10f + 0.07f * r.nextFloat(); m.leaflet(l, l * 0.46f, 0.3f, 0.35f); m.pop() } }
         return m.build() }
-    fun lanterns() { if (lamp != null) return; arch = gate(MB()); val m = MB(); val paper = rgb(0xF08A34)
-        m.wild(SMOOTH, 0.05f, 0.60f) { m.turned(floatArrayOf(-0.27f, -0.25f, -0.12f, 0.06f, 0.23f, 0.27f), floatArrayOf(0.085f, 0.115f, 0.172f, 0.190f, 0.130f, 0.085f), 24, 30) { _, v -> val rib = abs(((v * 15f) % 1f) - 0.5f) * 2f; val c = 1f - abs(v - 0.45f) * 1.25f; m.paintMix(rgb(0xC2541C), paper, sstep(0f, 0.8f, c)); m.paint(floatArrayOf(m.cr, m.cg, m.cb), 0.62f + 0.40f * sstep(0.02f, 0.30f, 1f - rib) + 0.25f * c) } }
-        m.wild(WOOD, 0.10f) { m.paint(rgb(0x5A3524)); for (y in floatArrayOf(-0.275f, 0.275f)) m.pebble(0f, y, 0f, 0.098f, 0.020f, 0.098f, 8, 28, 3f); m.rope(floatArrayOf(0f, 0.28f, 0f, 0f, 2f, 0f, 0f, 6f, 0f), 0.008f, 0.008f, 6, 2) }
-        m.wild(CLOTH, 0f) { m.paint(rgb(0xB0442C)); m.pebble(0f, -0.32f, 0f, 0.018f, 0.022f, 0.018f, 8, 10); for (k in 0 until 7) { val a = k * TAU / 7f; m.rope(floatArrayOf(0f, -0.33f, 0f, 0.014f * cos(a), -0.40f, 0.014f * sin(a), 0.016f * cos(a), -0.50f, 0.016f * sin(a)), 0.006f, 0.004f, 5, 2) } }
-        lamp = m.build() }
+    fun lanterns() { if (lamp != null) return; arch = gate(MB()); val m = MB(); m.lantern(); lamp = m.build() }
     private val hang = listOf(floatArrayOf(-1.42f, 2.62f, -2.2f, 1f), floatArrayOf(1.62f, 2.80f, -2.6f, 1.05f), floatArrayOf(-2.45f, 2.15f, -3.9f, 0.9f), floatArrayOf(2.75f, 2.05f, -4.2f, 0.9f), floatArrayOf(-3.9f, 2.7f, -3.2f, 1f), floatArrayOf(4.1f, 2.6f, -3.0f, 1f)); private val lm = FloatArray(16)
 
     /** Seulement les bois : les fougères du fond et les troncs, autour d'un autre sol. */
@@ -125,4 +121,11 @@ internal class Clearing(private val b: MB) {
         val w = arch; if (dusk && w != null) { val it = g.put(w, id, 0f, false, false); it.twoSided = true; it.kind = 5f }
         g.put(ground, id, 0f, false, false).kind = if (dusk) 6.2f else 6f
     }
+}
+
+/** Une lanterne de papier plissé, son pompon et sa corde, longue de [cord] ; son milieu est à l'origine. */
+internal fun MB.lantern(paper: FloatArray = rgb(0xF08A34), deep: FloatArray = rgb(0xC2541C), cord: Float = 6f) { val m = this
+    m.wild(SMOOTH, 0.05f, 0.60f) { m.turned(floatArrayOf(-0.27f, -0.25f, -0.12f, 0.06f, 0.23f, 0.27f), floatArrayOf(0.085f, 0.115f, 0.172f, 0.190f, 0.130f, 0.085f), 24, 30) { _, v -> val rib = abs(((v * 15f) % 1f) - 0.5f) * 2f; val c = 1f - abs(v - 0.45f) * 1.25f; m.paintMix(deep, paper, sstep(0f, 0.8f, c)); m.paint(floatArrayOf(m.cr, m.cg, m.cb), 0.62f + 0.40f * sstep(0.02f, 0.30f, 1f - rib) + 0.25f * c) } }
+    m.wild(WOOD, 0.10f) { m.paint(rgb(0x5A3524)); for (y in floatArrayOf(-0.275f, 0.275f)) m.pebble(0f, y, 0f, 0.098f, 0.020f, 0.098f, 8, 28, 3f); m.rope(floatArrayOf(0f, 0.28f, 0f, 0f, cord / 3f, 0f, 0f, cord, 0f), 0.008f, 0.008f, 6, 2) }
+    m.wild(CLOTH, 0f) { m.paint(rgb(0xB0442C)); m.pebble(0f, -0.32f, 0f, 0.018f, 0.022f, 0.018f, 8, 10); for (k in 0 until 7) { val a = k * TAU / 7f; m.rope(floatArrayOf(0f, -0.33f, 0f, 0.014f * cos(a), -0.40f, 0.014f * sin(a), 0.016f * cos(a), -0.50f, 0.016f * sin(a)), 0.006f, 0.004f, 5, 2) } }
 }
