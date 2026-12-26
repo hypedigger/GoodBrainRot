@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.3.1 — 2026-12-26
+- **Turbo Bateau :** l'écran de chargement pouvait rester bloqué en changeant de circuit. C'est corrigé.
+
 ## 9.3 — 2026-12-26
 - **Turbo Bateau, deux circuits de plus :** les gorges et les glaces rejoignent le lagon. Trois nouveaux bateaux courent contre toi, et les trois premiers montent sur un podium, au bout du quai.
 - **L'arène des copains :** Yétou le yéti entre en scène, avec un pouvoir à lui, la boule de neige qui change l'autre en bonhomme de neige. Les chapeaux ne sont plus coupés dans les menus.
