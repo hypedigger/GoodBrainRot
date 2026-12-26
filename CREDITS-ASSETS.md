@@ -464,16 +464,16 @@ The recordings come from the FSD50K dataset (Fonseca et al.), which names each o
 | [382649](https://freesound.org/s/382649/) | bbrocer | Splashes In A Bathtub.wav | `fr_all_splashbig` |
 | [390583](https://freesound.org/s/390583/) | jos1964 | pasostapete2.wav | `fr_all_yarn` |
 | [397236](https://freesound.org/s/397236/) | black_trillium | Horse Snort.wav | `fr_tig_chuff`, `fr_tri_voice` |
-| [398944](https://freesound.org/s/398944/) | carroll27 | 151920_carroll27_exhale_mono.aif | `fr_pup_yawn`, `fr_dra_puff`, `fr_dra_yawn` |
+| [398944](https://freesound.org/s/398944/) | carroll27 | 151920_carroll27_exhale_mono.aif | `fr_pup_yawn`, `fr_dra_puff`, `fr_dra_yawn`, `fr_all_snore` |
 | [399663](https://freesound.org/s/399663/) | SoundsForHim | Knock on door #1.MP3 | `fr_all_crateknock` |
 | [399664](https://freesound.org/s/399664/) | SoundsForHim | Knock on door #3.MP3 | `fr_all_crateknock` |
+| [401825](https://freesound.org/s/401825/) | jochen1988 | CatPurr.wav | `fr_all_snore` |
 | [405114](https://freesound.org/s/405114/) | monte32 | WoodType_1_Footstep_Sneakers.wav | `fr_all_stepshoe` |
 | [406643](https://freesound.org/s/406643/) | tlcolbe | Blowing Out Candle_harsh.wav | `fr_dra_puff` |
 | [406645](https://freesound.org/s/406645/) | tlcolbe | Blowing Out Candle_bigger breath.wav | `fr_dra_puff` |
 | [406648](https://freesound.org/s/406648/) | tlcolbe | Blowing Out Candle_more airy.wav | `fr_dra_puff` |
 | [406665](https://freesound.org/s/406665/) | tlcolbe | Head dunk into bathtub_big water splash.wav | `fr_all_splashbig` |
 | [406668](https://freesound.org/s/406668/) | tlcolbe | Head dunk into bathtub_medium water splash.wav | `fr_all_splash` |
-| [406814](https://freesound.org/s/406814/) | ruthdt98 | dog snoring.wav | `fr_all_snore` |
 | [415107](https://freesound.org/s/415107/) | steffcaffrey | catwhirr.wav | `fr_dra_happy` |
 | [416642](https://freesound.org/s/416642/) | FunWithSound | Baby Gibberish 22.wav | `fr_ban_hey` |
 | [416659](https://freesound.org/s/416659/) | FunWithSound | Baby Gibberish - Ooh.wav | `fr_ban_oh` |
