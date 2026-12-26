@@ -62,6 +62,8 @@ object Rewards {
      * plafond. À durée égale, un quiz rapporte toujours nettement plus.
      */
     fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Une enquête résolue : [alone] phrases lues sans aide (4 à 6 minutes de lecture). */
+    fun sleuth(alone: Int): Int = 40 + 4 * alone.coerceIn(0, 12)
     /** Turbo Bateau : une course à quatre, finie à la place [place] (1 à 4), et les étoiles de mer cueillies ; autant qu'une course de Vroum au mieux. */
     fun boat(place: Int, stars: Int): Int = 46 + 14 * (4 - place.coerceIn(1, 4)) + (stars / 2).coerceIn(0, 22)
     /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */

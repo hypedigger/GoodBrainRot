@@ -121,30 +121,38 @@ private fun lapText(sec: Float, hundredths: Boolean): String {
     else String.format(Locale.US, "%d:%02d.%d", m, s, (cs / 10) % 10)
 }
 
+/** Podium : les pouces encore sur les commandes ne le passent pas par mégarde (s). */
+private const val TAP_AFTER = 0.8f
 /** L'allure choisie en dernier (0 à 2) et, pour chacune, le niveau des adversaires, ajusté après chaque course de cet enfant. */
 private const val PACE_KEY = "boat_pace"
+private const val COURSE_KEY = "boat_course"
 private fun levelKey(pace: Int) = "boat_level_$pace"
 private fun levelOf(pace: Int) = com.goodbrainrot.app.data.ChildData.int(levelKey(pace), BoatRace.PACE_START[pace]).coerceIn(BoatRace.PACE_LOW[pace], BoatRace.PACE_HIGH[pace])
 
 @Composable
 fun BoatScreen(onBack: () -> Unit) {
-    // le lagon (tracé, relief, géométrie) se prépare hors du fil principal : l'écran s'ouvre tout de suite
+    // le circuit (tracé, relief, géométrie) se prépare hors du fil principal : l'écran s'ouvre tout de suite
     var world by remember { mutableStateOf<BoatWorld?>(null) }
-    LaunchedEffect(Unit) {
-        BoatTuning.loadControls()
-        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(BoatCourses.LAGOON); BoatRenderer.prewarm(BoatCourses.LAGOON); BoatWorld(BoatRace()).also { it.waiting = true } }
+    var course by remember { mutableIntStateOf(com.goodbrainrot.app.data.ChildData.int(COURSE_KEY, 0).coerceIn(0, BoatCourses.ALL.lastIndex)) }
+    LaunchedEffect(course) {
+        // changer de circuit : la vue 3D s'arrête d'abord, rien ne doit lire le tracé pendant qu'il change
+        if (world != null) { world = null; repeat(3) { withFrameNanos { } } }
+        BoatTuning.loadControls(); val c = BoatCourses.ALL[course]
+        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(c); BoatRenderer.prewarm(c); BoatWorld(BoatRace()).also { it.waiting = true } }
     }
+    // le podium déjà passé d'une tape ne revient plus de la visite : on va droit à la fiche
+    val seen = remember { mutableStateOf(false) }
     val w = world
     if (w == null) {
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
         Box(Modifier.fillMaxSize()) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
         }
-    } else BoatGame(w, onBack)
+    } else androidx.compose.runtime.key(w) { BoatGame(w, course, { course = it; com.goodbrainrot.app.data.ChildData.put(COURSE_KEY to it) }, seen, onBack) }
 }
 
 @Composable
-private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
+private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, seen: androidx.compose.runtime.MutableState<Boolean>, onBack: () -> Unit) {
     val context = LocalContext.current
     val renderer = remember { BoatRenderer(world) }
     val glView = remember { BoatGlView(context, renderer) }
@@ -201,13 +209,17 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     var item by remember { mutableIntStateOf(0) }
     var rolling by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<BoatDone?>(null) }
+    // le podium : la fiche attend dans [ready] ; un voile d'écume couvre le changement de vue
+    var ready by remember { mutableStateOf<BoatDone?>(null) }
+    var podium by remember { mutableStateOf(false) }
+    var veil by remember { mutableStateOf(false) }
     var pace by remember { mutableIntStateOf(com.goodbrainrot.app.data.ChildData.int(PACE_KEY, 0).coerceIn(0, 2)) }
     var picking by remember { mutableStateOf(true) }
     // état des commandes tactiles (dessin des appuis)
     val padSide = remember { mutableIntStateOf(0) }
     val driftHeld = remember { mutableStateOf(false) }
     LaunchedEffect(world) {
-        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var wonAt = 0f; var starSum = 0; var paid = false
+        var token = world.lapToken; var tenth = -1; var t0 = 0L; var infoAt = 0f; var st = -1; var wonAt = 0f; var starSum = 0; var paid = false; var podAt = 0f; var felt = 0
         while (true) {
             val now = withFrameNanos { it }
             if (t0 == 0L) t0 = now
@@ -220,7 +232,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             gone = world.startLeft <= 0f; lit = BoatRace.lamps(world.startLeft); lampsShown = race.time < 0.9f
             item = race.me.item; rolling = race.me.itemWait > 0f
             // ([paid] : « Rejouer » efface l'arrivée avant que la course ne reparte, elle ne doit pas être payée deux fois)
-            if (race.result == 0) { if (done != null) done = null; wonAt = 0f; paid = false }
+            if (race.result == 0) { if (done != null) done = null; if (ready != null) ready = null; podium = false; veil = false; wonAt = 0f; paid = false }
             else if (!paid) {
                 if (wonAt == 0f) { wonAt = t; com.goodbrainrot.app.audio.Haptics.party(if (race.result == 1) 2 else 1) }
                 // le temps de voir la ligne passer, puis l'arrivée ; le pilote automatique ne gagne ni pièces ni records
@@ -233,9 +245,21 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
                         com.goodbrainrot.app.Settings.addCoins(coins)
                         com.goodbrainrot.app.data.ChildData.put(levelKey(pace) to BoatRace.nextLevel(race.level, race.result, race.gap, pace))
                     }
-                    done = BoatDone(race.result, centis, best, com.goodbrainrot.app.data.HighScores.boatTimes(id), coins)
+                    val card = BoatDone(race.result, centis, best, com.goodbrainrot.app.data.HighScores.boatTimes(id), coins)
+                    if (seen.value) done = card else { ready = card; veil = true; podAt = t }
                 }
             }
+            if (ready != null) {
+                if (!podium && t - podAt > 0.26f) { podium = true; world.podiumRequested = true; popUntil = 0f }
+                if (veil && t - podAt > 0.38f) veil = false
+                if (world.podium.t >= BoatPodium.DUR) { done = ready; ready = null }
+            }
+            // (la fête se sent aussi dans la main : quand le bateau de l'enfant se pose, puis au bouquet)
+            if (podium) {
+                val pt = world.podium.t; val at = world.podium.landing(world.podium.child)
+                if (felt < 1 && pt >= at) { felt = 1; com.goodbrainrot.app.audio.Haptics.medium() }
+                if (felt < 2 && pt >= BoatPodium.CHEER) { felt = 2; com.goodbrainrot.app.audio.Haptics.party(if (race.result == 1) 2 else 1) }
+            } else felt = 0
 
             if (world.stars != st) { st = world.stars; starCount = st; starText = "$st/$starTotal" }
             if (world.lapToken != token) {
@@ -263,7 +287,7 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
     // une course neuve, à l'allure choisie
     val again = {
         com.goodbrainrot.app.data.ChildData.put(PACE_KEY to pace); race.level = levelOf(pace)
-        world.input = 0; world.inputDrift = false; done = null; picking = false; world.resetRequested = true; world.waiting = false
+        world.input = 0; world.inputDrift = false; done = null; ready = null; podium = false; veil = false; picking = false; world.resetRequested = true; world.waiting = false
     }
     LaunchedEffect(pause.open) { world.input = 0; world.inputDrift = false }
     androidx.activity.compose.BackHandler(enabled = panel) { panel = false }
@@ -291,12 +315,14 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
         // que la jauge de turbo, posée au bas de la zone libre, passe sous sa coque au lieu de la couvrir
         // (sans panneau, la caméra de poursuite garde le bas du bateau vers [BOAT_BOTTOM] de la hauteur de l'écran).
         val gaugeTop = (gaugePad + GAUGE_H + 10.dp) * big
+        // (rien de la course ne reste à l'écran pendant le podium)
+        val racing = done == null && !podium
         SideEffect {
             renderer.shiftX = -(freeEnd / maxWidth)
             renderer.shiftY = if (freeBottom > 0.dp) maxOf(
                 (freeBottom / maxHeight) * 1.2f,
                 2f * ((freeBottom - maxHeight * (1f - BOAT_BOTTOM) + gaugeTop) / maxHeight)
-            ) else if (!landscape) maxOf(0f, 2f * ((gaugeTop - maxHeight * (1f - BOAT_BOTTOM)) / maxHeight)) else 0f
+            ) else if (!landscape && !podium) maxOf(0f, 2f * ((gaugeTop - maxHeight * (1f - BOAT_BOTTOM)) / maxHeight)) else 0f
         }
 
         Box(
@@ -377,27 +403,27 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density * big, density.fontScale)) {
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
                 if (hint && !pad && !picking) SideHints(pulse)
-                if (done == null && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap && done == null && !picking && (landscape || !lampsShown)) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (racing && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
+                if (minimap && racing && !picking && (landscape || !lampsShown)) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
                 ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
-                if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
-                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 92.dp).graphicsLayer { if (!landscape) { scaleX = 0.85f; scaleY = 0.85f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) } })
-                if (done == null && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (racing && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
+                if (lampsShown && racing && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 92.dp).graphicsLayer { if (!landscape) { scaleX = 0.85f; scaleY = 0.85f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) } })
+                if (racing && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
                     StarPill(starText, starDesc)
-                } else if (done == null) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                } else if (racing) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.height(6.dp))
                     StarPill(starText, starDesc)
                 }
                 // --- commandes : croix en bas à droite, Glisser en bas à gauche (les anciens schémas dirigent par moitiés d'écran)
-                if (done == null && !picking) ItemButton(item, rolling, pulse, Modifier.align(Alignment.BottomStart).padding(start = itemX(landscape, pad), bottom = itemY(landscape, pad)))
-                if (pad && done == null && !picking) {
+                if (racing && !picking) ItemButton(item, rolling, pulse, Modifier.align(Alignment.BottomStart).padding(start = itemX(landscape, pad), bottom = itemY(landscape, pad)))
+                if (pad && racing && !picking) {
                     DPad(padSide, pulse, hint, Modifier.align(Alignment.BottomEnd).padding(end = PAD_END, bottom = PAD_BOTTOM).size(PAD_W, PAD_H))
                     DriftButton(
                         stringResource(R.string.boat_btn_drift), stringResource(R.string.boat_btn_drift_desc), DRIFT_D, driftHeld, charge,
@@ -407,10 +433,19 @@ private fun BoatGame(world: BoatWorld, onBack: () -> Unit) {
             }
             }
 
+            androidx.compose.animation.AnimatedVisibility(veil, enter = fadeIn(androidx.compose.animation.core.tween(220)), exit = fadeOut(androidx.compose.animation.core.tween(420))) {
+                Box(Modifier.bleed().fillMaxSize().background(Color(0xFFF2F7F5)))
+            }
+            if (ready != null) {
+                val skip = stringResource(R.string.boat_podium_skip)
+                Box(Modifier.fillMaxSize().semantics { contentDescription = skip }.pointerInput(Unit) {
+                    awaitEachGesture { awaitFirstDown().consume(); if (podium && ready != null && world.podium.t > TAP_AFTER) { seen.value = true; veil = false; done = ready; ready = null } }
+                })
+            }
             if (done == null) BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
-            if (picking) BoatPaces(pace, landscape) { pace = it; again() }
+            if (picking) BoatPaces(pace, course, onCourse, landscape) { pace = it; again() }
             done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
-            if (!panel && done == null) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
+            if (!panel && racing) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
                 val shape = if (landscape) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
@@ -567,10 +602,15 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                 // les terres et les hauts-fonds, en tout petit : une image de 144 × 144 calculée une fois d'après la carte du relief
                 val ln = 144
                 val px = IntArray(ln * ln)
+                // les couleurs de la berge du circuit : herbe et sable du lagon, grès des gorges, neige des glaces
+                val look = BoatTrack.course.look; val lagoon = BoatTrack.course === BoatCourses.LAGOON
+                fun ink(v: FloatArray, k: Float): Int = (0xCC shl 24) or ((v[0] * k * 255f).toInt().coerceIn(0, 255) shl 16) or ((v[1] * k * 255f).toInt().coerceIn(0, 255) shl 8) or (v[2] * k * 255f).toInt().coerceIn(0, 255)
+                val inLand = if (lagoon) 0xCC74B878.toInt() else if (BoatTrack.course.inland) ink(look.rock, 1.12f) else ink(look.grass, 0.94f)
+                val beach = if (lagoon) 0xCCEFDDA8.toInt() else if (BoatTrack.course.inland) ink(look.sand, 1.12f) else ink(look.bank, 1f)
                 for (j in 0 until ln) for (q in 0 until ln) {
                     val wx = maxX - ((q + 0.5f) / ln * size.width - ox) / k; val wz = maxZ - ((j + 0.5f) / ln * size.height - oy) / k
                     val h = BoatTrack.groundAt(wx, wz)
-                    px[j * ln + q] = if (h > 0.95f) 0xCC74B878.toInt() else if (h > 0f) 0xCCEFDDA8.toInt()
+                    px[j * ln + q] = if (h > 0.95f) inLand else if (h > 0f) beach
                         else if (h > -0.8f && BoatTrack.edgeAt(wx, wz) < 9f) 0x6648D6CB else 0
                 }
                 val land = android.graphics.Bitmap.createBitmap(px, ln, ln, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
