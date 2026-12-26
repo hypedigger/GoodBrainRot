@@ -6,6 +6,7 @@ import com.goodbrainrot.app.ui.jump.JumpSound
 import com.goodbrainrot.app.ui.marble.MarbleMix
 import com.goodbrainrot.app.ui.sling.SlingMix
 import com.goodbrainrot.app.ui.toss.TossSound
+import com.goodbrainrot.app.ui.trail.TRAIL_SOUNDS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -13,7 +14,7 @@ import org.junit.Test
 class SoundBanksTest {
     /** Un jeu dont la banque changerait de préfixe ne la chargerait plus à son ouverture. */
     @Test fun everyLazyBankIsTheOneItsGameAsksFor() {
-        val games = setOf(JumpSound.PREFIX, ArenaMix.PREFIX, SlingMix.PREFIX, TossSound.PREFIX, JellySfx.PREFIX, MarbleMix.PREFIX, BodySfx.PREFIX)
+        val games = setOf(JumpSound.PREFIX, ArenaMix.PREFIX, SlingMix.PREFIX, TossSound.PREFIX, JellySfx.PREFIX, MarbleMix.PREFIX, BodySfx.PREFIX, TRAIL_SOUNDS)
         assertEquals(games, SoundBanks.LAZY.toSet())
     }
 

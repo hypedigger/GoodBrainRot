@@ -23,7 +23,7 @@ internal class StepsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Steps>(st, i) {
     override fun enter() { st.say(if (back) Line.BACK else Line.STEPS) }
     override fun down(x: Float, y: Float): Boolean {
         if (opened) return false; val p = (0 until n).minByOrNull { st.gap(x, y, x(it), 0.1f, z(it)) }!!; if (st.gap(x, y, x(p), 0.1f, z(p)) > 62f) return false; st.name("${z.order[p]}")
-        if (p == k) { hit[p] = 0f; fx = tx; fz = tz; tx = x(p); tz = z(p); hop = 0f; k++; misses = Misses(st); st.cue(Noise.CLICK); if (k == n) win() } else if (p > k) { bad[p] = 0f; st.cue(Noise.PEEP); misses.miss("${z.order[k]}") }
+        if (p == k) { hit[p] = 0f; fx = tx; fz = tz; tx = x(p); tz = z(p); hop = 0f; k++; misses = Misses(st); st.cue(if (case.decor == Decor.POND) Noise.PAD else Noise.CLICK); if (k == n) win() } else if (p > k) { bad[p] = 0f; st.cue(Noise.PEEP); misses.miss("${z.order[k]}") }
         return false
     }
     override fun next(): Gesture? = if (opened) null else st.tap(x(k), 0.1f, z(k))

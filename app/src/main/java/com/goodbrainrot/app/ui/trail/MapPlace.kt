@@ -25,7 +25,7 @@ internal class MapPlace(st: TrailStage, i: Int) : Mech<Puzzle.Map>(st, i) {
     private fun spell() = st.name(z.cols[z.col], "${z.row}")
     override fun down(x: Float, y: Float): Boolean {
         if (opened) return false; if (st.gap(x, y, noteX, noteY, noteZ) < 58f) { spell(); wait = 0f; return false }
-        val q = (0 until c * rw).minByOrNull { st.gap(x, y, px(it), py(it), pz(it)) }!!; if (st.gap(x, y, px(q), py(q), pz(q)) > 64f) return false; wait = 0f; st.name(z.cols[q % c], "${q / c + 1}"); if (hit[q] >= 0f || dig < 0.8f) return false; hit[q] = 0f; last = q; dig = 0f; st.cue(Noise.THUD, 0.6f)
+        val q = (0 until c * rw).minByOrNull { st.gap(x, y, px(it), py(it), pz(it)) }!!; if (st.gap(x, y, px(q), py(q), pz(q)) > 64f) return false; wait = 0f; st.name(z.cols[q % c], "${q / c + 1}"); if (hit[q] >= 0f || dig < 0.8f) return false; hit[q] = 0f; last = q; dig = 0f; st.cue(if (wall) Noise.BOOKS else Noise.DIG)
         if (q == (z.row - 1) * c + z.col) win() else { st.cue(Noise.PEEP); if (misses.miss(z.cols[z.col]) == Help.NAME) spell() }; return false
     }
     override fun next(): Gesture? { if (opened || dig < 0.9f) return null; val q = (z.row - 1) * c + z.col; return st.tap(px(q), py(q), pz(q)) }

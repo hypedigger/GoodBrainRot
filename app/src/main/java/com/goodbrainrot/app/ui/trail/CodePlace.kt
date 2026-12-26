@@ -25,7 +25,7 @@ internal class CodePlace(st: TrailStage, i: Int) : Mech<Puzzle.Code>(st, i) {
         return false
     }
     override fun next(): Gesture? = if (k >= n) null else (0 until n).first { home[it] < 0 && z.tiles[it] == "${z.word[k]}" }.let { st.tap(tileX(it), ty, 0.95f) }
-    override fun step(dt: Float) { for (q in 0 until n) { fly[q] += dt; bad[q] += dt }; if (full >= 0f) { full += dt; if (!said && full > 0.9f) { said = true; st.say(Line.WORD); st.cue(Noise.UNLOCK) }; if (full > 3.4f) win() }; after(dt) }
+    override fun step(dt: Float) { for (q in 0 until n) { fly[q] += dt; bad[q] += dt }; if (full >= 0f) { full += dt; if (!said && full > 0.9f) { said = true; st.say(Line.WORD); st.cue(Noise.WORD) }; if (full > 3.4f) win() }; after(dt) }
     override fun draw(s: Shot) {
         st.land { x, z -> abs(x) < 2.6f && z > -0.8f && z < 1.6f }; st.put(Gear.board(n, pitch), 0f, by, 0f); st.put(Gear.trestle, 0f, 0f, 0f, by - 0.62f); st.put(Gear.bench, 0f, ty - 0.20f, 0.95f, 1f).also { st.stretch(it, if (tall) 1f else 1.32f, 1f, 1f) }
         // le billet

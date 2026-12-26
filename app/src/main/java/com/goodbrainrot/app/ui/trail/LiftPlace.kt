@@ -25,7 +25,7 @@ internal class LiftPlace(st: TrailStage, i: Int) : Mech<Puzzle.Lift>(st, i) {
     override fun repeat() { if (!z.written) wait = 3.3f }
     override fun down(x: Float, y: Float): Boolean {
         if (opened) return false; if (z.written && st.gap(x, y, noteX, noteY, 0.4f) < 44f) { st.name("${z.to}"); return false }; val k = (1..f).minByOrNull { st.gap(x, y, bx(it), by(it), 0.3f) }!!; if (st.gap(x, y, bx(k), by(k), 0.3f) > 60f) return false
-        press[k] = 0f; wait = 0f; st.name("$k"); st.cue(Noise.CLICK); if (ask == 0) { ask = k; goal = k.toFloat(); here = 0f; st.cue(Noise.ROPE) }; return false
+        press[k] = 0f; wait = 0f; st.name("$k"); st.cue(Noise.CLICK); if (ask == 0) { ask = k; goal = k.toFloat(); here = 0f; st.cue(Noise.WINCH) }; return false
     }
     override fun next(): Gesture? = if (opened || ask != 0) null else st.tap(bx(z.to), by(z.to), 0.3f)
     override fun step(dt: Float) {

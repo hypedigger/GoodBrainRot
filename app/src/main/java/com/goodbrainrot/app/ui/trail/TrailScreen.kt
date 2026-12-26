@@ -141,7 +141,7 @@ private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState
             val dt = (now - last) / 1e9f; last = now; clock += dt; quiet -= dt; shown = view.renderer.failed || view.renderer.shown; at = stage.at
             if (at in stage.lineup - 1..stage.lineup && friends == null && stage.forest) friends = SuspectsScene(stage) { n -> forestPainting(context, n) }
             friends?.let { s -> if (s.failed) { stage.forest = false; animals = false; friends = null; s.close() } else if (at == stage.lineup && !s.done) animals = true else if (s.done && animals) { parting += dt; if (parting > 0.40f) { parting = 0f; animals = false; stage.go() } } else if (at > stage.lineup) { friends = null; s.close() } }
-            while (true) { val (n, v) = stage.takeNoise() ?: break; noise(n, v); if (n == Noise.CLICK || n == Noise.THUD || n == Noise.UNLOCK) Haptics.tap(context) }
+            while (true) { val (n, v) = stage.takeNoise() ?: break; noise(n, v); if (n in FELT) Haptics.tap(context) }
             // le signe touché se nomme tout de suite ; la phrase attend qu'il soit dit
             stage.takeName(quiet <= 0f)?.let { Tts.speak(it); quiet = 1.1f }
             stage.takeLine()?.let { wait.addLast(it) }
@@ -153,7 +153,7 @@ private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState
     }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
-        GameMusic.playRes(context, R.raw.gz_lofi)
+        Sfx.prefer(TRAIL_SOUNDS, "rl_wood", "rl_metal", "gz_swish"); GameMusic.playRes(context, R.raw.gz_lofi)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME && !animals) view.onResume() }
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); friends?.close(); GameMusic.stop(); Tts.stop(); Shelf.clear() }
     }
@@ -197,10 +197,20 @@ private fun Animals(scene: SuspectsScene, parting: Boolean, cover: (Boolean) -> 
     val veil by animateFloatAsState(if (ready && !parting) 0f else 1f, tween(if (parting) 320 else 450), label = "forest"); if (veil > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Color(0xFF17130E)))
 }
 
-/** Des bruits que l'appli a déjà. Le grincement, le rouleau, l'encre et la vraie cloche sont nouveaux : muets tant qu'ils n'ont pas été écoutés. */
+/** Le jeu au menu : pas avant que ses images soient choisies. */
+internal const val TRAIL_OPEN = false
+/** La banque du jeu (scripts/make_trail_sounds.py). */
+internal const val TRAIL_SOUNDS = "tr_"
+
+/** Ceux que le doigt sent aussi. */
+private val FELT = setOf(Noise.CLICK, Noise.THUD, Noise.UNLOCK, Noise.PAD, Noise.DIG, Noise.BOOKS, Noise.WORD, Noise.CHEST)
+
+/** Les bruits du jeu, et quelques-uns que l'appli a déjà. La porte et le tiroir ([Noise.CREAK]) restent muets en attendant de vrais enregistrements. */
 private fun noise(n: Noise, v: Float) { fun one(name: String, k: Float, lo: Float = 0.94f) { Sfx.play("${name}_${1 + Random.nextInt(3)}", k * v, lo + 0.14f * Random.nextFloat()) }
+    fun own(name: String, k: Float) { Sfx.play(TRAIL_SOUNDS + name, k * v) }
     when (n) { Noise.ROPE -> Sfx.play("gz_swish", 0.18f * v); Noise.THUD -> one("rl_wood", 0.40f, 0.62f); Noise.PAPER -> Sfx.play("gz_swish", 0.28f * v); Noise.RATTLE -> one("rl_metal", 0.22f); Noise.CLICK -> one("rl_wood", 0.26f, 1.15f)
-        Noise.UNLOCK -> one("rl_metal", 0.42f); Noise.LIFT -> one("rl_wood", 0.22f); Noise.PEEP -> SoundEngine.playBubblePopRising(3); Noise.INK, Noise.CREAK, Noise.ROLL, Noise.BELL -> {} } }
+        Noise.UNLOCK -> one("rl_metal", 0.42f); Noise.LIFT -> one("rl_wood", 0.22f); Noise.PEEP -> SoundEngine.playBubblePopRising(3); Noise.INK -> own("ink", 0.8f); Noise.ROLL -> own("yarn", 0.8f); Noise.BELL -> own("bell", 0.7f)
+        Noise.WINCH -> own("winch", 0.7f); Noise.PAD -> own("pad", 0.8f); Noise.DIG -> own("dig", 0.8f); Noise.BOOKS -> own("books", 0.8f); Noise.WORD -> own("word", 0.8f); Noise.CHEST -> own("chest", 0.9f); Noise.CREAK -> {} } }
 
 /** Le passeport du détective : une page, dix places numérotées, un tampon par affaire. Le dernier s'abat sous nos yeux. */
 @Composable

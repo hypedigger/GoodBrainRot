@@ -52,7 +52,7 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
         for (i in 0 until n) turn[i] += (goal[i] - turn[i]) * (1f - exp(-(if (wheel == i) 26f else 13f) * dt)); for (i in seen.indices) if (seen[i] >= 0f) seen[i] += dt; shake += dt
         if (won < 0f && wheel < 0 && (0 until n).all { right(it) } && moved) { win(); st.cue(Noise.UNLOCK) }
         // on a tourné, puis on attend : le coffre tremble, et la première roue à revoir compte une erreur
-        if (won < 0f && still >= 0f && wheel < 0) { still += dt; if (still > 2.6f) { still = -1f; if (p.spots.all { seen[it] >= 0f }) { val i = (0 until n).first { !right(it) }; shake = 0f; st.cue(Noise.RATTLE); misses[i].miss("${p.digits[i]}") } } }
+        if (won < 0f && still >= 0f && wheel < 0) { still += dt; if (still > 2.6f) { still = -1f; if (p.spots.all { seen[it] >= 0f }) { val i = (0 until n).first { !right(it) }; shake = 0f; st.cue(Noise.CHEST); misses[i].miss("${p.digits[i]}") } } }
         after(dt, 1.9f)
     }
     override fun draw(s: Shot) {

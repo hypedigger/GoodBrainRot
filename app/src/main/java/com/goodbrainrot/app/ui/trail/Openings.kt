@@ -42,7 +42,7 @@ internal class WellOpening(st: TrailStage, party: Boolean) : Opening(st, party) 
     private var turn = 0f; private var up = 0f
     override fun look(tall: Boolean) = if (tall) Look(0f, 1.95f, 0f, 20f, 2.1f, 2.45f, 36f, 2.4f) else Look(0f, 1.80f, 0f, 20f, 3.4f, 1.95f, 34f, 2.4f)
     override fun spot() = floatArrayOf(-1.40f, 2.35f, 0f); override val reach = 150f; override val wait = 2.4f; override val leave = 6.2f
-    override fun act() { st.cue(Noise.ROPE) }
+    override fun act() { st.cue(Noise.WINCH) }
     override fun live(dt: Float) { if (done >= 0f) { val a = up; up = ss(0f, 2.0f, done); turn += (up - a) * 14f } }
     override fun draw(s: Shot) {
         st.land { x, z -> hypot(x, z) < 1.35f }; st.put(Things.well, 0f, 0f, 0f); st.put(Things.pool, 0f, 0.62f, 0f, cast = 0f)
@@ -97,6 +97,7 @@ internal class GiggleOpening(st: TrailStage, party: Boolean) : Opening(st, party
     private val lk = FloatArray(16)
     override fun look(tall: Boolean) = if (tall) Look(0f, 1.45f, 0f, 16f, 1.95f, 2.2f, 36f, 2.4f) else Look(0f, 1.12f, 0f, 14f, 3.0f, 1.62f, 34f, 2.4f)
     override fun spot() = floatArrayOf(0f, 0.85f, 0.7f); override val reach = 130f
+    override fun act() { st.cue(Noise.CHEST) }
     override fun draw(s: Shot) {
         st.land { x, z -> hypot(x / 2.2f, z / 1.5f) < 1f }; st.put(Things.dune, 0f, 0f, 0f)
         val beat = if (party) 0f else if (done < 0f) { val c = st.time % 2.6f; TrailStage.wobble(c) } else sn(st.time * 24f) * ss(0f, 0.2f, done) * ss(3.0f, 1.4f, done); val op = if (party) TrailStage.back(ss(0.5f, 1.2f, age)) else if (done < 0f) 0.09f * abs(beat) else (0.17f + 0.03f * beat) * ss(0f, 0.3f, done) * ss(3.4f, 2.9f, done); M4.set(m, 0.02f * beat, 0.22f + 0.03f * abs(beat), 0f, 1f, 0.10f, -0.06f, 0.05f + 0.035f * beat); st.on(m, TrailProps.chest, 0f, 0f, 0f); st.on(m, TrailProps.lid, 0f, TrailProps.CHEST_H, -TrailProps.CHEST_D / 2, 1f, 0f, -1.9f * min(op, 1.1f))
@@ -128,7 +129,7 @@ internal class OakOpening(st: TrailStage, party: Boolean) : Opening(st, party) {
     override fun look(tall: Boolean) = if (party) (if (tall) Look(0f, 1.15f, 0.3f, 24f, 2.15f, 2.3f, 36f, 2.4f) else Look(0f, 0.95f, 0.3f, 22f, 3.2f, 1.75f, 34f, 2.4f)) else if (tall) Look(0f, 2.05f, 0f, 7f, 1.95f, 2.5f, 36f, 2.4f) else Look(-0.4f, 1.70f, 0f, 7f, 3.2f, 1.95f, 34f, 2.4f)
     /** La cloche d'appel, à côté de la porte. */
     override fun spot() = floatArrayOf(lx + 1.42f, 1.55f, 0.3f); override val reach = 130f; override val wait = 2.5f; override val leave = 6.2f
-    override fun act() { st.cue(Noise.BELL); st.cue(Noise.ROPE) }
+    override fun act() { st.cue(Noise.BELL); st.cue(Noise.WINCH) }
     override fun live(dt: Float) { if (done >= 0f) y = 3.05f - 2.35f * ss(0.2f, 1.7f, done) }
     override fun draw(s: Shot) {
         st.land { x, z -> party && abs(x) < 2.1f && z > -0.6f && z < 1.9f || abs(x - lx) < 1.4f && z < 0.4f }; val tx = if (party && !st.tall) -2.3f else lx; val tz = if (party) -1.9f else 0f; st.put(Gear.shaft(0, 5, false), tx, 0f, tz, 1.18f)

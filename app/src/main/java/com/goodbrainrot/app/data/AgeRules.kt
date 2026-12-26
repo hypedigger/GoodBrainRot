@@ -2,6 +2,7 @@ package com.goodbrainrot.app.data
 
 import com.goodbrainrot.app.QuizType
 import com.goodbrainrot.app.ui.Routes
+import com.goodbrainrot.app.ui.trail.TRAIL_OPEN
 
 /**
  * Tranche d'âge d'un profil. [UNSET] = « non précisé » : l'appli se comporte exactement comme avant l'existence de
@@ -141,7 +142,7 @@ object AgeRules {
                 QuizType.JOB to Window(8, 1),
                 QuizType.SOUND to Window(10, 1)
             ),
-            hidden = listOf(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, Routes.HUB_MATHS, Routes.TRAIL, HARD_SONGS),
+            hidden = listOfNotNull(Routes.SHMUP, Routes.QUIZ_FLAG, Routes.HUB_LETTERS, Routes.HUB_MATHS, Routes.TRAIL.takeIf { TRAIL_OPEN }, HARD_SONGS),
             vroumDifficulty = 0,
             arcadeSeconds = 60,                      // deux fois plus long : les étoiles accélèrent deux fois moins vite
             stars = 0.5f to 0.7f,                    // plus doux : trois étoiles dès 7 sur 10
