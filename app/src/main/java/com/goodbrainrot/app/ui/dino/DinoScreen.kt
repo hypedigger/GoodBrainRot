@@ -317,8 +317,8 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
 
             // ---- en bas : choisir son ami, puis les gestes
             if (stage == Stage.SEEK || stage == Stage.AIM) Friends(kind, able, wide, w, h, Modifier.align(Alignment.BottomCenter)) { s, name -> if (s != kind) { kind = s; DinoStory.kind = s; scene.choose(s); Sfx.play("vv_pick1", 0.5f) }; Tts.speak(name) }
-            // les boutons cachent un bout de l'image : la scène se décale d'autant
-            if (FRIENDS_NEW) { val on = stage == Stage.ALIVE || stage == Stage.EGG; val vx = if (on && wide) (btn * 2 + 32.dp) / w else 0f; val vy = if (on && !wide) (btn * 2 + 40.dp - 62.dp) / h else 0f; LaunchedEffect(vx, vy) { scene.veilX = vx; scene.veilY = vy } }
+            // les boutons cachent un bout de l'image, la carte des secrets un autre : la scène se cale entre les deux
+            if (FRIENDS_NEW) { val on = stage == Stage.ALIVE || stage == Stage.EGG; val vx = if (on && wide) (btn * 2 + 32.dp) / w else 0f; val vy = if (on && !wide) ((btn * 2 + 40.dp - 62.dp - 74.dp) / h).coerceAtLeast(0f) else 0f; LaunchedEffect(vx, vy) { scene.veilX = vx; scene.veilY = vy } }
             if (stage == Stage.ALIVE && FRIENDS_NEW) {
                 val gap = if (low) 5.dp else if (wide) 14.dp else if (w < 370.dp) 8.dp else 12.dp
                 val tricks: @Composable () -> Unit = { for ((i, a) in kind.acts.withIndex()) Round(stringResource(a.label(kind)), btn, TRICK[i], 80 + i, { fact = null; scene.play(a); Sfx.play("vv_pick3", 0.35f) }) { trick(a, kind) } }
@@ -353,7 +353,7 @@ private val Species.portrait get() = when (this) { Species.TRI -> R.drawable.din
 private val Species.title get() = when (this) { Species.TRI -> R.string.dino_tri; Species.DIP -> R.string.dino_dip; Species.PUP -> R.string.dino_pup; Species.CAT -> R.string.dino_cat; Species.PEN -> R.string.dino_pen; Species.TIG -> R.string.dino_tig; Species.DRA -> R.string.dino_dra; Species.BAN -> R.string.dino_ban }
 private val Species.food get() = when (this) { Species.TRI, Species.DIP -> R.string.dino_leaf; Species.PUP -> R.string.dino_biscuit; Species.TIG -> R.string.dino_meat; Species.DRA -> R.string.dino_berries; Species.BAN -> R.string.dino_drink; else -> R.string.dino_fish }
 
-/** Qui vient à la maison ? Six portraits : deux rangées de trois, ou une seule quand l'écran est couché. Un point tourne sur celui qu'on prépare encore. */
+/** Qui vient à la maison ? Les portraits en deux rangées, ou une seule quand l'écran est couché. Un point tourne sur celui qu'on prépare encore. */
 @Composable
 private fun Friends(kind: Species, able: Set<Species>, wide: Boolean, w: Dp, h: Dp, modifier: Modifier, onPick: (Species, String) -> Unit) {
     val cols = Species.shown.size.let { if (wide) it else (it + 1) / 2 }; val gap = if (h < 420.dp) 7.dp else 10.dp; val cell = ((w - 20.dp - gap * (cols - 1)) / cols).coerceAtMost(if (h < 420.dp) 92.dp else if (min(w.value, h.value) >= 600f) 150.dp else 112.dp)
@@ -363,9 +363,9 @@ private fun Friends(kind: Species, able: Set<Species>, wide: Boolean, w: Dp, h: 
         for (row in Species.shown.chunked(cols)) Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
             for (s in row) { val on = s == kind; val name = stringResource(s.title)
                 Column(Modifier.width(cell).quizPaper(60 + s.ordinal, 20.dp, color = if (on) Color(0xFFFFEFB0) else Color(0xFFFFFBF2), lift = if (on) 7.dp else 3.dp).then(if (on) Modifier.border(3.dp, Color(0xFFFFB31F), RoundedCornerShape(20.dp)) else Modifier)
-                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(s, name) }.padding(horizontal = 6.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onPick(s, name) }.semantics { contentDescription = name }.padding(horizontal = if (cell < 80.dp) 2.dp else 6.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(contentAlignment = Alignment.Center) { Image(painterResource(s.portrait), null, Modifier.size(art).clip(RoundedCornerShape(14.dp)).alpha(if (on && s !in able) 0.45f else 1f)); if (on && s !in able) Waiting(art * 0.5f) }
-                    QuizText(name, 16f, color = INK) } }
+                    if (cell >= 72.dp) QuizText(name, 16f, color = INK) } }   // trop étroit pour un nom entier : le portrait suffit, et la voix le dit
         }
     }
 }

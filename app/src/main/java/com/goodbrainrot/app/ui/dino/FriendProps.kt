@@ -81,7 +81,7 @@ internal class FriendProps {
             // le poignet : des côtes tricotées, un liseré, et l'intérieur refermé
             val cuff = Field { x, y, z -> val a = kotlin.math.atan2(y - 0.03f, x - 0.02f); val q = sqrt((x - 0.02f) * (x - 0.02f) / 1.32f + (y - 0.03f) * (y - 0.03f) * 1.15f); max(abs(q - 0.128f) - 0.030f - 0.007f * cos(a * 22f), abs(z + 0.350f) - 0.085f) * 0.8f }
             lay(cuff, floatArrayOf(-0.22f, -0.16f, -0.46f, 0.26f, 0.22f, -0.24f), 0.0125f) { _, _, z, _ -> b.paint(if (z < -0.385f) teal else coral, 0.98f) }
-            b.paint(rgb(0x7A3A3A), 0.8f); b.pebble(0.02f, 0.03f, -0.385f, 0.135f, 0.115f, 0.02f, 8, 20, 2f)
+            b.paint(teal, 0.96f); b.pebble(0.02f, 0.03f, -0.412f, 0.150f, 0.126f, 0.050f, 12, 24, 2.2f)
         }
         return b.build().also { b.clear() }
     }
