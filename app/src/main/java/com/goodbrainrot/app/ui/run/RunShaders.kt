@@ -10,7 +10,7 @@ import com.goodbrainrot.app.ui.mascot.MascotShaders
 // d'en bas et combien le lieu est ouvert. Tout est mat, avec du grain ; l'eau rend un vrai reflet.
 // ===========================================================================
 internal object RunShaders {
-    const val GRID = 32; const val CELL = 4f; const val LAMPS = 96; const val BONES = 24
+    const val GRID = 32; const val CELL = 4f; const val LAMPS = 96; const val BONES = 32
     const val HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DShadow;\nprecision highp sampler2DArray;\nprecision highp usampler2D;\nprecision highp sampler3D;\n"
 
     private const val AIR = """
@@ -162,10 +162,13 @@ void main() {
     float slit = length(vec2(p.x / 0.135, p.y / 0.60)); float pup = smoothstep(1.12, 0.90, slit) * side; iris = mix(iris, vec3(1.25, 0.72, 0.16), smoothstep(1.9, 1.05, slit) * 0.55);
     vec3 col = mix(vec3(0.10, 0.045, 0.02), iris, smoothstep(0.82, 0.70, r) * side); col = mix(col, vec3(0.004, 0.003, 0.003), pup);
     light(vP, g, g, v, 0.9, 0.95, 0.45, dif, sp); vec3 c = col * (dif * 0.55 + vec3(0.42, 0.35, 0.26) * uGlow); c *= 1.0 - 0.60 * smoothstep(0.15, 0.62, q.y); vec2 h1 = q.xy - vec2(-0.24, 0.26); c += vec3(1.0, 0.84, 0.58) * smoothstep(0.13, 0.06, length(h1)) * 1.3 * side + sp * 0.30; o = leave(fog(c, vP), 1.0); return; }
+  if (vK > 6.5) { // la langue : une chair mate, au grain fin, juste humide ; le dessous plus sombre
+    vec4 t = texture(uTex, vec3(vO.x * 5.5, vO.z * 5.5, 7.0)); float top = smoothstep(-0.3, 0.5, vNo.y); vec3 n = normalize(g + vR * vec3(t.b - 0.502, 0.0, t.a - 0.502) * 0.45 * top); light(vP, g, n, v, vC.a, 0.42, 0.55, dif, sp);
+    vec3 c = base * dif * mix(0.62, 0.78 + 0.42 * t.r, top) + min(sp, vec3(0.9)) * 0.055 * (0.5 + t.r); o = leave(fog(c, vP), 1.0); return; }
   if (vK > 5.5) { // dents, griffes, cornes : de l'os mat, strié dans la longueur
     float st = texture(uTex, vec3(vO.xz * 2.7 + vO.y * 0.4, 7.0)).r; light(vP, g, g, v, vC.a, 0.34, 0.35, dif, sp); vec3 c = base * dif * (0.62 + 0.62 * st) + sp * 0.035 + uSkyC * pow(1.0 - nv, 3.0) * 0.25 * vC.a * base; o = leave(fog(c, vP), 1.0); return; }
   if (vK > 3.5) { // la gueule : humide, sombre vers le fond
-    float deep = smoothstep(3.0, 4.3, vO.z); float tg = smoothstep(0.10, 0.16, base.r); vec4 t = mix(texture(uTex, vec3(vO.xz * 1.9, 7.0)), vec4(0.62, 0.6, 0.502, 0.502), tg * 0.85); vec3 n = normalize(g + vec3(t.b - 0.502 - tg * 0.5 * exp(-pow(vO.x * 34.0, 2.0)) * sign(vO.x), 0.0, t.a - 0.502) * 0.7); light(vP, g, n, v, vC.a, 0.55, 0.40, dif, sp); vec3 c = base * dif * (0.35 + 0.75 * deep) * (0.7 + 0.5 * t.r) + sp * 0.07 * deep; o = leave(fog(c, vP), 1.0); return; }
+    float deep = smoothstep(3.0, 4.3, vO.z); vec4 t = texture(uTex, vec3(vO.xz * 1.9, 7.0)); vec3 n = normalize(g + vec3(t.b - 0.502, 0.0, t.a - 0.502) * 0.7); light(vP, g, n, v, vC.a, 0.55, 0.40, dif, sp); vec3 c = base * dif * (0.35 + 0.75 * deep) * (0.7 + 0.5 * t.r) + sp * 0.07 * deep; o = leave(fog(c, vP), 1.0); return; }
   // la peau : des écailles rugueuses, plus grosses et plus relevées sur le dos, posées sans étirement dans les trois plans
   vec3 w = abs(vNo); w = w * w * w * w; w /= w.x + w.y + w.z; float hd = smoothstep(2.0, 2.7, vO.z) * smoothstep(3.0, 3.7, vO.y); float f = mix(0.78, 1.25, hd); vec4 tx = texture(uTex, vec3(vO.zy * f, 7.0)); vec4 ty = texture(uTex, vec3(vO.xz * f, 7.0)); vec4 tz = texture(uTex, vec3(vO.xy * f, 7.0)); vec4 t = tx * w.x + ty * w.y + tz * w.z;
   vec2 sx = tx.ba - 0.502; vec2 sy = ty.ba - 0.502; vec2 sz = tz.ba - 0.502; vec3 dn = vec3(0.0, sx.y, sx.x) * w.x + vec3(sy.x, 0.0, sy.y) * w.y + vec3(sz.x, sz.y, 0.0) * w.z;
