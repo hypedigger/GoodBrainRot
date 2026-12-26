@@ -67,7 +67,9 @@ class BoatPodiumTest {
         for (c in BoatCourses.ALL) for (place in 1..4) for (aspect in listOf(0.75f, 0.625f, 0.56f, 0.45f)) {
             BoatTrack.ensure(c); val p = BoatPodium(); p.start(place, intArrayOf(2, 3, 1)); while (p.t < 6f) p.step(dt, 40f + p.t, aspect)
             assertEquals(BoatPodium.TALL, p.plan); val who = "${c.id}, place $place, $aspect"
-            // un bateau fait quatre mètres : son milieu à deux mètres du bord au moins
+            // le quatrième aussi : étrave et poupe dans l'image
+            for (e in listOf(-2f, 2f)) { val (sx, sy) = seen(p, p.x[3] + kotlin.math.sin(p.yaw[3]) * e, p.y[3], p.z[3] + kotlin.math.cos(p.yaw[3]) * e, aspect); assertTrue("$who : le quatrième entier ($sx, $sy)", abs(sx) < 1f && abs(sy) < 1f) }
+            // les marches, sur presque toute la longueur d'un bateau
             for (k in 0 until 3) for (e in listOf(-1.75f, 1.75f)) assertTrue("$who : la marche ${k + 1} entière", abs(seen(p, p.wx(p.plan.stepX[k] + e, p.plan.stepZ[k]), p.y[k], p.wz(p.plan.stepX[k] + e, p.plan.stepZ[k]), aspect).first) < 1f)
             val quay = seen(p, p.wx(0f, p.plan.halfZ), 0f, p.wz(0f, p.plan.halfZ), aspect).second; val flag = seen(p, p.wx(0f, p.plan.poles[4]), p.plan.poles[5], p.wz(0f, p.plan.poles[4]), aspect).second
             assertTrue("$who : haut d'un tiers de l'image au moins ($quay..$flag)", flag - quay > 0.66f && flag < 0.98f); assertTrue("$who : pas la moitié d'eau ($quay)", quay < -0.15f)
