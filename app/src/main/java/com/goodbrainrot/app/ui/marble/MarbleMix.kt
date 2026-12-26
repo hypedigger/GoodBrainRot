@@ -39,7 +39,7 @@ internal class MarbleEar {
  * plein, pas dix roulements, et l'ensemble garde le même niveau. La vitesse règle la hauteur et la force ; les chocs se font plus
  * légers quand ils se bousculent, pour que chaque lame et chaque cloche reste claire. Sons : scripts/make_marble_sounds.py (« ma_… »).
  */
-internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 0.86f) {
+internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFIX, out, rnd, 0.95f) {
     companion object {
         const val PREFIX = "ma_"
         /** Gamme de do majeur (demi-tons), et les quatre hauteurs enregistrées. */
@@ -49,9 +49,9 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
         /** Force d'un choc (0..1) selon la vitesse d'arrivée. */
         fun force(v: Float) = min(1f, max(0f, v - 0.5f) / 7.5f).pow(0.7f)
         /** Niveau du roulement d'une bille (0..1) : rien à l'arrêt, plein vers 7. */
-        fun rolling(v: Float) = min(1f, max(0f, v - 0.25f) / 6.5f).pow(0.75f)
+        fun rolling(v: Float) = min(1f, max(0f, v - 0.25f) / 6.5f).pow(0.62f)
         /** Tout ce qui roule ne dépasse jamais ce niveau. */
-        const val ROLL = 0.62f
+        const val ROLL = 0.92f
     }
     private val loops = MarbleEar.Track.entries.associateWith { Follow(0.045f, 0.09f) }
     private val sum = FloatArray(MarbleEar.Track.entries.size); private val pitch = FloatArray(sum.size)
@@ -83,7 +83,7 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
     fun event(now: Long, e: Event, p: Part?) {
         val f = force(e.force); val r = 1.07f - 0.13f * f                                 // une frappe légère sonne plus petit, donc un peu plus haut
         when (e.ev) {
-            Ev.NOTE -> if (e.a in 0..7) note(now, p == Part.BELL, e.a, if (p == Part.CHIMES) 0.55f + 0.25f * f else 0.66f + 0.30f * f)
+            Ev.NOTE -> if (e.a in 0..7) note(now, p == Part.BELL, e.a, if (p == Part.CHIMES) 0.74f + 0.24f * f else 0.80f + 0.20f * f)
             Ev.ROLL_HIT -> when {
                 e.a == 2 -> if (gap("clink", now, 45, f)) knock(now, pick("clink", 5), 0.24f + 0.62f * f, r)
                 e.a == 1 -> if (gap("pile", now, 80, f)) knock(now, pick("pile", 4), 0.22f + 0.40f * f, r)
@@ -111,7 +111,7 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
             else -> {}
         }
     }
-    private fun note(now: Long, bell: Boolean, a: Int, v: Float) { val (z, r) = zone(a); side = !side; shot(now, "${if (bell) "bell" else "bar"}_${z + 1}${if (side) 'a' else 'b'}", v, r, P_BIG) }
+    private fun note(now: Long, bell: Boolean, a: Int, v: Float) { val (z, r) = zone(a); side = !side; shot(now, "${if (bell) "bell" else "bar"}_${z + 1}${if (side) 'a' else 'b'}", v / (1f + 0.10f * busy), r, P_BIG); busy += 0.7f }
 
     // ------------------------------------------------------------------ construire
     fun pick(now: Long) { shot(now, pick("pick", 3), 0.62f, near()) }
