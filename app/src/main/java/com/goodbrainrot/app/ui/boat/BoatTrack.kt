@@ -84,6 +84,9 @@ internal object BoatTrack {
     lateinit var rockMap: FloatArray; private set
     /** Cases couvertes par une paroi dessinée à part : le sol y plonge sous l'eau au lieu de la traverser. */
     lateinit var wallMap: BooleanArray; private set
+    private var nearMap = IntArray(0)
+    /** Vrai si la rive la plus proche est une paroi de gorges (dessinée à part), faux devant une plage. */
+    fun cliffNear(x: Float, z: Float): Boolean { val c = cellAt(x, z); if (c < 0) return false; val i = nearMap[c]; val k = kind[if (lateral(x, z, i) < 0f) 0 else 1]; val w = (5f / STEP).toInt() + 1; return k[i] == CANYON && k[(i + w) % n] == CANYON && k[(i - w + n) % n] == CANYON }
     fun walled(x: Float, z: Float): Boolean { val c = cellAt(x, z); return c >= 0 && wallMap[c] }
     lateinit var coralMap: FloatArray; private set
     lateinit var mudMap: FloatArray; private set
@@ -230,7 +233,7 @@ internal object BoatTrack {
         mapX0 = cx - mapSize / 2f; mapZ0 = cz - mapSize / 2f
         val cell = mapSize / MAP_N
         dist = FloatArray(MAP_N * MAP_N)
-        val near = IntArray(MAP_N * MAP_N)
+        val near = IntArray(MAP_N * MAP_N); nearMap = near
         // distance au tracé : chaque échantillon « tamponne » son voisinage (bien plus rapide que la force brute)
         val rad = (DIST_MAX / cell).toInt() + 1
         // (un échantillon sur trois suffit : 1,5 m d'écart, erreur de quelques centimètres ; distances au carré, racine à la fin)
