@@ -55,11 +55,22 @@ class BoatPodiumTest {
                 // au bouquet, les trois marches tiennent dans l'image, même debout sur un écran étroit
                 if (abs(p.t - BoatPodium.CHEER) < 0.02f) for (i in 0 until 3) assertTrue("$who : la marche ${i + 1} à l'image", abs(seen(p, p.x[i], p.y[i], p.z[i], aspect).first) < 0.98f)
                 if (p.t > BoatPodium.CHEER + 0.1f) for (i in 0 until 4) {
-                    if (i < 3) assertTrue("$who : sur sa marche", p.y[i] >= BoatPodium.TOP[i] && p.y[i] < BoatPodium.TOP[i] + 1.4f && abs(p.lz(p.x[i], p.z[i])) < 1f)
+                    if (i < 3) assertTrue("$who : sur sa marche", p.y[i] >= p.plan.top[i] && p.y[i] < p.plan.top[i] + 1.4f && abs(p.lz(p.x[i], p.z[i]) - p.plan.stepZ[i]) < 1f)
                     else assertTrue("$who : à flot", p.y[i] < 1.7f && BoatTrack.groundAt(p.x[i], p.z[i]) < 0.1f)
                 }
             }
             if (place < 4) { val (sx, _) = seen(p, p.x[place - 1], p.y[place - 1], p.z[place - 1], aspect); assertTrue("$who : au milieu", abs(sx) < 0.5f) }
+        }
+    }
+
+    @Test fun `debout, le podium remplit l'image et aucun bateau n'est coupe`() {
+        for (c in BoatCourses.ALL) for (place in 1..4) for (aspect in listOf(0.75f, 0.625f, 0.56f, 0.45f)) {
+            BoatTrack.ensure(c); val p = BoatPodium(); p.start(place, intArrayOf(2, 3, 1)); while (p.t < 6f) p.step(dt, 40f + p.t, aspect)
+            assertEquals(BoatPodium.TALL, p.plan); val who = "${c.id}, place $place, $aspect"
+            // un bateau fait quatre mètres : son milieu à deux mètres du bord au moins
+            for (k in 0 until 3) for (e in listOf(-1.75f, 1.75f)) assertTrue("$who : la marche ${k + 1} entière", abs(seen(p, p.wx(p.plan.stepX[k] + e, p.plan.stepZ[k]), p.y[k], p.wz(p.plan.stepX[k] + e, p.plan.stepZ[k]), aspect).first) < 1f)
+            val quay = seen(p, p.wx(0f, p.plan.halfZ), 0f, p.wz(0f, p.plan.halfZ), aspect).second; val flag = seen(p, p.wx(0f, p.plan.poles[4]), p.plan.poles[5], p.wz(0f, p.plan.poles[4]), aspect).second
+            assertTrue("$who : haut d'un tiers de l'image au moins ($quay..$flag)", flag - quay > 0.66f && flag < 0.98f); assertTrue("$who : pas la moitié d'eau ($quay)", quay < -0.15f)
         }
     }
 
