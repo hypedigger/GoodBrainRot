@@ -121,12 +121,15 @@ void main() {
         // le reflet : l'enfant et la pièce, à la lumière du monde, sur une vitre qui ondule où passent les mains
         vec2 q = p + n * (0.010 + 0.050 * g); vec2 e = vec2(0.0035, 0.0045); float y = soft(q, e); vec2 c = texture2D(uC, q).ra - 0.502;
         float k = clamp((y - uCell.z) / max(0.15, uCell.w - uCell.z), 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
-        vec3 col = mix(uLo, uHi, k) + vec3(1.402 * c.y, -0.344 * c.x - 0.714 * c.y, 1.772 * c.x) * 0.75;
-        float m = 0.58 + 0.10 * k; vec2 s = smoothstep(vec2(0.0), vec2(0.10, 0.16), v) * smoothstep(vec2(0.0), vec2(0.10, 0.16), 1.0 - v); m *= 0.45 + 0.55 * s.x * s.y;
-        vec3 l = lit * 0.62; float c1 = body * 0.40; o = vec4(clamp(col, 0.0, 1.0) * m * (1.0 - l) + l, m + (1.0 - m) * c1);
+        vec3 col = mix(uLo, uHi, k) + vec3(1.402 * c.y, -0.344 * c.x - 0.714 * c.y, 1.772 * c.x) * 0.50;
+        float m = 0.66 + 0.10 * k; vec2 s = smoothstep(vec2(0.0), vec2(0.10, 0.16), v) * smoothstep(vec2(0.0), vec2(0.10, 0.16), 1.0 - v); m *= 0.45 + 0.55 * s.x * s.y;
+        vec3 l = lit * 0.50; float c1 = body * 0.40; o = vec4(clamp(col, 0.0, 1.0) * m * (1.0 - l) + l, m + (1.0 - m) * c1);
     } else {
         // les mains seules : de la lumière dans l'eau
-        o = vec4(lit * vec3(0.86, 0.78, 0.62) + uHi * smoothstep(0.0, 0.4, g) * 0.06, body * 0.80);
+        float halo = 0.0; for (int i = 0; i < 6; i++) { float an = float(i) * 1.0472 + 0.4; halo += hot(p + vec2(cos(an), sin(an)) * uCell.xy * 4.2); } halo = (halo / 6.0 + g) * 0.5;
+        float heart = smoothstep(0.22, 0.95, halo); float veil = smoothstep(0.0, 0.62, halo); float flow = 0.80 + 0.40 * (f - 0.5);
+        vec3 col = vec3(1.0, 0.66, 0.22) * veil * veil * 0.62 * flow + vec3(1.0, 0.86, 0.52) * heart * 0.50;
+        o = vec4(min(col, 1.0), heart * 0.45 + veil * veil * 0.10);
     }
     gl_FragColor = o * uFx.z;
 }
