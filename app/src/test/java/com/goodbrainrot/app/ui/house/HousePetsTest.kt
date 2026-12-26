@@ -22,14 +22,16 @@ class HousePetsTest {
     @Test fun `they live on their own without jumping, sliding or getting stuck`() {
         for (night in booleanArrayOf(false, true)) {
             val s = house(night = night, seed = if (night) 5 else 7); val rnd = java.util.Random(4); val levels = mapOf(Piece.CAT to HashSet<Int>(), Piece.DOG to HashSet<Int>()); val nests = HashSet<String>(); val wrong = HashMap<String, String>(); val count = java.util.TreeMap<String, Int>()
-            val was = s.pets.all.map { floatArrayOf(it.wx, it.wy, it.wz) }; val still = FloatArray(2); val feet = s.pets.all.map { p -> p.body.feet.map { floatArrayOf(it.x, it.z, if (it.down) 1f else 0f) } }
+            val was = s.pets.all.map { floatArrayOf(it.wx, it.wy, it.wz) }; val still = FloatArray(2); var mixed = 0f; var worst = 0f; val feet = s.pets.all.map { p -> p.body.feet.map { floatArrayOf(it.x, it.z, if (it.down) 1f else 0f) } }
             for (k in 0 until 108000) {
                 if (k % 2400 == 0) s.go(rnd.nextInt(Room.entries.size)); if (k % 700 == 0) s.touch(0.1f + 0.8f * rnd.nextFloat(), 0.3f + 0.4f * rnd.nextFloat())
-                s.update(1f / 60)
+                if (k % 900 == 0) s.update(0f)      // deux images à la même heure
+                s.update(1f / 60); val deep = s.pets.touching(); worst = maxOf(worst, deep); mixed = if (deep > 0.05f) mixed + 1f / 60 else 0f
                 for ((i, p) in s.pets.all.withIndex()) { val q = was[i]
                     fun check(what: String, ok: Boolean) { if (!ok) { val w = "$night ${p.piece} $what"; if (wrong[w] == null) wrong[w] = "first at $k ${p.what} ${p.wx} ${p.wy} ${p.wz} level ${p.level} nest ${p.nest?.piece} "; count[w] = (count[w] ?: 0) + 1 } }
                     val d = sqrt((p.wx - q[0]) * (p.wx - q[0]) + (p.wy - q[1]) * (p.wy - q[1]) + (p.wz - q[2]) * (p.wz - q[2])); check("jumps", d < 0.085f)
                     still[i] = if (d > 0.0005f) 0f else still[i] + 1f / 60; check("stuck", still[i] < 75f)
+                    check("one inside the other", mixed < 0.6f)
                     check("outside", p.wx in -12.6f..10.7f && p.wy in -2.7f..9f && p.wz in -1.15f..1.62f)
                     if (p.walking) { levels.getValue(p.piece) += p.level; if (p.level == HouseTrail.GROUND || p.level == HouseTrail.UP) for (g in HouseTrail.LEVELS[p.level].gates) if (abs(p.wx - g) < 0.10f) check("through the wall $g", p.wz < 1.0f) }
                     if (p.settled) p.nest?.let { nests += "${p.piece} ${it.piece}" }
@@ -37,7 +39,7 @@ class HousePetsTest {
                     for ((n, f) in p.body.feet.withIndex()) { val o = feet[i][n]; if (firm && f.down && o[2] == 1f) check("foot slides", abs(f.x - o[0]) + abs(f.z - o[1]) < 1e-4f); o[0] = f.x; o[1] = f.z; o[2] = if (f.down && firm) 1f else 0f }
                     q[0] = p.wx; q[1] = p.wy; q[2] = p.wz }
             }
-            for ((w, n) in count) println("$w: $n times, ${wrong[w]}"); println("night $night levels $levels nests $nests"); println(s.pets.all.map { it.piece to it.seen })
+            for ((w, n) in count) println("$w: $n times, ${wrong[w]}"); println("deepest touch $worst"); println("night $night levels $levels nests $nests"); println(s.pets.all.map { it.piece to it.seen })
             assertTrue("$wrong", wrong.isEmpty()); assertTrue("$levels", levels.getValue(Piece.DOG).all { it <= HouseTrail.GROUND } && HouseTrail.CELLAR in levels.getValue(Piece.DOG)); assertEquals(setOf(0, 1, 2, 4), levels.getValue(Piece.CAT) - HouseTrail.EAVE)
             assertTrue("$nests", nests.size >= 6); s.draw(NoSink)
         }
