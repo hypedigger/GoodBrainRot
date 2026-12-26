@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -106,6 +107,8 @@ private const val WRONG_MS = 1100L
 private const val RIGHT_MS = 1600L
 /** Après [MISTAKES_BEFORE_HELP] erreurs : une mauvaise case de moins à chaque fois. */
 private const val FADE_EVERY_MS = 1500L
+/** Les quiz dont la question dit déjà le nom : une fois la réponse trouvée, on ne le redit pas. */
+private val NAMED_BY_QUESTION = setOf(QuizType.LETTER, QuizType.NUMBER, QuizType.COLOR, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_MIXED, QuizType.FLAG, QuizType.JOB)
 private const val MISTAKES_BEFORE_HELP = 2
 
 /** Attend la fin de la phrase en cours : au moins [min] ms, au plus [max]. */
@@ -322,8 +325,8 @@ fun QuizScreen(type: QuizType, onBack: () -> Unit, onOpenReward: (String) -> Uni
                     Tts.speak("$k")
                     awaitVoice(380, 1200)
                 }
-            } else if (round.target.display is QuizDisplay.ColorTile) {
-                // une couleur trouvée : le son de réussite suffit, la question vient de la nommer
+            } else if (type in NAMED_BY_QUESTION && !round.target.isAnimal) {
+                // la question vient de nommer la réponse : le son de réussite suffit
                 delay(300)
             } else if (round.target.isAnimal && type != QuizType.MAMA && type != QuizType.SOUND) {
                 // le nom vient d'être annoncé par la question : on ne le redit pas, on laisse l'animal finir son cri
@@ -573,6 +576,9 @@ private fun AnswerGrid(
     }
 }
 
+/** La photo trouvée bondit vers l'enfant : éteint tant que la vidéo n'est pas validée. */
+private const val LEAP = false
+
 /** La lettre, le chiffre ou le nombre se lit déjà sur la case : pas de nom à écrire dessous. */
 internal fun named(type: QuizType) = type != QuizType.LETTER && type != QuizType.NUMBER && type != QuizType.COUNT
 
@@ -608,16 +614,25 @@ private fun AnswerTile(
     val breathe = if (!hint) 1f else rememberInfiniteTransition(label = "hint").animateFloat(
         1f, 1.07f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hint"
     ).value
+    // La photo trouvée bondit vers l'enfant et prend le devant de l'écran ([LEAP] : à montrer en vidéo avant de l'ouvrir)
+    val leap = remember { Animatable(0f) }; var away by remember { mutableStateOf(Offset.Zero) }; var grow by remember { mutableStateOf(1f) }
+    val leaps = target && (item.display is QuizDisplay.AnimalImage || item.display is QuizDisplay.Content || item.display is QuizDisplay.AssetImage) && (LEAP || android.util.Log.isLoggable("QuizLeap", android.util.Log.DEBUG))
+    if (leaps) LaunchedEffect(solved) { if (solved) leap.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 170f)) else leap.snapTo(0f) }
     // Lettres : la case tourne sur elle-même quand on trouve
     val spin = remember { Animatable(0f) }
 
     Box(
         modifier
+            .then(if (!leaps) Modifier else Modifier.onGloballyPositioned {
+                val all = it.findRootCoordinates().size; val me = it.boundsInRoot()
+                away = Offset(all.width / 2f - me.center.x, all.height / 2f - me.center.y)
+                grow = minOf(all.width * 0.84f / it.size.width.coerceAtLeast(1), all.height * 0.74f / it.size.height.coerceAtLeast(1)).coerceIn(1f, 3.2f)
+            })
             .graphicsLayer {
-                val s = scale * breathe * (0.6f + 0.4f * appear.value)
-                scaleX = s; scaleY = s
+                val k = leap.value; val s = scale * breathe * (0.6f + 0.4f * appear.value) * (1f + (grow / 1.10f - 1f).coerceAtLeast(0f) * k)
+                scaleX = s; scaleY = s; translationX = away.x * k; translationY = away.y * k - 60f * density * 4f * k * (1f - k).coerceAtLeast(0f) * 0.35f
                 rotationZ = shake.value
-                rotationY = spin.value; cameraDistance = 14f * density
+                rotationY = spin.value + (if (away.x > 0f) 26f else -26f) * 4f * k * (1f - k); cameraDistance = 14f * density
             }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, enabled = !faded && !tried) {
                 poke++

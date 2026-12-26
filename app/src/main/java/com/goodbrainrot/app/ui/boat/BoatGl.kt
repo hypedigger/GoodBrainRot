@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.boat
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -345,7 +346,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) {
         viewW = max(w, 1); viewH = max(h, 1)
         // échelle de départ : plein écran jusqu'à ~1,6 Mpx, sinon 3/4 (l'adaptation fait le reste)
-        scale = if (viewW.toLong() * viewH > 1_700_000L) 0.75f else 1f
+        scale = if (Quality.light) 0.625f else if (viewW.toLong() * viewH > 1_700_000L && !Quality.fine) 0.75f else 1f
         startScale = scale; skip = true; ups = 0; workAcc = 0f; workN = 0; slowN = 0; fastN = 0
         if (!failed) try { sceneTarget() } catch (e: Throwable) { Log.e(TAG, "target", e); sceneFbo = 0 }
     }
@@ -422,7 +423,7 @@ internal class BoatRenderer(private val world: BoatWorld) : GLSurfaceView.Render
         val slow = slowN >= 6; val fast = fastN == 8
         workAcc = 0f; workN = 0; slowN = 0; fastN = 0
         if (forced > 0f || sceneFbo == 0 || skip) { skip = false; return }
-        if (slow && scale > 0.5f) scale = max(0.5f, scale - 0.125f)
+        if (slow && scale > 0.5f && !Quality.fine) scale = max(0.5f, scale - 0.125f)
         else if (fast && scale < startScale && ups < 2) { scale = min(startScale, scale + 0.125f); ups++ }
         else return
         try { sceneTarget() } catch (e: Throwable) { sceneFbo = 0 }

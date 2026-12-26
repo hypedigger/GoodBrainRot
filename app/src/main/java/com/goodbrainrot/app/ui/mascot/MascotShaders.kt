@@ -79,8 +79,18 @@ uniform vec4 uOcc0; uniform vec4 uOcc1;   // mains : centre, rayon (ombre douce 
 uniform vec4 uTint;                // lumiere de l'endroit : teinte, force
 uniform vec4 uLamp; uniform vec4 uLampC;   // lampe proche : place, portee ; couleur, force
 uniform float uAlpha;
+uniform float uZombie;             // 0 rose, 1 zombie (l'oeuf de Paques de l'accueil)
 
 float aa(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+
+// une couture de a a b : le fil, et les points en travers
+float stitch(vec2 f, vec2 a, vec2 b, float px) {
+  vec2 ba = b - a; float len = length(ba); vec2 u = ba / len; vec2 q = f - a;
+  float t = dot(q, u); float o = abs(q.x * u.y - q.y * u.x + 0.018 * sin(t * 9.0));
+  float cut = aa(max(o - 0.0085, abs(t - len * 0.5) - len * 0.5), px);
+  float k = abs(fract(t / 0.082) - 0.5) * 0.082; float inn = abs(t - len * 0.5) - len * 0.5 + 0.02;
+  return max(cut, aa(max(max(k - 0.0085, o - 0.043), inn), px));
+}
 
 float softbox(vec3 r, vec3 d, vec3 u, vec3 s, vec2 size, float blur) {
   float k = dot(r, d); if (k <= 0.05) return 0.0;
@@ -99,6 +109,11 @@ void main() {
     float hgt = clamp(vW.y / 2.2, 0.0, 1.0);
     alb = mix(vec3(0.985, 0.560, 0.680), vec3(1.0, 0.725, 0.810), smoothstep(0.1, 0.9, hgt));
     deep = vec3(0.90, 0.36, 0.52);
+    if (uZombie > 0.0) {
+      float moss = smoothstep(0.35, 0.95, sin(vP.x * 5.1 + 1.3 * sin(vP.y * 3.7)) * sin(vP.y * 4.3 + 1.7 * sin(vP.z * 3.1 + 0.6)));
+      vec3 zc = mix(vec3(0.42, 0.60, 0.33), vec3(0.66, 0.80, 0.46), smoothstep(0.1, 0.9, hgt)); zc = mix(zc, vec3(0.36, 0.50, 0.34), 0.55 * moss);
+      alb = mix(alb, zc, uZombie); deep = mix(deep, vec3(0.20, 0.34, 0.22), uZombie);
+    }
     metal = 0.0; gloss = 1.0;
     if (uSleeve.w > 0.01) { float s = smoothstep(uSleeve.w + 0.012, uSleeve.w - 0.012, vT); alb = mix(alb, uSleeve.rgb, s); deep = mix(deep, uSleeve.rgb * uSleeve.rgb * 0.75, s); }
     alb = mix(mix(deep, alb, 0.15), alb, occ);
@@ -117,7 +132,7 @@ void main() {
       vec2 q = f - vec2(s * 0.585, -0.115 + 0.03 * uCheek.x);
       float d = length(q * vec2(1.0, 1.06)) - (0.150 + 0.012 * uCheek.x);
       float a = 1.0 - smoothstep(-0.055, 0.02, d);
-      alb = mix(alb, vec3(1.0, 0.42, 0.41), a * (0.62 + 0.25 * uCheek.x));
+      alb = mix(alb, mix(vec3(1.0, 0.42, 0.41), vec3(0.50, 0.40, 0.50), uZombie), a * (0.62 + 0.25 * uCheek.x) * (1.0 - 0.35 * uZombie));
       occ = mix(occ, 1.0, a);
     }
     // bouche
@@ -145,6 +160,13 @@ void main() {
       vec3 mc = mix(inside, ink * 1.25, line * (1.0 - 0.45 * smoothstep(0.1, 0.4, uMouth.x)));
       float a = max(in_, line);
       alb = mix(alb, mc, a); flat_ = max(flat_, a * 0.85); gloss = mix(gloss, 0.10 + 0.5 * tg, a); occ = mix(occ, 1.0, a);
+      // zombie : deux dents de travers, qui depassent meme la bouche fermee
+      if (uZombie > 0.0) {
+        vec2 t1 = q - vec2(-0.062, mid - 0.020); t1 = vec2(t1.x + 0.22 * t1.y, t1.y); vec2 t2 = q - vec2(0.066, mid - 0.034); t2 = vec2(t2.x - 0.16 * t2.y, t2.y);
+        float dt1 = length(max(abs(t1) - vec2(0.014, 0.016), 0.0)) - 0.010; float dt2 = length(max(abs(t2) - vec2(0.018, 0.030), 0.0)) - 0.011;
+        float dz = min(dt1, dt2); float za = aa(dz, px) * uZombie;
+        alb = mix(alb, ink, aa(dz - 0.010, px) * uZombie * 0.8); alb = mix(alb, vec3(0.96, 0.93, 0.70), za); flat_ = mix(flat_, 0.7, za); gloss = mix(gloss, 0.8, za);
+      }
       // la langue tiree : elle sort de la bouche et pend sur le menton
       if (uCheek.z > 0.02) {
         vec2 t0 = vec2(0.012, bot + 0.055); vec2 t1 = vec2(0.030, bot - 0.02 - 0.150 * uCheek.z);
@@ -160,11 +182,11 @@ void main() {
     for (int i = 0; i < 2; i++) {
       float s = i == 0 ? -1.0 : 1.0;
       vec4 e = i == 0 ? uEyeL : uEyeR;
-      vec2 R = vec2(0.176, 0.192);
+      vec2 R = vec2(0.176, 0.192) * (1.0 + uZombie * (i == 0 ? 0.16 : -0.10));
       vec2 q = f - vec2(s * 0.365, 0.215);
       if (abs(q.x) > 0.27 || abs(q.y) > 0.30) continue;
       float x = q.x / R.x;
-      float o = clamp(e.x, 0.0, 1.15);
+      float o = clamp(e.x, 0.0, 1.15) * (i == 0 ? 1.0 : 1.0 - 0.26 * uZombie);
       float cl = 1.0 - min(o, 1.0);
       float mid = (e.y * (0.26 - 0.56 * x * x) - 0.12) * cl;
       float ho = max(o, 0.03);
@@ -179,15 +201,18 @@ void main() {
       float open_ = aa(dd, px) * smoothstep(0.02, 0.10, o) * show;
       // oeil : blanc bombe, iris nuit, reflets
       vec2 pc = uGaze.xy * vec2(0.052, 0.058) + vec2(-s * (0.014 + 0.050 * uCheek.y), -0.004);
-      float pr = 0.134 * uGaze.z;
+      float pr = 0.134 * uGaze.z * (1.0 - uZombie * (i == 0 ? 0.56 : 0.34)); pc += uZombie * (i == 0 ? vec2(-0.030, 0.020) : vec2(0.018, -0.026));
       vec2 pq = q - pc; float pd = length(pq) - pr;
       vec3 white = mix(vec3(0.99, 0.985, 1.0), vec3(0.72, 0.66, 0.84), smoothstep(-0.10, 0.0, d) * smoothstep(-0.6, 1.0, k.y));
+      white = mix(white, white * vec3(1.0, 0.97, 0.70), uZombie);
       vec3 iris = mix(vec3(0.018, 0.020, 0.075), vec3(0.10, 0.20, 0.52), smoothstep(0.15, 1.0, -pq.y / pr) * smoothstep(1.0, 0.55, length(pq) / pr));
       iris += vec3(0.05, 0.03, 0.12) * smoothstep(0.75, 1.0, length(pq) / pr);
       vec3 ec = mix(white, iris, aa(pd, px));
       vec2 hq = pq - vec2(-0.046, 0.058) + uGaze.xy * 0.012;
       float hi = aa(length(hq * vec2(1.0, 0.92)) - 0.036 * uGaze.w, px) + 0.85 * aa(length(pq - vec2(0.052, -0.054)) - 0.0165 * uGaze.w, px);
       ec = mix(ec, vec3(1.0), clamp(hi, 0.0, 1.0));
+      // (zombie : l'oeil cerne)
+      alb = mix(alb, vec3(0.27, 0.25, 0.33), uZombie * 0.62 * (1.0 - smoothstep(0.0, 0.085, dd)) * show);
       // paupiere : l'arrondi de peau autour de l'oeil, ombre au-dessus
       float ring = (1.0 - smoothstep(0.0, 0.05, dd)) * show * smoothstep(0.02, 0.1, o);
       alb = mix(alb, deep, ring * 0.35);
@@ -221,6 +246,12 @@ void main() {
       N = normalize(mix(N, normalize(N + (X * o.x + Y * o.y) / r * 0.9), a));
       float sh = 1.0 - smoothstep(0.0, 0.035, length(q - vec2(l, -0.012)) - r); alb = mix(alb, deep, sh * (1.0 - a) * 0.35);
     }
+  }
+
+  if (uFace > 0.5 && uZombie > 0.0 && vP.z > 0.0) {
+    vec2 f = vec2(1.03 * atan(vP.x, vP.z), vP.y); float px = uCheek.w / max(dot(N, V), 0.35);
+    float st = max(stitch(f, vec2(-0.16, 0.70), vec2(0.20, 0.61), px), stitch(f, vec2(0.53, 0.02), vec2(0.76, -0.17), px)) * uZombie;
+    alb = mix(alb, vec3(0.13, 0.17, 0.13), st); gloss = mix(gloss, 0.2, st); occ = mix(occ, 1.0, st);
   }
 
   // ---------------------------------------------------------------- ombres douces des mains
