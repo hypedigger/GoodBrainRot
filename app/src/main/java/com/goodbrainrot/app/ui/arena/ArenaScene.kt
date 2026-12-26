@@ -306,7 +306,10 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     private fun whole(asp: Float, th: Float, dt: Float, d: Float): Float {
         val b = meBeast ?: return d
         if (peaked !== b) { var m = 0f; val v = b.mesh.v; for (i in 1 until v.size step SV) m = max(m, v[i]); peak = m * meRig.scaleOf(b); if (peaked == null) slip = -1f; peaked = b }
-        val h = peak - 0.80f; val low = (h / (d * th) + petY - 0.97f).coerceIn(0f, if (asp <= 1f) 0.18f else 0.08f); val far = max(1f, h / (th * (0.97f - petY + low)) / d)
+        val h = peak - 0.80f; val sky = if (b.look.kind == Kind.YETI) min(0.97f, 1f - 2f * bar - 0.01f) else 0.97f      // le plus grand passe aussi sous le titre
+        // de combien il peut descendre sans que le panneau du bas lui cache les pieds (petit téléphone : presque rien)
+        val room = if (asp > 1f) 0.08f else if (b.look.kind != Kind.YETI) 0.18f else if (petY > 0.44f) (if (bar > 0.14f) 0f else 0.05f) else if (bar > 0.14f) (if (petY > 0.3f) 0.10f else 0.03f) else 0.18f
+        val low = (h / (d * th) + petY - sky).coerceIn(0f, room); val far = max(1f, h / (th * (sky - petY + low)) / d)
         if (slip < 0f) { slip = low; farther = far } else { val q = 1f - exp(-dt * 5f); slip += (low - slip) * q; farther += (far - farther) * q }
         return d * farther
     }
@@ -324,7 +327,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         var aim = fightY; if (phase == Phase.PARTY && asp <= 1f && sill > 0f) { val low = 1f - 2f * sill + 0.05f; val high = 0.84f; val base = max(1.35f / asp, 1.32f); val half = max(base * z, 2.30f / max(0.4f, high - low)); z = half / base; aim = low + (0.10f + fy) / half }
         lift = if (k < 0.05f) aim else lift + (aim - lift) * (1f - exp(-dt * 4f))
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
-        val dF = max(1.35f / (th * asp), 1.32f / th) * zoom
+        val dF = max(1.35f / (th * asp), 1.32f / th) * zoom * (if (asp > 1f && (meBeast?.look?.kind == Kind.YETI || foeBeast?.look?.kind == Kind.YETI)) 1.05f else 1f)      // ses pieds restent dans l'image
         val dP = whole(asp, th, dt, max(0.98f / (th * asp), 1.05f / th) * petZoom * (if (meBeast?.look?.kind != Kind.YETI) 1f else if (asp > 1f && asp < 1.75f) 1.28f else 1.15f))      // plus grand et plus large que les autres
         val d = dP + (dF - dP) * k; dist = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
