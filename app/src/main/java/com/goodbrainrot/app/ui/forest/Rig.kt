@@ -10,7 +10,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** D'où l'on regarde : ce que tiennent les compagnons s'écarte de cette ligne. [top] : hauteur libre dans l'image (1 : le bord). */
-internal class Sight { val eye = FloatArray(3); val vp = FloatArray(16); var top = 1f }
+internal class Sight { val eye = FloatArray(3); val vp = FloatArray(16); var top = 1f
+    /** Ce que coûte de sortir par les côtés : peu en plein match, beaucoup dans un menu où l'on regarde ce qu'il tient. */
+    var side = 0.8f }
 
 /** Ressort amorti : la valeur court après [to], dépasse un peu, revient. */
 internal class Spring(var k: Float, var damp: Float, var v: Float = 0f) {
@@ -195,7 +197,7 @@ internal class Rig(val hs: Int) {
             for (k in 0..6) { val u = q.from + (q.len - q.from) * k / 6f; if (hz + az * u < -0.02f) continue; val x = hx + dx * u; val y = hy + dy * u; val r = sqrt(x * x + y * y); cost = max(cost, (room - r) / room) }; cost *= 3f
             if (belly > 0f) { var over = 0f; for (k in 2..6) { val u = q.len * k / 6f; val x = hx + dx * u - gx; val y = hy + dy * u - gy; over = max(over, 1f - sqrt(x * x + y * y) / belly) }; cost += 4f * over }
             for (k in 0..1) { val u = q.len * (1f - 0.35f * k); val x = wm[12] + (pr[0] * dx + pu[0] * dy + pn[0] * az) * u; val y = wm[13] + (pr[1] * dx + pu[1] * dy + pn[1] * az) * u; val z = wm[14] + (pr[2] * dx + pu[2] * dy + pn[2] * az) * u; val v = si.vp
-                val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + 0.8f * max(0f, abs(px) - 1f) } }
+                val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + si.side * max(0f, abs(px) - 1f) } }
             cost += 0.55f * max(0f, -dy) / s + abs(t) * 0.0022f + abs(t - veer) * 0.0022f      // tête en bas : seulement faute de mieux
             if (cost < best) { best = cost; to = t } }
         veer = if (first || dt <= 0f) to * polite else go(veer, to * polite, dt, if (polite < 0.5f) 40f else 13f)
