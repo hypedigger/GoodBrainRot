@@ -114,6 +114,10 @@ object HighScores {
         const val MINE = "mine"
         /** Le dessin qui prend vie : les étoiles de papier attrapées en une course. */
         const val ALIVE = "alive"
+        /** Le flipper de la maison : une clé par table (« pinball_lagoon »…). */
+        const val PINBALL = "pinball_"
+        /** Le poisson-lune de la borne d'arcade. */
+        const val PUFFER = "puffer"
         const val JELLY_CALM = "jelly_calm"
         /** Drôles d'enquêtes : le plus de phrases lues sans aide dans une affaire. */
         const val SLEUTH = "sleuth"

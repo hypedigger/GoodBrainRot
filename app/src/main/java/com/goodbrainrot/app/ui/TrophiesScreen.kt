@@ -165,6 +165,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                     }
                 }
                 for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.RUN to R.string.activity_run, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.HOUSE to R.string.house_title, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -440,6 +441,7 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
     Routes.BROOM -> Image(painterResource(R.drawable.ic_broom), null, Modifier.size(side.dp))
     Routes.RUN -> Image(painterResource(R.drawable.ic_run), null, Modifier.size(side.dp))
     else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else icon), null, Modifier.size(side.dp))
+    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else if (route == Routes.HOUSE) R.drawable.ic_house else icon), null, Modifier.size(side.dp))
 }
 
 /** Ce qui reste à essayer : des tuiles qui invitent, jamais une liste de cases vides. */
@@ -509,6 +511,10 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(arcadeScoreKey(HighScores.Games.BUBBLES_HANDS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubblesHands · $expert", R.drawable.ic_bubbles),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
+        Board(HighScores.Games.PINBALL + "lagoon", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_lagoon), R.drawable.ic_house),
+        Board(HighScores.Games.PINBALL + "greenhouse", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_greenhouse), R.drawable.ic_house),
+        Board(HighScores.Games.PINBALL + "workshop", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_workshop), R.drawable.ic_house),
+        Board(HighScores.Games.PUFFER, Routes.HOUSE, stringResource(R.string.house_game_puffer), R.drawable.ic_house),
         Board(HighScores.Games.MINE, Routes.MINE, stringResource(R.string.activity_mine), R.drawable.ic_mine),
         Board(HighScores.Games.SLEUTH, Routes.SLEUTH, stringResource(R.string.activity_sleuth) + " · " + stringResource(R.string.sleuth_alone), R.drawable.ic_sleuth),
         Board(HighScores.Games.ALIVE, Routes.DRAWING, stringResource(R.string.alive_name), R.drawable.ic_hub_create),

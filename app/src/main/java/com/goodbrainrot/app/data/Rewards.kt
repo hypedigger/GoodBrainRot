@@ -74,6 +74,10 @@ object Rewards {
     fun hole(things: Int, counted: Int): Int = 40 + (things / 6).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Mine de rien : une descente ; surtout les galeries finies, un peu le score. */
     fun mine(score: Int, galleries: Int): Int = 10 + (score / 150).coerceAtMost(40) + 20 * galleries.coerceAtMost(4)
+    /** Le flipper de la maison : trois billes, une à trois minutes ; à durée égale, moins qu'un quiz. */
+    fun pinball(score: Int): Int = if (score <= 0) 0 else 10 + (score / 4000).coerceAtMost(50)
+    /** Le poisson-lune de la borne d'arcade : une partie d'une à deux minutes. */
+    fun puffer(score: Int): Int = if (score <= 0) 0 else 6 + (score / 40).coerceAtMost(44)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
     /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */

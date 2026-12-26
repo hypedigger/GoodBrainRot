@@ -153,6 +153,9 @@ object Routes {
     const val WARDROBE = "wardrobe"
     const val PARTY = "party"
     const val HOUSE = "house"
+    /** Les deux machines de la salle de jeux : on y entre depuis la maison. */
+    const val PINBALL = "house_pinball"
+    const val PUFFER = "house_puffer"
 
     const val PARENTS = "parents"
 
@@ -401,7 +404,9 @@ fun AppNavHost() {
         composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
         composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onBack = back) }
-        composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back) }
+        composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back, onPlay = openActivity) }
+        composable(Routes.PINBALL) { com.goodbrainrot.app.ui.pinball.PinballScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.PUFFER) { com.goodbrainrot.app.ui.puffer.PufferScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
         composable(Routes.DRAWING) { DrawingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
