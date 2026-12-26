@@ -62,7 +62,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private val otter = player(Kind.DROP, 4, 0x3F62A8, Hold(::onWind))
     private val band = listOf(rabbit, bear, fox, cat, otter)
     private fun fan(k: Kind, coat: Int) = Actor(Buddy(k, coat, Hat.NONE, Foam.NOODLE), Dress(), -1, 0.62f).also { it.holds = false; it.rig.sight = null }
-    private val fans = listOf(fan(Kind.SPROUT, 1), fan(Kind.CLOUD, 6), fan(Kind.CYCLO, 2), fan(Kind.CREST, 0), fan(Kind.PLATES, 7), fan(Kind.PRANCE, 5), fan(Kind.TUFT, 1))
+    private val fans = if (!AUDIENCE) emptyList() else listOf(fan(Kind.SPROUT, 1), fan(Kind.CLOUD, 6), fan(Kind.CYCLO, 2), fan(Kind.CREST, 0), fan(Kind.PLATES, 7), fan(Kind.PRANCE, 5), fan(Kind.TUFT, 1))
     /** Tout le monde est arrivé : le rideau peut se lever. */
     val everybody get() = band.all { it.beast != null } && fans.all { it.beast != null }
 
@@ -212,11 +212,23 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
             it.glow = 0.30f * k.glow + (if (k.midi == hint) 0.10f + 0.10f * (0.5f + 0.5f * sin(clock * 5f)) * look else 0f) }
         val nk = keys.firstOrNull { it.midi == next }; strikeL *= exp(-dt * 6f); strikeR *= exp(-dt * 6f)
         if (nk != null && endAt < 0f) { val sp = min(1f, dt * 7f); if (nk.x > 0f) { if (strikeR < 0.25f) kr += (nk.x - kr) * sp; kl += (-0.22f - kl) * sp * 0.4f } else { if (strikeL < 0.25f) kl += (nk.x - kl) * sp; kr += (0.22f - kr) * sp * 0.4f } }
-        val mid = (kl + kr) * 0.5f; put(rabbit, 0.85f * mid, 0f, IZ - (if (xylophone) 0.50f else 0.455f), 0f, 1.14f); eyes(rabbit, mid * 1.6f, 0.72f, IZ + 1.1f, look * 0.92f); mood(rabbit, max(look * 0.8f, if (level > 1.4f) att[BandPulse.MELODY] else 0f))
-        rabbit.extra = { r, _ -> sway(rabbit, r, 0f, amp * 0.9f); r.leanTo = (if (xylophone) 8f else 17f) - 3f * look + 32f * bow - 4f * joy; r.headNod += 5f * (1f - look) * (1f - joy) + 5f * att[BandPulse.MELODY] + 5f * sad; r.headTilt += 8f * look * sin(clock * 0.9f) + 6f * sad * sin(clock * 16f); r.rollTo -= 22f * mid * (1f - joy); r.shift += 0.5f * mid * (1f - joy); if (joy > 0.4f) { cheer(r, 0f); r.y += 0.07f * abs(sin(beat * PI.toFloat())) * (1f - bow) * joy } }
-        rabbit.act(dt); val n = rabbit.beast ?: return
+        // les yeux sur ses touches, et souvent un regard complice vers l'enfant
+        val glance = sstep(0.05f, 0.45f, sin(clock * 1.15f)) * (if (started) 1f else 0.6f)
+        val mid = (kl + kr) * 0.5f; put(rabbit, 0.85f * mid, 0f, IZ - (if (xylophone) 0.50f else 0.455f), 0f, 1.10f); eyes(rabbit, mid * 1.6f, 0.86f, IZ + 1.1f, max(look * 0.92f, glance * 0.80f)); mood(rabbit, max(look * 0.8f, if (level > 1.4f) att[BandPulse.MELODY] else 0f))
+        rabbit.extra = { r, _ -> sway(rabbit, r, 0f, amp * 0.9f); r.leanTo = (if (xylophone) 8f else 17f) - 3f * look + 32f * bow - 4f * joy; r.headNod += -3f * (1f - joy) + 4f * att[BandPulse.MELODY] + 4f * sad; r.headTilt += 8f * look * sin(clock * 0.9f) + 6f * sad * sin(clock * 16f); r.rollTo -= 22f * mid * (1f - joy); r.shift += 0.5f * mid * (1f - joy); if (joy > 0.4f) { cheer(r, 0f); r.y += 0.07f * abs(sin(beat * PI.toFloat())) * (1f - bow) * joy } }
+        rabbit.act(dt); val n = rabbit.beast ?: return; joyful(rabbit.rig); ears(rabbit.rig, n)
         if (xylophone && joy < 0.5f) for (k in 0..1) { rabbit.rig.paw(n, k, p); along(p, tip[k], 1f, m); put(malletM, m, 0.2f) }
         cast(rabbit)
+    }
+    /** La vedette a l'œil grand ouvert et les sourcils levés ; il cligne et rit comme les autres. */
+    private fun joyful(r: Rig) { val k = ((r.lids[0] - 0.40f) / 0.30f).coerceIn(0f, 1f) * (1f - r.lids[3]); r.lids[0] += 0.42f * k; r.lids[1] -= 0.10f * k; r.lids[2] *= 1f - k; r.brows[0] += 0.016f; r.brows[1] = 0.10f }
+    /** Ses longues oreilles se couchent en arrière, la pointe repliée : elles ne cachent personne et restent dans l'image. */
+    private fun ears(r: Rig, n: Beast) {
+        val e = n.a.ears.firstOrNull() ?: return; val flick = 5f * sin(clock * 2.3f) * att[BandPulse.MELODY]
+        for (k in 0..1) { val sd = if (k == 0) 1f else -1f; val b = (Bone.EAR + 2 * k) * 16; val x = sd * e.base[0]; val mx = sd * (e.base[0] + e.tip[0]) * 0.5f; val my = (e.base[1] + e.tip[1]) * 0.5f; val mz = (e.base[2] + e.tip[2]) * 0.5f
+            for (t in 0..1) { System.arraycopy(r.bones, b + 16 * t, dm, 0, 16); Matrix.translateM(dm, 0, x, e.base[1], e.base[2]); Matrix.rotateM(dm, 0, -at(EARS[0], EARS[2]) + flick, 1f, 0f, 0f); Matrix.rotateM(dm, 0, -sd * at(EARS[1], EARS[3]), 0f, 0f, 1f); Matrix.translateM(dm, 0, -x, -e.base[1], -e.base[2])
+                if (t == 1) { Matrix.translateM(dm, 0, mx, my, mz); Matrix.rotateM(dm, 0, -at(34f, 34f), 1f, 0f, 0f); Matrix.translateM(dm, 0, -mx, -my, -mz) }
+                System.arraycopy(dm, 0, r.bones, b + 16 * t, 16) } }
     }
     private fun lying2(o: FloatArray) { System.arraycopy(o, 0, cm, 0, 16); for (r in 0..2) { o[4 + r] = -cm[8 + r]; o[8 + r] = cm[4 + r] } }
     private fun onKeys(r: Rig, h: Hold) { val n = rabbit.beast ?: return
@@ -226,7 +238,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     // ---- l'ours
     private fun kit(x: Float, y: Float, z: Float, mesh: SMesh, tx: Float = 0f, tz: Float = 0f) { System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, x, y, z); if (tz != 0f) Matrix.rotateM(m, 0, tz, 0f, 0f, 1f); if (tx != 0f) Matrix.rotateM(m, 0, tx, 1f, 0f, 0f); put(mesh, m, 0.2f) }
     private fun drums() {
-        val x = at(0.74f, 1.27f); val y = at(0.78f, 0.17f); val z = at(-1.42f, -0.62f); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, LOWER, z - 0.12f); Matrix.scaleM(m, 0, 1.02f, y - LOWER, 0.86f); put(sliceMs[0], m, 0.2f)
+        val x = at(0.74f, 1.27f); val y = at(0.92f, 0.17f); val z = at(-1.42f, -0.62f); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, LOWER, z - 0.12f); Matrix.scaleM(m, 0, 1.02f, y - LOWER, 0.86f); put(sliceMs[0], m, 0.2f)
         Matrix.setIdentityM(km, 0); Matrix.translateM(km, 0, x, y, z); val kick = att[Drum.KICK.ordinal]; val s = 0.335f
         kit(0f, s + 0.012f, 0.02f, kickM, 90f); System.arraycopy(km, 0, m, 0, 16); Matrix.translateM(m, 0, 0f, s + 0.012f, 0.384f); val ks = 1f + 0.02f * kick; Matrix.scaleM(m, 0, ks, ks, 1f + 1.4f * kick * cos(clock * 70f)); put(kickHeadM, m, 0.2f)
         kit(-0.165f, 0.690f, 0.12f, tomAM, 14f, 5f); kit(0.175f, 0.690f, 0.12f, tomBM, 14f, -5f); kit(-0.47f, 0.05f, 0.02f, floorTomM); kit(SNAREX, 0.420f, SNAREZ, snareM, 6f); kit(0f, 0f, 0f, rackM); kit(0f, 0f, -0.56f, stoolM)
@@ -277,7 +289,7 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private val reed = colour.wind == Inst.CLARINET
     private fun winds() {
         blowFor -= dt; awake -= dt; blow += ((if (blowFor > 0f) 1f else 0f) - blow) * min(1f, dt * 12f); raised += ((if (awake > 0f || joy < 0.1f && !started) 1f else 0f) - raised) * min(1f, dt * 3.5f)
-        val x = at(-0.88f, -1.20f); val y = at(0.78f, 0.14f); val z = at(-1.42f, -0.62f); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, LOWER, z); Matrix.scaleM(m, 0, 0.56f, y - LOWER, 0.52f); put(sliceMs[1], m, 0.2f)
+        val x = at(-0.88f, -1.20f); val y = at(0.92f, 0.14f); val z = at(-1.42f, -0.62f); Matrix.setIdentityM(m, 0); Matrix.translateM(m, 0, x, LOWER, z); Matrix.scaleM(m, 0, 0.56f, y - LOWER, 0.52f); put(sliceMs[1], m, 0.2f)
         put(otter, x, y, z, 8f * (1f - joy), 1.10f); eyes(otter, 0f, 0.8f, 1.2f, look * (if (reed) 0.7f else 1f)); mood(otter, if (reed && raised > 0.5f) -1f else max(look * 0.7f, blow))
         otter.extra = { r, _ -> sway(otter, r, 0.25f, amp * (if (reed) 0.8f else 1f)); r.leanTo = 2f + 28f * bow - 4f * blow; if (reed) { r.headNod = r.headNod * 0.4f + 5f - 5f * blow * sin(beat * 1.57f); r.headTilt *= 0.6f; if (blow > 0.4f) r.eyeWide = 0.75f }; if (joy > 0.4f) cheer(r, 1f, reed) }
         otter.act(dt); if (otter.beast == null) return
@@ -326,11 +338,11 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     // ================================================================== le public
     private var handsUp = 0f
     private fun crowd() {
-        val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f; val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * min(1f, dt * 0.6f); val n = if (lay > 0.5f) 6 else 4
+        val clap = att[Drum.CLAP.ordinal]; val cheer = if (over > 0.8f) 1f else 0f; val hi = if (cheer > 0f || level > 0.9f) 1f else 0f; handsUp += (hi - handsUp) * min(1f, dt * 0.6f); val n = if (!AUDIENCE) 0 else if (lay > 0.5f) 6 else 4
         for (k in fans.indices) { val a = fans[k]; if (k >= n) continue; val ph = (k * 0.618f) % 1f; val s = 0.86f; val wide = lay > 0.5f
             val u = if (wide) WIDEFANS[k * 2] else (k - (n - 1) / 2f) / ((n - 1) / 2f) * 0.86f; val x = u * fanSpan; val b = a.beast ?: continue; val tall = b.a.crown * a.rig.scaleOf(b)
-            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f) + 0.04f * sin(k * 2.3f) + cheer * 0.12f * abs(sin(clock * 6f + ph * 6f)), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
-            a.extra = { r, _ -> sway(a, r, ph * 0.12f, 0.6f + 0.25f * level); val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val o = 0.10f + 0.26f * (1f - e); r.hx = o; r.ox = o; r.hy = 0.62f + 0.62f * handsUp; r.oy = r.hy; r.hz = 0.30f; r.oz = 0.30f; r.quick = 26f }
+            put(a, x, fanTop - tall + (if (wide) WIDEFANS[k * 2 + 1] else 0.46f) + 0.04f * sin(k * 2.3f) + cheer * (0.07f * abs(sin(clock * 6f + ph * 6f)) - 0.10f), FANZ - 0.12f * (k % 2), 180f - x * (if (wide) 11f else 7f), s); a.lookAt(0f, 0.9f, 0.3f)
+            a.extra = { r, _ -> sway(a, r, ph * 0.12f, 0.6f + 0.25f * level); val e = if (cheer > 0f) 0.5f + 0.5f * sin(clock * 17f + ph * 6f) else ease(min(1f, clap * 1.5f)); val o = 0.10f + 0.26f * (1f - e); r.hx = o; r.ox = o; r.hy = 0.62f + 0.62f * handsUp * (1f - joy); r.oy = r.hy; r.hz = 0.30f; r.oz = 0.30f; r.quick = 26f }
             a.act(dt); beasts.add(a.rig, b, null, 1f, 0.5f) }
     }
 
@@ -357,6 +369,10 @@ internal class ConcertScene(private val whites: IntRange, private val xylophone:
     private companion object {
         const val TAU = 6.2831853f; const val G = 6.2f; const val FANZ = 3.0f; const val LOWER = -0.02f
         /** Le poteau du rideau : hauteur, et place vers le public. */
+        /** Le public, de dos, devant la scène ; faux : la scène seule. */
+        const val AUDIENCE = true
+        /** Oreilles du lapin, debout puis couché : en arrière, vers le côté (degrés). */
+        val EARS = floatArrayOf(30f, 4f, 34f, 14f)
         const val POST = 3.05f; const val DROP = POST - 0.12f; const val PZ = 1.45f; const val SEAT = 0.27f
         /** Instrument du lapin : largeur, hauteur, avancée, inclinaison (rad). */
         const val WIDE = 1.16f; const val IY = 0.48f; const val IZ = 1.06f; const val TILT = 0.42f
