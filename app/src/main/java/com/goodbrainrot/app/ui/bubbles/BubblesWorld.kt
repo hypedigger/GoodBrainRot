@@ -51,6 +51,8 @@ internal class Bubble {
     var squeeze = 1f
     /** Bulle de jeu promise à l'onde du jackpot : elle éclatera quand l'onde l'atteindra (on ne peut plus la toucher). */
     var doom = false
+    /** Bulle de la mise en place (sans toucher l'écran) : elle attend à cette hauteur au lieu de monter ; < 0 d'ordinaire. */
+    var homeY = -1f
 
     /**
      * Rayon affiché : la grosse bulle rapetisse un peu à chaque toucher et se déforme comme de la gelée ;
@@ -337,11 +339,12 @@ internal class BubblesWorld(val dp: Float) {
         for (i in 0 until SLOTS) { val b = bubbles[i]; if (b.active) b.baseX = b.baseX.coerceIn(b.r, max(b.r, w - b.r)) }
         // (bulle surprise : même place relative, à la taille du nouvel écran)
         if (tState != T_OFF) { tb.r = treasureR(); if (tState != T_RISE && tState != T_LEAVE) tBaseY = h * tHomeFy }
+        if (placing) for (i in 0..1) placeAt(bubbles[i], i)
         initAmbient()
     }
 
     fun toMenu() {
-        mode = MODE_MENU
+        mode = MODE_MENU; placing = false
         urgent = false; veilUp = false
         trans = 1f; transCard = -1
         for (i in 0 until SLOTS) bubbles[i].active = false
@@ -515,13 +518,27 @@ internal class BubblesWorld(val dp: Float) {
         initAmbient()
     }
 
+    /** Partie sans toucher l'écran : des bulles plus grosses (on joue à deux pas), plus souvent sur les côtés, là où vont les mains. */
+    @Volatile var hands = false
+    /** Mise en place : deux bulles attendent, une de chaque côté ; éclatées toutes les deux, [placed] devient vrai. */
+    var placing = false; private set
+    val placed: Boolean get() = placing && !bubbles[0].active && !bubbles[1].active
+    fun startPlacing(level: Int, sc: Int) {
+        startGame(level, 1f, sc); placing = true; tNext = 1e9f
+        for (i in 0 until SLOTS) bubbles[i].active = false
+        for (i in 0..1) { val b = bubbles[i]; b.active = true; b.delayMs = 0f; spawnGame(b); b.giant = false; b.hue = 0.1f + 0.45f * i; placeAt(b, i) }
+    }
+    private fun placeAt(b: Bubble, i: Int) {
+        b.r = min(w, h) * (if (w > h) 0.155f else 0.135f); b.baseX = w * (0.5f + (if (i == 0) -1f else 1f) * (if (w > h) 0.225f else 0.31f)); b.homeY = h * (if (w > h) 0.36f else 0.36f); b.durMs = 1e9f; b.swayAmp = 5f * dp
+    }
+
     /** Lance une partie : [level] 0-2, [speedFactor] est la vitesse du niveau (inchangée), [sc] le décor. */
     fun startGame(level: Int, speedFactor: Float, sc: Int = level) {
         scene = sc.coerceIn(0, SCENES - 1); skin = scene
         speed = speedFactor
         transCard = if (mode == MODE_MENU && cardKnown(level)) level else -1
         trans = if (transCard >= 0) 0f else 1f
-        mode = MODE_PLAY
+        mode = MODE_PLAY; placing = false
         urgent = false; celebrateLeft = 0
         stageClear()
         // la première bulle surprise arrive tôt, à chaque partie : même une partie de 10 s la voit passer
@@ -761,6 +778,7 @@ internal class BubblesWorld(val dp: Float) {
             lastHits = b.hits
             return HIT_GIANT_TAP
         }
+        if (placing) { burst(b, tx, ty, light = false); starBurst(b.x, b.y, b.r, 10); b.active = false; return HIT_NORMAL }
         burst(b, tx, ty, light = false)
         credit(b.x, b.y, b.drawR(), if (giant) 3 else 1)
         spawnGame(b)   // la bulle suivante repart aussitôt du bas, comme avant
@@ -829,6 +847,7 @@ internal class BubblesWorld(val dp: Float) {
             val sway = sin(b.age * b.swayFreq + b.swayPhase) * b.swayAmp
             b.x = (b.baseX + sway).coerceIn(min(b.r, w * 0.5f), max(w - b.r, w * 0.5f)) + b.kx
             b.y = h - travel * b.progress + b.r + b.ky
+            if (b.homeY >= 0f) { val e = 1f - min(1f, b.age / 1.1f); b.y = b.homeY + (h + b.r - b.homeY) * e * e * e + sin(b.age * 1.7f + b.swayPhase) * 6f * dp + b.ky }
         }
 
         updateTreasure(dt)
@@ -877,8 +896,10 @@ internal class BubblesWorld(val dp: Float) {
         b.kind = Bubble.KIND_GAME
         b.giant = rnd.nextFloat() < GIANT_CHANCE
         val sizeDp = if (b.giant) 150 + rnd.nextInt(50) else 64 + rnd.nextInt(52)
-        b.r = sizeDp * dp * 0.5f
-        b.baseX = b.r + max(0f, w - 2f * b.r) * rnd.nextFloat()
+        b.homeY = -1f
+        b.r = sizeDp * dp * 0.5f * (if (!hands) 1f else (min(w, h) / (380f * dp)).coerceIn(1f, 1.9f) * (if (b.giant) 1f else 1.25f))
+        var at = rnd.nextFloat(); if (hands && at > 0.36f && at < 0.64f && rnd.nextFloat() < 0.6f) at = if (rnd.nextBoolean()) at - 0.34f else at + 0.34f
+        b.baseX = b.r + max(0f, w - 2f * b.r) * at
         b.hue = rnd.nextInt(6) / 6f
         b.seed = rnd.nextFloat()
         val base = 4200 + rnd.nextInt(3600)

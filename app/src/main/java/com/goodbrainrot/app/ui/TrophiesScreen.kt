@@ -466,9 +466,11 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     val child = remember(profileVersion) { Profiles.current() }
     val hard = stringResource(R.string.shmup_mode_hard).lowercase().replaceFirstChar { it.uppercase() }
     class Board(val key: String, val route: String, val name: String, val icon: Int)
+    val bubblesHands = bubbles + " · " + stringResource(R.string.bubbles_hands)
     // une autre durée de partie que celle par défaut (choisie, ou celle de son âge) a ses propres tableaux
     val timed = listOf(
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
+        Board(HighScores.Games.BUBBLES_HANDS, Routes.BUBBLES, bubblesHands, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
     ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
         val len = "%d:%02d".format(sec / 60, sec % 60)
@@ -491,6 +493,8 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
         Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),
+        Board(HighScores.Games.BUBBLES_HANDS, Routes.BUBBLES, bubblesHands, R.drawable.ic_bubbles),
+        Board(arcadeScoreKey(HighScores.Games.BUBBLES_HANDS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubblesHands · $expert", R.drawable.ic_bubbles),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
         Board(HighScores.Games.MINE, Routes.MINE, stringResource(R.string.activity_mine), R.drawable.ic_mine),

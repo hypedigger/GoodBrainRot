@@ -163,8 +163,12 @@ internal class BubblesJackpot {
 fun BubblesGame(onBack: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
+    // les mains en l'air : le téléphone debout regarde l'enfant (voir HandsUi) ; ses records à elle
+    val eye = com.goodbrainrot.app.ui.rememberEye(front = true)
+    var hands by remember { mutableStateOf(false) }; var askHands by remember { mutableStateOf(false) }; var handsSad by remember { mutableStateOf(false) }
+    var placing by remember { mutableStateOf<ArcadeLevel?>(null) }
     val controller = rememberArcadeController(
-        gameKey = HighScores.Games.BUBBLES,
+        gameKey = if (hands) HighScores.Games.BUBBLES_HANDS else HighScores.Games.BUBBLES,
         durationSec = Settings.bubblesDurationNow(),
         withLevels = true,
         speedRamp = false
@@ -172,6 +176,7 @@ fun BubblesGame(onBack: () -> Unit) {
     val world = remember { BubblesWorld(density) }
     val renderer = remember { BubblesRenderer(world) }
     val glView = remember { BubblesGlView(context, renderer) }
+    val play = remember(eye) { HandsPlay(HandsCamera(context, eye), world) }
     var glFailed by remember { mutableStateOf(false) }
     var rootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val jackpot = remember { BubblesJackpot() }
@@ -199,7 +204,7 @@ fun BubblesGame(onBack: () -> Unit) {
     }
     // shader refusé par le pilote (rarissime) : on le sait dans la première seconde, et on dessine en secours
     LaunchedEffect(renderer) {
-        repeat(12) { kotlinx.coroutines.delay(250); if (renderer.failed) { glFailed = true; duo = false } }
+        repeat(12) { kotlinx.coroutines.delay(250); if (renderer.failed) { glFailed = true; duo = false; hands = false } }
     }
 
     // (état dérivé : l'écran entier n'est pas recomposé à chaque tic du chrono)
@@ -211,7 +216,7 @@ fun BubblesGame(onBack: () -> Unit) {
         world.paused = stopped; world.urgent = urgent
         for (s in sides) { s.world.paused = stopped; s.world.urgent = urgent }
     }
-    WorldEcho(controller, world, jackpot, tally, on = !duo)
+    WorldEcho(controller, world, jackpot, tally, on = !duo, still = hands)
     LaunchedEffect(controller.phase) {
         when (controller.phase) {
             // (la fête d'un record est lancée par l'écran de fin, au moment où le score a fini de monter)
@@ -251,11 +256,11 @@ fun BubblesGame(onBack: () -> Unit) {
     // retour pendant ou après une partie : on revient au choix des bulles (pas à la liste des jeux)
     val toLevels = {
         controller.phase = ArcadePhase.LEVEL_SELECT
-        duoEnd = false; leaving = false
+        duoEnd = false; leaving = false; placing = null
         renderer.sides = null
         synchronized(world) { world.toMenu() }
     }
-    androidx.activity.compose.BackHandler(enabled = controller.phase == ArcadePhase.GAME_OVER) { toLevels() }
+    androidx.activity.compose.BackHandler(enabled = controller.phase == ArcadePhase.GAME_OVER || placing != null) { toLevels() }
     val pause = rememberGamePause(controller.phase == ArcadePhase.PLAYING)
     LaunchedEffect(pause.open) { controller.held = pause.open }
 
@@ -279,7 +284,13 @@ fun BubblesGame(onBack: () -> Unit) {
             }
         }
     }
-    KeepOrientation(duo && controller.phase == ArcadePhase.PLAYING)
+    KeepOrientation(duo && controller.phase == ArcadePhase.PLAYING || hands && (placing != null || controller.phase != ArcadePhase.LEVEL_SELECT))
+
+    // sans toucher l'écran : la caméra tourne de la mise en place à l'écran de fin, jamais au menu
+    val watching = hands && (placing != null || controller.phase != ArcadePhase.LEVEL_SELECT)
+    HandsLife(play, watching) { hands = false; handsSad = true; toLevels() }
+    com.goodbrainrot.app.ui.KeepFullFrameRate(watching)
+    SideEffect { renderer.hands = if (watching) play.camera.image else null; world.hands = hands }
 
     DarkEdges()
     // l'eau et les bulles vont jusqu'aux bords du téléphone ; les boutons restent à l'écart des barres
@@ -287,8 +298,19 @@ fun BubblesGame(onBack: () -> Unit) {
         AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         if (glFailed) FallbackLayer(world)
         when (controller.phase) {
-            ArcadePhase.LEVEL_SELECT -> Box(Modifier.fillMaxSize().unbleed()) { BubblesLevelSelect(
-                controller = controller, glFailed = glFailed, duo = duo, onDuo = { SoundEngine.playBubblePop(); Haptics.tap(context); duo = it }, looked = looked, owned = owned, stickers = stickers,
+            ArcadePhase.LEVEL_SELECT -> if (placing != null) {
+                TapLayer(controller, world, jackpot, tally, play)
+                Box(Modifier.fillMaxSize().unbleed()) {
+                    HandsPlacing(play, world) {
+                        val lvl = placing ?: return@HandsPlacing; placing = null
+                        SoundEngine.playMagic(); controller.startGame(lvl)
+                        synchronized(world) { world.startGame(lvl.ordinal, controller.speedFactor(), world.scene) }
+                    }
+                    BubbleBackButton(onBack = toLevels, modifier = Modifier.align(Alignment.TopStart))
+                }
+            } else Box(Modifier.fillMaxSize().unbleed()) { BubblesLevelSelect(
+                controller = controller, glFailed = glFailed, mode = if (hands) BubbleMode.HANDS else if (duo) BubbleMode.TWO else BubbleMode.ONE, canHands = eye != null, sad = handsSad,
+                onMode = { m -> SoundEngine.playBubblePop(); Haptics.tap(context); handsSad = false; duo = m == BubbleMode.TWO; if (m != BubbleMode.HANDS) hands = false else if (handsReady(context)) hands = true else askHands = true }, looked = looked, owned = owned, stickers = stickers,
                 onLook = { w ->
                     if (w == null || w.open(owned)) { SoundEngine.playBubblePop(); Settings.chooseBubbleWorld(w?.key ?: "") } else SoundEngine.playVvUiLocked()
                     Haptics.tap(context)
@@ -311,6 +333,7 @@ fun BubblesGame(onBack: () -> Unit) {
                 },
                 onPick = { lvl ->
                     if (duo) startDuo(lvl, sceneFor(looked, lvl.ordinal))
+                    else if (hands) { placing = lvl; synchronized(world) { world.startPlacing(lvl.ordinal, sceneFor(looked, lvl.ordinal)) } }
                     else {
                         controller.startGame(lvl)
                         synchronized(world) { world.startGame(lvl.ordinal, controller.speedFactor(), sceneFor(looked, lvl.ordinal)) }
@@ -322,7 +345,8 @@ fun BubblesGame(onBack: () -> Unit) {
                 ArcadeTimer(controller)
                 BubblesDuoPlay(controller, sides, onBack = pause::show)
             } else {
-                TapLayer(controller, world, jackpot, tally)
+                TapLayer(controller, world, jackpot, tally, if (hands) play else null)
+                if (hands) Box(Modifier.fillMaxSize().unbleed()) { HandsWarning(play, Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp)) }
                 ArcadeTimer(controller)
                 JackpotTally(jackpot)
                 Box(Modifier.fillMaxSize().unbleed()) {
@@ -341,7 +365,7 @@ fun BubblesGame(onBack: () -> Unit) {
             ArcadePhase.GAME_OVER -> if (duo) {
                 if (duoEnd) BubblesDuoEnd(controller.startToken, world, sides, onReplay = { startDuo(controller.level, world.scene) }, onBack = toLevels)
             } else Box(Modifier.fillMaxSize().unbleed()) { BubblesGameOver(
-                controller = controller, world = world,
+                controller = controller, world = world, hands = if (hands) play else null,
                 // Rejouer relance le même niveau ; Retour ramène au choix des bulles
                 onReplay = {
                     val lvl = controller.level
@@ -358,15 +382,16 @@ fun BubblesGame(onBack: () -> Unit) {
                 synchronized(world) { world.startGame(controller.level.ordinal, controller.speedFactor(), world.scene) }
             }
         }, onQuit = toLevels, faceToFace = duo && rootCoords?.size.let { it != null && it.height > it.width })   // (à plat entre deux enfants : chacun son menu)
+        if (askHands) HandsAsk { ok -> askHands = false; hands = ok }
     }
 }
 
-/** Ce que le monde a fait depuis la dernière image, en sons, en vibrations et en points. [on] : ce monde est en jeu. */
+/** Ce que le monde a fait depuis la dernière image, en sons, en vibrations et en points. [on] : ce monde est en jeu ; [still] : pas de vibration (le téléphone est debout devant l'enfant, elle brouillerait l'image). */
 @Composable
-internal fun WorldEcho(controller: ArcadeController, world: BubblesWorld, jackpot: BubblesJackpot, tally: BubbleTally, on: Boolean = true) {
+internal fun WorldEcho(controller: ArcadeController, world: BubblesWorld, jackpot: BubblesJackpot, tally: BubbleTally, on: Boolean = true, still: Boolean = false) {
     val context = LocalContext.current
     // jackpot du canard : chaque image, on lit ce que le monde a fait (bulles soufflées, perles arrivées) et on le verse
-    LaunchedEffect(controller.startToken, controller.phase, on) {
+    LaunchedEffect(controller.startToken, controller.phase, on, still) {
         if (!on || controller.phase != ArcadePhase.PLAYING) return@LaunchedEffect
         // (nouvelle partie : rien de l'ancienne ne déborde sur celle-ci)
         jackpot.pendingPts = 0; jackpot.pendingPops = 0; jackpot.token = 0
@@ -386,12 +411,12 @@ internal fun WorldEcho(controller: ArcadeController, world: BubblesWorld, jackpo
             if (stone != j.seenMilestone) {
                 j.seenMilestone = stone
                 if (level >= BubblesWorld.WONDER_MAX) SoundEngine.playMagic() else SoundEngine.playChime()
-                Haptics.success(context)
+                if (!still) Haptics.success(context)
             }
             if (burst != j.seenBurst) {
                 // la bulle vole en éclats (le gros accord de la super étoile tombe à cet instant) : le canard couine de joie
                 j.seenBurst = burst
-                Haptics.success(context)
+                if (!still) Haptics.success(context)
                 if (squeaks(world.scene)) SoundEngine.playDuckCheer() else SoundEngine.playMagic()
                 j.popStep = 0; j.arrived = 0
                 if (controller.scored) { j.at = Offset(ox, oy); j.atR = orr; j.value = value; j.count = count; j.token++ }
@@ -402,7 +427,7 @@ internal fun WorldEcho(controller: ArcadeController, world: BubblesWorld, jackpo
                 j.seenPopped = popped
                 val n = minOf(d, j.pendingPops); tally.pops(n); j.pendingPops -= n
                 SoundEngine.playBubblePopRising(j.popStep); j.popStep += d
-                Haptics.tap(context)
+                if (!still) Haptics.tap(context)
             }
             if (landed != j.seenLanded) {
                 // une perle touche le score : un point, un tintement de plus en plus aigu (le score « se compte »)
@@ -422,24 +447,25 @@ internal fun WorldEcho(controller: ArcadeController, world: BubblesWorld, jackpo
     }
 }
 
-/** Les doigts : chacun éclate la bulle qu'il touche. */
+/** Les doigts : chacun éclate la bulle qu'il touche. [hands] : ce sont les mains en l'air qui jouent, l'écran n'écoute plus les doigts. */
 @Composable
-internal fun TapLayer(controller: ArcadeController, world: BubblesWorld, jackpot: BubblesJackpot, tally: BubbleTally) {
+internal fun TapLayer(controller: ArcadeController, world: BubblesWorld, jackpot: BubblesJackpot, tally: BubbleTally, hands: HandsPlay? = null) {
     val context = LocalContext.current
+    val buzz = { if (hands == null) Haptics.tap(context) }
     val onTap by rememberUpdatedState<(Offset) -> Unit>({ pos ->
         // (les points du jackpot voyagent en perles seulement s'il reste le temps de les voir arriver)
         val orbsOk = controller.scored && controller.timeLeftMs > 3200L
         when (synchronized(world) { world.orbsOk = orbsOk; world.tap(pos.x, pos.y) }) {
             BubblesWorld.HIT_GIANT -> {
-                Haptics.tap(context); tally.pops(1)
+                buzz(); tally.pops(1)
                 SoundEngine.playMagic(); tally.points(BubblesWorld.VALUE_GIANT)
             }
             BubblesWorld.HIT_GIANT_TAP -> {
-                Haptics.tap(context)
+                buzz()
                 SoundEngine.playBubbleHit(synchronized(world) { world.lastHits })
             }
             BubblesWorld.HIT_NORMAL -> {
-                Haptics.tap(context); tally.pops(1)
+                buzz(); tally.pops(1)
                 // enchaînées, les bulles montent la gamme ; toute seule, une bulle fait son bruit habituel
                 val run = synchronized(world) { world.run }
                 if (run >= 3) SoundEngine.playBubblePopRising(minOf(run - 2, 8)) else SoundEngine.playBubblePop()
@@ -447,13 +473,13 @@ internal fun TapLayer(controller: ArcadeController, world: BubblesWorld, jackpot
             }
             // bulle surprise : chaque toucher couine un degré plus haut ; au dixième, la fête et le bonus
             BubblesWorld.HIT_TREASURE_TAP -> {
-                Haptics.tap(context)
+                buzz()
                 surpriseHit(world.scene, synchronized(world) { world.lastHits })
             }
             // dixième toucher : le jackpot. La bulle prend son élan (sur la montée de l'arpège de la super étoile),
             // éclate, l'onde souffle toutes les bulles de l'écran et leurs points filent en perles jusqu'au score.
             BubblesWorld.HIT_TREASURE -> {
-                Haptics.tap(context); tally.pops(1)
+                buzz(); tally.pops(1)
                 SoundEngine.playSuperStar()
                 var pts: Int; var pops: Int; var orbs: Boolean
                 synchronized(world) { pts = world.jpPlanPts; pops = world.jpPlanPops; orbs = world.jpOrbs }
@@ -465,6 +491,11 @@ internal fun TapLayer(controller: ArcadeController, world: BubblesWorld, jackpot
             else -> {}
         }
     })
+    if (hands != null) {
+        val view = androidx.compose.ui.platform.LocalView.current
+        DisposableEffect(hands, view) { hands.onHit = { x, y -> view.post { onTap(Offset(x, y)) } }; onDispose { hands.onHit = null } }
+        return
+    }
     // chaque doigt qui se pose éclate une bulle, tout de suite (plusieurs doigts à la fois : aucun souci)
     Box(modifier = Modifier.fillMaxSize().pointerInput(world) {
         awaitPointerEventScope {
@@ -484,7 +515,7 @@ internal fun TapLayer(controller: ArcadeController, world: BubblesWorld, jackpot
 private fun BubblesLevelSelect(
     controller: ArcadeController,
     glFailed: Boolean,
-    duo: Boolean, onDuo: (Boolean) -> Unit,
+    mode: BubbleMode, canHands: Boolean, sad: Boolean, onMode: (BubbleMode) -> Unit,
     looked: BubbleWorldDef?, owned: Set<String>, stickers: Int,
     onLook: (BubbleWorldDef?) -> Unit,
     onBuy: (BubbleWorldDef) -> Boolean,
@@ -493,6 +524,7 @@ private fun BubblesLevelSelect(
     onBack: () -> Unit
 ) {
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
+    val duo = mode == BubbleMode.TWO; val modes = BubbleMode.entries.filter { it != BubbleMode.HANDS || canHands }; val tight = modes.size > 2 && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 385
     val labels = listOf(stringResource(R.string.level_baby), stringResource(R.string.level_child), stringResource(R.string.level_expert))
     val levels = listOf(ArcadeLevel.BABY, ArcadeLevel.CHILD, ArcadeLevel.EXPERT)
     // record de chaque niveau scoré, à la durée de partie réglée (le mode Bébé est un jeu libre)
@@ -511,8 +543,8 @@ private fun BubblesLevelSelect(
         if (locked && looked != null) UnlockBar(looked, coins, stickers, nudge, m) { if (!onBuy(looked)) nudge++ }
         else if (landscapeNow) BubbleDurationStepper(controller.durationSec, m) { Settings.chooseBubblesDuration(it) }
         else Row(m.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-            if (!glFailed) PlayersSwitch(duo, onDuo = onDuo)
-            BubbleDurationStepper(controller.durationSec) { Settings.chooseBubblesDuration(it) }
+            if (!glFailed) PlayersSwitch(mode, modes, tight, onMode = onMode)
+            BubbleDurationStepper(controller.durationSec, tight = tight) { Settings.chooseBubblesDuration(it) }
         }
     }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -530,8 +562,8 @@ private fun BubblesLevelSelect(
             }
             Text(
                 // à deux : comment s'installer
-                text = stringResource(if (!duo) R.string.choose_level else if (landscape) R.string.bubbles_duo_side else R.string.bubbles_duo_flat),
-                color = Color.White.copy(alpha = if (duo) 1f else 0.86f), fontFamily = BubbleFont,
+                text = stringResource(if (sad) R.string.bubbles_hands_busy else if (mode == BubbleMode.HANDS) R.string.bubbles_hands_sub else if (!duo) R.string.choose_level else if (landscape) R.string.bubbles_duo_side else R.string.bubbles_duo_flat),
+                color = Color.White.copy(alpha = if (mode != BubbleMode.ONE || sad) 1f else 0.86f), fontFamily = BubbleFont,
                 fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 19.sp, textAlign = TextAlign.Center,
                 style = TextStyle(shadow = SoftShadow, lineBreak = LineBreak.Heading), modifier = Modifier.padding(bottom = 14.dp)
             )
@@ -556,13 +588,13 @@ private fun BubblesLevelSelect(
             }
         }
         BubbleBackButton(onBack = onBack, top = 9.dp)
-        if (landscape && !glFailed) PlayersSwitch(duo, Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 20.dp), onDuo)
+        if (landscape && !glFailed) PlayersSwitch(mode, modes, false, Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 20.dp), onMode)
     }
 }
 
 /** Durée de la partie : pastille de verre [ − ]  chrono 0:30  [ + ], par pas de 10 s (10 s à 3 min). */
 @Composable
-private fun BubbleDurationStepper(seconds: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+private fun BubbleDurationStepper(seconds: Int, modifier: Modifier = Modifier, tight: Boolean = false, onChange: (Int) -> Unit) {
     val label = stringResource(R.string.game_duration_label)
     val minS = com.goodbrainrot.app.ui.ARCADE_DURATION_MIN
     val maxS = com.goodbrainrot.app.ui.ARCADE_DURATION_MAX
@@ -573,13 +605,13 @@ private fun BubbleDurationStepper(seconds: Int, modifier: Modifier = Modifier, o
     ) {
         BubbleStepButton(plus = false, enabled = seconds > minS, description = "$label −") { onChange((seconds - step).coerceAtLeast(minS)) }
         Row(
-            modifier = Modifier.width(98.dp), horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.width(if (tight) 84.dp else 98.dp), horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TimerRing(0.75f, Color.White, Modifier.size(20.dp))
+            if (!tight) TimerRing(0.75f, Color.White, Modifier.size(20.dp))
             Text("%d:%02d".format(seconds / 60, seconds % 60), color = Color.White, fontFamily = BubbleFont,
                 fontWeight = FontWeight.Black, fontSize = 22.sp, maxLines = 1, style = TextStyle(shadow = SoftShadow),
-                modifier = Modifier.padding(start = 8.dp))
+                modifier = Modifier.padding(start = if (tight) 0.dp else 8.dp))
         }
         BubbleStepButton(plus = true, enabled = seconds < maxS, description = "$label +") { onChange((seconds + step).coerceAtMost(maxS)) }
     }

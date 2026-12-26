@@ -32,6 +32,8 @@ internal class HandScenes(val land: Boolean, val fps: Int = 30, val light: Float
     /** Lumière de la pièce (1 = ordinaire). */
     var lamp: (Float) -> Float = { 1f }
     var tv = false
+    /** Le téléphone a un accéléromètre. */
+    var feels = false
     /** Manches et pull de la couleur du mur. */
     var camouflage = false
     val grain = 2.2f + 3.2f * (1f - light); val blotch = 0.35f + 1.3f * (1f - light)
@@ -151,6 +153,8 @@ internal class HandTrial(val scene: HandScenes, val seconds: Float, seed: Long =
         while (warm < 1.2f) { scene.shoot(warm); motion.push(scene.y, scene.u, scene.v, (warm * 1000).toLong()); warm += dt }
         t = warm
         while (t < seconds + 1.2f) {
+            // (l'accéléromètre, quand il y en a un, sent le choc avant l'image)
+            if (scene.feels) { val p = scene.phone(t); val q = scene.phone(t - dt); if (hypot(p[0] - q[0], p[1] - q[1]) + kotlin.math.abs(p[2] - q[2]) > 0.0025f) motion.nudged((t * 1000).toLong()) }
             scene.shoot(t); motion.push(scene.y, scene.u, scene.v, (t * 1000).toLong()); frames++; if (motion.state != HandMotion.CALM) frozen++; if (motion.passer) passer++
             trace?.invoke(t)
             val arms = scene.arms(t); val before = scene.arms(t - 0.1f); val old = scene.arms(t - 0.2f)

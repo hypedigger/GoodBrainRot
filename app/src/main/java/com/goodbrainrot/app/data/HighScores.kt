@@ -81,6 +81,8 @@ object HighScores {
 
     object Games {
         const val BUBBLES = "bubbles"
+        /** Les bulles éclatées en l'air, devant la caméra : ni la même taille, ni les mêmes gestes, donc ses records à elles. */
+        const val BUBBLES_HANDS = "bubbles_hands"
         const val STARS = "stars"
         const val JUMP = "jump"
         const val TOSS = "toss"
@@ -107,6 +109,6 @@ object HighScores {
         /** Mine de rien : le score d'une descente, de galerie en galerie. */
         const val MINE = "mine"
         const val JELLY_CALM = "jelly_calm"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
+        val ALL = listOf(BUBBLES, BUBBLES_HANDS, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
     }
 }

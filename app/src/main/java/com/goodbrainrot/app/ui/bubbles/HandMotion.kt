@@ -141,10 +141,10 @@ internal class HandMotion(val w: Int, val h: Int) {
                 if (e > max(9f, noise[o] * 10f)) { tex++; if (score[o] > 1f) hit++ }
             }
             if (tex < 5) continue
-            val on = hit > tex * 0.42f; val side = i == 0 || i == bx - 1 || j == 0
+            val on = hit > tex * 0.32f; val side = i == 0 || i == bx - 1 || j == 0
             rich++; if (on) moved++; if (side) { richCorners++; if (on) corners++ }
         }
-        return rich >= 6 && moved > rich * 0.62f && richCorners >= 3 && corners > richCorners * 0.6f
+        return rich >= 6 && moved > rich * 0.56f && richCorners >= 3 && corners > richCorners * 0.6f
     }
 
     /** Points isolés et lignes fines enlevés : une main est une tache pleine. */
@@ -207,6 +207,13 @@ internal class HandMotion(val w: Int, val h: Int) {
             if (top < 6) continue
             for (z in 0 until top) { val o = stack[z]; if (!passer || !behind(o % w)) hands[o] = 1f }
         }
+    }
+
+    /** Milieu des cases qui bougent dans le cercle (son centre s'il n'y en a pas). */
+    fun centre(cx: Float, cy: Float, r: Float, out: FloatArray) {
+        var c = 0; var sx = 0f; var sy = 0f
+        for (y in max(0, (cy - r).toInt())..min(h - 1, (cy + r).toInt())) for (x in max(0, (cx - r).toInt())..min(w - 1, (cx + r).toInt())) if (hands[y * w + x] > 0f) { val dx = x + 0.5f - cx; val dy = y + 0.5f - cy; if (dx * dx + dy * dy <= r * r) { c++; sx += x + 0.5f; sy += y + 0.5f } }
+        out[0] = if (c == 0) cx else sx / c; out[1] = if (c == 0) cy else sy / c
     }
 
     /** Part du cercle (centre et rayon en cases) où une main bouge. */
