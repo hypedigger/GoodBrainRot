@@ -2,12 +2,10 @@ package com.goodbrainrot.app.ui.concert
 
 import com.goodbrainrot.app.ui.forest.BARK
 import com.goodbrainrot.app.ui.forest.CLOTH
-import com.goodbrainrot.app.ui.forest.HIDE
 import com.goodbrainrot.app.ui.forest.LEAF
 import com.goodbrainrot.app.ui.forest.MOSS
 import com.goodbrainrot.app.ui.forest.SMOOTH
 import com.goodbrainrot.app.ui.forest.WOOD
-import com.goodbrainrot.app.ui.forest.leaflet
 import com.goodbrainrot.app.ui.forest.rope
 import com.goodbrainrot.app.ui.forest.wild
 import com.goodbrainrot.app.ui.garden.MB
@@ -55,6 +53,12 @@ internal class ConcertInstruments(private val b: MB) {
     private fun MB.ouie(x: Float, y: Float, z: Float, h: Float, s: Float) { wild(SMOOTH, 0.1f) { paint(EBONY, 0.7f); rope(floatArrayOf(x + s * h * 0.10f, y + h * 0.46f, z - 0.004f, x - s * h * 0.05f, y + h * 0.40f, z, x + s * h * 0.02f, y, z, x + s * h * 0.09f, y - h * 0.40f, z, x - s * h * 0.06f, y - h * 0.46f, z - 0.004f), h * 0.030f, h * 0.030f, 8, 5)
         pebble(x + s * h * 0.10f, y + h * 0.44f, z - 0.002f, h * 0.055f, h * 0.055f, 0.005f, 8, 12); pebble(x - s * h * 0.05f, y - h * 0.44f, z - 0.002f, h * 0.055f, h * 0.055f, 0.005f, 8, 12) } }
     private fun MB.peg(x: Float, y: Float, z: Float, s: Float, r: Float) { wild(SMOOTH, 0.5f) { paint(BRASS); tube(x, y, z, x + s * r * 2.2f, y, z, r * 0.42f, r * 0.42f, 8) }; wild(SMOOTH, 0.35f) { paint(BONE); pebble(x + s * r * 3f, y, z, r * 0.9f, r * 1.25f, r * 0.75f, 8, 12) } }
+
+    /** Une feuille peinte à plat, vers +z : pointe en haut, longue de [l], large de deux fois [w], sa nervure plus claire. */
+    private fun MB.motif(l: Float, w: Float, c: FloatArray, vein: FloatArray) = wild(SMOOTH, 0.05f) {
+        val n = 18; for (s in intArrayOf(-1, 1)) { val o = nv; for (i in 0..n) { val t = i / n.toFloat(); val e = w * sin(3.14159f * Math.pow(t.toDouble(), 0.72).toFloat()) * (1f + 0.05f * sin(t * 44f)); for (q in 0..2) { val u = q / 2f; paintMix(vein, c, sstep(0f, 0.22f, u * e / w), 1f); vtx(s * e * u, l * t, 0f, 0f, 0f, 1f, 0f, 0f) } }
+            for (i in 0 until n) for (q in 0..1) { val a = o + i * 3 + q; if (s > 0) { tri(a, a + 1, a + 4); tri(a, a + 4, a + 3) } else { tri(a, a + 4, a + 1); tri(a, a + 3, a + 4) } } }
+    }
 
     /** Guitare de jazz, guitare classique ou ukulélé : le manche vers +y, les cordes vers +z, l'origine au milieu de la caisse. */
     fun guitar(c: Colour): SMesh = take {
@@ -115,7 +119,7 @@ internal class ConcertInstruments(private val b: MB) {
         wild(SMOOTH, 0.35f) { for (k in 0..4) { paint(BONE); pebble(0.034f, -0.104f + 0.052f * k, 0.0965f, 0.0105f, 0.0105f, 0.0075f, 6, 12); paint(EBONY); pebble(0.068f, -0.104f + 0.052f * k, 0.0965f, 0.0105f, 0.0105f, 0.0075f, 6, 12) } }
         wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) for (e in intArrayOf(-1, 1)) pebble(0.080f, s * 0.146f, e * 0.078f, 0.024f, 0.024f, 0.017f, 8, 12, 3f) }
         // la bride de cuir où passe la patte
-        wild(HIDE, 0.1f) { paint(rgb(0x5A3824)); rope(floatArrayOf(0.100f, 0.120f, 0f, 0.150f, 0.075f, 0.010f, 0.168f, 0f, 0.014f, 0.150f, -0.075f, 0.010f, 0.100f, -0.120f, 0f), 0.014f, 0.014f, 10, 5) }
+        wild(CLOTH, 0f) { paint(rgb(0x5A3824)); rope(floatArrayOf(0.100f, 0.120f, 0f, 0.150f, 0.075f, 0.010f, 0.168f, 0f, 0.014f, 0.150f, -0.075f, 0.010f, 0.100f, -0.120f, 0f), 0.014f, 0.014f, 10, 5) }
     }
     /** Le soufflet, large d'une unité en x, douze plis. */
     fun bellows(): SMesh = take {
@@ -141,8 +145,8 @@ internal class ConcertInstruments(private val b: MB) {
     /** Sa peau, face à +z, avec trois feuilles peintes : l'emblème du groupe. */
     fun kickHead(): SMesh = take {
         push(); rotate(90f, 1f, 0f, 0f); wild(CLOTH, 0.12f) { lathe(floatArrayOf(0f, 0.010f, 0.016f, 0.018f), floatArrayOf(kickR + 0.002f, kickR * 0.88f, kickR * 0.5f, 0f), 64, null, { u, v -> val k = 0.92f + 0.10f * SN.vn(u * 7f, v * 3f, 5, 7) - 0.16f * sstep(0.30f, 0.04f, v); paint(SKIN, k) }) }; pop()
-        val ink = listOf(rgb(0xB4512A), rgb(0xD08F30), rgb(0x5F7A34)); for (i in 0..2) { push(); translate(0f, -0.075f, 0.026f); rotate((i - 1) * -46f, 0f, 0f, 1f); wild(LEAF, 0.05f) { paint(ink[i]); leaflet(if (i == 1) 0.25f else 0.21f, if (i == 1) 0.062f else 0.054f, 0.03f, 0.0f) }; pop() }
-        wild(LEAF, 0.05f) { paint(rgb(0x6A4428)); rope(floatArrayOf(0f, -0.065f, 0.026f, 0.004f, -0.11f, 0.025f, 0.020f, -0.155f, 0.021f), 0.0062f, 0.0050f, 8, 4) }
+        val ink = listOf(rgb(0xB4512A), rgb(0xD08F30), rgb(0x5F7A34)); for (i in 0..2) { push(); translate(0f, -0.085f, 0.0235f + (if (i == 1) 0.0012f else 0f)); rotate((i - 1) * -50f, 0f, 0f, 1f); motif(if (i == 1) 0.245f else 0.205f, if (i == 1) 0.056f else 0.048f, ink[i], SKIN); pop() }
+        wild(LEAF, 0.05f) { paint(rgb(0x6A4428)); rope(floatArrayOf(0f, -0.083f, 0.021f, 0.004f, -0.12f, 0.019f, 0.018f, -0.160f, 0.016f), 0.0058f, 0.0046f, 8, 4) }
     }
     fun tom(r: Float, h: Float): SMesh = take { shell(r, h, HONEY, true, 9) }
     fun snare(): SMesh = take { shell(0.170f, 0.125f, WALNUT, true, 10) }
@@ -160,11 +164,11 @@ internal class ConcertInstruments(private val b: MB) {
         wild(MOSS, 0f) { pebble(0f, h, 0f, 0.200f, 0.040f, 0.200f, 14, 28, 2.6f) { _, y, _ -> paint(rgb(0x70863A), 0.85f + 0.2f * y) } }
     }
     /** Cymbale de laiton martelé, l'axe en y. */
-    fun cymbal(r: Float): SMesh = take { wild(SMOOTH, 0.52f) { val (y, q) = smoothProfile(floatArrayOf(-0.012f, -0.006f, 0.010f, 0.020f, 0.040f, 0.046f), floatArrayOf(r, r * 0.97f, r * 0.55f, r * 0.24f, r * 0.12f, 0f), 34); lathe(y, q, 56, null, { u, v -> val g = 0.5f + 0.5f * sin(v * 120f); paint(BRASS, 0.80f + 0.12f * g + 0.16f * SN.vn(u * 26f, v * 14f, 9, 26)) }) }; wild(HIDE, 0.05f) { paint(rgb(0x5A3824)); pebble(0f, 0.050f, 0f, 0.020f, 0.012f, 0.020f, 8, 12) } }
+    fun cymbal(r: Float): SMesh = take { wild(SMOOTH, 0.70f) { val (y, q) = smoothProfile(floatArrayOf(-0.012f, -0.006f, 0.010f, 0.020f, 0.040f, 0.046f), floatArrayOf(r, r * 0.97f, r * 0.55f, r * 0.24f, r * 0.12f, 0f), 34); lathe(y, q, 56, null, { u, v -> val g = 0.5f + 0.5f * sin(v * 120f); val a = abs(cos((u - 0.18f) * TAU)); val b2 = abs(cos((u - 0.40f) * TAU)); paint(rgb(0x9A7034), (0.58f + 0.10f * g + 0.10f * SN.vn(u * 26f, v * 14f, 9, 26) + 0.62f * a * a * a * a * a * a + 0.30f * b2.let { it * it * it * it * it * it * it * it }) * (0.85f + 0.25f * v)) }) }; wild(CLOTH, 0f) { paint(rgb(0x5A3824)); pebble(0f, 0.050f, 0f, 0.020f, 0.012f, 0.020f, 8, 12) } }
 
     // ------------------------------------------------------------------ ce que l'on tient : le bout actif en y = len, la main en y = 0
     fun stick(): SMesh = take { wild(WOOD, 0.15f) { paint(MAPLE, 1.05f); rope(floatArrayOf(0f, -0.075f, 0f, 0f, 0.12f, 0f, 0f, STICK - 0.02f, 0f), 0.0125f, 0.0075f, 10, 4); pebble(0f, STICK, 0f, 0.0125f, 0.020f, 0.0125f, 8, 12) } }
-    fun brush(): SMesh = take { wild(HIDE, 0.1f) { paint(rgb(0x4A2C20)); rope(floatArrayOf(0f, -0.075f, 0f, 0f, 0f, 0f, 0f, 0.095f, 0f), 0.0135f, 0.0125f, 10, 3) }; wild(SMOOTH, 0.5f) { paint(BRASS); drum(0f, 0.090f, 0f, 0.0145f, 0.016f, 0.004f, 14) }
+    fun brush(): SMesh = take { wild(CLOTH, 0f) { paint(rgb(0x4A2C20)); rope(floatArrayOf(0f, -0.075f, 0f, 0f, 0f, 0f, 0f, 0.095f, 0f), 0.0135f, 0.0125f, 10, 3) }; wild(SMOOTH, 0.5f) { paint(BRASS); drum(0f, 0.090f, 0f, 0.0145f, 0.016f, 0.004f, 14) }
         wild(SMOOTH, 0.25f) { paint(rgb(0xD8C49A)); for (i in 0 until 15) { val o = (i - 7) / 7f; val e = 0.012f * sin(i * 2.4f); rope(floatArrayOf(o * 0.008f, 0.10f, e * 0.3f, o * 0.036f, 0.10f + (STICK - 0.10f) * 0.55f, e, o * 0.058f, STICK - 0.012f * o * o, e * 1.4f), 0.0022f, 0.0016f, 5, 3) } } }
     fun mallet(): SMesh = take { wild(WOOD, 0.15f) { paint(MAPLE, 1.05f); rope(floatArrayOf(0f, -0.07f, 0f, 0f, 0.12f, 0f, 0f, MALLET, 0f), 0.0100f, 0.0085f, 10, 3) }; wild(CLOTH, 0f) { paint(rgb(0xC0442E)); pebble(0f, MALLET, 0f, 0.040f, 0.037f, 0.040f, 14, 20, 2.1f) { x, y, z -> paint(rgb(0xC0442E), 0.82f + 0.18f * sin((x + y * 1.7f) * 14f + z * 9f)) } } }
 
@@ -175,16 +179,16 @@ internal class ConcertInstruments(private val b: MB) {
             paint(WALNUT); brick(0.02f, 0f, -0.010f, 0.285f, half + 0.055f, 0.050f, 0.018f)                         // le fond
             paint(WALNUT, 1.10f); brick(-0.282f, 0f, 0.085f, 0.030f, half + 0.060f, 0.085f, 0.016f)                   // le dos
             for (s in intArrayOf(-1, 1)) { paint(WALNUT, 1.16f); brick(0.02f, s * (half + 0.038f), 0.055f, 0.290f, 0.032f, 0.072f, 0.022f) }
-            paint(MAPLE, 0.95f); brick(0.300f, 0f, -0.012f, 0.007f, half + 0.012f, 0.022f, 0.004f)                    // un filet clair sur le devant
+            paint(WALNUT, 0.72f); brick(0.300f, 0f, -0.012f, 0.007f, half + 0.012f, 0.026f, 0.004f)                   // un bandeau sombre sur le devant
         }
-        // une frise de feuilles sculptées sur le devant
-        wild(LEAF, 0.15f) { val n = 12; for (i in 0 until n) for (s in intArrayOf(-1, 1)) { push(); translate(0.310f, (i + 0.5f - n / 2f) / n * 2f * (half - 0.02f), -0.012f); rotate(90f, 0f, 1f, 0f); rotate(180f, 0f, 0f, 1f); rotate(s * 52f, 0f, 0f, 1f); paint(rgb(if ((i + (s + 1) / 2) % 2 == 0) 0x8C5A2E else 0x9C6C38)); leaflet(0.048f, 0.014f, 0.2f, 0.1f); pop() } }
+        // une frise de feuilles incrustées sur le devant
+        run { val n = 13; for (i in 0 until n) for (s in intArrayOf(-1, 1)) { push(); translate(0.3085f, (i + 0.5f - n / 2f) / n * 2f * (half - 0.02f), -0.012f); rotate(90f, 0f, 1f, 0f); rotate(s * 62f, 0f, 0f, 1f); motif(0.044f, 0.0095f, MAPLE, WALNUT); pop() } }
         wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) for (x in floatArrayOf(-0.20f, 0.24f)) pebble(x, s * (half + 0.072f), 0.055f, 0.013f, 0.006f, 0.013f, 6, 12) }
     }
     /** Pied tourné, le haut en y = 0, long d'une unité. */
     fun leg(): SMesh = take { wild(WOOD, 0.28f) { paint(WALNUT, 1.05f); turned(floatArrayOf(-1f, -0.985f, -0.93f, -0.86f, -0.78f, -0.50f, -0.24f, -0.16f, -0.09f, 0f, 0.02f), floatArrayOf(0.014f, 0.026f, 0.030f, 0.019f, 0.022f, 0.029f, 0.037f, 0.024f, 0.042f, 0.046f, 0f), 22, 60) } }
     fun white(w: Float): SMesh = take { wild(SMOOTH, 0.34f) { paint(BONE, 0.93f); brick(0f, 0f, 0f, w * 0.468f, 0.034f, 0.235f, 0.012f) } }
-    fun black(w: Float): SMesh = take { wild(WOOD, 0.35f) { paint(EBONY, 1.1f); brick(0f, 0f, 0f, w * 0.27f, 0.036f, 0.140f, 0.014f) } }
+    fun black(w: Float): SMesh = take { wild(SMOOTH, 0.40f) { paint(EBONY, 0.95f); brick(0f, 0f, 0f, w * 0.27f, 0.036f, 0.140f, 0.014f) } }
     /** Une lame : le fil du bois en y, long de 2 [len] ; à coucher. */
     fun bar(w: Float, len: Float, c: FloatArray): SMesh = take { wild(WOOD, 0.22f) { paint(c); brick(0f, 0f, 0f, w * 0.43f, len, 0.024f, 0.014f) }; wild(SMOOTH, 0.5f) { paint(BRASS); for (s in intArrayOf(-1, 1)) pebble(0f, s * len * 0.72f, 0.024f, 0.012f, 0.012f, 0.007f, 6, 12) } }
     /** Le châssis du xylophone, couché comme [case] : deux longerons qui se resserrent vers l'aigu, deux joues, un cordon de feutre. */
@@ -200,4 +204,4 @@ internal const val MALLET = 0.27f
 /** La batterie, dans son repère : charleston, cymbale, caisse claire. */
 internal const val HATX = -0.70f; internal const val HATZ = -0.06f
 internal const val CRASHX = 0.74f; internal const val CRASHZ = -0.02f
-internal const val SNAREX = -0.29f; internal const val SNAREZ = -0.16f
+internal const val SNAREX = 0.41f; internal const val SNAREZ = -0.13f
