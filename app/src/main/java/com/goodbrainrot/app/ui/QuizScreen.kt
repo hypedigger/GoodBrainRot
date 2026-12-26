@@ -576,9 +576,6 @@ private fun AnswerGrid(
     }
 }
 
-/** La photo trouvée bondit vers l'enfant : éteint tant que la vidéo n'est pas validée. */
-private const val LEAP = false
-
 /** La lettre, le chiffre ou le nombre se lit déjà sur la case : pas de nom à écrire dessous. */
 internal fun named(type: QuizType) = type != QuizType.LETTER && type != QuizType.NUMBER && type != QuizType.COUNT
 
@@ -614,9 +611,9 @@ private fun AnswerTile(
     val breathe = if (!hint) 1f else rememberInfiniteTransition(label = "hint").animateFloat(
         1f, 1.07f, infiniteRepeatable(tween(520, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "hint"
     ).value
-    // La photo trouvée bondit vers l'enfant et prend le devant de l'écran ([LEAP] : à montrer en vidéo avant de l'ouvrir)
+    // La photo trouvée bondit vers l'enfant et prend le devant de l'écran
     val leap = remember { Animatable(0f) }; var away by remember { mutableStateOf(Offset.Zero) }; var grow by remember { mutableStateOf(1f) }
-    val leaps = target && (item.display is QuizDisplay.AnimalImage || item.display is QuizDisplay.Content || item.display is QuizDisplay.AssetImage) && (LEAP || android.util.Log.isLoggable("QuizLeap", android.util.Log.DEBUG))
+    val leaps = target && (item.display is QuizDisplay.AnimalImage || item.display is QuizDisplay.Content || item.display is QuizDisplay.AssetImage)
     if (leaps) LaunchedEffect(solved) { if (solved) leap.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 170f)) else leap.snapTo(0f) }
     // Lettres : la case tourne sur elle-même quand on trouve
     val spin = remember { Animatable(0f) }

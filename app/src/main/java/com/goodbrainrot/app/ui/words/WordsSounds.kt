@@ -5,7 +5,7 @@ import kotlin.random.Random
 
 /** Ce qu'on entend au fournil (scripts/make_words_sounds.py). Une seule boucle : la braise qui menace. */
 internal object WordsSounds {
-    private const val PREFIX = "wo_"
+    const val PREFIX = "wo_"
     private var alarm = 0
     fun load() = Sfx.prefer(PREFIX)
     private fun near() = 0.97f + 0.06f * Random.nextFloat()
