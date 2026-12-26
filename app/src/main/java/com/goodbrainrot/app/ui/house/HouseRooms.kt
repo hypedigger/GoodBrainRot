@@ -30,7 +30,7 @@ internal enum class Room(val col: Int, val row: Int, val x: Float, val y: Float,
     GARAGE(-1, 0, -6.50f, 0f, paper = 6, home = 1.65f), STAND(-2, 0, -10.80f, 0f, paper = 6, hi = 1.95f, home = 1.95f),
     CABIN(0, 2, 0f, 7.52f, hw = 2.32f, hh = 2.10f, hd = 0.86f, walls = false, lo = -1.10f, hi = 1.10f, lane = 0.34f),
     /** L'héliport, posé au-dessus du toit du garage. */
-    PAD(-1, 1, -9.0f, HouseToys.STOREY + 0.80f, hw = HousePadToys.W, hh = 2.20f, walls = false, lo = -2.45f, hi = 2.35f, home = 2.05f, lane = 0.74f);
+    PAD(-1, 1, -9.0f, HouseToys.STOREY + 0.80f, hw = HousePadToys.W, hh = 2.20f, walls = false, lo = -2.45f, hi = 2.40f, home = -1.14f, lane = 0.74f);
 
     /** L'autre moitié de la même salle : elles ont le même papier peint. */
     val twin: Room? get() = when (this) { GAMES -> ARCADE; ARCADE -> GAMES; GARAGE -> STAND; STAND -> GARAGE; else -> null }

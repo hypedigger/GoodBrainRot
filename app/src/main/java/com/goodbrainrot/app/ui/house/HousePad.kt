@@ -69,7 +69,7 @@ internal class HousePad(private val h: HouseScene) {
     fun flies(p: Piece) = p == Piece.HELI || p == Piece.SAUCER || p == Piece.DRAGON
     /** Où sont ses pieds quand elle est à bord de [p]. */
     fun carry(p: Piece): FloatArray {
-        if (p == Piece.DRAGON) { M4.point(frame, body.belly[0] * SCALE, body.belly[1] * SCALE + 0.085f, body.belly[2] * SCALE, seat); return seat }
+        if (p == Piece.DRAGON) { val a = if (out == p) at[3] else rest(p); M4.point(frame, body.belly[0] * SCALE - BACK * cos(a), body.belly[1] * SCALE + 0.13f, body.belly[2] * SCALE + BACK * sin(a), seat); return seat }
         pose(p); M4.point(g.m, seatX(p), p.seat, 0f, seat); return seat }
     /** Vers où elle regarde, à bord : devant elle, un peu vers nous. */
     fun facing(p: Piece): Float { val a = if (p == out) at[3] else rest(p); return a + PI.toFloat() / 2f - (if (p == out) 0.45f else 0.75f) * cos(a) }
@@ -96,7 +96,9 @@ internal class HousePad(private val h: HouseScene) {
         } else { x = th.cx; y = th.cy; z = th.p.z; yaw = rest(Piece.DRAGON); last = 0f
             val k = bump(rise - 0.42f, 0.55f); if (up) { b.bow = 24f * k; b.jaw = 0.8f * bump(rise - 0.12f, 0.45f); b.spread = 0.9f * k; b.wing = 26f * k; b.nod = -14f * k } else b.spread = 0.3f * k
             if (landed < 0.6f) { b.crouch = 0.7f * bump(landed, 0.6f); b.spread = max(b.spread, 1f - landed / 0.6f) }
-            if (rise > 0.9f) { b.look = 0.7f; M4.local(frame, h.mx, h.my + 0.6f, h.mz, v); b.lookX = v[0] / SCALE; b.lookY = v[1] / SCALE; b.lookZ = v[2] / SCALE; b.happy = 0.6f } }
+            val sleep = 1f - smooth(rise / 0.5f); b.nod += 12f * sleep
+            if (sleep > 0.01f) { b.look = sleep; b.lookX = 1.1f; b.lookY = 0.1f; b.lookZ = 2.4f }      // la tête posée vers nous
+            if (rise > 0.9f && h.seatOf() != Piece.DRAGON) { b.look = 0.7f; M4.local(frame, h.mx, h.my + 0.6f, h.mz, v); b.lookX = v[0] / SCALE; b.lookY = v[1] / SCALE; b.lookZ = v[2] / SCALE; b.happy = 0.6f } }
         M4.id(frame); M4.move(frame, x, y + 0.105f * (1f - (if (fly) smooth(t / 0.8f) * smooth((HouseSky.TOTAL - t) / 0.8f) else 0f)), z); if (fly) { M4.ry(frame, yaw / RAD); M4.rz(frame, tilt); M4.rx(frame, bank / RAD); M4.ry(frame, -yaw / RAD) }
         b.place(0f, 0f, 90f + yaw / RAD); b.update(dt)
     }
@@ -132,7 +134,7 @@ internal class HousePad(private val h: HouseScene) {
         s.vec("uAlpha", 1f) }
     /** Le dragon : sa fourrure rase se dessine comme celle des animaux ; à gagner, il attend, tout pâle. */
     fun fur(s: ToySink, seen: Boolean, dusk: Float) { val th = h.thing(Piece.DRAGON); val own = th.hue >= 0; if (!(seen || out == Piece.DRAGON) || !own && h.distant || !s.has(DRA)) return
-        HousePets.paint(s, h, DRA, frame, SCALE * th.pop, body, if (own) COATS[th.hue] else null, Room.PAD, dusk, if (h.focus < 0) 0 else if (h.distant) 5 else 9) }
+        HousePets.paint(s, h, DRA, frame, SCALE * (if (own) th.pop else 1f), body, if (own) COATS[th.hue] else null, Room.PAD, dusk, if (h.focus < 0) 0 else if (h.distant) 5 else 9) }
     fun glows(p: ToySprites, seen: Boolean) { val n = if (h.night) 1f else 0.55f
         if (seen && lamps) h.thing(Piece.HELIPAD).let { val c = HouseToys.HUES[max(0, it.hue)].light; for (q in 0..9) { val a = 2f * PI.toFloat() * (q + 0.5f) / 10f; p.add(ToySprites.GLOW, it.cx + 0.95f * cos(a), it.cy + 0.10f, it.p.z + 0.95f * sin(a) + 0.03f, 0.19f, 0.17f, c, 0.70f * n) } }
         h.thing(Piece.SAUCER).let { if (it.hue >= 0 && (seen || out == Piece.SAUCER)) { pose(Piece.SAUCER); val m = g.m; val f = if (out == Piece.SAUCER) 1f else 0.6f; p.add(ToySprites.GLOW, m[12], m[13] - 0.02f, m[14] + 0.45f, 0.95f, 0.24f, 0xBFFFE6, 0.38f * f * (0.85f + 0.15f * sin(time * 3f))); if (f == 1f) p.add(ToySprites.GLOW, m[12], m[13] - 0.35f, m[14], 0.70f, 0.60f, 0xCFFFF0, 0.22f * n); Unit } }
@@ -141,7 +143,7 @@ internal class HousePad(private val h: HouseScene) {
     companion object {
         /** Les événements du dragon : il bâille, il bat des ailes. */
         const val YAWN = 1000; const val FLAP = 1001
-        private const val SCALE = 0.90f; private const val RAD = PI.toFloat() / 180f; private val LADDER_X = Room.PAD.x + HousePadToys.HATCH
+        private const val SCALE = 1.02f; /** Elle s'assoit sur les reins, derrière les ailes : la tête du dragon reste devant elle. */ private const val BACK = 0.24f; private const val RAD = PI.toFloat() / 180f; private val LADDER_X = Room.PAD.x + HousePadToys.HATCH
         private val DRA by lazy { HousePets.fur("pet_dragon", Fantasy.DRA) }
         /** Ses cinq robes ; la première est la sienne. */
         val COATS = listOf(Dye(1f, 1f, 1f, 1f, HouseToys.Hue(0xCC5F6B, 0xF3B0B0)), Dye(0.72f, 1.34f, 1.00f, 0.12f, HouseToys.Hue(0x5DB386, 0xC2EBD2)), Dye(0.80f, 1.18f, 1.66f, 0.12f, HouseToys.Hue(0x6297D8, 0xC4DDFA)), Dye(1.80f, 1.36f, 0.66f, 0.12f, HouseToys.Hue(0xE8B352, 0xFFE8B4)), Dye(1.24f, 1.02f, 1.62f, 0.12f, HouseToys.Hue(0x9C82CF, 0xDCCDF6)))
