@@ -12,6 +12,7 @@ import com.goodbrainrot.app.ui.mascot.MascotGeo.len2
 import com.goodbrainrot.app.ui.mascot.MascotMesh
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
@@ -149,19 +150,32 @@ internal object HouseWingToys {
         box(0, 0f, 0.20f, 0f, 2.15f, 0.21f, 0.045f, r = 0.02f); for (k in 0..3) box(1, -1.575f + 1.05f * k, 0.20f, 0.045f, 0.42f, 0.125f, 0.012f, r = 0.012f); box(0, 0f, 0.42f, 0.03f, 2.16f, 0.030f, 0.085f, r = 0.026f); box(0, 0f, VTOP, 0f, 2.16f, 0.050f, 0.055f, r = 0.03f); box(0, 0f, 1.98f, 0f, 2.15f, 0.024f, 0.030f, r = 0.016f)
         for (k in 0..4) box(0, -2.10f + 1.05f * k, 1.70f, 0f, 0.038f, 1.30f, 0.038f, r = 0.022f)
     } }
-    val VROOF = Toy("w_vroof") { clay(0.040f) {
-        for (k in 0..4) slab(0, -2.10f + 1.05f * k, (HH + VTOP) / 2f + 0.03f, 0f, 0.036f, 0.034f, 1.24f, PITCH, r = 0.022f); box(0, 0f, HH + 0.03f, HD, 2.19f, 0.065f, 0.055f, r = 0.035f); box(1, 0f, HH - 0.045f, HD + 0.03f, 2.12f, 0.022f, 0.030f, r = 0.02f)
-    } }
+    /** Une barre en pente du toit : lisse, là où le grain de la pâte ferait des bosses. */
+    private fun bar(x: Float, r: Float): MascotMesh { val y = (HH + VTOP) / 2f + 0.03f; val dy = 1.23f * sin(PITCH); val dz = 1.23f * cos(PITCH); return HouseCloth.cord(0, r, x, y + dy, -dz, x, y, 0f, x, y - dy, dz) }
+    val VROOF = Toy("w_vroof") { HouseCloth.join(*Array(5) { bar(-2.10f + 1.05f * it, 0.038f) }, clay(0.040f) {
+        box(0, 0f, HH + 0.03f, HD, 2.19f, 0.065f, 0.055f, r = 0.035f); box(1, 0f, HH - 0.045f, HD + 0.03f, 2.12f, 0.022f, 0.030f, r = 0.02f)
+    }) }
     /** La guirlande de petites ampoules, sous la poutre du devant. */
     val BULBS = Toy("w_bulbs") { HouseCloth.join(*(0 until 9).map { k -> val x = -2.0f + 0.5f * k; clay(0.016f) { cyl(4, x, HH - 0.075f, HD + 0.03f, 0.024f, 0.020f, r = 0.008f); ball(6, x, HH - 0.122f, HD + 0.03f, 0.040f, 0.044f, 0.040f) } }.toTypedArray()) }
     /** Le côté de la véranda : des montants, et le passage vers la piscine. */
-    val VSIDE = Toy("w_vside") { clay(0.040f) {
-        slab(0, 0f, (HH + VTOP) / 2f + 0.03f, 0f, 0.045f, 0.050f, 1.25f, PITCH, r = 0.03f); for (z in floatArrayOf(-HD, -0.10f, HD)) box(0, 0f, (if (z < 0f) 1.42f else 1.24f), z, 0.042f, (if (z < -1f) 1.45f else if (z < 0f) 1.32f else 1.24f), 0.042f, r = 0.025f); box(0, 0f, 0.20f, -0.66f, 0.040f, 0.21f, 0.56f, r = 0.02f); box(0, 0f, 0.42f, -0.66f, 0.050f, 0.026f, 0.56f, r = 0.02f); box(0, 0f, 1.98f, 0f, 0.036f, 0.026f, HD, r = 0.02f)
-    } }
-    val WICKER = Toy("w_wicker") { clay(0.032f) {
-        ball(3, 0f, 0.60f, -0.04f, 0.47f, 0.50f, 0.40f); ball(3, 0f, 0.74f, 0.13f, 0.40f, 0.50f, 0.42f, cut = true, blend = 0.03f); box(3, 0f, 1.02f, 0.30f, 0.6f, 0.40f, 0.22f, r = 0.02f, cut = true, blend = 0.05f); for (k in 0..5) { val y = 0.24f + 0.13f * k; val w = sqrt(max(0f, 1f - ((y - 0.60f) / 0.50f) * ((y - 0.60f) / 0.50f))); form(3, 0f, y, -0.04f, 0.50f, 0.02f, 0.44f) { x, b, z -> max(len2((len2(x / 0.47f, z / 0.40f) - w) * 0.42f, b) - 0.017f, (z - (0.26f - 0.42f * k / 5f))) } }
+    val VSIDE = Toy("w_vside") { HouseCloth.join(bar(0f, 0.048f), clay(0.040f) {
+        for (z in floatArrayOf(-HD, -0.10f, HD)) box(0, 0f, (if (z < 0f) 1.42f else 1.24f), z, 0.042f, (if (z < -1f) 1.45f else if (z < 0f) 1.32f else 1.24f), 0.042f, r = 0.025f); box(0, 0f, 0.20f, -0.66f, 0.040f, 0.21f, 0.56f, r = 0.02f); box(0, 0f, 0.42f, -0.66f, 0.050f, 0.026f, 0.56f, r = 0.02f); box(0, 0f, 1.98f, 0f, 0.036f, 0.026f, HD, r = 0.02f)
+    }) }
+    /** Un brin d'osier qui fait le tour du dossier, d'un bord à l'autre. */
+    private fun osier(k: Int): MascotMesh {
+        val y = 0.24f + 0.13f * k; val e = (y - 0.60f) / 0.50f; val w = sqrt(max(0f, 1f - e * e)); val a = 0.474f * w; val c = 0.404f * w
+        val end = acos((-(0.20f - 0.40f * k / 5f) / c).coerceIn(-1f, 1f)); return HouseCloth.cord(3, 0.017f, *FloatArray(25 * 3) { i -> val t = end * (i / 3 / 12f - 1f); when (i % 3) { 0 -> a * sin(t); 1 -> y; else -> -0.04f - c * cos(t) } })
+    }
+    /** Le bourrelet tressé qui borde l'ouverture du fauteuil. */
+    private fun rim(): MascotMesh {
+        val low = floatArrayOf(0f, 0.265f, 0.256f, 0.070f, 0.273f, 0.256f, 0.126f, 0.290f, 0.255f, 0.182f, 0.320f, 0.253f, 0.223f, 0.350f, 0.250f, 0.280f, 0.410f, 0.243f, 0.322f, 0.470f, 0.232f, 0.353f, 0.530f, 0.218f, 0.382f, 0.590f, 0.190f, 0.414f, 0.645f, 0.142f, 0.434f, 0.700f, 0.100f)
+        val half = low.toList().chunked(3) + (1..14).map { val a = 0.25f + (PIF / 2f - 0.25f) * it / 14f; listOf(0.448f * cos(a), 0.60f + 0.477f * sin(a), 0.080f) }
+        return HouseCloth.cord(3, 0.027f, *(half + half.dropLast(1).reversed().map { listOf(-it[0], it[1], it[2]) }).flatten().toFloatArray())
+    }
+    val WICKER = Toy("w_wicker") { HouseCloth.join(rim(), *Array(6) { osier(it) }, clay(0.032f) {
+        ball(3, 0f, 0.60f, -0.04f, 0.47f, 0.50f, 0.40f); ball(3, 0f, 0.74f, 0.13f, 0.40f, 0.50f, 0.42f, cut = true, blend = 0.03f); box(3, 0f, 1.02f, 0.30f, 0.6f, 0.40f, 0.22f, r = 0.02f, cut = true, blend = 0.05f);
         cyl(3, 0f, 0.075f, -0.02f, 0.25f, 0.075f, r = 0.02f, top = 0.21f, blend = 0.04f); ball(0, 0f, 0.41f, 0.03f, 0.35f, 0.085f, 0.30f); ball(1, -0.13f, 0.61f, -0.18f, 0.18f, 0.17f, 0.075f, roll = 0.25f)
-    } }
+    }) }
     val TEATABLE = Toy("w_teatable") { clay(0.026f) { cyl(3, 0f, 0.46f, 0f, 0.29f, 0.022f, r = 0.02f); cyl(3, 0f, 0.24f, 0f, 0.028f, 0.22f, r = 0.01f); for (k in 0..2) { val a = k * 2f * PIF / 3f + 0.5f; rod(3, 0f, 0.16f, 0f, 0.20f * cos(a), 0.015f, 0.20f * sin(a), 0.020f) }
         cyl(2, 0.165f, 0.515f, 0.10f, 0.040f, 0.035f, r = 0.012f, top = 0.055f); ball(6, 0.165f, 0.552f, 0.10f, 0.044f, 0.010f, 0.044f); cyl(2, 0.165f, 0.486f, 0.10f, 0.075f, 0.008f, r = 0.006f) } }
     val TEAPOT = Toy("w_teapot") { clay(0.018f) { ball(0, 0f, 0.085f, 0f, 0.115f, 0.092f, 0.105f); cyl(0, 0f, 0.012f, 0f, 0.065f, 0.014f, r = 0.01f, blend = 0.02f); rod(0, 0.085f, 0.07f, 0f, 0.185f, 0.155f, 0f, 0.026f, end = 0.016f, blend = 0.02f); ring(1, -0.125f, 0.09f, 0f, 0.050f, 0.015f, flat = false, blend = 0.01f); for (k in 0..3) { val a = 0.5f + k * 0.75f; ball(1, 0.10f * cos(a), 0.085f, 0.095f * sin(a), 0.020f) } } }

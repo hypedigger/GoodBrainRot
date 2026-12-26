@@ -124,7 +124,14 @@ internal class HouseWings(private val h: HouseScene) {
     // ------------------------------------------------------------------------------------------ autour des pièces
     private val inner = floatArrayOf(HouseRooms.BASIN_L, HouseRooms.BASIN_R)
     /** Dehors : la terre en coupe, la pelouse, le chemin, les toits du garage. */
+    /** Le gros œuvre d'abord : les maillages se font dans l'ordre où on les demande, et une maison sans toit se remarque plus qu'une chaise en retard. */
+    private var asked = false
+    private fun shellFirst(s: ToySink) {
+        if (asked) return; asked = true
+        HouseWingToys.run { for (t in arrayOf(EARTH, HouseToys.FLOOR, HouseToys.WALL, HouseToys.ROOF, HouseToys.TILES, HouseToys.ATTIC, HouseToys.SIDE, HouseToys.ARCH, DENROOF, DENBACK, DENSIDE, PERCH, GROOF, DOORWALL, VBACK, VROOF, VSIDE, LAWN, DECK, RIM, BASINBACK, BASINFLOOR, BASINSIDE, STAIR, LADDER)) s.has(t) }
+    }
     fun outside(s: ToySink) {
+        shellFirst(s)
         s.vec("uPat", 8f, 1f, 1f, 0f); rgb(s, "uPatC", 0xB89A86, 0.55f); g.at(0f, 0f, 0f); g.toy(s, HouseWingToys.EARTH, EARTH); s.vec("uPat", 0f)
         for (k in 0..8) { g.at(-14.16f - 2.2f * k, 0.09f, 0f); g.toy(s, HouseWingToys.LAWN, LAWN); if (k < 9) { g.at(15.22f + 2.2f * k, 0.09f, 0f, PI.toFloat()); g.at(15.22f + 2.2f * k, 0.09f, 0f); g.toy(s, HouseWingToys.LAWN, LAWN) } }
         for (k in 0..3) { g.at(-14.62f - 3.2f * k, 0.09f, HouseRoad.OUT); g.toy(s, HouseWingToys.DRIVE, STONE) }
