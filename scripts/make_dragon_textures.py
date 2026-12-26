@@ -53,6 +53,9 @@ def main():
         f1, f2, c = cells(per, sd, xx + w1 * 1.2, yy * 1 + w2 * 1.2); r = np.random.default_rng(sd); tx = np.cos(c * 40) * (f1 * 0.55); h = h + k * (0.75 * c + 0.25 * tx) * np.clip((f2 - f1) * wide, 0, 1)
     st = (yy * 6 + w2 * 8 + 1.2 * fbm(3, 4, 43)) % 1.0; h = norm(h + 0.12 * np.where(st < 0.86, st / 0.86, (1 - st) / 0.14) + 0.10 * norm(fbm(24, 4, 41)))
     save("rock", h, 5.0, np.clip(0.10 + 0.95 * h, 0, 1))
+    # old hide: pebbles of two sizes, pressed together, with folds and fine creases
+    f1, f2, c = cells(9, 71, xx + w1 * 0.25, yy + w2 * 0.25, 0.85); a = np.clip((f2 - f1) * 3.2, 0, 1); a = 1 - (1 - a) ** 2.2; g1, g2, c2 = cells(27, 72, xx + w2 * 0.2, yy + w1 * 0.2, 0.9); b = np.clip((g2 - g1) * 2.6, 0, 1); b = 1 - (1 - b) ** 2; k = np.clip((c - 0.62) * 9, 0, 1)
+    h = a * (0.62 + 0.38 * b * k) * (0.72 + 0.28 * c); h = ndi.gaussian_filter(h, 1.0, mode="wrap"); save("hide", norm(h + 0.05 * norm(fbm(40, 3, 73))), 5.0)
     # a spray of leaves on crooked twigs: height 0 = nothing there
     def spray(name, seed, items):
         h = np.zeros((N, N)); gxx = np.zeros((N, N)); gyy = np.zeros((N, N)); r = np.random.default_rng(seed)

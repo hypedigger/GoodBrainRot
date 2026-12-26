@@ -197,8 +197,9 @@ def along(P):
         a, b = line[i], line[i + 1]; h = np.clip(((P - a) @ (b - a)) / seg[i] ** 2, 0, 1); q = a + h[:, None] * (b - a); d = np.linalg.norm(P - q, axis=1); m = d < best; best = np.where(m, d, best); s = np.where(m, c[i] + h * seg[i], s); at = np.where(m[:, None], q, at)
     return s - c[6], at, best
 
-def dragon():
-    M = Model(); c = Clay()
+def dragon(kind=0):
+    """kind 0: the child's dragon and its rider; 1: the ivory rival (feathered mane and tail); 2: the copper rival (curled horns, a ball at the tip of the tail)."""
+    M = Model(); c = Clay(); wide = 1.0 if kind == 0 else 1.40
     # trunk
     c.ell(CHEST, .10, (0, -.04, -.72), (.50, .56, .82)).ell(CHEST, .25, (0, -.05, -.10), (.44, .47, .85)).ell(HIPS, .25, (0, .00, .72), (.38, .40, .78)).ell(HIPS, .22, (0, .02, 1.12), (.38, .38, .60))
     c.ell(CHEST, .16, (0, -.44, -.86), (.17, .20, .52)).ell(CHEST, .18, (.30, .30, -.62), (.30, .24, .46)).ell(CHEST, .15, (.31, -.20, -.86), (.27, .34, .42)).ell(HIPS, .14, (.30, .12, .92), (.20, .26, .44))
@@ -223,11 +224,11 @@ def dragon():
     # wing arms
     c.cone(R(W_ARM), .12, SH, EL, .175, .098).ell(R(W_ARM), .10, (.92, .56, -.50), (.36, .125, .15)).cone(R(W_FORE), .05, EL, WR, .104, .062).ell(R(W_FORE), .06, (2.02, .69, -.42), (.36, .085, .11), 0, 0).ell(R(W_HAND), .04, WR, (.10, .075, .10))
     P = c.arr(); up = np.concatenate([P[:jaw0], P[jaw1:]]); lo = P[jaw0:jaw1]
-    X = sides(steps([(0, .34, .026), (.34, .75, .042), (.75, 3.15, .065)])); Y = steps([(-1.02, -.62, .036), (-.62, .55, .046), (.55, 1.02, .032), (1.02, 1.50, .020)]); Z = steps([(-4.22, -2.92, .025), (-2.92, -1.2, .055), (-1.2, 1.9, .060), (1.9, 6.85, .095)])
+    q = wide; X = sides(steps([(0, .34, .026 * q), (.34, .75, .042 * q), (.75, 3.15, .065 * q)])); Y = steps([(-1.02, -.62, .036 * q), (-.62, .55, .046 * q), (.55, 1.02, .032 * q), (1.02, 1.50, .020 * q)]); Z = steps([(-4.22, -2.92, .025 * q), (-2.92, -1.2, .055 * q), (-1.2, 1.9, .060 * q), (1.9, 6.85, .095 * q)])
     pal = Clay()
     for part, cut in ((up, 1.0), (lo, -1.0)):
         zz = Z if cut > 0 else steps([(-4.1, -2.85, .020)]); xx = X if cut > 0 else sides(steps([(0, .26, .019)])); yy = Y if cut > 0 else steps([(.72, 1.08, .016)])
-        v = grid(part, xx, yy, zz, cut); pts, ix = net(part, v, xx, yy, zz, cut); V = np.array(pts); T = np.array(ix); N, A, B, W = finish(part, V, cut, len(joints), right, .055)
+        v = grid(part, xx, yy, zz, cut); pts, ix = net(part, v, xx, yy, zz, cut); V = np.array(pts); T = np.array(ix) if kind == 0 else np.array(ix)[:, ::-1]; N, A, B, W = finish(part, V, cut, len(joints), right, .055)
         s, at, dist = along(V); rel = V - at; ang = rel[:, 1] / (np.linalg.norm(rel[:, :2], axis=1) + 1e-6); trunk = np.isin(B[:, 0], list(range(0, SIDE)))
         belly = np.where(trunk, np.clip((-ang - 0.28) / 0.40, 0, 1), 0); hz = V[:, 2] < hd(0, 0, -3.02)[2]; belly = np.where(hz, 0, belly); belly = np.where((V[:, 1] < hd(0, .955, 0)[1]) & hz, .95, belly)
         mouth = np.abs(V[:, 1] - (MOUTH_Y + (V[:, 2] - MOUTH_Z) * MOUTH_S)) < 0.022; inner = mouth & (np.abs(N[:, 1]) > .8) & (V[:, 2] < MOUTH_Z)
@@ -241,7 +242,12 @@ def dragon():
     def horn(bone, pts, r, seg=10, n=12, flat=1.0, mirror=True, base=0.35):
         p = bezier(pts, n); u = np.linspace(0, 1, n); V, N, T = tube(p, r * (1 - u) ** 0.72 + 0.004, seg, flat); al = np.concatenate([np.repeat(u, seg), [1.0]]); rigid(V, N, T, bone, 1, 0.45 + 0.55 * np.clip(al * 3, 0, 1), al, al, mirror)
     beamh = [hd(.095, 1.235, -3.10), hd(.165, 1.390, -2.96), hd(.265, 1.500, -2.74), hd(.345, 1.570, -2.46), hd(.355, 1.690, -2.22)]
-    horn(HEAD, beamh, .050 * HK, 12, 18); horn(HEAD, [hd(.150, 1.370, -2.98), hd(.150, 1.480, -3.02), hd(.175, 1.590, -2.98)], .030 * HK, 8, 8); horn(HEAD, [hd(.270, 1.500, -2.73), hd(.300, 1.620, -2.72), hd(.300, 1.745, -2.64)], .029 * HK, 8, 8); horn(HEAD, [hd(.335, 1.560, -2.50), hd(.430, 1.600, -2.42), hd(.500, 1.660, -2.30)], .024 * HK, 8, 8)
+    if kind == 1:
+        horn(HEAD, [hd(.10, 1.225, -3.08), hd(.17, 1.36, -2.92), hd(.25, 1.44, -2.62), hd(.27, 1.46, -2.28), hd(.22, 1.53, -2.00)], .058 * HK, 10, 14); horn(HEAD, [hd(.155, 1.17, -2.98), hd(.245, 1.22, -2.82), hd(.30, 1.22, -2.62)], .034 * HK, 8, 8)
+    elif kind == 2:
+        horn(HEAD, [hd(.10, 1.21, -3.06), hd(.25, 1.34, -2.90), hd(.40, 1.32, -2.76), hd(.50, 1.16, -2.80), hd(.50, 1.02, -2.98), hd(.44, .98, -3.14)], .086 * HK, 12, 20); horn(HEAD, [hd(.06, 1.27, -3.18), hd(.08, 1.36, -3.10), hd(.09, 1.42, -2.98)], .032 * HK, 8, 6)
+    else:
+      horn(HEAD, beamh, .050 * HK, 12, 18); horn(HEAD, [hd(.150, 1.370, -2.98), hd(.150, 1.480, -3.02), hd(.175, 1.590, -2.98)], .030 * HK, 8, 8); horn(HEAD, [hd(.270, 1.500, -2.73), hd(.300, 1.620, -2.72), hd(.300, 1.745, -2.64)], .029 * HK, 8, 8); horn(HEAD, [hd(.335, 1.560, -2.50), hd(.430, 1.600, -2.42), hd(.500, 1.660, -2.30)], .024 * HK, 8, 8)
     horn(HEAD, [hd(0, 1.10, -3.72), hd(0, 1.165, -3.70), hd(0, 1.205, -3.655)], .026 * HK, 8, 6, 0.8, False)
     for (a, b, d, r) in (((.090, .955, -3.12), (.130, .905, -3.00), (.150, .885, -2.86), .024), ((.060, .925, -3.40), (.085, .885, -3.33), (.095, .868, -3.25), .017)): horn(JAW, [hd(*a), hd(*b), hd(*d)], r * HK, 7, 6)
     # crest along the back
@@ -252,7 +258,17 @@ def dragon():
             if field(up, *(q + n * y), 1.0) > 0: break
             y += .012
         u = s / cu[-1]; big = (.40 * math.exp(-((u - .30) / .26) ** 2) + .13) * (1 - u ** 4 * .75); big *= .55 if -1.45 < q[2] < 0 else .62 if q[2] > .2 else 1.0           # shorter where the rider sits
-        if -.98 < q[2] < .16: s += .1; continue
+        if kind == 0 and -.98 < q[2] < .16: s += .1; continue
+        if kind == 1:                                                   # a mane of feathers lying in rows, gold at the tips
+            L = (.50 * math.exp(-((u - .20) / .20) ** 2) + .17) * (1 - u ** 3 * .6); k = 7; uu = np.linspace(0, 1, k); al = np.concatenate([np.repeat(uu, 7), [1.0]]); bb = NECK + 4 - i if i < 5 else CHEST if i == 5 or (i == 6 and s - cu[6] < .5) else HIPS if i in (6, 7) else TAIL + i - 8
+            for sd in (0, .55, 1.05, 1.5) if u < .40 else (0, .6):
+                m = np.array([math.sin(sd), n[1] * math.cos(sd), n[2] * math.cos(sd)]); y = 0.0
+                for _ in range(60):
+                    if field(up, *(q + m * y), 1.0) > 0: break
+                    y += .012
+                l = L * (1 - .22 * sd); o = q + m * (y - .03); V, N, T = tube(bezier([o, o + d * l * .45 + m * l * .30, o + d * l * 1.05 + m * l * .34], k), (np.sin(np.pi * np.clip(uu * .90 + .08, 0, 1) ** .8) * l * .24 + .004), 7, .22, up=tuple(np.cross(d, m) + 1e-6)); rigid(V, N, T, bb, 1, .45 + .55 * np.clip(al * 2, 0, 1), np.clip(al * 1.1 - .1, 0, 1) if sd < 1 else al * .5, al, sd > 0)
+            s += .10 + L * .34; continue
+        if kind == 2: big *= 1.0 if u < .4 else 1.35
         k = 9; uu = np.linspace(0, 1, k); L = big * (1.55 if u < .34 else 1.0); wd = np.sin(np.pi * np.clip(uu * .93 + .06, 0, 1) ** .72) * L * .30 + .004; V, N, T = tube(bezier([q + n * (y - .05), q + n * (y + L * .42) + d * L * .16, q + n * (y + L * .72) + d * L * .56, q + n * (y + L * .84) + d * L * 1.05], k), wd, 8, .30, up=tuple(d)); al = np.concatenate([np.repeat(uu, 8), [1.0]])
         bb = NECK + 4 - i if i < 5 else CHEST if i == 5 else HIPS if i in (6, 7) else TAIL + i - 8; bb = CHEST if i == 6 and s - cu[6] < .5 else bb; rigid(V, N, T, bb, 1, .5 + .5 * np.clip(al * 2.5, 0, 1), al * .9, al, False); s += .13 + big * .62
     # claws
@@ -332,16 +348,22 @@ def dragon():
     # ears: a fan of three rays
     rays = [bezier([hd(.150, 1.12, -3.00), hd(.250, 1.200, -2.86), hd(.350, 1.245, -2.68)], 8), bezier([hd(.155, 1.08, -2.99), hd(.275, 1.105, -2.83), hd(.390, 1.105, -2.63)], 8), bezier([hd(.150, 1.03, -3.00), hd(.250, 1.000, -2.86), hd(.330, .965, -2.72)], 8)]
     for k in range(2): sheet(rays[k], rays[k + 1], lambda v: [(R(EAR), 1.0)], lambda v: [(R(EAR), 1.0)], .22, .012, 5, 5.0 + k)
-    # the leaf at the end of the tail
+    # what the tail ends with
+    if kind == 1:
+        te = np.array(tail[9]); k = 11; uu = np.linspace(0, 1, k)
+        for j, (ax, ay, l) in enumerate(((0, .10, 2.3), (.20, .04, 2.1), (.42, 0, 1.75), (.66, -.03, 1.35), (.95, -.05, .95))):
+            d = np.array([math.sin(ax), ay, math.cos(ax)]); o = te + (0, .02 * j, -.9 + .10 * j); V, N, T = tube(bezier([o, o + d * l * .5 + (0, .05, 0), o + d * l], k), np.sin(np.pi * np.clip(uu * .92 + .06, 0, 1) ** .75) * l * .135 + .005, 8, .16, up=(1, 0, 0)); T = T; al = np.concatenate([np.repeat(uu, 8), [1.0]]); rigid(V, N, T, TAIL + 8, 1, .6 + .4 * np.clip(al * 2, 0, 1), al * .9 + .05, al, j > 0)
+    elif kind == 2:
+        te = np.array(tail[9]); lat, lon = 14, 20; T = np.array(tt); V = S * .34 + te + (0, 0, .16); rigid(V, S, T, TAIL + 8, 1, .8, .55, S[:, 1] * .2, False)
+        for q in (0, 1, 2): a = 2 * math.pi * q / 3; o = te + (0, 0, -.10 - .001 * q); V, N, T = tube([o + (0, 0, -.12), o + (0, 0, .02)], [.17, .20], 14); rigid(V, N, T, TAIL + 8, 1, .7, .2, .5, False) if q == 0 else None
     te = np.array(tail[9]); out = bezier([te + (.0, 0, -1.25), te + (.42, .02, -.62), te + (.70, .03, .10), te + (1.02, .02, 1.15), te + (1.10, .0, 2.05)], 17); inn = bezier([te + (0, .01, -1.25), te + (.02, .02, -.55), te + (.06, .02, .02), te + (.52, .02, .72), te + (1.09, .0, 2.04)], 17)
     def tw(v): q = min(1, max(0, (v - .05) / .25)); return [(TAIL + 7, 1 - q), (TAIL + 8, q)]
-    sheet(inn, out, tw, tw, 0.0, -.012, 5, 7.0)
+    if kind == 0: sheet(inn, out, tw, tw, 0.0, -.012, 5, 7.0)
     tl = lambda k, r: tube(out if k else inn[:9], r * (1 - np.linspace(0, 1, 17 if k else 9)) ** .5 + .006, 6)
     M.part()
     for k in range(3): V, N, T = tube(rays[k], .017 * (1 - np.linspace(0, 1, 8)) ** .6 + .005, 6); rigid(V, N, T, R(EAR), 0, .9, .3)
-    V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3)
-    rider(M); M.part()
-    M.write("dragon.bin", joints, parent, 9.6)
+    if kind == 0: V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3); rider(M)
+    M.part(); M.write("dragon.bin" if kind == 0 else "rival%d.bin" % kind, joints, parent, 9.6)
 
 def rider(M):
     """A child in a short travelling cloak, tousled hair, a long pale scarf. The saddle and the legs hold to the dragon, the rest moves."""
@@ -385,4 +407,4 @@ def whale():
     P = c.arr(); X = sides(steps([(0, 1.5, .11), (1.5, 4.1, .13)])); Y = steps([(-1.5, 1.4, .10)]); Z = steps([(-4.6, 7.2, .14)]); rt = np.array([0, 1, 2, 3, 4, 6, 6, 8, 8]); v = grid(P, X, Y, Z, 0.0); pts, ix = net(P, v, X, Y, Z, 0.0); V = np.array(pts); N, A, B, W = finish(P, V, 0.0, 9, rt, .22); belly = np.clip((-N[:, 1] - .05) / .5, 0, 1) * (np.abs(V[:, 0]) < 1.35)
     M.add(V, N, A, belly, 0, B, W, V[:, 2], np.array(ix)); M.part(); M.write("whale.bin", js, par, 8.0)
 
-if __name__ == "__main__": os.makedirs(OUT, exist_ok=True); dragon(); whale()
+if __name__ == "__main__": os.makedirs(OUT, exist_ok=True); dragon(); dragon(1); dragon(2); whale()

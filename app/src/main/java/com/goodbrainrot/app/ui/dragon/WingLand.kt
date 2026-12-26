@@ -46,6 +46,8 @@ internal class Land(val plan: WingPlan) {
     /** Où commencent les arbres à feuilles du carré [id]. */
     /** Les ouvrages, les cascades, les feux. */
     val set = WingSet(); val course = Course(plan, this)
+    /** Le tour de la grande créature, calculé une fois le relief posé. */
+    val ring: Ring? by lazy { plan.foe?.let { Ring(plan, this, it, Giants.way(it.kind), it.t - Foe.REACH) } }
     // hauteurs extrêmes par carré de 128 m, puis de plus en plus grand
     private val pyr = ArrayList<FloatArray>(); private val pyrW = ArrayList<Int>()
     var loY = 0f; private set
@@ -216,6 +218,12 @@ internal abstract class WingPlan(val id: String, val seed: Int, val length: Floa
     open fun gust(t: Float) = 0f
     /** Le menu : tronçon survolé lentement (début, fin), angle de la caméra autour du dragon (0 : derrière, pi : devant), et son balancement. */
     open val post = floatArrayOf(200f, 640f, 2.95f, 0.30f)
+    /** La grande créature de la fin, s'il y en a une ici. */
+    open val foe: Foe? = null
+    /** 1 tout près de la grande créature, 0 au loin : la place qu'on lui fait. */
+    protected fun room(t: Float, near: Float = 110f, far: Float = 260f): Float { val f = foe ?: return 0f; return 1f - step01(near, far, abs(t - f.t)) }
+    /** Distance à la créature, au sol. */
+    protected fun away(x: Float, t: Float): Float { val f = foe ?: return 1e9f; val a = x - px(f.t); val b = t - f.t; return sqrt(a * a + b * b) }
     /** Dessus du perchoir. */
     open fun perchY() = py(length) - 6f
     /** Portes de lumière au lieu d'arches de pierre (rien dessous pour les porter). */
