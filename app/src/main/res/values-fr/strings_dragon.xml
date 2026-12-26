@@ -18,7 +18,6 @@
     <string name="wing_unsupported">Ce téléphone ne peut pas afficher ce jeu.</string>
     <string name="wing_how">Pose ton doigt : ton dragon bat des ailes. Glisse pour tourner.</string>
     <string name="wing_fire">Touche la flamme pour allumer les feux.</string>
-    <string name="wing_door">Passe par la porte…</string>
     <string name="wing_cage">Un petit dragon est enfermé ! Crache du feu pour le libérer.</string>
     <string name="wing_free">Il est libre ! Il vient avec nous.</string>
     <string name="wing_beacon">Allume le grand feu !</string>

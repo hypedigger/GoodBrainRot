@@ -289,10 +289,10 @@ void main() {
     // ------------------------------------------------------------------ petites images
     val SPRITE_VS = HEAD + FRAME_UBO + """
 layout(location = 0) in vec2 aP; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aC; layout(location = 6) in vec4 aK; uniform vec3 uRight; uniform vec3 uTop; out vec2 vU; out vec4 vC; flat out vec4 vK; out float vD; out float vH;
-void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; bool sg = abs(aK.y - 7.0) < 0.5; vec3 w = aI.xyz + (sg ? vec3(1.0, 0.0, 0.0) : uRight) * q.x + (sg ? vec3(0.0, 1.0, 0.0) : uTop) * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); vH = WATER > -900.0 ? (w.y - WATER) / (0.6 + aI.w * 0.22) : 1.0; gl_Position = uVP * vec4(w, 1.0); }
+void main() { float c = cos(aK.x), s = sin(aK.x); vec2 q = vec2(aP.x, aP.y * abs(aK.w)); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y) * aI.w; vec3 w = aI.xyz + uRight * q.x + uTop * q.y; vU = aP; vC = aC; vK = aK; vD = distance(w, EYE); vH = WATER > -900.0 ? (w.y - WATER) / (0.6 + aI.w * 0.22) : 1.0; gl_Position = uVP * vec4(w, 1.0); }
 """
     val SPRITE_FS = HEAD + FRAME_UBO + """
-uniform sampler2DArray uMat; uniform sampler2D uRune; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; in float vH; out vec4 o;
+uniform sampler2DArray uMat; in vec2 vU; in vec4 vC; flat in vec4 vK; in float vD; in float vH; out vec4 o;
 void main() {
   int k = int(vK.y + 0.5); float r = length(vU); vec4 c = vC; float m = 0.0;
   if (k == 0) m = pow(max(1.0 - r, 0.0), 2.2);
@@ -305,7 +305,6 @@ void main() {
     float a = atan(vU.y, vU.x); float body = smoothstep(0.30, 0.24, r); float z = 1.0 - r / 0.30; float rg = smoothstep(0.024, 0.008, abs(r - 0.43)) * 0.8 * (0.35 + 0.65 * smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(a * 3.0 + TIME * 2.2 + vK.z * 6.0)));
     float gl = pow(max(1.0 - r, 0.0), 2.6) * 0.30 * smoothstep(3.0, 14.0, vD); float sw = 0.5 + 0.5 * sin(a * 3.0 - TIME * 1.6 + r * 16.0 + vK.z * 6.0); vec3 in1 = mix(c.rgb * vec3(1.0, 0.56, 0.18), c.rgb * vec3(1.0, 0.86, 0.50), smoothstep(0.0, 0.55, z + sw * 0.16)) + vec3(0.7, 0.68, 0.55) * smoothstep(0.35, 0.95, z);
     float f6 = exp(-vD * 0.0022) * smoothstep(3.0, 7.0, vD) * vC.a; o = vec4(in1 * body + c.rgb * (rg * 0.85 + gl) * (1.0 - body), max(body, max(rg * 0.8, gl * 0.7))) * f6; return; }
-  else if (k == 7) { vec2 cell = vec2(mod(vK.z, 8.0), floor(vK.z / 8.0)); vec2 uv = (cell + clamp(vec2(vU.x, -vU.y) * 0.5 + 0.5, 0.01, 0.99)) / 8.0; float d = texture(uRune, uv).r; float in1 = smoothstep(0.50, 0.62, d); float gl = smoothstep(0.02, 0.55, d); o = vec4(mix(c.rgb * gl * 0.35, vec3(1.0, 0.97, 0.86) * vC.a, in1), max(in1, gl * 0.30) * vC.a); return; }
   else if (k == 8) { m = smoothstep(0.10, 0.0, abs(r - 0.86)) * 0.9 + pow(max(1.0 - abs(r - 0.86) * 3.0, 0.0), 3.0) * 0.35; m *= step(r, 1.0); }
   else if (k == 9) { float x = abs(vU.x), y = abs(vU.y); m = max(pow(max(1.0 - x, 0.0), 6.0) * smoothstep(0.10, 0.0, y), pow(max(1.0 - y, 0.0), 6.0) * smoothstep(0.10, 0.0, x)) + pow(max(1.0 - r, 0.0), 6.0) * 0.8; }
   else if (k == 10) { float y = vU.y * 3.0 + vK.z * 7.0; float x = (texture(uMat, vec3(y * 0.045, vK.z, 2.0)).b - 0.5) * 1.5 + (texture(uMat, vec3(y * 0.21, vK.z + 0.4, 0.0)).b - 0.5) * 0.35; float d = abs(vU.x - x); m = smoothstep(0.035, 0.0, d) * 1.4 + pow(max(1.0 - d * 1.6, 0.0), 5.0) * 0.35; m *= smoothstep(1.0, 0.86, abs(vU.y)); }
