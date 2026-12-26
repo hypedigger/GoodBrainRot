@@ -32,8 +32,8 @@ internal object BoaProps {
     private fun rock(id: String, sd: Int, tall: Float, cuts: Int) = Kind(id, farAt = 900f) {
         val n = FloatArray(cuts * 4); for (i in 0 until cuts) { val a = i * 2.39996f + sd; val y = lerp(-0.12f, 0.95f, ((i + 0.5f) / cuts).pow(0.8f)); val r = sqrt(max(0f, 1f - y * y)); n[i * 4] = cs(a) * r; n[i * 4 + 1] = y; n[i * 4 + 2] = sn(a) * r; val e = 0.72f + 0.26f * rnd(i + sd * 31, 3); n[i * 4 + 3] = e * (1f + (tall - 1f) * y * y) }
         val tx = 0.35f * (rnd(sd, 7) - 0.5f); val tz = 0.35f * (rnd(sd, 8) - 0.5f)
-        ink(0x5C5B60, BoaTex.ROCK, 1.6f, 0.26f, tint = 1f)
-        solid(-1.25f, -0.35f, -1.25f, 1.25f, tall + 0.35f, 1.25f, if (fine) 0.052f else 0.10f) { x, y, z ->
+        ink(0x605E5A, BoaTex.ROCK, 1.6f, 0.26f, tint = 1f)
+        solid(-1.25f, -0.35f, -1.25f, 1.25f, tall + 0.35f, 1.25f, 0.070f) { x, y, z ->
             var d = -9f; var d2 = -9f; for (i in 0 until cuts) { val o = i * 4; val q = (x - tx * y) * n[o] + y * n[o + 1] + (z - tz * y) * n[o + 2] - n[o + 3]; if (q > d) { d2 = d; d = q } else if (q > d2) d2 = q }
             val k = 0.022f; val h = max(k - (d - d2), 0f) / k; d += h * h * k * 0.25f
             val st = Garden.noise((y * 7f + x * 1.6f - z * 1.1f), sd + 3f, 5); val f = Garden.fbm(x * 2.6f + y * 1.1f + sd, z * 2.6f - y * 1.7f, 9, 3) - 0.5f; val g = Garden.noise(x * 8f + z * 3f, y * 8f - z * 5f, 21) - 0.5f
@@ -60,18 +60,18 @@ internal object BoaProps {
     /** Où finissent les branches de l'arbre : place et rayon du bouquet de feuilles (pour le planteur). */
     val BOUGHS = floatArrayOf(-2.3f, 3.5f, 0.5f, 1.25f, -1.1f, 4.4f, -1.5f, 1.3f, 1.2f, 4.7f, -0.8f, 1.35f, 2.6f, 3.9f, 0.4f, 1.2f, 0.4f, 4.1f, 1.5f, 1.15f, -3.3f, 2.9f, -0.7f, 0.9f, 0f, 5.2f, -0.2f, 1.2f, 3.4f, 3.3f, -1.0f, 0.9f)
     val tree = Kind("tree", farAt = 900f) {
-        ink(0x7A6353, BoaTex.BARK, 1.5f, 0.06f); dye = { x, y, z, c -> Loom.mix(0x5F6B3A, c, step01(0.05f, 0.75f, y + 0.3f * sn(x * 9f + z * 7f))) }
+        ink(0x7A6353, BoaTex.BARK, 1.5f, 0.06f); dye = { x, y, z, c -> Loom.mix(0x4F5034, c, step01(0.05f, 0.75f, y + 0.3f * sn(x * 9f + z * 7f))) }
         tube(Loom.curve(16, 0f, -0.3f, 0f, -0.12f, 0.6f, 0.05f, 0.18f, 1.5f, -0.05f, -0.05f, 2.4f, 0f, 0.02f, 3.0f, -0.05f), 14) { t -> 0.40f * (1f - 0.52f * t) + 0.24f * (1f - t).pow(7f) + 0.03f * sn(t * 19f) }
         for (i in 0 until 6) { val a = i * 1.047f + 0.4f * rnd(i, 3); val l = 0.85f + 0.55f * rnd(i, 4); tube(Loom.curve(8, cs(a) * 0.20f, 0.62f, sn(a) * 0.20f, cs(a) * 0.52f, 0.20f, sn(a) * 0.52f, cs(a + 0.2f) * l * 0.85f, 0.02f, sn(a + 0.2f) * l * 0.85f, cs(a + 0.1f) * l * 1.2f, -0.18f, sn(a + 0.1f) * l * 1.2f), 7) { t -> 0.20f * (1f - 0.75f * t) } }
         dye = null; val b = BOUGHS
         for (i in 0 until b.size / 4) { val o = i * 4; val y0 = 1.6f + 1.3f * rnd(i, 5); tube(Loom.curve(9, 0.05f, y0, 0f, b[o] * 0.35f, lerp(y0, b[o + 1], 0.55f) + 0.1f, b[o + 2] * 0.3f, b[o] * 0.75f, b[o + 1] - 0.15f, b[o + 2] * 0.8f, b[o] * 1.12f, b[o + 1] + 0.1f, b[o + 2] * 1.12f), 7) { t -> 0.13f * (1f - 0.85f * t) }
-            for (k in 0 until 4) { val a = k * 1.7f + i; val r = b[o + 3] * 0.8f; tube(Loom.curve(5, b[o] * 0.7f, b[o + 1] - 0.18f, b[o + 2] * 0.75f, b[o] + cs(a) * r * 0.5f, b[o + 1] + 0.05f, b[o + 2] + sn(a) * r * 0.5f, b[o] + cs(a) * r, b[o + 1] + 0.12f, b[o + 2] + sn(a) * r), 4) { t -> 0.035f * (1f - 0.7f * t) } } }
+            for (k in 0 until 4) { val a = k * 1.7f + i; val r = b[o + 3] * 0.8f; tube(Loom.curve(3, b[o] * 0.7f, b[o + 1] - 0.18f, b[o + 2] * 0.75f, b[o] + cs(a) * r * 0.5f, b[o + 1] + 0.05f, b[o + 2] + sn(a) * r * 0.5f, b[o] + cs(a) * r, b[o + 1] + 0.12f, b[o + 2] + sn(a) * r), 4) { t -> 0.035f * (1f - 0.7f * t) } } }
     }
 
     /** Kaki : quatre lobes à peine marqués, un calice en étoile, un bout de tige. Posé au sol, rayon 0,42. */
     val kaki = Kind("kaki", farAt = 900f) {
-        ink(0xDB7A1E, BoaTex.FRUIT, 1.1f, 0.34f); val r = 0.42f; val hy = 0.345f
-        dye = { x, y, z, c -> val t = step01(0.55f, 0.02f, y / (2f * hy)); Loom.mix(Loom.mix(c, 0xE98F2A, step01(0.3f, 0.9f, y / (2f * hy))), 0xC4601A, t * 0.6f) }
+        ink(0xC9601A, BoaTex.FRUIT, 1.1f, 0.30f); val r = 0.42f; val hy = 0.345f
+        dye = { x, y, z, c -> val t = step01(0.55f, 0.02f, y / (2f * hy)); Loom.mix(Loom.mix(c, 0xD27422, step01(0.3f, 0.9f, y / (2f * hy))), 0xB24A14, t * 0.6f) }
         sheet(40, 26, 2.4f, 1.2f) { u, w, o -> val a = u * 2f * PIF; val p = w * PIF; val lobe = 1f + 0.035f * cs(4f * a) * sn(p); val rr = r * sn(p).pow(0.86f) * lobe; o[0] = sn(a) * rr; o[2] = cs(a) * rr; o[1] = hy - hy * cs(p) - 0.075f * step01(0.72f, 1f, w).pow(1.6f) }
         dye = null; val top = 2f * hy - 0.055f; ink(0x7D7340, BoaTex.LEAF, 0.6f, 0.05f)
         for (k in 0..3) at(0f, top, 0f, ay = 90f * k + 45f) { dye = { _, _, z, c -> Loom.mix(Loom.mix(0x4F5428, c, step01(0f, 0.12f, z)), 0x6E4A2A, step01(0.15f, 0.27f, z)) }
@@ -103,7 +103,7 @@ internal object BoaProps {
         ink(0xB59468, BoaTex.PLASTER, 1.6f, 0.03f); shade = { _, y, _ -> 0.62f + 0.38f * step01(1.02f, 0.80f, y) * step01(0.2f, 0.4f, y) }; box(0f, 0.62f, 0f, 1.0f, 0.42f, 0.20f, 0.002f); shade = null
         ink(0x5A4030, BoaTex.WOOD, 1f, 0.08f); for (s in intArrayOf(-1, 1)) box(0f, 0.99f, s * 0.22f, 1.0f, 0.045f, 0.045f, 0.01f)
         // tuiles : des canaux couchés, un boudin par rang, la tuile faîtière
-        for (s in intArrayOf(-1, 1)) for (i in 0 until 8) { val x = -0.875f + i * 0.25f; ink(Loom.mul(0x55585E, 0.86f + 0.26f * rnd(i + s * 9, 5)), BoaTex.ROCK, 1.1f, 0.14f); tube(floatArrayOf(x, 1.36f, s * 0.03f, x, 1.24f, s * 0.24f, x, 1.10f, s * 0.50f), 8) { 0.072f }; ink(0x3F4146, BoaTex.ROCK, 1.1f, 0.10f); at(x + 0.125f, 1.20f, s * 0.25f, ax = s * 29f) { box(0f, 0f, 0f, 0.075f, 0.022f, 0.27f, 0.006f) } }
+        for (s in intArrayOf(-1, 1)) for (i in 0 until 8) { val x = -0.875f + i * 0.25f; ink(Loom.mul(0x55585E, 0.86f + 0.26f * rnd(i + s * 9, 5)), BoaTex.ROCK, 1.1f, 0.14f); tube(floatArrayOf(x, 1.36f, s * 0.03f, x, 1.24f, s * 0.24f, x, 1.10f, s * 0.50f), 6) { 0.072f }; ink(0x3F4146, BoaTex.ROCK, 1.1f, 0.10f); at(x + 0.125f, 1.20f, s * 0.25f, ax = s * 29f) { box(0f, 0f, 0f, 0.075f, 0.022f, 0.27f, 0.006f) } }
         ink(0x4E5056, BoaTex.ROCK, 1.1f, 0.12f); tube(floatArrayOf(-1f, 1.40f, 0f, 0f, 1.40f, 0f, 1f, 1.40f, 0f), 10, cap = false) { 0.105f }; box(0f, 1.33f, 0f, 1.0f, 0.045f, 0.13f, 0.01f)
     }
 
@@ -116,7 +116,7 @@ internal object BoaProps {
     }
     val pebble = Kind("pebble", farAt = 900f) { ink(0x8C857B, BoaTex.ROCK, 0.7f, 0.12f, tint = 1f); lathe(12, 0.02f, -0.04f, 0.09f, -0.02f, 0.105f, 0.02f, 0.08f, 0.055f, 0.03f, 0.075f, 0f, 0.078f, wob = 0.12f) }
     /** Buisson taillé, sombre, de l'autre côté du mur. */
-    val bush = Kind("bush", farAt = 900f) { ink(0xFFFFFF, BoaTex.MOSS, 1.0f, 0.03f, tint = 1f); solid(-1.35f, -0.2f, -1.35f, 1.35f, 1.35f, 1.35f, 0.11f) { x, y, z -> val r = sqrt(x * x + y * y * 1.25f + z * z); max(r - 1.08f - 0.20f * (Garden.fbm(x * 2.2f + y, z * 2.2f - y, 33, 3) - 0.5f) - 0.09f * Garden.noise(x * 6f + y * 4f, z * 6f - y * 3f, 35), -y - 0.1f) } }
+    val bush = Kind("bush", farAt = 900f) { ink(0xFFFFFF, BoaTex.MOSS, 1.0f, 0.03f, tint = 1f); solid(-1.35f, -0.2f, -1.35f, 1.35f, 1.35f, 1.35f, 0.17f) { x, y, z -> val r = sqrt(x * x + y * y * 1.25f + z * z); max(r - 1.08f - 0.20f * (Garden.fbm(x * 2.2f + y, z * 2.2f - y, 33, 3) - 0.5f) - 0.09f * Garden.noise(x * 6f + y * 4f, z * 6f - y * 3f, 35), -y - 0.1f) } }
 
     /** Langue fourchue, le long de z, longue de 1. */
     val tongue = Kind("tongue", farAt = 900f) { ink(0x9C1F2C, BoaTex.PLASTER, 0.6f, 0.45f); tube(floatArrayOf(0f, 0f, -0.1f, 0f, 0.01f, 0.35f, 0f, 0f, 0.62f), 6, flat = 0.5f) { 0.050f - 0.010f * it }; for (s in intArrayOf(-1, 1)) tube(Loom.curve(6, 0f, 0f, 0.58f, s * 0.05f, 0f, 0.76f, s * 0.15f, 0.02f, 1.0f), 5, flat = 0.5f) { 0.036f * (1f - 0.75f * it) } }
@@ -159,17 +159,17 @@ internal class BoaScene(val garden: Garden) {
         // feuilles tombées : beaucoup sous l'arbre, quelques-unes au loin
         for (i in 0 until 150) { val far = i % 5 == 0; val a = 6.28f * rnd(i, 21); val r = if (far) 6f + 10f * rnd(i, 22) else 4.6f * sqrt(rnd(i, 22)); val x = (if (far) -1f else 8.3f) + cs(a) * r * 1.2f; val z = (if (far) 0f else -5.6f) + sn(a) * r * 0.9f; if (!g.free(x, z, 0.15f)) continue; leafy(x, max(0f, g.ground(x, z)) + 0.05f, z, 0.26f + 0.12f * rnd(i, 23), 5000 + i, 0.92f, reds = if (i % 9 == 0) BROWNS else REDS) }
         // mousse : des touffes surtout au bord et au pied des pierres
-        var n = 0; for (i in 0 until 6000) { val x = lerp(g.x0, g.x1, rnd(i, 31)); val z = lerp(g.z0, g.z1, rnd(i, 32)); val d = g.mossAt(x, z); if (d > -0.06f || !g.free(x, z, -0.05f)) continue; val near = g.lumps.minOf { abs(kotlin.math.hypot(x - it.x, z - it.z) - it.r) }; val w = (if (near < 0.35f) 0.75f else 0.10f) + (if (d > -0.4f) 0.16f else 0f); if (rnd(i, 33) > w || n > 620) continue; n++
-            put(BoaProps.tuft, x, g.ground(x, z) - 0.02f, z, 0.62f + 0.6f * rnd(i, 34), 6.28f * rnd(i, 35), Loom.mix(0x66702E, 0xA39A4C, rnd(i, 36)), 0.8f + 0.5f * rnd(i, 37), rnd(i, 38)) }
+        var n = 0; for (i in 0 until 6000) { val x = lerp(g.x0, g.x1, rnd(i, 31)); val z = lerp(g.z0, g.z1, rnd(i, 32)); val d = g.mossAt(x, z); if (d > -0.06f || !g.free(x, z, -0.05f)) continue; val near = g.lumps.minOf { abs(kotlin.math.hypot(x - it.x, z - it.z) - it.r) }; val w = (if (near < 0.35f) 0.75f else 0.10f) + (if (d > -0.4f) 0.30f else 0.05f); if (rnd(i, 33) > w || n > 900) continue; n++
+            put(BoaProps.tuft, x, g.ground(x, z) - 0.02f, z, 0.62f + 0.6f * rnd(i, 34), 6.28f * rnd(i, 35), Loom.mix(0x56602C, 0x8A8448, rnd(i, 36)), 0.8f + 0.5f * rnd(i, 37), rnd(i, 38)) }
         // petits cailloux échoués au bord
         for (i in 0 until 700) { val x = lerp(g.x0, g.x1, rnd(i, 41)); val z = lerp(g.z0, g.z1, rnd(i, 42)); val d = g.mossAt(x, z); if (d < -0.05f || d > 0.35f) continue; put(BoaProps.pebble, x, 0f, z, 0.35f + 0.9f * rnd(i, 43) * rnd(i, 44), 6.28f * rnd(i, 45), Loom.mix(0x9A9288, 0xE0D4C4, rnd(i, 46)), 0.7f + 0.5f * rnd(i, 47)) }
         // le mur, et la nuit verte derrière
         run { var x = g.x0 + 1f; while (x < g.x1) { put(BoaProps.wall, x, 0f, g.z0 - 0.25f, 1f); put(BoaProps.wall, x, 0f, g.z1 + 0.25f, 1f); x += 2f }; var z = g.z0 + 0.5f; while (z < g.z1 + 0.6f) { put(BoaProps.wall, g.x0 - 0.25f, 0f, z, 1f, PIF / 2f); put(BoaProps.wall, g.x1 + 0.25f, 0f, z, 1f, PIF / 2f); z += 2f } }
-        for (i in 0 until 190) { val u = i / 190f * 2f * ((g.x1 - g.x0) + (g.z1 - g.z0)); val w = g.x1 - g.x0; val h = g.z1 - g.z0; val o = 1.5f + 3.2f * rnd(i, 51); val (x, z) = when { u < w -> g.x0 + u to g.z0 - o; u < w + h -> g.x1 + o to g.z0 + u - w; u < 2 * w + h -> g.x1 - (u - w - h) to g.z1 + o; else -> g.x0 - o to g.z1 - (u - 2 * w - h) }
-            put(BoaProps.bush, x, -0.1f, z, 0.75f + 0.75f * rnd(i, 52), 6.28f * rnd(i, 53), Loom.mix(0x3E4A22, 0x6B6A2E, rnd(i, 54)), 0.8f + 0.5f * rnd(i, 55)) }
+        for (i in 0 until 130) { val u = i / 130f * 2f * ((g.x1 - g.x0) + (g.z1 - g.z0)); val w = g.x1 - g.x0; val h = g.z1 - g.z0; val o = 2.7f + 2.4f * rnd(i, 51); val (x, z) = when { u < w -> g.x0 + u to g.z0 - o; u < w + h -> g.x1 + o to g.z0 + u - w; u < 2 * w + h -> g.x1 - (u - w - h) to g.z1 + o; else -> g.x0 - o to g.z1 - (u - 2 * w - h) }
+            put(BoaProps.bush, x, -0.1f, z, 0.95f + 0.75f * rnd(i, 52), 6.28f * rnd(i, 53), Loom.mix(0x333C22, 0x4E5030, rnd(i, 54)), 0.8f + 0.5f * rnd(i, 55)) }
 
         // ---- la nappe de mousse
-        val c = 0.14f; val nx = ((g.ex1 - g.ex0) / c).toInt(); val nz = ((g.ez1 - g.ez0) / c).toInt(); val at = IntArray((nx + 1) * (nz + 1)) { -1 }; val d = FloatArray(at.size); var v = FloatArray(1 shl 16); var m = 0; var ix = IntArray(1 shl 16); var ni = 0
+        val c = 0.19f; val nx = ((g.ex1 - g.ex0) / c).toInt(); val nz = ((g.ez1 - g.ez0) / c).toInt(); val at = IntArray((nx + 1) * (nz + 1)) { -1 }; val d = FloatArray(at.size); var v = FloatArray(1 shl 16); var m = 0; var ix = IntArray(1 shl 16); var ni = 0
         fun edge(x: Float, z: Float) = min(g.mossAt(x, z), max(max(g.x0 - 0.1f - x, x - g.x1 - 0.1f), max(g.z0 - 0.1f - z, z - g.z1 - 0.1f)).let { if (it > 0f) -it - 0.3f else 9f }) + 0.16f * (Garden.fbm(x * 1.7f, z * 1.7f, 71, 3) - 0.5f) + 0.05f * (Garden.noise(x * 7f, z * 7f, 73) - 0.5f)
         fun height(x: Float, z: Float, e: Float) = if (e > 0f) -e * 0.9f else Garden.mound(e) + min(1f, -e * 2.5f) * (0.13f * (Garden.fbm(x * 1.5f, z * 1.5f, 77, 2) - 0.5f) + 0.05f * (Garden.noise(x * 5.5f, z * 5.5f, 79) - 0.3f))
         for (j in 0..nz) for (i in 0..nx) d[j * (nx + 1) + i] = edge(g.ex0 + i * c, g.ez0 + j * c)

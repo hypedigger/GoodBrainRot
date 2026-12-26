@@ -29,7 +29,7 @@ internal object BoaTextures {
     private fun fbm(u: Float, v: Float, px: Int, py: Int, s: Int, oct: Int): Float { var a = 0f; var k = 0.5f; var w = 0f; var f = 1; for (i in 0 until oct) { a += k * noise(u * px * f, v * py * f, px * f, py * f, s + i * 7); w += k; k *= 0.5f; f *= 2 }; return a / w }
     private fun cells(u: Float, v: Float, p: Int, s: Int, o: FloatArray) {
         val x = u * p; val y = v * p; val ix = floor(x).toInt(); val iy = floor(y).toInt(); var a = 9f; var b = 9f; var id = 0f
-        for (j in -1..1) for (i in -1..1) { val cx = Math.floorMod(ix + i, p); val cy = Math.floorMod(iy + j, p); val dx = ix + i + 0.15f + 0.7f * hash(cx, cy, s) - x; val dy = iy + j + 0.15f + 0.7f * hash(cx, cy, s + 1) - y; val d = dx * dx + dy * dy; if (d < a) { b = a; a = d; id = hash(cx, cy, s + 2) } else if (d < b) b = d }
+        for (j in -1..1) for (i in -1..1) { val cx = Math.floorMod(ix + i, p); val cy = Math.floorMod(iy + j, p); val dx = ix + i + 0.03f + 0.94f * hash(cx, cy, s) - x; val dy = iy + j + 0.03f + 0.94f * hash(cx, cy, s + 1) - y; val d = dx * dx + dy * dy; if (d < a) { b = a; a = d; id = hash(cx, cy, s + 2) } else if (d < b) b = d }
         o[0] = sqrt(a); o[1] = sqrt(b); o[2] = id
     }
 

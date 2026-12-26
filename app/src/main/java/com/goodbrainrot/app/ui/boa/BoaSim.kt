@@ -48,7 +48,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
     /** Envie de mordre : de 0 à 1 quand un fruit est juste devant. */
     var hungry = 0f; private set
     var heard: (Ev, Float, Float) -> Unit = { _, _, _ -> }
-    private val arcs = ArrayList<FloatArray>(); private var calm = 0f; private var wave = 0f; private var asleep = 1.2f; private var away = 0f
+    private val arcs = ArrayList<FloatArray>(); private var calm = 0f; private var wave = 0f; private var asleep = 1.2f; private var away = 0f; private val wn = FloatArray(2)
 
     init { x = -1.5f; z = 1.2f; head = 0.15f; aim = head; want = START; len = START; path.lay(x, z, cs(head), sn(head), START) { s -> 1.15f * sn(s * 0.62f) * step01(0.6f, 3.2f, s) }; repeat(FRUITS) { plant() } }
 
@@ -74,7 +74,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         // ---- les choses dures
         for (l in garden.lumps) { val dx = nx - l.x; val dz = nz - l.z; val q = hypot(dx, dz); val m = l.r + NOSE; if (q < m) { val ux = dx / q; val uz = dz / q; hit(ux, uz); nx = l.x + ux * m; nz = l.z + uz * m } }
         if (garden.bridgeAt(nx, nz) < NOSE) { val e = 0.05f; val gx = garden.bridgeAt(nx + e, nz) - garden.bridgeAt(nx - e, nz); val gz = garden.bridgeAt(nx, nz + e) - garden.bridgeAt(nx, nz - e); val l = max(1e-5f, hypot(gx, gz)); hit(gx / l, gz / l); val p = NOSE - garden.bridgeAt(nx, nz); nx += gx / l * p; nz += gz / l * p }
-        val w = NOSE + 0.15f; if (nx < garden.x0 + w) { hit(1f, 0f); nx = garden.x0 + w }; if (nx > garden.x1 - w) { hit(-1f, 0f); nx = garden.x1 - w }; if (nz < garden.z0 + w) { hit(0f, 1f); nz = garden.z0 + w }; if (nz > garden.z1 - w) { hit(0f, -1f); nz = garden.z1 - w }
+        val e = garden.wallAt(nx, nz, wn); if (e < NOSE + 0.15f) { hit(wn[0], wn[1]); nx += wn[0] * (NOSE + 0.15f - e); nz += wn[1] * (NOSE + 0.15f - e) }
         val done = hypot(nx - x, nz - z); path.go(nx, nz, done); x = nx; z = nz
         // ---- grandir, digérer
         len += (want - len) * (1f - exp(-h * 1.6f)); var i = 0
@@ -87,8 +87,10 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         if (mode.guard <= 0f) return turn; val c = cs(head); val s = sn(head); var push = 0f
         fun look(px: Float, pz: Float, r: Float) { val f = px * c + pz * s; val side = -px * s + pz * c; val m = r + NOSE + 0.12f; if (f > 0f && f < m + 1.5f && abs(side) < m) { val near = 1f - max(0f, f - m) / 1.5f; push += (if (side > 0f) -1f else 1f) * near * (1f - 0.55f * abs(side) / m) } }
         for (l in garden.lumps) look(l.x - x, l.z - z, l.r)
-        fun wall(d: Float, nx: Float, nz: Float) { val f = -(nx * c + nz * s); if (f > 0f && d < 1.9f) { val side = c * nz - s * nx; push += (if (side >= 0f) 1f else -1f) * f * (1f - d / 1.9f) * 1.5f } }
-        wall(x - garden.x0 - NOSE, 1f, 0f); wall(garden.x1 - x - NOSE, -1f, 0f); wall(z - garden.z0 - NOSE, 0f, 1f); wall(garden.z1 - z - NOSE, 0f, -1f)
+        // son propre dos : la tête s'en détourne au dernier moment, sinon ce serait trop facile de se mordre
+        if (mode.ends && air < 0.5f) { var k = 2.6f; var fm = 9f; var sm = 0f; while (k < len - 0.5f) { val q = path.far - k; val px = path.x(q) - x; val pz = path.z(q) - z; val f = px * c + pz * s; val sd = -px * s + pz * c; val m = radius(k) + 0.75f; if (f > 0f && f < m + 1.1f && abs(sd) < m && f < fm) { fm = f; sm = sd / m }; k += 0.22f }; if (fm < 9f) push += (if (sm > 0f) -1f else 1f) * (1f - max(0f, fm - 1.1f) / 1.1f).coerceIn(0f, 1f) * (1f - 0.4f * abs(sm)) }
+        // le mur : on tourne du côté où l'on va déjà, ou du côté demandé quand on lui fait face
+        val d = garden.wallAt(x, z, wn) - NOSE; val f = -(wn[0] * c + wn[1] * s); if (f > 0f && d < 1.9f) { val side = c * wn[1] - s * wn[0]; val sg = if (f > 0.80f && led && abs(turn) > 0.4f) (if (turn > 0f) 1f else -1f) else if (side >= 0f) 1f else -1f; push += sg * f * (1f - d / 1.9f) * 1.5f }
         return if (push == 0f) turn else (turn + push.coerceIn(-1f, 1f) * top * 1.5f * mode.guard).coerceIn(-top, top)
     }
 
@@ -112,7 +114,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         var bx = 0f; var bz = 0f; var best = -9f
         for (k in 0 until 40) {
             val a = rnd.nextFloat() * 2f * PIF; val r = 3.2f + 7.5f * rnd.nextFloat(); val px = (x + cs(a) * r).coerceIn(garden.x0 + 1.4f, garden.x1 - 1.4f); val pz = (z + sn(a) * r * 0.8f).coerceIn(garden.z0 + 1.6f, garden.z1 - 1.3f)
-            if (!garden.free(px, pz, 1.05f)) continue; var m = 6f; for (f in fruits) m = min(m, hypot(f.x - px, f.z - pz)); m = min(m, bodyTo(px, pz) * 1.4f); m = min(m, hypot(px - x, pz - z)); if (m > best) { best = m; bx = px; bz = pz }; if (m > 3.4f) break
+            if (!garden.free(px, pz, 1.25f)) continue; var m = 6f; for (f in fruits) m = min(m, hypot(f.x - px, f.z - pz)); m = min(m, bodyTo(px, pz) * 1.4f); m = min(m, hypot(px - x, pz - z)); if (m > best) { best = m; bx = px; bz = pz }; if (m > 3.4f) break
         }
         if (best < -1f) return; fruits.add(Fruit(bx, bz, rnd.nextFloat() * 6.28f, 0.92f + 0.2f * rnd.nextFloat())); heard(Ev.NEW_FRUIT, bx, bz)
     }

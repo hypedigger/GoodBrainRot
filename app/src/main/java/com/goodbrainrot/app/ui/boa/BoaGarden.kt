@@ -40,6 +40,12 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
     /** Hauteur du sol : le sable est plat, la mousse bombe. */
     fun ground(x: Float, z: Float): Float { val d = mossAt(x, z); return if (d >= 0f) 0f else mound(d) }
 
+    /** Distance au mur, positive dedans ; les coins sont ronds : on y glisse, on n'y reste pas coincé. [n] reçoit la direction qui s'en éloigne. */
+    fun wallAt(x: Float, z: Float, n: FloatArray): Float {
+        val hx = (x1 - x0) / 2f - ROUND; val hz = (z1 - z0) / 2f - ROUND; val px = x - (x0 + x1) / 2f; val pz = z - (z0 + z1) / 2f; val qx = abs(px) - hx; val qz = abs(pz) - hz; val sx = if (px < 0f) 1f else -1f; val sz = if (pz < 0f) 1f else -1f
+        if (qx > 0f && qz > 0f) { val l = max(1e-5f, hypot(qx, qz)); n[0] = sx * qx / l; n[1] = sz * qz / l; return ROUND - l }
+        if (qx > qz) { n[0] = sx; n[1] = 0f; return ROUND - qx }; n[0] = 0f; n[1] = sz; return ROUND - qz
+    }
     fun inside(x: Float, z: Float, m: Float) = x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m
     /** Place libre pour un fruit : loin des choses dures et du mur. */
     fun free(x: Float, z: Float, m: Float): Boolean { if (!inside(x, z, m + 0.5f)) return false; for (l in lumps) if (hypot(x - l.x, z - l.z) < l.r + m) return false; return bridgeAt(x, z) > m }
@@ -50,7 +56,7 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
     }
 
     companion object {
-        const val RIM = 5f
+        const val RIM = 5f; const val ROUND = 3.2f
         /** Le bombé de la mousse, à [d] (négatif) du bord. */
         fun mound(d: Float) = 0.36f * (1f - exp(d * 1.25f))
         fun blend(a: Float, b: Float, k: Float): Float { val h = max(k - abs(a - b), 0f) / k; return min(a, b) - h * h * k * 0.25f }

@@ -38,8 +38,8 @@ internal object BoaHead {
     }
     private fun jaw(up: Boolean): MascotMesh = MascotGeo.mesh(object : MascotGeo.Solid {
         // la fente de la bouche : devant z = 0,10 et sous y = -0,10, c'est la mâchoire du bas
-        override fun d(x: Float, y: Float, z: Float): Float { val low = max(y + 0.10f, 0.10f - z); val room = egg(x, y + 0.10f, z - 0.62f, 0.33f, if (up) 0.13f else 0.085f, 0.46f); return max(max(max(whole(x, y, z), if (up) -low else low), -room), -z - BACK - 0.06f) }
-    }, -0.75f, -0.55f, -BACK - 0.12f, 0.75f, 0.70f, 1.32f, 0.036f)
+        override fun d(x: Float, y: Float, z: Float): Float { val low = max(y + 0.10f, 0.10f - z); val room = egg(x, y + 0.10f, z - 0.58f, 0.31f, if (up) 0.12f else 0.075f, 0.42f); return max(max(max(whole(x, y, z), if (up) -low else low), -room), -z - BACK - 0.06f) }
+    }, -0.75f, -0.55f, -BACK - 0.12f, 0.75f, 0.70f, 1.32f, 0.044f)
 
     @Synchronized fun build() {
         if (mesh != null) return; val a = jaw(true); val b = jaw(false); val s = MascotMesh.STRIDE; val na = a.v.size / s; val nb = b.v.size / s; val v = ByteBuffer.allocateDirect((na + nb) * STRIDE).order(ByteOrder.nativeOrder())

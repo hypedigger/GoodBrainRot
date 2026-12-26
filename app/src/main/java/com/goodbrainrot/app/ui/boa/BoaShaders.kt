@@ -54,11 +54,11 @@ void main() { vec3 p = aP; float k = max(aN.w, 0.0); vec3 n = aN.xyz; float w = 
   vP = p; vN = turn(iRot, n); vUv = aUv; vC = vec4(aC.rgb * mix(vec3(1.0), iTint.rgb, aM.y), aC.a); vM = vec3(floor(aM.x * 255.0 + 0.5), aM.w, iFx.z); gl_Position = uVp * vec4(p, 1.0); }
 """
     fun solidFs(soft: Boolean, fine: Boolean, thin: Boolean) = HEAD + defs(soft, fine) + AIR + LIGHT + """
-in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; out vec4 o;
+in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; uniform vec3 uHole; out vec4 o;
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); float lay = vM.x; float gloss = vM.y; vec3 base = lin(vC.rgb); vec4 t; vec3 n = g; float ao = vC.a;
 """ + (if (thin) """
-  if (dot(g, v) < 0.0) g = -g; t = texture(uTex, vec3(vUv, lay)); n = g; vec3 col = base * (0.55 + 0.9 * t.r); vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.15, dif, sp); float back = clamp(dot(-g, uKey), 0.0, 1.0); float sh = back > 0.0 ? shade(vP, -g) : 0.0;
+  if (dot(g, v) < 0.0) g = -g; { vec3 a = uHole - uEye; vec3 b = vP - uEye; float k = dot(a, b) / dot(a, a); float d = length(b - a * k); if (k > 0.3 && k < 0.985 && vP.y > 1.2 && hash1(gl_FragCoord.xy) > smoothstep(1.2, 2.2, d)) discard; } t = texture(uTex, vec3(vUv, lay)); n = g; vec3 col = base * (0.55 + 0.9 * t.r); vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.15, dif, sp); float back = clamp(dot(-g, uKey), 0.0, 1.0); float sh = back > 0.0 ? shade(vP, -g) : 0.0;
   vec3 c = col * dif + sp * 0.05 + col * uKeyC * vec3(1.25, 0.8, 0.5) * back * sh * 0.75; o = leave(c, 1.0); }
 """ else """
   if (lay == ROCK || lay == MOSS) { // pierre et mousse : la matière est posée sur les trois faces, sans étirement
@@ -74,7 +74,7 @@ void main() {
   vec3 col = base * (0.36 + 1.28 * t.r); ao *= mix(0.45, 1.0, t.g) * near(vP); 
   if (lay == ROCK) { // un peu de mousse sur les dessus, de la terre au pied
     float mo = smoothstep(0.60, 0.95, n.y * 0.55 + texture(uTex, vec3(vP.xz * 0.21, MOSS)).r * 0.75) * smoothstep(1.4, 0.2, vP.y); col = mix(col, vec3(0.070, 0.066, 0.022) * (0.5 + t.r), mo * 0.6); col *= mix(0.55, 1.0, smoothstep(0.0, 0.45, vP.y)); }
-  if (lay == MOSS) { vec4 q = texture(uTex, vec3(vP.xz * 0.11 + 0.2, MOSS)); col *= mix(vec3(0.60, 0.46, 0.36), vec3(1.02, 1.00, 0.84), smoothstep(0.22, 0.55, q.r)); }
+  if (lay == MOSS) { vec4 q = texture(uTex, vec3(vP.xz * 0.11 + 0.2, MOSS)); col *= mix(vec3(0.50, 0.40, 0.36), vec3(0.86, 0.90, 0.90), smoothstep(0.22, 0.55, q.r)); }
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, lay == MOSS ? 0.30 : 0.08, dif, sp); vec3 c = col * dif + sp * 0.12 * mix(0.4, 1.0, t.r); float nv = clamp(dot(n, v), 0.0, 1.0);
   if (lay == FRUIT) { c += base * vec3(1.0, 0.55, 0.25) * uKeyC * 0.10 * pow(1.0 - nv, 2.0) + uSkyC * pow(1.0 - nv, 3.0) * 0.30 * ao; }
   c += vec3(1.0, 0.7, 0.3) * vM.z; o = leave(c, 1.0); }
@@ -89,14 +89,14 @@ void main() { vec3 p = aP; float w = uSway + iFx.y * 6.2832 + iPos.x * 0.6; if (
 in vec3 vP; uniform sampler2DArray uTex; uniform sampler2D uField; uniform sampler2D uTrail; out vec4 o;
 void main() {
   vec2 p = vP.xz; vec2 uv = (p - uMap.xy) * uMap.zw; vec3 v = normalize(uEye - vP); vec4 f = texture(uField, uv); vec4 tr = texture(uTrail, uv); float a = smoothstep(0.0, 0.9, tr.a);
-  vec4 t = texture(uTex, vec3(p * 0.36, SAND)); vec4 t2 = texture(uTex, vec3(p.yx * vec2(0.083, -0.083) + 0.37, SAND)); vec2 sl = (t.ba - 0.502) * 1.5 + (t2.ba - 0.502) * 0.7;
+  mat2 ro = mat2(0.829, 0.559, -0.559, 0.829); vec4 t = texture(uTex, vec3(ro * p * 0.36, SAND)); vec4 t2 = texture(uTex, vec3(p.yx * vec2(0.083, -0.083) + 0.37, SAND)); vec2 sl = (t.ba - 0.502) * ro * 1.5 + (t2.ba - 0.502) * 0.7;
   // les anneaux du râteau : hauteur et pente d'une onde aux crêtes arrondies, aux creux serrés
   float wob = (t2.g - 0.7) * 0.05; float ph = (f.x + wob) / 0.215; float fw = fwidth(ph); float keep = f.w * (1.0 - a) * smoothstep(0.75, 0.25, fw) * step(0.02, f.x); float w = fract(ph) * 6.28318; float s1 = sin(w); float hgt = 0.5 - 0.5 * cos(w); hgt = hgt * hgt; float ds = s1 * (0.5 - 0.5 * cos(w)) * 2.0;
   float rough = 0.72 + 0.55 * t.r; vec2 grad = f.yz * ds * 0.72 * keep * rough; float cav = mix(1.0, 0.70 + 0.42 * hgt, keep);
   // la trace du boa
   vec2 ts = (tr.rg - 0.5) * 2.0; grad += ts * 1.35 * a * rough; cav *= mix(1.0, 0.62 + 0.76 * tr.b, a);
   vec3 g = vec3(0.0, 1.0, 0.0); vec3 n = normalize(vec3(-grad.x + sl.x, 1.0, -grad.y + sl.y));
-  float edge = smoothstep(0.0, 0.55, f.x); float ao = mix(0.55, 1.0, edge) * near(vP) * clamp(cav, 0.0, 1.0); vec3 sand = mix(vec3(0.185, 0.150, 0.114), vec3(0.262, 0.221, 0.172), clamp(t.r * 0.75 + t2.r * 0.55 - 0.16, 0.0, 1.0)); sand *= 0.48 + 0.92 * t.r; sand *= mix(vec3(0.62, 0.55, 0.46), vec3(1.0), smoothstep(-0.05, 0.42, f.x + (t.r - 0.5) * 0.4)); sand *= 0.80 + 0.40 * cav * mix(1.0, 0.9 + 0.2 * hgt, keep);
+  float edge = smoothstep(0.0, 0.55, f.x); float ao = mix(0.55, 1.0, edge) * near(vP) * clamp(cav, 0.0, 1.0); vec3 sand = mix(vec3(0.190, 0.160, 0.128), vec3(0.258, 0.225, 0.184), clamp(t.r * 0.75 + t2.r * 0.55 - 0.16, 0.0, 1.0)); sand *= 0.48 + 0.92 * t.r; sand *= mix(vec3(0.62, 0.55, 0.46), vec3(1.0), smoothstep(-0.05, 0.42, f.x + (t.r - 0.5) * 0.4)); sand *= 0.80 + 0.40 * cav * mix(1.0, 0.9 + 0.2 * hgt, keep);
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, 0.05, 0.05, dif, sp); vec3 c = sand * dif + sp * 0.02 * t.r; o = leave(c, 1.0);
 }
 """
@@ -141,7 +141,7 @@ void main() {
   float cream = step(d, 1.0) * step(0.37, d); vec3 col = mix(CLAY, DEEP, h1 * 0.55); float under = smoothstep(1.75, 2.25, abs(arc)); col = mix(col, BELLY, under); col = mix(col, CREAM * (0.82 + 0.30 * h1), cream); if (d <= 0.37) col = mix(CLAY, DEEP, 0.35 + 0.4 * h1); float rim = step(1.0, d) * step(d, 1.24); col = mix(col, mix(DEEP, DARK, 0.55), rim * 0.85); 
   float ridge = 1.0;
 #ifdef HEADED
-  { float face = smoothstep(-0.35, 0.35, vL.z); col = mix(col, vec3(0.345, 0.092, 0.032) * (0.94 + 0.12 * h1), face); ridge = mix(1.0, 0.34, face) * smoothstep(0.98, 0.62, vL.z); float lip = smoothstep(-0.02, -0.16, vL.y) * smoothstep(-0.2, 0.25, vL.z); col = mix(col, vec3(0.430, 0.200, 0.092), lip * 0.8); }
+  { float face = smoothstep(-0.35, 0.35, vL.z); col = mix(col, vec3(0.318, 0.080, 0.030) * (0.90 + 0.20 * h1), face); ridge = mix(1.0, 0.50, face) * smoothstep(1.02, 0.66, vL.z); float lip = smoothstep(-0.02, -0.16, vL.y) * smoothstep(-0.2, 0.25, vL.z); col = mix(col, vec3(0.430, 0.200, 0.092), lip * 0.8); }
 #endif
   vec2 sl = vec2(0.0); float bump = 0.0;
   { float k = smoothstep(0.18, 0.5, hd); vec2 dir = e / max(length(e), 0.05); sl = dir * k * k * 1.25; sl.y += (0.16 + 0.55 * e.y) * 0.55; sl *= show * ridge; bump = e.y; }
@@ -150,8 +150,8 @@ void main() {
   float ao = vAo * cav; float gloss = 0.22;
 #ifdef HEADED
   // l'intérieur de la bouche, les narines, le pli des lèvres
-  float cut = smoothstep(0.30, 0.90, dot(g, uMouth.xyz * (vL.y > -0.10 ? -1.0 : 1.0))) * step(abs(vL.y + 0.10), 0.13) * smoothstep(0.02, 0.12, vL.z) * step(0.02, uMouth.w); if (cut > 0.0) { col = mix(col, mix(vec3(0.075, 0.010, 0.012), vec3(0.34, 0.075, 0.070), smoothstep(-0.02, -0.10, -abs(vL.y + 0.10))), cut); n = normalize(mix(n, g, cut)); ao = mix(ao, 0.55, cut); gloss = 0.35; } else col *= mix(0.35, 1.0, smoothstep(0.0, 0.035, abs(vL.y + 0.10) + step(vL.z, 0.12)));
-  vec3 no = vec3(abs(vL.x) - 0.155, vL.y - 0.155, vL.z - 0.93); col *= mix(0.06, 1.0, smoothstep(0.030, 0.052, length(no * vec3(1.0, 1.0, 0.75))));
+  float cut = smoothstep(0.30, 0.90, dot(g, uMouth.xyz * (vL.y > -0.10 ? -1.0 : 1.0))) * step(abs(vL.y + 0.10), 0.13) * smoothstep(0.02, 0.12, vL.z) * step(0.02, uMouth.w); cut = max(cut, step(abs(vL.y + 0.10), 0.014) * step(0.12, vL.z) * step(0.02, uMouth.w)); if (cut > 0.0) { col = mix(col, mix(vec3(0.075, 0.010, 0.012), vec3(0.34, 0.075, 0.070), smoothstep(-0.02, -0.10, -abs(vL.y + 0.10))), cut); n = normalize(mix(n, g, cut)); ao = mix(ao, 0.55, cut); gloss = 0.35; } else col *= mix(0.35, 1.0, smoothstep(0.0, 0.035, abs(vL.y + 0.10) + step(vL.z, 0.12)));
+  vec2 no = vec2(abs(vL.x) - 0.150, vL.z - 0.985); col *= mix(0.05, 1.0, smoothstep(0.026, 0.044, length(no * vec2(1.0, 0.72)) + step(vL.y, -0.05)));
 #endif
   if (vP.y < 0.5) ao *= mix(0.55, 1.0, smoothstep(0.0, 0.40, vP.y));
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.12, dif, sp); vec3 c = col * dif + sp * (0.045 + 0.05 * t.r) * cav; float nv = clamp(dot(n, v), 0.0, 1.0); c += uSkyC * pow(1.0 - nv, 4.0) * 0.16 * ao; c += col * uGndC * 0.35 * clamp(0.4 - g.y, 0.0, 1.0) * vAo; c = mix(c, uHurt.rgb, uHurt.a); o = leave(c, 1.0);
@@ -165,7 +165,7 @@ void main() { float sd = gl_InstanceID == 0 ? -1.0 : 1.0; vec3 p = vec3(sd * uEy
 in vec3 vP; in vec3 vN; in vec3 vQ; flat in vec3 vT; flat in vec3 vU; flat in vec3 vS; flat in float vI; uniform vec4 uGaze[2]; uniform vec4 uLid; out vec4 o;
 void main() { vec3 g = normalize(vN); vec3 q = normalize(vQ); vec3 v = normalize(uEye - vP); vec3 gz = normalize(uGaze[vI < 0.0 ? 0 : 1].xyz); float m = dot(q, gz); float r = acos(clamp(m, -1.0, 1.0)); float px = fwidth(r) + 0.004;
   // la paupière : une calotte crème posée par l'arrière et le dehors, qui se ferme pour un clin d'œil
-  vec3 ld = normalize(vec3(vI * 0.62, 0.40, -0.68)); float lr = acos(clamp(dot(q, ld), -1.0, 1.0)); float lim = mix(1.02, 2.75, uLid.x) ; float lid = smoothstep(px, -px, lr - lim); float lip = smoothstep(0.16, 0.02, abs(lr - lim + 0.05));
+  vec3 ld = normalize(vec3(vI * 0.66, 0.10, -0.78)); float lr = acos(clamp(dot(q, ld), -1.0, 1.0)); float lim = mix(0.86, 2.75, uLid.x) ; float lid = smoothstep(px, -px, lr - lim); float lip = smoothstep(0.16, 0.02, abs(lr - lim + 0.05));
   vec3 col = vec3(0.60, 0.55, 0.47); float ir = 0.62; col = mix(col, mix(vec3(0.50, 0.25, 0.05), vec3(0.20, 0.08, 0.02), smoothstep(0.42, 0.62, r)), smoothstep(px, -px, r - ir)); float pu = uLid.y; col = mix(col, vec3(0.010, 0.007, 0.007), smoothstep(px, -px, r - pu)); col = mix(col, mix(vec3(0.52, 0.34, 0.18), vec3(0.36, 0.105, 0.036), smoothstep(0.35, 0.85, lim - lr)), lid);
   float ao = mix(0.62, 1.0, smoothstep(-0.5, 0.25, q.y)) * mix(1.0, 0.68, smoothstep(0.30, 0.0, lr - lim) * (1.0 - lid)); vec3 dif; vec3 sp; light(vP, g, g, v, ao, mix(0.9, 0.25, lid), 0.20, dif, sp); vec3 c = col * dif + sp * mix(0.35, 0.05, lid) + col * lip * lid * 0.10;
   vec3 h1 = normalize(gz + vec3(-0.22, 0.16, 0.10)); vec3 h2 = normalize(gz + vec3(0.20, -0.14, -0.10)); float k = (1.0 - lid) * smoothstep(ir + 0.35, ir, r); c = mix(c, vec3(1.25, 1.18, 1.05), k * smoothstep(0.17, 0.12, acos(clamp(dot(q, h1), -1.0, 1.0)))); c = mix(c, vec3(1.1, 1.05, 0.95), k * 0.7 * smoothstep(0.10, 0.06, acos(clamp(dot(q, h2), -1.0, 1.0)))); o = leave(c, 1.0); }

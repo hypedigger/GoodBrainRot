@@ -31,7 +31,7 @@ import kotlin.math.tan
 // ===========================================================================
 internal class BoaShot {
     val eye = floatArrayOf(0f, 13f, 9f); val look = floatArrayOf(0f, 0f, 0f); var fov = 32f; var time = 0f; var fade = 0f; var fadeRgb = 0x2B2018
-    val key = floatArrayOf(-0.60f, 0.72f, -0.36f); val keyC = floatArrayOf(2.30f, 1.86f, 1.32f); val sky = floatArrayOf(0.34f, 0.36f, 0.43f); val gnd = floatArrayOf(0.24f, 0.18f, 0.13f); val shAt = floatArrayOf(0f, 0f, 0f); var shR = 11f
+    val key = floatArrayOf(-0.60f, 0.72f, -0.36f); val keyC = floatArrayOf(2.30f, 1.90f, 1.42f); val sky = floatArrayOf(0.34f, 0.36f, 0.43f); val gnd = floatArrayOf(0.24f, 0.18f, 0.13f); val shAt = floatArrayOf(0f, 0f, 0f); var shR = 11f
     /** Le chemin du corps : quatre rangées de [BoaShaders.RINGS] (voir le shader). [rings] : combien servent. */
     val path = FloatArray(BoaShaders.RINGS * 4 * 4); var rings = 0
     /** Mâchoires (haut, bas), regards, paupière et pupille, éclat posé sur la peau. */
@@ -132,7 +132,7 @@ internal class BoaEngine(private val scene: BoaScene, private val say: (String) 
     /** La nappe de mousse, teintée par endroits, avec l'ombre au pied des pierres. */
     private fun carpet(): BMesh { val m = scene.moss; return Loom().apply { ink(0x6A6A2A, BoaTex.MOSS, 2f, 0.02f)
         for (i in 0 until m.size / 7) { val o = i * 7; val x = m[o]; val z = m[o + 2]; var ao = 1f; for (l in g.lumps) { val d = hypot(x - l.x, z - l.z) - l.r * 0.92f; if (d < 1f) ao = min(ao, 0.42f + 0.58f * step01(-0.15f, 0.75f, d)) }; val a = Garden.fbm(x * 0.55f, z * 0.55f, 171, 3); val b = Garden.fbm(x * 1.4f, z * 1.4f, 173, 3); val e = -m[o + 6]
-            var c = Loom.mix(0x5A6428, 0x7C6A34, step01(0.35f, 0.62f, a)); c = Loom.mix(c, 0x8E8A3C, step01(0.55f, 0.75f, b) * 0.7f); c = Loom.mix(c, 0x6A4C2E, step01(0.40f, 0.20f, b) * 0.6f); c = Loom.mix(0x4A3826, c, step01(-0.02f, 0.16f, e)); v(x, m[o + 1], z, m[o + 3], m[o + 4], m[o + 5], x, z, ao, c) }
+            var c = Loom.mix(0x4C5428, 0x665A32, step01(0.35f, 0.62f, a)); c = Loom.mix(c, 0x74723A, step01(0.55f, 0.75f, b) * 0.7f); c = Loom.mix(c, 0x563E2A, step01(0.45f, 0.25f, b) * 0.8f); c = Loom.mix(0x4A3826, c, step01(-0.02f, 0.16f, e)); v(x, m[o + 1], z, m[o + 3], m[o + 4], m[o + 5], x, z, ao, c) }
         val ix = scene.mossIx; for (i in ix.indices step 3) tri(ix[i], ix[i + 1], ix[i + 2]) }.build() }
 
     /** Un petit pas de chargement ; vrai tant qu'il en reste. */
@@ -255,7 +255,7 @@ internal class BoaEngine(private val scene: BoaScene, private val say: (String) 
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glDepthMask(true); GLES30.glClearColor(0.10f, 0.09f, 0.06f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE)
         // de l'avant vers l'arrière : ce qui est caché n'est pas calculé
         GLES30.glBindVertexArray(0); hero(f, heroGl, vp); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthMask(true); bind(); boa(f, pBody, pHead, pEye, vp, true)
-        light(pThin, f); for (k in BoaProps.ALL) if (k.thin) { val n = cnt[k.index * 2]; if (n > 0) { pThin.f1("uThin", if (k === BoaProps.leaf) 1f else 0f); draw(k.near!!, start[k.index * 2], n) } }
+        light(pThin, f); pThin.f3("uHole", f.heroM[12], f.heroM[13], f.heroM[14]); for (k in BoaProps.ALL) if (k.thin) { val n = cnt[k.index * 2]; if (n > 0) { pThin.f1("uThin", if (k === BoaProps.leaf) 1f else 0f); draw(k.near!!, start[k.index * 2], n) } }
         light(pSolid, f); pSolid.f1("uThin", 0f); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); for (k in BoaProps.ALL) if (!k.thin) { val n = cnt[k.index * 2]; if (n > 0) draw(k.near!!, start[k.index * 2], n) }; GLES30.glDisable(GLES30.GL_CULL_FACE)
         moss?.let { gpu[it] }?.let { q -> GLES30.glBindVertexArray(q.vao); for (k in 5..8) GLES30.glDisableVertexAttribArray(k); GLES30.glVertexAttrib4f(5, 0f, 0f, 0f, 1f); GLES30.glVertexAttrib4f(6, 0f, 0f, 0f, 1f); GLES30.glVertexAttrib4f(7, 1f, 1f, 1f, 1f); GLES30.glVertexAttrib4f(8, 1f, 0f, 0f, 0f); GLES30.glDrawElements(GLES30.GL_TRIANGLES, q.count, GLES30.GL_UNSIGNED_INT, 0); for (k in 5..8) GLES30.glEnableVertexAttribArray(k); tris += q.count / 3; calls++ }
         light(pSand, f); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); calls++

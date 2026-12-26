@@ -89,6 +89,9 @@ object Rewards {
     /** Un vol en balai : [metres] parcourus, [stars] étoiles (autant qu'une course de Vroum, au plus). */
     fun broom(metres: Int, stars: Int): Int = if (metres < 30) 0 else (12 + metres / 12 + stars / 3).coerceAtMost(110)
 
+    /** Une partie de Boa glouton : [score] points (autant qu'un vol en balai, au plus). */
+    fun boa(score: Int): Int = if (score < 30) 0 else (10 + score / 40).coerceAtMost(110)
+
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
     fun concert(level: Int): Int = CONCERT[(level - 1).coerceIn(0, 2)]
