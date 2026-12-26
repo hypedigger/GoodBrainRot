@@ -326,8 +326,7 @@ internal object Zoo {
             when { face(this) -> { val d = far(0f, 1.205f, 0.30f, 0.232f, 0.165f, 0.22f); val m = if (z > 0.12f) soft(1.03f, 0.95f, d) else 0f; mix(mask, m); mix(rgb(0xF2A9B8), 0.62f * m * soft(1f, 0.35f, far(0.158f, 1.150f, 0.300f, 0.050f, 0.036f, 0.08f)))
                         len = 0.066f + 0.020f * soft(1.12f, 1.02f, y); if (z > 0.12f) len *= soft(0.98f, 1.22f, d) }
                 ear(this) -> { mix(mask, 0.85f); len = 0.012f; if (u > 0f) mix(rgb(0xD9A6B4), 0.9f * soft(0.95f, 0.55f, u)) }
-                bone == Bone.ARM + 2 || bone == Bone.ARM + 5 -> { val k = soft(0.606f, 0.592f, y); mix(palm, k); len = if (k > 0.3f) 0f else 0.050f }
-                arms(this) -> { len *= 0.30f + 0.62f * soft(0.55f, 0.70f, y) }
+                arms(this) -> { val s = (abs(x) - 0.540f + 0.665f - y) * 0.707f; val k = if (y < 0.70f) soft(0.150f, 0.166f, s) else 0f; mix(palm, k); len = if (k > 0.3f) 0f else len * (0.92f - 0.50f * soft(0.02f, 0.15f, s)) }
                 legs(this) -> { len = (0.070f - 0.030f * soft(0.16f, 0.06f, y)) * soft(0.250f, 0.160f, z); dark(0.10f * soft(0.20f, 0.04f, y)) }
                 else -> {} }
             finish(a, this) } }

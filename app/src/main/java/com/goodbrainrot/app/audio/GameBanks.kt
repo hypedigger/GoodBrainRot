@@ -76,6 +76,8 @@ internal object GameBanks {
         "ar_tuft_1" to R.raw.sfx_ar_tuft_1, "ar_tuft_2" to R.raw.sfx_ar_tuft_2, "ar_tuft_3" to R.raw.sfx_ar_tuft_3, "ar_unsquash" to R.raw.sfx_ar_unsquash,
         "ar_win" to R.raw.sfx_ar_win, "ar_windup_1" to R.raw.sfx_ar_windup_1, "ar_windup_2" to R.raw.sfx_ar_windup_2, "ar_windup_3" to R.raw.sfx_ar_windup_3,
         "ar_woah_1" to R.raw.sfx_ar_woah_1, "ar_woah_2" to R.raw.sfx_ar_woah_2,
+        "ar_yeti_1" to R.raw.sfx_ar_yeti_1, "ar_yeti_2" to R.raw.sfx_ar_yeti_2, "ar_yeti_3" to R.raw.sfx_ar_yeti_3, "ar_snowroll" to R.raw.sfx_ar_snowroll,
+        "ar_snowpuff_1" to R.raw.sfx_ar_snowpuff_1, "ar_snowpuff_2" to R.raw.sfx_ar_snowpuff_2,
     ) else emptyMap()
     val ALL: Map<String, Int> = MARBLE + ARENA
 }

@@ -274,10 +274,10 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
     /** En garde : les lourds, bas sur leurs pattes, passent d'un pied sur l'autre ; les légers sautillent sur la pointe. */
     private fun stance(r: Rig, sd: Int) {
         val kind = (if (r === meRig) meBeast else foeBeast)?.look?.kind; val light = kind == Kind.FLOP || kind == Kind.CREST || kind == Kind.PRANCE || kind == Kind.ASTRO || kind == Kind.DROP
-        val b = sin(clock * (if (light) 2.6f else 2.9f) + sd * 1.3f)
+        val yeti = kind == Kind.YETI; val b = sin(clock * (if (light) 2.6f else if (yeti) 2.05f else 2.9f) + sd * 1.3f)
         if (light) { val u = (clock * 1.55f + 0.3f * sd + 1f) % 1f; val w = sin(PI.toFloat() * min(1f, u / 0.68f)); val up = w * w; r.bob = 0.080f * up; r.tuck = 0.22f * up; r.heels = 0.9f; r.crouch = 0.045f * (1f - up); r.spread = 0.045f; r.stagger = 0.07f; r.shift = 0.02f * b; r.leanTo = 9f; r.squashTo = 1f + 0.05f * up - 0.05f * sstep(0.62f, 0.72f, u) * sstep(0.95f, 0.75f, u); r.rollTo = 3f * b; paw(sd, 0, u > 0.66f)
             r.ox = 0.56f + 0.02f * b; r.oy = 0.62f + 0.10f * up; r.oz = 0.10f }
-        else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); r.stepL = max(0f, -b - 0.55f) * 0.7f; r.stepR = max(0f, b - 0.55f) * 0.7f; paw(sd, 0, b > -0.55f); paw(sd, 1, b < 0.55f)
+        else { r.spread = 0.085f; r.stagger = 0.075f; r.crouch = 0.055f + 0.012f * abs(b); r.shift = 0.060f * b; r.leanTo = 7f; r.rollTo = -4f * b; r.twistTo = 5f * sin(clock * 1.45f); val lift = if (yeti) 1.05f else 0.7f; r.stepL = max(0f, -b - 0.55f) * lift; r.stepR = max(0f, b - 0.55f) * lift; if (yeti) { r.shift = 0.080f * b; r.rollTo = -6f * b }; paw(sd, 0, b > -0.55f); paw(sd, 1, b < 0.55f)
             r.ox = 0.58f; r.oy = 0.60f + 0.05f * b; r.oz = 0.14f }
         r.headTilt = 4f * sin(clock * 1.1f + sd)
     }

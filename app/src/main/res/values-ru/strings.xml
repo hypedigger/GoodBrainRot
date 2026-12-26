@@ -681,6 +681,7 @@
     <string name="arena_p_foam">Пена пожарного</string>
     <string name="arena_p_hug">Обнимашки</string>
     <string name="arena_p_lullaby">Колыбельная</string>
+    <string name="arena_p_snow">Снежный ком</string>
     <string name="arena_k_tuft">Бумбо</string>
     <string name="arena_k_sprout">Пиппи</string>
     <string name="arena_k_cyclo">Зибу</string>
@@ -691,6 +692,7 @@
     <string name="arena_k_prance">Мио</string>
     <string name="arena_k_drop">Глюби</string>
     <string name="arena_k_astro">Астру</string>
+    <string name="arena_k_yeti">Йетту</string>
     <!-- /arena -->
     <!-- sleuth -->
     <string name="activity_sleuth">Весёлые загадки</string>

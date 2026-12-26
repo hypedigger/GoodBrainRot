@@ -22,6 +22,8 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
         /** Le nôtre sonne un rien plus clair que l'autre : on les distingue sans regarder. */
         fun tone(side: Int) = if (side < 0) 1.05f else 0.94f
         fun light(k: Kind) = k == Kind.FLOP || k == Kind.CREST || k == Kind.PRANCE || k == Kind.ASTRO || k == Kind.DROP
+        /** Le yéti pèse plus que tous : ses pas et ses chutes descendent encore. */
+        fun deep(k: Kind) = if (k == Kind.YETI) 0.84f else 1f
         /** Niveau de chaque voix : les cris clairs percent plus que les grognements. */
         fun loud(k: Kind) = when (k) { Kind.TUFT -> 1.30f; Kind.CLOUD, Kind.PRANCE -> 0.91f; Kind.DROP, Kind.CREST, Kind.ASTRO -> 0.81f; else -> 1.10f }
 
@@ -52,7 +54,7 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
                 Power.GLOBE -> listOf(one(0.06f, "fall_2", 0.7f, 0.9f), any(0.42f, "thud", 3, 0.80f), one(0.70f, "bigroll", 0.72f), one(h, "squash", 0.85f, 1f, TOUCHED), one(h + 0.56f, "unsquash", 0.80f, 1f, TOUCHED))
                 Power.FOAM -> listOf(one(0.06f, "helmet", 0.70f), one(0.46f, "hose", 0.95f), any(h, "poof", 2, 0.6f, 1f, TOUCHED))
                 Power.HUG -> listOf(*Array(5) { any(0.32f + 0.12f * it, "light", 5, 0.75f) }, one(h - 0.01f, "hug", 0.95f, 1f, TOUCHED), any(h, "miss", 3, 0.7f, 1f, MISSED), *three { any(1.80f + 0.12f * it, "light", 5, 0.6f) })
-                Power.SNOW -> listOf(*three { any(0.12f + 0.17f * it, "light", 5, 0.7f) }, one(0.78f, "bigroll", 0.72f, 1.12f), any(h, "poof", 2, 0.9f, 0.9f, TOUCHED), any(h + 0.80f, "poof", 2, 0.8f, 1.15f, TOUCHED))
+                Power.SNOW -> listOf(*three { any(0.12f + 0.17f * it, "light", 5, 0.7f) }, one(0.76f, "snowroll", 0.90f), any(h, "snowpuff", 2, 0.95f, 0.85f, TOUCHED), any(h + 0.80f, "snowpuff", 2, 0.90f, 1.10f, TOUCHED))
                 Power.LULLABY -> List(4) { one(0.09f + 0.36f * it, "lull_${it + 1}", 0.90f) }
             }.sortedBy { it.at }
         }
@@ -67,11 +69,11 @@ internal class ArenaMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREFI
     fun voice(now: Long, side: Int, k: Kind, take: Int, v: Float, ms: Long = 650) { if (gap("voice$side", now, ms)) shot(now, if (take == 0) pick(k.key, 2) else "${k.key}_$take", v * loud(k), tone(side) * near(0.03f), P_MID) }
 
     /** Une patte se pose. [k] : force (0..1). */
-    fun step(now: Long, side: Int, k: Kind, v: Float = 1f) { if (gap("step$side", now, 90)) play(now, if (light(k)) "light" else "heavy", 5, 0.62f * v, tone(side), P_DUST) }
+    fun step(now: Long, side: Int, k: Kind, v: Float = 1f) { if (gap("step$side", now, 90)) play(now, if (light(k)) "light" else "heavy", 5, (if (k == Kind.YETI) 0.80f else 0.62f) * v, tone(side) * deep(k), P_DUST) }
     fun hop(now: Long, side: Int, v: Float = 1f) { play(now, "hop", 4, 0.75f * v, tone(side)) }
-    fun land(now: Long, side: Int, k: Kind, v: Float = 1f) { play(now, "land", 4, 0.72f * v, tone(side) * if (light(k)) 1.08f else 0.94f, P_MID) }
+    fun land(now: Long, side: Int, k: Kind, v: Float = 1f) { play(now, "land", 4, 0.72f * v, tone(side) * deep(k) * if (light(k)) 1.08f else 0.94f, P_MID); if (k == Kind.YETI) play(now, "heavy", 5, 0.60f * v, 0.80f, P_DUST) }
     /** Tombé du ciel, à l'entrée. */
-    fun fall(now: Long, side: Int, k: Kind) { play(now, "thud", 3, 0.88f, tone(side) * if (light(k)) 1.10f else 0.95f, P_BIG); after(now, 430, pick("land", 4), 0.45f, tone(side)); voice(now + 1, side, k, 0, 0.5f) }
+    fun fall(now: Long, side: Int, k: Kind) { play(now, "thud", 3, 0.88f, tone(side) * deep(k) * if (light(k)) 1.10f else 0.95f, P_BIG); after(now, 430, pick("land", 4), 0.45f, tone(side)); voice(now + 1, side, k, 0, 0.5f) }
     fun call(now: Long) { shot(now, "call", 0.80f, 1f, P_BIG); crowd(now, 0.8f) }
     fun go(now: Long) { shot(now, "go", 0.88f, 1f, P_BIG) }
 

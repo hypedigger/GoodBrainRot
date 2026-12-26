@@ -108,6 +108,29 @@ class ArenaTest {
         assertTrue("$rates", rates.values.max() - rates.values.min() < 0.25f)
     }
 
+    /** Le yéti roule sa boule de neige au lieu de faire la toupie, et lui seul. */
+    @Test
+    fun the_yeti_brings_the_snow() {
+        for (k in Kind.entries) {
+            val mine = ArenaRules.champion(knows(0), emptyList(), k).powers.map { it.first }; assertEquals("$k", listOf(if (k == Kind.YETI) Power.SNOW else Power.START), mine)
+            for (i in 0 until 40) assertEquals("$k", k == Kind.YETI, Power.SNOW in ArenaRules.rival(knows(5), 0.5f, 0, false, ArenaHelp.of(AgeBand.UNSET), i, k).boxer.powers.map { it.first })
+        }
+        assertTrue(Power.SNOW !in knows(5).known); assertTrue(Power.SNOW !in Power.LEARNT)
+    }
+
+    /** Lourd et lent, mais ni meilleur ni moins bon : les deux côtés gagnent autant avec lui qu'avec un autre. */
+    @Test
+    fun the_yeti_is_heavy_but_fair() {
+        val help = ArenaHelp.of(AgeBand.UNSET); val l = knows(3)
+        fun rate(me: Kind, foe: Kind): Float { var n = 0
+            for (i in 0 until 3000) { val s = ArenaSim(ArenaRules.champion(l, emptyList(), me), ArenaRules.rival(l, 0.35f, 0, false, help, i, foe).boxer, i.toLong(), help.window)
+                while (!s.done) { s.step(ArenaSim.STEP); if (s.me.ready > 1.3f) s.power() }; if (s.won) n++ }
+            return n / 3000f }
+        val plain = rate(Kind.TUFT, Kind.FLOP); val mine = rate(Kind.YETI, Kind.FLOP); val his = rate(Kind.TUFT, Kind.YETI)
+        println("yéti : sans lui %.3f, avec lui %.3f, contre lui %.3f".format(plain, mine, his))
+        assertEquals(plain, mine, 0.05f); assertEquals(plain, his, 0.05f)
+    }
+
     @Test
     fun words_give_powers_and_growth() {
         assertEquals(listOf(Power.START), knows(0).known)

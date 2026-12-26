@@ -680,6 +680,7 @@
     <string name="arena_p_foam">Schiuma da pompiere</string>
     <string name="arena_p_hug">Super abbraccio</string>
     <string name="arena_p_lullaby">Ninna nanna</string>
+    <string name="arena_p_snow">Palla di neve</string>
     <string name="arena_k_tuft">Bumbo</string>
     <string name="arena_k_sprout">Pippi</string>
     <string name="arena_k_cyclo">Zibù</string>
@@ -690,6 +691,7 @@
     <string name="arena_k_prance">Mio</string>
     <string name="arena_k_drop">Glubi</string>
     <string name="arena_k_astro">Astrù</string>
+    <string name="arena_k_yeti">Yetù</string>
     <!-- /arena -->
     <!-- sleuth -->
     <string name="activity_sleuth">Buffi misteri</string>
