@@ -31,7 +31,6 @@ internal class VillageSounds(private val context: Context) {
     fun yawn() { pup.play("pup_yawn", 0.5f, 0.92f, 5000) }
     fun sleep(bone: Boolean) { if (bone) pup.play("all_crunch", 0.9f); pup.play("pup_whine", 0.45f, 0.9f, 500) }
     fun snore() { pup.play("all_snore", 0.25f, 1.1f, 4000) }
-    fun grumble() { pup.play("pup_growl", 0.4f, 1.05f, 1500) }
     fun no() { Sfx.play("vv_thud", 0.35f, 1.25f) }
     fun swap() = any("rl_wood", 3, 0.5f, 1.15f)
     private companion object { val SCALE = doubleArrayOf(392.0, 440.0, 523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98) }
