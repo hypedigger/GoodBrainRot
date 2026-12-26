@@ -41,8 +41,20 @@ internal class HousePets(private val h: HouseScene) {
     val open get() = hatch
 
     fun update(dt: Float) {
-        for (p in all) p.update(dt)
+        for (p in all) p.update(dt); apart(dt)
         hatch = min(1f, max(0f, hatch + dt * (if (all.any { it.needsHatch() }) 3.2f else -2.2f)))
+    }
+    private val near = FloatArray(3)
+    /** De combien leurs corps se touchent (0 : pas du tout), et par où les écarter ([near]). Un corps : de la croupe au museau. */
+    fun touching(): Float {
+        val a = all[0]; val b = all[1]; if (!a.walking || !b.walking || a.level != b.level) return 0f
+        var d = 9f; for (i in 0..5) for (j in 0..5) { val x = b.along(j, true) - a.along(i, true); val z = b.along(j, false) - a.along(i, false); val q = hypot(x, z); if (q < d) { d = q; near[0] = x; near[1] = z } }
+        return max(0f, a.girth + b.girth - d)
+    }
+    /** Ils ne se traversent pas : celui qui peut fait un pas de côté, le chat vers le fond, le chien vers le bord. */
+    private fun apart(dt: Float) {
+        val k = touching(); if (k <= 0f) return; val a = all[0]; val b = all[1]; var x = near[0]; var z = near[1] + 0.10f; val d = max(0.02f, hypot(x, z)); x /= d; z /= d
+        val step = min(k, min(1f, k / 0.06f) * 0.75f * dt); val u = if (a.busy == b.busy) 0.5f else if (a.busy) 0f else 1f; a.nudge(-x * step * u, -z * step * u); b.nudge(x * step * (1f - u), z * step * (1f - u))
     }
     /** Quelqu'un d'autre est-il installé là, ou en chemin ? */
     fun taken(s: Nest, by: HousePet) = all.any { it !== by && it.here && it.nest === s }
@@ -154,6 +166,13 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         spot(); toy(dt)
     }
     private var moving = false
+    /** Son épaisseur ; un point de son corps, de la croupe (0) au museau (5) ; ne peut-il pas se pousser ? */
+    val girth = if (cat) 0.075f else 0.105f
+    fun along(i: Int, x: Boolean): Float { val f = (-0.34f + i * 0.17f) * scale; return if (x) wx + sin(body.yaw * RAD) * f else wz + cos(body.yaw * RAD) * f }
+    val busy get() = act == Act.BELLY || act == Act.DRINK && step > 0 || act == Act.BALL && (if (cat) step == 4 else step == 3) || step2 || wind >= 0f
+    fun nudge(x: Float, z: Float) {
+        val l = HouseTrail.LEVELS[level]; val b = body; val gate = l.gates.any { abs(it - wx) < 0.45f }; b.x = (wx + x).coerceIn(min(wx, l.lo), max(wx, l.hi)) / scale; b.z = (wz + (if (gate) min(0f, z) else z)).coerceIn(min(wz, 0.60f), max(wz, 1.20f)) / scale; spot()
+    }
     /** Pas encore gagné : il dort dans son panier, en transparence. */
     private fun ghost(dt: Float) { here = false; nest = basket; settled = true; val b = body; b.lie = 1f; b.drowsy = 1f; b.look = 0f; HouseTrail.stand(frame, basket.x, basket.y, basket.z, basket.yaw); if (b.x != 0f || b.z != 0f) b.place(0f, 0f, 0f); b.update(dt); spot() }
     private fun set(a: Act) { last = act; act = a; t = 0f; step = 0; aim = null; seen[a.name] = (seen[a.name] ?: 0) + 1 }
@@ -268,7 +287,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     /** La pièce [f], que l'enfant regarde, vaut-elle le détour ? */
     private fun visits(f: Int) = f >= 0 && Room.entries[f].let { it != room && it != Room.STAND && (cat || it.row <= 0) }
     private fun start(a: Act, on: Piece? = null) { set(a); when (a) {
-        Act.NAP -> { val soft = nests().filter { on == null || it.piece == on }; plan = soft[rnd.nextInt(soft.size)]; long = 22f + 20f * rnd.nextFloat() }
+        Act.NAP -> { val soft = nests().filter { on == null || it.piece == on }; if (soft.isEmpty()) { set(Act.IDLE); return }; plan = soft[rnd.nextInt(soft.size)]; long = 22f + 20f * rnd.nextFloat() }
         Act.WINDOW -> long = 14f + 10f * rnd.nextFloat()
         Act.LOOKOUT -> goal(HouseTrail.GROUND, Room.VERANDA.x - 0.05f, own, 180f)
         Act.DRINK -> goal(HouseTrail.GROUND, bowlX, bowlZ + DRINK * scale, 180f)
@@ -347,11 +366,13 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun toBall() = atan2(ball.x - body.x, ball.z - body.z) / RAD
     private fun seeBall() { body.lookX = ball.x; body.lookY = ball.y; body.lookZ = ball.z; body.look = 1f }
 
+    /** La pièce où la partie a commencé : si la mascotte la quitte, on arrête là. */
+    private var field = Room.LIVING
     /** Le chien : la mascotte lance la balle, il la rapporte. */
     private fun fetch(dt: Float) {
-        val b = body; val r = h.here; if (!h.home || r.row > 0 || !playable(r) || HouseTrail.LEVELS[level].row != r.row && step > 0) { set(Act.IDLE); return }; b.happy = 1f; val e = span(r)
+        val b = body; val r = h.here; if (!h.home || r.row > 0 || !playable(r) || HouseTrail.LEVELS[level].row != r.row && step > 0 || step > 0 && r != field) { set(Act.IDLE); return }; b.happy = 1f; val e = span(r)
         when (step) {
-            0 -> { way = if (h.mx > r.x) -1f else 1f; bx = if (way < 0f) e[0] + 0.1f else e[1] - 0.1f; val x = h.mx + way * 0.80f; val l = if (r.row < 0) HouseTrail.CELLAR else HouseTrail.GROUND; if (goLevel != l || abs(goX - x) > 0.15f) goal(l, x, own, -90f * way, 1.3f); if (t > 40f) set(Act.IDLE) else if (travel(dt)) { turns = 0; next() } }
+            0 -> { way = if (h.mx > r.x) -1f else 1f; bx = if (way < 0f) e[0] + 0.1f else e[1] - 0.1f; val x = h.mx + way * 0.80f; val l = if (r.row < 0) HouseTrail.CELLAR else HouseTrail.GROUND; if (goLevel != l || abs(goX - x) > 0.15f) goal(l, x, own, -90f * way, 1.3f); if (t > 40f) set(Act.IDLE) else if (travel(dt)) { turns = 0; field = r; next() } }
             1 -> { b.wantYaw = -90f * way; seeMascot(); b.look = 1f; b.bow = 24f * smooth(0f, 0.3f, t); b.jaw = 0.5f; if (t > 0.6f && !tossed) { tossed = true; h.throwing(way) }
                 if (t > 1.15f) { tossed = false; ball.toss((h.mx + way * 0.36f) / scale, (h.my - HouseTrail.LEVELS[level].y + 0.55f) / scale, (h.mz + 0.10f) / scale, bx / scale, own / scale, 0.95f); next() } }
             2 -> { seeBall(); b.jaw = 0.25f; b.dash = 2.4f; if (t < 0.30f) b.wantYaw = 90f * way else { val gap = GRAB * scale; val x = ball.x * scale - way * gap; if ((x - wx) * way < 0.05f && !ball.rolling && abs(b.speed) < 0.2f || t > 8f) next() else if (!walk(x, ball.z * scale, 2.15f, dt)) { ball.x.let { q -> ball.x = q.coerceIn((e[0] - 0.2f) / scale, (e[1] + 0.2f) / scale) }; seeBall() } } }
