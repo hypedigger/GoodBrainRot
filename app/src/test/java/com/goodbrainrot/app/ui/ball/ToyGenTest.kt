@@ -74,7 +74,8 @@ class ToyGenTest {
             places++; rares += w.rares.count { it >= 0 }; for (i in w.rares) if (i >= 0) assertTrue(o.state[i] == BallObjects.WORLD)
             fun near(i: Int, d: Float) = (o.x[i] - w.startX).pow(2) + (o.z[i] - w.startZ).pow(2) < d * d
             if (w is BallTown) {
-                fun need(i: Int) = p.all[o.kind[i]].need * o.scale[i]; fun size(i: Int) = p.all[o.kind[i]].size * o.scale[i]
+                fun need(i: Int) = p.all[o.kind[i]].need * o.scale[i]
+                fun size(i: Int) = p.all[o.kind[i]].size * o.scale[i]
                 val tiny = l.count { need(it) <= 0.13f && near(it, 4f) }; val small = l.count { need(it) in 0.13f..0.26f && near(it, 8f) }; val medium = l.count { need(it) in 0.26f..0.6f && near(it, 16f) }
                 assertTrue("${p.name}: start $tiny $small $medium", tiny >= 80 && small >= 45 && medium >= 50)
                 // sans l'élastique et en laissant la moitié des objets, la boule atteint la taille du monument

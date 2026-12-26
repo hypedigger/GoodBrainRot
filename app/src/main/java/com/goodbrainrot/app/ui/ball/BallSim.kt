@@ -109,7 +109,7 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
     private fun pace(): Float {
         val want = ln(START_R) + ln(town.endR / START_R) * min(1f, time / PACE_T)
         // (en course, il aide moins : on y gagne à être habile)
-        return if (race) exp(((want - ln(r)) * 1.0f).coerceIn(-0.35f, 0.8f)) else exp(((want - ln(r)) * 1.5f).coerceIn(-0.8f, 1.1f))
+        return if (race) exp(((want - ln(r)) * 1.0f).coerceIn(-0.35f, 1.0f)) else exp(((want - ln(r)) * 1.5f).coerceIn(-0.8f, 1.1f))
     }
 
     fun need(i: Int) = BallKinds.ALL[o.kind[i]].need * o.scale[i]

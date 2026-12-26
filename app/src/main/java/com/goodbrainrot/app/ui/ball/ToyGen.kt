@@ -40,7 +40,7 @@ internal class Placer(val town: ToyPlan) {
 
     fun f() = rnd.nextFloat()
     fun f(a: Float, b: Float) = a + (b - a) * rnd.nextFloat()
-    fun n(a: Int, b: Int) = a + rnd.nextInt(b - a + 1)
+    fun n(a: Int, b: Int) = a + rnd.nextInt(max(1, b - a + 1))
     fun pick(ids: String): String { val l = ids.split(' '); return l[rnd.nextInt(l.size)] }
     /** [n] mots au hasard parmi [ids]. */
     fun some(ids: String, n: Int) = ids.split(' ').shuffled(rnd).take(n).joinToString(" ")
@@ -157,9 +157,9 @@ internal class Placer(val town: ToyPlan) {
         }
         return got
     }
-    /** Des rangées de maisons ici et là, jusqu'à en avoir [n]. */
+    /** Des rangées de maisons ici et là, jusqu'à en avoir [n] ; serrées, ou séparées d'un vrai passage (jamais une ruelle où l'on se coince). */
     fun houses(n: Int, ids: String, back: Float = 1.3f, s: Float = 1f, long: Int = 4, ok: Ground = plot): Int {
-        var got = 0; for (t in 0 until 260) { if (got >= n) break; val a = f() * TWO_PI; val d = town.radius * sqrt(f()); val l = List(2) { pick(ids) }; got += street(l, cos(a) * d, sin(a) * d, min(n(2, long), n - got), back, f(0.9f, 2.2f), s, ok) }
+        var got = 0; for (t in 0 until 260) { if (got >= n) break; val a = f() * TWO_PI; val d = town.radius * sqrt(f()); val l = List(2) { pick(ids) }; got += street(l, cos(a) * d, sin(a) * d, min(n(min(2, long), long), n - got), back, if (f() < 0.6f) 0.6f else f(2.2f, 3.2f), s, ok) }
         return got
     }
     /** Réverbères (ou autre) le long des rues, bien espacés. */
