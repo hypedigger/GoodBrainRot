@@ -2447,6 +2447,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "name",
+  "text": "Baby dragon",
+  "say": "Baby dragon.",
+  "sources": [
+   "dino_dra"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bahrain",
   "say": "Bahrain.",
   "sources": [
@@ -2481,6 +2491,16 @@
   "say": "Balloons.",
   "sources": [
    "ball_w_balloons"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Banana",
+  "say": "Banana.",
+  "sources": [
+   "dino_ban"
   ]
  },
  {
@@ -10681,6 +10701,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A banana is green first. It turns yellow when it is ripe.",
+  "say": "A banana is green first. It turns yellow when it is ripe.",
+  "sources": [
+   "dino_ban_2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A big whale comes up to say hello.",
   "say": "A big whale comes up to say hello.",
   "sources": [
@@ -10805,6 +10835,16 @@
   "say": "A rainbow! All these colours were hiding in the white light.",
   "sources": [
    "lab_say_colours"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A real animal is named after it: the Komodo dragon, a very big lizard.",
+  "say": "A real animal is named after it: the Komodo dragon, a very big lizard.",
+  "sources": [
+   "dino_dra_3"
   ]
  },
  {
@@ -11181,6 +11221,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bananas grow in big bunches, pointing up to the sky.",
+  "say": "Bananas grow in big bunches, pointing up to the sky.",
+  "sources": [
+   "dino_ban_1"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Blanket",
   "say": "Blanket.",
   "sources": [
@@ -11405,6 +11455,16 @@
   "say": "Down in the valley, the lights go out, one by one.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Dragons live in stories. This one came out of an egg just for you!",
+  "say": "Dragons live in stories. This one came out of an egg just for you!",
+  "sources": [
+   "dino_dra_1"
   ]
  },
  {
@@ -11921,6 +11981,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "His wings are still small: he flies just above the floor.",
+  "say": "His wings are still small: he flies just above the floor.",
+  "sources": [
+   "dino_dra_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Hooray! What a super brain!",
   "say": "Hooray! What a super brain!",
   "sources": [
@@ -12105,6 +12175,16 @@
   "say": "I like you a lot!",
   "sources": [
    "mascot_say_touch3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "In China, dragons in stories bring rain and good luck.",
+  "say": "In China, dragons in stories bring rain and good luck.",
+  "sources": [
+   "dino_dra_2"
   ]
  },
  {
@@ -13135,6 +13215,16 @@
   "say": "Little bear.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Little brown spots mean the banana is very sweet.",
+  "say": "Little brown spots mean the banana is very sweet.",
+  "sources": [
+   "dino_ban_4"
   ]
  },
  {
@@ -14475,6 +14565,16 @@
   "say": "The balloon swells up, round as an orange, and lifts you off.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The banana plant looks like a tree, but it is a giant herb!",
+  "say": "The banana plant looks like a tree, but it is a giant herb!",
+  "sources": [
+   "dino_ban_3"
   ]
  },
  {
@@ -19741,6 +19841,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "name",
+  "text": "Bebé dragón",
+  "say": "Bebé dragón.",
+  "sources": [
+   "dino_dra"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
   "text": "Belice",
   "say": "Belice.",
   "sources": [
@@ -23784,6 +23894,16 @@
   "say": "Pintor.",
   "sources": [
    "job_painter"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Plátano",
+  "say": "Plátano.",
+  "sources": [
+   "dino_ban"
   ]
  },
  {
@@ -29432,6 +29552,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "En China, los dragones de los cuentos traen lluvia y buena suerte.",
+  "say": "En China, los dragones de los cuentos traen lluvia y buena suerte.",
+  "sources": [
+   "dino_dra_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "En cada bulto de su cabeza hay un pelo.",
   "say": "En cada bulto de su cabeza hay un pelo.",
   "sources": [
@@ -30342,6 +30472,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La platanera parece un árbol, ¡pero es una hierba gigante!",
+  "say": "La platanera parece un árbol, ¡pero es una hierba gigante!",
+  "sources": [
+   "dino_ban_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La pluma roza la frente de la marmota. La pequeña preocupación se va volando, por encima de las cumbres.",
   "say": "La pluma roza la frente de la marmota. La pequeña preocupación se va volando, por encima de las cumbres.",
   "sources": [
@@ -30562,6 +30702,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Las manchitas marrones quieren decir que el plátano está muy dulce.",
+  "say": "Las manchitas marrones quieren decir que el plátano está muy dulce.",
+  "sources": [
+   "dino_ban_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Las nubes pasan, una tras otra, sin ninguna prisa.",
   "say": "Las nubes pasan, una tras otra, sin ninguna prisa.",
   "sources": [
@@ -30662,6 +30812,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Los dragones viven en los cuentos. ¡Este ha salido de su huevo solo para ti!",
+  "say": "Los dragones viven en los cuentos. ¡Este ha salido de su huevo solo para ti!",
+  "sources": [
+   "dino_dra_1"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
   "say": "Los glóbulos rojos llevan el oxígeno del aire por todo tu cuerpo.",
   "sources": [
@@ -30696,6 +30856,16 @@
   "say": "Los pingüinos se juntan mucho para darse calor.",
   "sources": [
    "mu_penguin_head"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Los plátanos crecen en grandes racimos, con la punta hacia el cielo.",
+  "say": "Los plátanos crecen en grandes racimos, con la punta hacia el cielo.",
+  "sources": [
+   "dino_ban_1"
   ]
  },
  {
@@ -31332,6 +31502,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sus alas todavía son pequeñas: vuela justo por encima del suelo.",
+  "say": "Sus alas todavía son pequeñas: vuela justo por encima del suelo.",
+  "sources": [
+   "dino_dra_4"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sus aletas lo guían, como las alas de un avión.",
   "say": "Sus aletas lo guían, como las alas de un avión.",
   "sources": [
@@ -31622,6 +31802,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un animal de verdad lleva su nombre: el dragón de Komodo, un lagarto enorme.",
+  "say": "Un animal de verdad lleva su nombre: el dragón de Komodo, un lagarto enorme.",
+  "sources": [
+   "dino_dra_3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un bostezo, y luego otro. El corderito duerme.",
   "say": "Un bostezo, y luego otro. El corderito duerme.",
   "sources": [
@@ -31696,6 +31886,16 @@
   "say": "Un peldaño, dos peldaños, tres peldaños: ya casi llegas.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un plátano primero es verde. Se vuelve amarillo al madurar.",
+  "say": "Un plátano primero es verde. Se vuelve amarillo al madurar.",
+  "sources": [
+   "dino_ban_2"
   ]
  },
  {
@@ -36690,6 +36890,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "name",
+  "text": "Banane",
+  "say": "Banane.",
+  "sources": [
+   "dino_ban"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
   "text": "Banc",
   "say": "Banc.",
   "sources": [
@@ -37099,6 +37309,16 @@
   "sources": [
    "vehicle_bus",
    "vehicles:bus"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Bébé dragon",
+  "say": "Bébé dragon.",
+  "sources": [
+   "dino_dra"
   ]
  },
  {
@@ -45903,6 +46123,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Des petites taches brunes ? C’est que la banane est bien sucrée.",
+  "say": "Des petites taches brunes ? C’est que la banane est bien sucrée.",
+  "sources": [
+   "dino_ban_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Deux lumières ensemble font une nouvelle couleur !",
   "say": "Deux lumières ensemble font une nouvelle couleur !",
   "sources": [
@@ -46067,6 +46297,16 @@
   "say": "Elle sent le linge propre et l'été.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "En Chine, les dragons des histoires apportent la pluie et la chance.",
+  "say": "En Chine, les dragons des histoires apportent la pluie et la chance.",
+  "sources": [
+   "dino_dra_2"
   ]
  },
  {
@@ -47303,6 +47543,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le bananier ressemble à un arbre, mais c’est une herbe géante !",
+  "say": "Le bananier ressemble à un arbre, mais c’est une herbe géante !",
+  "sources": [
+   "dino_ban_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le bleu et le jaune font du vert !",
   "say": "Le bleu et le jaune font du vert !",
   "sources": [
@@ -48033,6 +48283,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Les bananes poussent en gros bouquets, le bout vers le ciel.",
+  "say": "Les bananes poussent en gros bouquets, le bout vers le ciel.",
+  "sources": [
+   "dino_ban_1"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Les bateaux se balancent côte à côte. La lune dessine un chemin sur l'eau.",
   "say": "Les bateaux se balancent côte à côte. La lune dessine un chemin sur l'eau.",
   "sources": [
@@ -48057,6 +48317,16 @@
   "say": "Les dents écrasent la pomme en tout petits morceaux.",
   "sources": [
    "body_say_mouth"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Les dragons vivent dans les histoires. Celui-ci est sorti de son œuf rien que pour toi !",
+  "say": "Les dragons vivent dans les histoires. Celui-ci est sorti de son œuf rien que pour toi !",
+  "sources": [
+   "dino_dra_1"
   ]
  },
  {
@@ -49363,6 +49633,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ses ailes sont encore petites : il vole juste au-dessus du sol.",
+  "say": "Ses ailes sont encore petites : il vole juste au-dessus du sol.",
+  "sources": [
+   "dino_dra_4"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ses bras étaient tout petits, mais très costauds.",
   "say": "Ses bras étaient tout petits, mais très costauds.",
   "sources": [
@@ -50473,6 +50753,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un vrai animal porte son nom : le dragon de Komodo, un très gros lézard.",
+  "say": "Un vrai animal porte son nom : le dragon de Komodo, un très gros lézard.",
+  "sources": [
+   "dino_dra_3"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un écrou en fer.",
   "say": "Un écrou en fer.",
   "sources": [
@@ -50487,6 +50777,16 @@
   "say": "Un éléphanteau cherche sa maman.",
   "sources": [
    "find_mama_named:baby_elephant"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une banane est d’abord verte. Elle devient jaune en mûrissant.",
+  "say": "Une banane est d’abord verte. Elle devient jaune en mûrissant.",
+  "sources": [
+   "dino_ban_2"
   ]
  },
  {
@@ -53745,6 +54045,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "name",
+  "text": "Banana",
+  "say": "Banana.",
+  "sources": [
+   "dino_ban"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
   "text": "Bancarella",
   "say": "Bancarella.",
   "sources": [
@@ -54622,6 +54932,16 @@
   "say": "Dottore.",
   "sources": [
    "job_doctor"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Draghetto",
+  "say": "Draghetto.",
+  "sources": [
+   "dino_dra"
   ]
  },
  {
@@ -63233,6 +63553,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I draghi vivono nelle storie. Questo è uscito dall’uovo solo per te!",
+  "say": "I draghi vivono nelle storie. Questo è uscito dall’uovo solo per te!",
+  "sources": [
+   "dino_dra_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "I funghi dormono sotto il loro cappello. Il muschio è morbido come un tappeto.",
   "say": "I funghi dormono sotto il loro cappello. Il muschio è morbido come un tappeto.",
   "sources": [
@@ -63327,6 +63657,16 @@
   "say": "Il Sole è una stella. Ci dà la sua luce e il suo calore.",
   "sources": [
    "space_say_sun"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il banano sembra un albero, ma è un’erba gigante!",
+  "say": "Il banano sembra un albero, ma è un’erba gigante!",
+  "sources": [
+   "dino_ban_3"
   ]
  },
  {
@@ -63997,6 +64337,16 @@
   "say": "Impariamo insieme. Riproviamo?",
   "sources": [
    "mascot_say_one1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "In Cina, i draghi delle storie portano pioggia e fortuna.",
+  "say": "In Cina, i draghi delle storie portano pioggia e fortuna.",
+  "sources": [
+   "dino_dra_2"
   ]
  },
  {
@@ -64833,6 +65183,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le banane crescono in grandi caschi, con la punta verso il cielo.",
+  "say": "Le banane crescono in grandi caschi, con la punta verso il cielo.",
+  "sources": [
+   "dino_ban_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le barche si dondolano una accanto all'altra. La luna disegna un sentiero sull'acqua.",
   "say": "Le barche si dondolano una accanto all'altra. La luna disegna un sentiero sull'acqua.",
   "sources": [
@@ -64857,6 +65217,16 @@
   "say": "Le foglie si parlano sottovoce. Tra i rami, la luna versa un po' d'argento.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le macchioline marroni vogliono dire che la banana è molto dolce.",
+  "say": "Le macchioline marroni vogliono dire che la banana è molto dolce.",
+  "sources": [
+   "dino_ban_4"
   ]
  },
  {
@@ -64927,6 +65297,16 @@
   "say": "Le sue ali non servono per volare, ma per nuotare.",
   "sources": [
    "mu_penguin_wings"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le sue ali sono ancora piccole: vola appena sopra il pavimento.",
+  "say": "Le sue ali sono ancora piccole: vola appena sopra il pavimento.",
+  "sources": [
+   "dino_dra_4"
   ]
  },
  {
@@ -67073,6 +67453,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un animale vero porta il suo nome: il drago di Komodo, una lucertola grandissima.",
+  "say": "Un animale vero porta il suo nome: il drago di Komodo, una lucertola grandissima.",
+  "sources": [
+   "dino_dra_3"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.",
   "say": "Un arcobaleno! Tutti questi colori erano nascosti nella luce bianca.",
   "sources": [
@@ -67267,6 +67657,16 @@
   "say": "Un vitello cerca la mamma.",
   "sources": [
    "find_mama_named:baby_cow"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una banana prima è verde. Diventa gialla quando matura.",
+  "say": "Una banana prima è verde. Diventa gialla quando matura.",
+  "sources": [
+   "dino_ban_2"
   ]
  },
  {
@@ -70877,6 +71277,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "name",
+  "text": "Банан",
+  "say": "Банан.",
+  "sources": [
+   "dino_ban"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
   "text": "Бангладеш",
   "say": "Бангладеш.",
   "sources": [
@@ -71819,6 +72229,16 @@
   "say": "Доски.",
   "sources": [
    "cube_m_wood"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "name",
+  "text": "Дракончик",
+  "say": "Дракончик.",
+  "sources": [
+   "dino_dra"
   ]
  },
  {
@@ -79035,6 +79455,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Банановое растение похоже на дерево, но это гигантская трава!",
+  "say": "Банановое растение похоже на дерево, но это гигантская трава!",
+  "sources": [
+   "dino_ban_3"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Бананы растут большими гроздьями, кончиками к небу.",
+  "say": "Бананы растут большими гроздьями, кончиками к небу.",
+  "sources": [
+   "dino_ban_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "say": "Белое пёрышко медленно кружится и опускается вниз. Оно ложится тебе на ладонь.",
   "sources": [
@@ -79129,6 +79569,16 @@
   "say": "Большой кит поднимается, чтобы сказать тебе привет.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "В Китае сказочные драконы приносят дождь и удачу.",
+  "say": "В Китае сказочные драконы приносят дождь и удачу.",
+  "sources": [
+   "dino_dra_2"
   ]
  },
  {
@@ -79855,6 +80305,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Драконы живут в сказках. Этот вылупился из яйца специально для тебя!",
+  "say": "Драконы живут в сказках. Этот вылупился из яйца специально для тебя!",
+  "sources": [
+   "dino_dra_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
   "say": "Его бивни — это два очень длинных зуба. Они растут всю жизнь.",
   "sources": [
@@ -80039,6 +80499,16 @@
   "say": "Ему ещё не совсем хочется спать. Ему хочется немножко пройтись, тихо-тихо.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Есть и настоящий зверь с таким именем: комодский дракон, огромная ящерица.",
+  "say": "Есть и настоящий зверь с таким именем: комодский дракон, огромная ящерица.",
+  "sources": [
+   "dino_dra_3"
   ]
  },
  {
@@ -80745,6 +81215,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Коричневые пятнышки значат, что банан очень сладкий.",
+  "say": "Коричневые пятнышки значат, что банан очень сладкий.",
+  "sources": [
+   "dino_ban_4"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кот прыгает очень высоко: в пять раз выше себя!",
   "say": "Кот прыгает очень высоко: в пять раз выше себя!",
   "sources": [
@@ -80799,6 +81279,16 @@
   "say": "Красный, зелёный и синий вместе дают белый свет!",
   "sources": [
    "lab_say_white"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Крылья у него ещё маленькие: он летает над самым полом.",
+  "say": "Крылья у него ещё маленькие: он летает над самым полом.",
+  "sources": [
+   "dino_dra_4"
   ]
  },
  {
@@ -83579,6 +84069,16 @@
   "say": "Смотри: размах его крыльев почти вдвое больше роста ребёнка.",
   "sources": [
    "mu_eagle_size"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сначала банан зелёный. Он желтеет, когда созревает.",
+  "say": "Сначала банан зелёный. Он желтеет, когда созревает.",
+  "sources": [
+   "dino_ban_2"
   ]
  },
  {
