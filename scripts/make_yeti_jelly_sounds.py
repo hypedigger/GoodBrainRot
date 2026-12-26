@@ -108,15 +108,12 @@ SOURCES = {
     "410632": ("dev", "CC BY", "pjcohen", "Celesta_E5.wav"),
     "410637": ("dev", "CC BY", "pjcohen", "Celesta_E6.wav"),
     "410640": ("dev", "CC BY", "pjcohen", "Celesta_C5.wav"),
-    "410641": ("dev", "CC BY", "pjcohen", "Celesta_C4.wav"),
     "410643": ("dev", "CC BY", "pjcohen", "Celesta_C6.wav"),
     "410648": ("dev", "CC BY", "pjcohen", "Celesta_D#4.wav"),
     "410649": ("dev", "CC BY", "pjcohen", "Celesta_G5.wav"),
     "410651": ("dev", "CC BY", "pjcohen", "Celesta_G6.wav"),
     "410653": ("dev", "CC BY", "pjcohen", "Celesta_G4.wav"),
-    "410656": ("dev", "CC BY", "pjcohen", "Celesta_A3.wav"),
     "410658": ("dev", "CC BY", "pjcohen", "Celesta_A#5.wav"),
-    "410669": ("dev", "CC BY", "pjcohen", "Celesta_F4.wav"),
     "410676": ("dev", "CC BY", "pjcohen", "Celesta_A#4.wav"),
     "416967": ("dev", "CC BY", "InspectorJ", "Running, Ice, A.wav"),
     "420876": ("dev", "CC BY", "InspectorJ", "Digging, Ice, Hammer, C.wav"),
@@ -137,7 +134,7 @@ _M, _P = "Percussion/Marimba/Marimba_hit_Outrigger_%s_loud_01.wav", "Percussion/
 INSTR = {
     "marimba": (VSCO, {48: _M % "C2", 55: _M % "G2", 59: _M % "B2", 65: _M % "F3", 72: _M % "C4", 79: _M % "G4", 83: _M % "B4", 89: _M % "F5", 96: _M % "C6"}),
     "glock": (VSCO, {k: f"Percussion/Glock/glock_medium_{v}.wav" for k, v in {79: "G4", 84: "C5", 91: "G5", 96: "C6", 103: "G6"}.items()}),
-    "celesta": (None, {57: "410656", 60: "410641", 63: "410648", 65: "410669", 67: "410653", 70: "410676", 72: "410640", 76: "410632", 79: "410649", 82: "410658", 84: "410643", 86: "410629", 88: "410637", 91: "410651"}),
+    "celesta": (None, {63: "410648", 67: "410653", 70: "410676", 72: "410640", 76: "410632", 79: "410649", 82: "410658", 84: "410643", 86: "410629", 88: "410637", 91: "410651"}),
     "harp": (VCSL, {k: f"Chordophones/Composite Chordophones/Concert Harp/KSHarp_{v}_mf1.wav" for k, v in {52: "E3", 55: "G3", 59: "B3", 62: "D4", 65: "F4", 69: "A4", 72: "C5", 76: "E5", 79: "G5", 83: "B5", 86: "D6", 89: "F6"}.items()}),
     "cello": (VSCO, {k: f"Strings/Cello Section/susvib/susvib_{v}_v1_1.wav" for k, v in {43: "G1", 47: "B1", 57: "A2", 60: "C3", 64: "E3"}.items()}),
     "viola": (VSCO, {k: f"Strings/Viola Section/susvib/ViolaEns_susvib_{v}_v1_1.wav" for k, v in {55: "G2", 59: "B2", 62: "D3", 65: "F3", 69: "A3", 72: "C4"}.items()}),
@@ -369,14 +366,15 @@ STEPS = [("269847", .03), ("269860", .04), ("269864", .03), ("215137", 1.73), ("
 
 def crunch(i, sec, r=1., lo=250, hi=6000):
     k, t = STEPS[i % len(STEPS)]
-    return bp(rate(hit(k, t, sec * r, fo=sec * r * .5), r), lo, hi)
+    return dec(bp(rate(hit(k, t, sec * r, fo=sec * r * .5), r), lo, hi), .09, .05)
 
 
 def spring():
     # le petit tremplin : la règle qui vibre donne le « doïng », un ressort de porte le métal, un peu de neige saute
     for i in range(3):
         b = bend(cut("82801", .905, .62, .002, .4), [[-3, 2, 4, 5], [-4, 0, 3, 4], [-2, 3, 5, 6]][i])
-        y = mix(.6, (dec(bp(b, 110, 1700), .16, .02), 0, 0), (dec(bp(hit("257050" if i % 2 else "257052", 1.48, .3), 400, 5200), .05), 0, -9), (dec(hit("loghi", 0, .25), .05), 0, -8), (crunch(i, .28, 1.2), .015, -11))
+        b = unit(bell(bp(sat(hp(b, 24), 5), 130, 2200), 420, 7, .7)) * np.interp(np.arange(len(b)) / SR, [0, .1, .3, .6], [1, .9, .55, 0])
+        y = mix(.6, (b, 0, 0), (dec(bp(hit("257050" if i % 2 else "257052", 1.48, .3), 400, 5200), .04), 0, -12), (dec(hit("loghi", 0, .25), .05), 0, -9), (crunch(i, .28, 1.2), .015, -14))
         put(f"yt_spring_{i + 1}", bell(y, 240, 3), -21, 5200, 100, .12)
 
 
@@ -540,9 +538,9 @@ def touch():
         put(f"gm_swap_{i + 1}", mix(.36, (dec(blub(i + 4, .16, .95), .06), 0, -1), (dec(blub(i + 7, .18, 1.35), .07), .085, 0), (s, 0, -4), (round_(.03, 2.4), 0, -10)), -19, 5000, 200, .08)
     for i in range(2):
         # elle résiste : un tremblement qui redescend
-        b = bend(blub(9 + i, .34, .8), [0, -3, -1, -5, -4, -7])
+        b = bend(blub(9 + i, .30, .9), [4, 0, -4, -9, -13, -17, -20])
         t = np.arange(len(b)) / SR
-        put(f"gm_refuse_{i + 1}", mix(.42, (b * (1 + .55 * np.sin(2 * np.pi * 15 * t)), 0, 0), (round_(.05, 1.7), 0, -4), (bp(rate(cut("234195", [.4, 1.2][i], .2, .02, .1), .6), 200, 1800), .02, -12)), -20, 3200, 110, .1)
+        put(f"gm_refuse_{i + 1}", mix(.42, (dec(b * (1 + .55 * np.sin(2 * np.pi * 15 * t)), .11, .06), 0, 0), (round_(.05, 1.7), 0, -4), (bp(rate(cut("234195", [.4, 1.2][i], .2, .02, .1), .6), 200, 1800), .02, -12)), -20, 3200, 110, .1)
     for i in range(3):
         # on la titille : elle ballotte, de moins en moins
         put(f"gm_poke_{i + 1}", mix(.48, *[(dec(blub(i + 2 * j, .13, [1.2, 1.05, 1.15, 1.0][j]), .045), [0, .095, .185, .27][j], [0, -5, -10, -15][j]) for j in range(4)], (round_(.04, 2.), 0, -5), (wet(i, .06), 0, -11)), -19.5, 4600, 120, .1)
