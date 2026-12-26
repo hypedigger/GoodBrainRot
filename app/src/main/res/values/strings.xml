@@ -802,6 +802,7 @@
     <string name="vroum_3d_rainbow">Rainbow Island</string>
     <string name="vroum_3d_night">Lantern Night</string>
     <string name="vroum_3d_sunset">Sunset Peaks</string>
+    <string name="activity_trail">The secret trail</string>
     <string name="image_title">Image quality</string>
     <string name="image_light">Easy</string>
     <string name="image_light_hint">A little less detail and fewer effects, for a slow tablet.</string>

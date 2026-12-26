@@ -411,6 +411,9 @@ def build():
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("lab_say_")):          # « Le petit laboratoire » : consignes, découvertes, « pour de vrai »
             add(lang, "soft", "prompt", s[r], source=r)
+        trail = {w.lower() for w, f in re.findall(r"([A-Z]+)\(\"([^\"]+)\"\)", (SRC / "ui" / "trail" / "TrailPlan.kt").read_text(encoding="utf-8").split("enum class Word", 1)[1].split(";", 1)[0]) if lang in f.split()}
+        for r in sorted(k for k in s if k.startswith("trail_say_") and (not k.startswith("trail_say_word_") or k[15:] in trail)):   # « La piste secrète » ; un mot n'est tiré que dans les langues où il est court
+            add(lang, "soft", "prompt", s[r], source=r)
         for r in ("sun", "mercury", "venus", "earth", "moon", "mars", "jupiter", "saturn", "uranus", "neptune"):
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for r in ["dino_watch"] + sorted(k for k in s if re.fullmatch(r"dino_[a-z]+_\d+", k)):   # « Un dinosaure à la maison » : les secrets

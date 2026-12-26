@@ -793,6 +793,7 @@
     <string name="vroum_3d_rainbow">L\'île arc-en-ciel</string>
     <string name="vroum_3d_night">La nuit des lanternes</string>
     <string name="vroum_3d_sunset">Les pics du couchant</string>
+    <string name="activity_trail">La piste secrète</string>
     <string name="image_title">Qualité de l’image</string>
     <string name="image_light">Mollo</string>
     <string name="image_light_hint">Un peu moins fin et moins d’effets, pour une tablette lente.</string>

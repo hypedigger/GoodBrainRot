@@ -143,7 +143,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
     KeepFullFrameRate()
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
-        scene.sound = { k, v, r -> Sfx.play(k, v, r) }; scene.buzz = { big -> if (big) Haptics.success(context) else Haptics.tap(context) }
+        if (!ARENA_SOUNDS_NEW) scene.sound = { k, v, r -> Sfx.play(k, v, r) }; scene.buzz = { big -> if (big) Haptics.success(context) else Haptics.tap(context) }
         if (ARENA_SOUNDS_NEW) ArenaSound.prepare() else Sfx.prefer("vv_", "gz_", "br_squeeze", "powerup", "mn_")
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { ArenaSound.hush(); view.onPause() }; if (e == Lifecycle.Event.ON_RESUME) { ArenaSound.prepare(); view.onResume() } }
         owner.lifecycle.addObserver(obs)

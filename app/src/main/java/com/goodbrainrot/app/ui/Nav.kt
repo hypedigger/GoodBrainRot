@@ -54,6 +54,7 @@ object Routes {
     // Deviner › L'aventure : le chemin d'îles qui relie les activités
     const val ADVENTURE = "adventure"
     const val LAB = "lab"
+    const val TRAIL = "trail"
     const val SPACE = "space"
     const val BODY = "body"
     const val MUSEUM = "museum"
@@ -310,6 +311,7 @@ fun AppNavHost() {
         }
         composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
         composable(Routes.LAB) { com.goodbrainrot.app.ui.lab.LabScreen(back) }
+        composable(Routes.TRAIL) { com.goodbrainrot.app.ui.trail.TrailScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
         composable(Routes.MUSEUM) { com.goodbrainrot.app.ui.museum.MuseumScreen(back) }
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }

@@ -1387,6 +1387,20 @@ Three small models that find a face and read its expression, run on the device b
 | `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
+## Secret trail sounds (Kenney CC0 + original synthesis)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered -->
+
+Sound effects of the secret trail (`res/raw/sfx_tr_*.ogg`), made by `scripts/make_trail_sounds.py`: recordings trimmed,
+pitched and layered, some of them already in the app (`sfx_rl_snow_*`, `sfx_rl_paper_1`, `sfx_mb_roll_wood`, see their own
+sections), plus original synthesis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_tr_winch.ogg`, `sfx_tr_books.ogg`, `sfx_tr_chest.ogg`, `sfx_tr_dig.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| `sfx_tr_pad.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+| `sfx_tr_ink.ogg`, `sfx_tr_bell.ogg`, `sfx_tr_word.ogg`, `sfx_tr_yarn.ogg` | Original synthesis (`scripts/make_trail_sounds.py`) | — | repository licence |
+
 ## Marble machine sounds (Freesound recordings via FSD50K, VSCO 2)
 
 <!-- app: group=sounds section=arcade dir=raw changes=layered -->

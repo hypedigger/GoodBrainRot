@@ -124,5 +124,10 @@ internal object GameBanks {
         "du_sun_1" to R.raw.sfx_du_sun_1, "du_sun_2" to R.raw.sfx_du_sun_2, "du_sun_3" to R.raw.sfx_du_sun_3, "du_sun_wave_1" to R.raw.sfx_du_sun_wave_1,
         "du_sun_wave_2" to R.raw.sfx_du_sun_wave_2, "du_sun_wave_3" to R.raw.sfx_du_sun_wave_3, "du_unready" to R.raw.sfx_du_unready, "du_win" to R.raw.sfx_du_win,
     ) else emptyMap()
-    val ALL: Map<String, Int> = MARBLE + ARENA + CUBES + DUEL
+    /** La piste secrète (scripts/make_trail_sounds.py). */
+    private val TRAIL = mapOf(
+        "tr_bell" to R.raw.sfx_tr_bell, "tr_books" to R.raw.sfx_tr_books, "tr_chest" to R.raw.sfx_tr_chest, "tr_dig" to R.raw.sfx_tr_dig,
+        "tr_ink" to R.raw.sfx_tr_ink, "tr_pad" to R.raw.sfx_tr_pad, "tr_winch" to R.raw.sfx_tr_winch, "tr_word" to R.raw.sfx_tr_word, "tr_yarn" to R.raw.sfx_tr_yarn,
+    )
+    val ALL: Map<String, Int> = MARBLE + ARENA + CUBES + DUEL + TRAIL
 }

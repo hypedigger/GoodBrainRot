@@ -793,6 +793,7 @@
     <string name="vroum_3d_rainbow">La isla arcoíris</string>
     <string name="vroum_3d_night">La noche de los faroles</string>
     <string name="vroum_3d_sunset">Los picos del atardecer</string>
+    <string name="activity_trail">La pista secreta</string>
     <string name="image_title">Calidad de la imagen</string>
     <string name="image_light">Ligera</string>
     <string name="image_light_hint">Un poco menos de detalle y de efectos, para una tableta lenta.</string>

@@ -71,6 +71,7 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.shows
 import com.goodbrainrot.app.ui.theme.InkColor
 import com.goodbrainrot.app.ui.theme.PastelRainbow
+import com.goodbrainrot.app.ui.trail.TRAIL_OPEN
 
 /** Une tuile de menu : un emoji (ou une icône dessinée), un libellé, une destination. */
 data class MenuEntry(val route: String, val emoji: String, val labelRes: Int, val iconRes: Int? = null)
@@ -156,6 +157,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.MUSEUM, "", R.string.activity_museum, iconRes = R.drawable.ic_museum),
         MenuEntry(Routes.BODY, "", R.string.activity_body, iconRes = R.drawable.ic_body),
         MenuEntry(Routes.LAB, "", R.string.activity_lab, iconRes = R.drawable.ic_lab),
+        MenuEntry(Routes.TRAIL, "", R.string.activity_trail, iconRes = R.drawable.ic_trail),
         MenuEntry(Routes.SPACE, "", R.string.activity_space, iconRes = R.drawable.ic_space),
         MenuEntry(Routes.DINO, "", R.string.activity_dino, iconRes = R.drawable.dino_home_icon),
         MenuEntry(Routes.HUNT, "", R.string.activity_hunt, iconRes = R.drawable.ic_hunt),
@@ -164,7 +166,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.PARROT, "", R.string.activity_parrot, iconRes = R.drawable.ic_parrot),
         MenuEntry(Routes.STORIES, "", R.string.stories_title, iconRes = R.drawable.ic_story_popup),
         MenuEntry(Routes.BEDTIME, "", R.string.bedtime_title, iconRes = R.drawable.ic_story_evening)
-    ).filter { PARROT_OPEN || it.route != Routes.PARROT }
+    ).filter { (PARROT_OPEN || it.route != Routes.PARROT) && (TRAIL_OPEN || it.route != Routes.TRAIL) }
     Routes.HUB_GAMES -> listOf(
         MenuEntry(Routes.SHMUP, "🚀", R.string.activity_shmup, iconRes = R.drawable.ic_shmup),
         MenuEntry(Routes.VROUM, "🚗", R.string.activity_vroum, iconRes = R.drawable.ic_vroum),

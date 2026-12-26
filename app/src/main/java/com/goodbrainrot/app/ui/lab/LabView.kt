@@ -42,7 +42,7 @@ internal class LabGlView(ctx: Context, val renderer: LabRenderer) : PacedGlView(
     override fun onDetachedFromWindow() { val done = CountDownLatch(1); queueEvent { renderer.release(); done.countDown() }; done.await(300, TimeUnit.MILLISECONDS); super.onDetachedFromWindow() }
 }
 
-internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Renderer {
+internal class LabRenderer(ctx: Context, private val stage: Filmed, private val room: () -> LabRoom = { LabRoom() }, private val props: () -> Unit = { Props.warm() }) : GLSurfaceView.Renderer {
     @Volatile var failed = false; private set
     private var gone = false
     /** Une première image de l'établi est à l'écran. */
@@ -50,7 +50,7 @@ internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Re
     private val prefs = ctx.getSharedPreferences("lab_gl", Context.MODE_PRIVATE); private val files = LabAssets(ctx.applicationContext); private val engine = LabEngine(files) { Log.i(TAG, it) }; private var tier = Quality.tier(prefs.getInt("tier", if (modest(ctx)) 1 else 2).coerceIn(0, 3))
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var warm = 0; private var sum = 0f; private var worst = 0f; private var step = 0f; private var count = 0
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; gone = false; display = EGL14.eglGetCurrentDisplay(); context = EGL14.eglGetCurrentContext(); shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { Props.warm(); val t1 = System.nanoTime(); engine.create(tier, LabRoom()); files.free(); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; gone = false; display = EGL14.eglGetCurrentDisplay(); context = EGL14.eglGetCurrentContext(); shown = false; lastNs = 0L; val t0 = System.nanoTime(); try { props(); val t1 = System.nanoTime(); engine.create(tier, room()); files.free(); Log.i(TAG, "warm ${(t1 - t0) / 1000000} ms, create ${(System.nanoTime() - t1) / 1000000} ms") } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
     private var display = EGL14.EGL_NO_DISPLAY; private var context = EGL14.EGL_NO_CONTEXT
     /** La surface est déjà partie quand on quitte l'écran : le contexte est repris sans elle, juste le temps de tout rendre. */
     fun release() {
@@ -69,7 +69,8 @@ internal class LabRenderer(ctx: Context, val stage: LabStage) : GLSurfaceView.Re
     }
     /** Temps d'une image, mesuré de temps en temps : la qualité descend vite, remonte prudemment. */
     private fun adapt(ms: Float) {
-        sum += ms; worst = max(worst, ms); if (++count == 10) { Log.i(TAG, "frame %.1f ms (worst %.1f, scene %.1f), tier %d, %s, %d triangles, top %.3f bottom %.3f".format(sum / 10, worst, step, tier, stage.lab, engine.tris, stage.top, stage.bottom)); sum = 0f; worst = 0f; count = 0 }
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "at ${stage.label}")      // (setprop log.tag.LabView DEBUG : pour les essais)
+        sum += ms; worst = max(worst, ms); if (++count == 10) { Log.i(TAG, "frame %.1f ms (worst %.1f, scene %.1f), tier %d, %s, %d triangles, top %.3f bottom %.3f".format(sum / 10, worst, step, tier, stage.label, engine.tris, stage.top, stage.bottom)); sum = 0f; worst = 0f; count = 0 }
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && tier > 0) tier - 1 else if (quick >= 12 && tier < 3 && ups < 1) { ups++; tier + 1 } else return
         if (!Quality.allows(to)) return

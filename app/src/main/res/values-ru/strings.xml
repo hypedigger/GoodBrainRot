@@ -794,6 +794,7 @@
     <string name="vroum_3d_rainbow">Радужный остров</string>
     <string name="vroum_3d_night">Ночь фонариков</string>
     <string name="vroum_3d_sunset">Закатные вершины</string>
+    <string name="activity_trail">Тайный след</string>
     <string name="image_title">Качество изображения</string>
     <string name="image_light">Лёгкое</string>
     <string name="image_light_hint">Чуть меньше деталей и эффектов, для медленного планшета.</string>
