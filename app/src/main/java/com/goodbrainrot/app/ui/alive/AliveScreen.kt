@@ -23,7 +23,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -199,15 +198,17 @@ private fun Table(sheet: Sheet, onBack: () -> Unit, onOpenReward: (String) -> Un
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)
-        val spot = if (land) Modifier.align(Alignment.CenterEnd).padding(end = 26.dp * unit) else Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp * unit)
+        // (petit téléphone debout : un bouton plus petit et plus bas, qui ne couvre ni la feuille ni les pieds)
+        val tight = !land && maxHeight < 680.dp; val big = if (tight) 72.dp else 96.dp * unit
+        val spot = if (land) Modifier.align(Alignment.CenterEnd).padding(end = 26.dp * unit) else Modifier.align(Alignment.BottomCenter).padding(bottom = if (tight) 8.dp else 26.dp * unit)
         val enter = fadeIn() + scaleIn(spring(dampingRatio = 0.5f, stiffness = 300f))
-        AnimatedVisibility(shown && act == Act.SHEET, spot, enter = enter, exit = fadeOut()) { SnipButton(96.dp * unit) { Haptics.success(context); scene.wake() } }
+        AnimatedVisibility(shown && act == Act.SHEET, spot, enter = enter, exit = fadeOut()) { SnipButton(big) { Haptics.success(context); scene.wake() } }
         AnimatedVisibility(act == Act.STROLL && !racing, spot, enter = enter, exit = fadeOut()) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp * unit)) {
-                val best = HighScores.version.value.let { HighScores.best(HighScores.Games.ALIVE) }
-                if (best > 0) GlassChip(Modifier, 42.dp * unit) { Canvas(Modifier.size(22.dp * unit)) { quizStar(center, size.minDimension * 0.48f, true) }; QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
-                PlayButton(96.dp * unit) { start() }
-            }
+            PlayButton(big) { start() }
+        }
+        val best = HighScores.version.value.let { HighScores.best(HighScores.Games.ALIVE) }
+        AnimatedVisibility(act == Act.STROLL && !racing && best > 0, Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 10.dp), enter = fadeIn(), exit = fadeOut()) {
+            GlassChip(Modifier, 42.dp * unit) { Canvas(Modifier.size(22.dp * unit)) { quizStar(center, size.minDimension * 0.48f, true) }; QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
         }
         if (racing && result == null) {
             val h = 46.dp * unit
