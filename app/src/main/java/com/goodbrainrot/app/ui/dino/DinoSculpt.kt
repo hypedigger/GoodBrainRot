@@ -155,7 +155,9 @@ internal object Bones {
     const val LEG = 11                                                  // avant gauche 11-13, avant droite 14-16, arrière gauche 17-19, arrière droite 20-22
     /** Oreilles (gauche 23, droite 24) ; le bout d'écharpe qui pend. Seulement pour les compagnons à poil ou à plumes. */
     const val EAR = 23; const val LOOSE = 25
-    const val COUNT = 26
+    /** Ailes du dragon : le bras (26, 27), puis la main (28, 29). */
+    const val WING = 26; const val TIP = 28
+    const val COUNT = 30
     fun leg(i: Int, part: Int) = LEG + i * 3 + part
-    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; EAR -> EAR + 1; else -> b }
+    fun other(b: Int): Int = when (b) { in 11..13 -> b + 3; in 17..19 -> b + 3; EAR, WING, TIP -> b + 1; else -> b }
 }

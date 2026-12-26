@@ -188,7 +188,7 @@ internal class SlingGame {
         state = FLY; st = 0f; simT = 0f; fallAt = 0f; fallSeen = sim.fallenN
         powerReady = k == Fruit.MELON || k == Fruit.GRAPES || k == Fruit.PINEAPPLE || k == Fruit.BANANA
         orbitDir = if (vel[0] >= 0f) -1f else 1f
-        SlingSound.launch(p); Haptics.medium()
+        thrown = p; SlingSound.launch(p, k); Haptics.medium()
     }
 
     private fun preview(p: Float) {
@@ -240,6 +240,33 @@ internal class SlingGame {
         for (i in 0 until N) if (flash[i] > 0f) flash[i] = max(0f, flash[i] - dt * 1.9f)
         camera(dt)
         fallen = sim.fallenN
+        if (SLING_SOUNDS_NEW) listen()
+    }
+
+    // ------------------------------------------------------------------ ce que l'oreille suit d'une image à l'autre
+    private val scene = SlingScene(); private var thrown = 0f
+    private fun listen() {
+        val c = scene; val p = sim.p
+        c.pulling = pulling; c.pull = sPullY; c.world = world; c.quiet = paused || state == MENU
+        c.speed = 0f; c.spin = 0f; c.stir.fill(0f); c.crowd = 0f; c.lean = 0
+        val f = sim.fruit
+        if (state == FLY || (state == CRASH && sim.kind == Fruit.BANANA && sim.used)) if (f >= 0 && p.alive[f]) {
+            c.fruit = sim.kind; c.speed = len3(p.vx[f], p.vy[f], p.vz[f]); c.way = ((SlingSim.SLING_Z - p.pz[f]) / SlingSim.SLING_Z).coerceIn(0f, 1f); c.spin = abs(p.wy[f])
+        }
+        if (state == FLY || state == CRASH || state == PARTY || state == WON) {
+            var big = 0f
+            for (i in 0 until sim.blocks) if (p.alive[i] && p.awake[i]) {
+                val v = len3(p.vx[i], p.vy[i], p.vz[i]); val b = bulk(i)
+                if (v > 0.6f && p.py[i] > -3f) {
+                    // ce qui glisse au loin ne gronde presque pas ; ce qui tombe ou culbute, oui
+                    val g = if (abs(p.vy[i]) > 1f || abs(p.wx[i]) + abs(p.wz[i]) > 2f) 1f else 0.2f
+                    c.stir[sim.mat[i]] += g * min(b, 2.4f) * min(v, 10f); c.crowd += g * min(1f, v / 3f)
+                }
+                if (state == CRASH && !sim.fallen[i] && p.py[i] > 1.2f && v < 1.6f) { val w = abs(p.wx[i]) + abs(p.wz[i]); if (w > 0.10f && w < 1.4f) { c.lean++; if (b > big) { big = b; c.leanMat = sim.mat[i] } } }
+            }
+        }
+        c.beaten = (state == CRASH && sim.fallenN >= sim.need) || state == PARTY || state == WON
+        SlingSound.frame(c)
     }
 
     private fun remember() {
@@ -299,10 +326,10 @@ internal class SlingGame {
                 SlingSim.E_HIT -> {
                     val m = s.evM[e]
                     if (m >= 0) {
-                        if (s.p.hitBy[b] == s.p.ground) { SlingSound.ground(k); if (k > 0.12f) fx.puff(x, 0.1f, z, dust(), 2, 0.4f + 0.5f * k, 0.35f) } else SlingSound.hit(m, k)
+                        if (s.p.hitBy[b] == s.p.ground) { SlingSound.ground(k, m, bulk(b)); if (k > 0.12f) fx.puff(x, 0.1f, z, dust(), 2, 0.4f + 0.5f * k, 0.35f) } else SlingSound.hit(m, k, bulk(b))
                         if (k > 0.45f) fx.sparks(x, y, z, 0xFFF6D0, 3, 4f, 0.22f)
                     } else if (k > 0.2f) {
-                        SlingSound.hit(Mat.WOOD, k * 0.8f)
+                        SlingSound.bump(k, kind)
                         if (k > 0.5f) fx.juice(x, y, z, JUICE[kind], 4, 4f)
                     }
                     if (k > 0.5f) { shake = max(shake, 0.05f + 0.10f * k) }
@@ -312,7 +339,7 @@ internal class SlingGame {
                     lastX = x; lastY = y; lastZ = z
                     fx.juice(x, y, z, JUICE[kind], 16, 6f); fx.ring(x, y, z, 0xFFFFFF, 2.6f); fx.sparks(x, y, z, 0xFFFFFF, 9, 7f, 0.34f)
                     for (q in 0 until 5) fx.chips(x, y, z, BRICK[(q * 3) % 8], 1, 6f, 0.09f)
-                    SlingSound.splat(k); Haptics.heavy(); shake = max(shake, 0.2f)
+                    SlingSound.first(k, thrown, kind, s.p.hitBy[b].let { if (it in 0 until s.blocks) s.mat[it] else Mat.WOOD }); Haptics.heavy(); shake = max(shake, 0.2f)
                 }
                 SlingSim.E_BURST -> {
                     if (state == FLY) { state = CRASH; st = 0f; simT = 0f }
@@ -322,7 +349,7 @@ internal class SlingGame {
                     SlingSound.burst(); Haptics.heavy(); shake = max(shake, 0.4f)
                 }
                 SlingSim.E_SPLIT -> { powerReady = false; fx.juice(x, y, z, JUICE[Fruit.GRAPES], 10, 4f); fx.ring(x, y, z, 0xE0B0FF, 2.2f); fx.chips(x, y, z, 0x4FA03A, 8, 4f, 0.16f); SlingSound.split(); Haptics.light() }
-                SlingSim.E_CRACK -> { fx.juice(x, y, z, JUICE[0], 34, 7f); fx.chips(x, y, z, 0x1A1A1A, 12, 6f, 0.07f); fx.chips(x, y, z, RIND[0], 8, 5f, 0.18f); fx.splat(x, z, 0xFF5566, 1.5f); SlingSound.splat(1f); Haptics.medium(); lastX = x; lastY = y; lastZ = z }
+                SlingSim.E_CRACK -> { fx.juice(x, y, z, JUICE[0], 34, 7f); fx.chips(x, y, z, 0x1A1A1A, 12, 6f, 0.07f); fx.chips(x, y, z, RIND[0], 8, 5f, 0.18f); fx.splat(x, z, 0xFF5566, 1.5f); SlingSound.crack(kind); Haptics.medium(); lastX = x; lastY = y; lastZ = z }
                 SlingSim.E_DRILL -> { powerReady = false; fx.sparks(x, y, z, 0xFFE680, 14, 8f, 0.34f); fx.ring(x, y, z, 0xFFE680, 2.4f); SlingSound.drill(); Haptics.medium() }
                 SlingSim.E_TURN -> { powerReady = false; fx.sparks(x, y, z, 0xFFF3A0, 10, 6f, 0.3f); fx.ring(x, y, z, 0xFFF3A0, 2.2f); SlingSound.turn(); Haptics.light() }
                 SlingSim.E_BOING -> { fx.ring(x, y - 0.4f, z, 0xFFFFFF, 1.8f, 0.35f); fx.puff(x, y - 0.3f, z, 0xE8D8C0, 3, 0.7f, 0.4f); SlingSound.boing(k); Haptics.light() }
@@ -331,6 +358,9 @@ internal class SlingGame {
             }
         }
     }
+
+    /** Taille d'un corps, en cubes ordinaires (2,1 unités de volume). */
+    private fun bulk(i: Int) = 3.8f * sim.p.hx[i] * sim.p.hy[i] * sim.p.hz[i]
 
     private fun dust() = when (world) { Worlds.BEACH -> 0xF2DDAE; Worlds.SNOW -> 0xFFFFFF; Worlds.SKY -> 0xE9E3C8; else -> 0xCFE6A0 }
 
@@ -377,7 +407,7 @@ internal class SlingGame {
             // chute puis petit rebond
             val h = if (q < 0.6f) { val u = q / 0.6f; 1f - u * u } else { val u = (q - 0.6f) / 0.4f; 0.07f * 4f * u * (1f - u) }
             lift[i] = h * 9f
-            if (t >= 0.6f) { landed++; if (!done[i]) { done[i] = true; SlingSound.hit(sim.mat[i], 0.15f); if (sim.mat[i] == Mat.JELLY) wvS[i] = -4f } }
+            if (t >= 0.6f) { landed++; if (!done[i]) { done[i] = true; SlingSound.place(sim.mat[i], bulk(i)); if (sim.mat[i] == Mat.JELLY) wvS[i] = -4f } }
         }
         if (st >= buildLen) {
             for (i in 0 until sim.blocks) { size[i] = 1f; lift[i] = 0f }

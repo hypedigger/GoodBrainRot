@@ -341,6 +341,7 @@ def build():
         entries[k] = {"lang": lang, "voice": voice, "kind": kind, "text": text, "say": say, "sources": [source]}
 
     stories = json.loads((ROOT / "scripts" / "story_voice_lines.json").read_text(encoding="utf-8"))
+    sleuth = json.loads((ROOT / "scripts" / "sleuth_voice_lines.json").read_text(encoding="utf-8"))
     for lang in LANGS:
         s = strings[lang]
         for r in name_res:
@@ -405,7 +406,7 @@ def build():
         for r in sorted(k for k in s if k.startswith(("cube_m_", "cube_plan_"))):   # « Cubidou » : matières et plans
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mascot_say_")):   # BrainRot, la mascotte (res/values*/mascot.xml)
-            add(lang, "papa" if r.startswith("mascot_say_party_") else "soft", "prompt", s[r], say=normalize(s[r]), source=r)
+            add(lang, "papa" if r.startswith("mascot_say_party_") and lang != "fr" else "soft", "prompt", s[r], say=normalize(s[r]), source=r)
         for r in sorted(k for k in s if k.startswith("space_say_")):        # « Le voyage dans l'espace » : un secret par astre
             add(lang, "soft", "prompt", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("lab_say_")):          # « Le petit laboratoire » : consignes, découvertes, « pour de vrai »
@@ -414,7 +415,7 @@ def build():
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for r in ["dino_watch"] + sorted(k for k in s if re.fullmatch(r"dino_[a-z]+_\d+", k)):   # « Un dinosaure à la maison » : les secrets
             add(lang, "soft", "prompt", s[r], source=r)
-        for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig"):
+        for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig", "dino_dra", "dino_ban"):
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith(("hunt_say_", "hunt_name_"))):   # « Le chasseur de couleurs » : les demandes, les nuances
             add(lang, "soft", "prompt" if r.startswith("hunt_say_") else "name", s[r], source=r)
@@ -446,6 +447,11 @@ def build():
         for line in stories[lang]:                              # livres animés et histoire du soir (make_story_voice_list.py) ; en dernier :
             known = entries.get((lang, "soft", key_of(line)))   # un mot déjà dit ailleurs garde son genre
             add(lang, "soft", known["kind"] if known else "prompt", line, source="story")
+        if lang == "fr":                                        # « Drôles d'enquêtes » : phrases, mots et syllabes (SleuthVoiceTest)
+            for part, kind in (("lines", "prompt"), ("words", "name"), ("syllables", "name")):
+                for line in sleuth[part]:
+                    known = entries.get((lang, "soft", key_of(line)))
+                    add(lang, "soft", known["kind"] if known else kind, line, source="sleuth")
 
     out = sorted(entries.values(), key=lambda e: (e["lang"], e["voice"], e["kind"], e["text"]))
     # deux voix pour un même texte dans une langue : l'appli ne saurait pas laquelle jouer sans qu'on le lui dise

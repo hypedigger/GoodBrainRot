@@ -1,5 +1,20 @@
 # Nouveautés — GoodBrainRot
 
+## 9.3 — 2026-12-26
+- **Turbo Bateau, deux circuits de plus :** les gorges et les glaces rejoignent le lagon. Trois nouveaux bateaux courent contre toi, et les trois premiers montent sur un podium, au bout du quai.
+- **L'arène des copains :** Yétou le yéti entre en scène, avec un pouvoir à lui, la boule de neige qui change l'autre en bonhomme de neige. Les chapeaux ne sont plus coupés dans les menus.
+- **Le grand concert :** les copains de l'arène forment maintenant l'orchestre, devant leur public.
+- **Nouveau, Drôles d'enquêtes (en français) :** douze enquêtes pour qui commence à lire, dans six lieux et sur quatre niveaux de lecture. On lit, on écoute, on cherche les indices et on trouve la réponse.
+- **Anniversaire :** BrainRot souhaite la fête avec sa propre voix.
+- **L'île aux jeux :** glisser le doigt vers le haut ou le bas n'ouvre plus un jeu par erreur.
+
+## 9.2 — 2026-12-26
+- **La maison de BrainRot s'agrandit :** une piscine, une véranda, une cabane sur le toit, un sous-sol avec sa salle de jeux et un garage pour les voitures. Un chat et un chien y vivent : ils se promènent, jouent, dorment et répondent aux caresses.
+- **Les amis à la maison :** un bébé dragon et une banane rejoignent la bande. Tous ont de nouveaux tours et de nouveaux bruits, et une main permet de les caresser.
+- **Animaux, 18 vrais cris de plus :** le tigre, la hyène, le morse, l'orque, le manchot, le perroquet, le crapaud… On les entend dans les quiz et sur la page des cris.
+- **Sept jeux avec de tout nouveaux sons :** La grenouille sauteuse, L'arène des copains, La machine à billes, Le lancer du yéti, Les Gommimaux, Badaboum Pastèque et le voyage dans le corps. De vrais applaudissements aussi, dans Vroum et le Balai volant.
+- **Quiz :** quand la réponse est bonne, la photo bondit de joie.
+
 ## 9.1 — 2026-12-26
 - **Turbo Bateau, la course :** trois adversaires au départ, à trois allures au choix. Des caisses flottantes donnent un bonus à garder pour le bon moment, et un départ bien calculé fait bondir le bateau.
 - **À l'arrivée :** ta place, ton temps, tes pièces et le bouton pour rejouer. Les meilleurs temps sont gardés pour chaque enfant, avec leur date.

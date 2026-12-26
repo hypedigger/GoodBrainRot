@@ -101,10 +101,10 @@ fun SlingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
     var world by remember { mutableIntStateOf(SlingMemory.world) }
     var tower by remember { mutableStateOf<Tower?>(null) }
 
-    DisposableEffect(view) { onDispose { view.onPause(); Tts.stop() } }
+    DisposableEffect(view) { onDispose { view.onPause(); SlingSound.hush(); Tts.stop() } }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { game.cancel(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { game.cancel(); view.onPause(); SlingSound.hush() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs) }
     }
     LaunchedEffect(Unit) {
@@ -176,7 +176,7 @@ private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, on
     LaunchedEffect(won) {
         onEnded(won != null)
         val w = won ?: return@LaunchedEffect
-        delay(150); if (word != null) { Tts.speak(word); delay(800) }
+        delay(if (SLING_SOUNDS_NEW) 1500 else 150); if (word != null) { Tts.speak(word); delay(800) }
         Tts.speak(cheers[w.stars - 1])
     }
 

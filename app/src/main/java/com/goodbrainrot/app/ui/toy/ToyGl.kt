@@ -382,10 +382,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
             lights(p, mvp, 2f * mirrorY - eye[1])
             for (k in 0 until count) { val i = items[k]; if (i.mirrored && i.kind != 1f) draw(p, i) }
         }
-        ahead(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
-        lights(p, vp, eye[1])
-        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
-        solids()
+        opaque(p)
         if (matter != null) { p.use(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i) }
         // les poils : chaque couche ne couvre qu'une partie des échantillons de l'antialiasing, d'où leurs bords doux ; le masque des lueurs ne change pas
         if (skinned) for (k in 0 until count) { val i = items[k]; val e = i.mesh as? SkinMesh ?: continue; if (i.layers == 0) continue
@@ -400,25 +397,40 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         for (k in 0 until count) { val i = items[k]; if (i.kind == WATER) { val w = waterP!!; lights(w, vp, eye[1]); water(w); draw(w, i) } }
         glow()
         GLES20.glDepthMask(true); GLES20.glDisable(GLES20.GL_BLEND)
+        inset()
         post()
         if (frames < 1000) frames++
     }
 
+    private fun opaque(p: ToyProg) {
+        ahead(); for (i in 0..3) GLES20.glEnableVertexAttribArray(i)
+        lights(p, vp, eye[1])
+        for (k in 0 until count) { val i = items[k]; if (i.tint[3] > 0.99f && i.kind != 1f && i.kind != WATER) { if (i.closed) GLES20.glEnable(GLES20.GL_CULL_FACE); draw(p, i); if (i.closed) GLES20.glDisable(GLES20.GL_CULL_FACE) } }
+        solids()
+    }
+    /** Par-dessus l'image, avant le passage final : une vue dans la vue (loupe, portraits). La profondeur peut y être abîmée si rien n'est flou. */
+    protected open fun inset() {}
+    /** Depuis [inset] : redessine les objets opaques avec la [vp] du moment, que la scène a changée. */
+    protected fun anew() { val p = lit ?: return; opaque(p); for (i in 0..3) GLES20.glEnableVertexAttribArray(i) }
+    /** Depuis [inset] : un seul maillage, vu par la [vp] du moment, avec la matière de la scène. */
+    protected fun stamp(mesh: SMesh, m: FloatArray) { val p = lit ?: return; for (i in 0..3) GLES20.glEnableVertexAttribArray(i); lights(p, vp, eye[1]); val i = extraItem; i.mesh = mesh; System.arraycopy(m, 0, i.m, 0, 16); draw(p, i) }
+    private val extraItem by lazy { Item() }
+
     // ---- finesse : si le téléphone ne tient pas la cadence, l'image est calculée un peu plus petite, puis agrandie
-    private var sharp = known[tag] ?: 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
+    private var sharp = if (Quality.auto) known[tag] ?: 1f else 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
     private var before = 0f; private var wait = 0
     /** Allège la scène d'un cran ; faux s'il ne reste rien à céder avant la finesse de l'image. */
     protected open fun lighten() = false
     /** Rend un cran après un long moment sans retard ; faux s'il n'y a rien à rendre. */
     protected open fun enrich() = false
     private fun pace(ms: Float) {
-        if (frames < 60 || busy || ms > 250f || FramePacer.calm) { sum = 0f; cnt = 0; late = 0; return }
+        if (frames < 60 || busy || ms > 250f || FramePacer.calm || Quality.fine) { sum = 0f; cnt = 0; late = 0; return }
         sum += ms; cnt++; if (ms > 25f) late++
         if (cnt < 90) return
         val mean = sum / cnt; if (reports++ < 40) Log.i(tag, "pace: mean %.1f ms, %d of %d late, %dx%d".format(java.util.Locale.ROOT, mean, late, cnt, bw, bh))
         if (brisk && before > 0f) {
             // une image moins fine n'a rien arrangé (le retard venait d'ailleurs) : on rend la finesse, et on n'y revient pas de sitôt
-            if (mean > before * 0.94f) { sharp = min(1f, sharp / 0.86f); wait = 12 } else known[tag] = sharp
+            if (mean > before * 0.94f) { sharp = min(1f, sharp / 0.86f); wait = 12 } else if (Quality.auto) known[tag] = sharp
             before = 0f
         }
         // d'abord ce qui se voit le moins (couches de poils, poussières) : la finesse de l'image ne cède qu'ensuite
@@ -427,7 +439,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         else if (brisk && (mean > 18.4f || late > 6) && sharp > 0.66f) { before = mean; sharp *= 0.86f; calm = 0 }
         else if (!brisk && mean > 24f && sharp > 0.56f) { sharp *= 0.86f; calm = 0 }
         // une gêne passagère (une autre appli, un téléchargement) ne condamne pas toute la visite : on réessaie, trois fois
-        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++; if (brisk) known[tag] = sharp }
+        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++; if (brisk && Quality.auto) known[tag] = sharp }
         else if (brisk && mean < 17.4f && sharp >= 1f && retries < 3 && ++calm >= 8 && enrich()) { calm = 0; retries++ }
         sum = 0f; cnt = 0; late = 0
     }
