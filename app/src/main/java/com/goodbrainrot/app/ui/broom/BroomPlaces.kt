@@ -23,7 +23,7 @@ internal object Moods {
     /** De combien le décor recule derrière le vol : à l'intérieur les murs sont près, dehors l'air suffit ; et son flou. */
     private val BACK = floatArrayOf(1f, 0.85f, 0.85f, 0.60f, 0.15f); private val BLUR = floatArrayOf(0.32f, 0.28f, 0.30f, 0.22f, 0.08f)
     fun at(c: BroomCourse, x: Float, s: Shot) {
-        val g = c.mode.seg; val n = floor(x / g).toInt(); val t = x - n * g; val here = Math.floorMod(max(0, n), 5); val other = if (n < 1 && t < 7f) here else if (t < 7f) Math.floorMod(n - 1, 5) else if (t > g - 7f) Math.floorMod(n + 1, 5) else here
+        val g = c.mode.seg; val n = floor(x / g).toInt(); val t = x - n * g; val here = c.placeOf(n); val other = if (n < 1 && t < 7f) here else if (t < 7f) c.placeOf(n - 1) else if (t > g - 7f) c.placeOf(n + 1) else here
         val k = if (t < 7f) 1f - step01(-7f, 7f, t) else if (t > g - 7f) step01(-7f, 7f, t - g) else 0f; ALL[here].mix(ALL[other], k, s.mood); s.back = lerp(BACK[here], BACK[other], k); s.far = 0.010f + 0.025f * min(1f, s.back * 1.2f); s.backBlur = lerp(BLUR[here], BLUR[other], k)
     }
 }

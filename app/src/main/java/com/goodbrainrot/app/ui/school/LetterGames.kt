@@ -190,7 +190,12 @@ internal fun FirstWordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit
             if (placed.size == round.letters.size) {
                 val word = round.word; val first = word.id !in Spelled.all()
                 Spelled.add(word.id)
-                s.right(word.id, word, sticker = if (first) word else null) { awaitVoice(200, 1200); Tts.speak(word.spoken); awaitVoice(600, 2600) }
+                s.right(word.id, word, sticker = if (first) word else null, cry = word.beast) {
+                    // le nom a été annoncé au début : on laisse l'animal finir son cri, sans le redire
+                    var left = 2000L
+                    while (left > 0 && com.goodbrainrot.app.data.AnimalSoundPlayer.isPlaying) { delay(40); left -= 40 }
+                    com.goodbrainrot.app.data.AnimalSoundPlayer.stop()
+                }
             }
         } else {
             // pas la bonne : elle fait « non », dit son nom, et la case montre ce qu'elle attend

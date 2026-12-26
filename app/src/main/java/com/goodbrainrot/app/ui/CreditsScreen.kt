@@ -82,6 +82,7 @@ private class CreditGroup(val key: String, @StringRes val title: Int, @StringRes
 private val GROUPS = listOf(
     CreditGroup("animals", R.string.credits_animals, R.string.credits_photos_intro),
     CreditGroup("flowers", R.string.credits_flowers, R.string.credits_photos_intro),
+    CreditGroup("trees", R.string.credits_trees, R.string.credits_photos_intro),
     CreditGroup("vehicles", R.string.credits_vehicles, R.string.credits_photos_intro),
     CreditGroup("dinos", R.string.credits_dinos, R.string.credits_dinos_intro),
     CreditGroup("flags", R.string.credits_flags, R.string.credits_flags_intro),
@@ -99,7 +100,7 @@ private const val LICENSES = "licenses"
 private val SECTIONS = listOf(
     "cries" to R.string.credits_sec_cries, "vehicles" to R.string.credits_sec_vehicles,
     "instruments" to R.string.credits_sec_instruments, "pads" to R.string.credits_sec_pads,
-    "arcade" to R.string.credits_sec_arcade, "boat" to R.string.credits_sec_boat, "garden" to R.string.credits_sec_garden,
+    "arcade" to R.string.credits_sec_arcade, "boat" to R.string.credits_sec_boat, "garden" to R.string.credits_sec_garden, "house" to R.string.credits_sec_house,
     "menus" to R.string.credits_sec_menus, "brain" to R.string.credits_sec_brain
 )
 

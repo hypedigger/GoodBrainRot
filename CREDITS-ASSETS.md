@@ -384,9 +384,216 @@ Quality images first), cropped around the flower and resized to 560 px.
 | `water_lily.jpg` | [File:Nymphaea sp. or hybrid.jpg](https://commons.wikimedia.org/wiki/File:Nymphaea_sp._or_hybrid.jpg) | EvaK | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
 | `wisteria.jpg` | [File:Wisteria sinensis, Christchurch Botanic Gardens, Canterbury, New Zealand 22.jpg](https://commons.wikimedia.org/wiki/File:Wisteria_sinensis,_Christchurch_Botanic_Gardens,_Canterbury,_New_Zealand_22.jpg) | Michal Klajban | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 
+## Trees (50 images)
+
+<!-- app: group=trees dir=trees changes=cropped -->
+
+Downloaded by `scripts/fetch_trees.py`: one photo per tree, hand-picked on Wikimedia Commons (the whole tree when
+its shape is what people know, otherwise the branch with its fruit, cones or blossom), cropped to a square and resized
+to 560 px.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `acacia.jpg` | [File:Acacia (Vachellia tortilis), parque nacional Serengueti, Tanzania, 2024-05-26, DD 26.jpg](https://commons.wikimedia.org/wiki/File:Acacia_(Vachellia_tortilis),_parque_nacional_Serengueti,_Tanzania,_2024-05-26,_DD_26.jpg) | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `almond_tree.jpg` | [File:Ripe almond along Glenwood Avenue, September 2023-6908.jpg](https://commons.wikimedia.org/wiki/File:Ripe_almond_along_Glenwood_Avenue,_September_2023-6908.jpg) | Frank Schulenburg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `apple_tree.jpg` | [File:Zomer zijden hemdje appel. Oud appelras. Locatie De Kruidhof.JPG](https://commons.wikimedia.org/wiki/File:Zomer_zijden_hemdje_appel._Oud_appelras._Locatie_De_Kruidhof.JPG) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `apricot_tree.jpg` | [File:Apricot fruits on tree, Niğde 2017-08-05 01-1.jpg](https://commons.wikimedia.org/wiki/File:Apricot_fruits_on_tree,_Ni%C4%9Fde_2017-08-05_01-1.jpg) | Zeynel Cebeci | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `avocado_tree.jpg` | [File:Kol-i010-.jpg](https://commons.wikimedia.org/wiki/File:Kol-i010-.jpg) | Wojciech Kocot | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `banana_tree.jpg` | [File:At Tenerife 2022 227.jpg](https://commons.wikimedia.org/wiki/File:At_Tenerife_2022_227.jpg) | Photograph by Mike Peel (www.mikepeel.net). | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `baobab.jpg` | [File:Adansonia grandidieri04.jpg](https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri04.jpg) | Bernard Gagnon | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `birch.jpg` | [File:Dülmen, Hausdülmen, Bäume -- 2022 -- 9636.jpg](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Hausd%C3%BClmen,_B%C3%A4ume_--_2022_--_9636.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cacao_tree.jpg` | [File:Cabosse de cacao à São Tomé (12).jpg](https://commons.wikimedia.org/wiki/File:Cabosse_de_cacao_%C3%A0_S%C3%A3o_Tom%C3%A9_(12).jpg) | Ji-Elle | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cedar.jpg` | [File:Cedrus libani @ Arboretum de la Vallée-aux-Loups.jpg](https://commons.wikimedia.org/wiki/File:Cedrus_libani_%40_Arboretum_de_la_Vall%C3%A9e-aux-Loups.jpg) | Rémih | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cherry_tree.jpg` | [File:Benimarfull, cireres a l'arbre.jpg](https://commons.wikimedia.org/wiki/File:Benimarfull,_cireres_a_l%27arbre.jpg) | Joanbanjo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `chestnut_tree.jpg` | [File:Frucht der Edelkastanie.jpg](https://commons.wikimedia.org/wiki/File:Frucht_der_Edelkastanie.jpg) | Benjamin Gimmel, BenHur | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `coconut_palm.jpg` | [File:A gift to Badagry People.jpg](https://commons.wikimedia.org/wiki/File:A_gift_to_Badagry_People.jpg) | Lotadegbemijowa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `coffee_tree.jpg` | [File:Café Plantage in Armenia 37.jpg](https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Plantage_in_Armenia_37.jpg) | Burkhard Mücke | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `cypress.jpg` | [File:Cupressus grove at Tuscany field.jpg](https://commons.wikimedia.org/wiki/File:Cupressus_grove_at_Tuscany_field.jpg) | Tom Ek | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `fig_tree.jpg` | [File:2017-08-03 Fruit on a Fig-tree, Pinhal, Albufeira (1).JPG](https://commons.wikimedia.org/wiki/File:2017-08-03_Fruit_on_a_Fig-tree,_Pinhal,_Albufeira_(1).JPG) | Kolforn | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `fir.jpg` | [File:Abies alba Silesian Beskids.jpg](https://commons.wikimedia.org/wiki/File:Abies_alba_Silesian_Beskids.jpg) | Crusier | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `ginkgo.jpg` | [File:BE gingko fruit.JPG](https://commons.wikimedia.org/wiki/File:BE_gingko_fruit.JPG) | Warburg1866 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `hazel.jpg` | [File:Hazelnoten aan een hazelaar 19-08-2026 (d.j.b.) 02.jpg](https://commons.wikimedia.org/wiki/File:Hazelnoten_aan_een_hazelaar_19-08-2026_(d.j.b.)_02.jpg) | Dominicus Johannes Bergsma. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `holly.jpg` | [File:Fruits of holly (Ilex aquifolium). Locatie, Jonkersvallei.jpg](https://commons.wikimedia.org/wiki/File:Fruits_of_holly_(Ilex_aquifolium)._Locatie,_Jonkersvallei.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `horse_chestnut.jpg` | [File:Gebarsten bolster van een paardenkastanje (Aesculus) 20-09-2020 (d.j.b.) 03.jpg](https://commons.wikimedia.org/wiki/File:Gebarsten_bolster_van_een_paardenkastanje_(Aesculus)_20-09-2020_(d.j.b.)_03.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `japanese_cherry.jpg` | [File:Cherry blossoms against the sky (alt crop), Virginia Lynn Cooper memorial tree, Charlton Town Common 2026-05-02.jpg](https://commons.wikimedia.org/wiki/File:Cherry_blossoms_against_the_sky_(alt_crop),_Virginia_Lynn_Cooper_memorial_tree,_Charlton_Town_Common_2026-05-02.jpg) | Peter Cooper Jr. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `japanese_maple.jpg` | [File:Japanese maple leaves.jpg](https://commons.wikimedia.org/wiki/File:Japanese_maple_leaves.jpg) | Thegreenj | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) |
+| `larch.jpg` | [File:Ruches et mélèzes, Zinal, Valais.jpg](https://commons.wikimedia.org/wiki/File:Ruches_et_m%C3%A9l%C3%A8zes,_Zinal,_Valais.jpg) | Christian David | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `lemon_tree.jpg` | [File:Lemon April 2015-2.jpg](https://commons.wikimedia.org/wiki/File:Lemon_April_2015-2.jpg) | Alvesgaspar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `linden.jpg` | [File:Blüten der Sommerlinde.JPG](https://commons.wikimedia.org/wiki/File:Bl%C3%BCten_der_Sommerlinde.JPG) | 3268zauber | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `mango_tree.jpg` | [File:Manga Tommy Atkins.jpg](https://commons.wikimedia.org/wiki/File:Manga_Tommy_Atkins.jpg) | Mateusbotanica2020 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `maple.jpg` | [File:Acer platanoides in autumn colors.JPG](https://commons.wikimedia.org/wiki/File:Acer_platanoides_in_autumn_colors.JPG) | Włodzimierz Wysocki | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `monkey_puzzle.jpg` | [File:Araucaria araucana kz23.jpg](https://commons.wikimedia.org/wiki/File:Araucaria_araucana_kz23.jpg) | Krzysztof Ziarnek, Kenraiz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `oak.jpg` | [File:Quercus robur 3 RF.jpg](https://commons.wikimedia.org/wiki/File:Quercus_robur_3_RF.jpg) | Robert Flogaus-Faust | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `olive_tree.jpg` | [File:Air Olive 1.JPG](https://commons.wikimedia.org/wiki/File:Air_Olive_1.JPG) | Ввласенко | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `orange_tree.jpg` | [File:2022-03-28 08 15 14 Oranges on a tree along West Evelyn Avenue in Sunnyvale, Santa Clara County, California.jpg](https://commons.wikimedia.org/wiki/File:2022-03-28_08_15_14_Oranges_on_a_tree_along_West_Evelyn_Avenue_in_Sunnyvale,_Santa_Clara_County,_California.jpg) | Famartin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `palm_tree.jpg` | [File:Fénix (Phoenix canariensis) - Flickr - Alejandro Bayer.jpg](https://commons.wikimedia.org/wiki/File:F%C3%A9nix_(Phoenix_canariensis)_-_Flickr_-_Alejandro_Bayer.jpg) | Alejandro Bayer Tamayo from Armenia, Colombia | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `papaya_tree.jpg` | [File:2016 Singapur, Ogrody botaniczne (167).jpg](https://commons.wikimedia.org/wiki/File:2016_Singapur,_Ogrody_botaniczne_(167).jpg) | Marcin Konsek | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `peach_tree.jpg` | [File:Peaches.jpg](https://commons.wikimedia.org/wiki/File:Peaches.jpg) | Unuplusunu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `pear_tree.jpg` | [File:Pear in tree 0465.jpg](https://commons.wikimedia.org/wiki/File:Pear_in_tree_0465.jpg) | Ronincmc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `persimmon_tree.jpg` | [File:2023-11-19 11 50 19 Asian persimmon branches laden with fruit along Seven Oaks Lane in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg](https://commons.wikimedia.org/wiki/File:2023-11-19_11_50_19_Asian_persimmon_branches_laden_with_fruit_along_Seven_Oaks_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg) | Famartin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `pine.jpg` | [File:Cône mature de pin d'alep (Pinus halepensis).JPG](https://commons.wikimedia.org/wiki/File:C%C3%B4ne_mature_de_pin_d%27alep_(Pinus_halepensis).JPG) | Jean-Pierre bazard Jpbazard | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+| `plane_tree.jpg` | [File:Bark of Platanus x hispanica (1).jpg](https://commons.wikimedia.org/wiki/File:Bark_of_Platanus_x_hispanica_(1).jpg) | Krzysztof Golik | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `plum_tree.jpg` | [File:22.8.20 1 Lcovice to Malenice 26 (50256481232).jpg](https://commons.wikimedia.org/wiki/File:22.8.20_1_Lcovice_to_Malenice_26_(50256481232).jpg) | Donald Judge | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| `pomegranate_tree.jpg` | [File:Схолари, гранат.jpg](https://commons.wikimedia.org/wiki/File:%D0%A1%D1%85%D0%BE%D0%BB%D0%B0%D1%80%D0%B8,_%D0%B3%D1%80%D0%B0%D0%BD%D0%B0%D1%82.jpg) | Nikolai Bulykin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `poplar.jpg` | [File:Populus nigra f. italica 50D 5207.jpg](https://commons.wikimedia.org/wiki/File:Populus_nigra_f._italica_50D_5207.jpg) | SAplants | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `quince_tree.jpg` | [File:Cydonia oblonga 'Portugal' 5Dsr 2396.jpg](https://commons.wikimedia.org/wiki/File:Cydonia_oblonga_%27Portugal%27_5Dsr_2396.jpg) | SAplants | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `rowan.jpg` | [File:Efremov - 2026 - Rowan berries on Red Square11.jpg](https://commons.wikimedia.org/wiki/File:Efremov_-_2026_-_Rowan_berries_on_Red_Square11.jpg) | Юрий Д.К. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| `sequoia.jpg` | [File:Yosemite National Park (CA, USA), Mariposa Grove of Giant Sequoias -- 2022 -- 2766-8.jpg](https://commons.wikimedia.org/wiki/File:Yosemite_National_Park_(CA,_USA),_Mariposa_Grove_of_Giant_Sequoias_--_2022_--_2766-8.jpg) | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `strawberry_tree.jpg` | [File:Arbutus unedo 20241115b.jpg](https://commons.wikimedia.org/wiki/File:Arbutus_unedo_20241115b.jpg) | Luis Fernández García | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `tangerine_tree.jpg` | [File:Mandarinier Gortyne.jpg](https://commons.wikimedia.org/wiki/File:Mandarinier_Gortyne.jpg) | Jebulon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| `umbrella_pine.jpg` | [File:Pinus pinea on Palatine Hill.jpg](https://commons.wikimedia.org/wiki/File:Pinus_pinea_on_Palatine_Hill.jpg) | Livioandronico2013 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `walnut_tree.jpg` | [File:Juglans regia Echte Walnussfrucht 3.jpg](https://commons.wikimedia.org/wiki/File:Juglans_regia_Echte_Walnussfrucht_3.jpg) | Böhringer Friedrich | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) |
+| `weeping_willow.jpg` | [File:Cornjum, Martenastate, (tuin) 03.jpg](https://commons.wikimedia.org/wiki/File:Cornjum,_Martenastate,_(tuin)_03.jpg) | Dominicus Johannes Bergsma | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+
 ## Unresolved
 
 All bundled images were resolved.
+
+## Friend at home sounds (FSD50K, CC0)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered license=CC0 -->
+
+Cut, cleaned and layered by `scripts/make_friend_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [14186](https://freesound.org/s/14186/) | adcbicycle | 38.wav | `fr_all_yarn`, `fr_all_slide` |
+| [62591](https://freesound.org/s/62591/) | bsumusictech | Arch Leaf.wav | `fr_all_leaves` |
+| [88499](https://freesound.org/s/88499/) | shakaharu | ball tap catch basketball.wav | `fr_all_bounce` |
+| [126037](https://freesound.org/s/126037/) | mhtaylor67 | Dog Huffing | `fr_all_sniff` |
+| [133282](https://freesound.org/s/133282/) | animationIsaac | thump (on carpet) | `fr_all_steppaw`, `fr_all_thump` |
+| [148796](https://freesound.org/s/148796/) | SpliceSound | Footsteps, Solid Wood, Female Socks, Jumping.wav | `fr_all_steppaw`, `fr_all_hop` |
+| [155309](https://freesound.org/s/155309/) | Jace | Dog Double Bark | `fr_pup_bark` |
+| [178021](https://freesound.org/s/178021/) | LampEight | Soapy Hands | `fr_all_foam` |
+| [179671](https://freesound.org/s/179671/) | AlucardsBride | girly giggle.mp3 | `fr_ban_giggle` |
+| [181355](https://freesound.org/s/181355/) | lolux | washing_hands_+_shake_dry.wav | `fr_all_shakewater` |
+| [181922](https://freesound.org/s/181922/) | CapsLok | Crunchy Bites.wav | `fr_all_crunch` |
+| [182854](https://freesound.org/s/182854/) | pitchtwit | Mozza the cat (purring close mic.) | `fr_cat_purr` |
+| [189678](https://freesound.org/s/189678/) | sangtao | foot slipping in the bathtub | `fr_all_slide` |
+| [196251](https://freesound.org/s/196251/) | lolamadeus | Kitten Meowing.wav | `fr_cat_meow` |
+| [196255](https://freesound.org/s/196255/) | lolamadeus | Snoring Cat.wav | `fr_all_snore` |
+| [200333](https://freesound.org/s/200333/) | jsbarrett | Baby goat bleating | `fr_dra_voice`, `fr_dra_happy` |
+| [200336](https://freesound.org/s/200336/) | jsbarrett | Cat trilling | `fr_cat_trill` |
+| [208031](https://freesound.org/s/208031/) | Mewsel | Chihuahua Whines | `fr_pup_yip`, `fr_pup_whine` |
+| [208032](https://freesound.org/s/208032/) | Mewsel | Chihuahuas Fight/Growl | `fr_pup_growl` |
+| [215473](https://freesound.org/s/215473/) | JoeNovice | CardboardBoxes_03.wav | `fr_all_boxknock` |
+| [215476](https://freesound.org/s/215476/) | JoeNovice | CardboardBoxes_05.wav | `fr_all_boxrustle` |
+| [220901](https://freesound.org/s/220901/) | rhostik | Dog Panting and Barking.mp3 | `fr_pup_yawn` |
+| [221496](https://freesound.org/s/221496/) | AGFX | Dog Retreiver fast panting play grunt 15.wav | `fr_pup_pant` |
+| [223743](https://freesound.org/s/223743/) | soundatADM | poppykitten_purring.aiff | `fr_cat_purr` |
+| [223978](https://freesound.org/s/223978/) | roman_cgr | Lion lament | `fr_tig_roar`, `fr_tig_yawn`, `fr_dra_voice` |
+| [233127](https://freesound.org/s/233127/) | JarredGibb | Cow - Moo 4 - 96kHz.wav | `fr_tri_voice` |
+| [233171](https://freesound.org/s/233171/) | JarredGibb | Pig - Grunt 3 - 96kHz.wav | `fr_tri_voice`, `fr_tri_happy` |
+| [233173](https://freesound.org/s/233173/) | JarredGibb | Pig - Grunt 5 (deep) - 96kHz.wav | `fr_tri_voice` |
+| [234237](https://freesound.org/s/234237/) | ProductionNow | Eating Juicy Meat.wav | `fr_all_chewmeat` |
+| [244736](https://freesound.org/s/244736/) | Reitanna | egg crack5.wav | `fr_all_eggcrack` |
+| [244976](https://freesound.org/s/244976/) | ani_music | Wing Flap (Flag Flapping) 4a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244977](https://freesound.org/s/244977/) | ani_music | Wing Flap (Flag Flapping) 3a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244978](https://freesound.org/s/244978/) | ani_music | Wing Flap (Flag Flapping) 2a | `fr_dra_flap`, `fr_all_shakefur` |
+| [244979](https://freesound.org/s/244979/) | ani_music | Wing Flap (Flag Flapping) 1a | `fr_dra_flap`, `fr_all_shakefur` |
+| [249320](https://freesound.org/s/249320/) | blukotek | eating an apple.wav | `fr_all_chewmeat` |
+| [249911](https://freesound.org/s/249911/) | hintringer | footsteps in a water puddle | `fr_all_stepwet` |
+| [250133](https://freesound.org/s/250133/) | FngerSounds | Egg cracking.wav | `fr_all_eggcrack` |
+| [252226](https://freesound.org/s/252226/) | Reitanna | long yawn.wav | `fr_dra_yawn` |
+| [259499](https://freesound.org/s/259499/) | Spring_Tide | TWO_tones_Water_Drops_clean.wav | `fr_all_drip` |
+| [260808](https://freesound.org/s/260808/) | iccleste | Dog walking on laminate.wav | `fr_all_steppaw` |
+| [262308](https://freesound.org/s/262308/) | steffcaffrey | Cat Happy Purr/Twit3.wav | `fr_tig_chuff` |
+| [264470](https://freesound.org/s/264470/) | aglinder | Footsteps Undergrowth 01 | `fr_all_leaves` |
+| [270586](https://freesound.org/s/270586/) | michorvath | Small Dog Barking | `fr_pup_bark` |
+| [275388](https://freesound.org/s/275388/) | metaepitome | Horse Breathing.wav | `fr_tig_yawn`, `fr_tri_yawn`, `fr_dip_yawn` |
+| [331449](https://freesound.org/s/331449/) | ralphwhitehead | Dog Sniffing (Near Distance) | `fr_all_sniff` |
+| [333349](https://freesound.org/s/333349/) | cabled_mess | Splashing water bathroom | `fr_all_splash` |
+| [333350](https://freesound.org/s/333350/) | cabled_mess | Splashing water bathroom | `fr_all_splash` |
+| [333351](https://freesound.org/s/333351/) | cabled_mess | Splash bathroom | `fr_all_splash` |
+| [334214](https://freesound.org/s/334214/) | Sethroph | Cardboard Box with Tape | `fr_all_boxopen` |
+| [335760](https://freesound.org/s/335760/) | j1987 | wet_rubber_footsteps.wav | `fr_all_stepwet` |
+| [336615](https://freesound.org/s/336615/) | Anthousai | egg - shell crunch - wide - dried 04.wav | `fr_all_eggcrack` |
+| [336623](https://freesound.org/s/336623/) | Anthousai | shell crunch - wide 03.wav | `fr_all_eggknock` |
+| [346692](https://freesound.org/s/346692/) | Adam_N | Body fall_04.wav | `fr_all_thump` |
+| [346693](https://freesound.org/s/346693/) | Adam_N | Body fall_03.wav | `fr_all_steppaw` |
+| [346695](https://freesound.org/s/346695/) | Adam_N | Body fall_01.wav | `fr_all_steppaw`, `fr_all_stepbig`, `fr_all_yarn` |
+| [349265](https://freesound.org/s/349265/) | Adam_N | Clatter wood_02.wav | `fr_all_crateopen` |
+| [349268](https://freesound.org/s/349268/) | Adam_N | Clatter wood_07.wav | `fr_all_crateopen` |
+| [349272](https://freesound.org/s/349272/) | Adam_N | Clatter wood_09.wav | `fr_all_crateopen` |
+| [351876](https://freesound.org/s/351876/) | apolloaiello | Small dog.wav | `fr_pup_bark` |
+| [353107](https://freesound.org/s/353107/) | ritaclare | Sniffing Dog.wav | `fr_all_sniff` |
+| [361544](https://freesound.org/s/361544/) | josepharaoh99 | Small Dog Barking | `fr_pup_bark` |
+| [364734](https://freesound.org/s/364734/) | newagesoup | handle-tear-cardboard-box.wav | `fr_all_boxrustle` |
+| [365517](https://freesound.org/s/365517/) | Caitlin_100 | Pet squeak toy.mp3 | `fr_ban_squeak` |
+| [382258](https://freesound.org/s/382258/) | GJOS | Cracks & Crunches -of Celery.wav | `fr_all_chewleaf` |
+| [382649](https://freesound.org/s/382649/) | bbrocer | Splashes In A Bathtub.wav | `fr_all_splashbig` |
+| [390583](https://freesound.org/s/390583/) | jos1964 | pasostapete2.wav | `fr_all_yarn` |
+| [397236](https://freesound.org/s/397236/) | black_trillium | Horse Snort.wav | `fr_tig_chuff`, `fr_tri_voice` |
+| [398944](https://freesound.org/s/398944/) | carroll27 | 151920_carroll27_exhale_mono.aif | `fr_pup_yawn`, `fr_dra_puff`, `fr_dra_yawn`, `fr_all_snore` |
+| [399663](https://freesound.org/s/399663/) | SoundsForHim | Knock on door #1.MP3 | `fr_all_crateknock` |
+| [399664](https://freesound.org/s/399664/) | SoundsForHim | Knock on door #3.MP3 | `fr_all_crateknock` |
+| [401825](https://freesound.org/s/401825/) | jochen1988 | CatPurr.wav | `fr_all_snore` |
+| [405114](https://freesound.org/s/405114/) | monte32 | WoodType_1_Footstep_Sneakers.wav | `fr_all_stepshoe` |
+| [406643](https://freesound.org/s/406643/) | tlcolbe | Blowing Out Candle_harsh.wav | `fr_dra_puff` |
+| [406645](https://freesound.org/s/406645/) | tlcolbe | Blowing Out Candle_bigger breath.wav | `fr_dra_puff` |
+| [406648](https://freesound.org/s/406648/) | tlcolbe | Blowing Out Candle_more airy.wav | `fr_dra_puff` |
+| [406665](https://freesound.org/s/406665/) | tlcolbe | Head dunk into bathtub_big water splash.wav | `fr_all_splashbig` |
+| [406668](https://freesound.org/s/406668/) | tlcolbe | Head dunk into bathtub_medium water splash.wav | `fr_all_splash` |
+| [415107](https://freesound.org/s/415107/) | steffcaffrey | catwhirr.wav | `fr_dra_happy` |
+| [416642](https://freesound.org/s/416642/) | FunWithSound | Baby Gibberish 22.wav | `fr_ban_hey` |
+| [416659](https://freesound.org/s/416659/) | FunWithSound | Baby Gibberish - Ooh.wav | `fr_ban_oh` |
+| [416667](https://freesound.org/s/416667/) | FunWithSound | Baby Gibberish 32 (Excited).wav | `fr_ban_hey` |
+| [418158](https://freesound.org/s/418158/) | 14FPanskaZummer_Jakub | Cats sneezing.wav | `fr_dra_puff` |
+| [420061](https://freesound.org/s/420061/) | 14FPanskaPavlik_Filip | sand paper.wav | `fr_all_scratch` |
+| [422419](https://freesound.org/s/422419/) | BehanSean | Jump end.wav | `fr_all_thump` |
+| [429498](https://freesound.org/s/429498/) | Cabelin_Brabo | Quebrando um Ovo // Cracking an Egg (Studio) | `fr_all_eggknock`, `fr_all_eggcrack` |
+| [430675](https://freesound.org/s/430675/) | juanj105 | 46. Exhalaciones.wav | `fr_dra_puff` |
+
+## Friend at home sounds (CC BY and original)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered -->
+
+Cut, cleaned and layered by the same script.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_fr_tig_chuff_1.ogg` | [horse snort 2.wav](https://freesound.org/s/32043/) | ERH | CC BY 3.0 |
+| `sfx_fr_pen_call_1.ogg` | [Australian-WoodDuck1.wav](https://freesound.org/s/33393/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_call_3.ogg` | [Australian-WoodDuck1.wav](https://freesound.org/s/33393/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_call_2.ogg` | [Australian-WoodDuck3.wav](https://freesound.org/s/33395/) | digifishmusic | CC BY 3.0 |
+| `sfx_fr_pen_chirp_1.ogg` | [20070506.rubber.duckies.02.wav](https://freesound.org/s/34592/) | dobroide | CC BY 3.0 |
+| `sfx_fr_pen_chirp_2.ogg` | [20070506.rubber.duckies.07.wav](https://freesound.org/s/34597/) | dobroide | CC BY 3.0 |
+| `sfx_fr_dra_voice_1.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_voice_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_voice_4.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_dra_happy_2.ogg` | [fr0608bg Grey Parrot 2.wav](https://freesound.org/s/56552/) | ERH | CC BY 3.0 |
+| `sfx_fr_tri_voice_3.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 3.0 |
+| `sfx_fr_tri_yawn_*.ogg` | [camel.flac](https://freesound.org/s/57181/) | Erdie | CC BY 3.0 |
+| `sfx_fr_tri_voice_1.ogg` | [1192_cow_close.wav](https://freesound.org/s/57791/) | reinsamba | CC BY 3.0 |
+| `sfx_fr_tri_happy_1.ogg` | [1192_cow_close.wav](https://freesound.org/s/57791/) | reinsamba | CC BY 3.0 |
+| `sfx_fr_ban_hum_*.ogg` | [child_murmuring_a_tune.mp3](https://freesound.org/s/60155/) | morgantj | CC BY 3.0 |
+| `sfx_fr_tri_voice_2.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_tri_happy_2.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_dip_voice_4.ogg` | [Cow Close.wav](https://freesound.org/s/63618/) | Benboncan | CC BY 3.0 |
+| `sfx_fr_tig_moan_*.ogg` | [jaguar.wav](https://freesound.org/s/97381/) | soundbytez | CC BY 3.0 |
+| `sfx_fr_all_lap_2.ogg` | [Dog Drinking Water.wav](https://freesound.org/s/115534/) | Puniho | CC BY 3.0 |
+| `sfx_fr_pup_whine_1.ogg` | [DOGFX_BICHONFRISE_CRY 02.wav](https://freesound.org/s/121891/) | StephenSaldanha | CC BY 3.0 |
+| `sfx_fr_all_chewleaf_2.ogg` | [LETTUCE_SNAP_CRUNCH_LONG_002.wav](https://freesound.org/s/135462/) | JoelAudio | CC BY 3.0 |
+| `sfx_fr_all_stepbig_*.ogg` | [sh_Man_Running_Footsteps_On_Carpet.wav](https://freesound.org/s/140219/) | shall555 | CC BY 3.0 |
+| `sfx_fr_all_pebble_*.ogg` | [Bounce-SeaglassOnWood.WAV](https://freesound.org/s/177138/) | francisjanderson | CC BY 3.0 |
+| `sfx_fr_all_lap_1.ogg` | [dogdrinking.wav](https://freesound.org/s/216614/) | patrick1337 | CC BY 3.0 |
+| `sfx_fr_all_leaves_2.ogg` | [Footsteps on leaves.wav](https://freesound.org/s/235514/) | ceberation | CC BY 3.0 |
+| `sfx_fr_all_leaves_5.ogg` | [Footsteps on leaves.wav](https://freesound.org/s/235514/) | ceberation | CC BY 3.0 |
+| `sfx_fr_all_throw_*.ogg` | [Airy Whoosh (Left to Right).wav](https://freesound.org/s/243567/) | sonictechtonic | CC BY 3.0 |
+| `sfx_fr_all_shakewater_2.ogg` | [dog steps around in water](https://freesound.org/s/243574/) | noctaro | CC BY 3.0 |
+| `sfx_fr_tri_happy_2.ogg` | [Horse Nicker 2.wav](https://freesound.org/s/322449/) | GoodListener | CC BY 3.0 |
+| `sfx_fr_tig_roar_2.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
+| `sfx_fr_all_stroke_*.ogg` | [Scratching beard cheek with hand](https://freesound.org/s/353293/) | J.Zazvurek | CC BY 3.0 |
+| `sfx_fr_all_brush_*.ogg` | [Scratching beard cheek with hand](https://freesound.org/s/353293/) | J.Zazvurek | CC BY 3.0 |
+| `sfx_fr_ban_oh_2.ogg` | [Clear Gasp of a little girl](https://freesound.org/s/363541/) | SkyRaeVoicing | CC BY 3.0 |
+| `sfx_fr_tig_chuff_2.ogg` | [20170507_horse.snort.wav](https://freesound.org/s/392307/) | dobroide | CC BY 3.0 |
+| `sfx_fr_dip_voice_1.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
+| `sfx_fr_dip_voice_2.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
+| `sfx_fr_dip_voice_3.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
+| `sfx_fr_dip_happy_*.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
+| `sfx_fr_dip_yawn_*.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
+| `sfx_fr_all_sparkle_*.ogg` | original synthesis, `scripts/make_friend_sounds.py` | — | repository licence |
 
 ## Animated game sprites (Crimson Sky)
 
@@ -401,7 +608,7 @@ repository, without AI.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `dino_home_icon.webp` | [Render of the app's own 3D triceratops](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
-| `dino_pick_*.webp` (6) | [Renders of the app's own 3D animals](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
+| `dino_pick_*.webp` (8) | [Renders of the app's own 3D animals](https://github.com/hypedigger/GoodBrainRot) | HypeDigger | [MIT](https://opensource.org/license/mit) |
 | `enemy_a.webp`, `enemy_b.webp` | [Pixel Shmup](https://kenney.nl/assets/pixel-shmup) | Kenney | CC0 |
 | `ic_story_popup.webp`, `ic_story_evening.webp` (menu icons of the story corner) | Original drawing (`scripts/make_story_icons.py`) | — | repository licence |
 
@@ -485,6 +692,27 @@ Salamander Grand Piano (Alexander Holm); nothing in the source repository suppor
 | `instruments/acoustic/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (acoustic guitar) | Nicholaus P. Brosowsky; recordings: University of Iowa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | `instruments/nylon/*.ogg` | [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (nylon guitar) | Nicholaus P. Brosowsky; recordings: Quartertone (Freesound) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 
+### Concert band (`assets/concert/`)
+
+Real recordings, several strengths and takes per note, prepared by `scripts/build_concert_samples.py` (trimmed, tuned,
+levelled, equalised, encoded as Vorbis). Each source repository carries its own CC0 1.0 licence file, which the script checks.
+
+<!-- app: group=sounds section=instruments dir=concert changes=audio -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `concert/piano/*.ogg`, `concert/xylophone/*.ogg`, `concert/vibes/*.ogg`, `concert/glock/*.ogg` | [VCSL](https://github.com/sgossner/VCSL) (grand piano, xylophone, vibraphone, glockenspiel) | Versilian Studios | CC0 1.0 |
+| `concert/clarinet/*.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (clarinet) | Versilian Studios | CC0 1.0 |
+| `concert/bass/*.ogg` | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) (plucked) | D. Smolken | CC0 1.0 |
+| `concert/archtop/*.ogg` | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) (archtop guitar) | Karoryfer | CC0 1.0 |
+| `concert/nylon/*.ogg` | [Spanish Classical Guitar](https://github.com/freepats/spanish-classical-guitar) | FreePats project | CC0 1.0 |
+| `concert/ukulele/*.ogg`, `concert/drums/knock_*.ogg` | [Ukulele](https://github.com/freepats/ukulele1) | Mateusz Dąbrowski, FreePats project | CC0 1.0 |
+| `concert/accordion/*.ogg` | [Button Accordion HN](https://github.com/freepats/button-accordion-HN) | Jeff Stauffer, michael02022, FreePats project | CC0 1.0 |
+| `concert/drums/kick_*.ogg`, `concert/drums/snare_*.ogg`, `concert/drums/hatfoot_*.ogg`, `concert/drums/hat_*.ogg`, `concert/drums/crash_*.ogg`, `concert/drums/stir_*.ogg` | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
+| `concert/drums/shaker_*.ogg`, `concert/drums/tambourine_*.ogg`, `concert/drums/sleigh_*.ogg`, `concert/drums/triangle_*.ogg`, `concert/drums/stick_*.ogg` | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
+| `concert/drums/snap_*.ogg` | [Body Percussion](https://github.com/sfzinstruments/body_percussion) | sfzinstruments | CC0 1.0 |
+| `concert/drums/claps_*.ogg`, `concert/drums/applause_*.ogg` | [Body Percussion](https://github.com/sfzinstruments/body_percussion) and [VCSL](https://github.com/sgossner/VCSL) (single hand claps, layered into an audience) | sfzinstruments, Versilian Studios | CC0 1.0 |
+
 ## Recordings mixed into the music
 
 <!-- app: group=music dir=raw changes=mixed -->
@@ -516,6 +744,7 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_explosion_big.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_000.ogg`) | Kenney | CC0 |
 | `sfx_debris.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`explosionCrunch_004.ogg`) | Kenney | CC0 |
 | `sfx_rumble.ogg`, `sfx_bomb.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`lowFrequency_explosion_001.ogg`) | Kenney | CC0 |
+| `sfx_sp_liftoff.ogg` (space trip take-off) | [Historical sounds, STS-131 launch](https://www.nasa.gov/historical-sounds/) | NASA | Public domain |
 | `sfx_powerup.ogg` | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) (`forceField_000.ogg`) | Kenney | CC0 |
 | `sfx_vv_lane.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`click_002.ogg`) | Kenney | CC0 |
 | `sfx_vv_gameover.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) (`jingles_STEEL13.ogg`) | Kenney | CC0 |
@@ -525,6 +754,7 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_vv_tick.ogg`, `sfx_vv_count.ogg`, `sfx_vv_go.ogg`, `sfx_vv_jump.ogg`, `sfx_vv_land.ogg`, `sfx_vv_bump.ogg`, `sfx_vv_horn.ogg`, `sfx_vv_crush.ogg`, `sfx_vv_thud.ogg`, `sfx_vv_boom.ogg`, `sfx_vv_turbo.ogg`, `sfx_vv_splash.ogg`, `sfx_vv_success.ogg`, `sfx_vv_fuel.ogg`, `sfx_vv_fanfare.ogg`, `sfx_vv_yahoo.ogg`, `sfx_vv_roar.ogg`, `sfx_vv_accel.ogg`, `sfx_vv_stall.ogg`, `sfx_vv_engine.ogg` | Original synthesis (`scripts/make_vroum_sfx.py`) | — | repository licence |
 | `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
 | `sfx_bv_*.ogg` (Flying Broom) | Original synthesis (`scripts/make_broom_sounds.py`) | — | repository licence |
+| `sfx_mi_*.ogg` (miner's gallery) | Original synthesis (`scripts/make_mine_sounds.py`) | — | repository licence |
 | `sfx_mb_roll_*.ogg` (Marble Machine: a marble rolling on wood, metal and glass) | Original synthesis (`scripts/make_marble_roll.py`) | — | repository licence |
 
 ## Vroum engine loop
@@ -667,6 +897,82 @@ cross-faded into seamless loops; some effects are layered from two sources.
 | `sfx_bt_bubble.ogg` (glass) | [Interface Sounds](https://kenney.nl/assets/interface-sounds) (`glass_002.ogg`) | Kenney | CC0 |
 | `sfx_bt_start.ogg` (race start) | [airhorn-short.wav](https://freesound.org/people/guitarguy1985/sounds/68999/) | guitarguy1985 | CC0 |
 
+## Slingshot game sounds (Freesound recordings via FSD50K, VSCO 2)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
+Sound effects of Badaboum Pastèque (`res/raw/sfx_sl_*.ogg`), made by `scripts/make_sling_sounds.py`: real recordings
+trimmed, pitched, layered, limited and loudness-matched, mono Ogg Vorbis. The clips come from the FSD50K dataset
+(Eduardo Fonseca et al., Universitat Pompeu Fabra), which redistributes them each under its own licence; only
+CC0 and CC BY 3.0 clips are used.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_sl_pull*.ogg`, `sfx_sl_taut*.ogg` | [Balloon_Creak_Long_Twist_2.wav](https://freesound.org/s/234178/) | Terhen | CC BY 3.0 |
+| `sfx_sl_pull*.ogg` | [Balloon_Creak_Long_Twist_5.wav](https://freesound.org/s/234204/) | Terhen | CC BY 3.0 |
+| `sfx_sl_rub*.ogg` | [Balloon_Creak_Short_Twist_Multiple_4.wav](https://freesound.org/s/234195/) | Terhen | CC BY 3.0 |
+| `sfx_sl_pop*.ogg` | [Balloon_Burst_Pop_2.wav](https://freesound.org/s/234172/) | Terhen | CC BY 3.0 |
+| `sfx_sl_taut*.ogg` | [Effect-LeatherSqueak-001.wav](https://freesound.org/s/145034/) | D W | CC BY 3.0 |
+| `sfx_sl_slack*.ogg`, `sfx_sl_throw*.ogg`, `sfx_sl_punch*.ogg` | [Slap 10](https://freesound.org/s/387753/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_air*.ogg`, `sfx_sl_turn*.ogg` | [Torch_Swinging Quickly 1.wav](https://freesound.org/s/426206/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_throw*.ogg`, `sfx_sl_swoosh*.ogg` | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_air*.ogg` | [Fire Torch_Whoosh 2(medium speed).wav](https://freesound.org/s/426209/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_whirl*.ogg`, `sfx_sl_turn*.ogg` | [windwand2.aiff](https://freesound.org/s/336014/) | S. Dedalus | CC BY 3.0 |
+| `sfx_sl_punch*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_grass*.ogg`, `sfx_sl_space*.ogg`, `sfx_sl_bomb*.ogg` | [Concrete block hitting the ground.flac](https://freesound.org/s/93959/) | CGEffex | CC BY 3.0 |
+| `sfx_sl_punch*.ogg`, `sfx_sl_thump*.ogg`, `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_ice*.ogg`, `sfx_sl_softfall*.ogg`, `sfx_sl_grass*.ogg` | [Heavy Impacts](https://freesound.org/s/232358/) | RICHERlandTV | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bomb*.ogg` | [Impacts_Splatter_Pineapple_001.wav](https://freesound.org/s/204026/) | duckduckpony | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_grapes*.ogg` | [squish.wav](https://freesound.org/s/88511/) | GagaMan | CC BY 3.0 |
+| `sfx_sl_juice*.ogg`, `sfx_sl_jelly*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bomb*.ogg` | [walk-mud01.wav](https://freesound.org/s/85604/) | JanKoehl | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_settle*.ogg`, `sfx_sl_grass*.ogg`, `sfx_sl_space*.ogg`, `sfx_sl_drill*.ogg`, `sfx_sl_bounce*.ogg`, `sfx_sl_tap*.ogg` | [Chopping Wood 01](https://freesound.org/s/258040/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_settle*.ogg`, `sfx_sl_tap*.ogg` | [Axe Chopping.wav](https://freesound.org/s/320376/) | yadronoff | CC BY 3.0 |
+| `sfx_sl_rumble*.ogg` | [Falling logs 01](https://freesound.org/s/258042/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_wood*.ogg`, `sfx_sl_beam*.ogg`, `sfx_sl_rumble*.ogg`, `sfx_sl_bounce*.ogg` | [sfx-creaks-1.wav](https://freesound.org/s/158199/) | davilca | CC BY 3.0 |
+| `sfx_sl_split*.ogg`, `sfx_sl_bomb*.ogg`, `sfx_sl_drill*.ogg` | [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Chipping Large Ice Block 2.wav](https://freesound.org/s/426204/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Chipping large Ice Block 1.wav](https://freesound.org/s/426205/) | kev_durr | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, C.wav](https://freesound.org/s/420876/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, B.wav](https://freesound.org/s/420877/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_settle*.ogg` | [Digging, Ice, Hammer, A.wav](https://freesound.org/s/420878/) | InspectorJ | CC BY 3.0 |
+| `sfx_sl_shatter*.ogg` | [amy breaking ice.flac](https://freesound.org/s/28658/) | Corsica_S | CC BY 3.0 |
+| `sfx_sl_icelean*.ogg` | [Crack and Stress.wav](https://freesound.org/s/70112/) | JustinBW | CC BY 3.0 |
+| `sfx_sl_pop*.ogg` | [Balloon Pop](https://freesound.org/s/222373/) | qubodup | CC BY 3.0 |
+| `sfx_sl_dust*.ogg`, `sfx_sl_sand*.ogg` | [Running_Slip_on_Gravel.wav](https://freesound.org/s/138343/) | Tdude9000 | CC BY 3.0 |
+| `sfx_sl_snow*.ogg` | [Snow step 3](https://freesound.org/s/419447/) | Mativve | CC BY 3.0 |
+| `sfx_sl_snow*.ogg` | [snow_9.wav](https://freesound.org/s/269856/) | iujhu | CC BY 3.0 |
+| `sfx_sl_drill*.ogg` | [Electric drill 1](https://freesound.org/s/387694/) | Jagadamba | CC BY 3.0 |
+| `sfx_sl_amb*.ogg` | [Woods NL 01 160603_0902.wav](https://freesound.org/s/346933/) | klankbeeld | CC BY 3.0 |
+| `sfx_sl_amb*.ogg` | [surf close 01 Dishoek NL 170510_1137.wav](https://freesound.org/s/392078/) | klankbeeld | CC BY 3.0 |
+| `sfx_sl_pull*.ogg` | [Rubber squeeze 8.wav](https://freesound.org/s/330247/) | Adam_N | CC0 |
+| `sfx_sl_pull*.ogg`, `sfx_sl_slack*.ogg` | [Leather.wav](https://freesound.org/s/127555/) | romulofs | CC0 |
+| `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_E1.wav](https://freesound.org/s/383664/) | pjcohen | CC0 |
+| `sfx_sl_slack*.ogg`, `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_D2.wav](https://freesound.org/s/383645/) | pjcohen | CC0 |
+| `sfx_sl_throw*.ogg` | [Standup_Bass_Stop_Bartok_C#2.wav](https://freesound.org/s/383635/) | pjcohen | CC0 |
+| `sfx_sl_throw*.ogg` | [Whip Crack Swish](https://freesound.org/s/394099/) | deleted_user_6479820 | CC0 |
+| `sfx_sl_throw*.ogg` | [Arrow Loose and Flyby](https://freesound.org/s/394180/) | saturdaysoundguy | CC0 |
+| `sfx_sl_throw*.ogg`, `sfx_sl_punch*.ogg`, `sfx_sl_pop*.ogg`, `sfx_sl_bomb*.ogg` | [big thud2.wav](https://freesound.org/s/332668/) | Reitanna | CC0 |
+| `sfx_sl_thump*.ogg`, `sfx_sl_softfall*.ogg` | [Body fall_03.wav](https://freesound.org/s/346693/) | Adam_N | CC0 |
+| `sfx_sl_thump*.ogg` | [Body fall_02.wav](https://freesound.org/s/346694/) | Adam_N | CC0 |
+| `sfx_sl_punch*.ogg` | [PUNCH-BOXING-01.wav](https://freesound.org/s/348244/) | newagesoup | CC0 |
+| `sfx_sl_juice*.ogg` | [splat2.ogg](https://freesound.org/s/361030/) | gprosser | CC0 |
+| `sfx_sl_jelly*.ogg`, `sfx_sl_softfall*.ogg`, `sfx_sl_grapes*.ogg` | [Soapy Hands](https://freesound.org/s/178021/) | LampEight | CC0 |
+| `sfx_sl_split*.ogg` | [Wood - Chopping 4](https://freesound.org/s/386222/) | ldezem | CC0 |
+| `sfx_sl_split*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_drill*.ogg` | [Crack of branch 3.wav](https://freesound.org/s/164472/) | Adam_N | CC0 |
+| `sfx_sl_lean*.ogg` | [floorboards creaking](https://freesound.org/s/248258/) | stondi | CC0 |
+| `sfx_sl_lean*.ogg` | [CHAIR,_WOODEN_SQUEAKS2.wav](https://freesound.org/s/159645/) | rightpurdy | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 01.wav](https://freesound.org/s/406073/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg`, `sfx_sl_settle*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 08.wav](https://freesound.org/s/406074/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_icefall*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 06.wav](https://freesound.org/s/406076/) | Anthousai | CC0 |
+| `sfx_sl_icefall*.ogg` | [footsteps - ice 03.wav](https://freesound.org/s/405632/) | Anthousai | CC0 |
+| `sfx_sl_icefall*.ogg` | [footsteps - ice 02.wav](https://freesound.org/s/405633/) | Anthousai | CC0 |
+| `sfx_sl_ice*.ogg`, `sfx_sl_shatter*.ogg`, `sfx_sl_icesettle*.ogg` | [Ice cracking](https://freesound.org/s/342546/) | timbreknight | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon-Burst-02-edit.wav](https://freesound.org/s/82110/) | Gniffelbaf | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon-Burst-04-edit.wav](https://freesound.org/s/82114/) | Gniffelbaf | CC0 |
+| `sfx_sl_pop*.ogg` | [Balloon_Pop.wav](https://freesound.org/s/403570/) | LamaMakesMusic | CC0 |
+| `sfx_sl_jelly*.ogg`, `sfx_sl_rub*.ogg`, `sfx_sl_grapes*.ogg`, `sfx_sl_bounce*.ogg` | [7.wav](https://freesound.org/s/13959/) | adcbicycle | CC0 |
+| `sfx_sl_dust*.ogg`, `sfx_sl_bomb*.ogg` | [Explosion and Rubble/Debris](https://freesound.org/s/132929/) | CkSned | CC0 |
+| `sfx_sl_amb*.ogg` | [Soft Wind Blowing.mp3](https://freesound.org/s/180328/) | Aeonemi | CC0 |
+| `sfx_sl_win.ogg`, `sfx_sl_swell.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (horns, strings, contrabass, harp, timpani) | Versilian Studios | CC0 |
+
 ## Rolling ball game sounds (Kenney CC0 + app instruments)
 
 <!-- app: group=sounds section=arcade dir=raw changes=none -->
@@ -746,24 +1052,42 @@ committed are byte-identical (SHA-1) to the Wikimedia Commons originals named he
 | `sounds/bear.ogg` | [Polar bear sound effect.wav](https://commons.wikimedia.org/wiki/File%3APolar_bear_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/bee.ogg` | [Bee buzzing sound (animal noises).opus](https://commons.wikimedia.org/wiki/File%3ABee_buzzing_sound_%28animal_noises%29.opus) | Free Sounds Library User Spanac | CC BY 3.0 |
 | `sounds/bird.ogg` | [Turdus merula male song at dawn(20s).ogg](https://commons.wikimedia.org/wiki/File%3ATurdus_merula_male_song_at_dawn%2820s%29.ogg) | FoeNyx | CC BY-SA 3.0 |
+| `sounds/bison.ogg` | [Buffalo and bison sound effect.wav](https://commons.wikimedia.org/wiki/File:Buffalo_and_bison_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/cat.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
+| `sounds/chimpanzee.ogg` | [Pant-hoot call made by a male chimpanzee.ogg](https://commons.wikimedia.org/wiki/File:Pant-hoot_call_made_by_a_male_chimpanzee.ogg) | Pawel Fedurek et al. | CC BY 4.0 |
+| `sounds/crane_bird.ogg` | [Grus grus.ogg](https://commons.wikimedia.org/wiki/File:Grus_grus.ogg) | Волков Владислав Петрович | CC0 |
 | `sounds/cricket_insect.ogg` | [Cricket Gryllus bimaculatus Chirps.oga](https://commons.wikimedia.org/wiki/File%3ACricket_Gryllus_bimaculatus_Chirps.oga) | Rickjpelleg | CC BY-SA 4.0 |
 | `sounds/crow.ogg` | [Corvus corone - Carrion Crow XC511982.mp3](https://commons.wikimedia.org/wiki/File%3ACorvus_corone_-_Carrion_Crow_XC511982.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
 | `sounds/dog.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
 | `sounds/donkey.ogg` | [157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav](https://commons.wikimedia.org/wiki/File%3A157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav) | felix-blume | CC0 |
 | `sounds/duck.ogg` | [Anas platyrhynchos - Mallard XC62258.mp3](https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC62258.mp3) | Jonathon Jongsma | CC BY-SA 3.0 |
+| `sounds/eagle.ogg` | [Crested Serpent Eagle from Dhoni.ogg](https://commons.wikimedia.org/wiki/File:Crested_Serpent_Eagle_from_Dhoni.ogg) | Raghu.kuttan | Public domain |
 | `sounds/elephant.ogg` | [Elephant voice - trumpeting.ogg](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | தகவலுழவன் | CC0 |
+| `sounds/falcon.ogg` | [New Zealand falcon song-12.mp3](https://commons.wikimedia.org/wiki/File:New_Zealand_falcon_song-12.mp3) | Department of Conservation | CC BY 4.0 |
 | `sounds/frog.ogg` | [Single Frog Croak.oga](https://commons.wikimedia.org/wiki/File%3ASingle_Frog_Croak.oga) | MichaeltheFox8621 | CC BY-SA 4.0 |
 | `sounds/goose.ogg` | [Anser albifrons - Greater White-fronted Goose - XC96532.ogg](https://commons.wikimedia.org/wiki/File%3AAnser_albifrons_-_Greater_White-fronted_Goose_-_XC96532.ogg) | Jonathon Jongsma | CC BY-SA 3.0 |
+| `sounds/guinea_pig.ogg` | [Guinea Pig Feeding Wheek.ogg](https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg) | Wikimedia Commons uploader | Public domain |
+| `sounds/hippopotamus.ogg` | [Hippopotamus sound effect.wav](https://commons.wikimedia.org/wiki/File:Hippopotamus_sound_effect.wav) | Zagzav12 | CC0 |
+| `sounds/hyena.ogg` | [Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S4.oga](https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S4.oga) and parts S6 to S8 | Mathevon N, Koralek A, Weldele M, Glickman S, Theunissen F | CC BY 2.0 |
 | `sounds/lion.ogg` | [Lion sound effect.wav](https://commons.wikimedia.org/wiki/File%3ALion_sound_effect.wav) | Zagzav12 | CC0 |
+| `sounds/magpie.ogg` | [Pica pica-2015.6.11-part 10.flac](https://commons.wikimedia.org/wiki/File:Pica_pica-2015.6.11-part_10.flac) | Spyros Papanastasiou | CC0 |
 | `sounds/monkey.ogg` | [Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg](https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg) | Richard Ranft / The British Library Board | CC BY 4.0 |
+| `sounds/orca.ogg` | [Killer whale.ogg](https://commons.wikimedia.org/wiki/File:Killer_whale.ogg) | not stated (public domain) | Public domain |
 | `sounds/owl.ogg` | [Strix aluco - Tawny Owl XC500920.mp3](https://commons.wikimedia.org/wiki/File%3AStrix_aluco_-_Tawny_Owl_XC500920.mp3) | Alvaro Ortiz Troncoso | CC BY-SA 4.0 |
+| `sounds/parrot.ogg` | [Talking Parrot (Psittacula krameri).ogg](https://commons.wikimedia.org/wiki/File:Talking_Parrot_%28Psittacula_krameri%29.ogg) | Amada44 | CC BY 3.0 |
 | `sounds/peacock.ogg` | [Pavo cristatus (call).ogg](https://commons.wikimedia.org/wiki/File%3APavo_cristatus_%28call%29.ogg) | Ke4roh | Public domain |
+| `sounds/penguin.ogg` | [Little Penguin (Eudyptula minor).ogg](https://commons.wikimedia.org/wiki/File:Little_Penguin_%28Eudyptula_minor%29.ogg) | Benchill | CC BY 3.0 |
 | `sounds/pig.ogg` | [Pig grunt - Erdie.ogg](https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg) | erdie | CC BY 3.0 |
 | `sounds/pigeon.ogg` | [Columba livia - Rock Dove XC541143.mp3](https://commons.wikimedia.org/wiki/File%3AColumba_livia_-_Rock_Dove_XC541143.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
+| `sounds/raccoon.ogg` | [Baby Raccoon Chatter 2.flac](https://commons.wikimedia.org/wiki/File:Baby_Raccoon_Chatter_2.flac) | jnargus | CC BY 3.0 |
+| `sounds/rattlesnake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg) | U.S. Fish and Wildlife Service | Public domain |
 | `sounds/seagull.ogg` | [Larus argentatus - European Herring Gull XC436943.mp3](https://commons.wikimedia.org/wiki/File%3ALarus_argentatus_-_European_Herring_Gull_XC436943.mp3) | Joost van Bruggen | CC BY-SA 4.0 |
 | `sounds/snake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File%3ARattlesnake.ogg) | U.S. Fish and Wildlife Service | Public domain |
+| `sounds/swan.ogg` | [Black Swan call (Cygnus atratus).ogg](https://commons.wikimedia.org/wiki/File:Black_Swan_call_%28Cygnus_atratus%29.ogg) | Marc Anderson | CC BY 4.0 |
+| `sounds/tiger.ogg` | [439280 schots angry-tiger.wav](https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav) | schots | CC0 |
+| `sounds/toad.ogg` | [Erdkröte Paarungsruf.OGG](https://commons.wikimedia.org/wiki/File:Erdkr%C3%B6te_Paarungsruf.OGG) | Rabe19 | Public domain |
 | `sounds/turkey_bird.ogg` | [Gobbler.ogg](https://commons.wikimedia.org/wiki/File%3AGobbler.ogg) | bod | Public domain |
+| `sounds/walrus.ogg` | [Walrus sound effect.wav](https://commons.wikimedia.org/wiki/File:Walrus_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/whale.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | U.S. Fish and Wildlife Service | Public domain |
 
@@ -781,6 +1105,32 @@ Trimmed, cleaned of silence, normalized and re-encoded (mono Ogg Vorbis).
 | `sounds/horse.ogg` | [Horse Whinny, Close, A.wav](https://freesound.org/s/419231/) | InspectorJ | CC BY 4.0 |
 | `sounds/rooster.ogg` | [Rooster - Cocorico](https://freesound.org/s/784317/) | Vrymaa | CC0 |
 | `sounds/sheep.ogg` | [Ewe baa](https://freesound.org/s/677221/) | satoristudios3 | CC0 |
+
+## BrainRot's house (cat, dog, claw machine, garage, pinball)
+
+<!-- app: group=sounds section=house dir=raw changes=audio -->
+
+Real recordings from [Freesound](https://freesound.org/) (via [FSD50K](https://zenodo.org/record/4060432), each clip kept
+under its own licence) and [Impact Sounds](https://kenney.nl/assets/impact-sounds) by Kenney (CC0), picked and listened to
+one by one with the app's owner before being added; `sfx_hs_cat_meow.ogg` / `sfx_hs_dog_bark.ogg` reuse the app's existing
+cat and dog recordings (see "Animal sounds", above). The garage motor and the claw's motor are the app's own power-tool loop
+(`sfx_gt_mini_loop.ogg`, see "Garden tool sounds"), slowed down. Rendered by `scripts/make_house_sounds.py`.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_hs_cat_hello.ogg` | [catwhirr.wav](https://freesound.org/s/415107/) | steffcaffrey | CC0 |
+| `sfx_hs_cat_hello_2.ogg` | [Cat Happy Purr/Twit3.wav](https://freesound.org/s/262308/) | steffcaffrey | CC0 |
+| `sfx_hs_cat_purr.ogg` | [CatPurr.wav](https://freesound.org/s/401825/) | jochen1988 | CC0 |
+| `sfx_hs_cat_purr_2.ogg` | [Mozza the cat (purring close mic.)](https://freesound.org/s/182854/) | pitchtwit | CC0 |
+| `sfx_hs_cat_purr_3.ogg` | [Echo Purring.m4a](https://freesound.org/s/427081/) | SelsRoyalNavy | CC0 |
+| `sfx_hs_dog_pant.ogg`, `sfx_hs_dog_pant_2.ogg` | [Dog Retreiver fast panting play grunt 15.wav](https://freesound.org/s/221496/) | AGFX | CC0 |
+| `sfx_hs_dog_sniff.ogg` | [Dog Sniffing (Near Distance)](https://freesound.org/s/331449/) | ralphwhitehead | CC0 |
+| `sfx_hs_pin_plunger.ogg` | [Door handle spring](https://freesound.org/s/257052/) | Jagadamba | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `sfx_hs_pin_bell_2.ogg` | [Bell Ding](https://freesound.org/s/411749/) | Natty23 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `sfx_hs_cat_meow.ogg`, `sfx_hs_cat_meow_small.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
+| `sfx_hs_dog_bark.ogg`, `sfx_hs_dog_bark_2.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
+| `sfx_hs_claw_motor.ogg`, `sfx_hs_garage_door.ogg` | Original recording (`sfx_gt_mini_loop.ogg`, a power tool), slowed (`scripts/make_house_sounds.py`) | — | repository licence |
+| `sfx_hs_claw_grab.ogg`, `sfx_hs_claw_drop.ogg`, `sfx_hs_pin_flipper.ogg`, `sfx_hs_pin_bumper.ogg`, `sfx_hs_pin_target.ogg`, `sfx_hs_pin_bell.ogg`, `sfx_hs_pin_ball_out.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
 
 ## MPC kits (hip-hop / electro)
 

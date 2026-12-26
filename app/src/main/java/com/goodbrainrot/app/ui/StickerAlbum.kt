@@ -56,12 +56,13 @@ private val DINO_STICKERS = keys(
 )
 private val CRY_STICKERS = keys("cat dog duck pig frog lion elephant monkey bear wolf owl snake")
 private const val FLOWER_STICKERS = 12
+private const val TREE_STICKERS = 12
 private const val FLAG_STICKERS = 16
 private const val JOB_STICKERS = 12
 /** Une page de surprises de Vroum n'en porte jamais plus. */
 private const val PER_PAGE = 20
 
-private val IMAGE_QUIZZES = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER)
+private val IMAGE_QUIZZES = listOf(QuizType.IMG_ANIMAL, QuizType.IMG_VEHICLE, QuizType.IMG_DINO, QuizType.IMG_FLOWER, QuizType.IMG_TREE)
 
 private val TINTS = listOf(
     Color(0xFFFFC9D4), Color(0xFFFFDAB0), Color(0xFFFFEE9E), Color(0xFFBFEFCD), Color(0xFFB9EAE8), Color(0xFFC3DBFF), Color(0xFFDCCBFA)
@@ -91,6 +92,7 @@ private fun stickerIds(context: Context, type: QuizType): List<String> = when (t
     QuizType.IMG_VEHICLE -> VEHICLE_ART.keys.toList()
     QuizType.IMG_DINO -> DINO_STICKERS
     QuizType.IMG_FLOWER -> buildPool(context, type).take(FLOWER_STICKERS).map { it.id }
+    QuizType.IMG_TREE -> buildPool(context, type).take(TREE_STICKERS).map { it.id }
     QuizType.SOUND -> buildPool(context, type).map { it.id }.toSet().let { pool -> CRY_STICKERS.filter { it in pool } }
     QuizType.MAMA -> MamaPairs.playable(context)
     QuizType.FLAG -> buildPool(context, type).take(FLAG_STICKERS).map { it.id }
@@ -130,6 +132,7 @@ internal val QUIZ_PAGES = listOf(
     QuizPageDef(QuizType.IMG_VEHICLE, Routes.QUIZ_IMG_VEHICLE, R.string.activity_vehicles, R.drawable.ic_car),
     QuizPageDef(QuizType.IMG_DINO, Routes.QUIZ_IMG_DINO, R.string.album_dinos, R.drawable.ic_dino),
     QuizPageDef(QuizType.IMG_FLOWER, Routes.QUIZ_IMG_FLOWER, R.string.album_flowers, 0),
+    QuizPageDef(QuizType.IMG_TREE, Routes.QUIZ_IMG_TREE, R.string.album_trees, 0),
     QuizPageDef(QuizType.LETTER, Routes.QUIZ_LETTER, R.string.album_letters, R.drawable.ic_hub_guess),
     QuizPageDef(QuizType.NUMBER, Routes.QUIZ_NUMBER, R.string.album_numbers, R.drawable.ic_numbers),
     QuizPageDef(QuizType.COUNT, Routes.QUIZ_COUNT, R.string.activity_count, 0),

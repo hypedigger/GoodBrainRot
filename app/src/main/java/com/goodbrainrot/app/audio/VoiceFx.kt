@@ -8,7 +8,7 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Prépare une phrase à répéter : la voix de l'enfant, telle quelle. Rien ne la transforme ; on enlève seulement ce qui gêne
+ * Prépare une phrase à répéter : la voix de l'enfant, telle quelle, sauf s'il a choisi un déguisement ([VoiceMask]). On enlève ce qui gêne
  * (le grondement de la pièce, les silences du début et de la fin, le souffle entre deux mots) et on ramène la force à celle des
  * voix de l'appli, d'un seul geste pour toute la phrase. Un limiteur empêche tout pic : un cri ne ressort pas en cri.
  * Kotlin pur, sans Android : les tests l'écoutent.
@@ -24,9 +24,10 @@ internal object VoiceFx {
     /** Un murmure est relevé, mais pas au point d'entendre le souffle du micro. */
     private const val MOST = 10f
 
-    /** [mic] faux : un son de l'appli, déjà propre ; seule sa force est réglée. */
-    fun speak(input: FloatArray, rate: Int, mic: Boolean = true): Line {
-        val x = if (mic) trim(calm(rumble(input.copyOf(), rate), rate), rate) else input.copyOf()
+    /** [mic] faux : un son de l'appli, déjà propre. [mask] : le déguisement, appliqué sur la voix nettoyée, avant de régler sa force. */
+    fun speak(input: FloatArray, rate: Int, mic: Boolean = true, mask: VoiceMask = VoiceMask.PLAIN): Line {
+        val said = if (mic) trim(calm(rumble(input.copyOf(), rate), rate), rate) else input.copyOf()
+        val x = if (mask == VoiceMask.PLAIN) said else mask.apply(said, rate).also { said.fill(0f) }
         val g = min(LOUDNESS / max(loudness(x, rate), 1e-5f), MOST); for (i in x.indices) x[i] *= g
         limit(x, rate); fade(x, rate)
         val lips = VoiceShape(rate, 1); for (s in x) lips.add(s)

@@ -14,10 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,22 +24,28 @@ import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.audio.BrainRotSfx
+import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
+import com.goodbrainrot.app.ui.ZombieState
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.party.rememberPartyDay
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import kotlin.random.Random
+
+/** Tapes de suite pour changer BrainRot en zombie, et pour la guérir. */
+private const val ZOMBIE_TAPS = 7
 
 /** Bonjour déjà dit depuis l'ouverture de l'appli : ensuite, elle se contente d'un signe. */
 internal var greeted = false
@@ -106,8 +111,9 @@ internal fun MascotMoods(m: Mascot, talks: Boolean) {
 /**
  * La mascotte de l'accueil : elle accueille l'enfant d'un signe (et d'un mot à l'ouverture de l'appli), suit son doigt,
  * réagit quand on la touche, et s'occupe toute seule le reste du temps. [quiet] : une fenêtre est ouverte, elle attend.
- * La toucher ouvre sa garde-robe ([onDress]), le temps d'un petit saut ; la chatouiller la fait rire. Le cintre à côté d'elle le
- * dit, avec une pastille quand un costume gagné attend.
+ * La toucher la presse comme une balle, de plus en plus aigu ; [ZOMBIE_TAPS] tapes de suite la changent en zombie, puis chaque tape
+ * fait un bruit, et autant de tapes la guérissent. La frotter la fait rire. Le bouton au cintre, à côté d'elle, ouvre sa garde-robe
+ * ([onDress]), avec une pastille quand un costume l'attend.
  */
 @Composable
 internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier, onDress: () -> Unit) {
@@ -126,22 +132,26 @@ internal fun HomeMascot(size: Dp, quiet: Boolean, modifier: Modifier = Modifier,
     }
     if (!quiet) MascotMoods(m, talks = true)
     val fresh = remember(profile, stats, change) { Wardrobe.fresh().isNotEmpty() }
-    val scope = rememberCoroutineScope(); var leaving by remember { mutableStateOf(false) }
+    val zombie by ZombieState.active
+    LaunchedEffect(zombie) { m.undead = zombie }
+    var taps by remember { mutableIntStateOf(0) }; var tapAt by remember { mutableLongStateOf(0L) }
     Box(modifier) {
-    MascotStage(m, size) { tickled ->
+    MascotStage(m, size, onPress = {
         val now = System.currentTimeMillis()
-        if (!tickled) {
-            if (leaving) return@MascotStage
-            leaving = true; BrainRotSfx.squeeze(1); m.act(Mascot.Act.HOP)
-            scope.launch { delay(420); leaving = false; onDress() }
-            return@MascotStage
+        taps = if (now - tapAt < 2_500L) taps + 1 else 1; tapAt = now
+        when {
+            taps >= ZOMBIE_TAPS -> { taps = 0; Tts.stop(); if (zombie) SoundEngine.playVictory() else BrainRotSfx.zombify(); ZombieState.active.value = !zombie }
+            zombie -> { BrainRotSfx.fart(); if (taps % 3 == 0) m.act(Mascot.Act.HOP) }
+            else -> { BrainRotSfx.squeeze(taps); if (taps == 1) m.act(Mascot.Act.HOP) }
         }
-        // un mot de temps en temps ; entre deux, le petit bruit de cerveau pressé
-        if (now - spoke > 5_000L && m.say(context, MascotLines.TOUCH)) spoke = now
+    }) { tickled ->
+        // un mot de temps en temps, quand le doigt la frotte
+        val now = System.currentTimeMillis()
+        if (tickled && !zombie && now - spoke > 5_000L && m.say(context, MascotLines.TOUCH)) spoke = now
     }
         // à côté d'elle, jamais dessus : la vue 3D passe devant tout le reste
-        val d = maxOf(size * 0.30f, 26.dp)
-        Box(Modifier.align(Alignment.TopEnd).offset(d * 0.72f, -d * 0.30f)) {
+        val d = maxOf(size * 0.32f, 44.dp); val dress = stringResource(R.string.wardrobe_open)
+        Box(Modifier.align(Alignment.TopEnd).offset(d * 0.72f, -d * 0.30f).semantics { contentDescription = dress }.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { BrainRotSfx.squeeze(1); onDress() }) {
             Canvas(Modifier.size(d)) { drawCircle(androidx.compose.ui.graphics.Color(0xF2FFFFFF)); inset(this.size.width * 0.17f) { hanger(QuizInk) } }
             if (fresh) Canvas(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(15.dp)) { newDot() }
         }

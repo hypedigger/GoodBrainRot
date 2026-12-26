@@ -122,7 +122,7 @@ class QuizRulesTest {
 
     @Test
     fun every_look_alike_exists_in_the_catalogue() {
-        val keys = listOf("animals", "vehicles", "dinos", "flowers").flatMap { f ->
+        val keys = listOf("animals", "vehicles", "dinos", "flowers", "trees").flatMap { f ->
             Regex("\"key\"\\s*:\\s*\"(\\w+)\"").findAll(File("src/main/assets/content/$f.json").readText()).map { it.groupValues[1] }
         }.toSet()
         assertTrue(keys.size > 250)
@@ -135,7 +135,7 @@ class QuizRulesTest {
     /** Deux fichiers pour une même clé : l'appli en tirerait un au hasard (une ancienne photo pourrait ressortir). */
     @Test
     fun one_picture_per_word() {
-        for (folder in listOf("animals", "vehicles", "dinos", "flowers", "babies", "jobs", "flags")) {
+        for (folder in listOf("animals", "vehicles", "dinos", "flowers", "trees", "babies", "jobs", "flags")) {
             val names = File("src/main/assets/$folder").list()!!.map { it.substringBeforeLast('.') }
             assertEquals(folder, emptyList<String>(), names.groupBy { it }.filter { it.value.size > 1 }.keys.toList())
         }

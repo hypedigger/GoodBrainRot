@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.toy
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLContext
@@ -40,7 +41,7 @@ internal class ToyView(ctx: Context, val scene: ToyScene) : PacedGlView(ctx) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
         val px = w.toFloat() * h
-        val s = if (px > MAX_PX) sqrt(MAX_PX / px) else 1f
+        val most = Quality.pixels(MAX_PX); val s = if (px > most) sqrt(most / px) else 1f
         holder.setFixedSize(max(1, (w * s).toInt()), max(1, (h * s).toInt()))
     }
     private companion object { const val MAX_PX = 1_700_000f }
@@ -416,20 +417,20 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
     private val extraItem by lazy { Item() }
 
     // ---- finesse : si le téléphone ne tient pas la cadence, l'image est calculée un peu plus petite, puis agrandie
-    private var sharp = known[tag] ?: 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
+    private var sharp = if (Quality.auto) known[tag] ?: 1f else 1f; private var sum = 0f; private var cnt = 0; private var late = 0; private var reports = 0; private var calm = 0; private var retries = 0
     private var before = 0f; private var wait = 0
     /** Allège la scène d'un cran ; faux s'il ne reste rien à céder avant la finesse de l'image. */
     protected open fun lighten() = false
     /** Rend un cran après un long moment sans retard ; faux s'il n'y a rien à rendre. */
     protected open fun enrich() = false
     private fun pace(ms: Float) {
-        if (frames < 60 || busy || ms > 250f || FramePacer.calm) { sum = 0f; cnt = 0; late = 0; return }
+        if (frames < 60 || busy || ms > 250f || FramePacer.calm || Quality.fine) { sum = 0f; cnt = 0; late = 0; return }
         sum += ms; cnt++; if (ms > 25f) late++
         if (cnt < 90) return
         val mean = sum / cnt; if (reports++ < 40) Log.i(tag, "pace: mean %.1f ms, %d of %d late, %dx%d".format(java.util.Locale.ROOT, mean, late, cnt, bw, bh))
         if (brisk && before > 0f) {
             // une image moins fine n'a rien arrangé (le retard venait d'ailleurs) : on rend la finesse, et on n'y revient pas de sitôt
-            if (mean > before * 0.94f) { sharp = min(1f, sharp / 0.86f); wait = 12 } else known[tag] = sharp
+            if (mean > before * 0.94f) { sharp = min(1f, sharp / 0.86f); wait = 12 } else if (Quality.auto) known[tag] = sharp
             before = 0f
         }
         // d'abord ce qui se voit le moins (couches de poils, poussières) : la finesse de l'image ne cède qu'ensuite
@@ -438,7 +439,7 @@ internal abstract class ToyScene(private val tag: String) : GLSurfaceView.Render
         else if (brisk && (mean > 18.4f || late > 6) && sharp > 0.66f) { before = mean; sharp *= 0.86f; calm = 0 }
         else if (!brisk && mean > 24f && sharp > 0.56f) { sharp *= 0.86f; calm = 0 }
         // une gêne passagère (une autre appli, un téléchargement) ne condamne pas toute la visite : on réessaie, trois fois
-        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++; if (brisk) known[tag] = sharp }
+        else if (mean < 17.4f && sharp < 1f && retries < 3 && ++calm >= 6) { sharp = min(1f, sharp / 0.86f); calm = 0; retries++; if (brisk && Quality.auto) known[tag] = sharp }
         else if (brisk && mean < 17.4f && sharp >= 1f && retries < 3 && ++calm >= 8 && enrich()) { calm = 0; retries++ }
         sum = 0f; cnt = 0; late = 0
     }

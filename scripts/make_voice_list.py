@@ -313,7 +313,7 @@ def build():
     assert len(count_res) >= 20 and len(baby_res) >= 10 and len(cheer_res) == 3, (len(count_res), len(baby_res), cheer_res)
 
     content = {}
-    for cat in ("animals", "vehicles", "dinos", "flowers"):
+    for cat in ("animals", "vehicles", "dinos", "flowers", "trees"):
         content[cat] = json.loads((ASSETS / "content" / f"{cat}.json").read_text(encoding="utf-8"))
     flags = json.loads((ASSETS / "content" / "flags.json").read_text(encoding="utf-8"))
     letters = alphabets()
@@ -324,13 +324,6 @@ def build():
     maths_res = sorted(set(maths_res) - maths_shown)
     assert len(maths_res) == 12, maths_res
     times = load_array("maths_times")
-
-    # « Balai volant » : les calculs que le vol peut poser (BroomSums, dans BroomAsk.kt)
-    broom = (SRC / "ui" / "broom" / "BroomAsk.kt").read_text(encoding="utf-8")
-    broom_sums = {}
-    for r, name in (("broom_say_plus", "PLUS"), ("broom_say_minus", "MINUS"), ("broom_say_hole", "HOLE")):
-        broom_sums[r] = [tuple(map(int, re.split(r"[-+=]", x))) for x in re.search(rf'const val {name} = "([^"]+)"', broom)[1].split()]
-    assert [len(v) for v in broom_sums.values()] == [28, 20, 12], broom_sums
 
     entries = {}
 
@@ -386,7 +379,7 @@ def build():
             add(lang, "soft", "digit", str(n), say=word.capitalize() + ".", source="count")
         for r in sorted(k for k in s if k.startswith(("ball_w_", "hole_w_"))):   # « Roulacolle », « Le trou gourmand » : le nom de chaque objet ramassé
             add(lang, "soft", "name", s[r], source=r)
-        for r in ("wing_how", "wing_fire", "wing_door", "wing_cage", "wing_free", "wing_beacon"):   # « Le vol du dragon » : les consignes
+        for r in ("wing_how", "wing_fire", "wing_cage", "wing_free", "wing_beacon"):   # « Le vol du dragon » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("marble_help_build", "marble_help_puzzle", "marble_help_notes", "marble_retry"):   # « La machine à billes » : les consignes
             add(lang, "soft", "prompt", s[r], source=r)
@@ -394,6 +387,7 @@ def build():
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith("mu_") and k not in ("mu_call", "mu_size", "mu_everyone")):   # « Le musée vivant » : chaque animal, sa taille, un secret par partie touchée
             add(lang, "soft", "name" if r.count("_") == 1 or r == "mu_polar_bear" else "prompt", s[r], source=r)
+        add(lang, "soft", "prompt", s["parrot_say_turn"], source="parrot_say_turn")     # le perroquet : « À toi ! »
         for r in sorted(k for k in s if k.startswith("house_w_")):       # la maison de BrainRot : le nom de chaque meuble
             add(lang, "soft", "name", s[r], source=r)
         # « Les Copains Boing » : les mots du match, et chaque pouvoir gagné ou renforcé
@@ -420,14 +414,10 @@ def build():
             add(lang, "soft", "name", s["space_" + r], source="space_" + r)
         for r in ["dino_watch"] + sorted(k for k in s if re.fullmatch(r"dino_[a-z]+_\d+", k)):   # « Un dinosaure à la maison » : les secrets
             add(lang, "soft", "prompt", s[r], source=r)
-        for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig"):
+        for r in ("dino_tri", "dino_dip", "dino_pup", "dino_cat", "dino_pen", "dino_tig", "dino_dra", "dino_ban"):
             add(lang, "soft", "name", s[r], source=r)
         for r in sorted(k for k in s if k.startswith(("hunt_say_", "hunt_name_"))):   # « Le chasseur de couleurs » : les demandes, les nuances
             add(lang, "soft", "prompt" if r.startswith("hunt_say_") else "name", s[r], source=r)
-        for r, listed in broom_sums.items():                                # « Balai volant » : les petits calculs des arches
-            for x, y in listed:
-                say = s[r].replace("%1$d", number_word(lang, x)).replace("%2$d", number_word(lang, y))
-                add(lang, "soft", "prompt", s[r].replace("%1$d", str(x)).replace("%2$d", str(y)), say=normalize(say[0].upper() + say[1:] if say[0] != "¿" else "¿" + say[1].upper() + say[2:]), source=f"{r}:{x},{y}")
         for r in sorted(k for k in s if k.startswith("body_say_")):         # « Le voyage dans le corps » : ce que fait chaque organe
             add(lang, "soft", "prompt", s[r], source=r)
         for r in ("mouth", "throat", "stomach", "intestine", "blood", "heart", "lungs", "brain"):

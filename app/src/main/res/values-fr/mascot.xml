@@ -33,15 +33,6 @@
     <string name="costume_graduate">Chapeau de savant</string>
     <string name="costume_astronaut">Scaphandre</string>
     <string name="costume_crown">Couronne d\'or</string>
-    <string name="costume_how_colors">Apprends 4 couleurs</string>
-    <string name="costume_how_flowers">Apprends 4 fleurs</string>
-    <string name="costume_how_songs">Joue 2 morceaux en entier</string>
-    <string name="costume_how_jobs">Apprends 4 métiers</string>
-    <string name="costume_how_numbers">Apprends 5 chiffres</string>
-    <string name="costume_how_animals">Apprends 6 animaux</string>
-    <string name="costume_how_dinos">Apprends 5 dinosaures</string>
-    <string name="costume_how_letters">Apprends 8 lettres</string>
-    <string name="costume_how_all">Apprends 50 choses dans tous les quiz</string>
     <string name="costume_how_crown">Gagne tous les autres costumes</string>
     <string name="mascot_say_evening1">Bonsoir ! J\'ai un peu sommeil.</string>
     <string name="mascot_say_wake">Oh ! Je rêvais !</string>

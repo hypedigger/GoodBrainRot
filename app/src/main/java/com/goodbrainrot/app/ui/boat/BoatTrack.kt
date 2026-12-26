@@ -36,50 +36,9 @@ internal object BoatTrack {
     /** Pas d'échantillonnage du tracé. */
     const val STEP = 0.5f
 
-    // sommets du polygone et rayon de l'arc qui arrondit chacun (x, z, rayon) — départ en (0, 0), cap +Z
-    private val CORNERS = floatArrayOf(
-        0f, 152f, 80f,                             // grande courbe à gauche
-        106f, 152f, 60f, 144f, 162f, 60f,          // passe des rochers (S si doux qu'une seule glissade le traverse)
-        206f, 162f, 34f,                           // angle droit de la falaise
-        206f, 112f, 45f, 184f, 68f, 50f, 192f, 20f, 60f,   // mangrove (ondulations)
-        192f, -40f, 26f, 140f, -40f, 26f,          // épingle autour de la langue de sable
-        140f, 72f, 33f, 74f, 72f, 33f,             // demi-tour à droite autour de l'île du phare
-        74f, -84f, 34f, 0f, -84f, 34f              // grande baie, retour au départ
-    )
-
     // --- rivages --------------------------------------------------------------
     const val BEACH = 0; const val REEF = 1; const val ROCK = 2; const val MANGROVE = 3; const val REEDS = 4; const val CLIFF = 5; const val SANDBAR = 6
 
-    /** Rivages : rive (-1 gauche, +1 droite), début et fin (m depuis le départ), genre, distance axe → ligne d'eau (m).
-     *  L'extérieur des virages est plus large : on peut y laisser filer une glissade. */
-    val SHORES = floatArrayOf(
-        // rive gauche
-        -1f, 0f, 34f, 0f, 14f,         // plage des palmiers
-        -1f, 34f, 62f, 6f, 14f,        // banc de sable
-        -1f, 62f, 206f, 0f, 14f,       // l'île longue : plage et palmeraie, intérieur de la grande courbe
-        -1f, 206f, 284f, 2f, 14f,      // passe des rochers
-        -1f, 284f, 352f, 0f, 13.5f,    // pointe de sable de l'angle droit
-        -1f, 352f, 478f, 3f, 14f,      // mangrove
-        -1f, 478f, 592f, 0f, 13f,      // langue de sable de l'épingle
-        -1f, 592f, 628f, 1f, 15f,      // haut-fond de corail
-        -1f, 628f, 742f, 0f, 18f,      // dunes et palmiers, extérieur du demi-tour
-        -1f, 742f, 818f, 2f, 14f,      // couloir de l'arche
-        -1f, 818f, 936f, 4f, 14f,      // roselière, intérieur de la grande baie
-        -1f, 936f, 958f, 6f, 14f,
-        -1f, 958f, 2000f, 0f, 14f,
-        // rive droite
-        1f, 0f, 44f, 0f, 14f,          // plage du ponton
-        1f, 44f, 206f, 1f, 18f,        // grand récif de corail, extérieur de la grande courbe
-        1f, 206f, 280f, 2f, 14f,       // passe des rochers
-        1f, 280f, 358f, 5f, 18f,       // falaise verte, extérieur de l'angle droit
-        1f, 358f, 462f, 3f, 14f,       // mangrove
-        1f, 462f, 484f, 6f, 15f,
-        1f, 484f, 594f, 5f, 18f,       // falaise ocre, extérieur de l'épingle
-        1f, 594f, 640f, 1f, 15f,       // haut-fond de corail
-        1f, 640f, 744f, 2f, 13.5f,     // rochers de l'île du phare
-        1f, 744f, 818f, 2f, 14f,       // couloir de l'arche
-        1f, 818f, 2000f, 0f, 17f       // village de la grande baie
-    )
     // profil de chaque genre : largeur et profondeur du haut-fond, crête du rivage, hauteur et largeur de la terre, roche, corail, vase
     private const val NP = 9
     private val PROFILE = floatArrayOf(
@@ -91,9 +50,6 @@ internal object BoatTrack {
         1.4f, 1.20f, 0.50f, 5.0f, 17f, 0.75f, 0f, 0f,       // falaise
         6.0f, 0.55f, 0.80f, 0.75f, 5f, 0f, 0f, 0f           // banc de sable nu
     )
-    /** Position de l'arche naturelle (m depuis le départ). */
-    const val ARCH_M = 783f
-
     /** Par rive (0 gauche, 1 droite) : genre, distance axe → ligne d'eau et largeur du haut-fond, à chaque échantillon. */
     lateinit var kind: Array<IntArray>; private set
     lateinit var edge: Array<FloatArray>; private set
@@ -125,34 +81,24 @@ internal object BoatTrack {
     lateinit var coralMap: FloatArray; private set
     lateinit var mudMap: FloatArray; private set
 
-    /** Îles en plus des rivages : x, z, rayon, hauteur (la première porte le phare). */
-    val ISLANDS = floatArrayOf(
-        107f, 39f, 15f, 3.4f,      // île du phare, au cœur du demi-tour
-        100f, 114f, 17f, 4.6f,
-        38f, 42f, 16f, 4.0f,
-        36f, -24f, 13f, 3.0f,
-        -50f, 70f, 22f, 5.0f,
-        -46f, -45f, 14f, 3.2f,
-        254f, 78f, 20f, 4.6f,
-        250f, -20f, 13f, 3.0f,
-        110f, 222f, 24f, 6.0f,
-        22f, 212f, 15f, 3.4f,
-        262f, 206f, 18f, 4.2f,
-        60f, -156f, 22f, 4.6f,
-        164f, -104f, 15f, 3.6f
-    )
+    /** Circuit en place : son tracé, ses rivages, ses îles et sa lumière. */
+    @Volatile var course: BoatCourse = BoatCourses.LAGOON; private set
+    @Volatile private var built: BoatCourse? = null
+    private val CORNERS get() = course.corners
+    val SHORES get() = course.shores
+    /** Îles en plus des rivages : x, z, rayon, hauteur (au lagon, la première porte le phare). */
+    val ISLANDS get() = course.islands
 
-    @Volatile private var built = false
-
-    /** Construit le tracé et la carte du relief (une seule fois, ~100 ms). */
-    @Synchronized fun ensure() {
-        if (built) return
+    /** Construit le tracé et la carte du relief de [c] (~100 ms) ; rien à faire si ce circuit est déjà en place. */
+    @Synchronized fun ensure(c: BoatCourse = course) {
+        if (built === c) return
+        course = c
         val t0 = System.nanoTime()
         buildPath()
         buildShores()
         buildMap()
-        built = true
-        android.util.Log.i("BoatGl", "track: ${(System.nanoTime() - t0) / 1000000} ms, $n samples, ${length.toInt()} m")
+        built = c
+        android.util.Log.i("BoatGl", "track ${c.id}: ${(System.nanoTime() - t0) / 1000000} ms, $n samples, ${length.toInt()} m")
     }
 
     private fun buildPath() {

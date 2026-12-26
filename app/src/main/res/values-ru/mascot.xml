@@ -33,15 +33,6 @@
     <string name="costume_graduate">Шапочка учёного</string>
     <string name="costume_astronaut">Скафандр</string>
     <string name="costume_crown">Золотая корона</string>
-    <string name="costume_how_colors">Выучи 4 цвета</string>
-    <string name="costume_how_flowers">Выучи 4 цветка</string>
-    <string name="costume_how_songs">Сыграй 2 мелодии до конца</string>
-    <string name="costume_how_jobs">Выучи 4 профессии</string>
-    <string name="costume_how_numbers">Выучи 5 цифр</string>
-    <string name="costume_how_animals">Выучи 6 животных</string>
-    <string name="costume_how_dinos">Выучи 5 динозавров</string>
-    <string name="costume_how_letters">Выучи 8 букв</string>
-    <string name="costume_how_all">Выучи 50 слов во всех викторинах</string>
     <string name="costume_how_crown">Получи все остальные костюмы</string>
     <string name="mascot_say_evening1">Добрый вечер! Мне хочется спать.</string>
     <string name="mascot_say_wake">Ой! Мне снился сон!</string>

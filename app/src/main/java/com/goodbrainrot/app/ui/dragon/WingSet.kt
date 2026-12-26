@@ -98,27 +98,14 @@ internal class WingSet {
     companion object { val WHITE = floatArrayOf(1f, 1f, 1f); val FIRE = floatArrayOf(1f, 0.55f, 0.20f); val GOLDEN = floatArrayOf(1f, 0.74f, 0.34f); val COOL = floatArrayOf(0.45f, 0.85f, 1f) }
 }
 
-/** Les petites images toujours tournées vers la caméra : lueurs, fumées, étincelles, flammes, perles de lumière, signes. */
+/** Les petites images toujours tournées vers la caméra : lueurs, fumées, étincelles, flammes, perles de lumière. */
 internal class Sprites(val cap: Int) {
     val a = FloatArray(cap * N); var n = 0
-    companion object { const val N = 12; const val GLOW = 0f; const val SMOKE = 1f; const val SPARK = 2f; const val LEAF = 3f; const val DOT = 4f; const val FLAME = 5f; const val PEARL = 6f; const val RUNE = 7f; const val HALO = 8f; const val STAR = 9f; const val BOLT = 10f; const val FAN = 11f }
+    companion object { const val N = 12; const val GLOW = 0f; const val SMOKE = 1f; const val SPARK = 2f; const val LEAF = 3f; const val DOT = 4f; const val FLAME = 5f; const val PEARL = 6f; const val HALO = 8f; const val STAR = 9f; const val BOLT = 10f; const val FAN = 11f }
     fun clear() { n = 0 }
     /** Couleur déjà développée ; [alpha] 0 : pure lumière, 1 : couvre ce qui est derrière. */
     fun add(x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float, k: Float, alpha: Float, kind: Float, rot: Float = 0f, extra: Float = 0f) {
         if (n >= cap || k <= 0.004f) return; val o = n++ * N; a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = size; a[o + 4] = r * k; a[o + 5] = g * k; a[o + 6] = b * k; a[o + 7] = alpha * min(1f, k); a[o + 8] = rot; a[o + 9] = kind; a[o + 10] = extra; a[o + 11] = 1f
     }
     fun stretch(k: Float) { if (n > 0) a[(n - 1) * N + 11] = k }
-}
-
-/** Les signes gravés dans les portes : chiffres et lettres (les cyrilliques dessinées comme les latines partagent leur case). */
-internal object WingRunes {
-    const val ALL = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZБГДЖЗИЛПУФЦЧШЭЮЯ"
-    fun cell(c: Char): Int { val k = "АВЕКМНОРСТУХ".indexOf(c); return ALL.indexOf(if (k >= 0) "ABEKMHOPCTYX"[k] else c).coerceAtLeast(0) }
-    /** D'un dessin plein (0 ou 255) à une carte de distance : 0,5 au bord, puis un halo. */
-    fun halo(a: ByteArray): ByteArray {
-        val n = 512; val o = ByteArray(n * n); val r = 11
-        Land.rows(n) { y -> for (x in 0 until n) { val v = a[y * n + x].toInt() and 255; val cx = x / 64; val cy = y / 64; val inside = v >= 128; var best = (r * r).toFloat(); for (dy in -r..r) for (dx in -r..r) { val q = dx * dx + dy * dy; if (q >= best) continue; val u = x + dx; val w = y + dy; if (u < cx * 64 || w < cy * 64 || u >= cx * 64 + 64 || w >= cy * 64 + 64) continue; if (((a[w * n + u].toInt() and 255) >= 128) != inside) best = q.toFloat() }
-            val d = sqrt(best) - 0.5f; val k = if (inside) 0.5f + d / 14f + (v - 191) / 1400f else 0.5f - d / (2f * r - 1f); o[y * n + x] = (sat(k) * 255f).toInt().toByte() } }
-        return o
-    }
 }

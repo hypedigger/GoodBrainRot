@@ -127,6 +127,7 @@ object Sfx {
         // (« clé », « clé_2 », « clé_3 »… tirées au hasard par GardenSfx) ; gz_swish, gz_tchak et gz_nuke viennent
         // d'enregistrements réels (scripts/make_garden_tool_sfx.py, voir le bloc OUTILS)
         "gz_swish" to R.raw.sfx_gz_swish, "gz_swish_2" to R.raw.sfx_gz_swish_2, "gz_swish_3" to R.raw.sfx_gz_swish_3, "gz_swish_4" to R.raw.sfx_gz_swish_4, "gz_swish_5" to R.raw.sfx_gz_swish_5,
+        "sp_liftoff" to R.raw.sfx_sp_liftoff,
         "gz_launch" to R.raw.sfx_gz_launch, "gz_launch_2" to R.raw.sfx_gz_launch_2, "gz_launch_3" to R.raw.sfx_gz_launch_3, "gz_launch_4" to R.raw.sfx_gz_launch_4,
         "gz_splat" to R.raw.sfx_gz_splat, "gz_splat_2" to R.raw.sfx_gz_splat_2, "gz_splat_3" to R.raw.sfx_gz_splat_3, "gz_splat_4" to R.raw.sfx_gz_splat_4, "gz_splat_5" to R.raw.sfx_gz_splat_5,
         "gz_bamboo" to R.raw.sfx_gz_bamboo, "gz_bamboo_2" to R.raw.sfx_gz_bamboo_2, "gz_bamboo_3" to R.raw.sfx_gz_bamboo_3, "gz_bamboo_4" to R.raw.sfx_gz_bamboo_4,
@@ -156,6 +157,38 @@ object Sfx {
         "gz_tick" to R.raw.sfx_gz_tick,
         "gz_coin" to R.raw.sfx_gz_coin,
         "gz_buy" to R.raw.sfx_gz_buy,
+        // « Mine de rien » : outils, roche, wagonnet, trouvailles (scripts/make_mine_sounds.py), voir MineSounds ; ce qui sert dès la première roche en tête
+        "mi_soft_1" to R.raw.sfx_mi_soft_1, "mi_soft_2" to R.raw.sfx_mi_soft_2, "mi_soft_3" to R.raw.sfx_mi_soft_3, "mi_hard_1" to R.raw.sfx_mi_hard_1, "mi_hard_2" to R.raw.sfx_mi_hard_2,
+        "mi_tool_0" to R.raw.sfx_mi_tool_0, "mi_tool_1" to R.raw.sfx_mi_tool_1, "mi_cart_1" to R.raw.sfx_mi_cart_1, "mi_cart_2" to R.raw.sfx_mi_cart_2, "mi_cart_3" to R.raw.sfx_mi_cart_3,
+        "mi_crystal_1" to R.raw.sfx_mi_crystal_1, "mi_crystal_2" to R.raw.sfx_mi_crystal_2, "mi_nugget" to R.raw.sfx_mi_nugget, "mi_chest" to R.raw.sfx_mi_chest, "mi_found" to R.raw.sfx_mi_found,
+        "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_open" to R.raw.sfx_mi_open, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
+        "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
+        "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
+        // Badaboum Pastèque : sa banque à lui (scripts/make_sling_sounds.py), voir SlingMix ; dans l'ordre où l'enfant les entend
+        "sl_tap" to R.raw.sfx_sl_tap, "sl_wood_1" to R.raw.sfx_sl_wood_1, "sl_wood_2" to R.raw.sfx_sl_wood_2, "sl_wood_3" to R.raw.sfx_sl_wood_3, "sl_wood_4" to R.raw.sfx_sl_wood_4,
+        "sl_wood_5" to R.raw.sfx_sl_wood_5, "sl_wood_6" to R.raw.sfx_sl_wood_6, "sl_beam_1" to R.raw.sfx_sl_beam_1, "sl_beam_2" to R.raw.sfx_sl_beam_2, "sl_beam_3" to R.raw.sfx_sl_beam_3,
+        "sl_beam_4" to R.raw.sfx_sl_beam_4, "sl_beam_5" to R.raw.sfx_sl_beam_5, "sl_jelly_1" to R.raw.sfx_sl_jelly_1, "sl_jelly_2" to R.raw.sfx_sl_jelly_2, "sl_jelly_3" to R.raw.sfx_sl_jelly_3,
+        "sl_jelly_4" to R.raw.sfx_sl_jelly_4, "sl_jelly_5" to R.raw.sfx_sl_jelly_5, "sl_jelly_6" to R.raw.sfx_sl_jelly_6, "sl_ice_1" to R.raw.sfx_sl_ice_1, "sl_ice_2" to R.raw.sfx_sl_ice_2,
+        "sl_ice_3" to R.raw.sfx_sl_ice_3, "sl_ice_4" to R.raw.sfx_sl_ice_4, "sl_ice_5" to R.raw.sfx_sl_ice_5, "sl_ice_6" to R.raw.sfx_sl_ice_6, "sl_rub_1" to R.raw.sfx_sl_rub_1,
+        "sl_rub_2" to R.raw.sfx_sl_rub_2, "sl_rub_3" to R.raw.sfx_sl_rub_3, "sl_rub_4" to R.raw.sfx_sl_rub_4, "sl_rub_5" to R.raw.sfx_sl_rub_5, "sl_pull_1" to R.raw.sfx_sl_pull_1,
+        "sl_pull_2" to R.raw.sfx_sl_pull_2, "sl_pull_3" to R.raw.sfx_sl_pull_3, "sl_pull_4" to R.raw.sfx_sl_pull_4, "sl_pull_5" to R.raw.sfx_sl_pull_5, "sl_pull_6" to R.raw.sfx_sl_pull_6,
+        "sl_pull_7" to R.raw.sfx_sl_pull_7, "sl_pull_8" to R.raw.sfx_sl_pull_8, "sl_taut" to R.raw.sfx_sl_taut, "sl_slack" to R.raw.sfx_sl_slack, "sl_throw_1" to R.raw.sfx_sl_throw_1,
+        "sl_throw_2" to R.raw.sfx_sl_throw_2, "sl_throw_3" to R.raw.sfx_sl_throw_3, "sl_swoosh_1" to R.raw.sfx_sl_swoosh_1, "sl_swoosh_2" to R.raw.sfx_sl_swoosh_2, "sl_swoosh_3" to R.raw.sfx_sl_swoosh_3,
+        "sl_swoosh_4" to R.raw.sfx_sl_swoosh_4, "sl_air" to R.raw.sfx_sl_air, "sl_punch_1" to R.raw.sfx_sl_punch_1, "sl_punch_2" to R.raw.sfx_sl_punch_2, "sl_punch_3" to R.raw.sfx_sl_punch_3,
+        "sl_punch_4" to R.raw.sfx_sl_punch_4, "sl_thump_1" to R.raw.sfx_sl_thump_1, "sl_thump_2" to R.raw.sfx_sl_thump_2, "sl_thump_3" to R.raw.sfx_sl_thump_3, "sl_thump_4" to R.raw.sfx_sl_thump_4,
+        "sl_juice_1" to R.raw.sfx_sl_juice_1, "sl_juice_2" to R.raw.sfx_sl_juice_2, "sl_juice_3" to R.raw.sfx_sl_juice_3, "sl_juice_4" to R.raw.sfx_sl_juice_4, "sl_juice_5" to R.raw.sfx_sl_juice_5,
+        "sl_grass_1" to R.raw.sfx_sl_grass_1, "sl_grass_2" to R.raw.sfx_sl_grass_2, "sl_grass_3" to R.raw.sfx_sl_grass_3, "sl_sand_1" to R.raw.sfx_sl_sand_1, "sl_sand_2" to R.raw.sfx_sl_sand_2,
+        "sl_sand_3" to R.raw.sfx_sl_sand_3, "sl_snow_1" to R.raw.sfx_sl_snow_1, "sl_snow_2" to R.raw.sfx_sl_snow_2, "sl_snow_3" to R.raw.sfx_sl_snow_3, "sl_space_0" to R.raw.sfx_sl_space_0,
+        "sl_space_1" to R.raw.sfx_sl_space_1, "sl_space_2" to R.raw.sfx_sl_space_2, "sl_space_3" to R.raw.sfx_sl_space_3, "sl_rumble" to R.raw.sfx_sl_rumble, "sl_icefall" to R.raw.sfx_sl_icefall,
+        "sl_softfall" to R.raw.sfx_sl_softfall, "sl_split_1" to R.raw.sfx_sl_split_1, "sl_split_2" to R.raw.sfx_sl_split_2, "sl_split_3" to R.raw.sfx_sl_split_3, "sl_split_4" to R.raw.sfx_sl_split_4,
+        "sl_shatter_1" to R.raw.sfx_sl_shatter_1, "sl_shatter_2" to R.raw.sfx_sl_shatter_2, "sl_shatter_3" to R.raw.sfx_sl_shatter_3, "sl_shatter_4" to R.raw.sfx_sl_shatter_4, "sl_shatter_5" to R.raw.sfx_sl_shatter_5,
+        "sl_pop_1" to R.raw.sfx_sl_pop_1, "sl_pop_2" to R.raw.sfx_sl_pop_2, "sl_pop_3" to R.raw.sfx_sl_pop_3, "sl_pop_4" to R.raw.sfx_sl_pop_4, "sl_pop_5" to R.raw.sfx_sl_pop_5,
+        "sl_lean_1" to R.raw.sfx_sl_lean_1, "sl_lean_2" to R.raw.sfx_sl_lean_2, "sl_lean_3" to R.raw.sfx_sl_lean_3, "sl_settle_1" to R.raw.sfx_sl_settle_1, "sl_settle_2" to R.raw.sfx_sl_settle_2,
+        "sl_settle_3" to R.raw.sfx_sl_settle_3, "sl_settle_4" to R.raw.sfx_sl_settle_4, "sl_dust_1" to R.raw.sfx_sl_dust_1, "sl_dust_2" to R.raw.sfx_sl_dust_2, "sl_icelean_1" to R.raw.sfx_sl_icelean_1,
+        "sl_icelean_2" to R.raw.sfx_sl_icelean_2, "sl_icesettle_1" to R.raw.sfx_sl_icesettle_1, "sl_icesettle_2" to R.raw.sfx_sl_icesettle_2, "sl_swell" to R.raw.sfx_sl_swell, "sl_win" to R.raw.sfx_sl_win,
+        "sl_amb_0" to R.raw.sfx_sl_amb_0, "sl_amb_1" to R.raw.sfx_sl_amb_1, "sl_amb_2" to R.raw.sfx_sl_amb_2, "sl_amb_3" to R.raw.sfx_sl_amb_3, "sl_grapes" to R.raw.sfx_sl_grapes,
+        "sl_bomb_1" to R.raw.sfx_sl_bomb_1, "sl_bomb_2" to R.raw.sfx_sl_bomb_2, "sl_drill" to R.raw.sfx_sl_drill, "sl_turn" to R.raw.sfx_sl_turn, "sl_bounce_1" to R.raw.sfx_sl_bounce_1,
+        "sl_bounce_2" to R.raw.sfx_sl_bounce_2, "sl_bounce_3" to R.raw.sfx_sl_bounce_3, "sl_whirl" to R.raw.sfx_sl_whirl,
         // Roulacolle : une matière, une note (scripts/make_ball_sounds.py), voir BallSounds
         "rl_big_1" to R.raw.sfx_rl_big_1, "rl_big_2" to R.raw.sfx_rl_big_2, "rl_big_3" to R.raw.sfx_rl_big_3, "rl_bounce_1" to R.raw.sfx_rl_bounce_1,
         "rl_bounce_2" to R.raw.sfx_rl_bounce_2, "rl_bounce_3" to R.raw.sfx_rl_bounce_3, "rl_drum" to R.raw.sfx_rl_drum, "rl_fruit_1" to R.raw.sfx_rl_fruit_1,
@@ -169,6 +202,18 @@ object Sfx {
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
+        // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un
+        // avec le propriétaire, scripts/make_house_sounds.py ; crédits dans CREDITS-ASSETS.md)
+        "hs_claw_motor" to R.raw.sfx_hs_claw_motor, "hs_claw_grab" to R.raw.sfx_hs_claw_grab, "hs_claw_drop" to R.raw.sfx_hs_claw_drop,
+        "hs_garage_door" to R.raw.sfx_hs_garage_door,
+        "hs_cat_meow" to R.raw.sfx_hs_cat_meow, "hs_cat_meow_small" to R.raw.sfx_hs_cat_meow_small,
+        "hs_cat_hello" to R.raw.sfx_hs_cat_hello, "hs_cat_hello_2" to R.raw.sfx_hs_cat_hello_2,
+        "hs_cat_purr" to R.raw.sfx_hs_cat_purr, "hs_cat_purr_2" to R.raw.sfx_hs_cat_purr_2, "hs_cat_purr_3" to R.raw.sfx_hs_cat_purr_3,
+        "hs_dog_bark" to R.raw.sfx_hs_dog_bark, "hs_dog_bark_2" to R.raw.sfx_hs_dog_bark_2,
+        "hs_dog_pant" to R.raw.sfx_hs_dog_pant, "hs_dog_pant_2" to R.raw.sfx_hs_dog_pant_2, "hs_dog_sniff" to R.raw.sfx_hs_dog_sniff,
+        "hs_pin_plunger" to R.raw.sfx_hs_pin_plunger, "hs_pin_flipper" to R.raw.sfx_hs_pin_flipper, "hs_pin_bumper" to R.raw.sfx_hs_pin_bumper,
+        "hs_pin_target" to R.raw.sfx_hs_pin_target, "hs_pin_bell" to R.raw.sfx_hs_pin_bell, "hs_pin_bell_2" to R.raw.sfx_hs_pin_bell_2,
+        "hs_pin_ball_out" to R.raw.sfx_hs_pin_ball_out,
     )
 
     fun init(context: Context) {
@@ -192,7 +237,7 @@ object Sfx {
         // Hors du fil principal : SoundPool.load() BLOQUE dès que sa file d'attente interne est pleine. Charger les
         // ~240 sons ici figeait l'écran de lancement jusqu'à ce que presque tous soient décodés.
         val app = context.applicationContext
-        synchronized(waiting) { waiting.addAll(RES.keys) }
+        synchronized(waiting) { waiting.addAll(if (com.goodbrainrot.app.ui.sling.SLING_SOUNDS_NEW) RES.keys else RES.keys.filter { !it.startsWith("sl_") }) }   // (banque de Badaboum Pastèque : pas encore en service)
         Thread({
             val began = System.nanoTime(); var gentle = 0
             while (true) {

@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.jelly
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -173,7 +174,7 @@ internal class JellyRenderer(private val world: JellyWorld, private val font: Ty
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
-        vw = max(1, width); vh = max(1, height); slowT = 0f; frames = 0
+        vw = max(1, width); vh = max(1, height); if (Quality.light) world.quality = 1; slowT = 0f; frames = 0
         if (failed) return
         // le décor est flou : 400 px de petit côté suffisent
         val k = min(1f, 400f / min(vw, vh)); rw = max(2, (vw * k).roundToInt()); rh = max(2, (vh * k).roundToInt())
@@ -190,7 +191,7 @@ internal class JellyRenderer(private val world: JellyWorld, private val font: Ty
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val raw = if (lastNs == 0L) 0f else (now - lastNs) / 1e9f; lastNs = now
         val dt = raw.coerceIn(0f, 0.034f)
-        if (++frames > 40 && raw < 0.2f && !FramePacer.calm) { slowT = if (raw > 0.022f) slowT + raw else max(0f, slowT - raw * 2f); if (slowT > 1.5f) { world.quality = 1; slowT = 0f } }
+        if (++frames > 40 && raw < 0.2f && !FramePacer.calm) { slowT = if (raw > 0.022f) slowT + raw else max(0f, slowT - raw * 2f); if (slowT > 1.5f && !Quality.fine) { world.quality = 1; slowT = 0f } }
         synchronized(world) {
             world.update(dt)
             draws.copyFrom(world.draws); under.copyFrom(world.under); over.copyFrom(world.over)
