@@ -6,7 +6,6 @@
     <string name="hole_place_farm">La granja del molino</string>
     <string name="hole_places">Lugares</string>
     <string name="hole_end">¡Todo ha vuelto!</string>
-    <string name="hole_eaten">Tragados: %1$d</string>
     <string name="hole_w_castle">Castillo</string>
     <string name="hole_w_lighthouse">Faro</string>
     <string name="hole_w_palm">Palmera</string>

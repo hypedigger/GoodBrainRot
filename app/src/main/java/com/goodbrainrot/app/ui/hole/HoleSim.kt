@@ -4,6 +4,7 @@ import com.goodbrainrot.app.ui.ball.BallEvent
 import com.goodbrainrot.app.ui.ball.BallObjects
 import com.goodbrainrot.app.ui.ball.PI_F
 import com.goodbrainrot.app.ui.ball.TWO_PI
+import com.goodbrainrot.app.ui.ball.ToyScore
 import com.goodbrainrot.app.ui.ball.mul
 import com.goodbrainrot.app.ui.ball.rot
 import kotlin.math.abs
@@ -24,7 +25,7 @@ import kotlin.random.Random
 // tombe en tournant (deux boîtes, le pied et le reste, contre le sol, le bord et la paroi). Un objet trop grand tangue et
 // reste là. Le trou grandit d'un coup, par paliers : on ne perd jamais rien, il n'y a pas de temps limite.
 // ===========================================================================
-internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: Int = 7) {
+internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: Int = 7, val race: Boolean = false) {
     companion object {
         /** Durée visée d'une partie (s) : l'élastique y ramène celui qui traîne et celui qui fonce. */
         const val PACE_T = 100f
@@ -39,8 +40,11 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         fun gravity(r: Float) = 12f * r.pow(0.68f)
         private const val SUB = 1f / 120f
         private const val RIM = 16
+        /** Au bout de combien de temps un monument renversé se remet debout (s) : d'ordinaire il tombe en moins de six. */
+        const val RESCUE = 12f
     }
     val o = town.objects()
+    val score = ToyScore(race)
     private val rnd = Random(seed)
     private val n = o.n
     /** Orientation (x, y, z, w) et mouvement de ce qui a bougé ; [mode] : posé, libre ou avalé. */
@@ -97,12 +101,15 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
     fun fit(i: Int) = HoleKinds.shapes[o.kind[i]].fit * o.scale[i]
     fun size(i: Int) = HoleKinds.ALL[o.kind[i]].size * o.scale[i]
     fun world(i: Int) = o.state[i] == BallObjects.WORLD && mode[i] != EATEN
+    /** Le milieu du corps [i], vu de dessus : c'est là qu'il faut aller le chercher quand il est renversé (son pied peut être à dix mètres). */
+    fun midX(i: Int) = o.x[i] + 0.8f * HoleKinds.shapes[o.kind[i]].h * o.scale[i] * (q[i * 4] * q[i * 4 + 1] - q[i * 4 + 3] * q[i * 4 + 2])
+    fun midZ(i: Int) = o.z[i] + 0.8f * HoleKinds.shapes[o.kind[i]].h * o.scale[i] * (q[i * 4 + 1] * q[i * 4 + 2] + q[i * 4 + 3] * q[i * 4])
 
     /** L'élastique : ce que vaut une bouchée selon l'avance ou le retard. */
-    private fun pace(): Float { val want = town.steps.size * min(1f, time / PACE_T); return exp(((want - level - fill) * 0.8f).coerceIn(-0.9f, 1.0f)) }
+    private fun pace(): Float { val want = town.steps.size * min(1f, time / PACE_T); return if (race) exp(((want - level - fill) * 0.55f).coerceIn(-0.45f, 0.75f)) else exp(((want - level - fill) * 0.8f).coerceIn(-0.9f, 1.0f)) }
 
     fun step(dt: Float) {
-        time += dt
+        time += dt; if (race) clock(dt)
         rush = max(0f, rush - dt); val w = if (level < town.steps.size - 1) 1f + 0.42f * min(1f, rush / 0.5f) else 1f; if (w != wide) { r *= w / wide; wide = w }
         drive(dt)
         rvV += ((r - rv) * 90f - rvV * 12f) * dt; rv += rvV * dt
@@ -114,10 +121,16 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         quests(dt)
         if (time - lastBite > 9f && level < town.steps.size) fill += dt * 0.025f
         if (fill >= 1f && level < town.steps.size) grow()
-        if (beacon && doneIn < 0f) beaconT += dt
+        if (beacon && doneIn < 0f) { beaconT += dt; rescue(dt) }
         if (doneIn >= 0f && !done) { doneIn -= dt; if (doneIn <= 0f) { done = true; emit(BallEvent.FINISH) } }
         val moving = hvx * hvx + hvz * hvz > 0.01f * r * r
         if (time - lastBite > 4.5f && moving || time - lastBite > 8f || beacon && doneIn < 0f) point(dt) else hint = -1
+    }
+
+    /** La course : le temps file, et le trou s'élargit pour les dernières secondes. */
+    private fun clock(dt: Float) {
+        val was = score.left; val calm = !score.last; if (score.tick(dt, inX != 0f || inY != 0f, time) && doneIn < 0f) doneIn = 0f
+        if (score.last) { if (calm) emit(BallEvent.LAST); rush = max(rush, score.left + 0.1f); if (was.toInt() != score.left.toInt()) emit(BallEvent.TICK, c = was.toInt()) }
     }
 
     private fun grow() {
@@ -126,11 +139,28 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         if (level == town.steps.size) { beacon = true; beaconT = 0f; emit(BallEvent.BEACON, k) }
     }
 
+    private var lyingT = 0f
+    /** Combien de fois le monument, renversé trop longtemps, s'est remis debout (lu par les essais). */
+    var stoodUp = 0; private set
+    /** Filet de sécurité : un monument renversé que le trou n'avale pas se remet debout à sa place, où l'on sait qu'il est à portée. */
+    private fun rescue(dt: Float) {
+        val i = finalIndex; if (i < 0 || !world(i)) return
+        if (1f - 2f * (q[i * 4] * q[i * 4] + q[i * 4 + 2] * q[i * 4 + 2]) > 0.9f) { lyingT = 0f; return }
+        lyingT += dt; if (lyingT < RESCUE) return
+        lyingT = 0f; stoodUp++; live.remove(i); leaning.remove(i); unlink(i)
+        o.x[i] = homeX[i]; o.y[i] = 0f; o.z[i] = homeZ[i]; o.yaw[i] = homeYaw[i]; q[i * 4] = 0f; q[i * 4 + 1] = sin(homeYaw[i] / 2f); q[i * 4 + 2] = 0f; q[i * 4 + 3] = cos(homeYaw[i] / 2f)
+        leanX[i] = 0f; leanZ[i] = 0f; leanU[i] = 0f; leanW[i] = 0f; jam[i] = 0f; calm[i] = 0f; mode[i] = REST; o.hop[i] = 1.2f; link(i)
+    }
+    /** Retire l'objet [i] de la grille, où qu'il y soit rangé. */
+    private fun unlink(i: Int) {
+        for (c in head.indices) { var prev = -1; var j = head[c]; while (j >= 0) { val nx = o.next[j]; if (j == i) { if (prev < 0) head[c] = nx else o.next[prev] = nx; return }; prev = j; j = nx } }
+    }
+
     private fun drive(dt: Float) {
         val f = speed(rv) * (if (rush > 0f) 1.35f else 1f); var ax = inX * f; var az = -inY * f; val m = sqrt(inX * inX + inY * inY)
         // le monument appelle le trou, de plus en plus fort : la fête arrive toujours
-        if (beacon && finalIndex >= 0 && mode[finalIndex] != EATEN) {
-            val dx = o.x[finalIndex] - x; val dz = o.z[finalIndex] - z; val d = sqrt(dx * dx + dz * dz); val k = ((beaconT - 14f) / 10f).coerceIn(0f, 1f) * min(1f, d / r) * f * 0.9f
+        if (beacon && !race && finalIndex >= 0 && mode[finalIndex] != EATEN) {
+            val dx = midX(finalIndex) - x; val dz = midZ(finalIndex) - z; val d = sqrt(dx * dx + dz * dz); val k = ((beaconT - 14f) / 10f).coerceIn(0f, 1f) * min(1f, d / r) * f * 0.9f
             if (d > 1e-3f) { ax = ax * (1f - 0.8f * ((beaconT - 20f) / 10f).coerceIn(0f, 1f)) + dx / d * k; az = az * (1f - 0.8f * ((beaconT - 20f) / 10f).coerceIn(0f, 1f)) + dz / d * k }
         }
         val k = 1f - exp(-dt * (if (m > 0.02f) 7f else 5f)); hvx += (ax - hvx) * k; hvz += (az - hvz) * k
@@ -232,13 +262,15 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
             if (!eatenNow) { val lean = 1.5f * g / max(high, 1.4f * size(i)) * h * min(1f, d / (0.5f * rv)); wx[i] += dz / d * lean; wz[i] -= dx / d * lean } }
         nc = 0
         // coincé au bord : il se fait de plus en plus petit pour la physique, et finit toujours par passer
-        val slim = 0.96f - 0.55f * jam[i].coerceIn(0f, 1f)
+        val stuck = 0.2f * (jam[i] - 1f).coerceIn(0f, 1f); val slim = 0.96f - 0.55f * jam[i].coerceIn(0f, 1f) - stuck
+        // (couché en travers comme un pont, c'est sa longueur qui le retient : elle raccourcit aussi)
+        val up = 1f - 2f * (q[q4] * q[q4] + q[q4 + 2] * q[q4 + 2]); val short = 1f - 0.6f * jam[i].coerceIn(0f, 1f) * (1f - up * up) - stuck
         if (size(i) > 0.10f * rv || !eatenNow) for ((bi, bx) in sh.box.withIndex()) {
-            val hx = bx[3] * s * slim; val hy = bx[4] * s; val hz = bx[5] * s * slim
+            val hx = bx[3] * s * slim; val hy = bx[4] * s * short; val hz = bx[5] * s * slim; val my = (bx[1] * s - ch) * short
             // ses coins, contre le sol et contre la paroi
             for (k in 0..7) {
                 if (bi == 1 && k and 2 == 0) continue
-                rot2(bx[0] * s + (if (k and 1 == 0) -hx else hx), bx[1] * s + (if (k and 2 == 0) -hy else hy) - ch, bx[2] * s + (if (k and 4 == 0) -hz else hz))
+                rot2(bx[0] * s + (if (k and 1 == 0) -hx else hx), my + (if (k and 2 == 0) -hy else hy), bx[2] * s + (if (k and 4 == 0) -hz else hz))
                 val py = c[1] + t[1]; if (py >= 0f) continue
                 val px = c[0] + t[0]; val pz = c[2] + t[2]; val ex = px - x; val ez = pz - z; val rr = sqrt(ex * ex + ez * ez); val out = rr - rv; if (out <= 0f) continue
                 if (-py < out * 1.2f + 0.02f * rv && !eatenNow) contact(px, py, pz, 0f, 1f, 0f, -py, false) else contact(px, py, pz, -ex / rr, 0f, -ez / rr, out, true)
@@ -246,7 +278,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
             // le bord, contre ses faces
             if (c[1] - kind.reach * s < 0f && c[1] + kind.reach * s > 0f) for (k in 0..RIM) {
                 val an = if (k == RIM) atan2(-dz, -dx) else k * TWO_PI / RIM; val px = x + cos(an) * rv; val pz = z + sin(an) * rv
-                rot(qi, px - c[0], -c[1], pz - c[2], t); val lx = t[0] - bx[0] * s; val ly = t[1] + ch - bx[1] * s; val lz = t[2] - bx[2] * s
+                rot(qi, px - c[0], -c[1], pz - c[2], t); val lx = t[0] - bx[0] * s; val ly = t[1] - my; val lz = t[2] - bx[2] * s
                 val gx = hx - abs(lx); val gy = hy - abs(ly); val gz = hz - abs(lz); if (gx <= 0f || gy <= 0f || gz <= 0f) continue
                 // la face la moins enfoncée, si elle renvoie l'objet vers le haut ou vers le vide
                 val m = if (gy < gx && gy < gz) 1 else if (gx < gz) 0 else 2; val sg = if ((if (m == 0) lx else if (m == 1) ly else lz) > 0f) -1f else 1f
@@ -269,6 +301,9 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         val sp = sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]); if (sp > vm) { val k = vm / sp; vx[i] *= k; vy[i] *= k; vz[i] *= k }
         val sw = sqrt(wx[i] * wx[i] + wy[i] * wy[i] + wz[i] * wz[i]); if (sw > wm) { val k = wm / sw; wx[i] *= k; wy[i] *= k; wz[i] *= k }
         c[0] += vx[i] * h; c[1] += vy[i] * h; c[2] += vz[i] * h
+        if (!eatenNow && stuck > 0f) { val m = 6f * stuck * h; c[0] += dx * m; c[2] += dz * m }      // (et il glisse vers le milieu)
+        // roulé là où le trou ne va pas : il revient en glissant (un déplacement, pas une poussée : le frottement l'annulerait)
+        if (!eatenNow) { val p = town.keep(c[0], c[2], r); val ex = p[0] - c[0]; val ez = p[1] - c[2]; val e2 = sqrt(ex * ex + ez * ez); val far = e2 - 0.4f * rv; if (far > 0f) { val m = 0.5f * speed(rv) * min(1f, far / rv + 0.05f) * h / e2; c[0] += ex * m; c[2] += ez * m } }
         mul(wx[i] * h / 2f, wy[i] * h / 2f, wz[i] * h / 2f, 1f, q[q4], q[q4 + 1], q[q4 + 2], q[q4 + 3], q, q4)
         val l = 1f / sqrt(q[q4] * q[q4] + q[q4 + 1] * q[q4 + 1] + q[q4 + 2] * q[q4 + 2] + q[q4 + 3] * q[q4 + 3]); for (k in 0..3) { q[q4 + k] *= l; qi[k] = q[q4 + k] }
         rot(qi, 0f, ch, 0f, t); o.x[i] = c[0] - t[0]; o.y[i] = c[1] - t[1]; o.z[i] = c[2] - t[2]
@@ -276,7 +311,9 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         val gone = d < rv
         if (!eatenNow && c[1] < -0.12f * rv - 0.10f * high && gone) swallow(i)
         if (eatenNow) { if (d > rv * 0.98f) { val k = (d - rv * 0.98f) / d; o.x[i] += dx * k; o.z[i] += dz * k }; if (nc > 0) jam[i] += h * 0.8f; if (c[1] + 0.62f * high < -DEEP * rv) { o.state[i] = BallObjects.GONE; return true }; return false }
-        if (gone && r >= fit(i) * 0.999f && sp < 0.6f * sqrt(g * rv)) jam[i] += h * 0.9f else jam[i] = max(0f, jam[i] - h)
+        // (renversé juste à côté, le bord le repousserait sans fin : il se coince aussi, plus lentement)
+        val lying = up < 0.6f && d < 1.6f * rv
+        if ((gone || lying) && r >= fit(i) * 0.999f && sp < 0.6f * sqrt(g * rv)) jam[i] += h * (if (gone) 0.9f else 0.45f) else jam[i] = max(0f, jam[i] - h)
         // de nouveau tranquille, loin du bord : il se repose, debout ou couché
         if (sp < 0.05f * sqrt(g * rv) + 0.02f && sw < 0.12f && d > rv + 0.2f * sh.wide * s) calm[i] += h else calm[i] = 0f
         if (calm[i] > 0.25f || c[1] < -DEEP * 2f * rv) {
@@ -295,11 +332,13 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         eaten++; lastBite = time; found[k] = (found[k] ?: 0) + 1; gulpV += min(2.6f, 0.4f + rel * 2.6f)
         if (level < town.steps.size) fill += (GAIN * rel.pow(1.3f) * pace()).coerceAtMost(0.30f)
         if (biggest < 0 || fit(i) > fit(biggest)) biggest = i
+        val slot = town.rares.indexOf(i); val times = score.times; val gain = score.pick(fit(i) * 1.1f, rel, slot, i == finalIndex).toFloat()
+        if (slot >= 0) emit(BallEvent.RARE, k, slot, gain); if (score.times > times) { emit(BallEvent.COMBO, c = score.times); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
         if (k == quest) {
             questHave++; emit(BallEvent.QUEST_PICK, k, questHave, rel)
-            if (questHave >= questN) { questsDone++; emit(BallEvent.QUEST_DONE, k, questN); quest = -1; questWait = RUSH + 2.5f; rush = RUSH }
+            if (questHave >= questN) { questsDone++; score.bonus(ToyScore.QUEST); emit(BallEvent.QUEST_DONE, k, questN); quest = -1; questWait = RUSH + 2.5f; rush = RUSH }
         } else if (rel > 0.05f) emit(BallEvent.PICK, k, found[k]!!, rel)
-        if (i == finalIndex) { doneIn = 1.1f; hint = -1 }
+        if (i == finalIndex) { hint = -1; if (race) { beacon = false; emit(BallEvent.CROWN, k, 0, gain) } else doneIn = 1.1f }
     }
 
     // ------------------------------------------------------------------ la vie de la ville
@@ -327,7 +366,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
 
     private fun quests(dt: Float) {
         if (quest >= 0) { if (HoleKinds.ALL[quest].size < 0.10f * r) { quest = -1; questWait = 1f }; return }
-        if (beacon) return
+        if (beacon || race) return
         questWait -= dt; if (questWait > 0f) return
         val cnt = IntArray(HoleKinds.ALL.size); val lim = 10f * r + 2f
         for (i in 0 until n) if (world(i)) { val s = size(i); if (s > 0.22f * r && fit(i) <= r) { val ex = o.x[i] - x; val ez = o.z[i] - z; if (ex * ex + ez * ez < lim * lim) cnt[o.kind[i]]++ } }
@@ -345,7 +384,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         var best = -1; var bd = 1e9f
         for (i in 0 until n) if (world(i)) {
             val s = size(i); if (fit(i) > r || s < 0.2f * r) continue
-            val ex = o.x[i] - x; val ez = o.z[i] - z; val d = sqrt(ex * ex + ez * ez) / (0.4f + s / r) * (if (o.kind[i] == quest) 0.45f else 1f); if (d < bd) { bd = d; best = i }
+            val ex = midX(i) - x; val ez = midZ(i) - z; val d = sqrt(ex * ex + ez * ez) / (0.4f + s / r) * (if (o.kind[i] == quest) 0.45f else 1f); if (d < bd) { bd = d; best = i }
         }
         return best
     }

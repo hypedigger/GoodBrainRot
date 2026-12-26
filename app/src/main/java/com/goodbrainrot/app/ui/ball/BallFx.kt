@@ -33,6 +33,17 @@ internal class BallFx {
         rot[i] = f() * TWO_PI; spin[i] = u() * 7f; col[i] = c; al[i] = alpha; grav[i] = g; drag[i] = d; floor[i] = ground
     }
 
+    private var shine = 0f
+    /** Les trouvailles qu'on n'a pas encore scintillent de loin. */
+    fun twinkle(o: BallObjects, town: ToyPlan, dt: Float) {
+        shine -= dt; if (shine > 0f) return; shine = 0.16f
+        for (i in town.rares) {
+            if (i < 0 || o.state[i] != BallObjects.WORLD) continue
+            val k = town.book.ALL[o.kind[i]]; val s = o.scale[i]; val a = f() * TWO_PI; val w = max(k.hx, k.hz) * s * (0.5f + 0.6f * f()); val y = k.h * s * (0.25f + 0.85f * f()); val b = 0.10f + 0.10f * k.size * s
+            add(SPARK, o.x[i] + cos(a) * w, y, o.z[i] + sin(a) * w, 0f, b * 1.4f, 0f, 0.95f, b * 0.35f, b * 1.5f, if (f() < 0.5f) 0xFFE9A0 else 0xFFFFFF, 1f, 0f, 0.4f)
+        }
+    }
+
     fun step(dt: Float) {
         for (i in 0 until N) {
             if (life[i] <= 0f) continue

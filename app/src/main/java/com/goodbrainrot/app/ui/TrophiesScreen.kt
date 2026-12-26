@@ -59,6 +59,7 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.ScoreEntry
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.shows
+import com.goodbrainrot.app.ui.ball.ToyScore
 import com.goodbrainrot.app.ui.sling.blockIcon
 import com.goodbrainrot.app.ui.sling.slingTrophies
 import com.goodbrainrot.app.ui.dragon.WingBook
@@ -517,9 +518,17 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.RUN + m, Routes.RUN, stringResource(R.string.activity_run) + suffix, R.drawable.ic_run) } + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
         Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
     } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
+    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
         Board(HighScores.Games.WINGS + i, Routes.DRAGON, stringResource(R.string.activity_dragon) + " · " + stringResource(n), R.drawable.ic_dragon)
-    } + com.goodbrainrot.app.ui.hole.PLACE_KEYS.mapIndexed { i, k ->
-        Board(HighScores.Games.HOLE + k, Routes.HOLE, stringResource(R.string.activity_hole) + " · " + stringResource(com.goodbrainrot.app.ui.hole.PLACE_NAMES[i]), R.drawable.ic_hole)
+    } + listOf(
+        // un tableau par lieu et par mode ; l'ancien (le nombre d'objets) reste, sous son nom
+        Triple(HighScores.Games.BALL, Routes.BALL, com.goodbrainrot.app.ui.ball.TOWN_KEYS to com.goodbrainrot.app.ui.ball.TOWN_NAMES), Triple(HighScores.Games.HOLE, Routes.HOLE, com.goodbrainrot.app.ui.hole.PLACE_KEYS to com.goodbrainrot.app.ui.hole.PLACE_NAMES)
+    ).flatMap { (game, route, places) ->
+        val title = stringResource(if (route == Routes.BALL) R.string.activity_ball else R.string.activity_hole); val icon = if (route == Routes.BALL) R.drawable.ic_ball else R.drawable.ic_hole
+        places.first.indices.flatMap { i ->
+            val name = "$title · " + stringResource(places.second[i]); val key = game + places.first[i]
+            listOf(ToyScore.key(key, false) to R.string.ball_mode_calm, ToyScore.key(key, true) to R.string.ball_mode_race, key to R.string.ball_old_record).map { (k, mode) -> Board(k, route, name + " · " + stringResource(mode), icon) }
+        }
     }
     return boards.filter { (all || child.shows(it.route)) && (it.route != Routes.SLEUTH || sleuthOpen()) }
         .mapNotNull { b -> HighScores.top(b.key).firstOrNull()?.takeIf { it.score > 0 }?.let { GameRecord(b.route, b.name, b.icon, it) } }

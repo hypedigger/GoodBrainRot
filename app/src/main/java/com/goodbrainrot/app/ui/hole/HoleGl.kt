@@ -220,7 +220,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
                 spots[a] = x; spots[a + 1] = lift; spots[a + 2] = z; spots[a + 3] = 1f; spots[a + 4] = k.hx * sc * g; spots[a + 5] = k.hz * sc * g; spots[a + 6] = cos(o.yaw[i]); spots[a + 7] = sin(o.yaw[i]); spots[a + 8] = 0f; spots[a + 9] = 0f; spots[a + 10] = 0f; spots[a + 11] = al; nDark++ }
         }
         // le monument appelle : une colonne de lumière
-        if (playing && sim.beacon && sim.finalIndex >= 0 && sim.world(sim.finalIndex)) { val i = sim.finalIndex; for (j in 0..1) { val f = nFx * INST; fxArr[f] = o.x[i]; fxArr[f + 1] = 18f; fxArr[f + 2] = o.z[i]; fxArr[f + 3] = 34f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 0.10f + 0.10f * j; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFD65A, 0.36f + 0.12f * sin(clock * 4f)); nFx++ } }
+        if (playing && sim.beacon && sim.finalIndex >= 0 && sim.world(sim.finalIndex)) { val i = sim.finalIndex; for (j in 0..1) { val f = nFx * INST; fxArr[f] = sim.midX(i); fxArr[f + 1] = 18f; fxArr[f + 2] = sim.midZ(i); fxArr[f + 3] = 34f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 0.10f + 0.10f * j; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFD65A, 0.36f + 0.12f * sin(clock * 4f)); nFx++ } }
         nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 10)
         pack()
     }
