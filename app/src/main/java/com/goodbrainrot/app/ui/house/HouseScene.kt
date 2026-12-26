@@ -304,7 +304,7 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
         if (night && on?.p == Piece.BED && stay > 5f) mascot.mood = Mascot.Mood.ASLEEP
     }
     /** Sur le canapé ou le lit, elle laisse sa place à l'animal qui s'y couche. */
-    private fun aside(p: Piece) = if (pets.on(p)) -0.24f else 0.1f
+    private fun aside(p: Piece) = if (pets.on(p)) -0.28f else 0.1f
     private fun seat(u: Thing) = leap(u.cx + u.dx + (if (u.p == Piece.TUB) -0.05f else if (u.p == Piece.HAMMOCK || u.p == Piece.RING || u.p == Piece.WICKER || u.p == Piece.BEANBAG) 0f else aside(u.p)), u.cy + u.p.seat, u.p.z + (if (u.p == Piece.TUB || u.p == Piece.HAMMOCK || u.p == Piece.RING) 0f else 0.10f))
 
     // ------------------------------------------------------------------------------- le temps qui passe

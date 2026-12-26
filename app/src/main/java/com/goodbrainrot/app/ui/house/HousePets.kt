@@ -103,7 +103,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private val cat = piece == Piece.CAT; private val rnd = kotlin.random.Random(if (cat) 31 else 47)
     val fur get() = if (cat) HousePets.CAT else HousePets.DOG
     /** Sa taille : unités de la maison pour une unité de son squelette. */
-    val scale = if (cat) 0.40f else 0.47f
+    val scale = if (cat) 0.44f else 0.51f
     val body = DinoBody(if (cat) Companions.HOUSE_CAT else Companions.HOUSE_DOG, kotlin.random.Random(if (cat) 5 else 9))
     /** Le repère dans lequel il marche : un sol, une pente, un coussin, ou l'air pendant un saut. */
     val frame = FloatArray(16)
@@ -255,20 +255,27 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private var plan: Nest = basket
 
     private fun choose() {
-        val w = ArrayList<Pair<Float, () -> Unit>>(); fun may(k: Float, a: Act, go: () -> Unit) { if (k > 0f) w.add((if (a == last) k * 0.15f else k) to { set(a); go() }) }
-        val sleepy = if (h.night) 2.2f else 0.8f; val near = with() && (cat || level <= HouseTrail.GROUND)
-        may(if (!h.home) 0f else if (!cat && h.here.row > 0) 0f else if (near) 2.2f else 2.8f, Act.GREET) {}
-        val soft = nests(); if (soft.isNotEmpty()) may(sleepy, Act.NAP) { plan = soft[rnd.nextInt(soft.size)]; long = 22f + 20f * rnd.nextFloat() }
-        if (cat && free(SOFA) && free(SILL)) may(if (h.night) 0.6f else 1.3f, Act.WINDOW) { long = 14f + 10f * rnd.nextFloat() }
-        may(0.8f, Act.LOOKOUT) { goal(HouseTrail.GROUND, Room.VERANDA.x - 0.05f, own, 180f) }
-        may(0.9f, Act.DRINK) { goal(HouseTrail.GROUND, bowlX, bowlZ + (if (cat) 0.265f else 0.345f), 180f) }
-        if (near && (cat || h.here.row <= 0) && playable(h.here)) may(1.9f, Act.BALL) {}
+        val w = ArrayList<Pair<Float, Act>>(); fun may(k: Float, a: Act) { if (k > 0f) w.add((if (a == last) k * 0.15f else k) to a) }
+        val near = with() && (cat || level <= HouseTrail.GROUND); val f = h.focus
+        may(if (!h.home || !cat && h.here.row > 0) 0f else if (near) 2.2f else 2.8f, Act.GREET)
+        if (nests().isNotEmpty()) may(if (h.night) 2.2f else 0.8f, Act.NAP)
+        if (cat && free(SOFA) && free(SILL)) may(if (h.night) 0.6f else 1.3f, Act.WINDOW)
+        may(0.8f, Act.LOOKOUT); may(0.9f, Act.DRINK); if (near && (cat || h.here.row <= 0) && playable(h.here)) may(1.9f, Act.BALL)
         // là où l'enfant regarde, s'il n'y a personne : on vient voir
-        val f = h.focus; if (f >= 0 && Room.entries[f] != room && (cat || Room.entries[f].row <= 0) && Room.entries[f] != Room.STAND) may(2.4f, Act.STROLL) { stroll(Room.entries[f]) }
-        may(1.6f, Act.STROLL) { val some = Room.entries.filter { it != Room.STAND && (cat || it.row <= 0) && it != room }; stroll(some[rnd.nextInt(some.size)]) }
-        if (nest == null) may(0.7f, Act.STRETCH) {}
-        var r = rnd.nextFloat() * w.sumOf { it.first.toDouble() }.toFloat(); for ((k, go) in w) { r -= k; if (r <= 0f) { go(); return } }; w.last().second()
+        may(if (visits(f)) 4.0f else 1.6f, Act.STROLL); if (nest == null) may(0.7f, Act.STRETCH)
+        var r = rnd.nextFloat() * w.sumOf { it.first.toDouble() }.toFloat(); for ((k, a) in w) { r -= k; if (r <= 0f) { start(a); return } }; start(w.last().second)
     }
+    /** La pièce [f], que l'enfant regarde, vaut-elle le détour ? */
+    private fun visits(f: Int) = f >= 0 && Room.entries[f].let { it != room && it != Room.STAND && (cat || it.row <= 0) }
+    private fun start(a: Act, on: Piece? = null) { set(a); when (a) {
+        Act.NAP -> { val soft = nests().filter { on == null || it.piece == on }; plan = soft[rnd.nextInt(soft.size)]; long = 22f + 20f * rnd.nextFloat() }
+        Act.WINDOW -> long = 14f + 10f * rnd.nextFloat()
+        Act.LOOKOUT -> goal(HouseTrail.GROUND, Room.VERANDA.x - 0.05f, own, 180f)
+        Act.DRINK -> goal(HouseTrail.GROUND, bowlX, bowlZ + DRINK * scale, 180f)
+        Act.STROLL -> { val f = h.focus; val some = Room.entries.filter { it != Room.STAND && (cat || it.row <= 0) && it != room }; stroll(if (visits(f) && rnd.nextFloat() < 0.6f) Room.entries[f] else some[rnd.nextInt(some.size)]) }
+        else -> Unit } }
+    /** Pour les essais : fais ceci (là). */
+    fun ask(name: String, on: Piece? = null, room: Room? = null) { start(Act.valueOf(name), on); room?.let { stroll(it) } }
     private fun playable(r: Room) = r != Room.POOL && r != Room.STAND && r != Room.GARAGE && r != Room.CABIN
     private fun stroll(r: Room) { val l = when (r.row) { -1 -> HouseTrail.CELLAR; 0 -> HouseTrail.GROUND; 1 -> HouseTrail.UP; else -> HouseTrail.CABIN }; val side = if (rnd.nextBoolean()) 1f else -1f; var x = r.x + (if (r == Room.CABIN) 0.5f else 0.55f + 0.7f * rnd.nextFloat()) * side; if (r == Room.POOL) x = 9.5f + 0.5f * rnd.nextFloat()
         // pas là où la mascotte se tient
@@ -419,12 +426,12 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
 
     companion object {
         /** Le panier et la gamelle, de part et d'autre du milieu du meuble. */
-        const val HOME_X = -0.13f; const val BOWL_X = 0.37f; const val BOWL_Z = 0.12f; private const val HAMMOCK_Y = 0.475f; private const val GRAB = 0.80f
-        private val SOFA = Nest(Piece.SOFA, HouseTrail.GROUND, 1.80f, 0.26f, 1.78f, 0.535f, -0.61f, -90f, true)
+        const val HOME_X = -0.13f; const val BOWL_X = 0.37f; const val BOWL_Z = 0.12f; private const val DRINK = 0.70f; private const val HAMMOCK_Y = 0.51f; private const val GRAB = 0.80f
+        private val SOFA = Nest(Piece.SOFA, HouseTrail.GROUND, 1.82f, 0.26f, 1.82f, 0.535f, -0.60f, -14f, true)
         /** Sur le dossier, devant la fenêtre du salon. */
-        private val SILL = Nest(Piece.SOFA, HouseTrail.GROUND, 1.80f, 0.26f, 1.58f, 0.875f, -0.955f, -90f, via = SOFA)
-        private val BED = Nest(Piece.BED, HouseTrail.UP, -2.84f, 0.26f, -2.86f, 0.485f, -0.60f, -90f, true)
-        private val HAMMOCK = Nest(Piece.HAMMOCK, HouseTrail.GROUND, 7.12f, 0.24f, 7.12f, HAMMOCK_Y, -0.60f, 90f)
+        private val SILL = Nest(Piece.SOFA, HouseTrail.GROUND, 1.82f, 0.26f, 1.74f, 0.875f, -0.955f, -90f, via = SOFA)
+        private val BED = Nest(Piece.BED, HouseTrail.UP, -2.66f, 0.26f, -2.68f, 0.485f, -0.60f, -90f, true)
+        private val HAMMOCK = Nest(Piece.HAMMOCK, HouseTrail.GROUND, 7.12f, 0.24f, 7.20f, HAMMOCK_Y, -0.60f, 90f)
         private val CUSHIONS = Nest(Piece.CUSHIONS, HouseTrail.CABIN, -0.86f, 0.62f, -0.92f, 0.170f, -0.16f, 90f)
         /** L'épaisseur du tapis, là. */
         fun rug(h: HouseScene, level: Int, x: Float, z: Float): Float = when (level) {
