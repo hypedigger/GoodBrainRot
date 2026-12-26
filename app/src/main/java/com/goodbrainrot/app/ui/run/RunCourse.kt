@@ -81,13 +81,13 @@ internal class RunCourse(val seed: Int, val mode: RunMode, private val show: Boo
     private fun chapter() {
         val from = end; val side = if (scenic == 0) 1 else if (r() < 0.5f) 1 else -1
         when (scenic++ % 3) {
-            0 -> { add(Place.LEDGE, 34f, 0.10f * side, side); add(Place.LEDGE, r(30f, 40f), 0.62f * side, side) }
-            1 -> { add(Place.VIADUCT, r(44f, 60f), r(-0.5f, 0.5f), side) }
-            else -> { add(Place.LEDGE, r(36f, 50f), r(-0.35f, 0.5f) * side, side); add(Place.VIADUCT, r(24f, 34f), -0.3f * side, side) }
+            0 -> { add(Place.LEDGE, 44f, 0.10f * side, side); add(Place.LEDGE, r(42f, 54f), 0.70f * side, side) }
+            1 -> { add(Place.VIADUCT, r(62f, 78f), r(-0.6f, 0.6f), side) }
+            else -> { add(Place.LEDGE, r(50f, 62f), r(-0.35f, 0.5f) * side, side); add(Place.VIADUCT, r(36f, 46f), -0.3f * side, side) }
         }
-        add(Place.GALLERY, r(16f, 24f), 0f, side)
+        add(Place.GALLERY, r(14f, 19f), 0f, side)
         val t = if (turnNow != 0) -turnNow else if (r() < 0.75f) -lastTurn else lastTurn
-        turnNow += t; lastTurn = t; add(Place.TURN, TURN_LEN, t * (PI / 2.0).toFloat(), side); add(Place.GALLERY, r(12f, 18f), 0f, side)
+        turnNow += t; lastTurn = t; add(Place.TURN, TURN_LEN, t * (PI / 2.0).toFloat(), side); add(Place.GALLERY, r(10f, 14f), 0f, side)
         fill(from, end)
     }
 

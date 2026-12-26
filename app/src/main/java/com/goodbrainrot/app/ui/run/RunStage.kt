@@ -110,6 +110,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     fun close() { for (k in sets.keys) sets.remove(k)?.let { drop(it.slice) } }
     /** Vrai l'image où le dinosaure pose une patte, assez près pour qu'on l'entende. */
     val step get() = dino.step != 0 && sim.running
+    val ahead get() = dAhead
     fun ready(): Boolean { val c = floor(sim.s / RunRock.LEN).toInt(); return (c - 1..c + 5).all { sets.containsKey(it) } }
 
     fun frame(dt: Float, aspect: Float) {
@@ -134,9 +135,9 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     /** Le dinosaure court à côté quand la mine s'ouvre ; aux passages étroits, il se laisse distancer et suit par derrière. */
     private fun companion(dt: Float, s: Float, yaw: Float, tall: Float) {
         val v = max(3f, sim.speed); val from = s + min(0f, dAhead) - 1f; var free = 0f; while (free < 40f && open(max(0f, s + free))) free += 2f; val here = open(max(0f, s)); val piece = sim.course.pieceAt(max(0f, s + max(0f, dAhead)))
-        val want = if (sim.heels > 0.15f && here) lerp(5f, 2.2f, sim.heels) else lerp(4.9f, 9.4f, tall); val go = here && free > want + v * 1.15f && intro > 1.5f; val aim = if (go) want else if (intro <= 1.5f) -4.6f else -9.5f
-        val rate = if (go) 3.4f + (if (dAhead < 0f) 2.4f else 0f) else 9f; val d = aim - dAhead; dAhead += d.coerceIn(-rate * dt, rate * dt) * min(1f, abs(d) * 0.8f + 0.15f); if (dAhead < -8f && !here) dSide = sideOf(piece)
-        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = (lerp(4.5f, 3.55f, tall) + lerp(0.6f, 2.1f, tall) * step01(6.5f, 3f, dAhead)) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -8.6f
+        val want = if (sim.heels > 0.15f && here) lerp(5f, 2.2f, sim.heels) else lerp(4.9f, 9.4f, tall); val go = here && free > want + v * 1.15f && intro > 1.5f; val aim = if (go) want else if (intro <= 1.5f) -4.6f else -7.6f
+        val rate = if (go) 4.2f + (if (dAhead < 0f) 4.4f else 0f) else 9f; val d = aim - dAhead; dAhead += d.coerceIn(-rate * dt, rate * dt) * min(1f, abs(d) * 0.8f + 0.15f); if (dAhead < -6.6f && !here) dSide = sideOf(piece)
+        val sd = sideOf(sim.course.pieceAt(max(0f, s + max(0f, dAhead) + 6f))); if (sd != sign(dSide) && dAhead < -6f) dSide = sd * 4.2f; val far = (lerp(4.5f, 3.55f, tall) + lerp(0.6f, 2.1f, tall) * step01(6.5f, 3f, dAhead) + lerp(0.9f, 0.5f, tall) * max(0f, sim.side * sign(dSide) / RunCourse.LANE)) * sign(dSide); dSide += (far - dSide) * (1f - exp(-dt * 2.5f)); dinoThere = dAhead > -7.2f
         val ds = s + dAhead; path.point(ds, dSide, 0f, p); val wet = step01(0.3f, 0.8f, path.form(max(0f, ds), if (dSide < 0f) RunPath.DL else RunPath.DR) * 0f + path.form(max(0f, ds), RunPath.UNDER)); val ground = lerp(rock.floorAt(max(0f, ds), dSide), -3.25f, wet)
         dino.x = p[0]; dino.z = p[2]; dino.y += (ground - dino.y) * (1f - exp(-dt * 7f)); if (abs(ground - dino.y) > 4f) dino.y = ground; dino.yaw = path.angle(max(0f, ds)) + (-sign(dSide)) * lerp(0.35f, 0.95f, step01(0f, 3f, dAhead)); dino.pace = (sim.speed / 6.5f).coerceIn(0.05f, 1.1f)
         path.point(s, sim.side, sim.y + 1.0f, q); dino.at[0] = q[0]; dino.at[1] = q[1]; dino.at[2] = q[2]; dino.grin = 0.75f + 0.25f * sn(t * 0.7f); dino.lean = -sign(dSide) * 0.05f; dino.update(dt, sim.speed * dt * 0.98f); System.arraycopy(dino.world, 0, shot.bones, 0, RunDino.N * 16); shot.dino = dinoThere; System.arraycopy(dino.gaze, 0, shot.gaze, 0, 4)
