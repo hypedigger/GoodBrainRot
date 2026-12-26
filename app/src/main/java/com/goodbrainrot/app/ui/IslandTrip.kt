@@ -3,11 +3,11 @@ package com.goodbrainrot.app.ui
 import kotlin.math.abs
 
 /**
- * Voyage d'île en île : 0 = l'île aux jeux, 1 = l'île d'à côté, 2 = l'île aux merveilles. Suit le doigt, puis glisse
- * jusqu'à une rive. Une île sans aucun jeu ([east], [wonder]) n'existe pas : on passe directement à la suivante.
+ * Voyage d'île en île : 0 = l'île aux jeux, 1 = l'île d'à côté, 2 = l'île aux merveilles, 3 = l'île aux aventures. Suit le doigt, puis glisse
+ * jusqu'à une rive. Une île sans aucun jeu ([east], [wonder], [amber]) n'existe pas : on passe directement à la suivante.
  */
 internal class IslandTrip(start: Float) {
-    var east = true; var wonder = true
+    var east = true; var wonder = true; var amber = true
     var pos = start; private set
     var goal = start; private set
     private var from = start; private var at = 0L; private var span = 1f
@@ -15,11 +15,11 @@ internal class IslandTrip(start: Float) {
     // île tenue par le doigt, et ses voisines (-1 : aucune)
     private var home = 0; private var prev = -1; private var next = -1
 
-    fun exists(k: Int) = k == 0 || (k == 1 && east) || (k == 2 && wonder)
+    fun exists(k: Int) = k == 0 || (k == 1 && east) || (k == 2 && wonder) || (k == LAST && amber)
     /** L'île la plus proche en ce moment. */
-    val isle get() = (pos + 0.5f).toInt().coerceIn(0, 2)
+    val isle get() = (pos + 0.5f).toInt().coerceIn(0, LAST)
     /** L'île qui vient après [k] dans la direction [dir] (-1 ou 1), ou -1. */
-    fun beside(k: Int, dir: Int): Int { var i = k + dir; while (i in 0..2) { if (exists(i)) return i; i += dir }; return -1 }
+    fun beside(k: Int, dir: Int): Int { var i = k + dir; while (i in 0..LAST) { if (exists(i)) return i; i += dir }; return -1 }
 
     fun go(to: Float, now: Long) { goal = to; from = pos; at = now; span = 420f + 980f * abs(to - pos); drag = false }
     /** Le doigt prend l'île ; [near] dit quelle voisine (île, direction) est prête, ou -1. */
@@ -44,4 +44,6 @@ internal class IslandTrip(start: Float) {
         if (u >= 1f) { pos = goal; at = 0L }
     }
     val still get() = !drag && at == 0L
+
+    companion object { /** La dernière île de l'archipel. */ const val LAST = 3 }
 }

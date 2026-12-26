@@ -51,6 +51,8 @@ internal object WonderWorld {
         MINE("mine", 2.3f, -0.85f, 0.95f, 1.75f, -0.95f, 0.75f);
         val bit get() = 1 shl ordinal
     }
+    /** Bit de plus : la quatrième île existe, un chemin mène à son petit train. */
+    const val LINK = 1 shl 20
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
     /** Étiquette, légende, zone de toucher et rebond de chaque emplacement (monde). */
     val PLACES = Array(Slot.entries.size) { i ->
@@ -226,6 +228,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         if (has(WonderWorld.Slot.MARBLE)) p(-1.1f, 0.3f, -1.75f, 1.0f)
         if (has(WonderWorld.Slot.HOLE)) p(1.1f, 0.3f, 1.95f, 1.7f)
         if (has(WonderWorld.Slot.MINE)) p(1.35f, -0.55f, 1.95f, -0.45f)
+        if (mask and WonderWorld.LINK != 0) { p(1.25f, 0.0f, 2.6f, 0.62f); p(2.6f, 0.62f, 4.4f, AmberWorld.LK_Z0) }
         o
     }
     private fun onPath(x: Float, z: Float): Float {
@@ -309,6 +312,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
                 val sea = WonderWorld.sandWidth(a); val s = sin(a)
                 if (sea > 0.42f - 0.05f * row || s > 0.8f) continue
                 val toWest = abs(a - PI.toFloat() - 0.1f); if (toWest < 0.2f) continue                          // (l'arrivée du gué)
+                if (mask and WonderWorld.LINK != 0 && abs(r * s - AmberWorld.LK_Z0) < 0.42f && cos(a) > 0f) continue           // (le départ du petit train)
                 val n = SN.fbm(cos(a) * 3.1f + 3f, sin(a) * 3.1f, 3, 171); val h1 = hash01((a * 100f).toInt(), 60 + row)
                 if (n < 0.40f + 0.06f * row + 0.05f * h1 && s > -0.93f) continue                                       // (au nord, le rang est sans trou)
                 val x = cos(a) * r + 0.03f * (h1 - 0.5f); val z = sin(a) * r; val north = sstep(0.1f, -0.8f, s)
@@ -395,7 +399,7 @@ internal class WonderModel private constructor(override val mask: Int) : IsleMod
         // arbres mauves et roses, au bord
         for ((k, q) in arrayOf(floatArrayOf(-0.95f, -5.2f, 0.46f), floatArrayOf(1.0f, -5.3f, 0.5f), floatArrayOf(3.65f, -2.1f, 0.38f), floatArrayOf(-3.5f, 3.2f, 0.4f), floatArrayOf(1.0f, 2.75f, 0.27f), floatArrayOf(-3.55f, 0.2f, 0.28f)).withIndex())
             kit.roundTree(b, q[0], q[1], q[2], intArrayOf(0xC79BE2, 0xE5A3C6, 0xB692E4, 0xE5A3C6, 0xC79BE2, 0xD9A0D2)[k], 230 + k)
-        kit.bush(b, -2.1f, -1.5f, 0.2f, 0x6BB391, 240); kit.bush(b, 3.4f, 0.4f, 0.24f, 0x6BB391, 241); kit.bush(b, 1.15f, 5.75f, 0.2f, 0x77BF9A, 242); kit.bush(b, -1.25f, 5.65f, 0.22f, 0x6BB391, 243)
+        kit.bush(b, -2.1f, -1.5f, 0.2f, 0x6BB391, 240); if (mask and WonderWorld.LINK == 0) kit.bush(b, 3.4f, 0.4f, 0.24f, 0x6BB391, 241); kit.bush(b, 1.15f, 5.75f, 0.2f, 0x77BF9A, 242); kit.bush(b, -1.25f, 5.65f, 0.22f, 0x6BB391, 243)
         for (k in 0 until 64) {
             val x = (hash01(k, 21) - 0.5f) * 7.9f; val z = (hash01(k, 24) - 0.5f) * 11.6f; val a = atan2(z, x)
             if (sqrt(x * x + z * z) > WonderWorld.outline(a) - 0.3f || onPath(x, z) > 0.02f || (x * x + (z - WonderWorld.OR_Z).pow(2)) < 1.7f) continue

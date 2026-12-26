@@ -318,7 +318,7 @@ internal class IslandSync {
     /** Zone écran (pixels de la vue) où cadrer l'île : gauche, haut, droite, bas ; et le mode paysage. */
     @Volatile var region = floatArrayOf(0f, 0f, 1f, 1f)
     @Volatile var landscape = false
-    /** Voyage d'île en île : 0 = l'île aux jeux, 1 = l'île d'à côté (EastWorld), 2 = l'île aux merveilles (WonderWorld). */
+    /** Voyage d'île en île : 0 = l'île aux jeux, 1 = l'île d'à côté (EastWorld), 2 = l'île aux merveilles (WonderWorld), 3 = l'île aux aventures (AmberWorld). */
     @Volatile var trip = 0f
     /** Emplacements de l'île d'à côté à montrer (bits de EastWorld.Slot) ; 0 : elle n'existe pas. [eastReady] : elle est dessinée. */
     @Volatile var eastMask = 0
@@ -329,9 +329,19 @@ internal class IslandSync {
     @Volatile var wonderReady = false
     @Volatile var wonderTap = -1; @Volatile var wonderTapAt = 0L
     val wonderAt = LongArray(WonderWorld.TAPS.size)
-    /** Jeux présents sur l'île [n] (1 ou 2), et si elle est prête à être montrée. */
-    fun mask(n: Int) = if (n == 1) eastMask else wonderMask
-    fun ready(n: Int) = n == 0 || (if (n == 1) eastReady else wonderReady)
+    /** Et pour l'île aux aventures (AmberWorld). */
+    @Volatile var amberMask = 0
+    @Volatile var amberReady = false
+    @Volatile var amberTap = -1; @Volatile var amberTapAt = 0L
+    val amberAt = LongArray(AmberWorld.TAPS.size)
+    /** Jeux présents sur l'île [n] (1 à 3), et si elle est prête à être montrée. */
+    fun mask(n: Int) = when (n) { 1 -> eastMask; 2 -> wonderMask; else -> amberMask }
+    fun ready(n: Int) = when (n) { 0 -> true; 1 -> eastReady; 2 -> wonderReady; else -> amberReady }
+    fun setReady(n: Int, on: Boolean) { when (n) { 1 -> eastReady = on; 2 -> wonderReady = on; else -> amberReady = on } }
+    /** L'île [n] n'a pas pu être construite : on fait comme si elle n'existait pas. */
+    fun drop(n: Int) { when (n) { 1 -> eastMask = 0; 2 -> wonderMask = 0; else -> amberMask = 0 } }
+    /** Vrai si une autre île que la première existe. */
+    val archipelago get() = eastMask or wonderMask or amberMask != 0
     /** Lieu touché et quand (rebond + étincelles). */
     @Volatile var tapPlace = -1
     @Volatile var tapAt = 0L
@@ -392,7 +402,8 @@ internal class IslandCam {
     private val sites = arrayOf(
         Site(TX, TZ, IslandWorld.FIT_PORTRAIT, IslandWorld.FIT_LANDSCAPE, IslandWorld.PLACES, IslandWorld.FRAMED, { OUTLINE }, 2),
         Site(EastWorld.X, EastWorld.Z + 0.9f, EastWorld.FIT_PORTRAIT, EastWorld.FIT_LANDSCAPE, EastWorld.PLACES, EastWorld.PLACES.size, { EastWorld.OUTLINE }, -1),
-        Site(WonderWorld.X, WonderWorld.Z + 0.9f, WonderWorld.FIT_PORTRAIT, WonderWorld.FIT_LANDSCAPE, WonderWorld.PLACES, WonderWorld.PLACES.size, { WonderWorld.OUTLINE }, -1)
+        Site(WonderWorld.X, WonderWorld.Z + 0.9f, WonderWorld.FIT_PORTRAIT, WonderWorld.FIT_LANDSCAPE, WonderWorld.PLACES, WonderWorld.PLACES.size, { WonderWorld.OUTLINE }, -1),
+        Site(AmberWorld.X, AmberWorld.Z + 0.9f, AmberWorld.FIT_PORTRAIT, AmberWorld.FIT_LANDSCAPE, AmberWorld.PLACES, AmberWorld.PLACES.size, { AmberWorld.OUTLINE }, -1)
     )
     private var site = sites[0]
     private val key = FloatArray(11)
@@ -552,7 +563,7 @@ internal class IslandCam {
     /** Projette le contour de l'île : renvoie le haut (pixels) de sa partie visible, pour le voile de ciel. */
     fun islandTop(w: Float, h: Float): Float {
         var top = h
-        val o = sites[(near + 0.5f).toInt().coerceIn(0, 2)].outline()
+        val o = sites[(near + 0.5f).toInt().coerceIn(0, sites.size - 1)].outline()
         for (i in 0 until o.size / 3) {
             v4[0] = o[i * 3]; v4[1] = o[i * 3 + 1]; v4[2] = o[i * 3 + 2]; v4[3] = 1f
             Matrix.multiplyMV(o4, 0, vp, 0, v4, 0)
