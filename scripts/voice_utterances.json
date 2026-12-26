@@ -10721,6 +10721,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A bit of wool! Keep it safe.",
+  "say": "A bit of wool! Keep it safe.",
+  "sources": [
+   "trail_say_wool"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A book full of letters! And a handkerchief.",
+  "say": "A book full of letters! And a handkerchief.",
+  "sources": [
+   "trail_say_found_shadows"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A cat can jump very high: five times its own height!",
   "say": "A cat can jump very high: five times its own height!",
   "sources": [
@@ -10751,6 +10771,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A chest that giggles! Tap it and see.",
+  "say": "A chest that giggles! Tap it and see.",
+  "sources": [
+   "trail_say_riddle_giggle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A dog has a super nose: it can follow a smell for a very long way.",
   "say": "A dog has a super nose: it can follow a smell for a very long way.",
   "sources": [
@@ -10771,10 +10801,60 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A frog! And a handkerchief.",
+  "say": "A frog! And a handkerchief.",
+  "sources": [
+   "trail_say_found_giggle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A giant shadow is turning the pages! Touch the lamp and see.",
+  "say": "A giant shadow is turning the pages! Touch the lamp and see.",
+  "sources": [
+   "trail_say_riddle_shadows"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A glass marble.",
   "say": "A glass marble.",
   "sources": [
    "lab_say_marble"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A kazoo! And a handkerchief.",
+  "say": "A kazoo! And a handkerchief.",
+  "sources": [
+   "trail_say_found_frogs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A letter! Find the same one on a door.",
+  "say": "A letter! Find the same one on a door.",
+  "sources": [
+   "trail_say_door"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A letter! Find the same one on a mailbox.",
+  "say": "A letter! Find the same one on a mailbox.",
+  "sources": [
+   "trail_say_box"
   ]
  },
  {
@@ -10801,6 +10881,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A mirror! And a handkerchief.",
+  "say": "A mirror! And a handkerchief.",
+  "sources": [
+   "trail_say_found_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A number! Press the same one.",
+  "say": "A number! Press the same one.",
+  "sources": [
+   "trail_say_lift"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A penguin is a bird that swims very well, but cannot fly.",
   "say": "A penguin is a bird that swims very well, but cannot fly.",
   "sources": [
@@ -10811,10 +10911,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "A picnic basket! And a handkerchief.",
+  "say": "A picnic basket! And a handkerchief.",
+  "sources": [
+   "trail_say_found_oak"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "A plastic bottle cap.",
   "say": "A plastic bottle cap.",
   "sources": [
    "lab_say_cap"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A pot of glue! And a handkerchief.",
+  "say": "A pot of glue! And a handkerchief.",
+  "sources": [
+   "trail_say_found_museum"
   ]
  },
  {
@@ -10865,6 +10985,16 @@
   "say": "A seed drinks water, and a flower grows!",
   "sources": [
    "fact_flower"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "A sledge! And a handkerchief.",
+  "say": "A sledge! And a handkerchief.",
+  "sources": [
+   "trail_say_found_snowman"
   ]
  },
  {
@@ -10955,6 +11085,16 @@
   "say": "Above the clouds, the sheep are fast asleep.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Achoo! Statues don't sneeze!",
+  "say": "Achoo! Statues don't sneeze!",
+  "sources": [
+   "trail_say_clue_museum"
   ]
  },
  {
@@ -11221,6 +11361,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "At the museum, a statue has a tickly nose! Touch it and see.",
+  "say": "At the museum, a statue has a tickly nose! Touch it and see.",
+  "sources": [
+   "trail_say_riddle_museum"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Bananas grow in big bunches, pointing up to the sky.",
   "say": "Bananas grow in big bunches, pointing up to the sky.",
   "sources": [
@@ -11295,6 +11445,16 @@
   "say": "But the star would like to go home, right up there.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Case solved!",
+  "say": "Case solved!",
+  "sources": [
+   "trail_say_solved"
   ]
  },
  {
@@ -11801,6 +11961,46 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Find the right shelf: one letter and one number.",
+  "say": "Find the right shelf: one letter and one number.",
+  "sources": [
+   "trail_say_shelf"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Find the right square: one letter and one number.",
+  "say": "Find the right square: one letter and one number.",
+  "sources": [
+   "trail_say_map"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Follow the trail backwards! Start with the biggest number.",
+  "say": "Follow the trail backwards! Start with the biggest number.",
+  "sources": [
+   "trail_say_back"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Follow the trail! Start with the smallest number.",
+  "say": "Follow the trail! Start with the smallest number.",
+  "sources": [
+   "trail_say_steps"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
   "say": "For real, with a grown-up: fill a big bowl with water, and make a boat out of modelling clay!",
   "sources": [
@@ -11845,6 +12045,16 @@
   "say": "Forest.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Frog! You spelled frog.",
+  "say": "Frog! You spelled frog.",
+  "sources": [
+   "trail_say_word_frog"
   ]
  },
  {
@@ -11935,6 +12145,16 @@
   "say": "He is not quite sleepy yet. He would like to take a few steps, very slowly.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "He's sliding! And there are tracks in the snow.",
+  "say": "He's sliding! And there are tracks in the snow.",
+  "sources": [
+   "trail_say_clue_snowman"
   ]
  },
  {
@@ -12081,6 +12301,26 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "How many candles? Count them, then open the right drawer.",
+  "say": "How many candles? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_shadows"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many carrots? Count them, then open the right drawer.",
+  "say": "How many carrots? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_snowman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How many cars?",
   "say": "How many cars?",
   "sources": [
@@ -12111,6 +12351,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "How many clothes pegs? Count them, then open the right drawer.",
+  "say": "How many clothes pegs? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_socks"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "How many dogs?",
   "say": "How many dogs?",
   "sources": [
@@ -12125,6 +12375,26 @@
   "say": "How many dolphins?",
   "sources": [
    "count_how_many_dolphins"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many frogs? Count them, then open the right drawer.",
+  "say": "How many frogs? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_frogs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many lanterns? Count them, then open the right drawer.",
+  "say": "How many lanterns? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_moon"
   ]
  },
  {
@@ -12155,6 +12425,16 @@
   "say": "How many stars?",
   "sources": [
    "count_how_many_stars"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "How many tarts? Count them, then open the right drawer.",
+  "say": "How many tarts? Count them, then open the right drawer.",
+  "sources": [
+   "trail_say_count_oak"
   ]
  },
  {
@@ -12631,6 +12911,86 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "It was a game of hide-and-seek! But the frog was laughing too loudly.",
+  "say": "It was a game of hide-and-seek! But the frog was laughing too loudly.",
+  "sources": [
+   "trail_say_why_giggle"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was a kazoo, lent to the frog! She wanted to play music too.",
+  "say": "It was a kazoo, lent to the frog! She wanted to play music too.",
+  "sources": [
+   "trail_say_why_frogs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was a surprise picnic! But it had to be tasted, on every floor.",
+  "say": "It was a surprise picnic! But it had to be tasted, on every floor.",
+  "sources": [
+   "trail_say_why_oak"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was for the caterpillar, who had cold feet. Lots of cold feet!",
+  "say": "It was for the caterpillar, who had cold feet. Lots of cold feet!",
+  "sources": [
+   "trail_say_why_socks"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was for the little fish! With the mirror, it can see the moon too.",
+  "say": "It was for the little fish! With the mirror, it can see the moon too.",
+  "sources": [
+   "trail_say_why_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was so the little bird wouldn't be disturbed. It had moved into the bell!",
+  "say": "It was so the little bird wouldn't be disturbed. It had moved into the bell!",
+  "sources": [
+   "trail_say_why_bell"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was to bring him closer to the house. He looked so cold!",
+  "say": "It was to bring him closer to the house. He looked so cold!",
+  "sources": [
+   "trail_say_why_snowman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "It was to give the little ladybird some light. She's learning her letters too!",
+  "say": "It was to give the little ladybird some light. She's learning her letters too!",
+  "sources": [
+   "trail_say_why_shadows"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "It was twelve metres long: three cars in a row.",
   "say": "It was twelve metres long: three cars in a row.",
   "sources": [
@@ -13071,6 +13431,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Knitting needles! And a handkerchief.",
+  "say": "Knitting needles! And a handkerchief.",
+  "sources": [
+   "trail_say_found_socks"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Let's play and win some coins, then we'll come back!",
   "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
@@ -13171,6 +13541,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Listen to the number, then press it.",
+  "say": "Listen to the number, then press it.",
+  "sources": [
+   "trail_say_floor"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Listen. The duckling is breathing slowly now.",
   "say": "Listen. The duckling is breathing slowly now.",
   "sources": [
@@ -13255,6 +13635,26 @@
   "say": "Little rabbit.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Look at the letter on the handkerchief. Whose is it?",
+  "say": "Look at the letter on the handkerchief. Whose is it?",
+  "sources": [
+   "trail_say_hanky"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Look closely at the first letter of the name.",
+  "say": "Look closely at the first letter of the name.",
+  "sources": [
+   "trail_say_wrong"
   ]
  },
  {
@@ -13371,10 +13771,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Moon! You spelled moon.",
+  "say": "Moon! You spelled moon.",
+  "sources": [
+   "trail_say_word_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mountain",
   "say": "Mountain.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Move the lamp over the paper.",
+  "say": "Move the lamp over the paper.",
+  "sources": [
+   "trail_say_lamp"
   ]
  },
  {
@@ -13405,6 +13825,16 @@
   "say": "Neptune is the farthest from the Sun. The strongest winds blow there.",
   "sources": [
    "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nest! You spelled nest.",
+  "say": "Nest! You spelled nest.",
+  "sources": [
+   "trail_say_word_nest"
   ]
  },
  {
@@ -13721,10 +14151,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh! A paper star. Who hung it there?",
+  "say": "Oh! A paper star. Who hung it there?",
+  "sources": [
+   "trail_say_clue_moon"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! I was dreaming!",
   "say": "Oh! I was dreaming!",
   "sources": [
    "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh! The clapper is missing. There's only a blank sheet of paper.",
+  "say": "Oh! The clapper is missing. There's only a blank sheet of paper.",
+  "sources": [
+   "trail_say_clue_bell"
   ]
  },
  {
@@ -13931,6 +14381,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "One frog is singing out of tune! Touch them and listen.",
+  "say": "One frog is singing out of tune! Touch them and listen.",
+  "sources": [
+   "trail_say_riddle_frogs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "One night, something falls into the garden. Plink!",
   "say": "One night, something falls into the garden. Plink!",
   "sources": [
@@ -13945,6 +14405,16 @@
   "say": "One rung, two rungs, three rungs: you are nearly there.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "One sock is missing from every pair! Pull the washing line.",
+  "say": "One sock is missing from every pair! Pull the washing line.",
+  "sources": [
+   "trail_say_riddle_socks"
   ]
  },
  {
@@ -14101,6 +14571,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Put the letters in order, just like on the paper.",
+  "say": "Put the letters in order, just like on the paper.",
+  "sources": [
+   "trail_say_code"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
   "say": "Put the phone flat between you, and sit face to face. Listen, then touch the right answer. The quickest one sends a wave to the other side!",
   "sources": [
@@ -14215,6 +14695,16 @@
   "say": "Shhh, says the wave. Shhh, answers the sand.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "So many are missing! There are tracks in the grass.",
+  "say": "So many are missing! There are tracks in the grass.",
+  "sources": [
+   "trail_say_clue_socks"
   ]
  },
  {
@@ -14391,6 +14881,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Sun! You spelled sun.",
+  "say": "Sun! You spelled sun.",
+  "sources": [
+   "trail_say_word_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Tap the shining friend!",
   "say": "Tap the shining friend!",
   "sources": [
@@ -14551,6 +15051,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The bag had tipped over! So all the letters were put back any old how.",
+  "say": "The bag had tipped over! So all the letters were put back any old how.",
+  "sources": [
+   "trail_say_why_postman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The ball of clay sinks. Touch it to make a boat!",
   "say": "The ball of clay sinks. Touch it to make a boat!",
   "sources": [
@@ -14575,6 +15085,16 @@
   "say": "The banana plant looks like a tree, but it is a giant herb!",
   "sources": [
    "dino_ban_3"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The basket is empty! Only crumbs are left.",
+  "say": "The basket is empty! Only crumbs are left.",
+  "sources": [
+   "trail_say_clue_oak"
   ]
  },
  {
@@ -14661,10 +15181,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The chest is locked. Look for the numbers hidden next to the shapes.",
+  "say": "The chest is locked. Look for the numbers hidden next to the shapes.",
+  "sources": [
+   "trail_say_chest"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The chick's mommy",
   "say": "The chick's mommy.",
   "sources": [
    "find_mama_named:baby_hen"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The clapper! And a handkerchief.",
+  "say": "The clapper! And a handkerchief.",
+  "sources": [
+   "trail_say_found_bell"
   ]
  },
  {
@@ -14885,6 +15425,16 @@
   "say": "The leaves are whispering to each other. Between the branches, the moon pours a little silver.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The lift in the big oak is moving all by itself! Ring the bell to call it.",
+  "say": "The lift in the big oak is moving all by itself! Ring the bell to call it.",
+  "sources": [
+   "trail_say_riddle_oak"
   ]
  },
  {
@@ -15151,6 +15701,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The mailbox is overflowing! Open it and see.",
+  "say": "The mailbox is overflowing! Open it and see.",
+  "sources": [
+   "trail_say_riddle_postman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The male sings long songs under the water.",
   "say": "The male sings long songs under the water.",
   "sources": [
@@ -15165,6 +15725,16 @@
   "say": "The marble is small, but it sinks!",
   "sources": [
    "lab_say_ball"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The moon has fallen into the well! Turn the handle and see.",
+  "say": "The moon has fallen into the well! Turn the handle and see.",
+  "sources": [
+   "trail_say_riddle_moon"
   ]
  },
  {
@@ -15285,6 +15855,16 @@
   "say": "The owl was using the key to rock her nest!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The paper is torn. Put the pieces back together.",
+  "say": "The paper is torn. Put the pieces back together.",
+  "sources": [
+   "trail_say_torn"
   ]
  },
  {
@@ -15581,6 +16161,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The postman's bag! And a handkerchief.",
+  "say": "The postman's bag! And a handkerchief.",
+  "sources": [
+   "trail_say_found_postman"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The puppy's mommy",
   "say": "The puppy's mommy.",
   "sources": [
@@ -15611,6 +16201,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The shadow is shrinking! And here's a blank sheet of paper.",
+  "say": "The shadow is shrinking! And here's a blank sheet of paper.",
+  "sources": [
+   "trail_say_clue_shadows"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The sky is very high. How can you climb so far?",
   "say": "The sky is very high. How can you climb so far?",
   "sources": [
@@ -15621,10 +16221,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "The snack bell won't ring any more! Pull the rope and see.",
+  "say": "The snack bell won't ring any more! Pull the rope and see.",
+  "sources": [
+   "trail_say_riddle_bell"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "The snow is blue in the evening light. The fir trees are wearing their white hats.",
   "say": "The snow is blue in the evening light. The fir trees are wearing their white hats.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The snowman has moved again! Touch him and see.",
+  "say": "The snowman has moved again! Touch him and see.",
+  "sources": [
+   "trail_say_riddle_snowman"
   ]
  },
  {
@@ -15645,6 +16265,16 @@
   "say": "The stars turn down their light, one after the other.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "The statue was broken! Somebody had to take its place while the glue dried.",
+  "say": "The statue was broken! Somebody had to take its place while the glue dried.",
+  "sources": [
+   "trail_say_why_museum"
   ]
  },
  {
@@ -15815,6 +16445,16 @@
   "say": "There you are! What fun!",
   "sources": [
    "mascot_say_hello2"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "There's somebody in there! And here's a torn piece of paper.",
+  "say": "There's somebody in there! And here's a torn piece of paper.",
+  "sources": [
+   "trail_say_clue_giggle"
   ]
  },
  {
@@ -16171,10 +16811,30 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "What a funny sound! Let's find out where it comes from.",
+  "say": "What a funny sound! Let's find out where it comes from.",
+  "sources": [
+   "trail_say_clue_frogs"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "What a laugh!",
   "say": "What a laugh!",
   "sources": [
    "arena_lost"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "What a mess! All the letters are mixed up.",
+  "say": "What a mess! All the letters are mixed up.",
+  "sources": [
+   "trail_say_clue_postman"
   ]
  },
  {
@@ -28272,6 +28932,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Busca el estante correcto: una letra y un número.",
+  "say": "Busca el estante correcto: una letra y un número.",
+  "sources": [
+   "trail_say_shelf"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Busca la casilla correcta: una letra y un número.",
+  "say": "Busca la casilla correcta: una letra y un número.",
+  "sources": [
+   "trail_say_map"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cada noche, titila para ti, justo encima del tejado.",
   "say": "Cada noche, titila para ti, justo encima del tejado.",
   "sources": [
@@ -29122,6 +29802,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "El cofre está cerrado. Busca los números escondidos junto a las formas.",
+  "say": "El cofre está cerrado. Busca los números escondidos junto a las formas.",
+  "sources": [
+   "trail_say_chest"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "El conejito dobla sus largas orejas para que no se enfríen. El día ha sido largo y bonito.",
   "say": "El conejito dobla sus largas orejas para que no se enfríen. El día ha sido largo y bonito.",
   "sources": [
@@ -29406,6 +30096,16 @@
   "say": "El oso lleva al zorro, el zorro lleva al conejo, ¡y el conejo te lleva a ti!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "El papel está roto. Junta los trozos.",
+  "say": "El papel está roto. Junta los trozos.",
+  "sources": [
+   "trail_say_torn"
   ]
  },
  {
@@ -29832,6 +30532,36 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Era para acercarlo a la casa. ¡Parecía tener tanto frío!",
+  "say": "Era para acercarlo a la casa. ¡Parecía tener tanto frío!",
+  "sources": [
+   "trail_say_why_snowman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era para dar luz a la pequeña mariquita. ¡Ella también aprende las letras!",
+  "say": "Era para dar luz a la pequeña mariquita. ¡Ella también aprende las letras!",
+  "sources": [
+   "trail_say_why_shadows"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era para el ciempiés, que tenía frío en los pies. ¡En todos los pies!",
+  "say": "Era para el ciempiés, que tenía frío en los pies. ¡En todos los pies!",
+  "sources": [
+   "trail_say_why_socks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Es demasiado",
   "say": "Es demasiado.",
   "sources": [
@@ -29946,6 +30676,16 @@
   "say": "Es una larga bufanda roja, ¡tan larga que abriga a dos!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Escucha bien el número y púlsalo.",
+  "say": "Escucha bien el número y púlsalo.",
+  "sources": [
+   "trail_say_floor"
   ]
  },
  {
@@ -30942,6 +31682,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Mira bien la primera letra del nombre.",
+  "say": "Mira bien la primera letra del nombre.",
+  "sources": [
+   "trail_say_wrong"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Mira la letra del pañuelo. ¿De quién es?",
+  "say": "Mira la letra del pañuelo. ¿De quién es?",
+  "sources": [
+   "trail_say_hanky"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Mira: sus alas abiertas miden casi el doble que un niño.",
   "say": "Mira: sus alas abiertas miden casi el doble que un niño.",
   "sources": [
@@ -31072,6 +31832,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Pasa la lámpara por el papel.",
+  "say": "Pasa la lámpara por el papel.",
+  "sources": [
+   "trail_say_lamp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "say": "Pasea el imán por encima de los objetos. ¿Cuáles saltan?",
   "sources": [
@@ -31116,6 +31886,16 @@
   "say": "Pluma.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Pon las letras en orden, como en el papel.",
+  "say": "Pon las letras en orden, como en el papel.",
+  "sources": [
+   "trail_say_code"
   ]
  },
  {
@@ -32622,6 +33402,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Achís! ¡Las estatuas no estornudan!",
+  "say": "¡Achís! ¡Las estatuas no estornudan!",
+  "sources": [
+   "trail_say_clue_museum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Alinea cuatro amigos!",
   "say": "¡Alinea cuatro amigos!",
   "sources": [
@@ -32922,6 +33712,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Caso resuelto!",
+  "say": "¡Caso resuelto!",
+  "sources": [
+   "trail_say_solved"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Chis! Pasas de puntillas, sin hacer ruido.",
   "say": "¡Chis! Pasas de puntillas, sin hacer ruido.",
   "sources": [
@@ -33072,10 +33872,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡El ascensor del gran roble se pasea solo! Toca la campana para llamarlo.",
+  "say": "¡El ascensor del gran roble se pasea solo! Toca la campana para llamarlo.",
+  "sources": [
+   "trail_say_riddle_oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡El azul y el amarillo hacen verde!",
   "say": "¡El azul y el amarillo hacen verde!",
   "sources": [
    "fact_green"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El badajo! Y un pañuelo.",
+  "say": "¡El badajo! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El buzón está a rebosar! Ábrelo, a ver.",
+  "say": "¡El buzón está a rebosar! Ábrelo, a ver.",
+  "sources": [
+   "trail_say_riddle_postman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡El muñeco de nieve se ha movido otra vez! Tócalo, a ver.",
+  "say": "¡El muñeco de nieve se ha movido otra vez! Tócalo, a ver.",
+  "sources": [
+   "trail_say_riddle_snowman"
   ]
  },
  {
@@ -33096,6 +33936,16 @@
   "say": "¡El rojo, el verde y el azul juntos hacen luz blanca!",
   "sources": [
    "lab_say_white"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡En el museo, a una estatua le pica la nariz! Tócala, a ver.",
+  "say": "¡En el museo, a una estatua le pica la nariz! Tócala, a ver.",
+  "sources": [
+   "trail_say_riddle_museum"
   ]
  },
  {
@@ -33142,6 +33992,56 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Era para el pececito! Con el espejo, él también ve la luna.",
+  "say": "¡Era para el pececito! Con el espejo, él también ve la luna.",
+  "sources": [
+   "trail_say_why_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Era para no molestar al pajarito, que se había instalado en la campana!",
+  "say": "¡Era para no molestar al pajarito, que se había instalado en la campana!",
+  "sources": [
+   "trail_say_why_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Era un juego del escondite! Pero la rana se reía demasiado fuerte.",
+  "say": "¡Era un juego del escondite! Pero la rana se reía demasiado fuerte.",
+  "sources": [
+   "trail_say_why_giggle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Era un kazoo prestado a la rana! Ella también quería tocar música.",
+  "say": "¡Era un kazoo prestado a la rana! Ella también quería tocar música.",
+  "sources": [
+   "trail_say_why_frogs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Era un pícnic sorpresa! Pero había que probarlo, en cada piso.",
+  "say": "¡Era un pícnic sorpresa! Pero había que probarlo, en cada piso.",
+  "sources": [
+   "trail_say_why_oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Es más largo que el coche!",
   "say": "¡Es más largo que el coche!",
   "sources": [
@@ -33176,6 +34076,26 @@
   "say": "¡Explota los globos!",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Falta un calcetín de cada par! Tira de la cuerda de tender.",
+  "say": "¡Falta un calcetín de cada par! Tira de la cuerda de tender.",
+  "sources": [
+   "trail_say_riddle_socks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Faltan muchos! Hay huellas en la hierba.",
+  "say": "¡Faltan muchos! Hay huellas en la hierba.",
+  "sources": [
+   "trail_say_clue_socks"
   ]
  },
  {
@@ -33246,6 +34166,16 @@
   "say": "¡Has encontrado todos los colores del arcoíris!",
   "sources": [
    "hunt_say_rainbow"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Hay alguien ahí dentro! Y aquí hay un papel roto.",
+  "say": "¡Hay alguien ahí dentro! Y aquí hay un papel roto.",
+  "sources": [
+   "trail_say_clue_giggle"
   ]
  },
  {
@@ -33362,10 +34292,80 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡La bolsa del cartero! Y un pañuelo.",
+  "say": "¡La bolsa del cartero! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_postman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La bolsa se había volcado! Y las cartas volvieron a los buzones al azar.",
+  "say": "¡La bolsa se había volcado! Y las cartas volvieron a los buzones al azar.",
+  "sources": [
+   "trail_say_why_postman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La campana de la merienda ya no suena! Tira de la cuerda, a ver.",
+  "say": "¡La campana de la merienda ya no suena! Tira de la cuerda, a ver.",
+  "sources": [
+   "trail_say_riddle_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La cesta está vacía! Solo quedan migas.",
+  "say": "¡La cesta está vacía! Solo quedan migas.",
+  "sources": [
+   "trail_say_clue_oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La estatua estaba rota! Había que sustituirla mientras se secaba el pegamento.",
+  "say": "¡La estatua estaba rota! Había que sustituirla mientras se secaba el pegamento.",
+  "sources": [
+   "trail_say_why_museum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La luna se ha caído al pozo! Gira la manivela, a ver.",
+  "say": "¡La luna se ha caído al pozo! Gira la manivela, a ver.",
+  "sources": [
+   "trail_say_riddle_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡La misma plastilina flota! Un barco hueco empuja mucha agua.",
   "say": "¡La misma plastilina flota! Un barco hueco empuja mucha agua.",
   "sources": [
    "lab_say_boat"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡La sombra se hace pequeña! Y aquí hay un papel en blanco.",
+  "say": "¡La sombra se hace pequeña! Y aquí hay un papel en blanco.",
+  "sources": [
+   "trail_say_clue_shadows"
   ]
  },
  {
@@ -33386,6 +34386,16 @@
   "say": "¡Llena la caja de agua!",
   "sources": [
    "wonder_pool"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Luna! Has escrito luna.",
+  "say": "¡Luna! Has escrito luna.",
+  "sources": [
+   "trail_say_word_moon"
   ]
  },
  {
@@ -33602,6 +34612,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Nido! Has escrito nido.",
+  "say": "¡Nido! Has escrito nido.",
+  "sources": [
+   "trail_say_word_nest"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Nuevo poder! Aros de formas",
   "say": "¡Nuevo poder! Aros de formas.",
   "sources": [
@@ -33762,6 +34782,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Oh! Falta el badajo. Solo hay un papel en blanco.",
+  "say": "¡Oh! Falta el badajo. Solo hay un papel en blanco.",
+  "sources": [
+   "trail_say_clue_bell"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Oh! Una estrella de papel. ¿Quién la ha colgado ahí?",
+  "say": "¡Oh! Una estrella de papel. ¿Quién la ha colgado ahí?",
+  "sources": [
+   "trail_say_clue_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Oh! ¡Estaba soñando!",
   "say": "¡Oh! ¡Estaba soñando!",
   "sources": [
@@ -33842,6 +34882,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Qué lío! Todas las cartas están mezcladas.",
+  "say": "¡Qué lío! Todas las cartas están mezcladas.",
+  "sources": [
+   "trail_say_clue_postman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Qué maravilla! ¡Me encanta mi casa!",
   "say": "¡Qué maravilla! ¡Me encanta mi casa!",
   "sources": [
@@ -33872,6 +34922,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Qué sonido tan raro! Vamos a ver de dónde viene.",
+  "say": "¡Qué sonido tan raro! Vamos a ver de dónde viene.",
+  "sources": [
+   "trail_say_clue_frogs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Rompe el hielo!",
   "say": "¡Rompe el hielo!",
   "sources": [
@@ -33892,10 +34952,50 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Se desliza! Y hay huellas en la nieve.",
+  "say": "¡Se desliza! Y hay huellas en la nieve.",
+  "sources": [
+   "trail_say_clue_snowman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Se tragaba las hojas sin masticarlas!",
   "say": "¡Se tragaba las hojas sin masticarlas!",
   "sources": [
    "dino_dip_2"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Sigue la pista al revés! Empieza por el número más grande.",
+  "say": "¡Sigue la pista al revés! Empieza por el número más grande.",
+  "sources": [
+   "trail_say_back"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Sigue la pista! Empieza por el número más pequeño.",
+  "say": "¡Sigue la pista! Empieza por el número más pequeño.",
+  "sources": [
+   "trail_say_steps"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Sol! Has escrito sol.",
+  "say": "¡Sol! Has escrito sol.",
+  "sources": [
+   "trail_say_word_sun"
   ]
  },
  {
@@ -33962,6 +35062,26 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Un bote de pegamento! Y un pañuelo.",
+  "say": "¡Un bote de pegamento! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_museum"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un cofre que se ríe! Dale un toque, a ver.",
+  "say": "¡Un cofre que se ríe! Dale un toque, a ver.",
+  "sources": [
+   "trail_say_riddle_giggle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
   "say": "¡Un dragoncito está encerrado! Echa fuego para liberarlo.",
   "sources": [
@@ -33976,6 +35096,136 @@
   "say": "¡Un eructo chiquitín! Pon un poco más, a ver qué pasa.",
   "sources": [
    "lab_say_burp"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un espejo! Y un pañuelo.",
+  "say": "¡Un espejo! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_moon"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un hilo de lana! Guárdalo bien.",
+  "say": "¡Un hilo de lana! Guárdalo bien.",
+  "sources": [
+   "trail_say_wool"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un kazoo! Y un pañuelo.",
+  "say": "¡Un kazoo! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_frogs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un libro con letras! Y un pañuelo.",
+  "say": "¡Un libro con letras! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_shadows"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un número! Pulsa el mismo.",
+  "say": "¡Un número! Pulsa el mismo.",
+  "sources": [
+   "trail_say_lift"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Un trineo! Y un pañuelo.",
+  "say": "¡Un trineo! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_snowman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una cesta de pícnic! Y un pañuelo.",
+  "say": "¡Una cesta de pícnic! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una letra! Busca la misma en un buzón.",
+  "say": "¡Una letra! Busca la misma en un buzón.",
+  "sources": [
+   "trail_say_box"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una letra! Busca la misma en una puerta.",
+  "say": "¡Una letra! Busca la misma en una puerta.",
+  "sources": [
+   "trail_say_door"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una rana desafina! Tócalas y escucha.",
+  "say": "¡Una rana desafina! Tócalas y escucha.",
+  "sources": [
+   "trail_say_riddle_frogs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una rana! Y un pañuelo.",
+  "say": "¡Una rana! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_giggle"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Una sombra gigante pasa las páginas! Toca la lámpara, a ver.",
+  "say": "¡Una sombra gigante pasa las páginas! Toca la lámpara, a ver.",
+  "sources": [
+   "trail_say_riddle_shadows"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Unas agujas de tejer! Y un pañuelo.",
+  "say": "¡Unas agujas de tejer! Y un pañuelo.",
+  "sources": [
+   "trail_say_found_socks"
   ]
  },
  {
@@ -34162,6 +35412,56 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¿Cuántas pinzas hay? Cuéntalas y abre el cajón correcto.",
+  "say": "¿Cuántas pinzas hay? Cuéntalas y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_socks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántas ranas hay? Cuéntalas y abre el cajón correcto.",
+  "say": "¿Cuántas ranas hay? Cuéntalas y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_frogs"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántas tartaletas hay? Cuéntalas y abre el cajón correcto.",
+  "say": "¿Cuántas tartaletas hay? Cuéntalas y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_oak"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántas velas hay? Cuéntalas y abre el cajón correcto.",
+  "say": "¿Cuántas velas hay? Cuéntalas y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_shadows"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántas zanahorias hay? Cuéntalas y abre el cajón correcto.",
+  "say": "¿Cuántas zanahorias hay? Cuéntalas y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_snowman"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¿Cuántos autobuses?",
   "say": "¿Cuántos autobuses?",
   "sources": [
@@ -34226,6 +35526,16 @@
   "say": "¿Cuántos faltan?",
   "sources": [
    "maths_how_many_missing"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¿Cuántos farolillos hay? Cuéntalos y abre el cajón correcto.",
+  "say": "¿Cuántos farolillos hay? Cuéntalos y abre el cajón correcto.",
+  "sources": [
+   "trail_say_count_moon"
   ]
  },
  {
@@ -45113,6 +46423,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Affaire résolue !",
+  "say": "Affaire résolue !",
+  "sources": [
+   "trail_say_solved"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Aligne les canards !",
   "say": "Aligne les canards !",
   "sources": [
@@ -45207,6 +46527,16 @@
   "say": "Amène la bille dans le seau.",
   "sources": [
    "marble_help_puzzle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Atchoum ! Une statue, ça n'éternue pas !",
+  "say": "Atchoum ! Une statue, ça n'éternue pas !",
+  "sources": [
+   "trail_say_clue_museum"
   ]
  },
  {
@@ -45317,6 +46647,16 @@
   "say": "Au loin, une chouette dit : hou, hou.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Au musée, une statue a le nez qui chatouille ! Touche-la, pour voir.",
+  "say": "Au musée, une statue a le nez qui chatouille ! Touche-la, pour voir.",
+  "sources": [
+   "trail_say_riddle_museum"
   ]
  },
  {
@@ -45473,6 +46813,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Bol ! Tu as écrit bol.",
+  "say": "Bol ! Tu as écrit bol.",
+  "sources": [
+   "trail_say_word_bowl"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Bonsoir ! J'ai un peu sommeil.",
   "say": "Bonsoir ! J'ai un peu sommeil.",
   "sources": [
@@ -45547,6 +46897,86 @@
   "say": "C'est une toute petite étoile, et elle a un peu froid.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était pour le mille-pattes, qui avait froid aux pieds. À tous ses pieds !",
+  "say": "C'était pour le mille-pattes, qui avait froid aux pieds. À tous ses pieds !",
+  "sources": [
+   "trail_say_why_socks"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était pour le petit poisson ! Grâce au miroir, il voit la lune, lui aussi.",
+  "say": "C'était pour le petit poisson ! Grâce au miroir, il voit la lune, lui aussi.",
+  "sources": [
+   "trail_say_why_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était pour le rapprocher de la maison. Il avait l'air d'avoir si froid !",
+  "say": "C'était pour le rapprocher de la maison. Il avait l'air d'avoir si froid !",
+  "sources": [
+   "trail_say_why_snowman"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était pour ne pas déranger le petit oiseau, qui s'était installé dans la cloche !",
+  "say": "C'était pour ne pas déranger le petit oiseau, qui s'était installé dans la cloche !",
+  "sources": [
+   "trail_say_why_bell"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était pour éclairer la petite coccinelle. Elle apprend ses lettres, elle aussi !",
+  "say": "C'était pour éclairer la petite coccinelle. Elle apprend ses lettres, elle aussi !",
+  "sources": [
+   "trail_say_why_shadows"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était un kazoo prêté à la grenouille ! Elle voulait jouer de la musique.",
+  "say": "C'était un kazoo prêté à la grenouille ! Elle voulait jouer de la musique.",
+  "sources": [
+   "trail_say_why_frogs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était un pique-nique surprise ! Mais il fallait bien goûter, à chaque étage.",
+  "say": "C'était un pique-nique surprise ! Mais il fallait bien goûter, à chaque étage.",
+  "sources": [
+   "trail_say_why_oak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "C'était une partie de cache-cache ! Mais la grenouille riait trop fort.",
+  "say": "C'était une partie de cache-cache ! Mais la grenouille riait trop fort.",
+  "sources": [
+   "trail_say_why_giggle"
   ]
  },
  {
@@ -45653,6 +47083,26 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Cherche la bonne case : une lettre et un chiffre.",
+  "say": "Cherche la bonne case : une lettre et un chiffre.",
+  "sources": [
+   "trail_say_map"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cherche la bonne étagère : une lettre et un chiffre.",
+  "say": "Cherche la bonne étagère : une lettre et un chiffre.",
+  "sources": [
+   "trail_say_shelf"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Chhh, dit la vague. Chhh, répond le sable.",
   "say": "Chhh, dit la vague. Chhh, répond le sable.",
   "sources": [
@@ -45703,10 +47153,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Combien de bougies ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de bougies ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_shadows"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Combien de bus ?",
   "say": "Combien de bus ?",
   "sources": [
    "count_how_many_buses"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien de carottes ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de carottes ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_snowman"
   ]
  },
  {
@@ -45753,10 +47223,40 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Combien de grenouilles ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de grenouilles ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_frogs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien de lanternes ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de lanternes ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Combien de lapins ?",
   "say": "Combien de lapins ?",
   "sources": [
    "count_how_many_rabbits"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien de pinces à linge ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de pinces à linge ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_socks"
   ]
  },
  {
@@ -45777,6 +47277,16 @@
   "say": "Combien de poussins ?",
   "sources": [
    "count_how_many_chicks"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Combien de tartelettes ? Compte-les, et ouvre le bon tiroir.",
+  "say": "Combien de tartelettes ? Compte-les, et ouvre le bon tiroir.",
+  "sources": [
+   "trail_say_count_oak"
   ]
  },
  {
@@ -46117,6 +47627,16 @@
   "say": "Dedans, le gâteau est prêt, et tout le monde t'attendait.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Des aiguilles à tricoter ! Et un mouchoir.",
+  "say": "Des aiguilles à tricoter ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_socks"
   ]
  },
  {
@@ -46623,6 +48143,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il en manque plein ! Il y a des traces dans l'herbe.",
+  "say": "Il en manque plein ! Il y a des traces dans l'herbe.",
+  "sources": [
+   "trail_say_clue_socks"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il est libre ! Il vient avec nous.",
   "say": "Il est libre ! Il vient avec nous.",
   "sources": [
@@ -46667,6 +48197,26 @@
   "say": "Il fait beau, et tu montes sur la colline verte.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il glisse ! Et il y a des traces dans la neige.",
+  "say": "Il glisse ! Et il y a des traces dans la neige.",
+  "sources": [
+   "trail_say_clue_snowman"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il manque une chaussette à chaque paire ! Tire sur la corde à linge.",
+  "say": "Il manque une chaussette à chaque paire ! Tire sur la corde à linge.",
+  "sources": [
+   "trail_say_riddle_socks"
   ]
  },
  {
@@ -46853,6 +48403,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il y a quelqu'un là-dedans ! Et voilà un papier déchiré.",
+  "say": "Il y a quelqu'un là-dedans ! Et voilà un papier déchiré.",
+  "sources": [
+   "trail_say_clue_giggle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Je t'aime bien, toi !",
   "say": "Je t'aime bien, toi !",
   "sources": [
@@ -46867,6 +48427,16 @@
   "say": "Jupiter est la plus grande planète. Onze Terres tiennent côte à côte devant elle !",
   "sources": [
    "space_say_jupiter"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'ascenseur du grand chêne se promène tout seul ! Sonne, pour l'appeler.",
+  "say": "L'ascenseur du grand chêne se promène tout seul ! Sonne, pour l'appeler.",
+  "sources": [
+   "trail_say_riddle_oak"
   ]
  },
  {
@@ -46917,6 +48487,16 @@
   "say": "L'histoire s'arrête ici. La nuit est douce.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'ombre rapetisse ! Et voilà un papier tout blanc.",
+  "say": "L'ombre rapetisse ! Et voilà un papier tout blanc.",
+  "sources": [
+   "trail_say_clue_shadows"
   ]
  },
  {
@@ -46983,6 +48563,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La boîte aux lettres déborde ! Ouvre-la, pour voir.",
+  "say": "La boîte aux lettres déborde ! Ouvre-la, pour voir.",
+  "sources": [
+   "trail_say_riddle_postman"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La boîte à musique joue ses trois notes. L'agneau écoute, et pose sa tête sur le nuage.",
   "say": "La boîte à musique joue ses trois notes. L'agneau écoute, et pose sa tête sur le nuage.",
   "sources": [
@@ -47017,6 +48607,16 @@
   "say": "La boîte à musique joue ses trois notes. Le hérisson écoute, et se roule en boule.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La cloche du goûter ne sonne plus ! Tire la corde, pour voir.",
+  "say": "La cloche du goûter ne sonne plus ! Tire la corde, pour voir.",
+  "sources": [
+   "trail_say_riddle_bell"
   ]
  },
  {
@@ -47167,6 +48767,16 @@
   "say": "La lune a déroulé une longue échelle d'argent.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La lune est tombée dans le puits ! Tourne la manivelle, pour voir.",
+  "say": "La lune est tombée dans le puits ! Tourne la manivelle, pour voir.",
+  "sources": [
+   "trail_say_riddle_moon"
   ]
  },
  {
@@ -47493,6 +49103,36 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La sacoche du facteur ! Et un mouchoir.",
+  "say": "La sacoche du facteur ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_postman"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La sacoche s'était renversée ! Alors, hop, les lettres ont été remises au hasard.",
+  "say": "La sacoche s'était renversée ! Alors, hop, les lettres ont été remises au hasard.",
+  "sources": [
+   "trail_say_why_postman"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La statue était cassée ! Il fallait la remplacer, le temps que la colle sèche.",
+  "say": "La statue était cassée ! Il fallait la remplacer, le temps que la colle sèche.",
+  "sources": [
+   "trail_say_why_museum"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La tête levée, il était haut comme une maison de quatre étages.",
   "say": "La tête levée, il était haut comme une maison de quatre étages.",
   "sources": [
@@ -47553,6 +49193,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le battant ! Et un mouchoir.",
+  "say": "Le battant ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_bell"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le bleu et le jaune font du vert !",
   "say": "Le bleu et le jaune font du vert !",
   "sources": [
@@ -47567,6 +49217,16 @@
   "say": "Le bois ne colle pas.",
   "sources": [
    "lab_say_no_wood"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le bonhomme de neige a encore bougé ! Touche-le, pour voir.",
+  "say": "Le bonhomme de neige a encore bougé ! Touche-le, pour voir.",
+  "sources": [
+   "trail_say_riddle_snowman"
   ]
  },
  {
@@ -47913,6 +49573,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le coffre est fermé. Cherche les chiffres cachés près des formes.",
+  "say": "Le coffre est fermé. Cherche les chiffres cachés près des formes.",
+  "sources": [
+   "trail_say_chest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le colis du bout de la mer",
   "say": "Le colis du bout de la mer.",
   "sources": [
@@ -48023,10 +49693,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Le panier est vide ! Il reste juste des miettes.",
+  "say": "Le panier est vide ! Il reste juste des miettes.",
+  "sources": [
+   "trail_say_clue_oak"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Le papa garde l’œuf au chaud sur ses pieds pendant deux mois.",
   "say": "Le papa garde l’œuf au chaud sur ses pieds pendant deux mois.",
   "sources": [
    "mu_penguin_feet"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Le papier est déchiré. Remets les morceaux ensemble.",
+  "say": "Le papier est déchiré. Remets les morceaux ensemble.",
+  "sources": [
+   "trail_say_torn"
   ]
  },
  {
@@ -48433,6 +50123,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Lune ! Tu as écrit lune.",
+  "say": "Lune ! Tu as écrit lune.",
+  "sources": [
+   "trail_say_word_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Là-haut, on entend le vent respirer dans son sommeil.",
   "say": "Là-haut, on entend le vent respirer dans son sommeil.",
   "sources": [
@@ -48623,6 +50323,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Nid ! Tu as écrit nid.",
+  "say": "Nid ! Tu as écrit nid.",
+  "sources": [
+   "trail_say_word_nest"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Nouveau pouvoir ! Anneaux de formes",
   "say": "Nouveau pouvoir ! Anneaux de formes.",
   "sources": [
@@ -48793,10 +50503,30 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh ! Il manque le battant. Il y a juste un papier tout blanc.",
+  "say": "Oh ! Il manque le battant. Il y a juste un papier tout blanc.",
+  "sources": [
+   "trail_say_clue_bell"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh ! Je rêvais !",
   "say": "Oh ! Je rêvais !",
   "sources": [
    "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh ! Une étoile en papier. Qui l'a accrochée là ?",
+  "say": "Oh ! Une étoile en papier. Qui l'a accrochée là ?",
+  "sources": [
+   "trail_say_clue_moon"
   ]
  },
  {
@@ -48917,6 +50647,16 @@
   "say": "Pas encore. Change une pièce et réessaie.",
   "sources": [
    "marble_retry"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passe la lampe sur le papier.",
+  "say": "Passe la lampe sur le papier.",
+  "sources": [
+   "trail_say_lamp"
   ]
  },
  {
@@ -49313,6 +51053,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quel drôle de son ! Cherchons d'où il vient.",
+  "say": "Quel drôle de son ! Cherchons d'où il vient.",
+  "sources": [
+   "trail_say_clue_frogs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quel signe va au milieu ?",
   "say": "Quel signe va au milieu ?",
   "sources": [
@@ -49337,6 +51087,16 @@
   "say": "Quelle heure est-il ?",
   "sources": [
    "maths_what_time"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quelle pagaille ! Tout le courrier est mélangé.",
+  "say": "Quelle pagaille ! Tout le courrier est mélangé.",
+  "sources": [
+   "trail_say_clue_postman"
   ]
  },
  {
@@ -49383,6 +51143,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Range les lettres comme sur le papier.",
+  "say": "Range les lettres comme sur le papier.",
+  "sources": [
+   "trail_say_code"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Reconstitue l’image !",
   "say": "Reconstitue l’image !",
   "sources": [
@@ -49407,6 +51177,26 @@
   "say": "Regarde : ses ailes ouvertes sont presque deux fois plus larges qu’un enfant n’est grand.",
   "sources": [
    "mu_eagle_size"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde bien la première lettre du prénom.",
+  "say": "Regarde bien la première lettre du prénom.",
+  "sources": [
+   "trail_say_wrong"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Regarde la lettre du mouchoir. À qui est-il ?",
+  "say": "Regarde la lettre du mouchoir. À qui est-il ?",
+  "sources": [
+   "trail_say_hanky"
   ]
  },
  {
@@ -49927,6 +51717,26 @@
   "say": "Sous une grande feuille, tu trouves une petite boîte à musique. Tu la serres contre toi.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Suis la piste ! Commence par le plus petit nombre.",
+  "say": "Suis la piste ! Commence par le plus petit nombre.",
+  "sources": [
+   "trail_say_steps"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Suis la piste à reculons ! Commence par le plus grand nombre.",
+  "say": "Suis la piste à reculons ! Commence par le plus grand nombre.",
+  "sources": [
+   "trail_say_back"
   ]
  },
  {
@@ -50543,6 +52353,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un brin de laine ! Garde-le bien.",
+  "say": "Un brin de laine ! Garde-le bien.",
+  "sources": [
+   "trail_say_wool"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un bâillement, puis un autre. L'agneau dort.",
   "say": "Un bâillement, puis un autre. L'agneau dort.",
   "sources": [
@@ -50613,6 +52433,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un chiffre ! Appuie sur le même.",
+  "say": "Un chiffre ! Appuie sur le même.",
+  "sources": [
+   "trail_say_lift"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un chiot cherche sa maman",
   "say": "Un chiot cherche sa maman.",
   "sources": [
@@ -50643,6 +52473,16 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un coffre qui rigole ! Tape dessus, pour voir.",
+  "say": "Un coffre qui rigole ! Tape dessus, pour voir.",
+  "sources": [
+   "trail_say_riddle_giggle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "say": "Un coquillage fredonne tout bas, pour lui tout seul.",
   "sources": [
@@ -50653,10 +52493,50 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un kazoo ! Et un mouchoir.",
+  "say": "Un kazoo ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_frogs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un livre avec des lettres ! Et un mouchoir.",
+  "say": "Un livre avec des lettres ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_shadows"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un miroir ! Et un mouchoir.",
+  "say": "Un miroir ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_moon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un ourson cherche sa maman",
   "say": "Un ourson cherche sa maman.",
   "sources": [
    "find_mama_named:baby_bear"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un panier de pique-nique ! Et un mouchoir.",
+  "say": "Un panier de pique-nique ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_oak"
   ]
  },
  {
@@ -50677,6 +52557,16 @@
   "say": "Un porcelet cherche sa maman.",
   "sources": [
    "find_mama_named:baby_pig"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un pot de colle ! Et un mouchoir.",
+  "say": "Un pot de colle ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_museum"
   ]
  },
  {
@@ -50717,6 +52607,16 @@
   "say": "Un tout petit rot ! Mets-en un peu plus pour voir.",
   "sources": [
    "lab_say_burp"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un traîneau ! Et un mouchoir.",
+  "say": "Un traîneau ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_snowman"
   ]
  },
  {
@@ -50863,10 +52763,60 @@
   "lang": "fr",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Une grenouille ! Et un mouchoir.",
+  "say": "Une grenouille ! Et un mouchoir.",
+  "sources": [
+   "trail_say_found_giggle"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une grenouille chante faux ! Touche-les, pour écouter.",
+  "say": "Une grenouille chante faux ! Touche-les, pour écouter.",
+  "sources": [
+   "trail_say_riddle_frogs"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une lettre ! Trouve la même sur une boîte.",
+  "say": "Une lettre ! Trouve la même sur une boîte.",
+  "sources": [
+   "trail_say_box"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une lettre ! Trouve la même sur une porte.",
+  "say": "Une lettre ! Trouve la même sur une porte.",
+  "sources": [
+   "trail_say_door"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Une nuit, quelque chose tombe dans le jardin. Ploc !",
   "say": "Une nuit, quelque chose tombe dans le jardin. Ploc !",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Une ombre géante tourne les pages ! Touche la lampe, pour voir.",
+  "say": "Une ombre géante tourne les pages ! Touche la lampe, pour voir.",
+  "sources": [
+   "trail_say_riddle_shadows"
   ]
  },
  {
@@ -51517,6 +53467,16 @@
   "say": "Éclate les ballons !",
   "sources": [
    "jelly_say_balloon"
+  ]
+ },
+ {
+  "lang": "fr",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Écoute bien le numéro, et appuie dessus.",
+  "say": "Écoute bien le numéro, et appuie dessus.",
+  "sources": [
+   "trail_say_floor"
   ]
  },
  {
@@ -62313,6 +64273,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Al museo, una statua ha il solletico al naso! Toccala e vediamo.",
+  "say": "Al museo, una statua ha il solletico al naso! Toccala e vediamo.",
+  "sources": [
+   "trail_say_riddle_museum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
   "say": "Alcuni cani aiutano i soccorritori a trovare le persone perse nella neve.",
   "sources": [
@@ -62463,6 +64433,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ascolta bene il numero, e poi premilo.",
+  "say": "Ascolta bene il numero, e poi premilo.",
+  "sources": [
+   "trail_say_floor"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ascolta. Adesso il riccio respira piano.",
   "say": "Ascolta. Adesso il riccio respira piano.",
   "sources": [
@@ -62593,6 +64573,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "C'è qualcuno lì dentro! Ed ecco un foglio strappato.",
+  "say": "C'è qualcuno lì dentro! Ed ecco un foglio strappato.",
+  "sources": [
+   "trail_say_clue_giggle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Cammina in punta di piedi, con un cuscino morbido sotto il tallone.",
   "say": "Cammina in punta di piedi, con un cuscino morbido sotto il tallone.",
   "sources": [
@@ -62633,10 +64623,50 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Caso risolto!",
+  "say": "Caso risolto!",
+  "sources": [
+   "trail_say_solved"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cerca la casella giusta: una lettera e un numero.",
+  "say": "Cerca la casella giusta: una lettera e un numero.",
+  "sources": [
+   "trail_say_map"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Cerca lo scaffale giusto: una lettera e un numero.",
+  "say": "Cerca lo scaffale giusto: una lettera e un numero.",
+  "sources": [
+   "trail_say_shelf"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Che bella musica!",
   "say": "Che bella musica!",
   "sources": [
    "mascot_say_song1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che confusione! Tutta la posta è mescolata.",
+  "say": "Che confusione! Tutta la posta è mescolata.",
+  "sources": [
+   "trail_say_clue_postman"
   ]
  },
  {
@@ -62677,6 +64707,16 @@
   "say": "Che risate!",
   "sources": [
    "arena_lost"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Che suono buffo! Scopriamo da dove viene.",
+  "say": "Che suono buffo! Scopriamo da dove viene.",
+  "sources": [
+   "trail_say_clue_frogs"
   ]
  },
  {
@@ -63273,6 +65313,96 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Era per avvicinarlo alla casa. Sembrava avere tanto freddo!",
+  "say": "Era per avvicinarlo alla casa. Sembrava avere tanto freddo!",
+  "sources": [
+   "trail_say_why_snowman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era per fare luce alla piccola coccinella. Impara le lettere anche lei!",
+  "say": "Era per fare luce alla piccola coccinella. Impara le lettere anche lei!",
+  "sources": [
+   "trail_say_why_shadows"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era per il millepiedi, che aveva freddo ai piedi. A tutti i piedi!",
+  "say": "Era per il millepiedi, che aveva freddo ai piedi. A tutti i piedi!",
+  "sources": [
+   "trail_say_why_socks"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era per il pesciolino! Con lo specchio, vede la luna anche lui.",
+  "say": "Era per il pesciolino! Con lo specchio, vede la luna anche lui.",
+  "sources": [
+   "trail_say_why_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era per non disturbare l'uccellino, che si era sistemato nella campana!",
+  "say": "Era per non disturbare l'uccellino, che si era sistemato nella campana!",
+  "sources": [
+   "trail_say_why_bell"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era un kazoo prestato alla rana! Voleva suonare anche lei.",
+  "say": "Era un kazoo prestato alla rana! Voleva suonare anche lei.",
+  "sources": [
+   "trail_say_why_frogs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era un picnic a sorpresa! Ma bisognava pur assaggiare, a ogni piano.",
+  "say": "Era un picnic a sorpresa! Ma bisognava pur assaggiare, a ogni piano.",
+  "sources": [
+   "trail_say_why_oak"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Era una partita a nascondino! Ma la rana rideva troppo forte.",
+  "say": "Era una partita a nascondino! Ma la rana rideva troppo forte.",
+  "sources": [
+   "trail_say_why_giggle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Etciù! Ma le statue non starnutiscono!",
+  "say": "Etciù! Ma le statue non starnutiscono!",
+  "sources": [
+   "trail_say_clue_museum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Evviva! Che super cervello!",
   "say": "Evviva! Che super cervello!",
   "sources": [
@@ -63433,10 +65563,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Guarda bene la prima lettera del nome.",
+  "say": "Guarda bene la prima lettera del nome.",
+  "sources": [
+   "trail_say_wrong"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Guarda dove metti i piedi!",
   "say": "Guarda dove metti i piedi!",
   "sources": [
    "dino_watch"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Guarda la lettera sul fazzoletto. Di chi è?",
+  "say": "Guarda la lettera sul fazzoletto. Di chi è?",
+  "sources": [
+   "trail_say_hanky"
   ]
  },
  {
@@ -63563,6 +65713,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "I ferri da maglia! E un fazzoletto.",
+  "say": "I ferri da maglia! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_socks"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "I funghi dormono sotto il loro cappello. Il muschio è morbido come un tappeto.",
   "say": "I funghi dormono sotto il loro cappello. Il muschio è morbido come un tappeto.",
   "sources": [
@@ -63673,6 +65833,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Il batacchio! E un fazzoletto.",
+  "say": "Il batacchio! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_bell"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Il blu e il giallo fanno il verde!",
   "say": "Il blu e il giallo fanno il verde!",
   "sources": [
@@ -63737,6 +65907,16 @@
   "say": "Il castello senza chiave.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il cestino è vuoto! Restano solo le briciole.",
+  "say": "Il cestino è vuoto! Restano solo le briciole.",
+  "sources": [
+   "trail_say_clue_oak"
   ]
  },
  {
@@ -63827,6 +66007,26 @@
   "say": "Il diplodoco aveva un collo lunghissimo.",
   "sources": [
    "dino_dip_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il foglio è strappato. Rimetti insieme i pezzi.",
+  "say": "Il foglio è strappato. Rimetti insieme i pezzi.",
+  "sources": [
+   "trail_say_torn"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il forziere è chiuso. Cerca i numeri nascosti vicino alle forme.",
+  "say": "Il forziere è chiuso. Cerca i numeri nascosti vicino alle forme.",
+  "sources": [
+   "trail_say_chest"
   ]
  },
  {
@@ -63977,6 +66177,16 @@
   "say": "Il pinguino è un uccello che nuota molto bene, ma non vola.",
   "sources": [
    "dino_pen_1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Il pupazzo di neve si è mosso di nuovo! Toccalo e vediamo.",
+  "say": "Il pupazzo di neve si è mosso di nuovo! Toccalo e vediamo.",
+  "sources": [
+   "trail_say_riddle_snowman"
   ]
  },
  {
@@ -64433,6 +66643,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "L'ascensore della grande quercia va in giro da solo! Suona per chiamarlo.",
+  "say": "L'ascensore della grande quercia va in giro da solo! Suona per chiamarlo.",
+  "sources": [
+   "trail_say_riddle_oak"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "L'ombra diventa piccola! Ed ecco un foglio tutto bianco.",
+  "say": "L'ombra diventa piccola! Ed ecco un foglio tutto bianco.",
+  "sources": [
+   "trail_say_clue_shadows"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "L'orsetto chiude la porta di casa. La prima stella si è appena accesa.",
   "say": "L'orsetto chiude la porta di casa. La prima stella si è appena accesa.",
   "sources": [
@@ -64533,10 +66763,50 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "La borsa del postino! E un fazzoletto.",
+  "say": "La borsa del postino! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_postman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La borsa si era rovesciata! Così le lettere sono state rimesse a caso.",
+  "say": "La borsa si era rovesciata! Così le lettere sono state rimesse a caso.",
+  "sources": [
+   "trail_say_why_postman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La campana della merenda non suona più! Tira la corda e vediamo.",
+  "say": "La campana della merenda non suona più! Tira la corda e vediamo.",
+  "sources": [
+   "trail_say_riddle_bell"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro.",
   "say": "La casa è tranquilla. Dietro la finestra, la notte si apre come un libro.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La cassetta delle lettere è strapiena! Aprila e vediamo.",
+  "say": "La cassetta delle lettere è strapiena! Aprila e vediamo.",
+  "sources": [
+   "trail_say_riddle_postman"
   ]
  },
  {
@@ -64627,6 +66897,16 @@
   "say": "La luna passa dietro una nuvola, e il mare si addormenta.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La luna è caduta nel pozzo! Gira la manovella e vediamo.",
+  "say": "La luna è caduta nel pozzo! Gira la manovella e vediamo.",
+  "sources": [
+   "trail_say_riddle_moon"
   ]
  },
  {
@@ -64857,6 +67137,16 @@
   "say": "La sera, il castello si illumina, una finestra dopo l'altra.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "La statua era rotta! Bisognava sostituirla, finché la colla si asciugava.",
+  "say": "La statua era rotta! Bisognava sostituirla, finché la colla si asciugava.",
+  "sources": [
+   "trail_say_why_museum"
   ]
  },
  {
@@ -65523,6 +67813,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Luna! Hai scritto luna.",
+  "say": "Luna! Hai scritto luna.",
+  "sources": [
+   "trail_say_word_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "L’alluminio brilla come il ferro, ma non si attacca!",
   "say": "L’alluminio brilla come il ferro, ma non si attacca!",
   "sources": [
@@ -65567,6 +67867,16 @@
   "say": "Ma la stella vorrebbe tornare a casa, lassù.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Manca un calzino per ogni paio! Tira il filo del bucato.",
+  "say": "Manca un calzino per ogni paio! Tira il filo del bucato.",
+  "sources": [
+   "trail_say_riddle_socks"
   ]
  },
  {
@@ -65653,6 +67963,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Metti le lettere in ordine, come sul foglio.",
+  "say": "Metti le lettere in ordine, come sul foglio.",
+  "sources": [
+   "trail_say_code"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Metti ognuno nel cestino giusto!",
   "say": "Metti ognuno nel cestino giusto!",
   "sources": [
@@ -65687,6 +68007,16 @@
   "say": "Nasceva da un uovo, come tutti i dinosauri.",
   "sources": [
    "mu_brachio_tail"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ne mancano tanti! Ci sono delle impronte nell'erba.",
+  "say": "Ne mancano tanti! Ci sono delle impronte nell'erba.",
+  "sources": [
+   "trail_say_clue_socks"
   ]
  },
  {
@@ -65747,6 +68077,16 @@
   "say": "Nettuno è il più lontano dal Sole. Lì soffiano i venti più forti.",
   "sources": [
    "space_say_neptune"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Nido! Hai scritto nido.",
+  "say": "Nido! Hai scritto nido.",
+  "sources": [
+   "trail_say_word_nest"
   ]
  },
  {
@@ -66033,10 +68373,30 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Oh! Manca il batacchio. C'è solo un foglio tutto bianco.",
+  "say": "Oh! Manca il batacchio. C'è solo un foglio tutto bianco.",
+  "sources": [
+   "trail_say_clue_bell"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Oh! Stavo sognando!",
   "say": "Oh! Stavo sognando!",
   "sources": [
    "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Oh! Una stella di carta. Chi l'ha appesa lì?",
+  "say": "Oh! Una stella di carta. Chi l'ha appesa lì?",
+  "sources": [
+   "trail_say_clue_moon"
   ]
  },
  {
@@ -66087,6 +68447,16 @@
   "say": "Passa la calamita sopra gli oggetti. Quali saltano?",
   "sources": [
    "lab_say_magnet"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Passa la lampada sul foglio.",
+  "say": "Passa la lampada sul foglio.",
+  "sources": [
+   "trail_say_lamp"
   ]
  },
  {
@@ -66463,6 +68833,46 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Quante candele? Contale, e apri il cassetto giusto.",
+  "say": "Quante candele? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_shadows"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quante carote? Contale, e apri il cassetto giusto.",
+  "say": "Quante carote? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_snowman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quante crostatine? Contale, e apri il cassetto giusto.",
+  "say": "Quante crostatine? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_oak"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quante lanterne? Contale, e apri il cassetto giusto.",
+  "say": "Quante lanterne? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_moon"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Quante macchine?",
   "say": "Quante macchine?",
   "sources": [
@@ -66477,6 +68887,26 @@
   "say": "Quante mele?",
   "sources": [
    "count_how_many_apples"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quante mollette? Contale, e apri il cassetto giusto.",
+  "say": "Quante mollette? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_socks"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Quante rane? Contale, e apri il cassetto giusto.",
+  "say": "Quante rane? Contale, e apri il cassetto giusto.",
+  "sources": [
+   "trail_say_count_frogs"
   ]
  },
  {
@@ -66753,6 +69183,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Scivola! E ci sono delle impronte nella neve.",
+  "say": "Scivola! E ci sono delle impronte nella neve.",
+  "sources": [
+   "trail_say_clue_snowman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Segui la pista all'indietro! Comincia dal numero più grande.",
+  "say": "Segui la pista all'indietro! Comincia dal numero più grande.",
+  "sources": [
+   "trail_say_back"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Segui la pista! Comincia dal numero più piccolo.",
+  "say": "Segui la pista! Comincia dal numero più piccolo.",
+  "sources": [
+   "trail_say_steps"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Sei a casa, al calduccio. Fuori, il cielo diventa blu, e una piccola passeggiata comincia.",
   "say": "Sei a casa, al calduccio. Fuori, il cielo diventa blu, e una piccola passeggiata comincia.",
   "sources": [
@@ -66777,6 +69237,16 @@
   "say": "Si tuffa a più di cinquecento metri di profondità.",
   "sources": [
    "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Sole! Hai scritto sole.",
+  "say": "Sole! Hai scritto sole.",
+  "sources": [
+   "trail_say_word_sun"
   ]
  },
  {
@@ -67473,6 +69943,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un barattolo di colla! E un fazzoletto.",
+  "say": "Un barattolo di colla! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_museum"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un campanellino suona, lontano lontano, e poi tace.",
   "say": "Un campanellino suona, lontano lontano, e poi tace.",
   "sources": [
@@ -67487,6 +69967,16 @@
   "say": "Un capretto cerca la mamma.",
   "sources": [
    "find_mama_named:baby_goat"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un cestino da picnic! E un fazzoletto.",
+  "say": "Un cestino da picnic! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_oak"
   ]
  },
  {
@@ -67553,6 +70043,26 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un filo di lana! Tienilo bene.",
+  "say": "Un filo di lana! Tienilo bene.",
+  "sources": [
+   "trail_say_wool"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un forziere che ride! Toccalo e vediamo.",
+  "say": "Un forziere che ride! Toccalo e vediamo.",
+  "sources": [
+   "trail_say_riddle_giggle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un gattino cerca la mamma",
   "say": "Un gattino cerca la mamma.",
   "sources": [
@@ -67573,10 +70083,40 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un kazoo! E un fazzoletto.",
+  "say": "Un kazoo! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_frogs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un libro con le lettere! E un fazzoletto.",
+  "say": "Un libro con le lettere! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_shadows"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Un maialino cerca la mamma",
   "say": "Un maialino cerca la mamma.",
   "sources": [
    "find_mama_named:baby_pig"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Un numero! Premi quello uguale.",
+  "say": "Un numero! Premi quello uguale.",
+  "sources": [
+   "trail_say_lift"
   ]
  },
  {
@@ -67663,6 +70203,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Un'ombra gigante gira le pagine! Tocca la lampada e vediamo.",
+  "say": "Un'ombra gigante gira le pagine! Tocca la lampada e vediamo.",
+  "sources": [
+   "trail_say_riddle_shadows"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Una banana prima è verde. Diventa gialla quando matura.",
   "say": "Una banana prima è verde. Diventa gialla quando matura.",
   "sources": [
@@ -67717,6 +70267,26 @@
   "say": "Una grande balena sale a salutarti.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una lettera! Trova la stessa su una cassetta.",
+  "say": "Una lettera! Trova la stessa su una cassetta.",
+  "sources": [
+   "trail_say_box"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una lettera! Trova la stessa su una porta.",
+  "say": "Una lettera! Trova la stessa su una porta.",
+  "sources": [
+   "trail_say_door"
   ]
  },
  {
@@ -67793,6 +70363,36 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Una rana stona! Toccale e ascolta.",
+  "say": "Una rana stona! Toccale e ascolta.",
+  "sources": [
+   "trail_say_riddle_frogs"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una rana! E un fazzoletto.",
+  "say": "Una rana! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_giggle"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Una slitta! E un fazzoletto.",
+  "say": "Una slitta! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_snowman"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Una trottola di legno.",
   "say": "Una trottola di legno.",
   "sources": [
@@ -67837,6 +70437,16 @@
   "say": "Uno sbadiglio, poi un altro. La marmotta dorme.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Uno specchio! E un fazzoletto.",
+  "say": "Uno specchio! E un fazzoletto.",
+  "sources": [
+   "trail_say_found_moon"
   ]
  },
  {
@@ -79455,6 +82065,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Апчхи! Но ведь статуи не чихают!",
+  "say": "Апчхи! Но ведь статуи не чихают!",
+  "sources": [
+   "trail_say_clue_museum"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Банановое растение похоже на дерево, но это гигантская трава!",
   "say": "Банановое растение похоже на дерево, но это гигантская трава!",
   "sources": [
@@ -79469,6 +82089,16 @@
   "say": "Бананы растут большими гроздьями, кончиками к небу.",
   "sources": [
    "dino_ban_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Баночка клея! И платочек.",
+  "say": "Баночка клея! И платочек.",
+  "sources": [
+   "trail_say_found_museum"
   ]
  },
  {
@@ -79575,6 +82205,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Буква! Найди такую же на двери.",
+  "say": "Буква! Найди такую же на двери.",
+  "sources": [
+   "trail_say_door"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Буква! Найди такую же на почтовом ящике.",
+  "say": "Буква! Найди такую же на почтовом ящике.",
+  "sources": [
+   "trail_say_box"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "В Китае сказочные драконы приносят дождь и удачу.",
   "say": "В Китае сказочные драконы приносят дождь и удачу.",
   "sources": [
@@ -79635,6 +82285,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "В каждой паре не хватает носка! Потяни за бельевую верёвку.",
+  "say": "В каждой паре не хватает носка! Потяни за бельевую верёвку.",
+  "sources": [
+   "trail_say_riddle_socks"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "В каждом бугорке на его голове есть волосок.",
   "say": "В каждом бугорке на его голове есть волосок.",
   "sources": [
@@ -79689,6 +82349,16 @@
   "say": "В лёгких воздух, которым ты дышишь, попадает в кровь.",
   "sources": [
    "body_say_lungs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "В музее у статуи чешется нос! Дотронься до неё, посмотрим.",
+  "say": "В музее у статуи чешется нос! Дотронься до неё, посмотрим.",
+  "sources": [
+   "trail_say_riddle_museum"
   ]
  },
  {
@@ -80025,6 +82695,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Вот так путаница! Все письма перемешались.",
+  "say": "Вот так путаница! Все письма перемешались.",
+  "sources": [
+   "trail_say_clue_postman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Вот ты и дома. За окном тихо светят звёзды, и всё хорошо.",
   "say": "Вот ты и дома. За окном тихо светят звёзды, и всё хорошо.",
   "sources": [
@@ -80059,6 +82739,16 @@
   "say": "Вырасти цветок!",
   "sources": [
    "wonder_flower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Вязальные спицы! И платочек.",
+  "say": "Вязальные спицы! И платочек.",
+  "sources": [
+   "trail_say_found_socks"
   ]
  },
  {
@@ -80195,6 +82885,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Дело раскрыто!",
+  "say": "Дело раскрыто!",
+  "sources": [
+   "trail_say_solved"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Дерево не прилипает.",
   "say": "Дерево не прилипает.",
   "sources": [
@@ -80305,10 +83005,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Дом! Получилось слово дом.",
+  "say": "Дом! Получилось слово дом.",
+  "sources": [
+   "trail_say_word_house"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Драконы живут в сказках. Этот вылупился из яйца специально для тебя!",
   "say": "Драконы живут в сказках. Этот вылупился из яйца специально для тебя!",
   "sources": [
    "dino_dra_1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Дудочка казу! И платочек.",
+  "say": "Дудочка казу! И платочек.",
+  "sources": [
+   "trail_say_found_frogs"
   ]
  },
  {
@@ -81035,6 +83755,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Зеркало! И платочек.",
+  "say": "Зеркало! И платочек.",
+  "sources": [
+   "trail_say_found_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Зубы измельчают яблоко на крошечные кусочки.",
   "say": "Зубы измельчают яблоко на крошечные кусочки.",
   "sources": [
@@ -81049,6 +83779,26 @@
   "say": "Игрушка лёгкая, поэтому она плавает!",
   "sources": [
    "fact_float"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Иди по следу назад! Начни с самого большого числа.",
+  "say": "Иди по следу назад! Начни с самого большого числа.",
+  "sources": [
+   "trail_say_back"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Иди по следу! Начни с самого маленького числа.",
+  "say": "Иди по следу! Начни с самого маленького числа.",
+  "sources": [
+   "trail_say_steps"
   ]
  },
  {
@@ -81105,6 +83855,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Какой смешной звук! Узнаем, откуда он.",
+  "say": "Какой смешной звук! Узнаем, откуда он.",
+  "sources": [
+   "trail_say_clue_frogs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Какую ты откроешь?",
   "say": "Какую ты откроешь?",
   "sources": [
@@ -81129,6 +83889,16 @@
   "say": "Кишечник берёт из яблока всё полезное и отдаёт крови.",
   "sources": [
    "body_say_intestine"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Книжка с буквами! И платочек.",
+  "say": "Книжка с буквами! И платочек.",
+  "sources": [
+   "trail_say_found_shadows"
   ]
  },
  {
@@ -81195,6 +83965,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Колокольчик к полднику больше не звонит! Потяни за верёвку, посмотрим.",
+  "say": "Колокольчик к полднику больше не звонит! Потяни за верёвку, посмотрим.",
+  "sources": [
+   "trail_say_riddle_bell"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "say": "Кольца Сатурна состоят из бесчисленных кусочков льда.",
   "sources": [
@@ -81209,6 +83989,26 @@
   "say": "Комок пластилина тонет. Коснись его, и получится лодка!",
   "sources": [
    "lab_say_lump"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Корзинка для пикника! И платочек.",
+  "say": "Корзинка для пикника! И платочек.",
+  "sources": [
+   "trail_say_found_oak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Корзинка пустая! Остались одни крошки.",
+  "say": "Корзинка пустая! Остались одни крошки.",
+  "sources": [
+   "trail_say_clue_oak"
   ]
  },
  {
@@ -81395,10 +84195,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Листок порвался. Сложи кусочки вместе.",
+  "say": "Листок порвался. Сложи кусочки вместе.",
+  "sources": [
+   "trail_say_torn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Листья тихо шепчутся. Между ветками луна проливает немного серебра.",
   "say": "Листья тихо шепчутся. Между ветками луна проливает немного серебра.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Лифт в большом дубе катается сам по себе! Позвони, чтобы его позвать.",
+  "say": "Лифт в большом дубе катается сам по себе! Позвони, чтобы его позвать.",
+  "sources": [
+   "trail_say_riddle_oak"
   ]
  },
  {
@@ -81485,10 +84305,50 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Луна упала в колодец! Поверни ручку, посмотрим.",
+  "say": "Луна упала в колодец! Поверни ручку, посмотрим.",
+  "sources": [
+   "trail_say_riddle_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Луна! Получилось слово луна.",
+  "say": "Луна! Получилось слово луна.",
+  "sources": [
+   "trail_say_word_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Лягушка кружится, кружится на листе кувшинки.",
   "say": "Лягушка кружится, кружится на листе кувшинки.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Лягушка! И платочек.",
+  "say": "Лягушка! И платочек.",
+  "sources": [
+   "trail_say_found_giggle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Мак! Получилось слово мак.",
+  "say": "Мак! Получилось слово мак.",
+  "sources": [
+   "trail_say_word_poppy"
   ]
  },
  {
@@ -82155,6 +85015,26 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Найди нужную клетку: буква и цифра.",
+  "say": "Найди нужную клетку: буква и цифра.",
+  "sources": [
+   "trail_say_map"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Найди нужную полку: буква и цифра.",
+  "say": "Найди нужную полку: буква и цифра.",
+  "sources": [
+   "trail_say_shelf"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Найди пары!",
   "say": "Найди пары!",
   "sources": [
@@ -82595,6 +85475,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Огромная тень листает страницы! Дотронься до лампы, посмотрим.",
+  "say": "Огромная тень листает страницы! Дотронься до лампы, посмотрим.",
+  "sources": [
+   "trail_say_riddle_shadows"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Одеяло",
   "say": "Одеяло.",
   "sources": [
@@ -82655,6 +85545,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Одна лягушка поёт мимо нот! Дотронься до них и послушай.",
+  "say": "Одна лягушка поёт мимо нот! Дотронься до них и послушай.",
+  "sources": [
+   "trail_say_riddle_frogs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Одна ступенька, две ступеньки, три: ты почти у цели.",
   "say": "Одна ступенька, две ступеньки, три: ты почти у цели.",
   "sources": [
@@ -82675,10 +85575,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Ой! Бумажная звёздочка. Кто её сюда повесил?",
+  "say": "Ой! Бумажная звёздочка. Кто её сюда повесил?",
+  "sources": [
+   "trail_say_clue_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Ой! Мне снился сон!",
   "say": "Ой! Мне снился сон!",
   "sources": [
    "mascot_say_wake"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ой! Язычок пропал. Тут только белый листок.",
+  "say": "Ой! Язычок пропал. Тут только белый листок.",
+  "sources": [
+   "trail_say_clue_bell"
   ]
  },
  {
@@ -82859,6 +85779,16 @@
   "say": "Он свободен! Он летит с нами.",
   "sources": [
    "wing_free"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Он скользит! А на снегу следы.",
+  "say": "Он скользит! А на снегу следы.",
+  "sources": [
+   "trail_say_clue_snowman"
   ]
  },
  {
@@ -83335,6 +86265,46 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Послушай, какая цифра, и нажми на неё.",
+  "say": "Послушай, какая цифра, и нажми на неё.",
+  "sources": [
+   "trail_say_floor"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Посмотри на букву на платочке. Чей он?",
+  "say": "Посмотри на букву на платочке. Чей он?",
+  "sources": [
+   "trail_say_hanky"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Посмотри хорошенько на первую букву имени.",
+  "say": "Посмотри хорошенько на первую букву имени.",
+  "sources": [
+   "trail_say_wrong"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Поставь буквы по порядку, как на листке.",
+  "say": "Поставь буквы по порядку, как на листке.",
+  "sources": [
+   "trail_say_code"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Посчитай автобусы",
   "say": "Посчитай автобусы.",
   "sources": [
@@ -83445,6 +86415,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Почтовый ящик переполнен! Открой его, посмотрим.",
+  "say": "Почтовый ящик переполнен! Открой его, посмотрим.",
+  "sources": [
+   "trail_say_riddle_postman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Преврати лаву в камень!",
   "say": "Преврати лаву в камень!",
   "sources": [
@@ -83539,6 +86519,16 @@
   "say": "Пробка плавает, она очень лёгкая.",
   "sources": [
    "lab_say_cork"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Проведи лампой по листку.",
+  "say": "Проведи лампой по листку.",
+  "sources": [
+   "trail_say_lamp"
   ]
  },
  {
@@ -83795,6 +86785,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Санки! И платочек.",
+  "say": "Санки! И платочек.",
+  "sources": [
+   "trail_say_found_snowman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Светит солнышко, и ты идёшь вверх по зелёному холму.",
   "say": "Светит солнышко, и ты идёшь вверх по зелёному холму.",
   "sources": [
@@ -83945,10 +86945,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сколько лягушек? Посчитай и открой нужный ящик.",
+  "say": "Сколько лягушек? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_frogs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сколько машин?",
   "say": "Сколько машин?",
   "sources": [
    "count_how_many_cars"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько морковок? Посчитай и открой нужный ящик.",
+  "say": "Сколько морковок? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_snowman"
   ]
  },
  {
@@ -83965,10 +86985,40 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сколько носков пропало! А на траве следы.",
+  "say": "Сколько носков пропало! А на траве следы.",
+  "sources": [
+   "trail_say_clue_socks"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сколько осталось?",
   "say": "Сколько осталось?",
   "sources": [
    "maths_how_many_left"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько пирожных? Посчитай и открой нужный ящик.",
+  "say": "Сколько пирожных? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_oak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько прищепок? Посчитай и открой нужный ящик.",
+  "say": "Сколько прищепок? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_socks"
   ]
  },
  {
@@ -83985,10 +87035,30 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Сколько свечей? Посчитай и открой нужный ящик.",
+  "say": "Сколько свечей? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_shadows"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Сколько собак?",
   "say": "Сколько собак?",
   "sources": [
    "count_how_many_dogs"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сколько фонариков? Посчитай и открой нужный ящик.",
+  "say": "Сколько фонариков? Посчитай и открой нужный ящик.",
+  "sources": [
+   "trail_say_count_moon"
   ]
  },
  {
@@ -84099,6 +87169,16 @@
   "say": "Сначала самое большое!",
   "sources": [
    "little_say_tower"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Снеговик опять передвинулся! Дотронься до него, посмотрим.",
+  "say": "Снеговик опять передвинулся! Дотронься до него, посмотрим.",
+  "sources": [
+   "trail_say_riddle_snowman"
   ]
  },
  {
@@ -84245,6 +87325,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Статуя сломалась! Надо было постоять вместо неё, пока сохнет клей.",
+  "say": "Статуя сломалась! Надо было постоять вместо неё, пока сохнет клей.",
+  "sources": [
+   "trail_say_why_museum"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Стекло не прилипает.",
   "say": "Стекло не прилипает.",
   "sources": [
@@ -84259,6 +87349,56 @@
   "say": "Стеклянный шарик.",
   "sources": [
    "lab_say_marble"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сумка перевернулась! Вот письма и разложили как попало.",
+  "say": "Сумка перевернулась! Вот письма и разложили как попало.",
+  "sources": [
+   "trail_say_why_postman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сумка почтальона! И платочек.",
+  "say": "Сумка почтальона! И платочек.",
+  "sources": [
+   "trail_say_found_postman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сундук закрыт. Найди цифры, спрятанные рядом с фигурами.",
+  "say": "Сундук закрыт. Найди цифры, спрятанные рядом с фигурами.",
+  "sources": [
+   "trail_say_chest"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Сундук, который смеётся! Постучи по нему, посмотрим.",
+  "say": "Сундук, который смеётся! Постучи по нему, посмотрим.",
+  "sources": [
+   "trail_say_riddle_giggle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Там внутри кто-то есть! А вот порванный листок.",
+  "say": "Там внутри кто-то есть! А вот порванный листок.",
+  "sources": [
+   "trail_say_clue_giggle"
   ]
  },
  {
@@ -84299,6 +87439,16 @@
   "say": "Твоя очередь! Скажи мне что-нибудь!",
   "sources": [
    "parrot_say_turn"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Тень становится маленькой! А вот белый листок.",
+  "say": "Тень становится маленькой! А вот белый листок.",
+  "sources": [
+   "trail_say_clue_shadows"
   ]
  },
  {
@@ -85025,6 +88175,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Цифра! Нажми на такую же.",
+  "say": "Цифра! Нажми на такую же.",
+  "sources": [
+   "trail_say_lift"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Что плавает, а что тонет? Опусти всё в воду!",
   "say": "Что плавает, а что тонет? Опусти всё в воду!",
   "sources": [
@@ -85079,6 +88239,16 @@
   "say": "Шарик маленький, но тонет!",
   "sources": [
    "lab_say_ball"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Шерстяная ниточка! Сохрани её.",
+  "say": "Шерстяная ниточка! Сохрани её.",
+  "sources": [
+   "trail_say_wool"
   ]
  },
  {
@@ -85205,10 +88375,60 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Это был пикник-сюрприз! Но надо же было всё попробовать, на каждом этаже.",
+  "say": "Это был пикник-сюрприз! Но надо же было всё попробовать, на каждом этаже.",
+  "sources": [
+   "trail_say_why_oak"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это была игра в прятки! Но лягушка слишком громко смеялась.",
+  "say": "Это была игра в прятки! Но лягушка слишком громко смеялась.",
+  "sources": [
+   "trail_say_why_giggle"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Это длинный красный шарф, его хватит на двоих!",
   "say": "Это длинный красный шарф, его хватит на двоих!",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это для гусеницы: у неё мёрзли ножки. Все-все ножки!",
+  "say": "Это для гусеницы: у неё мёрзли ножки. Все-все ножки!",
+  "sources": [
+   "trail_say_why_socks"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это для маленькой рыбки! С зеркалом она тоже видит луну.",
+  "say": "Это для маленькой рыбки! С зеркалом она тоже видит луну.",
+  "sources": [
+   "trail_say_why_moon"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это дудочка для лягушки! Ей тоже хотелось играть музыку.",
+  "say": "Это дудочка для лягушки! Ей тоже хотелось играть музыку.",
+  "sources": [
+   "trail_say_why_frogs"
   ]
  },
  {
@@ -85275,6 +88495,36 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Это чтобы не мешать птенчику: он поселился в колокольчике!",
+  "say": "Это чтобы не мешать птенчику: он поселился в колокольчике!",
+  "sources": [
+   "trail_say_why_bell"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это чтобы он был поближе к дому. Казалось, ему так холодно!",
+  "say": "Это чтобы он был поближе к дому. Казалось, ему так холодно!",
+  "sources": [
+   "trail_say_why_snowman"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Это чтобы посветить божьей коровке. Она тоже учит буквы!",
+  "say": "Это чтобы посветить божьей коровке. Она тоже учит буквы!",
+  "sources": [
+   "trail_say_why_shadows"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
   "say": "Юпитер — самая большая планета. Перед ним рядом поместятся одиннадцать таких планет, как Земля!",
   "sources": [
@@ -85289,6 +88539,16 @@
   "say": "Яблоко плавает: внутри него есть воздух.",
   "sources": [
    "lab_say_apple"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Язычок! И платочек.",
+  "say": "Язычок! И платочек.",
+  "sources": [
+   "trail_say_found_bell"
   ]
  },
  {
