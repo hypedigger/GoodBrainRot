@@ -198,7 +198,7 @@ internal fun TownHudLayer(hud: BallHud, steps: List<Int>, book: KindBook, icons:
         }
         if (land) Column(Modifier.align(Alignment.CenterStart).padding(start = 12.dp, top = 40.dp).widthIn(max = maxOf(maxWidth * 0.34f, 240.dp * u)), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuestCard(hud, book, icons, want, u) }
         if (land) Box(Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 14.dp + 43.dp * u)) { RaceClock(hud, u) }
-        LastSeconds(hud, u, Modifier.align(Alignment.TopCenter).padding(top = if (land) 50.dp * u else 58.dp * u))
+        LastSeconds(hud, u, if (land) Modifier.align(Alignment.CenterStart).padding(start = 34.dp * u) else Modifier.align(Alignment.TopCenter).padding(top = 104.dp * u))      // (couché : à gauche, jamais sur la boule)
         GrowBadge(hud, icons, want, u, Modifier.align(Alignment.TopCenter).padding(top = if (land) 52.dp else 118.dp))
         // le score, et une étoile pour chacune des trois trouvailles
         val hop = remember { Animatable(1f) }; LaunchedEffect(hud.points) { if (hud.points > 0) { hop.snapTo(1.14f); hop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 500f)) } }

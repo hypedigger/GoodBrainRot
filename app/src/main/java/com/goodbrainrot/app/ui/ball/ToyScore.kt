@@ -48,7 +48,7 @@ internal class ToyScore(val race: Boolean) {
     companion object {
         const val RACE_T = 120f; const val LAST = 10f
         /** Une prise de plus avant [HOLD] secondes garde la chaîne ; tous les [LINK] maillons, un cran de plus, jusqu'à [TOP]. */
-        const val HOLD = 1.5f; const val LINK = 8; const val TOP = 5
+        const val HOLD = 1.5f; const val LINK = 10; const val TOP = 5
         const val MONUMENT = 250
         /** Un défi réussi, en partie tranquille. */
         const val QUEST = 50
