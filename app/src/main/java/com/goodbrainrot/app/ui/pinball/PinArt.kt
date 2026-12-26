@@ -10,6 +10,7 @@ import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 // ===========================================================================
 // Flipper — les modèles. Repère du dessin : x comme sur le plan, y vers le haut (le plateau est à 0), z = - y du plan.
@@ -47,12 +48,9 @@ internal object PinArt {
 
     /** Le plateau : de grands courants clairs au lagon, de la mousse sur du bois dans la serre, du noyer marqueté à l'atelier. */
     private fun bed(c: PinLook, t: PinTable): ToyMesh {
-        val s = Sculpt(); val l = Look.of(c.bed, gloss = 0.34f, sss = 0.1f)
-        s.box(0f, -0.15f, -6.6f, 5.35f, 0.15f, 7.7f, 0.03f, l)
-        for (k in 0 until 9) s.box(0f, -0.15f, -14f, 5.35f, 0.15f, 1.05f, 0.03f, l, 0.01f, ay = k * 20f)
         val bx = t.bowl.x1; val bz = -t.bowl.y1
-        return ToyMesh.sculpt(s, 0.075f) { x, y, z, o ->
-            if (y > -0.05f) when (t.theme) { PinTheme.LAGOON -> {
+        return sheet(0.34f) { x, z, o ->
+            when (t.theme) { PinTheme.LAGOON -> {
                 val d = hypot(x - bx, z - bz); val a = kotlin.math.atan2(z - bz, x - bx)
                 val swirl = 0.5f + 0.5f * sin(d * 2.1f - a * 2f + 0.5f * sin(d * 0.9f)); val far = exp(-d * 0.16f)
                 var k = 0.55f * swirl * swirl * swirl * far + 0.10f * (0.5f + 0.5f * sin(z * 0.8f + 1.4f * sin(x * 0.7f)))
@@ -64,6 +62,22 @@ internal object PinArt {
                 PinTheme.WORKSHOP -> { planks(c.bed, c.bedLight, 0.95f, x, z, o); val k = rings(t, x, z).coerceIn(0f, 0.6f) * 0.55f; o[0] += (0.78f - o[0]) * k; o[1] += (0.60f - o[1]) * k; o[2] += (0.34f - o[2]) * k }
             }
         }
+    }
+    /** Une simple nappe peinte, arrondie en haut comme la voûte : on ne voit jamais que le dessus du plateau. */
+    private fun sheet(gloss: Float, paint: (Float, Float, FloatArray) -> Unit): ToyMesh {
+        val m = ToyMesh.field(-5.35f, 5.35f, -19.35f, 1.1f, 120, 230, 0) { _, _ -> 0f }; val o = FloatArray(3)
+        for (i in 0 until m.vb.capacity() / ToyMesh.STRIDE) { val at = i * ToyMesh.STRIDE; val z = m.vb.getFloat(at + 8); val u = ((-14f - z) / 5.35f).coerceIn(0f, 1f)
+            val w = 5.35f * sqrt(1f - u * u); val x = m.vb.getFloat(at).coerceIn(-w, w); m.vb.putFloat(at, x); paint(x, z, o)
+            for (k in 0..2) m.vb.put(at + 24 + k, (o[k].coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()); m.vb.put(at + 28, (gloss * 255f).toInt().toByte()) }
+        return m
+    }
+    /** Deux objets en un seul. */
+    private fun join(a: ToyMesh, b: ToyMesh): ToyMesh {
+        fun room(n: Int) = java.nio.ByteBuffer.allocateDirect(n).order(java.nio.ByteOrder.nativeOrder())
+        val vb = room(a.vb.capacity() + b.vb.capacity()); for (m in arrayOf(a, b)) { val q = m.vb.duplicate(); q.clear(); vb.put(q) }
+        val ib = room(a.ib.capacity() + b.ib.capacity()); val first = a.vb.capacity() / ToyMesh.STRIDE
+        for (i in 0 until a.count) ib.putInt(a.ib.getInt(i * 4)); for (i in 0 until b.count) ib.putInt(b.ib.getInt(i * 4) + first)
+        return ToyMesh(vb, ib, a.count + b.count)
     }
     /** Un anneau clair autour de chacun des trois passages du haut. */
     private fun rings(t: PinTable, x: Float, z: Float): Float { var k = 0f; for (q in t.lanes) { val e = hypot(x - q.x, z + q.y); k += 0.5f * exp(-(e - 0.52f) * (e - 0.52f) * 160f) }; return k }
@@ -96,7 +110,7 @@ internal object PinArt {
         s.box(-0.45f, 0.80f, 0.35f, 4.62f, 0.09f, 1.25f, 0.08f, e, 0.05f)
         // la cloison du couloir de lancement
         s.box(PinTable.LANE, 0.22f, -PinTable.LANE_TOP / 2f + 0.4f, 0.10f, 0.40f, PinTable.LANE_TOP / 2f + 0.5f, 0.09f, e, 0.05f)
-        return ToyMesh.sculpt(s, 0.085f)
+        return ToyMesh.sculpt(s, 0.115f)
     }
 
     /** Rails, élastiques, petits poteaux : tout ce que la bille longe. */
@@ -141,11 +155,10 @@ internal object PinArt {
 
     /** La salle de jeux autour, très floue : un plancher, quelques masses chaudes. */
     private fun room(): ToyMesh {
-        val s = Sculpt(); val wood = Look.of(0x3E2C30, 0.10f)
-        s.box(0f, -6.4f, -10f, 34f, 0.4f, 30f, 0.1f, wood)
+        val s = Sculpt()
         s.box(-13f, -3f, -18f, 2.6f, 5f, 2.4f, 0.6f, Look.of(0x3F7A78, 0.2f)); s.box(12.5f, -3.6f, -15f, 2.8f, 4f, 2.4f, 0.6f, Look.of(0xA8605A, 0.2f))
         s.box(-11.5f, -5f, 0f, 2.2f, 1.4f, 2.2f, 0.7f, Look.of(0xC98A4E, 0.2f)); s.box(12f, -5f, -2f, 2f, 1.4f, 2f, 0.9f, Look.of(0x8A4C66, 0.2f))
-        return ToyMesh.sculpt(s, 0.42f)
+        return join(ToyMesh.sculpt(s, 0.42f), ToyMesh.field(-34f, 34f, -40f, 20f, 12, 12, 0x3E2C30) { _, _ -> -6f })
     }
 }
 
