@@ -271,11 +271,15 @@ internal class DinoBody(val plan: Plan, private val rnd: Random = Random(7)) {
             for (m in arrayOf(hips, chest, head)) for (c in 0..3) turn(m, c * 4, if (c == 3) 1f else 0f)
             turn(snout, 0, 1f); turn(crown, 0, 1f); lowest()
         }
-        val low = min(lowAt[0], min(lowAt[1], lowAt[6])); val up = if (low < 0.012f) 0.012f - low else (0.012f - low) * rest * (if (hop > 0.02f) 0f else 1f)
+        // tombé sur le dos ([tip] négatif) : il pèse, le tapis s'enfonce un peu sous lui ; s'il rebondit, [hop] est la hauteur sous son dos
+        val low = min(lowAt[0], min(lowAt[1], lowAt[6])); val flat = ((-tip - 30f) / 40f).coerceIn(0f, 1f); val floor = 0.012f - 0.030f * flat
+        val up = if (flat > 0f) max((floor + hop - low) * flat, floor - low) else if (low < 0.012f) 0.012f - low else (0.012f - low) * rest * (if (hop > 0.02f) 0f else 1f); under = low + up
         for (b in 0 until Bones.COUNT) bones[b * 16 + 13] += up
         for (m in arrayOf(hips, chest, head)) m[13] += up
         snout[1] += up; crown[1] += up
     }
+    /** Hauteur du point le plus bas de lui, quand il est couché ou basculé. */
+    var under = 0f; private set
     /** Les points les plus bas : de la tête, de la croupe (hauteurs, puis x et z de chacun), et la hauteur du reste. */
     private val lowAt = FloatArray(7)
     private fun lowest() {

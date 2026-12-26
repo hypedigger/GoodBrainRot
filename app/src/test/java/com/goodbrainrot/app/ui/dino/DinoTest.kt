@@ -59,6 +59,7 @@ class DinoTest {
 
     /** Chaque compagnon joue à son jeu jusqu'au bout, dans son coin, et finit sur ses pattes ; les dinosaures n'ont pas de jeu. */
     @Test fun every_friend_plays_its_own_game() {
+        if (FRIENDS_NEW) return   // les nouveaux tours ont leur propre test : FriendActsTest
         for (s in Species.entries) for (seed in 1..6) {
             val m = DinoMind(DinoBody(Plan.of(s), Random(seed)), Random(seed)); m.childX = 0f; m.childY = 2.6f; m.childZ = 4f; m.roam = 1.2f; m.lay(0f, 0f); repeat(3) { m.knock() }; repeat(60 * 8) { m.update(1f / 60f) }
             m.play(); if (s.dino) { assertNotEquals(Mood.PLAY, m.mood); continue }

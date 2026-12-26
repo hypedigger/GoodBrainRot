@@ -4,6 +4,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -258,9 +259,14 @@ internal class FriendActs(mind: DinoMind, rnd: Random) : CompanionPlay(mind, rnd
     private fun slip(): Float {
         when (step) {
             0 -> { if (t <= 0.02f) around(1.3f, -0.1f); mind.head(bx, bz, 1.0f, 0.1f); b.browUp = 0.4f; b.jaw = 0.3f; if (t > 1.3f) next() }
-            1 -> { // les deux pieds partent devant
-                once(Cue.OH); val u = min(1f, t / 0.52f); locked = true; b.wantYaw = b.yaw; b.loose = smooth(0f, 0.2f, u); b.leap = 1f; b.tip = -84f * smooth(0f, 1f, u); b.hop = 0.26f * 4f * u * (1f - u); b.jaw = 0.9f; b.browUp = 1f; val w = sin(t * 34f); pose(0, 1f, 120f + 20f * w, 0f, 0f, 0f); pose(1, 1f, 120f - 20f * w, 0f, 0f, 0f); b.x -= sin(b.yaw * RAD) * 0.012f; b.z -= cos(b.yaw * RAD) * 0.012f; if (u >= 1f) { mind.cue(Cue.THUD); next() } }
-            2 -> { flat(); b.browUp = 1f; b.browOdd = 0.6f; b.squash = 1f - 0.10f * bump(t, 0.4f); b.jaw = 0.25f; for (i in 0..1) pose(i, 1f, 92f, 0f, 0f, 0f); if (t > 0.9f) next() }
+            1 -> { // les deux pieds partent devant : il monte à peine, puis tombe de tout son poids
+                once(Cue.OH); val u = min(1f, t / 0.50f); locked = true; b.wantYaw = b.yaw; b.loose = smooth(0f, 0.2f, u); b.leap = 1f; b.tip = -84f * (1f - (1f - u) * (1f - u)); b.hop = 0.30f * 4f * u * (1f - u); b.squash = 1f + 0.05f * u; b.jaw = 0.9f; b.browUp = 1f
+                val w = sin(t * 34f); pose(0, 1f, 120f + 20f * w, 0f, 0f, 0f); pose(1, 1f, 120f - 20f * w, 0f, 0f, 0f); b.x -= sin(b.yaw * RAD) * 0.012f; b.z -= cos(b.yaw * RAD) * 0.012f; if (u >= 1f) { mind.cue(Cue.THUD); next() } }
+            2 -> { // il touche, s'écrase un peu, rebondit une fois et demie ; les bras suivent avec un temps de retard
+                flat(); val p = t / 0.30f; val q = (t - 0.30f) / 0.17f; b.hop = if (p < 1f) 0.30f * p * (1f - p) else if (q < 1f) 0.072f * q * (1f - q) else 0f; if (p >= 1f) once(Cue.LAND)
+                fun hit(s: Float) = if (s < 0f) 0f else exp(-s * 17f)
+                val press = hit(t) + 0.45f * hit(t - 0.30f); b.squash = 1f + 0.11f * press; b.browUp = 1f; b.browOdd = 0.6f; b.jaw = 0.25f + 0.35f * press; b.nod = -9f * hit(t - 0.05f)
+                val arms = if (p < 1f) 46f * sin(PI.toFloat() * p.coerceAtLeast(0f)) else if (q < 1f) 14f * sin(PI.toFloat() * q) else 0f; for (i in 0..1) pose(i, 1f, 92f, 0.6f * arms, 0f, 0.5f * arms); if (t > 1.05f) next() }
             3 -> { flat(); once(Cue.GIGGLE); val k = bump(t, 1.7f); b.squint = 0.95f * k; b.jaw = (0.6f + 0.2f * sin(t * 24f)) * k; b.lean = 3f * sin(t * 24f) * k; b.curl = 0.6f * k; for (i in 0..1) pose(i, 1f, 50f + 42f * (1f - k), 50f * k, 70f * k, 0f); if (t > 1.8f) next() }
             4 -> { val k = 1f - smooth(0.1f, 0.65f, t); locked = t < 0.8f; b.loose = 1f - smooth(0.45f, 0.8f, t); b.leap = k; b.tip = -84f * k; b.hop = 0.10f * bump(t, 0.7f); b.wantYaw = b.yaw; for (i in 0..1) pose(i, k, 92f, 0f, 0f, 0f); if (t > 0.95f) { locked = false; next() } }
             5 -> { b.wantYaw = facing(); b.turnMax = 200f; val k = bump(t, 1.3f); for (i in 0..1) pose(i, k, 78f, 24f, 40f, -30f); b.browUp = k; b.browOdd = 0.8f * k; b.tilt = 12f * k; b.waist = 4f * k; if (t > 1.4f) return -1f }                 // « même pas mal ! »
