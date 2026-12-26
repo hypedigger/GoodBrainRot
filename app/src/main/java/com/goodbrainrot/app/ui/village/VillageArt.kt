@@ -134,7 +134,7 @@ internal class VillageArt(res: Resources) {
         private val SHAPES = mapOf(
             Piece.GRASS to Shape(R.drawable.vl_grass, 0.78f, 0.34f, 0.010f, 0.17f), Piece.BUSH to Shape(R.drawable.vl_bush, 0.82f, 0.36f, 0.006f, 0.17f), Piece.TREE to Shape(R.drawable.vl_tree, 1.12f, 0.30f, 0.010f),
             Piece.HOUSE to Shape(R.drawable.vl_house, 1.0f, 0.42f), Piece.MANOR to Shape(R.drawable.vl_manor, 1.04f, 0.44f), Piece.CASTLE to Shape(R.drawable.vl_castle, 0.94f, 0.46f), Piece.PALACE to Shape(R.drawable.vl_palace, 1.06f, 0.46f),
-            Piece.DOG to Shape(R.drawable.vl_dog, 1.08f, 0.36f), Piece.SLEEPER to Shape(R.drawable.vl_sleeper, 1.02f, 0.34f), Piece.KENNEL to Shape(R.drawable.vl_kennel, 1.02f, 0.38f), Piece.GUARDIAN to Shape(R.drawable.vl_guardian, 0.98f, 0.44f),
+            Piece.DOG to Shape(R.drawable.vl_dog, 1.02f, 0.36f), Piece.SLEEPER to Shape(R.drawable.vl_sleeper, 0.88f, 0.31f), Piece.KENNEL to Shape(R.drawable.vl_kennel, 0.94f, 0.38f), Piece.GUARDIAN to Shape(R.drawable.vl_guardian, 0.98f, 0.44f),
             Piece.SEED to Shape(R.drawable.vl_seed, 0.52f, 0.32f, 0.004f), Piece.BONE to Shape(R.drawable.vl_bone, 0.70f, 0.34f)
         )
         private val FACES = arrayOf(intArrayOf(R.drawable.vl_dog_0_yawn, R.drawable.vl_dog_0_grin, R.drawable.vl_dog_0_sleep), intArrayOf(R.drawable.vl_dog_1_yawn, R.drawable.vl_dog_1_grin, R.drawable.vl_dog_1_sleep), intArrayOf(R.drawable.vl_dog_2_yawn, R.drawable.vl_dog_2_grin, R.drawable.vl_dog_2_sleep))
