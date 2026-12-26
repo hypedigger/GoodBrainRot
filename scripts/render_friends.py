@@ -3,14 +3,16 @@
   mkdir .tmp/friends ; write .tmp/friends/shots.txt (see FriendSheetTest) ; gradlew :app:testDebugUnitTest --tests "*FriendSheetTest*"
   python scripts/render_friends.py sheet.jpg [side] [columns]     a contact sheet, in .tmp/friends/
   python scripts/render_friends.py icon                            the choosers' pictures: the shots named dra, ban..., in drawable-nodpi/dino_pick_*.webp
+                                                                   (dra dra 28,8,3.15,0.80 1   and   ban ban 18,4,2.1,1.0 1)
 """
 import base64, io, pathlib, re, subprocess, sys
+import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent; DIR = ROOT / ".tmp" / "friends"
 CHROME = next(p for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") if pathlib.Path(p).exists())
 PAGE = r"""<!DOCTYPE html><meta charset="utf-8"><body><script src="data.js"></script><script>
-const N=%d, ICON=%s, FOV=%s; const cv=document.createElement('canvas'); cv.width=cv.height=N; const gl=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,premultipliedAlpha:true});
+const N=%d, ICON=%s, FOV=%s, BG=%s; const cv=document.createElement('canvas'); cv.width=cv.height=N; const gl=cv.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true,premultipliedAlpha:true});
 const say=t=>{const p=document.createElement('p'); p.className='log'; p.textContent=t; document.body.append(p)};
 function prog(v,f){const P=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) say(gl.getShaderInfoLog(x)); gl.attachShader(P,x)} gl.linkProgram(P); if(!gl.getProgramParameter(P,gl.LINK_STATUS)) say(gl.getProgramInfoLog(P)); const l={}; return {P,u:n=>n in l?l[n]:(l[n]=gl.getUniformLocation(P,n))}}
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); const up=(t,d)=>{const b=gl.createBuffer(); gl.bindBuffer(t,b); gl.bufferData(t,d,gl.STATIC_DRAW); return b};
@@ -28,29 +30,31 @@ for(const S of SHOTS){ const K=KIND[S.s], sv=mul(ortho(3.0,0.1,14),lookAt(KEY.ma
  const shape=(p,i)=>{gl.uniformMatrix4fv(p.u('uModel'),false,i.m); gl.uniform1f(p.u('uHose'),0); gl.uniform4f(p.u('uWave'),0,0,0,0); gl.uniform1f(p.u('uSkin'),i.skin?1:0); gl.uniform4f(p.u('uCoat'),0,0,0,0); if(i.skin) gl.uniformMatrix4fv(p.u('uBone'),false,S.bones)};
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.viewport(0,0,2048,2048); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6,3); gl.useProgram(dep.P); gl.uniformMatrix4fv(dep.u('uVP'),false,sv);
  for(const i of items) if(!i.flat){shape(dep,i); const m=mesh(i.k); bind(m); gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)} gl.disable(gl.POLYGON_OFFSET_FILL);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,N,N); if(ICON) gl.clearColor(0,0,0,0); else gl.clearColor(0.93,0.87,0.80,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.useProgram(lit.P); const u=lit.u;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,N,N); if(ICON) gl.clearColor(BG,BG,BG,1); else gl.clearColor(0.93,0.87,0.80,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.useProgram(lit.P); const u=lit.u;
  gl.uniformMatrix4fv(u('uVP'),false,mul(persp(FOV,0.12,40),lookAt(S.eye,S.at))); gl.uniformMatrix4fv(u('uShadowVP'),false,sv); gl.uniform3fv(u('uEye'),S.eye); gl.uniform3fv(u('uKeyDir'),KEY); gl.uniform3f(u('uKeyCol'),2.35,2.12,1.80); gl.uniform3f(u('uSky'),0.64,0.63,0.68); gl.uniform3f(u('uGround'),0.46,0.37,0.30); gl.uniform3f(u('uRim'),0.22,0.20,0.20);
  gl.uniform4fv(u('uSpotPos'),new Float32Array(16)); gl.uniform4fv(u('uSpotDir'),new Float32Array(16)); gl.uniform3fv(u('uSpotCol'),new Float32Array(12)); gl.uniform4fv(u('uBall'),new Float32Array(40)); gl.uniform3f(u('uFog'),0.5,0.6,0.8); gl.uniform2f(u('uFogK'),0,10); gl.uniform1f(u('uExpo'),0.62); gl.uniform1f(u('uTime'),0); gl.uniform1i(u('uShadow'),0); gl.uniform1f(u('uShadowPx'),1/2048);
- gl.uniform4f(u('uTint'),1,1,1,1); gl.colorMask(true,true,true,ICON);
+ gl.uniform4f(u('uTint'),1,1,1,1); gl.colorMask(true,true,true,false);
  for(const i of items){ shape(lit,i); gl.uniform4f(u('uMat'),i.g,0,i.sss,0); gl.uniform1f(u('uKind'),i.kind||0); const m=mesh(i.k); bind(m);
   if(i.skin){ for(const [n,v] of [['uSpotA',K.dark],['uSpotB',K.light],['uInk',K.ink],['uBrowInk',K.brow],['uMark',K.mark],['uTrimA',K.trimA],['uTrimB',K.trimB]]) gl.uniform3fv(u(n),v); gl.uniform4fv(u('uSpot'),K.spots); gl.uniform1f(u('uRoot'),0.84); gl.uniform4fv(u('uMuzzle'),K.muzzle); gl.uniform4fv(u('uCoat'),K.coat); gl.uniform4fv(u('uFace'),S.look) }
-  if(ICON) gl.blendFuncSeparate(gl.ONE,gl.ZERO,gl.ZERO,gl.ONE); gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+  gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
   if(i.skin&&K.furry){ gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true,true,true,false); for(let l=1;l<=11;l++){gl.uniform4f(u('uCoat'),K.coat[0],K.coat[1],l/11,K.coat[3]); gl.drawElements(gl.TRIANGLES,K.furry,gl.UNSIGNED_SHORT,0)} gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.colorMask(true,true,true,ICON) } }
  const i=document.createElement('i'); i.id=S.name; i.textContent=cv.toDataURL('image/png'); document.body.append(i)}
 </script>"""
 
 
-def render(n, icon, fov):
-    page = DIR / "page.html"; page.write_text(PAGE % (n, str(icon).lower(), fov), encoding="utf-8")
+def render(n, icon, fov, back=0):
+    page = DIR / "page.html"; page.write_text(PAGE % (n, str(icon).lower(), fov, back), encoding="utf-8")
     r = subprocess.run([CHROME, "--headless=new", "--no-first-run", "--allow-file-access-from-files", f"--user-data-dir={DIR / 'chrome'}", "--virtual-time-budget=90000", "--timeout=180000", "--dump-dom", page.as_uri()], capture_output=True, text=True, encoding="utf-8")
     for l in re.findall(r'<p class="log">(.*?)</p>', r.stdout, re.S): print("shader:", l[:1500])
     return [(k, Image.open(io.BytesIO(base64.b64decode(d)))) for k, d in re.findall(r'<i id="([\w.-]+)">data:image/png;base64,([^<]+)</i>', r.stdout)]
 
 
 def icons():
-    """The shots named after a species, on nothing, cut square and saved at the size of the other choosers' pictures."""
-    for k, i in render(1152, True, 0.42):
-        if k in ("dra", "ban"): i.convert("RGBA").resize((288, 288), Image.LANCZOS).save(ROOT / f"app/src/main/res/drawable-nodpi/dino_pick_{k}.webp", quality=90, method=6); print("icon", k)
+    """The shots named after a species, cut out (seen once on black, once on white) and saved at the size of the other choosers' pictures."""
+    for (k, b), (_, w) in zip(render(1152, True, 0.42, 0), render(1152, True, 0.42, 1)):
+        if k not in ("dra", "ban"): continue
+        b = np.asarray(b.convert("RGB"), np.float32) / 255; w = np.asarray(w.convert("RGB"), np.float32) / 255; a = np.clip(1 - (w - b).mean(2, keepdims=True), 0, 1); im = np.concatenate([np.clip(b / np.maximum(a, 1e-3), 0, 1), a], 2)
+        Image.fromarray((im * 255 + 0.5).astype(np.uint8), "RGBA").resize((288, 288), Image.LANCZOS).save(ROOT / f"app/src/main/res/drawable-nodpi/dino_pick_{k}.webp", quality=90, method=6); print("icon", k)
 
 
 if __name__ == "__main__":
