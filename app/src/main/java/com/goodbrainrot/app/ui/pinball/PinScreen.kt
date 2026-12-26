@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
@@ -159,7 +160,7 @@ private fun PinGame(theme: PinTheme, onTheme: (PinTheme) -> Unit, onBack: () -> 
         } else if (result == null) {
             BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             // couché, la table tient le milieu : le score se range à gauche, les billes à droite
-            GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = if (land) 64.dp else 7.dp, start = if (land) 10.dp else 0.dp), h) { QuizText("$score", maxSp = 25f * unit, color = QuizInk) }
+            GlassChip(Modifier.align(if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = if (land) 64.dp else 7.dp, start = if (land) 10.dp else 0.dp), h) { androidx.compose.material3.Text("$score", color = QuizInk, fontSize = (25f * unit).sp, fontFamily = com.goodbrainrot.app.ui.QuizFont, fontWeight = androidx.compose.ui.text.font.FontWeight.Black, maxLines = 1) }
             Column(Modifier.align(Alignment.TopEnd).padding(top = 7.dp, end = 10.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 GlassChip(Modifier, h * 0.84f) { for (i in 0 until rules.balls) Canvas(Modifier.size(h * 0.34f)) { ball(i < left) } }
                 if (mult > 1) GlassChip(Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }, h * 0.84f) { QuizText("× $mult", maxSp = 20f * unit, color = Color(0xFFD96A00)) }
@@ -172,14 +173,16 @@ private fun PinGame(theme: PinTheme, onTheme: (PinTheme) -> Unit, onBack: () -> 
 }
 
 @Composable
-private fun Menu(theme: PinTheme, board: String, land: Boolean, unit: Float, onTheme: (PinTheme) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Menu(theme: PinTheme, board: String, land: Boolean, unit: Float, onTheme: (PinTheme) -> Unit, onPlay: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val best = remember { HighScores.best(board) }
-    val choice: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(10.dp * unit), verticalAlignment = Alignment.CenterVertically) { for (t in PinTheme.entries) Picture(t, t == theme, (if (land) 60.dp else 76.dp) * unit) { onTheme(t) } } }
+    // couché, les trois tables à choisir tiennent à gauche du flipper, jamais dessus
+    val gap = if (land) 6.dp else 10.dp * unit; val card = if (land) minOf(60.dp * unit, (maxWidth * 0.25f - gap * 2) / 3f) else 76.dp * unit
+    val choice: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) { for (t in PinTheme.entries) Picture(t, t == theme, card) { onTheme(t) } } }
     val controls: @Composable () -> Unit = {
         if (best > 0) GlassChip(Modifier, 44.dp * unit) { QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
         PlayButton(96.dp * unit, onClick = onPlay)
     }
-    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 20.dp).fillMaxWidth(0.27f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
+    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 14.dp).fillMaxWidth(0.26f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
         ToyTitle(stringResource(R.string.house_w_pinball), Color(0xFF2B2550), 38f * unit, Modifier.fillMaxWidth()); choice()
     }
     Column(if (land) Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.25f) else Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }

@@ -99,20 +99,34 @@ internal object PinArt {
     }
 
     private fun frame(c: PinLook): ToyMesh {
-        val s = Sculpt(); val l = Look.of(c.frame, gloss = 0.26f, sss = 0.1f); val e = Look.of(c.trim, gloss = 0.36f, sss = 0.1f)
-        for (k in intArrayOf(-1, 1)) { s.box(k * 5.5f, -0.10f, -6.2f, 0.5f, 1.0f, 7.9f, 0.14f, l); s.box(k * 5.5f, 0.93f, -6.2f, 0.34f, 0.06f, 7.9f, 0.05f, e, 0.03f) }
-        // la voûte : le même profil que les bords, en petits tronçons qui tournent
-        val n = 40
-        for (i in 0 until n) { val a = P * (i + 0.5f) / n; val r = 5.5f; val yaw = a * 180f / P - 90f; val long = r * P / n / 2f + 0.10f
-            s.box(r * cos(a), -0.10f, -14f - r * sin(a), long, 1.0f, 0.5f, 0.14f, l, 0.003f, ay = yaw); s.box(r * cos(a), 0.93f, -14f - r * sin(a), long, 0.06f, 0.34f, 0.05f, e, 0.003f, ay = yaw) }
-        s.box(0f, -0.10f, 1.75f, 6.0f, 1.0f, 0.45f, 0.14f, l)
-        // le tablier : la bille perdue glisse dessous
-        s.box(-0.45f, 0.80f, 0.35f, 4.62f, 0.09f, 1.25f, 0.08f, e, 0.05f)
-        // la cloison du couloir de lancement
-        s.box(PinTable.LANE, 0.22f, -PinTable.LANE_TOP / 2f + 0.4f, 0.10f, 0.40f, PinTable.LANE_TOP / 2f + 0.5f, 0.09f, e, 0.05f)
-        // de si longues planches : leur boîte juste, sinon la grille de travail prend cent mégaoctets de vide
-        floatArrayOf(-6.05f, -1.15f, -20.1f).copyInto(s.lo); floatArrayOf(6.05f, 1.05f, 2.25f).copyInto(s.hi)
-        return ToyMesh.sculpt(s, 0.115f)
+        val l = Look.of(c.frame, gloss = 0.26f, sss = 0.1f); val e = Look.of(c.trim, gloss = 0.36f, sss = 0.1f)
+        // le tablier : la bille perdue glisse dessous ; et le bord de devant
+        val s = Sculpt(); s.box(0f, -0.10f, 1.75f, 6.0f, 1.0f, 0.45f, 0.14f, l); s.box(-0.45f, 0.80f, 0.35f, 4.62f, 0.09f, 1.25f, 0.08f, e, 0.05f)
+        // (de si longues planches : leur boîte juste, sinon la grille de travail prend cent mégaoctets de vide)
+        floatArrayOf(-6.05f, -1.15f, -0.95f).copyInto(s.lo); floatArrayOf(6.05f, 1.05f, 2.25f).copyInto(s.hi)
+        // la cloison du couloir de lancement, son bout arrondi
+        val z = -PinTable.LANE_TOP - 0.1f; val w = ArrayList<FloatArray>(); w.add(floatArrayOf(0.10f, -0.18f, 1f, 0f, 1f)); arc(w, 0.02f, 0.54f, 0.08f, 0f, 1f); arc(w, -0.02f, 0.54f, 0.08f, 90f, 1f); w.add(floatArrayOf(-0.10f, -0.18f, -1f, 0f, 1f))
+        val wall = sweep(c, w, listOf(floatArrayOf(PinTable.LANE, z, -1f, 0f), floatArrayOf(PinTable.LANE, 0.9f, -1f, 0f)))
+        val tip = Sculpt(); tip.limb(PinTable.LANE, -0.10f, z, PinTable.LANE, 0.53f, z, 0.10f, 0.095f, e)
+        return join(rim(c), join(join(wall, ToyMesh.sculpt(tip, 0.04f)), ToyMesh.sculpt(s, 0.10f)))
+    }
+    /** Les deux bords et la voûte, d'un seul trait. */
+    private fun rim(c: PinLook): ToyMesh {
+        val q = ArrayList<FloatArray>()
+        q.add(floatArrayOf(0.5f, -1.1f, 1f, 0f, 0f)); arc(q, 0.36f, 0.76f, 0.14f, 0f, 0f); q.add(floatArrayOf(0.34f, 0.90f, 1f, 0f, 1f)); arc(q, 0.27f, 0.92f, 0.07f, 0f, 1f)
+        arc(q, -0.27f, 0.92f, 0.07f, 90f, 1f); q.add(floatArrayOf(-0.34f, 0.90f, -1f, 0f, 1f)); arc(q, -0.36f, 0.76f, 0.14f, 90f, 0f); q.add(floatArrayOf(-0.5f, 0.20f, -1f, 0f, 0f)); q.add(floatArrayOf(-0.5f, -0.30f, -1f, 0f, 0f))
+        val n = 96; return sweep(c, q, List(n + 3) { j -> val a = P * (j - 1).coerceIn(0, n) / n; floatArrayOf(5.5f * cos(a), (if (j == 0 || j == n + 2) 1.7f else -14f) - 5.5f * sin(a), cos(a), -sin(a)) })
+    }
+    /** Un quart de rond du profil, à partir de l'angle [from]. */
+    private fun arc(q: ArrayList<FloatArray>, x: Float, y: Float, r: Float, from: Float, trim: Float) { for (k in 0..5) { val a = (from + 18f * k) * P / 180f; q.add(floatArrayOf(x + r * cos(a), y + r * sin(a), cos(a), sin(a), trim)) } }
+    /** Un profil [q] (écart, hauteur, sa pente, 1 : couleur de la moulure) promené le long de [path] (x, z, et la direction du dehors). */
+    private fun sweep(c: PinLook, q: List<FloatArray>, path: List<FloatArray>): ToyMesh {
+        val m = ToyMesh.field(0f, 1f, 0f, 1f, q.size - 1, path.size - 1, 0) { _, _ -> 0f }; val b = m.vb
+        for ((j, t) in path.withIndex()) for ((i, v) in q.withIndex()) { val o = (j * q.size + i) * ToyMesh.STRIDE
+            b.putFloat(o, t[0] + v[0] * t[2]); b.putFloat(o + 4, v[1]); b.putFloat(o + 8, t[1] + v[0] * t[3]); b.putFloat(o + 12, v[2] * t[2]); b.putFloat(o + 16, v[3]); b.putFloat(o + 20, v[2] * t[3])
+            val rgb = if (v[4] > 0f) c.trim else c.frame; for (k in 0..2) b.put(o + 24 + k, (rgb shr (16 - 8 * k)).toByte())
+            val dim = if (v[0] < -0.4f) 0.55f + 0.45f * ((v[1] + 0.1f) / 0.8f).coerceIn(0f, 1f) else 1f; b.put(o + 27, (dim * 255f).toInt().toByte()); b.put(o + 28, ((if (v[4] > 0f) 0.36f else 0.26f) * 255f).toInt().toByte()); b.put(o + 31, 26) }
+        return m
     }
 
     /** Rails, élastiques, petits poteaux : tout ce que la bille longe. */
