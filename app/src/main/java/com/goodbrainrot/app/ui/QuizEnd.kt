@@ -162,7 +162,7 @@ internal fun QuizEndScreen(
                 modifier = Modifier.menuGlass(20.dp).padding(horizontal = 16.dp, vertical = 7.dp)
             ) {
                 Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val trail = answers.map { if (it.firstTry) TRAIL_FIRST else TRAIL_LATER }
+                    val trail = answers.map { if (it.fast) TRAIL_FAST else if (it.firstTry) TRAIL_FIRST else TRAIL_LATER }
                     QuizTrail(trail, answers.size, Modifier.widthIn(max = (22 * answers.size).coerceAtMost(230).dp).fillMaxWidth().height(22.dp))
                     QuizText(caption, maxSp = 15f, minSp = 8f, maxLines = if (land) 2 else 1, weight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp).widthIn(max = 260.dp))
                 }

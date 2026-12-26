@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.matter
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES30 as G
 import android.opengl.GLSurfaceView
@@ -104,7 +105,7 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
     private var hbuf: FloatBuffer? = null; private var bbuf: ByteBuffer? = null
 
     // --- qualité
-    private var samples = 4; private var maxPx = if (lowEnd) 900_000f else 1_900_000f
+    private var samples = 4; private var maxPx = Quality.pixels(if (lowEnd && !Quality.fine) 900_000f else 1_900_000f)
     private var simNs = 0L; private var fieldNs = 0L; private var drawNs = 0L; private var frames = 0; private var since = 0L; private var slow = 0; private var ticksDone = 0; private var settle = 0
     private var last = 0L; private var lag = 0f; private var t = 0f; private var drainSwirl = 0f; private var glint = 0f
     private var turns = 0; private var good = 0; private var fell = 0
@@ -216,7 +217,7 @@ internal class MatterRenderer(private val link: MatterLink, private val lowEnd: 
         if (work > 8f && g > 0) { box.resize(MATTER_GRIDS[g - 1].first, MATTER_GRIDS[g - 1].second); slow = 0; good = 0; fell++ }
         // de la marge plusieurs fois de suite : on affine (de moins en moins volontiers si l'on a déjà dû revenir)
         else if (work < 3.2f && gap < 19f && g < MATTER_GRIDS.size - (if (lowEnd) 2 else 1) && ++good >= (3 shl min(fell, 4))) { good = 0; box.resize(MATTER_GRIDS[g + 1].first, MATTER_GRIDS[g + 1].second) }
-        else if (gap > 21f && cpu < 40f) { if (++slow >= 3) { slow = 0; if (samples > 2) samples = 2 else if (maxPx > 700_000f) maxPx *= 0.72f else if (g > 0) box.resize(MATTER_GRIDS[g - 1].first, MATTER_GRIDS[g - 1].second); fw = 0 } } else slow = 0
+        else if (gap > 21f && cpu < 40f) { if (++slow >= 3) { slow = 0; if (Quality.fine) Unit else if (samples > 2) samples = 2 else if (maxPx > 700_000f) maxPx *= 0.72f else if (g > 0) box.resize(MATTER_GRIDS[g - 1].first, MATTER_GRIDS[g - 1].second); fw = 0 } } else slow = 0
         simNs = 0; fieldNs = 0; drawNs = 0; frames = 0; ticksDone = 0; since = now
     }
 

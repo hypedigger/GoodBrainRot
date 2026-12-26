@@ -64,7 +64,7 @@ internal class BridgesPlan : WingPlan("bridges", 11, 2900f) {
         WingFinish.perch(set, land, length)
     }
     private val torches = ArrayList<Int>()
-    override fun script(c: Course, set: WingSet) { for (i in torches) { val h = set.hearths[i]; c.torch(-h.z, h.x, h.y, i) }; c.gateAt += listOf(740f, 1660f, 2380f); c.drafts += Draft(1180f, 8f, 0f, 9f); c.drafts += Draft(2180f, -8f, 0f, 9f) }
+    override fun script(c: Course, set: WingSet) { for (i in torches) { val h = set.hearths[i]; c.torch(-h.z, h.x, h.y, i) }; c.openAt += listOf(740f, 1660f, 2380f); c.drafts += Draft(1180f, 8f, 0f, 9f); c.drafts += Draft(2180f, -8f, 0f, 9f) }
 }
 
 /** Ce qui se retrouve dans chaque niveau. */
