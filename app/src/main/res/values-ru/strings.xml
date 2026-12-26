@@ -114,6 +114,7 @@
     <string name="activity_guess_vehicle">Угадай транспорт</string>
     <string name="activity_guess_dino">Угадай динозавра</string>
     <string name="activity_guess_flower">Угадай цветок</string>
+    <string name="activity_guess_tree">Угадай дерево</string>
     <string name="activity_guess_mixed">Всё вместе</string>
 
     <string name="hub_music">Музыка</string>

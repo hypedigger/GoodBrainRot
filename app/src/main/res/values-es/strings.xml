@@ -114,6 +114,7 @@
     <string name="activity_guess_vehicle">Adivina el vehículo</string>
     <string name="activity_guess_dino">Adivina el dinosaurio</string>
     <string name="activity_guess_flower">Adivina la flor</string>
+    <string name="activity_guess_tree">Adivina el árbol</string>
     <string name="activity_guess_mixed">Todo mezclado</string>
 
     <string name="hub_music">Música</string>
