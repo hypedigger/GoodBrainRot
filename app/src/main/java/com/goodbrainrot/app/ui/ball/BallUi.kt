@@ -143,7 +143,7 @@ private fun ModeSwitch(race: Boolean, onMode: (Boolean) -> Unit, emblem: DrawSco
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
             ) {
                 Canvas(Modifier.size(if (big) 42.dp else 32.dp).graphicsLayer { val g = 0.86f + 0.14f * k; scaleX = g; scaleY = g }) { if (m) watch(0.68f) else emblem() }
-                QuizText(name, maxSp = if (big) 26f else 18f, minSp = 9f, modifier = Modifier.weight(1f, fill = false))
+                QuizText(name, maxSp = if (big) 26f else 16f, minSp = 9f, modifier = Modifier.weight(1f, fill = false))
             }
         }
     }

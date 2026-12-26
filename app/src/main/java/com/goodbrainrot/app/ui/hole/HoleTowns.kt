@@ -163,8 +163,8 @@ internal class BeachTown(seed: Int) : HoleTown(
         sow(9, "palm", 0f, 0f, 8f, 40f, 0.3f, 0.7f, 0.95f, dry); sow(18, "parasol", startX, startZ, 5f, 34f, 0.1f, 0.85f, 1f, sand); sow(26, "deckchair", startX, startZ, 4f, 32f, 0.1f, 0.9f, 1.05f, sand); sow(18, "sandcastle", startX, startZ, 3f, 26f, 0.1f, 0.86f, 1.15f, sand)
         garden("shell star marble candy button star", 72, "shell duckling icecream cup block butterfly cherry strawberry snail", 62, "bucket football watermelon gift guitar cone lantern drum", 44, "bucket football duckling dog teddy penguin drum watermelon sandcastle", 9, 0.78f, sand)
         rare(0, "piano balloons", 7f, 14f, ok = sand)
-        sow(16, "motorbike bicycle barrel crate bicycle", startX, startZ, 8f, 38f, 0.2f, ok = sand); sow(16, "roundtree tree palm", 0f, 26f, 5f, 24f, 0.1f, 0.8f, 1.05f, lawn); sow(38, "barrel crate mailbox hydrant bush bicycle motorbike flowerpot clown dog", 0f, 24f, 4f, 24f, 0.2f)
-        sow(48, "bucket football watermelon penguin teddy dog cone", 0f, -4f, 8f, 38f, 0.15f, 1f, 1.35f, sand); sow(26, "flowerpot football dog cat cone gift", 0f, 24f, 4f, 24f, 0.15f, 1f, 1.35f)
+        sow(16, "motorbike bicycle barrel crate bicycle", startX, startZ, 8f, 38f, 0.2f, ok = sand); sow(16, "roundtree tree palm", 0f, 26f, 5f, 24f, 0.1f, 0.8f, 1.05f, lawn); sow(60, "barrel crate mailbox hydrant bush bicycle motorbike flowerpot clown dog", 0f, 24f, 4f, 24f, 0.2f)
+        sow(70, "bucket football watermelon penguin teddy dog cone", 0f, -4f, 8f, 40f, 0.12f, 1f, 1.35f, sand); sow(40, "shell duckling shell icecream star shell cup", 0f, -4f, 8f, 41f, 0.1f, 1.1f, 1.8f, sand); sow(50, "flowerpot football dog cat cone gift", 0f, 24f, 4f, 24f, 0.15f, 1f, 1.35f)
         for ((id, c) in listOf("bucket" to 16, "sandcastle" to 22, "parasol" to 22, "deckchair" to 22)) atLeast(id, c, 1f, sand); atLeast("bicycle", 12, 1f, open)
         for (t in 0 until 30) if (count("bus") < 4) put("bus", f(-38f, 38f), 11.4f + 1.25f * (if (t % 2 == 0) 1 else -1), if (t % 2 == 0) -PI_F / 2f else PI_F / 2f, ok = { _, _ -> true }); houses(3, "shop", 0.9f, 0.9f, 2)
     }
