@@ -134,7 +134,7 @@ private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState
     var shown by remember { mutableStateOf(false) }; var line by remember { mutableStateOf<Line?>(null) }; remember { stage.forest = true; 0 }; var clock by remember { mutableFloatStateOf(0f) }
     DarkEdges()
     // jamais la voix de l'appareil : une phrase pas encore enregistrée se tait
-    fun tell(l: Line) { line = l; val s = context.getString(text(l, stage.plan)); if (Tts.recorded(s)) Tts.speak(s) }
+    fun tell(l: Line) { line = l; val s = context.getString(text(l, stage.plan)); Tts.speakRecorded(s) }
     LaunchedEffect(stage) {
         var last = withFrameNanos { it }; var quiet = 0f; val wait = ArrayDeque<Line>()
         while (true) withFrameNanos { now ->
@@ -143,7 +143,7 @@ private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState
             friends?.let { s -> if (s.failed) { stage.forest = false; animals = false; friends = null; s.close() } else if (at == stage.lineup && !s.done) animals = true else if (s.done && animals) { parting += dt; if (parting > 0.40f) { parting = 0f; animals = false; stage.go() } } else if (at > stage.lineup) { friends = null; s.close() } }
             while (true) { val (n, v) = stage.takeNoise() ?: break; noise(n, v); if (n in FELT) Haptics.tap(context) }
             // le signe touché se nomme tout de suite ; la phrase attend qu'il soit dit
-            stage.takeName(quiet <= 0f)?.let { Tts.speak(it); quiet = 1.1f }
+            stage.takeName(quiet <= 0f)?.let { Tts.speakRecorded(it); quiet = 1.1f }
             stage.takeLine()?.let { wait.addLast(it) }
             if (shown && quiet <= 0f && !ended) wait.removeFirstOrNull()?.let { tell(it); if (wait.isNotEmpty()) quiet = 3.2f }
             if (stage.over && !ended) {
