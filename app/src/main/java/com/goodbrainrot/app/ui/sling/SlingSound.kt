@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 
 /** La banque de sons du jeu ([SlingMix], sfx_sl_*.ogg) à la place des sons empruntés aux autres jeux. */
-internal const val SLING_SOUNDS_NEW = false
+internal const val SLING_SOUNDS_NEW = true
 
 /**
  * Les bruits du lance-pastèque. Tout part d'un fil à part : préparer un son ne fait
