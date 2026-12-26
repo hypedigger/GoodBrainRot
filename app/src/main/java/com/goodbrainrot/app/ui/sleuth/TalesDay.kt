@@ -75,7 +75,7 @@ internal class CarrotTale(b: MB, p: Place) : Tale(b, p) {
     override fun party(g: SleuthScene, t: Float, was: Float, guests: List<Actor>) { if (hit(was, t, HOME)) { g.snd("vv_land", 0.4f, 1.2f); g.puffs(hx, 0.85f, hz, 6, 0.6f) }
         // chacun a sa flûte ; les notes s'envolent de celui qui joue
         val s = pop(t, 2.5f); if (s > 0f) for (a in guests) if (a.beast != null) { val w = face(a, 0f, -0.055f, 0.045f); System.arraycopy(w, 0, m, 0, 16); turn(-52f, 1f, 0f, 0f); mv(0f, -0.30f * 1.2f * s, 0f); scl(1.2f * s); flute.show(g, m) }
-        play(g, was, t, 3.1f, 0.30f, MOON) { i -> val a = guests[i % guests.size]; g.part(ForestScene.NOTE, a.rig.skull[0], a.rig.skull[1] + 0.30f, a.rig.skull[2] + 0.15f, g.rf(0.10f, 0.14f), g.rf(-0.25f, 0.25f), g.rf(0.6f, 0.9f), 0.1f, 1.5f, 0f, 0.4f, 1f, 0.80f, 0.35f) } }
+        play(g, was, t, 3.1f, 0.34f, MOON, "eq_concert") { i -> val a = guests[i % guests.size]; g.part(ForestScene.NOTE, a.rig.skull[0], a.rig.skull[1] + 0.30f, a.rig.skull[2] + 0.15f, g.rf(0.10f, 0.14f), g.rf(-0.25f, 0.25f), g.rf(0.6f, 0.9f), 0.1f, 1.5f, 0f, 0.4f, 1f, 0.80f, 0.35f) } }
     override fun pose(g: SleuthScene, a: Actor, i: Int, r: Rig, t: Float) { if (t < show - 0.2f) return; r.hx = 0.09f; r.ox = 0.09f; val y = a.beast?.a?.nose?.get(0) ?: 0.9f; r.hy = y - 0.26f; r.oy = y - 0.36f + 0.02f * sin(t * 11f + i); r.hz = 0.42f; r.oz = 0.46f; r.armed = false; r.headTilt = 7f * sin(t * 2.6f + i); r.rollTo = 3f * sin(t * 2.6f + i); r.headNod = -4f; r.mood = Mood.GLAD; r.gazeY = -0.15f }
     private companion object { const val WHEN = 1.5f; val X = floatArrayOf(-0.17f, -0.06f, 0.06f, 0.17f, -0.11f, 0.11f); val Z = floatArrayOf(-0.05f, -0.07f, -0.05f, -0.07f, 0.06f, 0.05f); val LEAN = floatArrayOf(8f, 3f, -4f, -9f, 6f, -6f) }
 }

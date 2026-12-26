@@ -706,6 +706,8 @@
     <string name="sleuth_gift_glass">Чудесная лупа!</string>
     <string name="sleuth_gift_hat">Шляпа сыщика!</string>
     <string name="sleuth_gift_badge">Значок сыщика!</string>
+    <string name="sleuth_cases">Разгаданные загадки</string>
+    <string name="sleuth_alone">Фразы без подсказки</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>

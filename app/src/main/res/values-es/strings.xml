@@ -705,6 +705,8 @@
     <string name="sleuth_gift_glass">¡Una lupa preciosa!</string>
     <string name="sleuth_gift_hat">¡Un gorro de detective!</string>
     <string name="sleuth_gift_badge">¡Una insignia de detective!</string>
+    <string name="sleuth_cases">Misterios resueltos</string>
+    <string name="sleuth_alone">Frases leídas sin ayuda</string>
     <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libros animados</string>
