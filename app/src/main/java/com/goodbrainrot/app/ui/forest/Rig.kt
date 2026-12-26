@@ -188,9 +188,12 @@ internal class Rig(val hs: Int) {
         val kx = wm[12] - face3[0]; val ky = wm[13] - face3[1]; val kz = wm[14] - face3[2]; val hx = on(pr, kx, ky, kz); val hy = on(pu, kx, ky, kz); val hz = on(pn, kx, ky, kz)
         val ax = on(pr, wm[4], wm[5], wm[6]); val ay = on(pu, wm[4], wm[5], wm[6]); val az = on(pn, wm[4], wm[5], wm[6])      // (l'axe porte déjà l'échelle)
         val room = b.girth * 1.02f * s + q.wide * s; var best = 9e9f; var to = 0f
+        // le yéti est si large que son ventre aussi doit rester dégagé
+        val belly = if (n.look.kind == Kind.YETI) b.body[0].d * 1.05f * s else 0f; val gx = on(pr, chest[0] - face3[0], chest[1] - face3[1], chest[2] - face3[2]); val gy = on(pu, chest[0] - face3[0], chest[1] - face3[1], chest[2] - face3[2]) - 0.20f * s
         for (i in -18..18) { val t = i * 9f; val e = t * 0.0174533f; val c = cos(e); val sn = sin(e); val dx = ax * c - ay * sn; val dy = ax * sn + ay * c; var cost = 0f
             // le point le plus proche du visage, parmi ce qui est devant lui
             for (k in 0..6) { val u = q.from + (q.len - q.from) * k / 6f; if (hz + az * u < -0.02f) continue; val x = hx + dx * u; val y = hy + dy * u; val r = sqrt(x * x + y * y); cost = max(cost, (room - r) / room) }; cost *= 3f
+            if (belly > 0f) { var over = 0f; for (k in 2..6) { val u = q.len * k / 6f; val x = hx + dx * u - gx; val y = hy + dy * u - gy; over = max(over, 1f - sqrt(x * x + y * y) / belly) }; cost += 4f * over }
             for (k in 0..1) { val u = q.len * (1f - 0.35f * k); val x = wm[12] + (pr[0] * dx + pu[0] * dy + pn[0] * az) * u; val y = wm[13] + (pr[1] * dx + pu[1] * dy + pn[1] * az) * u; val z = wm[14] + (pr[2] * dx + pu[2] * dy + pn[2] * az) * u; val v = si.vp
                 val w = v[3] * x + v[7] * y + v[11] * z + v[15]; if (w > 0.1f) { val px = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w; val py = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w; cost += 5f * max(0f, py - si.top) + 0.8f * max(0f, abs(px) - 1f) } }
             cost += 0.55f * max(0f, -dy) / s + abs(t) * 0.0022f + abs(t - veer) * 0.0022f      // tête en bas : seulement faute de mieux
