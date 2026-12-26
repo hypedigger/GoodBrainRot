@@ -206,6 +206,7 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
         if (shown > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
             Meter(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 12.dp, top = 9.dp).widthIn(max = 380.dp * u).fillMaxWidth().height(40.dp * u))
+            Lanterns(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 50.dp, top = 9.dp + 46.dp * u))
             HowTo(hud, u, Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u))
         }
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
@@ -215,6 +216,13 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
 }
 
 /** Les points du vol : la barre se remplit vers la première, la deuxième et la troisième étoile. */
+@Composable
+private fun Lanterns(hud: WingHud, u: Float, modifier: Modifier) {
+    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); if (on < 0.01f) return
+    Row(modifier.graphicsLayer { alpha = on; translationY = (on - 1f) * 24.dp.toPx() }.menuGlass(16.dp).padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp * u)) {
+        for (i in 0 until 8) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
+    }
+}
 @Composable
 private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
     val k by animateFloatAsState((hud.orbs / hud.all.toFloat()).coerceIn(0f, 1f), tween(260), label = "orbs")
@@ -226,6 +234,11 @@ private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
             for ((i, q) in floatArrayOf(0.12f, 0.52f, 0.80f).withIndex()) { val on = i == 0 || k >= q; quizStar(Offset(w * q / 0.86f, y), 9.5.dp.toPx() * u * (if (on) 1.1f else 1f), on) }
         }
     }
+}
+/** Le signe de la grande créature apaisée : une carapace et sa montagne. */
+internal fun DrawScope.turtle(c: Offset, r: Float) {
+    val ink = Color(0xFF4F7D46); drawPath(Path().apply { moveTo(c.x - r, c.y + r * 0.35f); cubicTo(c.x - r * 0.9f, c.y - r * 0.35f, c.x - r * 0.45f, c.y - r * 0.45f, c.x - r * 0.28f, c.y - r * 0.5f); lineTo(c.x + r * 0.05f, c.y - r); lineTo(c.x + r * 0.36f, c.y - r * 0.45f); cubicTo(c.x + r * 0.7f, c.y - r * 0.35f, c.x + r * 0.95f, c.y, c.x + r, c.y + r * 0.35f); close() }, ink)
+    drawOval(ink, Offset(c.x + r * 0.86f, c.y - r * 0.02f), Size(r * 0.46f, r * 0.36f)); for (k in floatArrayOf(-0.66f, 0.40f)) drawRoundRect(ink, Offset(c.x + r * k, c.y + r * 0.30f), Size(r * 0.32f, r * 0.40f), CornerRadius(r * 0.12f))
 }
 private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E), r * 1.12f, c); drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3CF), Color(0xFFFFCF6E), Color(0xFFEF9E36)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 1.4f), r, c) }
 
@@ -291,6 +304,7 @@ private fun Score(r: WingResult, photos: WingPhotos, sound: WingSound, unit: Dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(22.dp * k)) { pearl(center, size.minDimension * 0.42f) }; Text("${r.score}", fontSize = (32f * k).sp, lineHeight = (35f * k).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1) }
             if (r.hasLights) Medal(r.lights, unit * 0.52f) { flame(Offset(center.x, center.y + size.height * 0.27f), size.height * 0.56f, 0f) }
+            if (r.hasCalm) Medal(r.calm, unit * 0.52f) { turtle(center, size.minDimension * 0.27f) }
             if (r.hasRings) Medal(r.rings, unit * 0.52f) { drawCircle(Color(0xFF3F9FD8), size.minDimension * 0.21f, style = Stroke(size.minDimension * 0.09f)) }
         }
         QuizText(stringResource(R.string.best, r.best), maxSp = 15f * k, color = if (r.record) Ember else Color(0xFF7A7488), modifier = Modifier.fillMaxWidth())

@@ -22,19 +22,25 @@ internal class WingStage {
     @Volatile var beast: Beast? = null; var dragon: Flight? = null; @Volatile var look1 = 0
     /** Le petit compagnon libéré vole à côté. */
     var pal: Flight? = null; var palLook = 4; var palOn = 0f; var palCage: Target? = null
+    /** L'autre dragon et la grande créature de ce vol. */
+    var rival: Flight? = null; private set
+    var rivalLook = 0; private set
+    var rivalOn = false; private set
+    var giant: Giant? = null; private set
+    var giantOn = false; private set
     private val a = Vec(); private val mouth = Vec(); private val dir = Vec()
 
     // ------------------------------------------------------------------ chargement
-    private class Want(val level: Int, val show: Boolean, val band: Int, val seed: Int, val token: Int)
+    private class Want(val level: Int, val show: Boolean, val band: Int, val seed: Int, val token: Int, val rival: Int)
     @Volatile private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
     private val kept = LinkedHashMap<Int, Land>(); private val building = Any()
     /** Prépare un pays sur un autre fil ; l'ancien continue de vivre jusque-là. */
-    fun open(level: Int, show: Boolean, band: Int, seed: Int): Int {
-        val w = Want(level, show, band, seed, ++token)
+    fun open(level: Int, show: Boolean, band: Int, seed: Int, rival: Int = -1): Int {
+        val w = Want(level, show, band, seed, ++token, rival)
         Thread({ try {
             // (un enfant qui fait défiler les pays n'en fait construire qu'un : le dernier)
             if (show && sim != null && synchronized(kept) { kept[level] } == null) Thread.sleep(140)
-            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed).also { it.index = level }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
+            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.rival).also { it.index = level }; if (!w.show) { l.plan.foe?.let { Herd.get(Giants.FILES[it.kind]) }; if (w.rival >= 0) Herd.get(Herd.RIVALS[w.rival]) }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
         return token
     }
     /** Vrai quand la photo du pays choisi cache entièrement la scène : on peut changer de pays d'un coup. */
@@ -48,8 +54,11 @@ internal class WingStage {
     @Volatile var wet = 0f; @Volatile var near = 0f
     /** Petit fondu entre deux pays. */
     private var swap = 0f; private var wasRing = 0; private var wasLight = 0
-    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; if (!s.show) s.hands = false; sim = s; fx.clear(); air = WingAir(s, this); camSet = false; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
+    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; if (!s.show) s.hands = false; sim = s; fx.clear(); air = WingAir(s, this); foes = WingFoes(s, this); camSet = false; around = 0f; swing = 0f; slip.set(0f, 0f, 0f); slipL.set(0f, 0f, 0f);
+        rival = s.rival?.let { q -> Herd.get(Herd.RIVALS[q.look])?.let { b -> rivalLook = q.look; Flight(b) } }; rivalOn = false; giantOn = false; giant = s.duel?.let { q -> Herd.get(Giants.FILES[q.foe.kind])?.let { b -> Giant(b, q.foe, q.ring) } }; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
     var air: WingAir? = null; private set
+    private var foes: WingFoes? = null
+    fun show(rivalOn: Boolean, giantOn: Boolean) { this.rivalOn = rivalOn; this.giantOn = giantOn }
 
     // ------------------------------------------------------------------ une image
     fun update(dt: Float) {
@@ -58,15 +67,17 @@ internal class WingStage {
         val d = dragon ?: Flight(b).also { dragon = it }
         var q = dt; while (q > 1e-5f) { val h = min(q, 0.02f); s.step(h); q -= h }
         if (s.show && s.t > s.plan.post[1] && r == null) ready = WingSim(s.plan, s.land, s.band, true, 1).also { it.index = s.index }
-        d.pos.set(s.x, s.y, -s.t); d.yaw = approach(d.yaw, s.yaw(), 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = if (s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) 0.75f else s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
-        d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) d.lookX = ((aim.x - s.x) / (aim.t - s.t + 4f)).coerceIn(-1.2f, 1.2f)
+        d.pos.set(s.x, s.y, -s.t); val ya = s.yaw(); while (ya - d.yaw > PI_F) d.wrap(TAU_F); while (ya - d.yaw < -PI_F) d.wrap(-TAU_F); d.yaw = approach(d.yaw, ya, 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = if (s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) 0.75f else s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
+        d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) { val h = head(s); val ex = aim.x - s.x; val et = aim.t - s.t; val f = ex * sin(h) + et * cos(h); d.lookX = kotlin.math.atan2(ex * cos(h) - et * sin(h), max(f, 0f) + 4f).coerceIn(-1.2f, 1.2f) }
         val rings = s.ringN + s.hardN; if (rings > wasRing) d.cheer(); wasRing = rings; if (s.state == WingSim.State.WAIT && s.since < 1.2f) d.cheer(0.3f)
         if (s.lightN > wasLight) d.turnBack(if (s.targets.lastOrNull { it.kind == Target.TORCH && it.done }.let { (it?.x ?: s.x) >= s.x }) 1f else -1f); wasLight = s.lightN
-        d.step(dt); if (d.stroke && !s.show) strokes++
+        d.step(dt); if (d.stroke && !s.show) strokes++; foes?.move(dt)
         friend(s, b, dt); camera(s, d, dt)
-        sprites.clear(); flame(s, d, dt); air?.update(dt); goods(s, dt); fx.step(dt, s.land); fx.draw(sprites); lamps(s, dt)
+        sprites.clear(); flame(s, d, dt); air?.update(dt); foes?.effects(dt); goods(s, dt); fx.step(dt, s.land); fx.draw(sprites); lamps(s, dt)
         flash[3] = max(0f, flash[3] - dt * 3.2f)
     }
+    /** Le cap du tracé pendant le tour de la grande créature (0 ailleurs : le pays va tout droit). */
+    private fun head(s: WingSim) = if (s.dueling) s.heading(s.r) else 0f
     /** Battements entendus depuis le début. */
     @Volatile var strokes = 0
 
@@ -85,7 +96,7 @@ internal class WingStage {
                 orbit += dt; val m = p.post; val a0 = m[2] + m[3] * sin(orbit * 0.16f); val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.9f + 1.5f * sin(orbit * 0.13f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -0.9f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
             }
             s.state == WingSim.State.FLY || s.state == WingSim.State.LAND -> {
-                val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick
+                val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick; if (s.dueling) { circle(s, dt, back + 2.5f * kick, high, near, dip, tall, slim); fov = (if (tall) 68f else 58f) + 9f * kick; s.hands = true } else {
                 val x = mix(p.px(c), p.px(s.t), 0.5f * slim) + s.ox * near; val y = mix(p.py(c + 6f) + s.oy * dip, s.y, if (s.state == WingSim.State.LAND) 1f else 0f) + high; 
                 val ex = mix(x, s.x + (if (tall) 5f else 13f), k); val ey = mix(y, s.perchY + (if (tall) 8.5f else 6.5f), k); val et = mix(c, s.perchT - 21f, k)
                 val lt = s.t + 26f; val lx = mix(p.px(lt) + s.ox * (near - 0.17f), s.x, k); val ly = mix(p.py(lt) + s.oy * (dip - 0.23f) + (if (tall) -0.4f else -0.7f), s.y + 2.4f, k); val lz = mix(lt, s.perchT + 3f, k); val rate = if (s.state == WingSim.State.LAND) 3f else 7f
@@ -100,7 +111,7 @@ internal class WingStage {
                 }
                 s.hands = lead >= LEAD * 0.86f
                 // l'arrivée, vue de face : le dragon vient vers nous et se pose
-                if (s.state == WingSim.State.LAND) { val w = step01(1.5f, 3.9f, s.since); front(s, tall, w) }
+                if (s.state == WingSim.State.LAND) { val w = step01(1.5f, 3.9f, s.since); front(s, tall, w) } }
             }
             s.state == WingSim.State.WAIT && s.since < 1.7f -> front(s, tall, 1f)
             else -> { // la fête : on s'éloigne en tournant, le pays entier apparaît
@@ -112,6 +123,18 @@ internal class WingStage {
         // jamais dans le sol
         val gy = max(s.land.at(ce.x, -ce.z), p.water) + 2.4f; if (ce.y < gy) ce.y = gy
         val j = s.shake * 0.35f + kick * 0.03f + quake * 0.25f; quake = max(0f, quake - dt * 0.9f); eye.set(ce.x + sin(clock * 41f) * j, ce.y + sin(clock * 53f + 1f) * j, ce.z); look.set(cl); val r = if (s.show) 0f else d.roll * 0.16f; up.set(-sin(r), cos(r), 0f)
+    }
+    /** Autour de la grande créature : l'œil suit le tracé, et se décale pour la garder dans l'image sans jamais perdre le dragon. */
+    private var around = 0f; private var swing = 0f; private var camX = 0f; private var camY = 0f; private val slip = Vec(); private val slipL = Vec(); private val at = FloatArray(3)
+    private fun circle(s: WingSim, dt: Float, back: Float, high: Float, near: Float, dip: Float, tall: Boolean, slim: Float) {
+        val q = s.duel!!; val first = around == 0f; around += dt; val h0 = s.heading(s.r + 7f); val gx = q.ring.cx - s.x; val gt = q.foe.t - s.t; val far = sqrt(gx * gx + gt * gt); var w = kotlin.math.atan2(gx, gt) - h0; while (w > PI_F) w -= TAU_F; while (w < -PI_F) w += TAU_F
+        swing = approach(swing, (w * (if (tall) 0.72f else 0.55f)).coerceIn(if (tall) -1.05f else -0.80f, if (tall) 1.05f else 0.80f) * step01(14f, 46f, far) * step01(300f, 190f, far), 1.6f, dt)
+        if (first) { camX = s.ox * near; camY = s.oy * dip } else { camX = approach(camX, s.ox * near, 7f, dt); camY = approach(camY, s.oy * dip, 5f, dt) }
+        val h = h0 * step01(0f, 60f, s.r - s.stopAt) + swing; val fx = sin(h); val ft = cos(h); val big = 1f + 0.30f * step01(0f, 1f, abs(swing) * 1.25f)
+        s.route(s.r, camX, camY, at); val bx = at[0]; val by = at[1]; val bt = at[2]; s.route(s.r + 24f, 0f, camY * 0.75f, at); val ahead = at[1]
+        val ex = bx - fx * back * big; val ey = by + high * big; val et = bt - ft * back * big; val lx = bx + fx * 26f; val ly = mix(by, ahead, 0.7f) + (if (tall) 1.2f else -0.2f) + 5f * abs(swing) + (if (q.foe.kind == Foe.OWL) 8f * step01(120f, 60f, far) else 0f) - 9f * step01(48f, 74f, s.y - q.foe.y) * step01(120f, 70f, far); val lt = bt + ft * 26f
+        if (first) { slip.set(ce.x - ex, ce.y - ey, ce.z + et); slipL.set(cl.x - lx, cl.y - ly, cl.z + lt) }; val k = 1f - step01(0f, 1.6f, around)
+        ce.set(ex + slip.x * k, ey + slip.y * k, -et + slip.z * k); cl.set(lx + slipL.x * k, ly + slipL.y * k, -lt + slipL.z * k)
     }
     var quake = 0f
     /** Vue de face de l'arrivée, au bord du perchoir. */
@@ -126,8 +149,8 @@ internal class WingStage {
         d.bones.world(B.HEAD, 0f, 0.98f, -4.05f, mouth); val aim = s.aim
         if (d.fire > 0.5f) {
             if (s.state == WingSim.State.FEAST) dir.set(s.x - mouth.x, s.perchY + 5.0f - mouth.y, -s.perchT - 9f - mouth.z).unit() else if (aim != null) dir.set(aim.x - mouth.x, aim.y - mouth.y, -aim.t - mouth.z).unit() else { val yw = d.yaw; dir.set(-sin(yw), sin(d.pitch) - 0.05f, -cos(yw)).unit() }
-            val v = if (s.state == WingSim.State.FEAST) 26f else 62f; for (i in 0 until 3) { val j = fx.rnd(); fx.add(mouth.x + dir.x * j, mouth.y + dir.y * j, mouth.z + dir.z * j, dir.x * v + (fx.rnd() - 0.5f) * 5f, dir.y * v + (fx.rnd() - 0.5f) * 5f, dir.z * v + (fx.rnd() - 0.5f) * 5f - s.speed * 0.6f, 0.62f + 0.25f * fx.rnd(), 0.45f, 2.6f, WingFx.FIRE) }
-            fx.add(mouth.x, mouth.y, mouth.z, dir.x * v * 0.7f + (fx.rnd() - 0.5f) * 9f, dir.y * v * 0.7f + fx.rnd() * 6f, dir.z * v * 0.7f - s.speed * 0.6f, 0.9f, 0.10f, 0.05f, WingFx.EMBER)
+            val v = if (s.state == WingSim.State.FEAST) 26f else if (s.dueling) 84f else 62f; val h = head(s); val fw = sin(h) * s.speed * 0.6f; val fz = cos(h) * s.speed * 0.6f; for (i in 0 until 3) { val j = fx.rnd(); fx.add(mouth.x + dir.x * j, mouth.y + dir.y * j, mouth.z + dir.z * j, dir.x * v + (fx.rnd() - 0.5f) * 5f + fw, dir.y * v + (fx.rnd() - 0.5f) * 5f, dir.z * v + (fx.rnd() - 0.5f) * 5f - fz, 0.62f + 0.25f * fx.rnd(), 0.45f, 2.6f, WingFx.FIRE) }
+            fx.add(mouth.x, mouth.y, mouth.z, dir.x * v * 0.7f + (fx.rnd() - 0.5f) * 9f + fw, dir.y * v * 0.7f + fx.rnd() * 6f, dir.z * v * 0.7f - fz, 0.9f, 0.10f, 0.05f, WingFx.EMBER)
             sprites.add(mouth.x + dir.x, mouth.y + dir.y, mouth.z + dir.z, 2.6f, 1f, 0.62f, 0.25f, 0.8f, 0f, Sprites.GLOW)
         }
     }
@@ -152,14 +175,15 @@ internal class WingStage {
     private fun goods(s: WingSim, dt: Float) {
         val p = s.plan; val set = s.land.set
         if (hoopSim !== s) { hoopSim = s; rRing = set.row(WingKit.ring(), 700f, false).also { it.n = 0; for (h in s.hoops) set.put(it, 0f, 0f, 0f) }; for (h in rKite.indices) rKite[h] = set.row(WingKit.kite(h), 700f, true, WingKit.WIND).also { it.n = 0 }; kiteAt = IntArray(s.targets.size) { i -> val q = s.targets[i]; val w = q.way; if (w == null) -1 else set.put(rKite[w.hue]!!, q.x, q.y, -q.t, 0f, 0f) } }
-        for (o in s.orbs) { val d = o.t - s.t; if (d < -30f) continue; if (d > 260f) break; if (o.taken) continue; val x = p.px(o.at) + o.ax; val y = p.py(o.at) + o.ay + 0.16f * sin(clock * 2.2f + o.t * 0.4f); val k = step01(260f, 200f, d) * (if (s.show) 0.85f else 1f); sprites.add(x, y, -o.at, if (o.got > 0f) 1.5f else 1.95f, 1f, 0.80f, 0.36f, k, 1f, Sprites.PEARL, 0f, chance(o.t.toInt(), 3)) }
-        if (s.orbN != wasOrb) { if (s.orbN > wasOrb) { val d = dragon!!; for (i in 0 until 4) fx.add(d.pos.x + (fx.rnd() - 0.5f) * 2f, d.pos.y + (fx.rnd() - 0.2f) * 2f, d.pos.z - 1f, (fx.rnd() - 0.5f) * 7f, fx.rnd() * 5f, -s.speed + 5f + 4f * fx.rnd(), 0.6f, 0.16f, 0.02f, WingFx.GOLD) }; wasOrb = s.orbN }
+        val ho = head(s)
+        for (o in s.orbs) { val d = o.t - s.r; if (d < -30f) continue; if (d > 260f) break; if (o.taken) continue; s.route(o.at, o.ax, o.ay, at); val x = at[0]; val y = at[1] + 0.16f * sin(clock * 2.2f + o.t * 0.4f); val k = step01(260f, 200f, d) * (if (s.show) 0.85f else 1f); sprites.add(x, y, -at[2], if (o.got > 0f) 1.5f else 1.95f, 1f, 0.80f, 0.36f, k, 1f, Sprites.PEARL, 0f, chance(o.t.toInt(), 3)) }
+        if (s.orbN != wasOrb) { if (s.orbN > wasOrb) { val d = dragon!!; for (i in 0 until 4) fx.add(d.pos.x + (fx.rnd() - 0.5f) * 2f, d.pos.y + (fx.rnd() - 0.2f) * 2f, d.pos.z - 1f, sin(ho) * (s.speed - 6f) + (fx.rnd() - 0.5f) * 7f, fx.rnd() * 5f, -cos(ho) * (s.speed - 7f) + 4f * fx.rnd(), 0.6f, 0.16f, 0.02f, WingFx.GOLD) }; wasOrb = s.orbN }
         val rr = rRing!!
         for ((i, h) in s.hoops.withIndex()) {
-            val d = h.t - s.t; if (d < -40f || d > 700f) { rr.size(i, 0f); continue }; val x = p.px(h.t) + h.x; val y = p.py(h.t) + h.y; val z = -h.t; val yaw = -kotlin.math.atan2(p.px(h.t + 6f) - p.px(h.t - 6f), 12f); val on = h.state > 0
+            val d = h.t - s.r; if (d < -40f || d > 700f) { rr.size(i, 0f); continue }; s.route(h.t, h.x, h.y, at); val x = at[0]; val y = at[1]; val z = -at[2]; val yaw = -s.heading(h.t); val taken = h.state == 2; val on = h.state > 0
             rr.move(i, x, y, z); rr.size(i, h.r * (if (on) 1f + 0.8f * step01(0f, 0.5f, h.age) else 1f) * (if (on) 1f - step01(0.3f, 0.7f, h.age) else 1f)); rr.turn(i, yaw, 0f, clock * 0.4f); if (h.hard) rr.tint(i, 0.55f, 0.9f, 1.25f) else rr.tint(i, 1f, 1f, 1f)
             if (d in -2f..420f && !on) { if (h.hard) sprites.add(x, y, z, h.r * 1.15f, 0.45f, 0.85f, 1f, 0.5f, 0f, Sprites.HALO) else sprites.add(x, y, z, h.r * 1.15f, 1f, 0.78f, 0.38f, 0.42f, 0f, Sprites.HALO) }
-            if (on && h.age < 0.05f) for (k in 0 until 18) { val a = k * TAU_F / 18f; fx.add(x + cos(a) * h.r, y + sin(a) * h.r, z, cos(a) * 5f, sin(a) * 5f, -s.speed * 0.8f, 0.8f, 0.22f, 0.02f, WingFx.GOLD) }
+            if (on && h.age < 0.05f) for (k in 0 until 18) { val a = k * TAU_F / 18f; fx.add(x + cos(a) * h.r * cos(yaw), y + sin(a) * h.r, z - cos(a) * h.r * sin(yaw), cos(a) * 5f * cos(yaw) + (if (taken) 0f else sin(ho) * s.speed * 0.8f), sin(a) * 5f, cos(a) * 5f * -sin(yaw) - (if (taken) 0f else cos(ho) * s.speed * 0.8f), 0.8f, 0.22f, 0.02f, WingFx.GOLD) }
         }
         kites(s, dt)
         for (q in s.drafts) { val d = q.t - s.t; if (d in -10f..320f) { val x = p.px(q.t) + q.x; for (k in 0 until 7) { val u = ((clock * 0.35f + k / 7f) % 1f); val a = clock * 1.6f + k * 2.1f; sprites.add(x + cos(a) * 3.2f, p.py(q.t) - 9f + 22f * u, -q.t + sin(a) * 3.2f, 3.2f, 0.75f, 0.92f, 1f, 0.26f * sin(u * PI_F), 0.0f, Sprites.SMOKE, a, k * 0.13f) }; if (fx.rnd() < 0.5f) fx.add(x + (fx.rnd() - 0.5f) * 7f, p.py(q.t) - 8f, -q.t + (fx.rnd() - 0.5f) * 7f, 0f, 13f, 0f, 1.5f, 0.14f, 0.03f, WingFx.GOLD) } }
@@ -197,9 +221,9 @@ internal class WingStage {
         val cage = s.targets.firstOrNull { it.kind == Target.FRIEND }; palCage = cage; if (cage == null && !withPal) { pal = null; return }; val f = pal ?: Flight(b).also { pal = it }; f.size = 0.46f
         if (cage != null && !cage.done) { if (abs(cage.t - s.t) > 500f) { palOn = 0f; return }; palOn = 1f; f.pos.set(cage.x, cage.y - 0.4f, -cage.t); f.yaw = PI_F + 0.35f * sin(clock * 0.8f); f.pitch = 0f; f.roll = 0f; f.beat = 0f; f.fold = 0.9f; f.land = 1f; f.lookX = 0.5f * sin(clock * 0.9f); f.joy = 0f; f.fire = 0f; f.step(dt); return }
         // libre : il rejoint le grand dragon et danse autour
-        palOn = 1f; val u = if (cage != null) step01(0f, 2.6f, s.friend) else 1f; val g = if (s.landing > 0.05f || s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) -1f else if (s.ox > 3f) -1f else if (s.ox < -3f) 1f else palSide; palSide = g; side = approach(side, g, 1.2f, dt); val rest = s.landing; val tx = s.x + side * (6.6f + 0.8f * sin(clock * 0.7f)); val ty = s.y + 1.4f + 1.1f * sin(clock * 0.9f); val tt = s.t + 3.5f + 2f * sin(clock * 0.5f) - 5f * rest
-        val x0 = f.pos.x; val y0 = f.pos.y; val hop = sin(u * PI_F) * 6f; val cx = cage?.x ?: tx; val cy = cage?.y ?: ty; val ct = cage?.t ?: tt; f.pos.set(mix(cx, tx, u), mix(cy, ty, u) + hop - rest * 1.4f * (if (s.state == WingSim.State.FLY) 0f else 1f), -mix(ct, tt, u)); val vx = (f.pos.x - x0) / max(dt, 1e-3f); val vy = (f.pos.y - y0) / max(dt, 1e-3f)
-        val spin = if (cage != null && s.friend < 2.6f) step01(0.6f, 2.2f, s.friend) * TAU_F else 0f; f.yaw = approach(f.yaw, s.yaw() - vx * 0.02f, 5f, dt); f.pitch = approach(f.pitch, (vy * 0.05f).coerceIn(-0.6f, 0.6f), 4f, dt); f.roll = (-vx * 0.04f).coerceIn(-0.7f, 0.7f) + spin; f.beat = if (rest > 0.5f) 0.75f else 0.55f + 0.45f * step01(-0.3f, 0.6f, sin(clock * 0.8f)); f.fold = 0f; f.land = 0f; f.lookX = -side * 0.7f * step01(0.2f, 0.9f, sin(clock * 0.45f)); f.joy = 0.6f; f.fire = 0f; f.step(dt)
+        palOn = 1f; val u = if (cage != null) step01(0f, 2.6f, s.friend) else 1f; val g = if (s.landing > 0.05f || s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) -1f else if (s.ox > 3f) -1f else if (s.ox < -3f) 1f else palSide; palSide = g; side = approach(side, g, 1.2f, dt); val rest = s.landing; val hh = head(s); val la = side * (6.6f + 0.8f * sin(clock * 0.7f)); val fo = 3.5f + 2f * sin(clock * 0.5f) - 5f * rest; val tx = s.x + la * cos(hh) + fo * sin(hh); val ty = s.y + 1.4f + 1.1f * sin(clock * 0.9f); val tt = s.t + fo * cos(hh) - la * sin(hh)
+        val x0 = f.pos.x; val y0 = f.pos.y; val hop = sin(u * PI_F) * 6f; val cx = cage?.x ?: tx; val cy = cage?.y ?: ty; val ct = cage?.t ?: tt; f.pos.set(mix(cx, tx, u), mix(cy, ty, u) + hop - rest * 1.4f * (if (s.state == WingSim.State.FLY) 0f else 1f), -mix(ct, tt, u)); val vx = if (s.dueling) s.vx else (f.pos.x - x0) / max(dt, 1e-3f); val vy = (f.pos.y - y0) / max(dt, 1e-3f)
+        val spin = if (cage != null && s.friend < 2.6f) step01(0.6f, 2.2f, s.friend) * TAU_F else 0f; val fy = s.yaw() - (if (s.dueling) 0f else vx * 0.02f); while (fy - f.yaw > PI_F) f.wrap(TAU_F); while (fy - f.yaw < -PI_F) f.wrap(-TAU_F); f.yaw = approach(f.yaw, fy, 5f, dt); f.pitch = approach(f.pitch, (vy * 0.05f).coerceIn(-0.6f, 0.6f), 4f, dt); f.roll = (-vx * 0.04f).coerceIn(-0.7f, 0.7f) + spin; f.beat = if (rest > 0.5f) 0.75f else 0.55f + 0.45f * step01(-0.3f, 0.6f, sin(clock * 0.8f)); f.fold = 0f; f.land = 0f; f.lookX = -side * 0.7f * step01(0.2f, 0.9f, sin(clock * 0.45f)); f.joy = 0.6f; f.fire = 0f; f.step(dt)
     }
     private var palSide = 1f; private var side = 1f
     /** Un compagnon déjà libéré accompagne les vols suivants. */

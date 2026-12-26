@@ -64,6 +64,11 @@ internal object Hides {
         Hide(lin(0x16183A), lin(0x34386E), lin(0x9C94C8), lin(0xC8B8E0), lin(0x7C50C8), lin(0xC0F0FF), lin(0xC89034), 0.7f, 0.2f, lin(0x8890FF, 0.6f), 0.35f),
         Hide(lin(0x9A6A22), lin(0xE0B050), lin(0xFFF4DC), lin(0xF4EAD8), lin(0xFFD890), lin(0xFF8A3A), lin(0x3A6E5A), 0.30f, 0.40f, lin(0xFFF0C0, 0.8f))
     ) }
+    /** Les deux rivaux : l'ivoire aux cornes d'or, le cuivre aux cornes de bélier. */
+    val RIVALS: List<Hide> by lazy { listOf(
+        Hide(lin(0xD9C9AE, 0.55f), lin(0xF4EBDD, 0.62f), lin(0xFFF6EA, 0.62f), lin(0xD09A40, 0.72f), lin(0xF2BDB6, 0.62f), lin(0x58B8F0), lin(0xF2BDB6, 0.62f), 0.25f, 0.25f, lin(0xFFF0E0, 0.5f)),
+        Hide(lin(0x5A1C10), lin(0xA84A2E, 0.8f), lin(0xE0A070, 0.7f), lin(0x8A6A48, 0.8f), lin(0xBC4A30, 0.75f), lin(0xFFD040), lin(0xC4482A, 0.8f), 0.6f, 0.5f, lin(0xFFA070, 0.45f))
+    ) }
     /** Le petit compagnon. */
     val PAL = Hide(lin(0x8C5A2A), lin(0xE0A860), lin(0xFFF2D8), lin(0xF0DCC0), lin(0xF6C878), lin(0x6FD0FF), lin(0x7A2622), 0.35f, 0.25f, lin(0xFFE8B0, 0.6f))
 }
@@ -78,6 +83,8 @@ internal class Flight(val m: Beast) {
     /** L'enfant lève les bras (un anneau), ou se retourne vers la gauche (-1) ou la droite (1) pour regarder ce qu'il vient d'allumer. */
     fun cheer(t: Float = 1.25f) { up = max(up, t) }
     fun turnBack(side: Float) { behind = 1.5f; behindSide = side }
+    /** Un tour complet a été fait : le cap se compte à nouveau depuis zéro, sans que la queue le sente. */
+    fun wrap(a: Float) { yaw += a; py += a }
     private var up = 0f; private var behind = 0f; private var behindSide = 1f; private var arms = 0f; private var turn = 0f; private var lean = 0f; private val sx = FloatArray(3); private val sy = FloatArray(3)
     // état
     var phase = 0f; private var amp = 0f; private var fo = 0f; private var jaw = 0f; private var la = 0f; var blink = 0f; private var blinkIn = 1.5f; private var clock = 0f; private var hx = 0f; private var hy = 0f
