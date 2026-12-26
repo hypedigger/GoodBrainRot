@@ -40,6 +40,8 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         fun gravity(r: Float) = 12f * r.pow(0.68f)
         private const val SUB = 1f / 120f
         private const val RIM = 16
+        /** Au bout de combien de temps un monument renversé se remet debout (s) : d'ordinaire il tombe en moins de six. */
+        const val RESCUE = 12f
     }
     val o = town.objects()
     val score = ToyScore(race)
@@ -119,7 +121,7 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         quests(dt)
         if (time - lastBite > 9f && level < town.steps.size) fill += dt * 0.025f
         if (fill >= 1f && level < town.steps.size) grow()
-        if (beacon && doneIn < 0f) beaconT += dt
+        if (beacon && doneIn < 0f) { beaconT += dt; rescue(dt) }
         if (doneIn >= 0f && !done) { doneIn -= dt; if (doneIn <= 0f) { done = true; emit(BallEvent.FINISH) } }
         val moving = hvx * hvx + hvz * hvz > 0.01f * r * r
         if (time - lastBite > 4.5f && moving || time - lastBite > 8f || beacon && doneIn < 0f) point(dt) else hint = -1
@@ -135,6 +137,23 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         val k = town.steps[level]; level++; fill = 0f; r = town.radii[level] * wide; emit(BallEvent.STEP, k)
         for (i in 0 until n) if (world(i) && o.kind[i] == k) o.hop[i] = 1f + rnd.nextFloat() * 0.25f
         if (level == town.steps.size) { beacon = true; beaconT = 0f; emit(BallEvent.BEACON, k) }
+    }
+
+    private var lyingT = 0f
+    /** Combien de fois le monument, renversé trop longtemps, s'est remis debout (lu par les essais). */
+    var stoodUp = 0; private set
+    /** Filet de sécurité : un monument renversé que le trou n'avale pas se remet debout à sa place, où l'on sait qu'il est à portée. */
+    private fun rescue(dt: Float) {
+        val i = finalIndex; if (i < 0 || !world(i)) return
+        if (1f - 2f * (q[i * 4] * q[i * 4] + q[i * 4 + 2] * q[i * 4 + 2]) > 0.9f) { lyingT = 0f; return }
+        lyingT += dt; if (lyingT < RESCUE) return
+        lyingT = 0f; stoodUp++; live.remove(i); leaning.remove(i); unlink(i)
+        o.x[i] = homeX[i]; o.y[i] = 0f; o.z[i] = homeZ[i]; o.yaw[i] = homeYaw[i]; q[i * 4] = 0f; q[i * 4 + 1] = sin(homeYaw[i] / 2f); q[i * 4 + 2] = 0f; q[i * 4 + 3] = cos(homeYaw[i] / 2f)
+        leanX[i] = 0f; leanZ[i] = 0f; leanU[i] = 0f; leanW[i] = 0f; jam[i] = 0f; calm[i] = 0f; mode[i] = REST; o.hop[i] = 1.2f; link(i)
+    }
+    /** Retire l'objet [i] de la grille, où qu'il y soit rangé. */
+    private fun unlink(i: Int) {
+        for (c in head.indices) { var prev = -1; var j = head[c]; while (j >= 0) { val nx = o.next[j]; if (j == i) { if (prev < 0) head[c] = nx else o.next[prev] = nx; return }; prev = j; j = nx } }
     }
 
     private fun drive(dt: Float) {

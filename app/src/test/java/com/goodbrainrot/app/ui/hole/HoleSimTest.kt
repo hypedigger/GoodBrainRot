@@ -31,7 +31,7 @@ class HoleSimTest {
         val counts = IntArray(HoleTown.COUNT)
         for (t in 0 until HoleTown.COUNT) for (skill in floatArrayOf(1f, 0.6f, 0.3f)) for (seed in 1..4) {
             val t0 = System.nanoTime(); val p = play(t, skill, seed); val ms = (System.nanoTime() - t0) / 1e6
-            println("place $t skill $skill: ${p.time.toInt()} s, ${p.eaten} eaten, ${p.quests} counts, score ${p.sim.score.points}, ${p.sim.score.rare.count { it }} rares, steps ${p.levels.map { it.toInt() }}, ${"%.2f".format(ms / (p.time / DT))} ms/step")
+            println("place $t skill $skill: ${p.time.toInt()} s, ${p.eaten} eaten, ${p.quests} counts, score ${p.sim.score.points}, ${p.sim.score.rare.count { it }} rares, steps ${p.levels.map { it.toInt() }}, stood up ${p.sim.stoodUp}, ${"%.2f".format(ms / (p.time / DT))} ms/step")
             assertTrue("place $t skill $skill not finished", p.done); assertTrue("place $t skill $skill: ${p.time} s", p.time in 50f..260f)
             assertEquals(7, p.levels.size); assertTrue(p.sim.world(p.sim.finalIndex).not()); if (skill > 0.5f) counts[t] += p.quests
             for (i in 0 until p.sim.o.n) for (k in 0..3) assertTrue(p.sim.q[i * 4 + k].isFinite())
@@ -77,6 +77,16 @@ class HoleSimTest {
             sim.q[i * 4] = 0f; sim.q[i * 4 + 1] = 0f; sim.q[i * 4 + 2] = side * sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); sim.x = sim.o.x[i] - side * h / 2f; sim.z = sim.o.z[i]      // (couché vers le milieu du lieu, le trou dessous)
             var s = 0f; while (s < 6f && sim.world(i)) { sim.step(DT); s += DT }
             println("monument $t lying: $s s"); assertTrue("monument $t stays across the hole", !sim.world(i))
+        }
+    }
+
+    /** Le filet de sécurité : un monument renversé hors d'atteinte se remet debout à sa place, et la partie se finit. */
+    @Test fun aLostMonumentStandsUpAgain() {
+        for (t in 0 until HoleTown.COUNT) {
+            val sim = HoleSim(HoleTown.of(t)); val i = sim.finalIndex; sim.r = sim.town.radii.last(); sim.rv = sim.r; sim.level = sim.town.steps.size; sim.beacon = true
+            sim.o.x[i] = 3f * sim.town.radius; sim.q[i * 4 + 2] = sqrt(0.5f); sim.q[i * 4 + 3] = sqrt(0.5f); var s = 0f; while (s < HoleSim.RESCUE + 1f && sim.stoodUp == 0) { sim.step(DT); s += DT }
+            assertEquals("monument $t", 1, sim.stoodUp); assertEquals(sim.homeX[i], sim.o.x[i], 0f); assertEquals(sim.homeZ[i], sim.o.z[i], 0f); assertEquals(0f, sim.q[i * 4 + 2], 0f)
+            while (s < 90f && !sim.done) { sim.step(DT); s += DT }; println("monument $t lost: finished in $s s, stood up ${sim.stoodUp}"); assertTrue("monument $t never swallowed", sim.done)
         }
     }
 
