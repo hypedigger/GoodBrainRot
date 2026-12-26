@@ -190,8 +190,8 @@ private fun DrawScope.swirl() {
 @Composable private fun Gain(l: WordsLayout, hud: WordsHud) {
     val dens = LocalDensity.current; val t = remember { Animatable(1f) }; LaunchedEffect(hud.gains) { if (hud.gains > 0) { t.snapTo(0f); t.animateTo(1f, tween(1500)) } }
     if (hud.gains > 0 && t.value < 1f) { val q = t.value; val big = (24f + min(26f, hud.gain / 22f)) * l.u
-        Box(with(dens) { Modifier.offset((l.hero.cx + l.hero.h * 0.20f).toDp(), (l.hero.y + l.hero.h * (0.30f - 0.26f * q)).toDp()) }.graphicsLayer { alpha = (min(1f, q * 8f) * min(1f, (1f - q) * 3f)); val s = 0.7f + 0.3f * min(1f, q * 7f); scaleX = s; scaleY = s }) { Label("+${hud.gain}", big, color = Color(0xFFFFE08A), shadow = true) } }
-    val b = remember { Animatable(1f) }; LaunchedEffect(hud.batch) { if (hud.batch > 0) { b.snapTo(0f); b.animateTo(1f, tween(2600)) } }
+        Box(with(dens) { Modifier.offset(l.l.toDp(), (l.hero.y + l.hero.h * (0.10f - 0.20f * q)).coerceAtLeast(l.t + l.bar * 0.72f).toDp()).width((min(l.w - l.r, l.hero.cx + l.hero.h * 0.95f) - l.l - 10f * l.d).toDp()) }.graphicsLayer { alpha = (min(1f, q * 8f) * min(1f, (1f - q) * 3f)); val s = 0.7f + 0.3f * min(1f, q * 7f); scaleX = s; scaleY = s; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f) }, contentAlignment = Alignment.CenterEnd) { Label("+${hud.gain}", big, color = Color(0xFFFFE08A), shadow = true) } }
+    val b = remember { Animatable(1f) }; LaunchedEffect(hud.batch) { if (hud.batch > 0) { b.snapTo(0f); b.animateTo(1f, tween(1700)) } }
     if (hud.batch > 0 && b.value < 1f) { val q = b.value; val s = 1f + 0.35f * (1f - min(1f, q * 7f))
         Box(with(dens) { Modifier.offset(l.tray.x.toDp(), (l.tray.y + l.tray.h * 0.36f).toDp()).width(l.tray.w.toDp()) }.graphicsLayer { alpha = min(1f, q * 9f) * min(1f, (1f - q) * 5f); scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
             QuizText(stringResource(R.string.words_batch, hud.batch), maxSp = 46f * l.u, modifier = Modifier.shadow(9.dp, RoundedCornerShape(26.dp)).background(Cream, RoundedCornerShape(26.dp)).padding(horizontal = 26.dp, vertical = 10.dp)) } }

@@ -44,6 +44,14 @@ internal class WordsLayout(val w: Float, val h: Float, val l: Float, val t: Floa
         }
     }
 
+    /** BrainRot au menu et à la fin : entre le titre et les cartes debout, à gauche des cartes couché ; [cards] : la hauteur des cartes. */
+    fun alone(cards: Float): Zone {
+        val iw = w - l - r; val ih = h - t - b
+        if (wide) { val left = iw - min(iw * 0.50f, 560f * u * d) - 30f * d; val hh = min(ih * 0.74f, left * 0.72f); return Zone(l + left / 2 - hh * 0.55f, h - b - ih * 0.07f - hh, hh * 1.1f, hh) }
+        val top = t + 100f * u * d; val free = max(90f * d, ih - 100f * u * d - cards - 26f * d); val hh = min(free * 0.94f, iw * 0.66f)
+        return Zone(l + iw / 2 - hh * 0.55f, top + (free - hh) * 0.62f, hh * 1.1f, hh)
+    }
+
     // ---- du plateau à l'écran, et retour
     fun sx(x: Float) = tray.cx + x * k
     fun sy(y: Float) = tray.cy - (y - MID) * k

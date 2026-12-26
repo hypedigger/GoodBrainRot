@@ -20,6 +20,7 @@ import com.goodbrainrot.app.ui.mascot.Mascot
 import com.goodbrainrot.app.ui.mascot.MascotDraw
 import com.goodbrainrot.app.ui.mascot.MascotEgl
 import com.goodbrainrot.app.ui.mascot.MascotGl
+import com.goodbrainrot.app.ui.mascot.MascotMeshes
 import com.goodbrainrot.app.ui.mascot.Thrift
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -118,6 +119,8 @@ internal class WordsPaint {
 internal class WordsRenderer(private val stage: WordsStage, private val art: WordsArt, private val hero: Mascot) : GLSurfaceView.Renderer {
     /** Où va chaque chose ; donné par l'écran, en pixels de la vue. */
     @Volatile var layout: WordsLayout? = null
+    /** Au menu et à la fin, pas de plaque : BrainRot seul, à cette place. */
+    @Volatile var alone: Zone? = null
     /** L'heure qu'il est au fournil : le matin est doré, le soir plus chaud. */
     @Volatile var hour = 0f
     @Volatile var failed = false; private set
@@ -160,6 +163,7 @@ internal class WordsRenderer(private val stage: WordsStage, private val art: Wor
             val glow = stage.warm * stage.warm + 0.018f * sin(stage.time * 3.1f) + 0.014f * sin(stage.time * 7.3f) + 0.03f; val tr = 1f + 0.03f * light; val tg = 1f - 0.07f * light; val tb = 1f - 0.20f * light
             val a = if (l.wide) 1728f / 800f else 800f / 1728f; val s = l.w / l.h; val cu = if (s > a) 0.5f else 0.5f * s / a; val cv = if (s > a) 0.5f * a / s else 0.5f
             picture(back!!, tex[if (l.wide) 3 else 2], -1f, 1f, 1f, -1f, 0.5f - cu, 0.5f - cv, 0.5f + cu, 0.5f + cv, tr, tg, tb, glow)
+            val only = alone; if (only != null) { brain(l, only, dt, zx, zy); if (stage.bits.isNotEmpty() && dressed()) shown = true; return }
             val jolt = stage.shake * stage.shake * sin(stage.time * 61f) * 0.10f; val dx = jolt * l.k
             fun nx(px: Float) = px / l.w * 2f - 1f
             fun ny(py: Float) = 1f - py / l.h * 2f
@@ -168,10 +172,10 @@ internal class WordsRenderer(private val stage: WordsStage, private val art: Wor
             picture(tray!!, tex[1], nx(l.tray.x + dx), ny(l.tray.y), nx(l.tray.right + dx), ny(l.tray.bottom), 0f, 0f, 1f, 1f, tr, 0.5f + tg / 2, 0.45f + tb * 0.55f, stage.warm * 0.5f)
             glEnable(GL_SCISSOR_TEST); val x0 = l.sx(-WordsLayout.INNER_SIDE) * zx; val y0 = l.sy(WordsLayout.INNER_LOW) * zy; glScissor(x0.toInt(), (h - y0).toInt(), (2 * WordsLayout.INNER_SIDE * l.k * zx).toInt(), ((WordsLayout.INNER_TOP - WordsLayout.INNER_LOW) * l.k * zy).toInt())
             paint.clear(); under(); flush(l, dx); glDisable(GL_SCISSOR_TEST)
-            brain(l, dt, zx, zy)
+            brain(l, l.hero, dt, zx, zy)
             glDisable(GL_DEPTH_TEST); glDepthMask(false); paint.clear(); over(); flush(l, dx); glDepthMask(true)
         }
-        if (!shown && stage.bits.isNotEmpty()) shown = true
+        if (!shown && stage.bits.isNotEmpty() && dressed()) shown = true
     }
 
     // ------------------------------------------------------------------ le plateau
@@ -238,16 +242,18 @@ internal class WordsRenderer(private val stage: WordsStage, private val art: Wor
     }
 
     // ------------------------------------------------------------------ BrainRot
-    private fun brain(l: WordsLayout, dt: Float, zx: Float, zy: Float) {
-        val fine = l.hero.h * zy > 460f && Thrift.fine; if (!gl.ready(hero, fine)) return
+    /** Sa toque est prête : on ne le montre pas tête nue (sauf si elle tarde vraiment). */
+    private fun dressed() = stage.clock > 3.0 || MascotMeshes.get(MascotDraw.COSTUME + hero.costume.name) != null
+    private fun brain(l: WordsLayout, at: Zone, dt: Float, zx: Float, zy: Float) {
+        val fine = at.h * zy > 460f && Thrift.fine; if (!gl.ready(hero, fine)) return
         hero.update(dt); val big = 1f + stage.girth
         // la vue est plus grande que lui : place pour les sauts, les bras levés et la toque
-        val vh = l.hero.h * VIEW * big; val vw = vh * 1.10f; val feet = l.hero.bottom; val x = l.hero.cx - vw / 2; val y = feet - vh * (1f - FLOOR); val fov = 0.40f; val d = TALL / 2f / tan(fov / 2f); val mid = TALL / 2f - FLOOR * TALL
+        val vh = at.h * VIEW * big; val vw = vh * 1.10f; val feet = at.bottom; val x = at.cx - vw / 2; val y = feet - vh * (1f - FLOOR); val fov = 0.40f; val d = TALL / 2f / tan(fov / 2f); val mid = TALL / 2f - FLOOR * TALL
         MascotDraw.camera(vp, fov, vw / vh, 0f, mid + d * 0.09f, d, 0f, mid, 0f)
         glViewport((x * zx).toInt(), (h - (y + vh) * zy).toInt(), (vw * zx).toInt(), (vh * zy).toInt())
         gl.draw(hero, vp, 0f, mid + d * 0.09f, d, TALL / (vh * zy) * 1.25f, fine, 0xFFD2A0, 0.20f)
         glViewport(0, 0, w, h)
-        val my = feet - vh * ((MOUTH + hero.air) / TALL); stage.mouthX = l.bx(l.hero.cx); stage.mouthY = l.by(my)
+        val my = feet - vh * ((MOUTH + hero.air) / TALL); stage.mouthX = l.bx(at.cx); stage.mouthY = l.by(my)
     }
 
     // ------------------------------------------------------------------ envoyer le dessin
