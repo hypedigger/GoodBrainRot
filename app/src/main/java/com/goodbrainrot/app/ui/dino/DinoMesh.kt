@@ -22,6 +22,8 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
     companion object {
         private val done = HashMap<Species, DinoMesh>()
         fun of(s: Species): DinoMesh = synchronized(this) { done.getOrPut(s) { val p = Plan.of(s); if (p.coat == null) Maker(p).make() else Maker(p).dress(p.coat) } }
+        /** Un compagnon à poil hors de son jeu : sa peau [coarse] fois moins fine, sans rien garder. */
+        fun plain(p: Plan, coarse: Float): DinoMesh = Maker(p).dress(p.coat!!, coarse)
         private const val SV = 12
     }
 
@@ -94,10 +96,10 @@ internal class DinoMesh(val v: FloatArray, val w: FloatArray, val ix: ShortArray
             val dx = max(box[0] - px, px - box[3]); val dy = max(box[1] - py, py - box[4]); val dz = max(box[2] - pz, pz - box[5]); val far = max(dx, max(dy, dz))
             return (if (far > 0.05f) far else field.at(px, py, pz)) * k
         }
-        fun dress(c: Coat): DinoMesh {
+        fun dress(c: Coat, coarse: Float = 1f): DinoMesh {
             val bw = FloatArray(8); val sum = FloatArray(Bones.COUNT); val dab = Dab(); val parts = c.parts.sortedBy { !it.furry }; var furry = 0
             for (q in parts) {
-                add(q.ready ?: Sculpt.skin(q.field, q.box, q.h)) { _, x, y, z, nx, ny, nz ->
+                add(q.ready ?: Sculpt.skin(q.field, q.box, q.h * (if (q.h > 0.011f) coarse else 1f))) { _, x, y, z, nx, ny, nz ->
                     dab.gloss = 0.08f; dab.fur = 0f; dab.mark = -1f; dab.band = -0.4f; with(q.tone) { dab.at(x, y, z, nx, ny, nz) }
                     r = dab.r; g = dab.g; b = dab.b; gloss = dab.gloss; glow = dab.mark
                     val k = if (q.head) hs else 1f; val wx = if (q.head) (x - s0[0]) * hs + s0[0] else x; val wy = if (q.head) (y - s0[1]) * hs + s0[1] else y; val wz = if (q.head) (z - s0[2]) * hs + s0[2] else z
