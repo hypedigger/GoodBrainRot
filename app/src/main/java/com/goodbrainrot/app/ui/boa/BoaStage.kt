@@ -123,7 +123,7 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
     private fun rider(hy: Float) {
         val back = step01(0.15f, 0.85f, -sn(sim.head)); seat += (lerp(SEAT, 1.95f, back) - seat) * 0.05f; val f = shot; val pitch = at(seat, 0f); val a = o4[3]; val dh = BoaSim.wrap(PIF / 2f - a); val want = dh.coerceIn(-1.25f, 1.25f) * 0.72f * step01(PIF, 2.2f, abs(dh)); yaw += (want - yaw) * 0.06f; val y = a + yaw; val r = sim.radius(seat) + sim.swell(seat); val k = f.heroS; val m = f.heroM
         val cp = cs(pitch); val sp = sn(pitch); val fx = cs(y) * cp; val fy = sp; val fz = sn(y) * cp; val ux = -cs(y) * sp; val uy = cp; val uz = -sn(y) * sp; val rx = uy * fz - uz * fy; val ry = uz * fx - ux * fz; val rz = ux * fy - uy * fx
-        m[0] = rx * k; m[1] = ry * k; m[2] = rz * k; m[3] = 0f; m[4] = ux * k; m[5] = uy * k; m[6] = uz * k; m[7] = 0f; m[8] = fx * k; m[9] = fy * k; m[10] = fz * k; m[11] = 0f; m[12] = o4[0]; m[13] = o4[1] + r * SIT; m[14] = o4[2]; m[15] = 1f; f.hero = hero.m
+        m[0] = rx * k; m[1] = ry * k; m[2] = rz * k; m[3] = 0f; m[4] = ux * k; m[5] = uy * k; m[6] = uz * k; m[7] = 0f; m[8] = fx * k; m[9] = fy * k; m[10] = fz * k; m[11] = 0f; m[12] = o4[0]; m[13] = o4[1] + r * SIT; m[14] = o4[2]; m[15] = 1f; f.hero = hero.m; f.see[0] = lerp(o4[0], sim.x, 0.45f); f.see[1] = 0.9f; f.see[2] = lerp(o4[2], sim.z, 0.45f)
     }
 
     // ------------------------------------------------------------------ les traces

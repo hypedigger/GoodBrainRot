@@ -35,7 +35,7 @@ internal class BoaShot {
     /** Le chemin du corps : quatre rangées de [BoaShaders.RINGS] (voir le shader). [rings] : combien servent. */
     val path = FloatArray(BoaShaders.RINGS * 4 * 4); var rings = 0
     /** Mâchoires (haut, bas), regards, paupière et pupille, éclat posé sur la peau. */
-    val jaw = FloatArray(4); val gaze = floatArrayOf(-0.3f, 0.35f, 1f, 0f, 0.3f, 0.35f, 1f, 0f); val lid = floatArrayOf(0f, 0.42f, 0f, 0f); val hurt = FloatArray(4)
+    val see = FloatArray(3); val jaw = FloatArray(4); val gaze = floatArrayOf(-0.3f, 0.35f, 1f, 0f, 0.3f, 0.35f, 1f, 0f); val lid = floatArrayOf(0f, 0.42f, 0f, 0f); val hurt = FloatArray(4)
     /** La trace : des tronçons (x, z, travers, 0) et (sens x, z, force, 0), quatre sommets chacun, à poser cette fois-ci. */
     val rake = FloatArray(RAKE * 32); var nr = 0; var wipe = false
     /** Ronds du corps pour l'ombre proche. */
@@ -251,12 +251,15 @@ internal class BoaEngine(private val scene: BoaScene, private val say: (String) 
         gl.draw(h, hvp, ex, ey, ez, sqrt(dx * dx + dy * dy + dz * dz) * 2f * tan(f.fov * PIF / 360f) / fbH / f.heroS, false, 0xD4508E, 0.16f); for (k in 0..2) GLES30.glEnableVertexAttribArray(k); for (k in 0..2) GLES30.glDisableVertexAttribArray(k)
     }
 
+    /** La trouée dans le feuillage : autour du cavalier et de la tête. */
+    private fun hole(p: Prog, f: BoaShot) { p.f4("uHole", f.see[0], f.see[1], f.see[2], 2.7f); p.f3("uFrom", f.eye) }
+
     private fun scene(f: BoaShot) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glDepthMask(true); GLES30.glClearColor(0.10f, 0.09f, 0.06f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE)
         // de l'avant vers l'arrière : ce qui est caché n'est pas calculé
         GLES30.glBindVertexArray(0); hero(f, heroGl, vp); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthMask(true); bind(); boa(f, pBody, pHead, pEye, vp, true)
-        light(pThin, f); pThin.f3("uHole", f.heroM[12], f.heroM[13], f.heroM[14]); for (k in BoaProps.ALL) if (k.thin) { val n = cnt[k.index * 2]; if (n > 0) { pThin.f1("uThin", if (k === BoaProps.leaf) 1f else 0f); draw(k.near!!, start[k.index * 2], n) } }
-        light(pSolid, f); pSolid.f1("uThin", 0f); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); for (k in BoaProps.ALL) if (!k.thin) { val n = cnt[k.index * 2]; if (n > 0) draw(k.near!!, start[k.index * 2], n) }; GLES30.glDisable(GLES30.GL_CULL_FACE)
+        light(pThin, f); hole(pThin, f); for (k in BoaProps.ALL) if (k.thin) { val n = cnt[k.index * 2]; if (n > 0) { pThin.f1("uThin", if (k === BoaProps.leaf) 1f else 0f); draw(k.near!!, start[k.index * 2], n) } }
+        light(pSolid, f); pSolid.f1("uThin", 0f); hole(pSolid, f); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glCullFace(GLES30.GL_BACK); for (k in BoaProps.ALL) if (!k.thin) { val n = cnt[k.index * 2]; if (n > 0) { pSolid.f1("uBough", if (k === BoaProps.tree) 1f else 0f); draw(k.near!!, start[k.index * 2], n) } }; pSolid.f1("uBough", 0f); GLES30.glDisable(GLES30.GL_CULL_FACE)
         moss?.let { gpu[it] }?.let { q -> GLES30.glBindVertexArray(q.vao); for (k in 5..8) GLES30.glDisableVertexAttribArray(k); GLES30.glVertexAttrib4f(5, 0f, 0f, 0f, 1f); GLES30.glVertexAttrib4f(6, 0f, 0f, 0f, 1f); GLES30.glVertexAttrib4f(7, 1f, 1f, 1f, 1f); GLES30.glVertexAttrib4f(8, 1f, 0f, 0f, 0f); GLES30.glDrawElements(GLES30.GL_TRIANGLES, q.count, GLES30.GL_UNSIGNED_INT, 0); for (k in 5..8) GLES30.glEnableVertexAttribArray(k); tris += q.count / 3; calls++ }
         light(pSand, f); GLES30.glBindVertexArray(quadVao); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4); calls++
         if (f.nf > 0) { GLES30.glDepthMask(false); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFuncSeparate(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ZERO, GLES30.GL_ONE); val q = pFx; q.use(); q.m4("uVp", vp); q.f3("uEye", f.eye); q.i1("uTex", 0); q.f3("uRt", vi[0], vi[4], vi[8]); q.f3("uUp", vi[1], vi[5], vi[9]); fxBuf.position(0); fxBuf.put(f.fx, 0, f.nf * 12).position(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, fxVbo); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, f.nf * 48, fxBuf, GLES30.GL_STREAM_DRAW); GLES30.glBindVertexArray(fxVao); GLES30.glDrawArraysInstanced(GLES30.GL_TRIANGLE_STRIP, 0, 4, f.nf); calls++; GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND) }

@@ -50,7 +50,7 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
     /** Place libre pour un fruit : loin des choses dures et du mur. */
     fun free(x: Float, z: Float, m: Float): Boolean { if (!inside(x, z, m + 0.5f)) return false; for (l in lumps) if (hypot(x - l.x, z - l.z) < l.r + m) return false; return bridgeAt(x, z) > m }
     /** Sous le feuillage, vu d'en haut : on n'y pose pas de fruit. */
-    fun hidden(x: Float, z: Float) = lumps.any { it.kind == Lump.TRUNK && abs(x - it.x) < 4.2f && z < it.z + 1.2f }
+    fun hidden(x: Float, z: Float) = lumps.any { it.kind == Lump.TRUNK && abs(x - it.x) < 4.2f && z < it.z + 3f }
     /** Distance au tablier du pont : centre, demi-longueur, demi-largeur, angle. */
     fun bridgeAt(x: Float, z: Float): Float {
         val b = bridge; if (b.isEmpty()) return 99f; val c = cs(b[4]); val s = sn(b[4]); val dx = x - b[0]; val dz = z - b[1]; val u = abs(dx * c - dz * s) - b[2]; val v = abs(dx * s + dz * c) - b[3]

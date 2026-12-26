@@ -47,18 +47,20 @@ void light(vec3 p, vec3 g, vec3 n, vec3 v, float ao, float gloss, float wrap, ou
     fun solidVs() = HEAD + """
 layout(location = 0) in vec3 aP; layout(location = 1) in vec4 aN; layout(location = 2) in vec2 aUv; layout(location = 3) in vec4 aC; layout(location = 4) in vec4 aM;
 layout(location = 5) in vec4 iPos; layout(location = 6) in vec4 iRot; layout(location = 7) in vec4 iTint; layout(location = 8) in vec3 iFx;
-uniform float uSway; uniform float uThin; uniform mat4 uVp; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vC; flat out vec3 vM;
+uniform float uSway; uniform float uThin; uniform mat4 uVp; uniform vec4 uHole; uniform vec3 uFrom; uniform float uBough; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vC; flat out vec3 vM;
 """ + TURN + """
+// ce qui passe entre l'œil et le cavalier s'efface : les feuilles rapetissent, les branches s'amincissent (1 : entier)
+float whole(vec3 c) { if (uHole.w <= 0.0) return 1.0; vec3 a = uHole.xyz - uFrom; vec3 b = c - uFrom; float t = dot(a, b) / dot(a, a); return t > 0.3 && t < 0.99 && c.y > 1.0 ? smoothstep(uHole.w * 0.62, uHole.w, length(b - a * t)) : 1.0; }
 void main() { vec3 p = aP; float k = max(aN.w, 0.0); vec3 n = aN.xyz; float w = uSway + iFx.y * 6.2832 + iPos.x * 0.6; p.x += k * (0.07 * sin(w * 1.6) + 0.03 * sin(w * 3.7)); p.z += k * 0.05 * cos(w * 1.3); if (uThin > 0.5) { float hi = smoothstep(1.0, 2.5, iPos.y); p.y += hi * (p.x * sin(w * 1.9) + p.z * cos(w * 1.5)) * 0.14; }
-  p.y *= iFx.x; n.y /= iFx.x; p = turn(iRot, p * iPos.w) + iPos.xyz; if (uThin > 0.5) p.x += smoothstep(1.0, 5.0, iPos.y) * 0.05 * sin(uSway * 0.9 + iPos.z * 0.7 + iPos.x * 0.3);
+  p.y *= iFx.x; n.y /= iFx.x; if (uThin > 0.5) { float s = whole(iPos.xyz); p *= s < 0.15 ? 0.0 : s; } else if (uBough > 0.5 && k > 0.0) p -= aN.xyz * k * 0.25 * (1.0 - whole(turn(iRot, p * iPos.w) + iPos.xyz)); p = turn(iRot, p * iPos.w) + iPos.xyz; if (uThin > 0.5) p.x += smoothstep(1.0, 5.0, iPos.y) * 0.05 * sin(uSway * 0.9 + iPos.z * 0.7 + iPos.x * 0.3);
   vP = p; vN = turn(iRot, n); vUv = aUv; vC = vec4(aC.rgb * mix(vec3(1.0), iTint.rgb, aM.y), aC.a); vM = vec3(floor(aM.x * 255.0 + 0.5), aM.w, iFx.z); gl_Position = uVp * vec4(p, 1.0); }
 """
     fun solidFs(soft: Boolean, fine: Boolean, thin: Boolean) = HEAD + defs(soft, fine) + AIR + LIGHT + """
-in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; uniform vec3 uHole; out vec4 o;
+in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; out vec4 o;
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); float lay = vM.x; float gloss = vM.y; vec3 base = lin(vC.rgb); vec4 t; vec3 n = g; float ao = vC.a;
 """ + (if (thin) """
-  if (dot(g, v) < 0.0) g = -g; { vec3 a = uHole - uEye; vec3 b = vP - uEye; float k = dot(a, b) / dot(a, a); float d = length(b - a * k); if (k > 0.3 && k < 0.985 && vP.y > 1.2 && hash1(gl_FragCoord.xy) > smoothstep(1.2, 2.2, d)) discard; } t = texture(uTex, vec3(vUv, lay)); n = g; vec3 col = base * (0.55 + 0.9 * t.r); vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.15, dif, sp); float back = clamp(dot(-g, uKey), 0.0, 1.0); float sh = back > 0.0 ? shade(vP, -g) : 0.0;
+  if (dot(g, v) < 0.0) g = -g; t = texture(uTex, vec3(vUv, lay)); n = g; vec3 col = base * (0.55 + 0.9 * t.r); vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, 0.15, dif, sp); float back = clamp(dot(-g, uKey), 0.0, 1.0); float sh = back > 0.0 ? shade(vP, -g) : 0.0;
   vec3 c = col * dif + sp * 0.05 + col * uKeyC * vec3(1.25, 0.8, 0.5) * back * sh * 0.75; o = leave(c, 1.0); }
 """ else """
   if (lay == ROCK || lay == MOSS) { // pierre et mousse : la matière est posée sur les trois faces, sans étirement
