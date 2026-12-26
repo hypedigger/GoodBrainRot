@@ -79,8 +79,8 @@ internal class BoatPodium {
         val afloat = k == 3
         val g = plan; val tall = g === TALL
         // (quatrième, l'enfant laisse d'abord bondir le vainqueur, puis vient tout près du quai)
-        val slotX = if (!afloat) g.stepX[k] else if (child == 3) 0f else if (tall) 4.4f - 2.7f * ease((t - 2.5f) / 1.2f) else 9.4f
-        val slotZ = if (!afloat) g.berth[k] else if (child == 3) g.berth[0] + (if (tall) 2.6f else 3f) - (if (tall) 2.2f else 2.3f) * ease((t - 2.4f) / 0.9f) else if (tall) 8.2f else 1.2f
+        val slotX = if (!afloat) g.stepX[k] else if (child == 3) 0f else if (tall) 4.4f - 4.1f * ease((t - 2.5f) / 1.3f) else 9.4f
+        val slotZ = if (!afloat) g.berth[k] else if (child == 3) g.berth[0] + (if (tall) 2.6f else 3f) - (if (tall) 3.1f else 2.3f) * ease((t - 2.4f) / 0.9f) else if (tall) 8.2f - 3.6f * ease((t - 2.5f) / 1.3f) else 1.2f
         val from = if (k == 0 || k == 1) -1f else 1f
         val u = min(1f, t / (1.25f + 0.12f * k)); val left = (1f - u) * (1f - u) * (1f - 0.35f * u)
         var lx = slotX + from * 15f * left; var lz = slotZ + 1.6f * left
@@ -117,7 +117,7 @@ internal class BoatPodium {
         val u = ease(t / 5f); val afloat = child == 3; fov = 0f
         if (plan === TALL) {
             // debout : la distance est celle où les trois marches remplissent la largeur ; l'œil est bas, il y a peu d'eau devant
-            val k = 2f * TAN33 * max(aspect, 0.42f); val f0 = max(11.6f / k, 18.6f); val far = min(f0 + ((if (afloat) max(10.6f / k, 14f) else 9.9f / k) - f0) * ease((t - 1.6f) / 3.4f), 20f)
+            val k = 2f * TAN33 * max(aspect, 0.42f); val f0 = max(11.6f / k, 18.6f); val far = min(f0 + ((if (afloat) max(10.6f / k, 14f) else max(9.9f / k, 11.8f)) - f0) * ease((t - 1.6f) / 3.4f), 20f)
             val cx = if (afloat) 0f else plan.stepX[child]; val tx = cx * 0.16f * u
             // (tablette : la fiche d'arrivée vient en bas, le quai se tient au-dessus)
             val eye = far / 20f; val ty = (if (afloat) 2.7f else 3.4f) + 1.3f * eye * eye
