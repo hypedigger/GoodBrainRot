@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.museum
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -22,7 +23,7 @@ internal class MuseumView(ctx: Context, val scene: MuseumScene) : PacedGlView(ct
     override fun onDetachedFromWindow() { scene.leave(); super.onDetachedFromWindow() }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh); if (w <= 0 || h <= 0) return
-        val px = w.toFloat() * h; val s = if (px > MAX_PX) sqrt(MAX_PX / px) else 1f; holder.setFixedSize(max(1, (w * s).toInt()), max(1, (h * s).toInt()))
+        val px = w.toFloat() * h; val most = Quality.pixels(MAX_PX); val s = if (px > most) sqrt(most / px) else 1f; holder.setFixedSize(max(1, (w * s).toInt()), max(1, (h * s).toInt()))
     }
     private companion object { const val MAX_PX = 1_900_000f }
 }

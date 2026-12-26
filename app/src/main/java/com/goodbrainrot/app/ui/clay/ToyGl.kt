@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.clay
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES20
 import android.util.Log
@@ -223,7 +224,7 @@ internal class ToyView(ctx: Context, private val scene: ToyScene) : PacedGlView(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { super.onSizeChanged(w, h, oldw, oldh); fit() }
     private fun fit() {
         if (width <= 0 || height <= 0) return
-        val k = min(Thrift.scale, sqrt(MAX_PX / (width.toFloat() * height)))
+        val k = min(Thrift.scale, sqrt(Quality.pixels(MAX_PX) / (width.toFloat() * height)))
         holder.setFixedSize(max(1, (width * k).toInt()), max(1, (height * k).toInt()))
     }
 

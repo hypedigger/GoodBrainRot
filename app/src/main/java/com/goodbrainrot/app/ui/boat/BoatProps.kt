@@ -37,23 +37,27 @@ internal object BoatProps {
         return b.trimmed()
     }
 
-    /** Tas de mousse : des bulles blanches serrées, à peine teintées. */
+    /** Nappe de mousse de savon : une base basse et festonnée, des bulles de toutes tailles, reflets à peine bleus et roses. */
     fun suds(): FloatArray {
-        val b = BoatMeshBuilder(6000); val rnd = java.util.Random(4)
-        for (k in 0 until 26) {
-            val a = k * 2.4f; val d = 1.75f * sqrt(k / 26f); val r = (0.52f - 0.13f * d) * (0.75f + 0.45f * rnd.nextFloat()); val t = rnd.nextFloat()
-            b.ball(cos(a) * d, r * 0.45f + 0.16f * (1.7f - d).coerceAtLeast(0f), sin(a) * d, r, r * 0.9f, r, 9, 0.97f - 0.09f * t, 0.98f - 0.02f * t, 0.99f)
+        val b = BoatMeshBuilder(16000); val rnd = java.util.Random(4)
+        for (k in 0 until 14) { val a = k * TAU / 14f; val r = 0.42f + 0.14f * rnd.nextFloat(); b.ball(cos(a) * 1.42f, 0.02f, sin(a) * 1.42f, r, r * 0.55f, r, 14, 0.90f, 0.95f, 0.98f) }
+        b.ball(0f, 0.02f, 0f, 1.45f, 0.42f, 1.45f, 22, 0.93f, 0.96f, 0.99f)
+        for (k in 0 until 32) {
+            val a = k * 2.39996f; val d = 1.45f * sqrt((k + 0.5f) / 32f); val big = rnd.nextFloat(); val r = (0.13f + 0.25f * big * big) * (1.15f - 0.25f * d)
+            val y = 0.40f * sqrt((1f - d * d / 2.4f).coerceAtLeast(0f)) + r * 0.45f
+            val t = rnd.nextInt(4)
+            b.ball(cos(a) * d, y, sin(a) * d, r, r, r, 11, if (t == 0) 0.98f else 0.90f, if (t == 0) 0.90f else 0.96f, if (t == 0) 0.95f else 1f)
         }
         return b.trimmed()
     }
 
     /** Vague qui roule : dos en pente douce, lèvre qui se penche ; ses bouts s'effacent dans l'eau. Large de 11 m, avance vers +Z. */
     fun wave(): FloatArray {
-        val b = BoatMeshBuilder(4200)
+        val b = BoatMeshBuilder(8000)
         val pz = floatArrayOf(-3.4f, -2.2f, -1.2f, -0.45f, 0.15f, 0.55f, 0.62f, 0.36f, 0.22f, 0.42f, 0.9f)
         val py = floatArrayOf(-0.35f, 0.10f, 0.62f, 1.10f, 1.38f, 1.32f, 1.08f, 0.86f, 0.50f, 0.12f, -0.35f)
-        val n = 22; val m = pz.size; val p = Array(n + 1) { FloatArray(m * 3) }
-        for (i in 0..n) { val u = i / n.toFloat() * 2f - 1f; val k = (1f - u * u * u * u) * (0.90f + 0.16f * sin(i * 1.9f)); for (q in 0 until m) { p[i][q * 3] = u * BoatItems.WAVE_HALF; p[i][q * 3 + 1] = -0.35f + (py[q] + 0.35f) * k; p[i][q * 3 + 2] = pz[q] * (0.6f + 0.4f * k) - u * u * 1.3f } }
+        val n = 40; val m = pz.size; val p = Array(n + 1) { FloatArray(m * 3) }
+        for (i in 0..n) { val u = i / n.toFloat() * 2f - 1f; val k = (1f - u * u * u * u) * (0.92f + 0.08f * sin(u * 5.3f + 0.8f) + 0.04f * sin(u * 11f)); for (q in 0 until m) { p[i][q * 3] = u * BoatItems.WAVE_HALF; p[i][q * 3 + 1] = -0.35f + (py[q] + 0.35f) * k; p[i][q * 3 + 2] = pz[q] * (0.6f + 0.4f * k) - u * u * 1.6f + 0.16f * sin(u * 8f) * k } }
         fun v(i: Int, q: Int) {
             val a = p[max(i - 1, 0)]; val c = p[if (i < n) i + 1 else n]; val q0 = max(q - 1, 0) * 3; val q1 = (if (q < m - 1) q + 1 else q) * 3; val o = p[i]
             val ux = c[q * 3] - a[q * 3]; val uy = c[q * 3 + 1] - a[q * 3 + 1]; val uz = c[q * 3 + 2] - a[q * 3 + 2]; val wx = 0f; val wy = o[q1 + 1] - o[q0 + 1]; val wz = o[q1 + 2] - o[q0 + 2]

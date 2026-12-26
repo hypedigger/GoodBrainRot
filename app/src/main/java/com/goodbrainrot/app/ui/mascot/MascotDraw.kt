@@ -64,7 +64,7 @@ internal class MascotDraw {
         s.vec("uWob", c.wobble, c.time * 21f, c.breath)
 
         // ---- les bras (leurs mains font de l'ombre sur le corps : on les calcule d'abord)
-        s.vec("uFace", 0f)
+        s.vec("uFace", 0f); s.vec("uZombie", c.zombie)
         s.vec("uSkin", 1f); s.palette(look.limbs)
         for (k in 0..1) {
             val o = if (k == 0) Mascot.ARM_L else Mascot.ARM_R; val sd = if (k == 0) -1f else 1f

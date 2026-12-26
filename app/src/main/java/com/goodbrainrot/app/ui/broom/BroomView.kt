@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.broom
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -57,7 +58,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight, private val face:
         val o = ByteBuffer.allocateDirect(n * 4); for (i in 0 until n) { o.put((x[i] ushr 24).toByte()); o.put((y[i] ushr 24).toByte()); o.put(0); o.put(-1) }; o.position(0); return o
     }
 
-    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; try { engine.create(prefs.getInt("tier", 2)) } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
+    override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; try { engine.create(Quality.tier(prefs.getInt("tier", 2))) } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { stage.asp = max(1, w) / max(1, h).toFloat(); if (!failed) try { engine.resize(w, h) } catch (e: Throwable) { Log.e(TAG, "targets", e); failed = true } }
     override fun onDrawFrame(gl: GL10?) {
         val now = FramePacer.glTime(); val dt = if (lastNs == 0L) 0.016f else ((now - lastNs) / 1e9f).coerceIn(0.0005f, 0.07f); lastNs = now
@@ -78,7 +79,8 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight, private val face:
         cost = if (cost == 0f) ms else cost * 0.9f + ms * 0.1f; if (frame % 100 == 0) Log.i(TAG, "%d m: frame %.1f ms, mean %.1f, tier %d, %d triangles".format(flight.x.toInt(), ms, cost, engine.tier, engine.tris))
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.0f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 4 && engine.tier > 0) engine.tier - 1 else if (quick >= 12 && engine.tier < 3 && ups < 1) { ups++; engine.tier + 1 } else return
-        slow = 0; quick = 0; cost = 0f; Log.i(TAG, "quality ${engine.tier} -> $to ($ms ms)"); engine.quality(to); prefs.edit().putInt("tier", to).apply()
+        if (!Quality.allows(to)) return
+        slow = 0; quick = 0; cost = 0f; Log.i(TAG, "quality ${engine.tier} -> $to ($ms ms)"); engine.quality(to); if (Quality.auto) prefs.edit().putInt("tier", to).apply()
     }
     companion object {
         const val TAG = "BroomView"; private const val CELL = 192

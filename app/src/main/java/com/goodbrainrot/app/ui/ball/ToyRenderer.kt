@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.ball
 
+import com.goodbrainrot.app.ui.Quality
 import android.graphics.Bitmap
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
@@ -79,7 +80,7 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
         }
     }
 
-    protected var viewW = 1; protected var viewH = 1; protected var tier = goodTier
+    protected var viewW = 1; protected var viewH = 1; protected var tier = Quality.tier(goodTier)
     protected val loader = GlLoader(tag)
     /** Programmes à remplacer en cours de partie : l'ancien sert jusqu'à ce que le nouveau soit prêt. */
     protected val swap = ArrayDeque<() -> Unit>()
@@ -117,7 +118,7 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
 
     // ------------------------------------------------------------------ création
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        failed = false; lastNs = 0L; groundOf = null; ground = null; fboMs = 0; fboScene = 0; fboShadow = 0; fboIcon = 0; near = arrayOfNulls(0); tier = goodTier
+        failed = false; lastNs = 0L; groundOf = null; ground = null; fboMs = 0; fboScene = 0; fboShadow = 0; fboIcon = 0; near = arrayOfNulls(0); tier = Quality.tier(goodTier)
         try {
             prepare()
             val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); quad = id[0]
@@ -211,7 +212,8 @@ internal abstract class ToyRenderer(private val tag: String) : GLSurfaceView.Ren
         // déjà au plus bas et encore trop lent : une image un peu plus petite, une seule fois
         if (hasty && tier == 0 && slow >= 5 && !spare) { spare = true; Log.i(tag, "quality 0 -> smaller ($ms ms)"); targets(); return }
         val to = if (slow >= 5 && tier > 0) tier - 1 else if (quick >= 10 && tier < 3 && ups < 2) { ups++; tier + 1 } else return
-        slow = 0; quick = 0; val was = tier; tier = to; goodTier = to; Log.i(tag, "quality $was -> $to (${ms} ms)")
+        if (!Quality.allows(to)) return
+        slow = 0; quick = 0; val was = tier; tier = to; if (Quality.auto) goodTier = to; Log.i(tag, "quality $was -> $to (${ms} ms)")
         if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()
     }
 

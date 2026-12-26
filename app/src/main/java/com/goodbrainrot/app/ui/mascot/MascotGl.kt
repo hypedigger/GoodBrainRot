@@ -188,7 +188,7 @@ internal open class MascotGl : MascotSink {
     private companion object {
         /** Taille des uniformes qui ne sont pas des vec4. */
         val SIZES = HashMap<String, Int>().apply {
-            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd")) put(n, 1)
+            for (n in listOf("uMode", "uSkin", "uFace", "uAlpha", "uFlip", "uAdd", "uZombie")) put(n, 1)
             for (n in listOf("uEye", "uSq", "uBend", "uB0", "uB1", "uB2", "uB3", "uRef", "uInv")) put(n, 3)
         }
     }
