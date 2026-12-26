@@ -7,6 +7,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -96,7 +97,7 @@ import kotlin.math.abs
  * transparence sous une pièce d'or, et les couleurs se changent d'un doigt. Rien ne presse et rien ne se perd.
  */
 @Composable
-fun HouseScreen(onBack: () -> Unit) {
+fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
     val context = LocalContext.current; val scope = rememberCoroutineScope()
     val profile by Profiles.version; val change = House.version.intValue; val coins by Settings.coins
     val m = rememberMascot()
@@ -110,6 +111,8 @@ fun HouseScreen(onBack: () -> Unit) {
     KeepFullFrameRate()
 
     fun clear() { ghost = null; paint = null; wall = false }
+    val machine = paint?.let { GAMES[it] }                           // une machine à soi, touchée : on s'en approche, et on peut y jouer
+    LaunchedEffect(machine) { scene.close = if (machine != null) paint else null }
     fun open(r: Int) { if (r < -1 || r == room) return; clear(); room = r; scene.go(r); SoundEngine.playWhoosh() }
     fun leave() { if (room >= 0) open(-1) else onBack() }
     BackHandler(room >= 0) { open(-1) }
@@ -196,15 +199,23 @@ fun HouseScreen(onBack: () -> Unit) {
             val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
         AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
             Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(if (HousePets.isPet(w)) HousePets.coats(w)[k].dot else HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
+        AnimatedVisibility(machine != null && g == null, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(bottom = if (land) 0.dp else bar + 34.dp, end = if (land) 34.dp else 0.dp), enter = fadeIn() + scaleIn(spring(0.5f, 380f)), exit = fadeOut(tween(90))) {
+            val last = remember { arrayOf(machine) }; if (machine != null) last[0] = machine
+            com.goodbrainrot.app.ui.toybox.PlayButton(if (big) 116.dp else 88.dp) { last[0]?.let { SoundEngine.playUi(); onPlay(it) } } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
             if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
         }
     }
 }
 
+/** Les machines auxquelles on joue vraiment. */
+private val GAMES = mapOf(Piece.PINBALL to com.goodbrainrot.app.ui.Routes.PINBALL, Piece.CABINET to com.goodbrainrot.app.ui.Routes.PUFFER)
+
 @Composable private fun key(k: Any?, content: @Composable () -> Unit) = androidx.compose.runtime.key(k) { content() }
 private fun Mascot.sayWhenQuietIn(scope: kotlinx.coroutines.CoroutineScope, context: android.content.Context) { scope.launch { sayWhenQuiet(context, MascotLines.HOUSE_MORE, 2500L) } }
 
+/** Le moteur de la pince pendant [ms] ; il s'arrête aussi quand on quitte la maison au milieu. */
+private suspend fun motor(volume: Float, rate: Float, ms: Long) { val m = Sfx.loop("hs_claw_motor", volume, rate); try { delay(ms) } finally { Sfx.stopStream(m) } }
 /** Le bruit de chaque meuble, avec les sons que l'appli a déjà. */
 private suspend fun sound(p: Piece) {
     when (p) {
@@ -228,7 +239,7 @@ private suspend fun sound(p: Piece) {
         Piece.HOCKEY -> for (k in 0..5) { SoundEngine.playVvTick(if (k % 2 == 0) 1.1f else 0.9f); delay(400) }
         Piece.CABINET -> for (f in doubleArrayOf(523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5)) { SoundEngine.playXylo(f, 120, 0.4f); delay(95) }
         Piece.PINBALL -> { Sfx.play("hs_pin_plunger", 0.6f); delay(260); for (k in 0..2) { Sfx.play("hs_pin_bumper", 0.5f, 0.9f + 0.12f * k); delay(140) }; Sfx.play(if (kotlin.random.Random.nextBoolean()) "hs_pin_bell" else "hs_pin_bell_2", 0.5f) }
-        Piece.CLAW -> { val motor2 = Sfx.loop("hs_claw_motor", 0.4f); delay(1150); Sfx.stopStream(motor2); Sfx.play("hs_claw_grab", 0.6f); val motor3 = Sfx.loop("hs_claw_motor", 0.35f, 0.85f); delay(2350); Sfx.stopStream(motor3); Sfx.play("hs_claw_drop", 0.6f) }
+        Piece.CLAW -> { motor(0.4f, 1f, 1150); Sfx.play("hs_claw_grab", 0.6f); motor(0.35f, 0.85f, 2350); Sfx.play("hs_claw_drop", 0.6f) }
         Piece.JUKEBOX -> SoundEngine.playVvUiToggle()                   // (la musique vient de la scène)
         Piece.TEATABLE -> for (k in 0..3) { SoundEngine.playBubblePopRising(k); delay(170) }
         Piece.PALM, Piece.HANGPOT -> Sfx.play("gt_leaf", 0.7f)

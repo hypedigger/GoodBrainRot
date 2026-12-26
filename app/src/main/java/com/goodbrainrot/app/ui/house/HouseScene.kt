@@ -108,8 +108,11 @@ internal class HouseScene(val mascot: Mascot, hues: IntArray, walls: IntArray, i
     @Synchronized fun slide(dx: Float) { if (focus < 0) { pan -= dx * camT * aspect; idle = 0f } }
     /** Y a-t-il encore de la maison de ce côté (-1 à gauche, 1 à droite) ? */
     fun more(side: Int): Boolean { if (focus >= 0 || wide()) return false; val half = camT * aspect / 2f; return if (side < 0) camX - half > HouseRooms.LEFT + 0.8f else camX + half < HouseRooms.RIGHT - 0.8f }
+    /** La machine à laquelle on va jouer : la caméra s'en approche. */
+    @Volatile var close: Piece? = null
     private fun aim(o: FloatArray) {
         if (focus < 0) { far(o); return }
+        close?.let { p -> val t = thing(p); val free = (1f - top - bottom).coerceIn(0.4f, 1f); o[2] = max(2.05f / free, 1.7f / aspect); o[0] = t.cx; o[1] = t.cy + 0.88f + (top - bottom) * 0.5f * o[2]; return }
         val r = Room.entries[focus]; val free = (1f - top - bottom).coerceIn(0.4f, 1f); val w = 2 * r.hw + 0.34f; val h = r.hh + (when (r) { Room.POOL -> 1.75f; Room.CABIN -> 1.62f; else -> 0.42f }); val t = max(h / free, w / aspect)
         // debout, il reste de la place : la maison la remplit, plutôt que la terre ou le ciel
         val low = when { r.row != 0 -> -3.5f; r == Room.POOL -> -2.3f; r.col in 0..1 -> -3.5f; else -> -1.5f }
