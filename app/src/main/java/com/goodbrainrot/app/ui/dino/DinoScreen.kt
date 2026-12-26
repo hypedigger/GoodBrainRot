@@ -483,7 +483,7 @@ private fun Act.label(s: Species) = when (this) { Act.BALL -> R.string.dino_act_
 private fun DrawScope.trick(a: Act, k: Species) { val s = size.width; fun at(x: Float, y: Float) = Offset(s * x, s * y)
         fun path(c: Color, w: Float, build: Path.() -> Unit) = drawPath(Path().apply(build), c, style = ink(w))
         fun fill(c: Color, build: Path.() -> Unit) = drawPath(Path().apply(build), c)
-    val hide = when (k) { Species.TRI -> Color(0xFF5FA777); Species.DIP -> Color(0xFF6C9FCB); Species.PUP -> Color(0xFFD99A5B); Species.CAT -> Color(0xFFE59A4C); Species.PEN -> Color(0xFF46618C); Species.TIG -> Color(0xFFF08A2E); Species.DRA -> Color(0xFFCC5F6B); Species.BAN -> Color(0xFFF4BE3A) }
+    val hide = when (k) { Species.TRI -> Color(0xFF5FA777); Species.DIP -> Color(0xFF6C9FCB); Species.PUP -> Color(0xFFD99A5B); Species.CAT -> Color(0xFF8A9BB4); Species.PEN -> Color(0xFF46618C); Species.TIG -> Color(0xFFF08A2E); Species.DRA -> Color(0xFFCC5F6B); Species.BAN -> Color(0xFFF4BE3A) }
     when (a) {
         Act.BALL -> game(Species.PUP); Act.YARN -> game(Species.CAT); Act.SLIDE -> game(Species.PEN)
         Act.ROLL -> { // sur le dos, les quatre pattes en l'air

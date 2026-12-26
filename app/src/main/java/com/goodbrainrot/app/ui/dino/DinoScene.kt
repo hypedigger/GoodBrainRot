@@ -360,7 +360,7 @@ internal class DinoScene(@Volatile private var species: Species, private val kno
             Cue.SPLASH -> drops(9, x, 0.30f, z, 0.9f, 1.9f, 0.4f); Cue.SPLASHBIG -> drops(34, x, 0.32f, z, 1.5f, 2.9f, 0.55f); Cue.DRIP -> drops(12, b.x, 0.45f, b.z, 0.4f, 0.8f, 0.25f)
             Cue.WET -> drops(26, b.x, 0.55f, b.z, 2.1f, 1.7f, 0.2f)
             Cue.FOAM -> for (i in 0 until 6) { val q = bit(5, x + r() * 0.9f, 0.4f, z + r() * 0.9f, 2.2f + rnd.nextFloat(), 0.05f + rnd.nextFloat() * 0.05f); q.vx = r() * 0.3f; q.vz = r() * 0.3f; q.vy = 0.35f + rnd.nextFloat() * 0.3f }
-            Cue.PUFF -> { val p = b.snout; for (i in 0 until 5) { val q = bit(6, p[0] + s * 0.05f, p[1] - 0.02f, p[2] + k * 0.05f, 2.1f + i * 0.12f, 0.075f + 0.035f * rnd.nextFloat()); val v = 0.95f - i * 0.15f; q.vx = s * v + r() * 0.35f; q.vz = k * v + r() * 0.35f; q.vy = 0.10f + rnd.nextFloat() * 0.15f; q.va *= 0.06f } }
+            Cue.PUFF -> { val p = b.snout; for (i in 0 until 5) { val q = bit(6, p[0] + s * 0.05f, p[1] - 0.02f, p[2] + k * 0.05f, 2.1f + i * 0.12f, 0.095f + 0.040f * rnd.nextFloat()); val v = 0.95f - i * 0.15f; q.vx = s * v + r() * 0.5f; q.vz = k * v + r() * 0.5f; q.vy = 0.04f + rnd.nextFloat() * 0.12f; q.va *= 0.06f } }
             Cue.SPARKLE -> { val p = b.snout; burst(p[0] + s * 0.1f, p[1], p[2] + k * 0.1f, 14, 0.9f) }
             Cue.THUD, Cue.HAPPY -> burst(b.crown[0], b.crown[1], b.crown[2], if (c == Cue.THUD) 7 else 3, 0.7f)
             else -> {}

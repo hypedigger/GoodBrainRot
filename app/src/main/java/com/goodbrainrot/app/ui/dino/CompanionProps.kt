@@ -28,7 +28,16 @@ internal class Crate(plan: Plan) {
 
     init {
         val b = MB(); val kraft = rgb(plan.shell); val edge = rgb(0xF0CE9C); val dark = rgb(0x6B4A2C); val print = rgb(plan.shellSpot); val tape = rgb(0xF4E3BE)
-        fun panel(w: Float, h: Float, extra: () -> Unit): SMesh { b.mat(0.02f) { b.paint(kraft); b.brick(0f, h / 2f, 0f, w, h / 2f, T, T * 0.9f); b.paint(edge); b.brick(0f, h - 0.006f, 0f, w * 0.995f, 0.007f, T * 1.06f, T * 0.5f); extra() }; return b.build().also { b.clear() } }
+        // la banane arrive dans une cagette de fruits : des lattes clouées sur un fond sombre, une étiquette devant
+        val slats = plan.species == Species.BAN; val wood = rgb(0xE2B983); val nail = rgb(0x8C7A66)
+        fun boards(w: Float, h: Float, label: Boolean): SMesh { b.mat(0.03f) {
+                b.paint(rgb(0x7A5433)); b.brick(0f, h / 2f, 0f, w, h / 2f, T * 0.35f, T * 0.3f); val n = max(2, (h / 0.155f).toInt()); val p = h / n
+                for (i in 0 until n) { b.paint(wood, 0.93f + 0.09f * ((i * 5 + (w * 100f).toInt()) % 3) / 2f); b.brick(0f, p * (i + 0.5f), T * 0.55f, w, p * 0.43f, T * 0.6f, T * 0.5f) }
+                for (s in intArrayOf(-1, 1)) { b.paint(wood, 0.86f); b.brick(s * (w - 0.036f), h / 2f, T * 1.7f, 0.030f, h / 2f, T * 0.55f, T * 0.5f); b.paint(nail); for (i in 0 until n) b.pebble(s * (w - 0.036f), p * (i + 0.5f), T * 2.25f, 0.007f, 0.007f, 0.003f, 6, 10) }
+                if (label) { b.paint(rgb(0xFFF6E2)); b.pebble(0f, h * 0.5f, T * 1.2f, 0.165f, 0.105f, 0.006f, 10, 36, 2.6f); b.paint(rgb(0x1F9C97)); b.pebble(0f, h * 0.5f, T * 1.5f, 0.148f, 0.090f, 0.006f, 10, 36, 2.6f)
+                    b.paint(rgb(0xF6C63C)); for (i in 0..8) { val a = (-62f + i * 15.5f) * RAD; val q = 0.020f * (1f - 0.55f * abs(i - 4) / 4f); b.pebble(0.105f * kotlin.math.sin(a), h * 0.5f + 0.066f - 0.105f * kotlin.math.cos(a), T * 1.5f + 0.006f, 0.019f, q, 0.005f, 8, 14) } } }
+            return b.build().also { b.clear() } }
+        fun panel(w: Float, h: Float, extra: () -> Unit): SMesh { if (slats) return boards(w, h, w == HX && h == H); b.mat(0.02f) { b.paint(kraft); b.brick(0f, h / 2f, 0f, w, h / 2f, T, T * 0.9f); b.paint(edge); b.brick(0f, h - 0.006f, 0f, w * 0.995f, 0.007f, T * 1.06f, T * 0.5f); extra() }; return b.build().also { b.clear() } }
         fun bar(x0: Float, y0: Float, x1: Float, y1: Float) { val dx = x1 - x0; val dy = y1 - y0; val l = sqrt(dx * dx + dy * dy); b.push(); b.translate((x0 + x1) / 2f, (y0 + y1) / 2f, T); b.rotate(-atan2(dx, dy) / RAD, 0f, 0f, 1f); b.brick(0f, 0f, 0f, 0.013f, l / 2f + 0.011f, 0.0022f, 0.002f); b.pop() }
         long = panel(HZ, H) { b.paint(dark); for (i in -2..2) b.pebble(i * 0.105f, H * 0.80f, T * 0.55f, 0.024f, 0.024f, T * 0.6f, 10, 20, 2f) }
         short = panel(HX, H) { b.paint(print); for (s in intArrayOf(-1, 1)) { val x = s * 0.075f; bar(x, 0.22f, x, 0.36f); bar(x, 0.365f, x - 0.042f, 0.315f); bar(x, 0.365f, x + 0.042f, 0.315f) }; bar(-0.13f, 0.175f, 0.13f, 0.175f); b.paint(dark); b.pebble(0f, H * 0.80f, T * 0.55f, 0.075f, 0.024f, T * 0.6f, 10, 24, 2.6f) }
