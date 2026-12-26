@@ -238,7 +238,7 @@ internal class BoatWorld(
         if (before < BoatPodium.CHEER && p.t >= BoatPodium.CHEER) {
             BoatSound.lap(true)
             for (e in -1..1 step 2) for (i in 0 until 110) {
-                val lx = 6.1f * e; val lz = 1.4f
+                val lx = p.plan.poles[6] * e; val lz = 1.4f
                 slip(lx, 1.6f, lz, -e * (1.4f + 4.2f * rf()), 6.5f + 4.5f * rf(), (rf() - 0.35f) * 3.2f)
             }
             // et, pour l'enfant, sa propre pluie de papiers, où qu'il soit
