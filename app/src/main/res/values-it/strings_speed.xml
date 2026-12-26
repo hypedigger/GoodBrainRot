@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quiz_flash">Fulmine!</string>
+    <string name="quiz_medal_title">Troppo facile!</string>
+    <string name="quiz_medal_text">Questi li sai a memoria</string>
+    <string name="quiz_medal_next">Avanti</string>
+</resources>

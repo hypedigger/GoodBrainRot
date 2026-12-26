@@ -118,10 +118,11 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.QUIZ_IMG_FLOWER, "🌷", R.string.album_flowers, iconRes = R.drawable.ic_flower),
         MenuEntry(Routes.QUIZ_SOUND, "🔊", R.string.activity_sound_quiz, iconRes = R.drawable.ic_hub_listen),
         MenuEntry(Routes.QUIZ_INSTRUMENT, "🥁", R.string.activity_instruments, iconRes = R.drawable.ic_drum),
-        MenuEntry(Routes.QUIZ_IMG_MIXED, "🎲", R.string.activity_guess_mixed, iconRes = R.drawable.ic_dice),
         MenuEntry(Routes.QUIZ_MAMA, "🐥", R.string.activity_mama, iconRes = R.drawable.ic_chick),
         MenuEntry(Routes.QUIZ_FLAG, "🏳️", R.string.activity_flags, iconRes = R.drawable.ic_flags),
-        MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs)
+        MenuEntry(Routes.QUIZ_JOB, "👩‍🚒", R.string.activity_jobs, iconRes = R.drawable.ic_jobs),
+        // (toujours en dernier : en bas à droite)
+        MenuEntry(Routes.QUIZ_IMG_MIXED, "🎲", R.string.activity_guess_mixed, iconRes = R.drawable.ic_dice)
     )
     Routes.HUB_DEVINE -> listOf(
         MenuEntry(Routes.ADVENTURE, "", R.string.activity_adventure, iconRes = R.drawable.ic_adventure),
@@ -187,9 +188,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.MATTER, "", R.string.activity_matter, iconRes = R.drawable.ic_matter),
         MenuEntry(Routes.MIRROR, "", R.string.activity_mirror, iconRes = R.drawable.ic_mirror)
     )
-    // (Gribouillis est aussi dans Créer : les tout-petits le trouvent ici, leurs parents là-bas)
     Routes.HUB_LITTLE -> listOf(
-        MenuEntry(Routes.SCRIBBLE, "", R.string.activity_scribble, iconRes = R.drawable.ic_scribble),
         MenuEntry(Routes.LITTLE_PAIRS, "", R.string.activity_little_pairs, iconRes = R.drawable.ic_little_pairs),
         MenuEntry(Routes.LITTLE_BASKETS, "", R.string.activity_little_baskets, iconRes = R.drawable.ic_little_baskets),
         MenuEntry(Routes.LITTLE_SIZES, "", R.string.activity_little_sizes, iconRes = R.drawable.ic_little_sizes),

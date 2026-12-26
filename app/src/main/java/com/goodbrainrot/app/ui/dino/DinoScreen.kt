@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.dino
 
+import com.goodbrainrot.app.ui.Quality
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -208,9 +209,9 @@ fun DinoScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit) {
     LaunchedEffect(Unit) { var w = 0; while (!scene.failed && scene.frames < 3 && w < 15000) { delay(30); w += 30 }; failed = scene.failed; ready = true }
     // téléphone modeste : on dessine un peu moins fin plutôt que de perdre en fluidité
     LaunchedEffect(ready) {
-        if (!ready || failed) return@LaunchedEffect
+        if (!ready || failed || Quality.fine) return@LaunchedEffect
         var k = 1f; scene.pace = 16f; delay(2500)
-        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && scene.bare && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(1_700_000f / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
+        while (k > 0.60f) { delay(1500); if (scene.pace > 20f && scene.bare && view.width > 0) { k *= 0.86f; val s = k * minOf(1f, kotlin.math.sqrt(Quality.pixels(1_700_000f) / (view.width.toFloat() * view.height))); view.holder.setFixedSize((view.width * s).toInt(), (view.height * s).toInt()); scene.pace = 17f; delay(1500) } }
     }
 
     fun tell(hatching: Boolean) { val f = DinoStory.next(kind, rules.facts, DinoStory.known, last, hatching) { Random.nextInt(it) }; last = f.key; fresh = DinoStory.learn(f); if (fresh) Settings.addCoins(Rewards.DINO_FACT); fact = f; told++ }

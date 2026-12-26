@@ -118,7 +118,7 @@
 
     <string name="hub_music">Música</string>
     <string name="hub_guess">Reconoce</string>
-    <string name="hub_devine">Adivina</string>
+    <string name="hub_devine">Aprende</string>
     <string name="hub_listen">Descubre</string>
     <string name="hub_games">Juegos</string>
     <string name="hub_create">Crea</string>
@@ -761,4 +761,11 @@
     <string name="vroum_3d_rainbow">La isla arcoíris</string>
     <string name="vroum_3d_night">La noche de los faroles</string>
     <string name="vroum_3d_sunset">Los picos del atardecer</string>
+    <string name="image_title">Calidad de la imagen</string>
+    <string name="image_light">Ligera</string>
+    <string name="image_light_hint">Un poco menos de detalle y de efectos, para una tableta lenta.</string>
+    <string name="image_normal">Normal</string>
+    <string name="image_normal_hint">Cada juego se adapta al dispositivo.</string>
+    <string name="image_fine">HD</string>
+    <string name="image_fine_hint">Todo al máximo, para un dispositivo potente.</string>
 </resources>

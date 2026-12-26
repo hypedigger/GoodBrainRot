@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.kart
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -60,7 +61,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
     @Volatile var ready = false; private set
     @Volatile var failed = false; private set
     @Volatile var workMs = 0f; private set
-    @Volatile var tier = 0; private set
+    @Volatile var tier = Quality.level(0, 3); private set
     @Volatile var drawn = 0; private set
     fun show(s: KartScene) { ready = false; pending = s }
 
@@ -132,7 +133,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
 
     // ------------------------------------------------------------------ qualité
     /** Échelle de rendu : on ne dessine jamais plus de 1,5 million de pixels ; chaque cran de [tier] allège encore. */
-    private fun scale(): Float = min(1f, sqrt(1_500_000f / (viewW.toFloat() * viewH))) * floatArrayOf(1f, 0.84f, 0.70f, 0.58f)[tier]
+    private fun scale(): Float = min(1f, sqrt(Quality.pixels(1_500_000f) / (viewW.toFloat() * viewH))) * floatArrayOf(1f, 0.84f, 0.70f, 0.58f)[tier]
     private val soft: Boolean get() = tier < 2
 
     private fun target() {
@@ -155,7 +156,7 @@ internal class KartRenderer : GLSurfaceView.Renderer {
         acc += ms; accCpu += cpu; cnt++; if (ms > 12f) slow++
         if (cnt < 6) return
         workMs = acc / cnt; Log.i(TAG, "frame ${"%.1f".format(java.util.Locale.US, workMs)} ms (${"%.1f".format(java.util.Locale.US, accCpu / cnt)} to send), tier $tier, ${fbW}x$fbH, $drawn triangles"); val s = slow; acc = 0f; accCpu = 0f; cnt = 0; slow = 0
-        if (s >= 5 && tier < 3) { tier++; skip = 2; target() }
+        if (s >= 5 && tier < 3 && !Quality.fine) { tier++; skip = 2; target() }
     }
 
     // ------------------------------------------------------------------ une image

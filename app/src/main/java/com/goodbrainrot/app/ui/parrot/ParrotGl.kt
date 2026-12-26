@@ -40,6 +40,8 @@ internal class ParrotStage {
 
     /** Force entendue par le micro, 0..1 ; négative : micro fermé. */
     @Volatile var ear: () -> Float = { -1f }
+    /** La parole est à elle (elle parle, ou va parler) ; sinon, micro ouvert, elle est à l'enfant. */
+    @Volatile var hers: () -> Boolean = { false }
     /** L'enfant est en train de parler. */
     @Volatile var hearing: () -> Boolean = { false }
     /** La part de la vue laissée libre par les boutons : gauche, haut, droite, bas (0..1). */
@@ -72,6 +74,8 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
         private var wall = 0; private var bars = 0; private val buf = IntArray(2)
         private val amp = FloatArray(BARS); private val wave = FloatArray(HISTORY); private var tick = 0f
         private var loud = 0f; private var micIn = 0f; private var boxIn = 0f; private var glow = 0f
+        /** À qui le tour, de 0 à 1 : l'enfant (le micro est venu à lui), elle (la lumière est sur elle). */
+        private var yours = 0f; private var hers = 0f; private var gone = 0f; private var level = 0f; private var ring = 0f
         private val phones = ParrotProps.phones(); private val mic = ParrotProps.mic()
 
         override fun onSurfaceCreated(g: GL10?, c: EGLConfig?) {
@@ -115,13 +119,16 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
             micIn += ((if (MascotMeshes.get(ParrotProps.MIC) != null) 1f else 0f) - micIn) * (1f - exp(-dt * 9f)); boxIn += ((if (MascotMeshes.get(ParrotProps.SPEAKER) != null) 1f else 0f) - boxIn) * (1f - exp(-dt * 9f))
             val px = tall / ((stage.free[3] - stage.free[1]) * h) * 1.25f; val body = ParrotStage.BODY_X
             // ---- les ombres des objets, avant tout le reste
-            gl.shadow(MIC_X + 0.06f, MIC_Z + 0.03f, 0.72f * micIn, 0.52f * micIn, 0.46f * micIn, vp)
+            // le micro va et vient : devant l'enfant quand c'est à lui, à côté d'elle quand c'est à elle
+            val s0 = gone * gone * (3f - 2f * gone); val mx = MIC_X + (YOU_X - MIC_X) * s0; val mz = MIC_Z + (YOU_Z - MIC_Z) * s0; val hop = 0.34f * sin(gone * PI)
+            gl.shadow(mx + 0.06f, mz + 0.03f, 0.72f * micIn, 0.52f * micIn, 0.46f * micIn * (1f - hop), vp)
             for (s in SIDES) gl.shadow(s * BOX_X, BOX_Z + 0.02f, 0.72f * boxIn, 0.55f * boxIn, 0.42f * boxIn, vp)
             // ---- les enceintes vibrent avec la voix
             for (s in SIDES) { place(s * BOX_X, BOX_Z, -s * 0.30f, boxIn * (1f + 0.035f * loud * sin(time * 55f))); gl.prop(ParrotProps.SPEAKER, m, ParrotProps.SPEAKER_COLORS, vp, ex, ey, ez) }
             // ---- la mascotte
             System.arraycopy(vp, 0, own, 0, 16); MascotDraw.translate(own, body, 0f, 0f); gl.draw(stage.mascot, own, ex - body, ey, ez, px, h > 700)
-            place(MIC_X, MIC_Z, 0.42f + 0.02f * sin(time * 0.9f), micIn); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
+            MascotDraw.id(m); MascotDraw.translate(m, mx, hop, mz); MascotDraw.rotY(m, 0.55f - 0.50f * s0 + 0.02f * sin(time * 0.9f)); MascotDraw.rotX(m, 0.13f * s0)
+            MascotDraw.scale(m, micIn * (1f + 0.10f * s0 + (0.012f * sin(time * 3.2f) + 0.05f * level) * yours)); gl.prop(ParrotProps.MIC, m, mic, vp, ex, ey, ez)
         }
 
         /** Fait avancer tout ce qui bouge. */
@@ -135,6 +142,11 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
                 c.look((MascotFinger.x - fx) / (2.2f * k), (fy - MascotFinger.y) / (2.2f * k))
             } else if (stage.hearing()) c.look(-0.35f, 0f)
             c.update(dt)
+            // ---- à qui le tour : la lumière et le micro passent de l'un à l'autre
+            val you = ear >= 0f && !stage.hers(); val ease = 1f - exp(-dt * 7f)
+            yours += ((if (you) 1f else 0f) - yours) * ease; hers += ((if (stage.hers()) 1f else 0f) - hers) * ease
+            gone = (gone + (if (you) dt else -dt) / 0.55f).coerceIn(0f, 1f)
+            level += ((if (you) max(0f, ear) else 0f) - level) * (1f - exp(-dt * (if (ear > level) 22f else 7f))); ring = (ring + dt * (0.42f + 0.5f * level)) % 1f
             // ---- le son qu'on voit : la voix de l'enfant, puis la sienne
             val mouth = c.cur[Mascot.M_OPEN]
             val now = if (talks) mouth.coerceIn(0f, 1f) else max(0f, ear)
@@ -164,7 +176,10 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
                 // la ligne d'horizon et le pied de la mascotte, projetés
                 val hy = project(0f, 0f, -3.4f); val fy = project(ParrotStage.BODY_X, 0f, 0f); val fx = px0
                 GLES20.glUniform4f(u(wall, "uAt"), fx, fy, hy, (project(0f, 1f, 0f) - project(0f, 0f, 0f)))
-                GLES20.glUniform4f(u(wall, "uLook"), w.toFloat() / h, time, loud, 0f)
+                GLES20.glUniform4f(u(wall, "uLook"), w.toFloat() / h, time, loud, ring)
+                val k = project(0f, 1f, 0f) - project(0f, 0f, 0f); val s0 = gone * gone * (3f - 2f * gone)
+                val my = project(MIC_X + (YOU_X - MIC_X) * s0, 1.55f + 0.34f * sin(gone * PI), MIC_Z + (YOU_Z - MIC_Z) * s0)
+                GLES20.glUniform4f(u(wall, "uTurn"), yours, hers, level, 0f); GLES20.glUniform2f(u(wall, "uMic"), (px0 - fx) * w / h / k, (my - fy) / k)
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
             }
             GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -211,7 +226,9 @@ internal class ParrotGlView(ctx: Context, private val stage: ParrotStage) : Pace
 
     private companion object {
         const val BARS = 31; const val HISTORY = 22; const val STEP = 0.045f
-        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; const val BOX_X = 1.68f; const val BOX_Z = -1.25f
+        const val MIC_X = -1.34f; const val MIC_Z = 0.62f; /** Où le micro s'avance pour l'enfant : tout devant. */
+        const val YOU_X = -1.04f; const val YOU_Z = 1.45f; const val PI = 3.14159265f
+        const val BOX_X = 1.68f; const val BOX_Z = -1.25f
         val SIDES = floatArrayOf(-1f, 1f)
 
         const val WALL_V = """
@@ -223,7 +240,11 @@ void main() { vQ = aP.xy; gl_Position = vec4(aP.xy, 0.0, 1.0); }
 precision highp float;
 varying vec2 vQ;
 uniform vec4 uAt;      // pieds x, y ; horizon ; une unite de scene
-uniform vec4 uLook;    // largeur / hauteur, temps, voix
+uniform vec4 uLook;    // largeur / hauteur, temps, voix, cercles
+uniform vec4 uTurn;    // a l'enfant, a elle, force de sa voix
+uniform vec2 uMic;     // la tete du micro
+// un cone de lumiere qui tombe sur x
+float beam(vec2 p, float x) { float w = 0.55 + 0.16 * max(5.5 - p.y, 0.0) * 0.6; return (1.0 - smoothstep(w * 0.35, w, abs(p.x - x))) * smoothstep(-1.2, 0.4, p.y); }
 float spot(vec2 p, vec2 c, float r, float soft) { return 1.0 - smoothstep(r - soft, r + soft, length(p - c)); }
 void main() {
   vec2 p = vec2((vQ.x - uAt.x) * uLook.x, vQ.y - uAt.y) / uAt.w;      // en unites de scene, les pieds a l'origine
@@ -246,6 +267,16 @@ void main() {
   vec2 q = p * vec2(0.42, 1.25); floor_ += vec3(0.20, 0.13, 0.12) * exp(-dot(q, q));
   floor_ += vec3(0.16, 0.09, 0.10) * exp(-down * 5.0);
   vec3 c = mix(floor_, wall, smoothstep(-0.05, 0.05, up));
+  // a qui le tour : la piece s'assombrit, la lumiere tombe sur le micro (vert) ou sur elle (rose)
+  c *= 1.0 - 0.46 * uTurn.x - 0.20 * uTurn.y;
+  c += vec3(1.00, 0.62, 0.78) * 0.34 * uTurn.y * beam(p, 0.0) * (0.8 + 0.4 * uLook.z);
+  c += vec3(0.30, 1.00, 0.62) * 0.20 * uTurn.x * beam(p, uMic.x);
+  float r = length(p - uMic); float grow = 1.1 + 1.9 * uTurn.z;
+  c += vec3(0.22, 1.00, 0.56) * uTurn.x * (0.42 + 0.5 * uTurn.z) * exp(-r * r * 0.85);
+  for (int i = 0; i < 3; i++) {
+    float q = fract(uLook.w + float(i) / 3.0); float a = abs(r - 0.50 - q * grow);
+    c += vec3(0.45, 1.00, 0.70) * uTurn.x * (1.0 - smoothstep(0.02, 0.075, a)) * (1.0 - q) * (0.30 + 0.70 * uTurn.z);
+  }
   c *= 1.0 - 0.10 * dot(vQ, vQ);
   float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   gl_FragColor = vec4(c + grain * 0.010, 1.0);
