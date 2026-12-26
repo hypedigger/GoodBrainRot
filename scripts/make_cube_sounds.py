@@ -66,7 +66,7 @@ SOURCES = {
 # orchestre (VSCO 2 CE, CC0) : nom court -> (fichier, note réelle en demi-tons MIDI)
 G, M, H = "Percussion/Glock/glock_medium_%s.wav", "Percussion/Marimba/Marimba_hit_Outrigger_%s_loud_01.wav", "Strings/Harp/KSHarp_%s_mf.wav"
 ORCH = {
-    "gl_g5": (G % "G4", 79.08), "gl_c6": (G % "C5", 84.12), "gl_g6": (G % "G5", 91.12), "gl_c7": (G % "C6", 96.15), "gl_g7": (G % "G6", 103.16),
+    "gl_c6": (G % "C5", 84.12), "gl_g6": (G % "G5", 91.12),
     "mb_c5": (M % "C4", 72.04), "mb_g5": (M % "G4", 78.98), "mb_b5": (M % "B4", 83.0), "mb_f6": (M % "F5", 88.98),
     "hp_c3": (H % "C3", 47.99), "hp_g3": (H % "G3", 54.89), "hp_f4": (H % "F4", 64.99), "hp_c5": (H % "C5", 71.89), "hp_e5": (H % "E5", 75.89), "hp_g5": (H % "G5", 78.95),
     "hp_b5": (H % "B5", 82.92), "hp_d6": (H % "D6", 85.93), "hp_a6": (H % "A6", 92.81), "log": ("Percussion/LogDrumHi_MedM_v2_rr1_Sum.wav", 0),

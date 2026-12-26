@@ -44,7 +44,6 @@ SOURCES = {
     "406271": ("dev", "CC0", 'Anthousai', 'hit - wooden 03.wav'),
     "406272": ("dev", "CC0", 'Anthousai', 'hit - wooden 02.wav'),
     "406273": ("dev", "CC0", 'Anthousai', 'hit - wooden 01.wav'),
-    "406274": ("dev", "CC0", 'Anthousai', 'hit - wooden 08.wav'),
     "406275": ("dev", "CC0", 'Anthousai', 'hit - wooden 07.wav'),
     "406276": ("dev", "CC0", 'Anthousai', 'hit - wooden 06.wav'),
     "406646": ("dev", "CC0", 'tlcolbe', 'Blowing Out Candle_softer.wav'),
@@ -63,9 +62,9 @@ ORCH = {
     "hp_c3": (H % "C3", 47.99), "hp_g3": (H % "G3", 54.89), "hp_f4": (H % "F4", 64.99), "hp_c5": (H % "C5", 71.89), "hp_e5": (H % "E5", 75.89), "hp_g5": (H % "G5", 78.95),
     "hp_b5": (H % "B5", 82.92), "hp_d6": (H % "D6", 85.93), "hp_a6": (H % "A6", 92.81), "log": ("Percussion/LogDrumHi_MedM_v2_rr1_Sum.wav", 0),
     "horn_g": ("Brass/F Horn/stac/MOHorn_stac_A2_v3_rr1.wav", 56.84), "horn_e": ("Brass/F Horn/stac/MOHorn_stac_F2_v3_rr1.wav", 53.09), "horn_c": ("Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav", 59.99),
-    "conga": ("Percussion/Conga-HitN_v2_rr1_Sum.wav", 0), "tree": ("Percussion/BellTree_Stroke1_v1_Sum.wav", 0),
+    "tree": ("Percussion/BellTree_Stroke1_v1_Sum.wav", 0),
 }
-BORROWED = ["106130", "156907", "406270", "406271", "406272", "406273", "406274", "406275", "406276", "411070", "427393"]   # les prises de wood, table, plop, leaf (make_cube_sounds)
+BORROWED = ["106130", "156907", "406270", "406271", "406272", "406273", "406275", "406276", "411070", "427393"]   # les prises de wood, table, plop, leaf (make_cube_sounds)
 BUBBLE = [.26, 1.38, 2.54, 4.12, 5.54, 7.29, 8.56, 9.62]                                 # des bulles qui éclatent dans une petite pièce (168861)
 
 

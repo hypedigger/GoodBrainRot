@@ -2,6 +2,8 @@ package com.goodbrainrot.app.audio
 
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.ui.arena.ARENA_SOUNDS_NEW
+import com.goodbrainrot.app.ui.cubes.CUBE_SOUNDS_NEW
+import com.goodbrainrot.app.ui.duel.DUEL_SOUNDS_NEW
 import com.goodbrainrot.app.ui.marble.MARBLE_SOUNDS_NEW
 
 /** Les banques de sons propres à un jeu. Tant qu'une banque n'est pas en service, rien n'en est chargé. */
@@ -77,5 +79,48 @@ internal object GameBanks {
         "ar_win" to R.raw.sfx_ar_win, "ar_windup_1" to R.raw.sfx_ar_windup_1, "ar_windup_2" to R.raw.sfx_ar_windup_2, "ar_windup_3" to R.raw.sfx_ar_windup_3,
         "ar_woah_1" to R.raw.sfx_ar_woah_1, "ar_woah_2" to R.raw.sfx_ar_woah_2,
     ) else emptyMap()
-    val ALL: Map<String, Int> = MARBLE + ARENA
+    /** Cubidou (scripts/make_cube_sounds.py), voir CubeMix. */
+    private val CUBES = if (CUBE_SOUNDS_NEW) mapOf(
+        "cu_beach_1" to R.raw.sfx_cu_beach_1, "cu_beach_2" to R.raw.sfx_cu_beach_2, "cu_beach_3" to R.raw.sfx_cu_beach_3, "cu_block_1" to R.raw.sfx_cu_block_1,
+        "cu_block_2" to R.raw.sfx_cu_block_2, "cu_block_3" to R.raw.sfx_cu_block_3, "cu_block_4" to R.raw.sfx_cu_block_4, "cu_block_5" to R.raw.sfx_cu_block_5,
+        "cu_block_6" to R.raw.sfx_cu_block_6, "cu_close_1" to R.raw.sfx_cu_close_1, "cu_close_2" to R.raw.sfx_cu_close_2, "cu_crisp_1" to R.raw.sfx_cu_crisp_1,
+        "cu_crisp_2" to R.raw.sfx_cu_crisp_2, "cu_crisp_3" to R.raw.sfx_cu_crisp_3, "cu_day" to R.raw.sfx_cu_day, "cu_earth_1" to R.raw.sfx_cu_earth_1,
+        "cu_earth_2" to R.raw.sfx_cu_earth_2, "cu_earth_3" to R.raw.sfx_cu_earth_3, "cu_earth_4" to R.raw.sfx_cu_earth_4, "cu_flower_1" to R.raw.sfx_cu_flower_1,
+        "cu_flower_2" to R.raw.sfx_cu_flower_2, "cu_flower_3" to R.raw.sfx_cu_flower_3, "cu_glass_1" to R.raw.sfx_cu_glass_1, "cu_glass_2" to R.raw.sfx_cu_glass_2,
+        "cu_glass_3" to R.raw.sfx_cu_glass_3, "cu_good" to R.raw.sfx_cu_good, "cu_grass_1" to R.raw.sfx_cu_grass_1, "cu_grass_2" to R.raw.sfx_cu_grass_2,
+        "cu_grass_3" to R.raw.sfx_cu_grass_3, "cu_grass_4" to R.raw.sfx_cu_grass_4, "cu_hard_1" to R.raw.sfx_cu_hard_1, "cu_hard_2" to R.raw.sfx_cu_hard_2,
+        "cu_hard_3" to R.raw.sfx_cu_hard_3, "cu_hard_4" to R.raw.sfx_cu_hard_4, "cu_hop_1" to R.raw.sfx_cu_hop_1, "cu_hop_2" to R.raw.sfx_cu_hop_2,
+        "cu_lamp_1" to R.raw.sfx_cu_lamp_1, "cu_lamp_2" to R.raw.sfx_cu_lamp_2, "cu_land_1" to R.raw.sfx_cu_land_1, "cu_land_2" to R.raw.sfx_cu_land_2,
+        "cu_land_3" to R.raw.sfx_cu_land_3, "cu_night" to R.raw.sfx_cu_night, "cu_nope_1" to R.raw.sfx_cu_nope_1, "cu_nope_2" to R.raw.sfx_cu_nope_2,
+        "cu_nope_3" to R.raw.sfx_cu_nope_3, "cu_note_1a" to R.raw.sfx_cu_note_1a, "cu_note_1b" to R.raw.sfx_cu_note_1b, "cu_note_2a" to R.raw.sfx_cu_note_2a,
+        "cu_note_2b" to R.raw.sfx_cu_note_2b, "cu_note_3a" to R.raw.sfx_cu_note_3a, "cu_note_3b" to R.raw.sfx_cu_note_3b, "cu_note_4a" to R.raw.sfx_cu_note_4a,
+        "cu_note_4b" to R.raw.sfx_cu_note_4b, "cu_off_1" to R.raw.sfx_cu_off_1, "cu_off_2" to R.raw.sfx_cu_off_2, "cu_off_3" to R.raw.sfx_cu_off_3,
+        "cu_off_4" to R.raw.sfx_cu_off_4, "cu_open_1" to R.raw.sfx_cu_open_1, "cu_open_2" to R.raw.sfx_cu_open_2, "cu_plank_1" to R.raw.sfx_cu_plank_1,
+        "cu_plank_2" to R.raw.sfx_cu_plank_2, "cu_plank_3" to R.raw.sfx_cu_plank_3, "cu_plank_4" to R.raw.sfx_cu_plank_4, "cu_redo" to R.raw.sfx_cu_redo,
+        "cu_sand_1" to R.raw.sfx_cu_sand_1, "cu_sand_2" to R.raw.sfx_cu_sand_2, "cu_sand_3" to R.raw.sfx_cu_sand_3, "cu_snow_1" to R.raw.sfx_cu_snow_1,
+        "cu_snow_2" to R.raw.sfx_cu_snow_2, "cu_snow_3" to R.raw.sfx_cu_snow_3, "cu_splash_1" to R.raw.sfx_cu_splash_1, "cu_splash_2" to R.raw.sfx_cu_splash_2,
+        "cu_splash_3" to R.raw.sfx_cu_splash_3, "cu_stone_1" to R.raw.sfx_cu_stone_1, "cu_stone_2" to R.raw.sfx_cu_stone_2, "cu_stone_3" to R.raw.sfx_cu_stone_3,
+        "cu_stone_4" to R.raw.sfx_cu_stone_4, "cu_stream" to R.raw.sfx_cu_stream, "cu_tile_1" to R.raw.sfx_cu_tile_1, "cu_tile_2" to R.raw.sfx_cu_tile_2,
+        "cu_tile_3" to R.raw.sfx_cu_tile_3, "cu_tile_4" to R.raw.sfx_cu_tile_4, "cu_tree_1" to R.raw.sfx_cu_tree_1, "cu_tree_2" to R.raw.sfx_cu_tree_2,
+        "cu_tree_3" to R.raw.sfx_cu_tree_3, "cu_tree_4" to R.raw.sfx_cu_tree_4, "cu_ui" to R.raw.sfx_cu_ui, "cu_undo" to R.raw.sfx_cu_undo,
+        "cu_water_1" to R.raw.sfx_cu_water_1, "cu_water_2" to R.raw.sfx_cu_water_2, "cu_water_3" to R.raw.sfx_cu_water_3, "cu_win" to R.raw.sfx_cu_win,
+        "cu_wooden_1" to R.raw.sfx_cu_wooden_1, "cu_wooden_2" to R.raw.sfx_cu_wooden_2, "cu_wooden_3" to R.raw.sfx_cu_wooden_3, "cu_wooden_4" to R.raw.sfx_cu_wooden_4,
+    ) else emptyMap()
+    /** Soleil contre Lune (scripts/make_duel_sounds.py), voir DuelMix. */
+    private val DUEL = if (DUEL_SOUNDS_NEW) mapOf(
+        "du_away_1" to R.raw.sfx_du_away_1, "du_away_2" to R.raw.sfx_du_away_2, "du_blow_1" to R.raw.sfx_du_blow_1, "du_blow_2" to R.raw.sfx_du_blow_2,
+        "du_both_1" to R.raw.sfx_du_both_1, "du_both_2" to R.raw.sfx_du_both_2, "du_card_1" to R.raw.sfx_du_card_1, "du_card_2" to R.raw.sfx_du_card_2,
+        "du_card_ok_1" to R.raw.sfx_du_card_ok_1, "du_card_ok_2" to R.raw.sfx_du_card_ok_2, "du_card_ok_3" to R.raw.sfx_du_card_ok_3, "du_confetti_1" to R.raw.sfx_du_confetti_1,
+        "du_confetti_2" to R.raw.sfx_du_confetti_2, "du_confetti_3" to R.raw.sfx_du_confetti_3, "du_count_1" to R.raw.sfx_du_count_1, "du_count_2" to R.raw.sfx_du_count_2,
+        "du_go" to R.raw.sfx_du_go, "du_golden" to R.raw.sfx_du_golden, "du_hint" to R.raw.sfx_du_hint, "du_hit_1" to R.raw.sfx_du_hit_1,
+        "du_hit_2" to R.raw.sfx_du_hit_2, "du_hit_3" to R.raw.sfx_du_hit_3, "du_moon_1" to R.raw.sfx_du_moon_1, "du_moon_2" to R.raw.sfx_du_moon_2,
+        "du_moon_3" to R.raw.sfx_du_moon_3, "du_moon_wave_1" to R.raw.sfx_du_moon_wave_1, "du_moon_wave_2" to R.raw.sfx_du_moon_wave_2, "du_moon_wave_3" to R.raw.sfx_du_moon_wave_3,
+        "du_nope_1" to R.raw.sfx_du_nope_1, "du_nope_2" to R.raw.sfx_du_nope_2, "du_nope_3" to R.raw.sfx_du_nope_3, "du_pick_1" to R.raw.sfx_du_pick_1,
+        "du_pick_2" to R.raw.sfx_du_pick_2, "du_pop_1" to R.raw.sfx_du_pop_1, "du_pop_2" to R.raw.sfx_du_pop_2, "du_pop_3" to R.raw.sfx_du_pop_3,
+        "du_pop_4" to R.raw.sfx_du_pop_4, "du_pop_5" to R.raw.sfx_du_pop_5, "du_ready" to R.raw.sfx_du_ready, "du_star_1" to R.raw.sfx_du_star_1,
+        "du_star_2" to R.raw.sfx_du_star_2, "du_star_3" to R.raw.sfx_du_star_3, "du_star_4" to R.raw.sfx_du_star_4, "du_star_5" to R.raw.sfx_du_star_5,
+        "du_sun_1" to R.raw.sfx_du_sun_1, "du_sun_2" to R.raw.sfx_du_sun_2, "du_sun_3" to R.raw.sfx_du_sun_3, "du_sun_wave_1" to R.raw.sfx_du_sun_wave_1,
+        "du_sun_wave_2" to R.raw.sfx_du_sun_wave_2, "du_sun_wave_3" to R.raw.sfx_du_sun_wave_3, "du_unready" to R.raw.sfx_du_unready, "du_win" to R.raw.sfx_du_win,
+    ) else emptyMap()
+    val ALL: Map<String, Int> = MARBLE + ARENA + CUBES + DUEL
 }

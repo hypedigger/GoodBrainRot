@@ -179,12 +179,12 @@ internal class CubeStage {
             val c = if (now != Cube.AIR) color(now) else color(was); if (j < 24) fx.pop(cx(i), cy(i) - (if (now != Cube.AIR) 0.35f else 0f), cz(i), 1f, 0.34f, c)
             if (now != Cube.AIR && j < 12) for (q in 0..5) { val a = q * 1.047f; fx.add(BallFx.PUFF, cx(i) + cos(a) * 0.45f, cy(i) - 0.45f, cz(i) + sin(a) * 0.45f, cos(a) * 1.1f, 0.15f, sin(a) * 1.1f, 0.45f, 0.14f, 0.34f, 0xFFFFFF, 0.35f, 0f, 2.5f) }
         }
-        jolt(main, if (away) -0.10f else 0.13f); say(if (away) CubeEvent.REMOVE else CubeEvent.PLACE, cw.at(main).code, CubeWorld.y(main) - CubeWorld.GROUND)
+        jolt(main, if (away) -0.10f else 0.13f); if (away) say(CubeEvent.REMOVE, cw.at(main).code, e.was.firstOrNull { it.toInt() != 0 }?.toInt() ?: 0) else say(CubeEvent.PLACE, cw.at(main).code, CubeWorld.y(main) - CubeWorld.GROUND)
         saved = Saved(slot, cw.encode())          // (tout de suite : quitter avant la fin des maillages ne perd pas ce cube)
         for (a in pets) a.free(cw); flags(); request(cw)
     }
     fun undo() { idle = 0f; val cw = world ?: return; if (planOver > 0) return; val e = cw.undo() ?: return; done(e, e.at[0], cw.at(e.at[0]) == Cube.AIR); say(CubeEvent.UNDO) }
-    fun redo() { idle = 0f; val cw = world ?: return; if (planOver > 0) return; val e = cw.redo() ?: return; done(e, e.at[0], cw.at(e.at[0]) == Cube.AIR); say(CubeEvent.UNDO) }
+    fun redo() { idle = 0f; val cw = world ?: return; if (planOver > 0) return; val e = cw.redo() ?: return; done(e, e.at[0], cw.at(e.at[0]) == Cube.AIR); say(CubeEvent.UNDO, 1) }
     private fun color(k: Cube) = if (k.plain) k.tint else when (k) { Cube.GRASS, Cube.TREE, Cube.FIR -> 0x8FD850; Cube.SAND -> 0xFFE2A2; Cube.WOOD, Cube.DOOR, Cube.FENCE -> 0xE0A566; Cube.BRICK, Cube.ROOF -> 0xF0704E; Cube.WATER -> 0x7FD6FF; Cube.LAMP -> 0xFFD978; Cube.FLOWER -> 0xFF9CC4; else -> 0xE8ECF4 }
 
     // ------------------------------------------------------------------ les plans
