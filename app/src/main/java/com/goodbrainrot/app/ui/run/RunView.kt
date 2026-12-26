@@ -28,6 +28,10 @@ internal class RunRenderer(ctx: Context, private val mode: RunMode) : GLSurfaceV
     @Volatile var mult = 1; private set
     @Volatile var metres = 0; private set
     @Volatile var caught = false; private set
+    /** Le pouvoir en cours (-1 : aucun) et ce qu'il en reste ; le geste à montrer. */
+    @Volatile var power = -1; private set
+    @Volatile var share = 0f; private set
+    @Volatile var hint = 0; private set
     val heard = ConcurrentLinkedQueue<Cue>(); private val jobs = ConcurrentLinkedQueue<(RunSim) -> Unit>()
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "run-mine").apply { priority = Thread.NORM_PRIORITY - 1; isDaemon = true } }
     private val engine = RunEngine { Log.i(TAG, it) }; private val prefs = ctx.getSharedPreferences("run_gl", Context.MODE_PRIVATE)
@@ -37,7 +41,7 @@ internal class RunRenderer(ctx: Context, private val mode: RunMode) : GLSurfaceV
 
     init { start(SHOW, false) }
     /** Une nouvelle partie ; [live] : c'est l'enfant qui joue, sinon la démonstration. */
-    fun start(seed: Int, live: Boolean) { val sim = RunSim(seed, mode, true); sim.pilot = !live; caught = false; score = 0; coins = 0; mult = 1; metres = 0; heard.clear(); jobs.clear(); next = Game(sim, RunStage(sim, worker) { engine.drop(it) }, live) }
+    fun start(seed: Int, live: Boolean) { val sim = RunSim(seed, mode, true); sim.pilot = !live; caught = false; power = -1; hint = 0; score = 0; coins = 0; mult = 1; metres = 0; heard.clear(); jobs.clear(); next = Game(sim, RunStage(sim, worker) { engine.drop(it) }, live) }
     fun act(a: (RunSim) -> Unit) { jobs.add(a) }
     fun close() { worker.shutdown() }
 
@@ -51,7 +55,7 @@ internal class RunRenderer(ctx: Context, private val mode: RunMode) : GLSurfaceV
             val g = now; if (g == null || more) { night(); return }
             val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             while (true) { val j = jobs.poll() ?: break; if (g.live) j(g.sim) }
-            g.sim.update(dt); g.stage.frame(dt, aspect); if (g.live && next == null) { heard.addAll(g.sim.cues); if (g.stage.step) heard.add(Cue.STEP); score = g.sim.score.toInt(); coins = g.sim.coins; mult = g.sim.mult; metres = g.sim.s.toInt(); caught = g.sim.caught }; g.sim.cues.clear()
+            g.sim.update(dt); g.stage.frame(dt, aspect); if (g.live && next == null) { heard.addAll(g.sim.cues); if (g.stage.step) heard.add(Cue.STEP); heard.addAll(g.stage.extra); val p = g.sim.power; share = g.sim.share; power = p?.ordinal ?: -1; hint = g.sim.hint(); score = g.sim.score.toInt(); coins = g.sim.coins; mult = g.sim.mult; metres = g.sim.s.toInt(); caught = g.sim.over }; g.sim.cues.clear(); g.stage.extra.clear()
             veil = max(0f, veil - dt * 1.8f); g.stage.shot.fade = min(1f, veil); engine.draw(g.stage.shot); shown = true
             if (sample) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f, g) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }

@@ -116,6 +116,16 @@ internal object RunProps {
 
     // ------------------------------------------------------------------ pépites, cabanes
     val nugget = kind("nugget", farAt = 9f, farQ = 0.6f) { ink(0xD9A038, TexR.GOLD, 0.8f, 0.8f); sheet(16, 10, 1f, 0.6f, flip = true) { u, w, o -> val a = (if (u >= 1f) 0f else u) * 2f * PIF; val b = w * PIF; val x = sn(b) * cs(a); val y = -cs(b); val z = sn(b) * sn(a); val k = 1f + 0.55f * (Haze.ridge(x * 1.4f + 3f, y * 1.4f, z * 1.4f, 2) - 0.42f) + 0.35f * (Haze.fbm(x * 2.2f, y * 2.2f + 8f, z * 2.2f, 2) - 0.5f); o[0] = x * 0.215f * k; o[1] = y * 0.165f * k; o[2] = z * 0.17f * k } }
+    // ------------------------------------------------------------------ les pouvoirs, et ce qui vole en éclats
+    val gifts = listOf(
+        kind("magnet", farAt = 60f) { ink(0xB23A2C, TexR.METAL, 0.6f, 0.30f); tube(Loom.curve(26, -0.24f, 0.44f, 0f, -0.25f, 0.24f, 0f, -0.19f, 0.07f, 0f, 0f, 0f, 0f, 0.19f, 0.07f, 0f, 0.25f, 0.24f, 0f, 0.24f, 0.44f, 0f), 12) { 0.098f }; ink(0xC4C0B6, TexR.METAL, 0.5f, 0.55f); for (s in intArrayOf(-1, 1)) tube(floatArrayOf(s * 0.24f, 0.43f, 0f, s * 0.236f, 0.60f, 0f), 12) { 0.102f }; for (s in intArrayOf(-1, 1)) at(s * 0.236f, 0.60f, 0f) { lathe(12, 0.102f, 0f, 0.09f, 0.012f, 0f, 0.014f) } },
+        kind("helmet", farAt = 60f) { iron(0xC08A26); lathe(26, 0.36f, 0.00f, 0.375f, 0.012f, 0.36f, 0.030f, 0.285f, 0.045f, 0.280f, 0.10f, 0.262f, 0.19f, 0.215f, 0.275f, 0.13f, 0.33f, 0f, 0.35f); tube(Loom.curve(12, 0f, 0.05f, 0.292f, 0f, 0.20f, 0.268f, 0f, 0.33f, 0.14f, 0f, 0.36f, 0f, 0f, 0.33f, -0.14f, 0f, 0.20f, -0.268f, 0f, 0.05f, -0.292f), 7) { 0.022f }
+            iron(0x4A3F36); at(0f, 0.165f, 0.25f, ax = 90f) { lathe(18, 0f, 0f, 0.092f, 0f, 0.105f, 0.03f, 0.105f, 0.09f, 0.088f, 0.10f) }; ink(0xFFFFFF, TexR.LAMP, 1f, 0.9f); at(0f, 0.165f, 0.335f, ax = 90f) { lathe(16, 0.088f, 0f, 0.07f, 0.022f, 0f, 0.034f) } },
+        kind("gold", farAt = 60f) { ink(0xE0A63A, TexR.GOLD, 0.7f, 0.8f); for (k in 0..2) at(if (k == 2) 0f else (k * 2 - 1) * 0.145f, if (k == 2) 0.245f else 0.08f, 0f, ay = if (k == 2) 14f else (k * 2 - 1) * 4f) { box(0f, 0f, 0f, 0.125f, 0.075f, 0.27f, 0.028f, 2) } },
+        kind("acorn", farAt = 60f) { ink(0x9C6B34, TexR.WOOD, 0.7f, 0.35f); lathe(26, 0f, -0.02f, 0.035f, 0.02f, 0.13f, 0.075f, 0.205f, 0.18f, 0.232f, 0.30f, 0.222f, 0.40f); ink(0x5C4329, TexR.MOSS, 0.35f, 0.08f); lathe(26, 0.215f, 0.375f, 0.272f, 0.385f, 0.285f, 0.43f, 0.255f, 0.51f, 0.17f, 0.58f, 0f, 0.61f); tube(Loom.curve(8, 0f, 0.59f, 0f, 0.015f, 0.67f, 0f, 0.06f, 0.74f, 0.01f), 8) { t -> 0.036f - 0.008f * t } })
+    /** Un éclat de planche. */
+    val splinter = kind("splinter", farAt = 30f) { ink(0x9A7750, TexR.WOOD, 0.8f, 0.10f); at(0f, 0f, 0f, az = 4f) { box(0f, 0f, 0f, 0.42f, 0.035f, 0.085f, 0.012f, 0) } }
+
     /** Une cabane de mineurs sur sa plate-forme, face à +z, fenêtres allumées. */
     val huts = List(2) { v -> kind("hut$v", farAt = 200f) { val w = if (v == 0) 1.5f else 1.1f; val h = if (v == 0) 1.9f else 2.7f
         wood(0x5A4331, 2f); box(0f, -0.15f, 0.2f, w + 0.6f, 0.12f, 1.7f, 0.03f, 0); for (s in intArrayOf(-1, 1)) for (z in intArrayOf(0, 1)) beam(s * (w + 0.35f), -0.2f, s * (w - 0.1f), -3.2f, 1.6f - z * 2f, 0.11f, 0.11f); val rows = (h / 0.3f).toInt()

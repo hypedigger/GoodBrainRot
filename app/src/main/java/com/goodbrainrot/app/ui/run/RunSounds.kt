@@ -8,12 +8,16 @@ import com.goodbrainrot.app.audio.SoundEngine
 /** Les sons de la course, pour l'instant tous pris parmi ceux de l'appli. */
 internal object RunSounds {
     private var step = 0; private var last = 0L; private var foot = 0
-    fun load() { Sfx.prefer("mi_nugget", "mi_cart", "bt_hop", "gz_swish", "vv_thud", "rl_wood", "bt_splash"); SoundEngine.warmJingles() }
+    fun load() { Sfx.prefer("mi_nugget", "mi_cart", "bt_hop", "gz_swish", "vv_thud", "rl_wood", "rl_metal", "rl_plush", "gz_splat", "powerup", "debris"); SoundEngine.warmJingles() }
     fun play(context: Context, c: Cue, now: Long) { when (c) {
         Cue.NUGGET -> { step = if (now - last < 1100) (step + 1).coerceAtMost(14) else 0; last = now; SoundEngine.playXylo(SCALE[step % 5] * (1 shl (step / 5)), 300, 0.40f) }
         Cue.JUMP -> Sfx.play("bt_hop", 0.7f, 1.05f); Cue.LAND -> Sfx.play("rl_wood_3", 0.55f, 0.9f); Cue.SLIDE -> Sfx.play("gz_swish_2", 0.8f, 0.85f); Cue.LANE -> Sfx.play("gz_swish", 0.35f, 1.2f); Cue.TURN -> Sfx.play("gz_swish_3", 0.8f, 0.9f)
         Cue.HIT, Cue.FALL, Cue.CAUGHT -> { Sfx.play("rl_wood_2", 1f, 0.8f); Sfx.play("vv_thud", 0.9f, 0.9f); Haptics.tap(context) }
         Cue.MULT -> SoundEngine.playXylo(1046.5, 420, 0.45f)
+        Cue.POWER -> Sfx.play("powerup", 0.7f); Cue.RIDE -> Sfx.play("vv_thud", 0.9f, 0.7f); Cue.OFF -> Sfx.play("bt_hop", 0.7f, 0.9f)
+        Cue.CLANG -> { Sfx.play("rl_metal_2", 1f, 0.9f); Haptics.tap(context) }
+        Cue.SMASH -> { Sfx.play("debris", 0.8f); Sfx.play("rl_wood_1", 0.9f, 0.85f); Haptics.tap(context) }
+        Cue.HOME -> Sfx.play("rl_plush_1", 0.7f, 0.8f); Cue.GULP -> Sfx.play("rl_plush_2", 0.7f, 0.7f); Cue.LICK -> Sfx.play("gz_splat_2", 0.9f, 0.75f)
         Cue.STEP -> Sfx.play("vv_thud", 0.30f, 0.50f + 0.05f * (foot++ % 2))
         else -> Unit } }
     private val SCALE = doubleArrayOf(523.25, 587.33, 659.26, 783.99, 880.0)

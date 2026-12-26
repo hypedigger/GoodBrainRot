@@ -35,7 +35,7 @@ internal object RunDino {
         LX, 2.62f, -0.45f, 0.74f, 1.72f, 0.30f, AX, 0.92f, -0.46f, AX, 0.18f, 0.02f, -LX, 2.62f, -0.45f, -0.74f, 1.72f, 0.30f, -AX, 0.92f, -0.46f, -AX, 0.18f, 0.02f,
         0.60f, 2.50f, 1.42f, 0.76f, 2.10f, 1.52f, -0.60f, 2.50f, 1.42f, -0.76f, 2.10f, 1.52f, EX, EY, EZ, -EX, EY, EZ)
 
-    private val HIDE = Look.of(0x5A5642, 0.08f); private val PAW = Look.of(0x494637, 0.08f); private val MOUTH = Look.of(0x4A2420, 0.42f); private val LICK = Look.of(0x7A4640, 0.62f); private val PIT = Look.of(0x17130E, 0.09f)
+    private val HIDE = Look.of(0x5A5642, 0.08f); private val PAW = Look.of(0x494637, 0.08f); private val MOUTH = Look.of(0x4A2420, 0.42f); private val LICK = Look.of(0x9A5660, 0.62f); private val PIT = Look.of(0x17130E, 0.09f)
     private const val TOOTH = 0xA89A78; private const val CLAW = 0x2B241C; private const val HORN = 0x3E3524
 
     /** Le corps, la queue, les pattes et l'encolure. */
@@ -158,6 +158,8 @@ internal class DinoPose {
     val at = floatArrayOf(0f, 1f, 0f); var maw = 0f; var lids = 0f; var low = 0.5f; var reach = 0f
     /** Il se retourne franchement vers sa proie : 1, les deux yeux droit sur elle. */
     var stare = 0f
+    /** Sa langue : de combien elle sort, et de combien elle se relève. */
+    var tongue = 0f; var curl = 0f
     private var trim = 0f; private var hy = 0f; private var hx = 0f; private var blinkAt = 2f; private var blink = 0f; private var sink = 0f; private var jaw = 0f
     /** Vrai l'instant où un pied touche terre : 1 à gauche, -1 à droite. */
     var step = 0; private set
@@ -180,7 +182,7 @@ internal class DinoPose {
         val ang = PIF - yaw; val dx = at[0] - x; val dz = at[2] - z; val lx = (cs(ang) * dx - sn(ang) * dz) / scale; val lz = (sn(ang) * dx + cs(ang) * dz) / scale - 1.9f; val dy = (at[1] - y) / scale - 4.1f + 0.7f * low; val fl = sqrt(lx * lx + lz * lz); val turn = 2.2f + 0.50f * stare
         val wy = atan2(lx, lz).let { if (abs(it) > 2.7f) turn * (if (hy < 0f) -1f else 1f) else it }.coerceIn(-turn, turn); val wx = (-atan2(dy, max(1.2f, fl))).coerceIn(-0.45f, 0.75f); val e = 1f - exp(-dt * 5f); hy += (wy - hy) * e; hx += (wx - hx) * e; jaw += (maw - jaw) * (1f - exp(-dt * (if (maw < jaw) 26f else 11f)))
         val drop = 0.42f * low + 0.30f * reach; val sway = 0.05f * k * sn(2f * phase + 0.4f); r(RunDino.NECK, drop - sway, hy * 0.30f, 0f); r(RunDino.NAPE, drop * 0.55f - 0.10f * jaw, hy * 0.33f, 0f); r(RunDino.HEAD, trim - drop * 1.55f - tip + sway * 0.7f - 0.16f * jaw + 0.015f * breath, hy * 0.36f, -hy * 0.10f + 0.03f * sn(time * 0.9f))
-        r(RunDino.JAW, -0.11f + 0.035f * breath + 0.02f * k * sn(2f * phase + 1f) + 0.62f * jaw); r(RunDino.TONGUE, 0.05f * sn(2f * phase + 2f) * k - 0.12f * jaw)
+        r(RunDino.JAW, -0.11f + 0.035f * breath + 0.02f * k * sn(2f * phase + 1f) + 0.62f * jaw); r(RunDino.TONGUE, 0.05f * sn(2f * phase + 2f) * k - 0.12f * jaw - curl)
         blinkAt -= dt; if (blinkAt < 0f) { blink += dt / 0.16f; if (blink >= 1f) { blink = 0f; blinkAt = 3f + 4f * Haze.hash((time * 60f).toInt(), 1, 2) } }; val cl = max(lids, if (blink > 0f) sn(blink * PIF) else 0f); val lid = RunFear.frown + (1.03f - RunFear.frown) * cl; r(RunDino.LID_L, lid); r(RunDino.LID_R, lid)
         build(); look()
         // la tête tournée, les inclinaisons du cou ne s'ajoutent plus : on mesure où pointe le museau et on le ramène vers sa proie
@@ -196,7 +198,7 @@ internal class DinoPose {
         for (pass in 0..1) {
             for (i in 0 until RunDino.N) { val q = RunDino.PARENT[i]; val o = RunDino.PIVOT; MascotDraw.id(m); if (q < 0) { MascotDraw.translate(m, x, y - sink * scale, z); MascotDraw.rotY(m, PIF - yaw); MascotDraw.rotZ(m, lean); MascotDraw.scale(m, scale) } else System.arraycopy(world, q * 16, m, 0, 16)
                 MascotDraw.translate(m, o[i * 3], o[i * 3 + 1], o[i * 3 + 2]); if (rot[i * 3 + 1] != 0f) MascotDraw.rotY(m, rot[i * 3 + 1])
-                if (i == RunDino.LID_L || i == RunDino.LID_R) { val a = if (i == RunDino.LID_L) RunDino.EYAW else -RunDino.EYAW; MascotDraw.rotY(m, a); MascotDraw.rotX(m, rot[i * 3]); MascotDraw.rotY(m, -a) } else MascotDraw.rotX(m, rot[i * 3])
+                if (i == RunDino.LID_L || i == RunDino.LID_R) { val a = if (i == RunDino.LID_L) RunDino.EYAW else -RunDino.EYAW; MascotDraw.rotY(m, a); MascotDraw.rotX(m, rot[i * 3]); MascotDraw.rotY(m, -a) } else MascotDraw.rotX(m, rot[i * 3]); if (i == RunDino.TONGUE && tongue > 0f) { for (c in 0..2) { m[c] *= 1f + 0.75f * tongue; m[8 + c] *= 1f + 1.9f * tongue } }
                 if (rot[i * 3 + 2] != 0f) MascotDraw.rotZ(m, rot[i * 3 + 2]); MascotDraw.translate(m, -o[i * 3], -o[i * 3 + 1], -o[i * 3 + 2]); System.arraycopy(m, 0, world, i * 16, 16) }
             if (pass == 0) { var l = 9f; for (f in intArrayOf(RunDino.TOE_L, RunDino.TOE_R)) { val s = if (f == RunDino.TOE_L) 1f else -1f; for (e in 0..1) { spot(f, s * 0.76f, 0.02f, if (e == 0) 0.75f else -0.12f, p); l = min(l, (p[1] - y) / scale) } }; val was = sink; sink = was + l; if (abs(l) < 1e-4f) return }
         }

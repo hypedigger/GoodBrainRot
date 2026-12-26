@@ -88,6 +88,8 @@ object Rewards {
 
     /** Un vol en balai : [metres] parcourus, [stars] étoiles (autant qu'une course de Vroum, au plus). */
     fun broom(metres: Int, stars: Int): Int = if (metres < 30) 0 else (12 + metres / 12 + stars / 3).coerceAtMost(110)
+    /** Une course dans la mine : [metres] parcourus, [nuggets] pépites. */
+    fun run(metres: Int, nuggets: Int): Int = if (metres < 30) 0 else (12 + metres / 14 + nuggets / 5).coerceAtMost(110)
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)

@@ -2,4 +2,6 @@
 <resources>
     <string name="activity_run">Dino alle calcagna</string>
     <string name="run_status">Punti %1$s, per %2$d. Record %3$s</string>
+    <string name="run_best">Record: %s</string>
+    <string name="run_metres">%d m</string>
 </resources>

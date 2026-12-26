@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La course dans la mine : le dinosaure, sa mâchoire, les rails et une lanterne (dessin original). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
+    <path android:pathData="M8,48 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0z">
+        <aapt:attr name="android:fillColor"><gradient android:startX="30" android:startY="8" android:endX="58" android:endY="88" android:startColor="#FF2B8C92" android:endColor="#FF0C2A33" /></aapt:attr>
+    </path>
+    <path android:fillColor="#7FF3E4" android:pathData="M74,36 l4,-13 l4,12 l-2,8 h-5z M82,41 l4,-7 l1.500,9 l-3,4 h-3z" />
+    <path android:fillColor="#45C9BE" android:pathData="M78,23 l4,12 l-2,8 h-2z" />
+    <!-- la voie -->
+    <path android:fillColor="#6B4527" android:pathData="M20,79 L72,74 L74,78 L22,84z M29,86 L66,81.500 L62,86 L37,87z" />
+    <path android:strokeColor="#E08B45" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M30,87 L42,73 M62,84 L55,72" />
+    <!-- le cou et la nuque -->
+    <path android:fillColor="#4B5A2E" android:pathData="M13,67 C10,50 14,33 27,25 L44,30 L50,60 C42,72 26,78 13,67z" />
+    <path android:fillColor="#C98A3C" android:pathData="M14,43 l-7,-4 l9,-3z M17,34 l-5,-7 l9,2z M24,27 l-2,-9 l8,5z M34,23 l1,-9 l6,8z" />
+    <!-- la gueule -->
+    <path android:fillColor="#5A1F22" android:pathData="M40,48 L82,50 L72,66 L44,66z" />
+    <path android:fillColor="#E0707A" android:pathData="M46,62 C54,54 64,55 75,60 L70,66 L48,67z" />
+    <path android:pathData="M27,25 C36,18 48,19 56,26 C66,28 80,32 86,40 C89,45 86,51 80,51 L48,50 C40,53 32,48 27,40z">
+        <aapt:attr name="android:fillColor"><gradient android:startX="50" android:startY="18" android:endX="54" android:endY="52" android:startColor="#FF9BA75A" android:endColor="#FF56662F" /></aapt:attr>
+    </path>
+    <path android:pathData="M28,52 C38,60 44,63 54,66 L74,65 C78,65 78,70 74,72 C62,78 44,78 32,69z">
+        <aapt:attr name="android:fillColor"><gradient android:startX="50" android:startY="58" android:endX="50" android:endY="78" android:startColor="#FF7C8A47" android:endColor="#FF465327" /></aapt:attr>
+    </path>
+    <path android:fillColor="#FFF4DA" android:pathData="M52,50 l3,7 l3,-7z M60,50.500 l3,8 l3.200,-8z M69,51 l2.800,7 l3,-7z M77,51 l2.500,7 l3,-8z M55,66 l3,-6 l2.600,6z M63,66 l2.800,-6 l2.800,6z M70.500,65.500 l2.500,-5 l2.200,5z" />
+    <path android:fillColor="#2C3518" android:pathData="M80,39.500 a2,1.500 0 1,0 4,1.500 a2,1.500 0 1,0 -4,-1.500z" />
+    <!-- l'oeil et l'arcade -->
+    <path android:fillColor="#FFC23A" android:pathData="M42,34 C46,29 54,31 56,37 C51,40 45,40 42,34z" />
+    <path android:fillColor="#1D1408" android:pathData="M49.500,31.500 C51.500,34 51.500,37 49.700,39 C47.900,37 47.900,34 49.500,31.500z" />
+    <path android:fillColor="#3E4A23" android:pathData="M37,29 C44,25.500 53,28 60,36 L55,35.500 C50,31.500 44,31 39,33z" />
+    <path android:strokeColor="#C9A98A" android:strokeWidth="1.3" android:strokeLineCap="round" android:pathData="M62,33 L66,45 M66.500,34 L69.500,44" />
+</vector>

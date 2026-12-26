@@ -27,6 +27,8 @@ internal object RunTextures {
         val th = List(min(4, max(2, Runtime.getRuntime().availableProcessors() - 2))) { k -> Thread({ while (true) { val l = next.getAndIncrement(); if (l >= TexR.COUNT) break; out[l] = layer(l) } }, "run-tex-$k").apply { priority = Thread.NORM_PRIORITY - 1; start() } }
         th.forEach { it.join() }; layers = Array(TexR.COUNT) { out[it]!! }
     }
+    /** Les matières se refont en une seconde : rendues quand la mémoire manque. */
+    @Synchronized fun forget() { layers = null }
     private fun layer(l: Int) = when (l) { TexR.WOOD -> BroomTextures.layer(Tex.WOOD, T); TexR.STONE -> BroomTextures.layer(Tex.STONE, T); TexR.CLOTH -> BroomTextures.layer(Tex.CLOTH, T); TexR.MOSS -> BroomTextures.layer(Tex.MOSS, T); else -> own(l) }
 
     private fun hash(x: Int, y: Int, s: Int) = Haze.hash(x, y, s)

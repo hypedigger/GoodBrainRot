@@ -375,7 +375,7 @@ fun AppNavHost() {
         composable(Routes.MARBLE) { com.goodbrainrot.app.ui.marble.MarbleScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.TOSS) { com.goodbrainrot.app.ui.toss.TossScreen(onBack = back, onOpenReward = openReward) }
-        composable(Routes.RUN) { com.goodbrainrot.app.ui.run.RunScreen(onBack = back) }
+        composable(Routes.RUN) { com.goodbrainrot.app.ui.run.RunScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BROOM) { com.goodbrainrot.app.ui.broom.BroomScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.HOLE) { com.goodbrainrot.app.ui.hole.HoleScreen(onBack = back, onOpenReward = openReward) }

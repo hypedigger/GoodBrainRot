@@ -14,6 +14,8 @@ import com.goodbrainrot.app.ui.island.WonderModel
 import com.goodbrainrot.app.ui.marble.MarbleGlView
 import com.goodbrainrot.app.ui.marble.MarbleTextures
 import com.goodbrainrot.app.ui.mine.MineTextures
+import com.goodbrainrot.app.ui.run.RunGlView
+import com.goodbrainrot.app.ui.run.RunTextures
 
 /**
  * Ce que l'appli garde d'un écran à l'autre pour rouvrir vite, et qu'elle sait refaire : images décodées, îles, matières et
@@ -28,6 +30,7 @@ internal object SpareMemory {
         if (!PacedGlView.isOpen(CubeGlView::class.java)) CubeTextures.forget()
         if (!PacedGlView.isOpen(BroomGlView::class.java)) BroomTextures.forget()
         if (!PacedGlView.isOpen(MarbleGlView::class.java)) MarbleTextures.forget()
+        if (!PacedGlView.isOpen(RunGlView::class.java)) RunTextures.forget()
         Log.i("SpareMemory", "level $level: models and textures dropped")
     }
 
