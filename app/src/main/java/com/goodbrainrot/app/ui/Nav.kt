@@ -401,7 +401,7 @@ fun AppNavHost() {
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onBack = back) }
         composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back) }
         composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
-        composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
+        composable(Routes.DRAWING) { DrawingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
         composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }

@@ -1,0 +1,106 @@
+package com.goodbrainrot.app.ui.alive
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Le dessin qui prend vie : la découpe, les membres devinés, les yeux, la marche. Les dessins sont tracés ici, au crayon rond. */
+class AliveTest {
+    private class Page(val w: Int = 1080, val h: Int = 1440) {
+        val px = IntArray(w * h)
+        fun dot(x: Float, y: Float, r: Float, c: Int) { for (j in (y - r).toInt()..(y + r).toInt()) for (i in (x - r).toInt()..(x + r).toInt()) if (i in 0 until w && j in 0 until h && hypot(i - x, j - y) <= r) px[j * w + i] = c }
+        fun line(x0: Float, y0: Float, x1: Float, y1: Float, r: Float = 9f, c: Int = BLUE) { val n = (hypot(x1 - x0, y1 - y0) / 4f).toInt() + 1; for (k in 0..n) dot(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, r, c) }
+        /** Un rond, ouvert sur [gap] radians en haut à droite. */
+        fun ring(x: Float, y: Float, r: Float, gap: Float = 0f, c: Int = BLUE) { val n = 400; for (k in 0..n) { val a = -PI.toFloat() / 4 + gap / 2 + (2 * PI.toFloat() - gap) * k / n; dot(x + r * cos(a), y + r * sin(a), 9f, c) } }
+        fun puppet(tap: FloatArray? = null) = Puppet.of(px, w, h, tap)
+    }
+    private fun figure(gap: Float = 0f, eyes: Boolean = true) = Page().apply {
+        ring(540f, 520f, 210f, gap); if (eyes) { dot(470f, 480f, 17f, BLUE); dot(610f, 480f, 17f, BLUE) }
+        line(460f, 715f, 440f, 1150f); line(620f, 715f, 640f, 1150f); line(335f, 540f, 130f, 640f); line(745f, 540f, 950f, 400f)
+    }
+    private fun animal() = Page().apply {
+        for (y in 560..780 step 8) line(250f, y.toFloat(), 800f, y.toFloat(), 9f, BROWN)
+        for (x in listOf(290f, 400f, 660f, 770f)) line(x, 780f, x, 1060f, 16f, BROWN)
+        line(250f, 590f, 120f, 380f, 14f, BROWN); for (y in 420..620 step 8) line(790f, y.toFloat(), 960f, y.toFloat(), 9f, BROWN)
+        dot(900f, 490f, 26f, WHITE); dot(904f, 490f, 13f, BLACK)
+    }
+
+    @Test fun `a stick figure gets two legs, two arms and its own eyes`() {
+        val p = figure().puppet()!!
+        assertEquals(2, p.bones.limbs.count { it.role == Role.LEG }); assertEquals(2, p.bones.limbs.count { it.role == Role.ARM })
+        val e = EyeFinder.find(p.cut, p.bones); assertEquals(2, e.size); assertTrue(e.all { it.drawn }); assertEquals(470f, e[0].x, 12f); assertEquals(610f, e[1].x, 12f)
+    }
+
+    @Test fun `inside the outline is paper, even when the outline does not quite close`() {
+        for (gap in listOf(0f, 0.12f, 0.20f)) { val c = figure(gap, false).puppet()!!.cut; assertTrue("gap $gap", c.at(540f, 520f) > 20f); assertTrue(c.at(540f, 900f) < 0f) }
+    }
+
+    @Test fun `the sun stays on the sheet, and gets up when the child points at it`() {
+        val d = figure(); for (k in 0..8) d.dot(70f + k * 5, 70f + k * 4, 60f, YELLOW)
+        assertTrue(d.puppet()!!.cut.at(90f, 85f) < 0f)
+        val sun = d.puppet(floatArrayOf(90f, 85f))!!; assertTrue(sun.cut.at(90f, 85f) > 0f); assertTrue(sun.cut.at(540f, 520f) < 0f)
+    }
+
+    @Test fun `the ground it stands on stays on the sheet, arms wide open do not`() {
+        val d = figure(); d.line(0f, 1160f, 1080f, 1150f, 10f, BROWN); val p = d.puppet()!!
+        assertTrue(p.cut.at(60f, 1160f) < 0f); assertTrue(p.cut.at(540f, 1155f) < 0f); assertTrue(p.cut.at(540f, 520f) > 0f); assertEquals(2, p.legs.size)
+        val wide = figure(); wide.line(130f, 640f, 0f, 700f); wide.line(950f, 400f, 1080f, 300f); assertTrue(wide.puppet()!!.cut.at(60f, 672f) > 0f)
+    }
+
+    @Test fun `nothing gets up from an empty sheet or a stray dot`() {
+        assertNull(Page().puppet()); assertNull(Page().apply { dot(500f, 500f, 9f, BLUE) }.puppet())
+    }
+
+    @Test fun `any scribble becomes a sound mesh with eyes to place on it`() {
+        for (seed in 1..12) {
+            val r = Random(seed); val d = Page(); var x = 540f; var y = 720f
+            repeat(18) { val nx = (x + r.nextFloat() * 700 - 350).coerceIn(150f, 930f); val ny = (y + r.nextFloat() * 700 - 350).coerceIn(200f, 1240f); d.line(x, y, nx, ny, 11f, RED); x = nx; y = ny }
+            val p = d.puppet(); assertNotNull("seed $seed", p); val m = p!!.mesh
+            assertTrue("${m.n}", m.n in 30..6000); assertTrue(m.tri.all { it in 0 until m.n })
+            for (i in m.tri.indices step 3) { val a = m.tri[i]; val b = m.tri[i + 1]; val c = m.tri[i + 2]; assertTrue(abs((m.x[b] - m.x[a]) * (m.y[c] - m.y[a]) - (m.x[c] - m.x[a]) * (m.y[b] - m.y[a])) > 0f) }
+            // le bord se referme : chaque point y arrive autant de fois qu'il en repart
+            val turn = IntArray(m.n); for (i in m.edge.indices step 2) { turn[m.edge[i]]++; turn[m.edge[i + 1]]-- }; assertTrue(turn.all { it == 0 })
+            for (e in EyeFinder.offer(p.bones)) assertTrue("seed $seed eye off the paper", p.cut.at(e.x, e.y) > 0f)
+        }
+    }
+
+    @Test fun `it stands up, walks both ways, and the planted foot does not slide`() {
+        for (d in listOf(figure(), animal())) {
+            val p = d.puppet()!!; val l = Life(p, EyeFinder.find(p.cut, p.bones)); l.rise(); repeat(420) { l.step(DT) }; assertTrue(l.standing)
+            for (way in listOf(1f, -1f)) {
+                l.heading = way; repeat(60) { l.step(DT) }; val x0 = l.x; val t = FloatArray(3); var slid = 0f
+                fun low(): Pair<Int, Float> { var b = 0; var y = 1e9f; var x = 0f; for ((i, g) in p.legs.withIndex()) { p.tip(g, t); if (t[1] < y) { y = t[1]; b = i; x = t[0] } }; return b to l.x + x }
+                var was = low(); repeat(240) { l.step(DT); val now = low(); if (now.first == was.first) slid += abs(now.second - was.second); was = now }
+                val gone = (l.x - x0) * way; assertTrue("went $gone", gone > 300f); assertTrue("slid $slid of $gone", slid < 0.22f * gone)
+            }
+        }
+    }
+
+    @Test fun `a creature without legs still gets about`() {
+        val d = Page(); d.dot(540f, 700f, 220f, RED); val p = d.puppet()!!; assertTrue(p.legs.size < 2)
+        val l = Life(p, EyeFinder.offer(p.bones)); l.settle(); l.heading = 1f; repeat(300) { l.step(DT) }; assertTrue("${l.x}", l.x > 300f)
+    }
+
+    @Test fun `sent somewhere on the table, it gets there and stops`() {
+        for (d in listOf(figure(), animal())) for ((x, z) in listOf(700f to 200f, -800f to -300f, 300f to 500f, -150f to 60f)) {
+            val p = d.puppet()!!; val l = Life(p, EyeFinder.find(p.cut, p.bones)); l.settle(); val e = Errand(); e.go(x, z)
+            var n = 0; while (e.busy && n < 1200) { e.step(l, DT); l.step(DT); n++ }
+            assertTrue("($x, $z) reached (${l.x}, ${l.z}) in $n", !e.busy && abs(l.x - x) < 260f && abs(l.z - z) < 260f); assertEquals(0f, l.heading, 0f)
+        }
+    }
+
+    @Test fun `a painted sheet of any size never breaks`() {
+        val d = Page(1440, 1080); d.px.fill(RED); d.puppet()?.let { Life(it, EyeFinder.offer(it.bones)).apply { rise(); repeat(200) { step(DT) } } }
+        val e = Page(); e.line(2f, 3f, 1078f, 1437f); e.puppet()?.let { Life(it, EyeFinder.offer(it.bones)).apply { settle(); heading = 1f; repeat(200) { step(DT) }; assertTrue(x.isFinite() && y.isFinite()) } }
+    }
+
+    private companion object { const val DT = 1f / 60f; const val BLUE = 0xFF2F5FC4.toInt(); const val RED = 0xFFE2503C.toInt(); const val YELLOW = 0xFFF2C230.toInt(); const val BROWN = 0xFF8A5030.toInt(); const val WHITE = 0xFFFFFFFF.toInt(); const val BLACK = 0xFF201828.toInt() }
+}

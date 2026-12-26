@@ -63,6 +63,8 @@ internal class STex(val w: Int, val h: Int, private val px: ByteBuffer, private 
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
         } else GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
     }
+    /** Rend la texture au processeur graphique (fil de rendu). */
+    fun free(g: Int) { if (gen == g) GLES20.glDeleteTextures(1, intArrayOf(id), 0); gen = -1 }
 
     companion object {
         /** [argb] non pré-multiplié (une ligne = une rangée de l'image, la première en haut) -> octets RGBA pré-multipliés. */
