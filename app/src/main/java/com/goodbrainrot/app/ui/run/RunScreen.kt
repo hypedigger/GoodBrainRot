@@ -113,7 +113,7 @@ fun RunScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     BackHandler(enabled = !playing) { onBack() }
     val pause = rememberGamePause(playing); KeepFullFrameRate(playing)
     LaunchedEffect(renderer) { var over = 0L; while (true) { withFrameNanos { }; if (!playing) { over = 0L; continue }; if (score != renderer.score) score = renderer.score; if (mult != renderer.mult) mult = renderer.mult; if (power != renderer.power) power = renderer.power; val h = if (mode.auto || fresh && renderer.metres < 260) renderer.hint else 0; if (hint != h) hint = h; val now = FramePacer.playTime() / 1_000_000L
-        while (true) RunSounds.play(context, renderer.heard.poll() ?: break, now); if (renderer.caught && over == 0L) over = now + 3700L; if (over != 0L && now > over) { over = 0L; bank(true); playing = false } } }
+        while (true) RunSounds.play(context, renderer.heard.poll() ?: break, now); if (!renderer.caught) over = 0L /* recommencée depuis la pause */ else if (over == 0L) over = now + 3700L; if (over != 0L && now > over) { over = 0L; bank(true); playing = false } } }
 
     val veil by animateFloatAsState(if (ready) 0f else 1f, tween(450), label = "veil"); DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Dark)) {
