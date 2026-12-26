@@ -28,7 +28,7 @@ internal object RunDino {
     val PARENT = intArrayOf(-1, 0, 1, 2, 3, 0, 5, 6, 0, 8, 9, 0, 11, 12, 1, 14, 1, 16, 3, 3, 4)
     val PIVOT = floatArrayOf(0f, 1.75f, -0.45f, 0f, 2.10f, -0.05f, 0f, 2.95f, 0.45f, 0f, 3.45f, 0.62f, 0f, 3.55f, 0.95f, 0f, 1.75f, -1.15f, 0f, 1.55f, -2.0f, 0f, 1.42f, -2.85f,
         0.70f, 1.72f, -0.40f, 0.86f, 1.02f, 0.22f, 0.86f, 0.46f, -0.36f, -0.70f, 1.72f, -0.40f, -0.86f, 1.02f, 0.22f, -0.86f, 0.46f, -0.36f, 0.72f, 2.62f, 0.58f, 0.98f, 2.12f, 0.95f, -0.72f, 2.62f, 0.58f, -0.98f, 2.12f, 0.95f, EX, EY, EZ, -EX, EY, EZ, 0f, 3.48f, 1.35f)
-    private const val EX = 0.76f; private const val EY = 4.44f; private const val EZ = 1.36f; private const val ER = 0.42f
+    private const val EX = 0.71f; private const val EY = 4.44f; private const val EZ = 1.30f; private const val ER = 0.405f
     /** De combien l'œil regarde de côté, au repos. */
     private const val EYAW = 0.62f
 
@@ -95,7 +95,7 @@ internal object RunDino {
                 for (j in 0 until 16) for (i in 0 until 24) { val p = at + j * 25 + i; extra += p; extra += p + 25; extra += p + 1; extra += p + 1; extra += p + 25; extra += p + 26 }; at += 25 * 17 }
             for (s0 in intArrayOf(1, -1)) { val yaw = s0 * EYAW; val c = cs(yaw); val sn0 = sn(yaw)
                 // la paupière : une calotte qui dort derrière l'œil et bascule vers l'avant
-                for (j in 0..10) for (i in 0..24) { val a = i / 24f * 2f * PIF; val t = j / 10f * PIF * 0.54f; val qx = sn(t) * cs(a); val q1 = sn(t) * sn(a); val q2 = cs(t); val qy = q2; val qz = -q1; val nx = qx * c + qz * sn0; val nz = -qx * sn0 + qz * c; val rr = ER * 1.045f; b.putFloat(s0 * EX + nx * rr).putFloat(EY + qy * rr).putFloat(EZ + nz * rr); s8(nx); s8(qy); s8(nz); s8(0f); u8(0.50f); u8(0.49f); u8(0.33f); u8(0.9f); b.put((if (s0 > 0) LID_L else LID_R).toByte()).put(0).put(0).put(0); u8(1f); u8(0f); u8(0f); u8(0f); s8(0f); s8(0f); s8(0f); b.put(0) }
+                for (j in 0..10) for (i in 0..24) { val a = i / 24f * 2f * PIF; val t = j / 10f * PIF * 0.54f; val qx = sn(t) * cs(a); val q1 = sn(t) * sn(a); val q2 = cs(t); val qy = q2; val qz = -q1; val nx = qx * c + qz * sn0; val nz = -qx * sn0 + qz * c; val rr = ER * 1.045f; b.putFloat(s0 * EX + nx * rr).putFloat(EY + qy * rr).putFloat(EZ + nz * rr); s8(nx); s8(qy); s8(nz); s8(0f); u8(0.46f); u8(0.45f); u8(0.30f); u8(0.8f); b.put((if (s0 > 0) LID_L else LID_R).toByte()).put(0).put(0).put(0); u8(1f); u8(0f); u8(0f); u8(0f); s8(0f); s8(0f); s8(0f); b.put(0) }
                 for (j in 0 until 10) for (i in 0 until 24) { val p = at + j * 25 + i; extra += p; extra += p + 25; extra += p + 1; extra += p + 1; extra += p + 25; extra += p + 26 }; at += 25 * 11 } }
         // le duvet laisse de côté ce qui n'a pas de poil : griffes, bouche
         val ix = IntArray(r0.ix.size + (r1?.ix?.size ?: 0) + extra.size); var n = 0; for (t in 0 until r0.ix.size / 3) { val a = r0.ix[t * 3]; val q = r0.ix[t * 3 + 1]; val c = r0.ix[t * 3 + 2]; if (!whole && lens[a] + lens[q] + lens[c] < 0.03f) continue; ix[n++] = a; ix[n++] = q; ix[n++] = c }; if (r1 != null) for (e in r1.ix) ix[n++] = r0.n + e; for (e in extra) ix[n++] = e

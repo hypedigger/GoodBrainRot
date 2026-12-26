@@ -124,10 +124,10 @@ void main() {
   vec4 a = texture(uTex, vec3(p * 0.085 + uTime * vec2(0.011, 0.007), 6.0)); vec4 b = texture(uTex, vec3(p.yx * 0.21 - uTime * vec2(0.016, -0.012), 6.0)); vec4 c4 = texture(uTex, vec3(p * 0.034 + uTime * 0.003, 6.0));
   vec2 s = (a.ba - 0.502) * 0.9 + (b.ba - 0.502) * 0.8 * near + (c4.ba - 0.502) * 0.5; vec3 n = normalize(vec3(s.x, 1.35, s.y)); float nv = clamp(dot(n, v), 0.0, 1.0); float fr = 0.05 + 0.95 * pow(1.0 - nv, 3.6);
   vec2 en = env(vP); float lace = smoothstep(0.62, 1.0, a.r * 0.62 + b.r * 0.48); float deep = smoothstep(0.30, 0.75, c4.g * 0.6 + a.g * 0.4);
-  vec3 body = mix(vec3(0.012, 0.150, 0.150), vec3(0.018, 0.370, 0.355), deep) * (0.65 + 0.35 * en.x) + vec3(0.12, 0.62, 0.55) * lace * 0.26 * near; body *= 0.55 + 0.45 * pow(nv, 0.6);
+  vec3 body = mix(vec3(0.006, 0.090, 0.100), vec3(0.012, 0.245, 0.245), deep) * (0.65 + 0.35 * en.x) + vec3(0.12, 0.62, 0.55) * lace * 0.30 * near; body *= 0.55 + 0.45 * pow(nv, 0.6);
   vec3 r = reflect(-v, n); vec3 sky = air(normalize(vec3(r.x, abs(r.y), r.z)));
 #ifdef FINE
-  vec2 uv = gl_FragCoord.xy * uView + s * vec2(0.055, 0.11) * (0.35 + 0.65 * near); vec3 m = texture(uMirror, clamp(uv, 0.002, 0.998)).rgb; m = m * m * (0.45 + 1.0 * m); sky = min(m * vec3(0.66, 0.92, 0.90), vec3(0.42, 0.60, 0.58));
+  vec2 uv = gl_FragCoord.xy * uView + s * vec2(0.055, 0.11) * (0.35 + 0.65 * near); vec3 m = texture(uMirror, clamp(uv, 0.002, 0.998)).rgb; m = m * m * (0.45 + 1.0 * m); sky = min(m * vec3(0.66, 0.92, 0.90), vec3(0.36, 0.52, 0.50));
 #endif
   vec3 c = mix(body, sky, clamp(fr * 0.86, 0.0, 1.0));
   // les lampes proches font des paillettes dans les vagues
