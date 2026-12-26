@@ -87,12 +87,18 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
     /** L'enfant montre un autre morceau de sa feuille, en ([x], [y]) ; [done] dit s'il y avait bien quelque chose. */
     fun choose(x: Float, y: Float, done: (Boolean) -> Unit) {
         if (looking || act != Act.SHEET) return
-        if (!inked(x, y)) { done(false); return }
+        if (!inked(x, y) && !inside(x, y)) { done(false); return }
         looking = true
         Thread({
             val next = try { Puppet.of(sheet.px, sheet.w, sheet.h, floatArrayOf(x, y))?.let { Cast(it) } } catch (_: OutOfMemoryError) { null }
             post { looking = false; val old = cast; if (next != null && act == Act.SHEET) { cast = next; old?.free(gen) }; done(next != null) }
         }, "alive-cut").start()
+    }
+    /** Au milieu d'une tête vide : de l'encre des quatre côtés. */
+    private fun inside(x: Float, y: Float): Boolean {
+        val a = x.toInt(); val b = y.toInt(); if (a !in 0 until sheet.w || b !in 0 until sheet.h) return false
+        fun ink(i: Int, j: Int) = sheet.px[j * sheet.w + i] ushr 24 > 90
+        return (0..a).any { ink(it, b) } && (a until sheet.w).any { ink(it, b) } && (0..b).any { ink(a, it) } && (b until sheet.h).any { ink(a, it) }
     }
     private fun inked(x: Float, y: Float): Boolean { var dy = -48; while (dy <= 48) { var dx = -48; while (dx <= 48) { val a = x.toInt() + dx; val b = y.toInt() + dy; if (a in 0 until sheet.w && b in 0 until sheet.h && sheet.px[b * sheet.w + a] ushr 24 > 90) return true; dx += 6 }; dy += 6 }; return false }
 
@@ -138,7 +144,8 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
     private fun side(l: Life) = if (l.nose < 0) -1f else 1f
 
     // ------------------------------------------------------------------ l'image
-    private fun ground(x: Float, z: Float): Float { if (act == Act.DASH) return 0f; val d = max(abs(x) - sheet.w / 2f, abs(z) - sheet.h / 2f); return PAD * PX * (1f - ((d + 30f) / 50f).coerceIn(0f, 1f)) }
+    // (un dessin dont les pieds touchent le bas de la feuille est encore dessus : on ne descend qu'une fois le bord passé)
+    private fun ground(x: Float, z: Float): Float { if (act == Act.DASH) return 0f; val d = max(abs(x) - sheet.w / 2f, abs(z) - sheet.h / 2f); return PAD * PX * (1f - ((d - 16f) / 40f).coerceIn(0f, 1f)) }
 
     override fun frame(dt: Float) {
         while (true) (todo.poll() ?: break)()
