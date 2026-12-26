@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -218,9 +219,9 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
 /** Les points du vol : la barre se remplit vers la première, la deuxième et la troisième étoile. */
 @Composable
 private fun Lanterns(hud: WingHud, u: Float, modifier: Modifier) {
-    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); if (on < 0.01f) return
+    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); var shown by remember { mutableIntStateOf(8) }; if (hud.lamps > 0) shown = hud.lamps; if (on < 0.01f) return
     Row(modifier.graphicsLayer { alpha = on; translationY = (on - 1f) * 24.dp.toPx() }.menuGlass(16.dp).padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp * u)) {
-        for (i in 0 until 8) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
+        for (i in 0 until shown) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
     }
 }
 @Composable

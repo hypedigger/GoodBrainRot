@@ -272,7 +272,8 @@ void main() {
   else if (mat == 8 || mat == 9) { vec4 t = tri(vR * 0.95, a, 1.0); vec3 sl = t.xyz * 0.9; n = normalize(n - R * (sl - rn * dot(sl, rn))); alb = mat == 8 ? uHide[8].rgb * (0.80 + 0.45 * mott) : mix(uHide[9].rgb, uHide[8].rgb, clamp(vM.x + (t.w - 0.5) * 0.7, 0.0, 1.0)); alb *= 0.55 + 0.75 * t.w; c = lit(alb, n, vW, sun, ao) + alb * SUNC * max(dot(-n, SUN), 0.0) * 0.25 * sun; }
   else if (mat == 10) { // la même eau que les cascades du pays : longues mèches claires, bords mangés
     float u = vM.x * 2.0 - 1.0; float v = vS * 7.5; float a = texture(uMat, vec3(u * 0.42 + 0.13, v * 0.021 - TIME * 0.36, 6.0)).b; float b = texture(uMat, vec3(u * 0.90 + 0.5, v * 0.052 - TIME * 0.72, 2.0)).b; float f = texture(uMat, vec3(u * 2.1 + 0.2, v * 0.017 - TIME * 0.50, 6.0)).b; float s = a * 0.42 + b * 0.40 + f * 0.34;
-    if (abs(u) > 0.62 + 0.55 * (s - 0.35)) discard; c = (SKYC * 0.66 + SUNC * 0.27 * sun) * mix(vec3(0.30, 0.52, 0.62), vec3(1.10), smoothstep(0.42, 0.78, s)); }
+    float fall = smoothstep(4.0, 0.7, vR.y); s += 0.20 * sin(u * 8.0 + b * 7.0 + v * 0.30 - TIME * 5.0) + 0.12 * sin(u * 19.0 - a * 9.0 + v * 0.75 - TIME * 8.0);
+    if (abs(u) > 0.62 + 0.55 * (s - 0.35) - 0.30 * fall || s < mix(0.12, 0.86, fall * fall)) discard; c = (SKYC * 0.52 + SUNC * 0.17 * sun) * mix(vec3(0.16, 0.36, 0.44), vec3(0.98, 1.02, 1.04), smoothstep(0.40, 0.92, s)); }
   else if (mat == 3) {
     // écailles en losange du dos aux flancs, larges plaques sous le ventre ; vM.x : du dos (0) au ventre (1), vS : le long du corps
     float along = vS * 4.0; vec3 Z = cross(X, Y); vec3 ar = cross(rn, vec3(0.0, 0.0, 1.0)) * (rn.x < 0.0 ? -1.0 : 1.0); vec3 T = normalize(X * ar.x + Y * ar.y + Z * ar.z + 1e-4); float far = 1.0 - smoothstep(120.0, 420.0, dist); float bel = smoothstep(0.660, 0.672, vM.x);

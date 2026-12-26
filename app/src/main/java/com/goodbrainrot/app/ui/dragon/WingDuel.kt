@@ -119,7 +119,7 @@ internal object Giants {
 /** Le corps du serpent de mer : une ligne qui sort de l'eau, dresse la tête, puis plonge et ressort en arches autour d'elle-même. Tout est en unités du modèle. */
 internal class Coil {
     companion object { const val GAP = 1.1f; private const val N = 24; private const val SUB = 14; private const val M = (N - 1) * SUB + 1; private val DEG = PI.toFloat() / 180f
-        private val NECK = floatArrayOf(0f, 64f, -19f, 0f, 62f, -6f, 0f, 42f, 6f, 2f, 14f, 5f, 12f, -13f, -2f, 24f, -15f, -17f); private val ARCH = floatArrayOf(78f, 180f, 282f); private val ALONG = floatArrayOf(-88f, -48f, 0f, 48f, 88f); const val R = 37f }
+        private val NECK = floatArrayOf(0f, 51f, -21f, 0f, 51f, -8f, 0f, 35f, 5f, 2f, 12f, 5f, 12f, -13f, -2f, 24f, -15f, -17f); private val ARCH = floatArrayOf(78f, 180f, 282f); private val ALONG = floatArrayOf(-88f, -48f, 0f, 48f, 88f); const val R = 37f }
     private val p = FloatArray(N * 3); private val q = FloatArray(M * 3); private val l = FloatArray(M); private var n = 0
     private fun put(x: Float, y: Float, z: Float) { p[n++] = x / 8f; p[n++] = y / 8f; p[n++] = z / 8f }
     private fun low(a: Float, y: Float) = put(R * sin(a * DEG), y, -R * cos(a * DEG))
