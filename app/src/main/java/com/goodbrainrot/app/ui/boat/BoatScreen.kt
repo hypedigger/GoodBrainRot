@@ -126,7 +126,7 @@ fun BoatScreen(onBack: () -> Unit) {
     var world by remember { mutableStateOf<BoatWorld?>(null) }
     LaunchedEffect(Unit) {
         BoatTuning.loadControls()
-        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(); BoatRenderer.prewarm(); BoatWorld() }
+        world = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { BoatTrack.ensure(BoatCourses.LAGOON); BoatRenderer.prewarm(BoatCourses.LAGOON); BoatWorld() }
     }
     val w = world
     if (w == null) {
