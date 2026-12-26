@@ -112,7 +112,7 @@ internal class Beast(val look: Buddy, val growth: Int, detail: Float = 1f, val d
         // ---- truffe, yeux, griffes
         if (!a.beak) globe(k, 0f, a.nose[0], a.nose[1], a.nose[2], a.nose[3], a.nose[4], 1f, a.noseCol, hb, 14, 20, 2.3f, 0.28f)
         for (sd in intArrayOf(1, -1)) globe(k, sd * a.eye[0], a.eye[1], a.eye[2], a.eye[3], a.eye[3], a.eye[3], 3f, floatArrayOf(1f, 1f, 1f), hb, 18, 26, 2f)
-        val horn = rgb(0x3A2C26); for (c in a.claws) for (sd in intArrayOf(1, -1)) claw(k, c, sd, horn)
+        val horn = rgb(if (look.kind == Kind.YETI) 0x3D4557 else 0x3A2C26); for (c in a.claws) for (sd in intArrayOf(1, -1)) claw(k, c, sd, horn)
         // ---- dents, bec, feuilles
         val mb = com.goodbrainrot.app.ui.garden.MB()
         for (t in a.teeth) for (sd in intArrayOf(1, -1)) mb.wild(SMOOTH, 0.35f) { mb.paint(rgb(0xEFE6CF)); mb.brick(sd * t[0], t[1] - t[4], t[2], t[3] * 0.94f, t[4], t[6], t[6] * 0.7f) }

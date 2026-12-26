@@ -212,7 +212,7 @@ internal class Rig(val hs: Int) {
     private val sp = FloatArray(30); private val sq0 = FloatArray(30)
     private val mLow = FloatArray(16)
     /** Le point (monde) sorti du ventre, dans [w] ; faux s'il est déjà dehors. Sous la taille, ce sont les hanches qui portent le ventre. */
-    private fun off(n: Beast, x: Float, y: Float, z: Float): Boolean { M4.local(m2, x, y, z, v); val f = if (v[1] < n.a.waist) mLow else m2; if (f === mLow) M4.local(mLow, x, y, z, v); if (!n.drape(v, if (n.look.kind == Kind.CLOUD) 0.085f else 0.045f)) return false; M4.point(f, v[0], v[1], v[2], w); return true }
+    private fun off(n: Beast, x: Float, y: Float, z: Float): Boolean { M4.local(m2, x, y, z, v); val f = if (v[1] < n.a.waist) mLow else m2; if (f === mLow) M4.local(mLow, x, y, z, v); if (!n.drape(v, if (n.look.kind == Kind.CLOUD || n.look.kind == Kind.YETI) 0.085f else 0.045f)) return false; M4.point(f, v[0], v[1], v[2], w); return true }
     private fun cloth(n: Beast, s: Float, dt: Float, reset: Boolean) {
         M4.mul(m2, 0, root, mChest); M4.mul(mLow, 0, root, mHips); val r = n.scarf; val st = min(dt, 0.033f)
         for (c in 0..1) { val b = c * 15; for (i in 0..4) { val o = b + i * 3; if (i == 0 || reset) { M4.point(m2, r[o], r[o + 1], r[o + 2], v); for (q in 0..2) { sp[o + q] = v[q]; if (reset) sq0[o + q] = v[q] } } else if (dt > 0f) { val gust = (0.7f + 0.5f * sin(age * 2.1f + i * 0.9f + c)) * s

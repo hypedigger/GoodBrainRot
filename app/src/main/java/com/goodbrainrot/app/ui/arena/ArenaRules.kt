@@ -16,7 +16,7 @@ import kotlin.random.Random
 // ===========================================================================
 
 /**
- * Un pouvoir. [quiz] : le quiz qui l'apprend (null : [START], donné d'office, et [LULLABY], appris avec les morceaux de musique).
+ * Un pouvoir. [quiz] : le quiz qui l'apprend (null : [START], donné d'office, [SNOW], celui du yéti à sa place, et [LULLABY], appris avec les morceaux de musique).
  * [laugh] fou rire donné ; [hold] secondes où l'autre est occupé (danse, dodo, vertige) ; [calm] fou rire repris ;
  * [hit] instant du contact et [dur] durée du numéro (s). [key] est enregistré : ne jamais le changer.
  */
@@ -36,13 +36,14 @@ internal enum class Power(val key: String, val quiz: QuizType?, val laugh: Float
     GLOBE("globe", QuizType.FLAG, 0.188f, 0f, 0f, 1.50f, 2.6f),
     FOAM("foam", QuizType.JOB, 0.170f, 0.9f, 0f, 1.25f, 2.5f),
     HUG("hug", QuizType.MAMA, 0.110f, 0f, 0.17f, 1.10f, 2.2f),
-    LULLABY("lullaby", null, 0.186f, 2.4f, 0f, 1.20f, 2.0f);
+    LULLABY("lullaby", null, 0.186f, 2.4f, 0f, 1.20f, 2.0f),
+    SNOW("snow", null, 0.165f, 0.7f, 0f, 1.35f, 2.4f);
 
     companion object {
         /** Mots sus pour de bon qu'il faut pour les niveaux 1, 2 et 3 ; pour la berceuse, des morceaux appris. */
         val WORDS = intArrayOf(3, 5, 8)
         val SONGS = intArrayOf(1, 2, 4)
-        val LEARNT = entries.filter { it != START }
+        val LEARNT = entries.filter { it != START && it != SNOW }
         fun of(key: String?): Power? = entries.firstOrNull { it.key == key }
     }
 

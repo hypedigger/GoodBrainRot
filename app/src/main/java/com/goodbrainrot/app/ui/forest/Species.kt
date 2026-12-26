@@ -117,7 +117,7 @@ internal class Anatomy {
     }
 }
 
-/** Les dix espèces. Couleur, longueur du poil, taches : la fonction [Anatomy.paint] de chacune. */
+/** Les onze espèces. Couleur, longueur du poil, taches : la fonction [Anatomy.paint] de chacune. */
 internal object Zoo {
     private fun soft(a: Float, b: Float, x: Float) = sstep(a, b, x)
     private fun patch(s: Spot, f: Float) = SN.fbm3(s.x * f + 9f, s.y * f + 3f, s.z * f + 5f, 3, 17)
@@ -131,7 +131,7 @@ internal object Zoo {
             val m = a.mouth; if (!a.beak && s.z > m[1]) { val u = atan2(s.x, s.z - m[1]) / m[2]; if (abs(u) < 1.25f) { val y = s.y - m[0] - m[3] * min(u * u, 1.7f); s.len *= 0.06f + 0.94f * max(soft(0.004f, 0.018f, y), soft(-a.gape[0] * 0.75f, -a.gape[0] * 1.15f, y)) } } }
     }
 
-    fun of(k: Kind, c: Coat): Anatomy { val a = Anatomy(); val main = rgb(c.main); val pale = rgb(c.pale); when (k) { Kind.TUFT -> bear(a, main, pale); Kind.FLOP -> rabbit(a, main, pale); Kind.SPROUT -> hedgehog(a, main, pale); Kind.CYCLO -> owl(a, main, pale); Kind.PLATES -> beaver(a, main, pale); Kind.CREST -> squirrel(a, main, pale); Kind.CLOUD -> lamb(a, main, pale); Kind.PRANCE -> cat(a, main, pale); Kind.DROP -> otter(a, main, pale); Kind.ASTRO -> fox(a, main, pale) }; val g = when (k) { Kind.TUFT -> 1.03f to 1.17f; Kind.FLOP -> 1.20f to 1.14f; Kind.SPROUT -> 1.04f to 1.22f; Kind.CYCLO -> 1.02f to 1.04f; Kind.PLATES -> 1.04f to 1.18f; Kind.CREST -> 1.12f to 1.08f; Kind.CLOUD -> 1.10f to 1.14f; Kind.PRANCE -> 1.08f to 1.08f; Kind.DROP -> 1.08f to 1.24f; Kind.ASTRO -> 1.06f to 1.08f }; a.grow(g.first, g.second); return a }
+    fun of(k: Kind, c: Coat): Anatomy { val a = Anatomy(); val main = rgb(c.main); val pale = rgb(c.pale); when (k) { Kind.TUFT -> bear(a, main, pale); Kind.FLOP -> rabbit(a, main, pale); Kind.SPROUT -> hedgehog(a, main, pale); Kind.CYCLO -> owl(a, main, pale); Kind.PLATES -> beaver(a, main, pale); Kind.CREST -> squirrel(a, main, pale); Kind.CLOUD -> lamb(a, main, pale); Kind.PRANCE -> cat(a, main, pale); Kind.DROP -> otter(a, main, pale); Kind.ASTRO -> fox(a, main, pale); Kind.YETI -> yeti(a, main, pale) }; val g = when (k) { Kind.TUFT -> 1.03f to 1.17f; Kind.FLOP -> 1.20f to 1.14f; Kind.SPROUT -> 1.04f to 1.22f; Kind.CYCLO -> 1.02f to 1.04f; Kind.PLATES -> 1.04f to 1.18f; Kind.CREST -> 1.12f to 1.08f; Kind.CLOUD -> 1.10f to 1.14f; Kind.PRANCE -> 1.08f to 1.08f; Kind.DROP -> 1.08f to 1.24f; Kind.ASTRO -> 1.06f to 1.08f; Kind.YETI -> 1f to 1.06f }; a.grow(g.first, g.second); return a }
 
     private fun Anatomy.tail(vararg p: Float) { for (i in 0 until 12) tail[i] = p[i] }
     /** Queue en fuseau : un rayon par articulation, plus le bout ([ex], [ey], [ez]). */
@@ -308,6 +308,29 @@ internal object Zoo {
                 else -> { mix(pale, 0.96f * soft(1.12f, 0.80f, far(0f, 0.64f, 0.17f, 0.125f, 0.36f, 0.17f))); len = 0.036f + 0.016f * soft(0.70f, 0.85f, y) } }
             finish(a, this) } }
 
+
+    /** Le yéti du lancer, descendu de sa montagne : une masse de neige, la tête posée sur les épaules, un masque gris-bleu tout lisse, des pieds énormes. */
+    private fun yeti(a: Anatomy, main: FloatArray, pale: FloatArray) = with(a) {
+        val snow = rgb(0xF4F6FA); val mask = rgb(0x8496B6); val palm = rgb(0x7587A8); val shade = rgb(0xB4C3DC); for (i in 0..2) snow[i] += (main[i] - snow[i]) * 0.13f      // le pelage choisi ne fait que nuancer sa neige
+        limbs(floatArrayOf(0.290f, 0.860f, -0.01f, 0.540f, 0.665f, 0f, 0.735f, 0.470f, 0.06f), floatArrayOf(0.195f, 0.340f, 0f, 0.215f, 0.205f, 0.03f, 0.225f, 0.090f, 0.01f)); waist = 0.56f; put(neck, 0f, 1.000f, 0f)
+        b(Bone.HIPS, 0f, 0f, 0.490f, -0.01f, 0.435f, 0.360f, 0.385f); b(Bone.CHEST, 0.20f, 0f, 0.790f, 0f, 0.360f, 0.290f, 0.310f); b(Bone.CHEST, 0.14f, 0f, 0.950f, -0.01f, 0.270f, 0.150f, 0.230f)
+        arm(0.12f, 0.150f, 0.138f, 0.108f); leg(0.12f, 0.195f, 0.165f, 0.145f); fist(0.112f, 3, 0f); sole(0.150f, 0.082f, 0.190f, 3, 0f)
+        for (i in -1..1) claws.add(floatArrayOf(0.250f + i * 0.082f, 0.058f, 0.236f - abs(i) * 0.024f, 0.252f + i * 0.086f, 0.046f, 0.306f - abs(i) * 0.030f, 0.042f, Bone.LEG + 2f))
+        tail(0f, .42f, -.28f, 0f, .41f, -.29f, 0f, .40f, -.30f, 0f, .39f, -.31f)
+        // tête : une boule de fourrure et sa houppe, le masque bombé, la barbe dessous
+        h(0f, 0f, 1.225f, 0f, 0.342f, 0.300f, 0.295f); h(0.07f, 0f, 1.500f, -0.02f, 0.070f, 0.056f, 0.070f); h(0.035f, 0f, 1.205f, 0.215f, 0.225f, 0.160f, 0.130f); h(0.06f, 0f, 1.050f, 0.170f, 0.200f, 0.100f, 0.150f)
+        eyes(0.096f, 1.232f, 0.310f, 0.058f, 0.26f, 0.06f, 0.50f, 0.36f, 0x2C3346); snout(1.172f, 0.350f, 0.036f, 0.025f, 0.026f, 0x3A4256); lips(1.108f, 0.17f, 0.55f, 0.030f, 0.046f, 0.0036f); brows(0.100f, 1.318f, 0.038f, 0.011f)
+        ears.add(Ear(floatArrayOf(0.300f, 1.225f, 0.02f), floatArrayOf(0.432f, 1.275f, 0.01f), 0.075f, 0.034f, floatArrayOf(0.30f, 0f, 1f), 0.45f))
+        crown = 1.540f; crownZ = -0.01f; girth = 0.285f; scarfY = 0.985f; scarfDrop = 0.075f; scale = 1.08f; fine = 10.5f
+        paint = { set(snow); val tuft = patch(this, 7f); mix(shade, 0.55f * soft(0.56f, 0.34f, tuft)); len = 0.070f + 0.050f * tuft; if (bone <= Bone.CHEST || arms(this) && y > 0.80f) len *= 0.18f + 0.82f * soft(0.06f, 0.17f, abs(y - ringY(atan2(x, z + 0.01f))))
+            when { face(this) -> { val d = far(0f, 1.205f, 0.30f, 0.232f, 0.165f, 0.22f); val m = if (z > 0.12f) soft(1.03f, 0.95f, d) else 0f; mix(mask, m); mix(rgb(0xF2A9B8), 0.62f * m * soft(1f, 0.35f, far(0.158f, 1.150f, 0.300f, 0.050f, 0.036f, 0.08f)))
+                        len = 0.066f + 0.020f * soft(1.12f, 1.02f, y); if (z > 0.12f) len *= soft(0.98f, 1.22f, d) }
+                ear(this) -> { mix(mask, 0.85f); len = 0.012f; if (u > 0f) mix(rgb(0xD9A6B4), 0.9f * soft(0.95f, 0.55f, u)) }
+                bone == Bone.ARM + 2 || bone == Bone.ARM + 5 -> { val k = soft(0.606f, 0.592f, y); mix(palm, k); len = if (k > 0.3f) 0f else 0.050f }
+                arms(this) -> { len *= 0.30f + 0.62f * soft(0.55f, 0.70f, y) }
+                legs(this) -> { len = (0.070f - 0.030f * soft(0.16f, 0.06f, y)) * soft(0.250f, 0.160f, z); dark(0.10f * soft(0.20f, 0.04f, y)) }
+                else -> {} }
+            finish(a, this) } }
 
     /** Boumbo, l'ours : une masse, un petit front, un museau clair, des bras lourds. */
     private fun bear(a: Anatomy, main: FloatArray, pale: FloatArray) = with(a) {
