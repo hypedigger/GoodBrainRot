@@ -50,7 +50,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         /** Paliers de qualité : échelle, échantillons, ombres, reflet, nuages (pas), portée des arbres. */
         val SCALE = floatArrayOf(0.50f, 0.62f, 0.75f, 0.90f); val MSAA = intArrayOf(0, 0, 2, 4); val SHADOW = intArrayOf(768, 1024, 1536, 2048); val WOODS = floatArrayOf(420f, 600f, 850f, 1100f); val PUFF = intArrayOf(12, 16, 24, 32); val FINE_TREE = floatArrayOf(45f, 70f, 110f, 160f); val MID_TREE = floatArrayOf(110f, 180f, 300f, 460f)
         @Volatile var goodTier = 2
-        val LAYERS = arrayOf("rock", "grass", "snow", "stone", "scale", "skin", "bark", "roof", "leaf", "frond")
+        val LAYERS = arrayOf("rock", "grass", "snow", "stone", "scale", "skin", "bark", "roof", "leaf", "frond", "hide")
         fun direct(n: Int): ByteBuffer = ByteBuffer.allocateDirect(n).order(ByteOrder.nativeOrder())
         fun floats(n: Int): FloatBuffer = direct(n * 4).asFloatBuffer()
     }

@@ -231,6 +231,58 @@ void main() {
   o = film(air(c, vW, dist), dist);
 }
 """
+    // ------------------------------------------------------------------ grandes créatures
+    fun giantVs(shadow: Boolean) = HEAD + FRAME_UBO + """
+layout(std140) uniform Bones { vec4 bone[183]; };
+layout(location = 0) in vec4 aP; layout(location = 1) in vec4 aN; layout(location = 2) in vec4 aM; layout(location = 3) in uvec4 aB; layout(location = 4) in vec4 aW;
+uniform vec4 uBody; out vec3 vW; out vec3 vN; out vec3 vR; out vec3 vRn; out vec3 vX; out vec3 vY; out vec4 vM; out float vS;
+void main() {
+  vec3 p = aP.xyz * uBody.x; int mat = int(aM.z * 15.94 + 0.03); vS = aP.w * 16.0; if (mat == 9) p.x += sin(TIME * 1.3 + p.x * 2.0 + p.z) * 0.012 * aM.y;
+  uvec4 b = aB * 3u; vec4 q = vec4(p, 1.0); vec3 w = vec3(0.0), n = vec3(0.0), x = vec3(0.0), y = vec3(0.0);
+  for (int i = 0; i < 4; i++) { float k = aW[i]; if (k <= 0.0) continue; vec4 a = bone[b[i]], c = bone[b[i] + 1u], d = bone[b[i] + 2u]; w += k * vec3(dot(a, q), dot(c, q), dot(d, q)); n += k * vec3(dot(a.xyz, aN.xyz), dot(c.xyz, aN.xyz), dot(d.xyz, aN.xyz)); x += k * vec3(a.x, c.x, d.x); y += k * vec3(a.y, c.y, d.y); }
+  vW = w; vN = n; vR = p; vRn = aN.xyz; vX = x; vY = y; vM = vec4(aM.xy, float(mat), 0.0); gl_Position = """ + (if (shadow) "uSh" else "uVP") + """ * vec4(w, 1.0);
+}
+"""
+    /** La peau, la carapace, la montagne et les sources d'un géant. Les pentes des matières se lisent sur le corps au repos, puis tournent avec lui. */
+    val GIANT_FS = HEAD + FRAME_UBO + LIGHT + SURF + """
+uniform vec4 uBody; uniform vec4 uHide[10]; uniform vec4 uLive; in vec3 vW; in vec3 vN; in vec3 vR; in vec3 vRn; in vec3 vX; in vec3 vY; in vec4 vM; in float vS; out vec4 o;
+float chance(float x) { return fract(sin(x * 91.7) * 4371.3); }
+/** Pente (dans le repère du corps) et hauteur d'une matière, sur les trois plans. */
+vec4 tri(vec3 q, vec3 a, float lay) { vec3 x = texture(uMat, vec3(q.zy, lay)).rgb, y = texture(uMat, vec3(q.xz, lay)).rgb, z = texture(uMat, vec3(q.xy, lay)).rgb; return vec4(vec3(0.0, x.g - 0.5, x.r - 0.5) * a.x + vec3(y.r - 0.5, 0.0, y.g - 0.5) * a.y + vec3(z.r - 0.5, z.g - 0.5, 0.0) * a.z, x.b * a.x + y.b * a.y + z.b * a.z); }
+void main() {
+  if (vW.y < CLIP) discard;
+  int mat = int(vM.z + 0.5); vec3 n = normalize(vN); vec3 V = EYE - vW; float dist = length(V); V /= dist; vec3 rn = normalize(vRn); if (!gl_FrontFacing) { n = -n; rn = -rn; } vec3 g = n; vec3 X = normalize(vX), Y = normalize(vY); mat3 R = mat3(X, Y, cross(X, Y)); float ao = vM.y; float sun = shade(vW, n) * uBody.z; vec3 a = pow(abs(rn), vec3(4.0)); a /= a.x + a.y + a.z; vec3 c, alb; float gloss = 0.05; float mott = texture(uMat, vec3(vR.xz * 0.11 + vR.y * 0.07, 2.0)).b; float fine = 1.0 - smoothstep(60.0, 260.0, dist);
+  if (mat == 0) {
+    float hd = smoothstep(0.30, 0.75, vM.x); vec4 t0 = tri(vR * 0.36, a, 10.0), t1 = tri(vR * 0.80, a, 10.0); float h = mix(t0.w, t1.w * 0.40 + 0.52, hd); float fs = vS * 13.0 + (mott - 0.5) * 9.0; float fold = 0.5 + 0.5 * sin(fs); float neck = vR.y > 3.9 ? (1.0 - hd) : 0.30;
+    vec3 sl = t0.xyz * 1.5 * (1.0 - hd * 0.85) + t1.xyz * mix(0.35 * fine, 0.55, hd) + vec3(0.0, 0.8, -1.0) * cos(fs) * fold * 0.30 * neck; n = normalize(n - R * (sl - rn * dot(sl, rn)));
+    alb = mix(uHide[0].rgb, uHide[1].rgb, clamp(h * 1.25 - 0.10 + (mott - 0.5) * 0.5, 0.0, 1.0)); alb = mix(alb, uHide[2].rgb * (0.55 + 0.50 * h) * (0.72 + 0.56 * mott), hd * (0.70 + 0.30 * smoothstep(0.3, 0.7, mott))); alb = mix(alb, uHide[2].rgb * vec3(1.05, 0.80, 0.66) * (0.6 + 0.4 * h), smoothstep(-0.1, -0.7, rn.y) * 0.45 * (1.0 - hd)); ao *= 0.62 + 0.38 * smoothstep(0.05, 0.45, h); ao *= 1.0 - 0.22 * (1.0 - fold) * neck; c = lit(alb, n, vW, sun, ao);
+  } else if (mat == 6) {
+    // les plaques : le sillon le plus proche se calcule ici, net à toutes les distances ; les cernes suivent ses bords
+    float sg = vR.x < 0.0 ? -1.0 : 1.0; vec2 w = vec2(abs(vR.x) / 4.05, vR.z / 4.95); vec2 q = w * vS / max(length(w), 1e-4); float f1 = 9.0, f2 = 9.0; vec2 s1, s2; vec2 sd[9] = vec2[9](vec2(0.0, -0.70), vec2(0.0, -0.36), vec2(0.0), vec2(0.0, 0.36), vec2(0.0, 0.70), vec2(0.47, -0.56), vec2(0.57, -0.19), vec2(0.57, 0.19), vec2(0.47, 0.56)); int id = 0;
+    for (int i = 0; i < 9; i++) { vec2 v = q - sd[i]; float d = dot(v, v); if (d < f1) { f2 = f1; s2 = s1; f1 = d; s1 = sd[i]; id = i; } else if (d < f2) { f2 = d; s2 = sd[i]; } }
+    float rk = step(0.86, vS); vec2 ow = -normalize(q + 1e-4); vec2 de = normalize(s1 - s2); float e = (f2 - f1) / (2.0 * length(s1 - s2)); if (0.86 - vS < e) { e = 0.86 - vS; de = ow; } float an = atan(vR.x / 4.05, vR.z / 4.95) * 4.138; float f = fract(an); if (rk > 0.5) { float m = min(f, 1.0 - f) * 0.22; e = min(m, vS - 0.86); de = m < vS - 0.86 ? vec2(-ow.y, ow.x) * (f < 0.5 ? -1.0 : 1.0) * sg : -ow; } e = max(e, 0.0);
+    float nz = texture(uMat, vec3(vR.xz * 0.23 + vR.y * 0.11, 2.0)).b; vec4 bk = tri(vR * vec3(0.50, 0.26, 0.50), a, 6.0); vec3 dr = vec3(de.x * sg, 0.0, de.y); dr = dr - rn * dot(dr, rn); dr = normalize(dr + 1e-4);
+    float ring = (e + (nz - 0.5) * 0.030) * mix(27.0, 40.0, rk); float fr = fract(ring); float ter = smoothstep(0.0, 0.75, fr) * (1.0 - smoothstep(0.78, 1.0, fr)); float stp = smoothstep(0.74, 0.80, fr) * (1.0 - smoothstep(0.94, 1.0, fr)); float gro = smoothstep(0.003, 0.018, e); float top = smoothstep(0.11, 0.19, e) * (1.0 - rk); float far = 1.0 - smoothstep(170.0, 480.0, dist);
+    vec3 sl = dr * ((stp * -0.55 + 0.10) * far * (1.0 - top * 0.5) + (1.0 - gro) * 0.9) + bk.xyz * 0.55 * fine; n = normalize(n - R * (sl - rn * dot(sl, rn))); float tone = chance(float(id) * 1.7 + floor(an) * rk + (sg > 0.0 ? 5.0 : 0.0));
+    alb = mix(uHide[4].rgb, uHide[6].rgb, clamp(0.30 + 0.34 * ter * far + 0.26 * top + (nz - 0.5) * 1.2 + (tone - 0.5) * 0.28 + (bk.w - 0.5) * 0.55, 0.0, 1.0)); alb *= 1.0 - 0.45 * stp * far; alb = mix(uHide[4].rgb * 0.35, alb, gro); alb = mix(alb, uHide[2].rgb * 0.80, rk * smoothstep(0.94, 1.0, vS) * 0.55); ao *= 0.60 + 0.40 * gro;
+    float ms = smoothstep(0.50, 0.72, nz + (1.0 - gro) * 0.20 + (0.50 - vS) * 0.24) * smoothstep(0.25, 0.75, g.y); vec3 gt = texture(uMat, vec3(vR.xz * 0.9, 1.0)).rgb; alb = mix(alb, uHide[8].rgb * (0.45 + 0.75 * gt.b), ms * 0.85); c = lit(alb, n, vW, sun, ao); gloss = 0.06 * (1.0 - ms);
+    c += uHide[7].rgb * uLive.w * (1.0 - smoothstep(0.0, 0.040, e)) * (0.6 + 0.4 * sin(TIME * 1.6 + vS * 9.0));
+  } else if (mat == 7) { vec4 t = tri(vR * 0.36, a, 0.0), t2 = tri(vR * 1.1 + 0.3, a, 0.0); vec3 sl = t.xyz * 1.3 + t2.xyz * 0.6 * fine; n = normalize(n - R * (sl - rn * dot(sl, rn))); alb = mix(uHide[4].rgb, uHide[1].rgb * vec3(1.35, 1.12, 0.95), clamp(t.w * 0.9 + (mott - 0.5) * 0.7 + 0.15, 0.0, 1.0)); alb *= 0.90 + 0.10 * sin(vR.y * 7.0 + mott * 6.0); float ms = smoothstep(0.42, 0.85, g.y + (t.w - 0.5) * 0.7); alb = mix(alb, uHide[8].rgb * (0.5 + 0.6 * t2.w), ms * 0.9); c = lit(alb, n, vW, sun, ao * (0.65 + 0.35 * t.w)); }
+  else if (mat == 8 || mat == 9) { vec4 t = tri(vR * 0.95, a, 1.0); vec3 sl = t.xyz * 0.9; n = normalize(n - R * (sl - rn * dot(sl, rn))); alb = mat == 8 ? uHide[8].rgb * (0.80 + 0.45 * mott) : mix(uHide[9].rgb, uHide[8].rgb, clamp(vM.x + (t.w - 0.5) * 0.7, 0.0, 1.0)); alb *= 0.55 + 0.75 * t.w; c = lit(alb, n, vW, sun, ao) + alb * SUNC * max(dot(-n, SUN), 0.0) * 0.25 * sun; }
+  else if (mat == 10) { float u = vM.x; float x = texture(uMat, vec3(u * 0.55 + 0.13, vS * 0.075 - TIME * 0.34, 6.0)).b; float y = texture(uMat, vec3(u * 1.3 + 0.4, vS * 0.16 - TIME * 0.62, 6.0)).b; float rim = 1.0 - abs(u * 2.0 - 1.0); float k = x * 0.6 + y * 0.4 + rim * 0.75 - 0.72; if (k < 0.30 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; alb = mix(vec3(0.34, 0.50, 0.55), vec3(0.86, 0.88, 0.88), smoothstep(0.22, 0.62, x * 0.6 + y * 0.5)); c = alb * (SKYC * 1.15 + SUNC * (0.10 + 0.32 * max(dot(n, SUN), 0.0)) * sun); }
+  else if (mat == 1) { float rg = 0.5 + 0.5 * sin(vS * 40.0); alb = mix(uHide[3].rgb * 0.45, uHide[3].rgb, smoothstep(0.0, 1.0, vM.x)) * (0.86 + 0.14 * rg) * (0.7 + 0.6 * mott); c = lit(alb, n, vW, sun, ao); gloss = 0.14; }
+  else if (mat == 12) { vec4 t = tri(vR * 1.6, a, 6.0); alb = vec3(0.17, 0.095, 0.05) * (0.5 + t.w); c = lit(alb, n, vW, sun, ao); }
+  else if (mat == 2) {
+    // un grand œil sombre et doux, paupières de peau
+    vec3 gz = normalize(vec3(sign(vR.x) * 0.90, 0.06, -0.42)); vec3 gx = normalize(cross(vec3(0.0, 1.0, 0.0), gz)); vec3 gy = cross(gz, gx); vec2 p = vec2(dot(rn, gx) - uLive.y * 0.20, dot(rn, gy) - uLive.z * 0.18); float r = length(p); float up = dot(rn, gy); float lid = mix(0.58, -1.1, uLive.x) - 0.25 * p.x * p.x; float low = mix(-0.72, -0.42, uLive.w);
+    alb = mix(uHide[5].rgb * (0.35 + 1.1 * smoothstep(0.80, 0.42, r)) * (0.78 + 0.40 * abs(sin(atan(p.y, p.x) * 11.0))), vec3(0.34, 0.30, 0.24), smoothstep(0.80, 0.88, r)); alb = mix(vec3(0.005, 0.005, 0.007), alb, smoothstep(0.42, 0.50, r));
+    c = lit(alb, n, vW, max(sun, 0.35), 1.0); vec3 H = normalize(SUN + V); c += SUNC * pow(max(dot(n, H), 0.0), 260.0) * 0.8 + SKYC * smoothstep(0.93, 0.95, dot(n, normalize(V + vec3(0.0, 0.62, 0.0) + X * 0.25))) * 1.3 + SKYC * 0.10 * smoothstep(0.2, -0.8, p.y);
+    if (up > lid || up < low) { float ed = up > lid ? up - lid : low - up; alb = mix(uHide[0].rgb * 0.45, uHide[2].rgb * 0.66, smoothstep(0.0, 0.14, ed)) * (0.9 + 0.1 * sin(ed * 60.0)); c = lit(alb, n, vW, sun, 0.9); }
+  } else { alb = vec3(0.34, 0.12, 0.10); c = lit(alb, n, vW, sun * 0.5, ao); }
+  vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0); c += SUNC * pow(nh, 16.0) * gloss * sun * ao; c += SKYC * fr * 0.05 * ao; c += uHide[7].rgb * uLive.w * 0.05 * fr;
+  o = film(air(c, vW, dist), dist);
+}
+"""
     // ------------------------------------------------------------------ ouvrages
     fun propVs(shadow: Boolean) = HEAD + FRAME_UBO + """
 layout(location = 0) in vec3 aP; layout(location = 1) in vec4 aN; layout(location = 2) in vec4 aC; layout(location = 3) in vec4 aS; layout(location = 4) in vec4 aI; layout(location = 5) in vec4 aQ; layout(location = 6) in vec4 aT;
