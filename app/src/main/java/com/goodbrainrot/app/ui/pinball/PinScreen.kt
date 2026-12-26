@@ -7,6 +7,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -80,8 +81,11 @@ fun PinballScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val kept = remember { context.getSharedPreferences("pinball", android.content.Context.MODE_PRIVATE) }
     var theme by remember { mutableStateOf(PinTheme.entries.firstOrNull { it.key == kept.getString("table", null) } ?: PinTheme.LAGOON) }
-    // changer de table refait tout : le plan, les modèles, la vue 3D
-    key(theme) { PinGame(theme, { if (it != theme) { kept.edit().putString("table", it.key).apply(); theme = it } }, onBack, onOpenReward) }
+    // changer de table refait tout : le plan, les modèles, la vue 3D. L'ancienne est rendue avant que la suivante ne se prépare : jamais deux en mémoire
+    var shown by remember { mutableStateOf<PinTheme?>(theme) }
+    LaunchedEffect(theme) { if (shown != theme) { shown = null; repeat(3) { withFrameNanos { } }; shown = theme } }
+    val now = shown
+    if (now == null) Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(Room))) else key(now) { PinGame(now, { if (it != theme) { kept.edit().putString("table", it.key).apply(); theme = it } }, onBack, onOpenReward) }
 }
 
 @Composable
@@ -90,6 +94,7 @@ private fun PinGame(theme: PinTheme, onTheme: (PinTheme) -> Unit, onBack: () -> 
     val rules = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> PinRules.SMALL; AgeBand.AGE_7_PLUS -> PinRules.BIG; else -> PinRules.MIDDLE } }
     val scene = remember { PinScene(theme, rules) }
     val renderer = remember { ToyRenderer(scene, ToyCache.of(context, "pin_" + theme.key)) }
+    DisposableEffect(renderer) { onDispose { renderer.close() } }
     val board = HighScores.Games.PINBALL + theme.key
     var playing by remember { mutableStateOf(false) }; var over by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<ToyScores?>(null) }; var earned by remember { mutableIntStateOf(0) }

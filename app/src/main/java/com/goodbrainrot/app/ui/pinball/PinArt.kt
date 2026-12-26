@@ -110,6 +110,8 @@ internal object PinArt {
         s.box(-0.45f, 0.80f, 0.35f, 4.62f, 0.09f, 1.25f, 0.08f, e, 0.05f)
         // la cloison du couloir de lancement
         s.box(PinTable.LANE, 0.22f, -PinTable.LANE_TOP / 2f + 0.4f, 0.10f, 0.40f, PinTable.LANE_TOP / 2f + 0.5f, 0.09f, e, 0.05f)
+        // de si longues planches : leur boîte juste, sinon la grille de travail prend cent mégaoctets de vide
+        floatArrayOf(-6.05f, -1.15f, -20.1f).copyInto(s.lo); floatArrayOf(6.05f, 1.05f, 2.25f).copyInto(s.hi)
         return ToyMesh.sculpt(s, 0.115f)
     }
 

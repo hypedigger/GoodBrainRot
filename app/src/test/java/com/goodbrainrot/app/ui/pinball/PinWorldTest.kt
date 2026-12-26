@@ -103,4 +103,14 @@ class PinWorldTest {
             for ((i, a) in round.withIndex()) for (b in round.drop(i + 1)) { val gap = hypot(a.x1 - b.x1, a.y1 - b.y1) - a.r - b.r; assertTrue("${t.theme}: $gap between ${a.role} and ${b.role}", gap > 2f * PinWorld.R + 0.05f || a.role == Role.BUMPER && b.role == Role.BUMPER) }
         }
     }
+
+    /** Une petite tablette n'a que 256 Mo pour toute l'appli : sculpter une pièce ne demande jamais une grille pleine de vide. */
+    @Test fun `no part of a table needs a lot of memory to be made`() {
+        // (absent du SDK Android : le compteur de la machine Java, par son nom)
+        val bean = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean").invoke(null); val count = Class.forName("com.sun.management.ThreadMXBean").getMethod("getThreadAllocatedBytes", Long::class.javaPrimitiveType); val me = Thread.currentThread().id
+        fun used() = count.invoke(bean, me) as Long
+        for (theme in PinTheme.entries) { PinArt.jobs(PinTable.of(theme, PinRules.MIDDLE)).forEachIndexed { i, job ->
+            val a = used(); job(); val mb = (used() - a) / 1048576
+            println("MADE $theme ${PinPart.entries[i]} $mb MB"); assertTrue("$theme ${PinPart.entries[i]} : $mb Mo", mb < 64) } }
+    }
 }
