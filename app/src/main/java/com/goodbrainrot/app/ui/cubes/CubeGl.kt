@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.cubes
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.graphics.Bitmap
 import android.opengl.GLES30
@@ -84,7 +85,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
         private val LEAVES = intArrayOf(0x72C945, 0x8AD24C, 0x55B85C, 0xA6DB52); private val NEEDLES = intArrayOf(0x3FA05E, 0x4DB069, 0x358F62); private val PALMS = intArrayOf(0x5CC04F, 0x74CC4C)
     }
 
-    private var viewW = 1; private var viewH = 1; private var tier = goodTier
+    private var viewW = 1; private var viewH = 1; private var tier = Quality.tier(goodTier)
     private lateinit var pFace: Prog; private lateinit var pGlass: Prog; private lateinit var pObj: Prog; private lateinit var pWater: Prog; private lateinit var pFaceSh: Prog; private lateinit var pObjSh: Prog; private lateinit var pMark: Prog
     private lateinit var pSpot: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog; private lateinit var pDown: Prog; private lateinit var pBlur: Prog; private lateinit var pFinal: Prog; private lateinit var pFinalAa: Prog
     private val near = arrayOfNulls<Gpu>(CubeModels.COUNT); private val far = arrayOfNulls<Gpu>(CubeModels.COUNT); private val mini = arrayOfNulls<Gpu>(CubeModels.COUNT); private val kinds = arrayOfNulls<BallKind>(CubeModels.COUNT)
@@ -104,7 +105,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
     // ------------------------------------------------------------------ création, un petit pas par image
     private val todo = ArrayDeque<() -> Unit>(); private val swap = ArrayDeque<() -> Unit>(); private var loadNs = 0L; private var stepNs = 0L
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        failed = false; loaded = false; lastNs = 0L; fboMs = 0; fboScene = 0; fboShadow = 0; fboIcon = 0; tier = goodTier; todo.clear(); swap.clear(); loadNs = System.nanoTime(); stepNs = 0L
+        failed = false; loaded = false; lastNs = 0L; fboMs = 0; fboScene = 0; fboShadow = 0; fboIcon = 0; tier = Quality.tier(goodTier); todo.clear(); swap.clear(); loadNs = System.nanoTime(); stepNs = 0L
         try {
             quad = buffer(ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer().also { it.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0) }, 32)
             instVbo = buffer(null, 16); actVbo = buffer(null, 16)
@@ -213,7 +214,8 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
         workMs = if (workMs == 0f) ms else workMs * 0.8f + ms * 0.2f; if (++sampled % 10 == 0) Log.d(TAG, "level $tier, ${fbW}x$fbH, ${workMs} ms")
         if (ms > 13.5f) { slow++; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
         val to = if (slow >= 5 && tier > 0) tier - 1 else if (quick >= 10 && tier < 3 && ups < 2) { ups++; tier + 1 } else return
-        slow = 0; quick = 0; val was = tier; tier = to; goodTier = to; Log.i(TAG, "quality $was -> $to (${ms} ms)"); if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()
+        if (!Quality.allows(to)) return
+        slow = 0; quick = 0; val was = tier; tier = to; if (Quality.auto) goodTier = to; Log.i(TAG, "quality $was -> $to (${ms} ms)"); if ((was >= 1) != (to >= 1)) soften(to >= 1); targets()
     }
 
     private fun sync(l: Land3, b: CubeBaked) {

@@ -1,5 +1,6 @@
 package com.goodbrainrot.app.ui.island
 
+import com.goodbrainrot.app.ui.Quality
 import android.content.Context
 import android.opengl.GLES20
 import android.opengl.GLSurfaceView
@@ -55,7 +56,7 @@ internal class IslandGlView(ctx: Context, val renderer: IslandRenderer) : com.go
         if (w <= 0 || h <= 0) return
         // définition plafonnée : l'antialiasing garde des bords nets, le processeur graphique respire
         val px = w.toFloat() * h
-        val s = if (px > MAX_PX) sqrt(MAX_PX / px) else 1f
+        val most = Quality.pixels(MAX_PX); val s = if (px > most) sqrt(most / px) else 1f
         holder.setFixedSize(max(1, (w * s).toInt()), max(1, (h * s).toInt()))
     }
 
