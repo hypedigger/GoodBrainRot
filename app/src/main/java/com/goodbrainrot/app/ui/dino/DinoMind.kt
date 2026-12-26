@@ -80,7 +80,7 @@ internal class DinoMind(val body: DinoBody, private val rnd: Random = Random(Sys
     /** Une caresse : la main glisse de [amount] sur cette partie de lui. Il ne quitte pas un saut ou une roulade en cours. */
     fun stroke(z: Zone, sideOf: Float, amount: Float, px: Float) {
         if (mood == Mood.EGG || mood == Mood.HATCH || held || leaf) return
-        if (z != zone && petHeat > 0.1f) kick = 0f; zone = z; flank = if (sideOf < 0f) -1f else 1f; stroked = 1f; pet(amount * 1.4f, px)
+        if (z != zone && petHeat > 0.1f) kick = 0f; zone = z; flank = if (sideOf < 0f) -1f else 1f; stroked = 1f; pet(amount * 2.4f, px)
         strokeAt += amount; if (strokeAt > 0.085f) { strokeAt = 0f; cue(Cue.STROKE) }
     }
 

@@ -244,10 +244,10 @@ internal class FriendActs(mind: DinoMind, rnd: Random) : CompanionPlay(mind, rnd
     private fun puff(): Float {
         when (step) {
             0 -> { if (turned()) next() }
-            1 -> { val k = smooth(0f, 1f, t); b.nod = -20f * k; b.squash = 1f + 0.06f * k; b.squint = 0.6f * k; b.spread = 0.5f * k; b.wing = 22f * k; b.lean = 1.5f * sin(t * 30f) * k; if (t > 1.15f) next() }
-            2 -> { once(Cue.PUFF); val k = bump(t + 0.25f, 0.9f); b.nod = 13f * k; b.jaw = 0.75f * k; b.bow = 8f * k; b.squash = 1f - 0.05f * k; b.spread = 0.8f * k; b.wing = 30f * k; if (t > 0.7f) next() }
+            1 -> { val k = smooth(0f, 1f, t); b.nod = -15f * k; b.squash = 1f + 0.06f * k; b.squint = 0.6f * k; b.spread = 0.5f * k; b.wing = 22f * k; b.lean = 1.5f * sin(t * 30f) * k; if (t > 1.15f) next() }
+            2 -> { if (t > 0.16f) once(Cue.PUFF); val k = bump(t + 0.25f, 0.9f); b.nod = 13f * k; b.jaw = 0.75f * k; b.bow = 8f * k; b.squash = 1f - 0.05f * k; b.spread = 0.8f * k; b.wing = 30f * k; if (t > 0.7f) next() }
             3 -> { // il regarde son nuage monter
-                val p = b.snout; b.lookX = p[0]; b.lookY = p[1] + 0.3f + 0.5f * t; b.lookZ = p[2]; b.tilt = side * 13f * bump(t, 1.5f); b.earBack = 0.6f * (1f - smooth(0.2f, 0.7f, t)); if (t > 1.5f) next() }
+                val p = b.snout; b.lookX = p[0]; b.lookY = p[1] + 0.12f + 0.32f * t; b.lookZ = p[2]; b.tilt = side * 13f * bump(t, 1.5f); b.earBack = 0.6f * (1f - smooth(0.2f, 0.7f, t)); if (t > 1.5f) next() }
             4 -> { // un hoquet, et des étincelles
                 val u = min(1f, t / 0.3f); b.hop = 0.08f * sin(PI.toFloat() * u); b.jaw = 0.5f * bump(t + 0.25f, 0.7f); b.spread = bump(t, 0.8f); b.wing = 26f; if (t > 0.08f) once(Cue.SPARKLE); if (t > 1f) return -1f }
         }
