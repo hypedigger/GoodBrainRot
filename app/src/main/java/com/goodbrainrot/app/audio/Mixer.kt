@@ -59,7 +59,7 @@ internal open class Mixer(private val prefix: String, private val out: Voices, p
     protected fun after(now: Long, ms: Long, key: String, volume: Float, rate: Float = 1f, priority: Int = P_LOW) { if (later.size < 24) later += Later(now + ms, key, volume, rate, priority) }
 
     /** Un très gros coup : le reste s'efface un instant. */
-    protected fun duck(now: Long) { duck = DUCK; hold = now + DUCK_HOLD; ducked = true; for (s in shots) if (s.id != 0 && !s.over && now - s.at in 25..1500) out.set(s.id, s.volume * duck, s.rate) }
+    protected fun duck(now: Long) { duck = DUCK; hold = now + DUCK_HOLD; ducked = true; for (s in shots) if (s.id != 0 && !s.over && now - s.at in 0..1500) out.set(s.id, s.volume * duck, s.rate) }
 
     /** À chaque image, avant tout : les sons promis, le creux qui se referme. Rend la durée écoulée, en secondes. */
     protected fun tick(now: Long): Float {
