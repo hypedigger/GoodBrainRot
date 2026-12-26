@@ -40,8 +40,8 @@ class MarbleMixTest {
     }
 
     @Test fun theFunnelRisesAsTurnsTighten() {
-        run(0, 300) { add(0, MarbleEar.Track.METAL, 2f, 1f, -1) }; val r = tape.live.single().rate
-        run(300, 700) { add(0, MarbleEar.Track.METAL, 2f, 6f, -1) }; assertTrue(tape.live.single().rate > 1.4f * r)
+        run(0, 300) { add(0, MarbleEar.Track.GLASS, 2f, 1f, -1) }; val r = tape.live.single().rate
+        run(300, 700) { add(0, MarbleEar.Track.GLASS, 2f, 6f, -1) }; assertTrue(tape.live.single().rate > 1.4f * r)
     }
 
     @Test fun everyNoteIsInTune() {
@@ -57,6 +57,7 @@ class MarbleMixTest {
         }
         val a = Tape(); MarbleMix(a, Random(1)).event(0, hit(Stuff.WOOD, 1.5f), null); val b = Tape(); MarbleMix(b, Random(1)).event(0, hit(Stuff.WOOD, 8f), null)
         assertTrue(b.all[0].volume > 1.6f * a.all[0].volume)
+        for ((p, k) in listOf(Part.FUNNEL to "bowl", Part.BUCKET to "bowl", Part.LOOP to "wood", Part.BAR to "metal")) { val t = Tape(); MarbleMix(t, Random(1)).event(0, hit(Stuff.METAL, 5f), p); assertTrue("$p", t.all.single().key.startsWith("ma_$k")) }
         mix.event(90_000, hit(Stuff.GLASS, 4f, 2), null); assertEquals(1, tape.of("clink").size); mix.event(90_500, hit(Stuff.GLASS, 4f, 1), null); assertEquals(1, tape.of("pile").size)
     }
 

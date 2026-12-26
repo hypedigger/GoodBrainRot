@@ -23,15 +23,19 @@ internal class MarbleEar {
         for (m in sim.balls) if (m.moving) {
             val p = if (m.piece >= 0) sim.pieces[m.piece].part else null
             when (m.mode) {
-                Marble.Mode.FUNNEL -> add(m.id, Track.METAL, m.speed, m.speed / (6.28f * max(0.12f, m.rho)), -1)
-                Marble.Mode.GUIDE -> add(m.id, when (p) { Part.TUBE -> Track.GLASS; Part.LIFT -> Track.LIFT; Part.LOOP -> Track.METAL; else -> Track.WOOD }, if (p == Part.LIFT) max(1f, m.speed) else m.speed, 0f, m.piece)
-                else -> if (m.air < 0.05f) { val q = if (m.onPiece >= 0) sim.pieces[m.onPiece].part else null; add(m.id, when (m.on) { Stuff.METAL -> Track.METAL; Stuff.GLASS -> Track.GLASS; Stuff.TABLE -> Track.TABLE; Stuff.RUBBER -> null; else -> Track.WOOD }, m.speed, 0f, if (q?.rail == true) m.onPiece else -1) }
+                Marble.Mode.FUNNEL -> add(m.id, Track.GLASS, m.speed, m.speed / (6.28f * max(0.12f, m.rho)), -1)
+                Marble.Mode.GUIDE -> add(m.id, when (p) { Part.TUBE -> Track.GLASS; Part.LIFT -> Track.LIFT; else -> Track.WOOD }, if (p == Part.LIFT) max(1f, m.speed) else m.speed, 0f, m.piece)
+                else -> if (m.air < 0.05f) { val q = if (m.onPiece >= 0) sim.pieces[m.onPiece].part else null; add(m.id, when (matter(m.on, q)) { Stuff.METAL -> Track.METAL; Stuff.GLASS -> Track.GLASS; Stuff.TABLE -> Track.TABLE; Stuff.RUBBER -> null; else -> Track.WOOD }, m.speed, 0f, if (q?.rail == true) m.onPiece else -1) }
                     else add(m.id, null, 0f, 0f, -1)
             }
         }
     }
     fun copyFrom(o: MarbleEar) { clear(); for (i in 0 until o.count) add(o.id[i], o.track[i], o.speed[i], o.turn[i], o.piece[i]) }
-    companion object { const val MAX = 24 }
+    companion object {
+        const val MAX = 24
+        /** Ce que l'œil voit : l'entonnoir et le seau sont de verre soufflé, le looping de bois peint, même si le jeu les compte comme du métal. */
+        fun matter(s: Stuff, p: Part?) = if (s != Stuff.METAL) s else when (p) { Part.FUNNEL, Part.BUCKET -> Stuff.GLASS; Part.LOOP -> Stuff.WOOD; else -> s }
+    }
 }
 
 /**
@@ -87,8 +91,8 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
             Ev.ROLL_HIT -> when {
                 e.a == 2 -> if (gap("clink", now, 45, f)) knock(now, pick("clink", 5), 0.24f + 0.62f * f, r)
                 e.a == 1 -> if (gap("pile", now, 80, f)) knock(now, pick("pile", 4), 0.22f + 0.40f * f, r)
-                e.force > 0.9f && gap("hit${e.stuff}", now, 55, f) -> when (e.stuff) {
-                    Stuff.METAL -> knock(now, pick("metal", 4), 0.20f + 0.62f * f, r); Stuff.GLASS -> knock(now, pick("tube", 3), 0.22f + 0.55f * f, r)
+                e.force > 0.9f && gap("hit${e.stuff}", now, 55, f) -> when (MarbleEar.matter(e.stuff, p)) {
+                    Stuff.METAL -> knock(now, pick("metal", 4), 0.20f + 0.62f * f, r); Stuff.GLASS -> knock(now, if (e.stuff == Stuff.METAL) pick("bowl", 3) else pick("tube", 3), 0.22f + 0.55f * f, r)
                     Stuff.RUBBER -> knock(now, pick("peg", 3), 0.30f + 0.60f * f, r); Stuff.TABLE -> knock(now, pick("table", 3), 0.30f + 0.65f * f, r, P_MID)
                     else -> knock(now, pick("wood", 6), 0.20f + 0.72f * f, r)
                 }
@@ -99,7 +103,7 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
             Ev.DOMINO_END -> shot(now, "domino_end", 0.72f, 1f, P_MID)
             Ev.TRAMP -> knock(now, pick("spring", 3), 0.70f + 0.25f * f, 0.94f + 0.12f * f, P_MID)
             Ev.SPLIT -> knock(now, pick("flap", 3), 0.55f, if (e.a == 0) 0.95f else 1.06f)
-            Ev.FUNNEL_IN -> knock(now, pick("metal", 4), 0.45f, 0.94f)
+            Ev.FUNNEL_IN -> knock(now, pick("bowl", 3), 0.55f)
             Ev.FUNNEL_OUT -> knock(now, pick("hole", 2), 0.62f, 1f, P_MID)
             Ev.GUIDE_IN -> if (p == Part.TUBE && gap("in", now, 90)) knock(now, pick("tube", 3), 0.55f, 1f) else if (p != Part.TUBE && gap("rail", now, 70)) knock(now, pick("joint", 4), 0.55f, 0.95f)
             Ev.RELEASE -> shot(now, pick("latch", 3), 0.72f, near(), P_MID)

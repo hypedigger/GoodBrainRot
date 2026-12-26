@@ -117,21 +117,25 @@ def wood():
 
 
 def metal():
-    for i in range(4):                                                                  # looping, bord d'entonnoir : une tôle fine, vite éteinte
+    for i in range(4):                                                                  # une lame, une pièce de laiton : fin, vite éteint
         a = dec(rate(hit(["164581", "33931", "164581", "33932"][i], [.12, .02, .12, .02][i], .4), [1.25, 1.5, 1.4, 1.35][i]), .055, .004)
         b = dec(rate(hit(["88853", "88855", "88857", "88853"][i], [.09, .01, .01, .09][i], .25), .8), .03)
         y = mix(.34, (click(i, .9), 0, .4), (bp(a, 250, 7500), .0005, 1.), (b, .001, .45), (dec(rate(hit("81736", .40, .4, thr=.4), 1.7 + .1 * i), .04), 0, .45))
         put(f"metal_{i + 1}", tail(sat(y, 1.3), .16, .09, 4000, seed=20 + i), -17.5, top=8200, low=180, fade=.08)
-    for i in range(4):                                                                  # la bille tombe dans le seau : la tôle, puis deux petits rebonds
-        a = dec(rate(hit(["33931", "33932", "33931", "33932"][i], .02, .7), [1.02, .98, 1.10, 1.06][i]), .15, .01)
-        b = dec(rate(hit("164581", .12, .5), 1.0 + .07 * i), .08)
-        y = mix(.72, (click(i, .8), 0, .4), (a, .0008, .70), (b, 0, .65), (dec(rate(hit("81736", .40, .8, thr=.4), 1.1 + .05 * i), .10), 0, .60))
-        for t, g in ((.105 + .012 * i, .34), (.175 + .017 * i, .16)):
-            y += mix(.72, (click(i + 2, .95), t, .3 * g), (dec(rate(a, 1.06), .05), t, g))
-        put(f"bucket_{i + 1}", tail(bell(sat(y, 1.4), 320, 3, .8), .2, .08, 3200, seed=30 + i), -14.5, top=8000, low=120, fade=.15)
-    for i in range(2):                                                                  # le trou de l'entonnoir : le métal résonne et la bille passe
-        a = dec(rate(hit("81736", .40, .8, thr=.4), 1.35 + .12 * i), .13)
-        put(f"hole_{i + 1}", tail(mix(.55, (click(i + 1, .7), 0, .35), (bp(a, 220, 2600), 0, 1.), (dec(rate(hit(WOOD[i], .002, .2), .8), .03), .01, .6)), .15, .06, seed=36 + i), -18, top=6500, low=150, fade=.15)
+    for i in range(4):                                                                  # elle tombe dans le seau de verre à fond de bois : le fond, la paroi qui sonne, deux petits rebonds
+        g = dec(rate(hit(["427389", "89866", "427389", "89859"][i], [.05, .0, .05, .02][i], .6, back=.05, ahead=.6), [.80, .62, .86, .66][i]), .11, .006)
+        f = dec(rate(hit(["406277", "406278", "406274", "406277"][i], .002, .4), [.92, .88, .96, 1.0][i]), .06)
+        r = dec(rate(hit("88855", .01, .3), .74 + .04 * i), .05)                       # le cercle de laiton
+        y = mix(.72, (click(i, .8), 0, .35), (f, .0004, .95), (bell(bp(g, 260, 7000), 800, 3), .0008, .85), (r, .001, .14))
+        for t, k in ((.105 + .012 * i, .36), (.175 + .017 * i, .17)):
+            y += mix(.72, (click(i + 2, .95), t, .4 * k), (dec(rate(f, 1.12), .03), t, k), (dec(rate(g, 1.08), .05), t, .8 * k))
+        put(f"bucket_{i + 1}", tail(sat(y, 1.4), .2, .08, 3200, seed=30 + i), -15, top=8000, low=110, fade=.15)
+    for i in range(2):                                                                  # le trou de l'entonnoir : le verre résonne et la bille passe
+        a = dec(rate(hit(["89860", "89866"][i], [.24, .0][i], .6), [.56, .54][i]), .12)
+        put(f"hole_{i + 1}", tail(mix(.55, (click(i + 1, .7), 0, .35), (bp(a, 220, 4000), 0, 1.), (dec(rate(hit(WOOD[i], .002, .2), .8), .03), .01, .45)), .15, .06, seed=36 + i), -18, top=7000, low=150, fade=.15)
+    for i in range(3):                                                                  # le bord de l'entonnoir, la paroi du seau : du verre soufflé, plus gros que le tube
+        a = dec(rate(hit(["89859", "427389", "89866"][i], [.02, .05, .0][i], .6, back=.05, ahead=.6), [.62, .84, .60][i]), .085, .004)
+        put(f"bowl_{i + 1}", tail(mix(.45, (click(i + 1, .85), 0, .4), (bell(bp(a, 260, 7000), 750, 3), 0, 1.)), .16, .08, 3500, seed=70 + i, low=350), -18, top=7800, low=200, fade=.1)
 
 
 def glass():
@@ -145,7 +149,7 @@ def glass():
         put(f"tube_{i + 1}", tail(mix(.4, (click(i, .85), 0, .35), (bell(bp(a, 300, 7000), 900, 3), 0, 1.)), .14, .08, 3500, seed=46 + i, low=400), -19, top=7500, low=220, fade=.1)
     for i in range(4):                                                                  # elle se pose sur les billes déjà au fond du seau
         g = [cut("89834", t, .07, .001, .04) for t in (.55, .83, .93, 1.4, 2.2)]
-        y = mix(.42, (click(i, .8, .03), 0, 1.), (dec(rate(hit("33931", .02, .3), 1.25), .05), .001, .30), (rate(g[i], .9), .07, .28), (rate(g[i + 1], .95), .13 + .01 * i, .16), (dec(click(i + 1), .02), .10, .35))
+        y = mix(.42, (click(i, .8, .03), 0, 1.), (dec(rate(hit("89866", .0, .4), .74), .05), .001, .55), (rate(g[i], .9), .07, .28), (rate(g[i + 1], .95), .13 + .01 * i, .16), (dec(click(i + 1), .02), .10, .35))
         put(f"pile_{i + 1}", tail(y, .12, .06, 4500, seed=50 + i, low=400), -18, top=8500, low=200, fade=.1)
 
 

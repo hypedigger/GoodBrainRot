@@ -12,6 +12,7 @@ internal object GameBanks {
         "ma_bar_3a" to R.raw.sfx_ma_bar_3a, "ma_bar_3b" to R.raw.sfx_ma_bar_3b, "ma_bar_4a" to R.raw.sfx_ma_bar_4a, "ma_bar_4b" to R.raw.sfx_ma_bar_4b,
         "ma_bell_1a" to R.raw.sfx_ma_bell_1a, "ma_bell_1b" to R.raw.sfx_ma_bell_1b, "ma_bell_2a" to R.raw.sfx_ma_bell_2a, "ma_bell_2b" to R.raw.sfx_ma_bell_2b,
         "ma_bell_3a" to R.raw.sfx_ma_bell_3a, "ma_bell_3b" to R.raw.sfx_ma_bell_3b, "ma_bell_4a" to R.raw.sfx_ma_bell_4a, "ma_bell_4b" to R.raw.sfx_ma_bell_4b,
+        "ma_bowl_1" to R.raw.sfx_ma_bowl_1, "ma_bowl_2" to R.raw.sfx_ma_bowl_2, "ma_bowl_3" to R.raw.sfx_ma_bowl_3,
         "ma_bucket_1" to R.raw.sfx_ma_bucket_1, "ma_bucket_2" to R.raw.sfx_ma_bucket_2, "ma_bucket_3" to R.raw.sfx_ma_bucket_3, "ma_bucket_4" to R.raw.sfx_ma_bucket_4,
         "ma_clink_1" to R.raw.sfx_ma_clink_1, "ma_clink_2" to R.raw.sfx_ma_clink_2, "ma_clink_3" to R.raw.sfx_ma_clink_3, "ma_clink_4" to R.raw.sfx_ma_clink_4,
         "ma_clink_5" to R.raw.sfx_ma_clink_5, "ma_domino_1" to R.raw.sfx_ma_domino_1, "ma_domino_2" to R.raw.sfx_ma_domino_2, "ma_domino_3" to R.raw.sfx_ma_domino_3,
