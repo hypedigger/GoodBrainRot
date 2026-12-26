@@ -20,6 +20,7 @@
     <string name="activity_boat">Turbo Lancha</string>
     <string name="boat_minimap">Minimapa</string>
     <string name="boat_starfish_count">Estrellas de mar: %1$d de %2$d</string>
+    <string name="boat_podium_skip">Ver el resultado</string>
     <string name="boat_minimap_desc">Mapa del circuito</string>
     <string name="boat_controls">Controles</string>
     <string name="boat_controls_turn">Giro + doble toque para derrapar</string>
@@ -35,6 +36,9 @@
     <string name="boat_place_2">¡Segundo puesto!</string>
     <string name="boat_place_3">¡Tercer puesto!</string>
     <string name="boat_place_4">¡Cuarto puesto!</string>
+    <string name="boat_site_lagoon">La laguna</string>
+    <string name="boat_site_canyon">El cañón</string>
+    <string name="boat_site_ice">Los hielos</string>
     <string name="activity_stars">Lluvia de estrellas</string>
     <string name="activity_jump">La rana saltarina</string>
     <string name="activity_toss">El lanzamiento del yeti</string>

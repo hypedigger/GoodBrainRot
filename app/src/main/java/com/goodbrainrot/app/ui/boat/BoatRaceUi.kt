@@ -187,11 +187,13 @@ private fun DrawScope.paceWaves(n: Int, col: Color) {
 
 /** Avant la course : trois allures, un seul toucher et les feux s'allument. [last] : celle de la dernière fois. */
 @Composable
-internal fun BoatPaces(last: Int, wide: Boolean, onPick: (Int) -> Unit) {
+internal fun BoatPaces(last: Int, course: Int, onCourse: (Int) -> Unit, wide: Boolean, onPick: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
-        val low = maxHeight < 400.dp; val h = if (low) 96.dp else 124.dp
+        val low = maxHeight < 400.dp; val h = if (low) 88.dp else 124.dp
         val pop = remember { Animatable(0f) }; LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = 260f)) }
-        Row(Modifier.padding(bottom = if (wide) 8.dp else 40.dp).widthIn(max = 560.dp).fillMaxWidth().graphicsLayer { alpha = pop.value.coerceIn(0f, 1f); translationY = (1f - pop.value) * 60f * density }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(bottom = if (wide) 4.dp else 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        SiteRow(course, if (low) 104.dp else 132.dp, onCourse)
+        Row(Modifier.widthIn(max = 560.dp).fillMaxWidth().graphicsLayer { alpha = pop.value.coerceIn(0f, 1f); translationY = (1f - pop.value) * 60f * density }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (k in 0..2) Column(
                 Modifier.weight(1f).height(h).quizPaper(311 + k, 22.dp, color = if (k == last) Color(0xFFFFF8E8) else Color(0xF2F3EAD6), lift = if (k == last) 9.dp else 5.dp)
                     .clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { com.goodbrainrot.app.audio.Haptics.medium(); onPick(k) }.padding(horizontal = 8.dp, vertical = 8.dp),
@@ -199,6 +201,40 @@ internal fun BoatPaces(last: Int, wide: Boolean, onPick: (Int) -> Unit) {
             ) {
                 Canvas(Modifier.size(if (low) 46.dp else 62.dp)) { paceWaves(k + 1, PaceColors[k]) }
                 QuizText(stringResource(PACES[k]), maxSp = if (low) 18f else 20f, color = Navy)
+            }
+        }
+        }
+    }
+}
+
+private val SITES = intArrayOf(R.string.boat_site_lagoon, R.string.boat_site_canyon, R.string.boat_site_ice)
+
+/** Les circuits : le ciel, l'eau et la berge de chacun, et son tracé vu du dessus. */
+@Composable
+private fun SiteRow(course: Int, h: Dp, onCourse: (Int) -> Unit) {
+    fun col(v: FloatArray) = Color(v[0].coerceIn(0f, 1f), v[1].coerceIn(0f, 1f), v[2].coerceIn(0f, 1f))
+    Row(Modifier.widthIn(max = 560.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        BoatCourses.ALL.forEachIndexed { k, c ->
+            val on = k == course; val l = c.look
+            Column(
+                Modifier.weight(1f).height(h).quizPaper(351 + k, 20.dp, color = if (on) Color(0xFFFFF8E8) else Color(0xE6F3EAD6), lift = if (on) 9.dp else 4.dp)
+                    .selectable(on, remember { MutableInteractionSource() }, null, role = Role.RadioButton) { if (!on) { com.goodbrainrot.app.audio.Haptics.light(); onCourse(k) } }.padding(7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Canvas(Modifier.weight(1f).fillMaxWidth().graphicsLayer { shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp); clip = true }) {
+                    drawRect(Brush.verticalGradient(listOf(col(l.shallow), col(l.mid), col(l.deep))))
+                    // tracé : les coins du circuit, arrondis
+                    val m = c.corners.size / 3; val xs = FloatArray(m) { -c.corners[it * 3] }; val zs = FloatArray(m) { -c.corners[it * 3 + 1] }
+                    val sc = minOf(size.width * 0.80f / (xs.max() - xs.min()), size.height * 0.76f / (zs.max() - zs.min())); val ox = size.width / 2f - (xs.max() + xs.min()) / 2f * sc; val oy = size.height / 2f - (zs.max() + zs.min()) / 2f * sc
+                    val p = Path()
+                    fun px(i: Int) = xs[(i + m) % m] * sc + ox
+                    fun py(i: Int) = zs[(i + m) % m] * sc + oy
+                    for (i in 0 until m) { val ax = (px(i - 1) + px(i)) / 2f; val ay = (py(i - 1) + py(i)) / 2f; if (i == 0) p.moveTo(ax, ay); p.quadraticTo(px(i), py(i), (px(i) + px(i + 1)) / 2f, (py(i) + py(i + 1)) / 2f) }
+                    p.close(); val w = size.minDimension
+                    drawPath(p, col(l.bank), style = Stroke(w * 0.17f, join = StrokeJoin.Round)); drawPath(p, col(l.sand), style = Stroke(w * 0.115f, join = StrokeJoin.Round)); drawPath(p, col(l.mid), style = Stroke(w * 0.065f, join = StrokeJoin.Round))
+                    if (on) drawRoundRect(Color(0xFFE0992F), style = Stroke(5.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx()))
+                }
+                QuizText(stringResource(SITES[k]), maxSp = 16f, color = Navy)
             }
         }
     }

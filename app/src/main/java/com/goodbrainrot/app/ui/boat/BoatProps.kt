@@ -19,17 +19,7 @@ internal object BoatProps {
         Paint(floatArrayOf(0.66f, 0.26f, 0.17f), floatArrayOf(0.52f, 0.20f, 0.13f), floatArrayOf(0.90f, 0.76f, 0.56f))
     )
 
-    /** Provisoire : le bateau du jeu, repeint (les trois vrais modèles attendent d'être choisis). */
-    fun rival(k: Int): FloatArray {
-        val d = BoatMeshes.boat(); val p = PAINTS[k]
-        for (i in d.indices step BoatMeshBuilder.STRIDE) {
-            val r = d[i + 6]; val g = d[i + 7]; val b = d[i + 8]
-            fun near(x: Float, y: Float, z: Float) = abs(r - x) + abs(g - y) + abs(b - z) < 0.08f
-            val c = if (near(1f, 0.80f, 0.28f) || near(0.99f, 0.86f, 0.42f)) p.top else if (near(0.99f, 0.46f, 0.40f)) p.trim else if (near(0.97f, 0.95f, 0.90f) || near(0.93f, 0.91f, 0.86f)) p.hull else continue
-            d[i + 6] = c[0]; d[i + 7] = c[1]; d[i + 8] = c[2]
-        }
-        return d
-    }
+    fun rival(k: Int): FloatArray = BoatFleet.mesh(k)
 
     /** Caisse en bois ceinturée de corde, avec un fanion : on la voit de loin, entre deux vagues. */
     fun crate(): FloatArray {
@@ -141,7 +131,7 @@ internal object BoatProps {
     /** Corde d'un mètre le long de Z (étirée au dessin). */
     fun rope(): FloatArray { val b = BoatMeshBuilder(60); b.cyl(0f, 0f, 0f, 0f, 0f, 1f, 0.028f, 0.028f, 5, 0.90f, 0.80f, 0.58f, false); return b.trimmed() }
 
-    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val COUNT = 11
+    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val PODIUM = 11; const val FLAG = 12; const val COUNT = 13
     /** Tous les maillages, dans l'ordre des constantes (0 à 2 : les adversaires). */
-    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope()) }
+    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope(), BoatPodium.mesh(), BoatPodium.flag()) }
 }

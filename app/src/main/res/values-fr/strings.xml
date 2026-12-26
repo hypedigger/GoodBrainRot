@@ -20,6 +20,7 @@
     <string name="activity_boat">Turbo Bateau</string>
     <string name="boat_minimap">Mini-carte</string>
     <string name="boat_starfish_count">Étoiles de mer : %1$d sur %2$d</string>
+    <string name="boat_podium_skip">Voir le résultat</string>
     <string name="boat_minimap_desc">Carte du circuit</string>
     <string name="boat_controls">Commandes</string>
     <string name="boat_controls_turn">Virage + double tape pour glisser</string>
@@ -35,6 +36,9 @@
     <string name="boat_place_2">Deuxième place !</string>
     <string name="boat_place_3">Troisième place !</string>
     <string name="boat_place_4">Quatrième place !</string>
+    <string name="boat_site_lagoon">Le lagon</string>
+    <string name="boat_site_canyon">Les gorges</string>
+    <string name="boat_site_ice">Les glaces</string>
     <string name="activity_stars">Pluie d\'étoiles</string>
     <string name="activity_jump">La grenouille sauteuse</string>
     <string name="activity_toss">Le lancer du yéti</string>

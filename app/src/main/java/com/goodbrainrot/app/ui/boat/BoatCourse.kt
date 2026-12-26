@@ -14,7 +14,14 @@ internal class BoatCourse(
     /** Îles en plus des rivages : x, z, rayon, hauteur. */
     val islands: FloatArray,
     /** Tours d'une course (environ une minute et demie en tout). */
-    val laps: Int
+    val laps: Int,
+    val look: BoatLook,
+    /** Le pays derrière les berges : vrai = un plateau (gorges), faux = le large. */
+    val inland: Boolean = false,
+    /** Arches de pierre au-dessus du chenal (m depuis le départ). */
+    val arches: FloatArray = floatArrayOf(),
+    /** Le quai du podium : rive (-1 gauche, +1 droite) et mètre, là où rien ne gêne et où le soleil l'éclaire de face. */
+    val podium: FloatArray = floatArrayOf(1f, 20f)
 )
 
 internal object BoatCourses {
@@ -74,11 +81,45 @@ internal object BoatCourses {
             60f, -156f, 22f, 4.6f,
             164f, -104f, 15f, 3.6f
         ),
-        laps = 2
+        laps = 2, look = BoatLook.LAGOON, arches = floatArrayOf(783f)
     )
 
-    /** Position de l'arche naturelle du lagon (m depuis le départ). */
-    const val LAGOON_ARCH_M = 783f
+    /** Les gorges : une rivière étroite et vive entre de hautes parois, lacets serrés, courts dérapages. */
+    val CANYON = BoatCourse(
+        id = "canyon",
+        corners = floatArrayOf(
+            0f, 118f, 34f,
+            78f, 118f, 30f, 78f, 190f, 32f,
+            168f, 190f, 34f, 168f, 104f, 30f,
+            234f, 104f, 30f, 234f, 6f, 36f,
+            146f, 6f, 30f, 146f, 52f, 20f, 92f, 52f, 24f,
+            92f, -48f, 38f, 0f, -48f, 36f
+        ),
+        shores = floatArrayOf(
+            -1f, 0f, 40f, 0f, 13f, -1f, 40f, 2000f, 7f, 12.5f,
+            1f, 0f, 30f, 7f, 12.5f, 1f, 30f, 2000f, 7f, 12.5f
+        ),
+        islands = floatArrayOf(),
+        laps = 2, look = BoatLook.CANYON, inland = true
+    )
 
-    val ALL = listOf(LAGOON)
+    /** Le fjord des glaces : grands virages au large, houle creuse, glaces à contourner. */
+    val ICE = BoatCourse(
+        id = "ice",
+        corners = floatArrayOf(
+            0f, 170f, 74f,
+            150f, 170f, 58f, 178f, 78f, 60f,
+            262f, 60f, 50f, 262f, -66f, 54f,
+            128f, -66f, 38f, 108f, 8f, 34f, 52f, 8f, 26f,
+            52f, -98f, 24f, 0f, -98f, 24f
+        ),
+        shores = floatArrayOf(
+            -1f, 0f, 60f, 9f, 17f, -1f, 60f, 260f, 8f, 17f, -1f, 260f, 420f, 9f, 17f, -1f, 420f, 600f, 8f, 18f, -1f, 600f, 2000f, 9f, 17f,
+            1f, 0f, 90f, 9f, 17f, 1f, 90f, 300f, 8f, 21f, 1f, 300f, 460f, 9f, 18f, 1f, 460f, 640f, 8f, 21f, 1f, 640f, 2000f, 9f, 18f
+        ),
+        islands = floatArrayOf(),
+        laps = 2, look = BoatLook.ICE
+    )
+
+    val ALL = listOf(LAGOON, CANYON, ICE)
 }
