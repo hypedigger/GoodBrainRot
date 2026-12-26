@@ -113,6 +113,13 @@ internal fun HandsLife(play: HandsPlay, on: Boolean, onBroken: () -> Unit) {
     // (personne ne touche l'écran : il doit rester allumé)
     val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(on) { view.keepScreenOn = on; onDispose { view.keepScreenOn = false } }
+    // (Android garde une vignette du dernier écran pour les « applis récentes » : pas de photo de l'enfant là non plus)
+    DisposableEffect(on) { if (on) context.findActivity()?.let { noThumbnail(it, true) }; onDispose { if (on) context.findActivity()?.let { noThumbnail(it, false) } } }
+}
+
+private fun noThumbnail(a: android.app.Activity, on: Boolean) {
+    if (android.os.Build.VERSION.SDK_INT >= 33) a.setRecentsScreenshotEnabled(!on)
+    else if (on) a.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else a.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
 }
 
 /** La permission : une phrase pour les parents, puis la question du téléphone. [onDone] : vrai si la caméra peut servir. */
