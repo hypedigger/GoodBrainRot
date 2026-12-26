@@ -46,6 +46,9 @@ internal class RunShot {
     /** Des exemplaires rangés d'avance (le décor d'un tronçon). */
     fun lay(k: IntArray, a: FloatArray, n: Int) { val m = min(n, MAX - ni); if (m <= 0) return; System.arraycopy(k, 0, kind, ni, m); System.arraycopy(a, 0, inst, ni * INST, m * INST); ni += m }
 
+    /** Pareil, sauf ce que [skip] (modèle, x, z) écarte. */
+    inline fun lay(k: IntArray, a: FloatArray, n: Int, skip: (Int, Float, Float) -> Boolean) { for (i in 0 until n) { if (ni >= MAX) return; val o = i * INST; if (skip(k[i], a[o], a[o + 2])) continue; kind[ni] = k[i]; System.arraycopy(a, o, inst, ni * INST, INST); ni++ } }
+
     /** Lampes : place, portée, couleur. */
     val lamp = FloatArray(RunShaders.LAMPS * 7); var nl = 0
     fun light(x: Float, y: Float, z: Float, r: Float, cr: Float, cg: Float, cb: Float) { if (nl >= RunShaders.LAMPS) return; val o = nl++ * 7; lamp[o] = x; lamp[o + 1] = y; lamp[o + 2] = z; lamp[o + 3] = r; lamp[o + 4] = cr; lamp[o + 5] = cg; lamp[o + 6] = cb }
