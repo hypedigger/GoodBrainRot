@@ -138,7 +138,7 @@ private fun ModeSwitch(race: Boolean, onMode: (Boolean) -> Unit, emblem: DrawSco
         for (m in listOf(false, true)) {
             val on = m == race; val name = stringResource(if (m) R.string.ball_mode_race else R.string.ball_mode_calm); val k by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "mode")
             Row(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(if (big) 23.dp else 17.dp)).background(Color(0xFFFFFBEC).copy(alpha = k.coerceIn(0f, 1f)))
+                Modifier.weight(if (m) 1f else 1.22f).fillMaxHeight().clip(RoundedCornerShape(if (big) 23.dp else 17.dp)).background(Color(0xFFFFFBEC).copy(alpha = k.coerceIn(0f, 1f)))
                     .selectable(on, remember { MutableInteractionSource() }, null, role = Role.RadioButton) { if (!on) { Haptics.tap(context); SoundEngine.playVvUiToggle(); onMode(m) } }.padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
             ) {

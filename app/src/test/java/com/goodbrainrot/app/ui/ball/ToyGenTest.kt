@@ -114,7 +114,7 @@ class ToyGenTest {
     /** Les plans vus d'en haut, dans build/towns : on les regarde côte à côte. */
     @Test fun maps() {
         val dir = File("build/towns").apply { mkdirs() }
-        for (g in 0..1) for (t in 0..2) for (seed in 1..6) { val w: ToyPlan = if (g == 0) BallTown.of(t, seed * 977) else HoleTown.of(t, seed * 977); draw(w, File(dir, "${if (g == 0) "ball" else "hole"}_${t}_$seed.ppm")) }
+        for (g in 0..1) for (t in 0..2) for (seed in 1..2) { val w: ToyPlan = if (g == 0) BallTown.of(t, seed * 977) else HoleTown.of(t, seed * 977); draw(w, File(dir, "${if (g == 0) "ball" else "hole"}_${t}_$seed.ppm")) }
     }
     private fun draw(w: ToyPlan, f: File) {
         val m = 520; val half = w.radius + 4f; val px = ByteArray(m * m * 3); val o = w.objects(); val c = 2f * half / m

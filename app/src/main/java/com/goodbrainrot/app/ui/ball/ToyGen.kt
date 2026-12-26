@@ -100,7 +100,7 @@ internal class Placer(val town: ToyPlan) {
     fun force(id: String, x: Float, z: Float, yaw: Float = f() * TWO_PI, s: Float = 1f): Int { val k = town.book[id]; return add(k, x, z, yaw, s, tint(k)) }
     private fun add(k: BallKind, x: Float, z: Float, yaw: Float, s: Float, tint: Int): Int {
         val i = o.add(k, x, z, yaw, s, tint); if (i < 0 || k.deco) return i
-        seen[k.index]++; if (max(k.hx, k.hz) * s > WIDE) wide.add(i) else { val c = cell(z) * GRID + cell(x); next[i] = head[c]; head[c] = i }
+        seen[k.index]++; if (max(k.hx, k.hz) * s * (if (long(k)) 1.42f else 1f) > WIDE) wide.add(i) else { val c = cell(z) * GRID + cell(x); next[i] = head[c]; head[c] = i }
         return i
     }
 

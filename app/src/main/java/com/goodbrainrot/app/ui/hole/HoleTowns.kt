@@ -98,7 +98,7 @@ internal class CastleTown(seed: Int) : HoleTown(
         rare(0, "piano balloons penguin", 7f, 13f, ok = land)
         along("lamp", 18, 0.8f, 6f, 0.8f); sow(28, "roundtree tree roundtree fir", 0f, 0f, 12f, 44f, 0.05f, 0.8f, 1.1f, lawn); sow(12, "car motorbike car police", 0f, 0f, 9f, 43f, 0.2f)
         sow(66, "barrel crate bench bush barrel crate mailbox hydrant bicycle clown firefighter bush", 0f, 0f, 8f, 43f, 0.15f); sow(46, "football hen cat flowerpot dog lantern cone gift", 0f, 0f, 8f, 43f, 0.15f, 1f, 1.35f)
-        atLeast("cat", 8); atLeast("sheep", 10); atLeast("horse", 8); atLeast("barrel", 12); atLeast("apple", 8); atLeast("roundtree", 14, 0.9f, lawn); houses(4, "shop", 0.9f, 0.92f, 2)
+        atLeast("fountain", 4, 0.85f, lawn); atLeast("cat", 8); atLeast("sheep", 10); atLeast("horse", 8); atLeast("barrel", 12); atLeast("apple", 8); atLeast("roundtree", 14, 0.9f, lawn); houses(4, "shop", 0.9f, 0.92f, 2)
     }
 }
 
