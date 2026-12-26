@@ -2,10 +2,15 @@ package com.goodbrainrot.app.ui.marble
 
 import android.os.SystemClock
 import com.goodbrainrot.app.audio.Sfx
+import com.goodbrainrot.app.audio.SfxVoices
 import com.goodbrainrot.app.audio.SoundEngine
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
 import kotlin.random.Random
+
+/** La banque de sons du jeu ([MarbleMix], sfx_ma_*.ogg) à la place des sons empruntés aux autres jeux. */
+internal const val MARBLE_SOUNDS_NEW = true
 
 /**
  * Les sons de la machine à billes. Chaque choc a le son de sa matière, plus fort quand la bille arrive vite ; cloches et lames
@@ -19,9 +24,24 @@ internal object MarbleSound {
     private fun run(block: () -> Unit) { try { pool.execute { try { block() } catch (_: Exception) {} } } catch (_: Exception) {} }
     private fun gap(key: String, ms: Long): Boolean { val now = SystemClock.uptimeMillis(); if (now - (last[key] ?: 0L) < ms) return false; last[key] = now; return true }
     private fun one(base: String, vol: Float, rate: Float, n: Int = 3) { Sfx.playEx("${base}_${1 + Random.nextInt(n)}", vol.coerceIn(0f, 1f), (rate * (0.97f + 0.06f * Random.nextFloat())).coerceIn(0.5f, 2f), 1) }
-    fun prepare() { Sfx.prefer("rl_wood", "rl_metal", "rl_glass", "rl_bounce", "gz_tick", "gz_bamboo", "gz_swish", ROLL); run { SoundEngine.warmJingles() } }
 
-    fun event(e: Event, p: Part?) = run {
+    // ---- la nouvelle banque
+    private val mix by lazy { MarbleMix(SfxVoices) }
+    private val ear = MarbleEar(); private val heard = MarbleEar(); private val queued = AtomicBoolean()
+    /** Nouvelle banque : [now] se dit avec l'heure du jeu, l'ancienne se joue comme avant. */
+    private inline fun either(crossinline now: MarbleMix.(Long) -> Unit, crossinline old: () -> Unit) { if (MARBLE_SOUNDS_NEW) { val t = SystemClock.uptimeMillis(); run { mix.now(t) } } else run { old() } }
+    /** Chaque image (null : rien ne roule) ; une seule à la fois en attente. */
+    fun frame(sim: MarbleSim?) {
+        if (!MARBLE_SOUNDS_NEW || !queued.compareAndSet(false, true)) return
+        val t = SystemClock.uptimeMillis(); if (sim == null) ear.clear() else ear.read(sim)
+        synchronized(heard) { heard.copyFrom(ear) }; run { queued.set(false); synchronized(heard) { mix.frame(t, heard) } }
+    }
+    /** Plus rien ne roule : fin de course, pause, sortie. */
+    fun quiet() { if (MARBLE_SOUNDS_NEW) run { mix.quiet() } else roll(null, 0f) }
+
+    fun prepare() { if (MARBLE_SOUNDS_NEW) Sfx.prefer(MarbleMix.PREFIX) else Sfx.prefer("rl_wood", "rl_metal", "rl_glass", "rl_bounce", "gz_tick", "gz_bamboo", "gz_swish", ROLL); if (!MARBLE_SOUNDS_NEW) run { SoundEngine.warmJingles() } }
+
+    fun event(e: Event, p: Part?) = either({ event(it, e, p) }) {
         val f = min(1f, e.force / 9f)
         when (e.ev) {
             Ev.NOTE -> if (e.a in 0..7) { if (p == Part.BELL) SoundEngine.playXylo(SCALE[e.a] * 2.0, 950, 0.34f) else SoundEngine.playXylo(SCALE[e.a], 520, 0.30f + 0.18f * f) }
@@ -41,20 +61,20 @@ internal object MarbleSound {
         }
     }
     /** Le roulement de la bille suivie : sa matière et sa vitesse (0 : silence). */
-    fun roll(stuff: Stuff?, speed: Float) = run {
+    fun roll(stuff: Stuff?, speed: Float) = if (MARBLE_SOUNDS_NEW) Unit else run {
         val key = when (stuff) { null -> ""; Stuff.METAL -> "${ROLL}_metal"; Stuff.GLASS -> "${ROLL}_glass"; else -> "${ROLL}_wood" }
         if (key != rolling) { Sfx.stopStream(stream); stream = 0; rolling = key; if (key.isNotEmpty() && Sfx.has(key)) stream = Sfx.loop(key, 0f, 1f) }
         if (stream != 0) { Sfx.setStreamRate(stream, 0.7f + 0.09f * min(10f, speed)); Sfx.setStreamVolume(stream, 0.05f + 0.045f * min(10f, speed)) }
     }
-    fun pick() = run { Sfx.playEx("gz_bamboo", 0.35f, 1.35f, 1) }
-    fun snap() = run { if (gap("snap", 90)) { Sfx.playEx("gz_tick", 0.55f, 1.35f, 0) } }
-    fun drop(joined: Boolean) = run { one("rl_wood", 0.65f, if (joined) 1.2f else 1f); if (joined) SoundEngine.playXylo(1046.5, 200, 0.18f) }
-    fun gone() = run { Sfx.playEx("gz_swish", 0.4f, 1.2f, 0) }
-    fun turn() = run { Sfx.playEx("gz_bamboo_2", 0.5f, 1.15f, 1) }
+    fun pick() = either({ pick(it) }) { Sfx.playEx("gz_bamboo", 0.35f, 1.35f, 1) }
+    fun snap() = either({ snap(it) }) { if (gap("snap", 90)) { Sfx.playEx("gz_tick", 0.55f, 1.35f, 0) } }
+    fun drop(joined: Boolean) = either({ drop(it, joined) }) { one("rl_wood", 0.65f, if (joined) 1.2f else 1f); if (joined) SoundEngine.playXylo(1046.5, 200, 0.18f) }
+    fun gone() = either({ gone(it) }) { Sfx.playEx("gz_swish", 0.4f, 1.2f, 0) }
+    fun turn() = either({ turn(it) }) { Sfx.playEx("gz_bamboo_2", 0.5f, 1.15f, 1) }
     /** La cloche dit sa nouvelle note. */
-    fun dial(p: Part?, a: Int) = run { if (p == Part.BELL) SoundEngine.playXylo(SCALE[a.coerceIn(0, 7)] * 2.0, 800, 0.32f) else if (p == Part.BAR) SoundEngine.playXylo(SCALE[a.coerceIn(0, 7)], 500, 0.4f) else Sfx.playEx("gz_bamboo_3", 0.5f, 1.1f, 1) }
-    fun undo() = run { if (gap("undo", 45)) SoundEngine.playUndo() }
-    fun ui() = run { SoundEngine.playUi() }
-    fun good() = run { SoundEngine.playChime() }
-    fun win() = run { SoundEngine.playVictory() }
+    fun dial(p: Part?, a: Int) = either({ dial(it, p, a) }) { if (p == Part.BELL) SoundEngine.playXylo(SCALE[a.coerceIn(0, 7)] * 2.0, 800, 0.32f) else if (p == Part.BAR) SoundEngine.playXylo(SCALE[a.coerceIn(0, 7)], 500, 0.4f) else Sfx.playEx("gz_bamboo_3", 0.5f, 1.1f, 1) }
+    fun undo() = either({ undo(it) }) { if (gap("undo", 45)) SoundEngine.playUndo() }
+    fun ui() = either({ ui(it) }) { SoundEngine.playUi() }
+    fun good() = either({ good(it) }) { SoundEngine.playChime() }
+    fun win() = either({ win(it) }) { SoundEngine.playVictory() }
 }
