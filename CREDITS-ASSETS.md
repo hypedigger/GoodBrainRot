@@ -829,24 +829,42 @@ committed are byte-identical (SHA-1) to the Wikimedia Commons originals named he
 | `sounds/bear.ogg` | [Polar bear sound effect.wav](https://commons.wikimedia.org/wiki/File%3APolar_bear_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/bee.ogg` | [Bee buzzing sound (animal noises).opus](https://commons.wikimedia.org/wiki/File%3ABee_buzzing_sound_%28animal_noises%29.opus) | Free Sounds Library User Spanac | CC BY 3.0 |
 | `sounds/bird.ogg` | [Turdus merula male song at dawn(20s).ogg](https://commons.wikimedia.org/wiki/File%3ATurdus_merula_male_song_at_dawn%2820s%29.ogg) | FoeNyx | CC BY-SA 3.0 |
+| `sounds/bison.ogg` | [Buffalo and bison sound effect.wav](https://commons.wikimedia.org/wiki/File:Buffalo_and_bison_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/cat.ogg` | [Meow.ogg](https://commons.wikimedia.org/wiki/File%3AMeow.ogg) | Dcrosby (English Wikipedia) | CC BY-SA 3.0 |
+| `sounds/chimpanzee.ogg` | [Pant-hoot call made by a male chimpanzee.ogg](https://commons.wikimedia.org/wiki/File:Pant-hoot_call_made_by_a_male_chimpanzee.ogg) | Pawel Fedurek et al. | CC BY 4.0 |
+| `sounds/crane_bird.ogg` | [Grus grus.ogg](https://commons.wikimedia.org/wiki/File:Grus_grus.ogg) | Волков Владислав Петрович | CC0 |
 | `sounds/cricket_insect.ogg` | [Cricket Gryllus bimaculatus Chirps.oga](https://commons.wikimedia.org/wiki/File%3ACricket_Gryllus_bimaculatus_Chirps.oga) | Rickjpelleg | CC BY-SA 4.0 |
 | `sounds/crow.ogg` | [Corvus corone - Carrion Crow XC511982.mp3](https://commons.wikimedia.org/wiki/File%3ACorvus_corone_-_Carrion_Crow_XC511982.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
 | `sounds/dog.ogg` | [Barking of a dog 2.ogg](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg) | Amada44 | CC BY-SA 3.0 |
 | `sounds/donkey.ogg` | [157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav](https://commons.wikimedia.org/wiki/File%3A157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav) | felix-blume | CC0 |
 | `sounds/duck.ogg` | [Anas platyrhynchos - Mallard XC62258.mp3](https://commons.wikimedia.org/wiki/File%3AAnas_platyrhynchos_-_Mallard_XC62258.mp3) | Jonathon Jongsma | CC BY-SA 3.0 |
+| `sounds/eagle.ogg` | [Crested Serpent Eagle from Dhoni.ogg](https://commons.wikimedia.org/wiki/File:Crested_Serpent_Eagle_from_Dhoni.ogg) | Raghu.kuttan | Public domain |
 | `sounds/elephant.ogg` | [Elephant voice - trumpeting.ogg](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | தகவலுழவன் | CC0 |
+| `sounds/falcon.ogg` | [New Zealand falcon song-12.mp3](https://commons.wikimedia.org/wiki/File:New_Zealand_falcon_song-12.mp3) | Department of Conservation | CC BY 4.0 |
 | `sounds/frog.ogg` | [Single Frog Croak.oga](https://commons.wikimedia.org/wiki/File%3ASingle_Frog_Croak.oga) | MichaeltheFox8621 | CC BY-SA 4.0 |
 | `sounds/goose.ogg` | [Anser albifrons - Greater White-fronted Goose - XC96532.ogg](https://commons.wikimedia.org/wiki/File%3AAnser_albifrons_-_Greater_White-fronted_Goose_-_XC96532.ogg) | Jonathon Jongsma | CC BY-SA 3.0 |
+| `sounds/guinea_pig.ogg` | [Guinea Pig Feeding Wheek.ogg](https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg) | Wikimedia Commons uploader | Public domain |
+| `sounds/hippopotamus.ogg` | [Hippopotamus sound effect.wav](https://commons.wikimedia.org/wiki/File:Hippopotamus_sound_effect.wav) | Zagzav12 | CC0 |
+| `sounds/hyena.ogg` | [Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S4.oga](https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S4.oga) and parts S6 to S8 | Mathevon N, Koralek A, Weldele M, Glickman S, Theunissen F | CC BY 2.0 |
 | `sounds/lion.ogg` | [Lion sound effect.wav](https://commons.wikimedia.org/wiki/File%3ALion_sound_effect.wav) | Zagzav12 | CC0 |
+| `sounds/magpie.ogg` | [Pica pica-2015.6.11-part 10.flac](https://commons.wikimedia.org/wiki/File:Pica_pica-2015.6.11-part_10.flac) | Spyros Papanastasiou | CC0 |
 | `sounds/monkey.ogg` | [Mantled Howler Monkey (Alouatta palliata) (W ALOUATTA PALLIATA R1 C2).ogg](https://commons.wikimedia.org/wiki/File%3AMantled_Howler_Monkey_%28Alouatta_palliata%29_%28W_ALOUATTA_PALLIATA_R1_C2%29.ogg) | Richard Ranft / The British Library Board | CC BY 4.0 |
+| `sounds/orca.ogg` | [Killer whale.ogg](https://commons.wikimedia.org/wiki/File:Killer_whale.ogg) | not stated (public domain) | Public domain |
 | `sounds/owl.ogg` | [Strix aluco - Tawny Owl XC500920.mp3](https://commons.wikimedia.org/wiki/File%3AStrix_aluco_-_Tawny_Owl_XC500920.mp3) | Alvaro Ortiz Troncoso | CC BY-SA 4.0 |
+| `sounds/parrot.ogg` | [Talking Parrot (Psittacula krameri).ogg](https://commons.wikimedia.org/wiki/File:Talking_Parrot_%28Psittacula_krameri%29.ogg) | Amada44 | CC BY 3.0 |
 | `sounds/peacock.ogg` | [Pavo cristatus (call).ogg](https://commons.wikimedia.org/wiki/File%3APavo_cristatus_%28call%29.ogg) | Ke4roh | Public domain |
+| `sounds/penguin.ogg` | [Little Penguin (Eudyptula minor).ogg](https://commons.wikimedia.org/wiki/File:Little_Penguin_%28Eudyptula_minor%29.ogg) | Benchill | CC BY 3.0 |
 | `sounds/pig.ogg` | [Pig grunt - Erdie.ogg](https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg) | erdie | CC BY 3.0 |
 | `sounds/pigeon.ogg` | [Columba livia - Rock Dove XC541143.mp3](https://commons.wikimedia.org/wiki/File%3AColumba_livia_-_Rock_Dove_XC541143.mp3) | Marie-Lan Taÿ Pamart | CC BY-SA 4.0 |
+| `sounds/raccoon.ogg` | [Baby Raccoon Chatter 2.flac](https://commons.wikimedia.org/wiki/File:Baby_Raccoon_Chatter_2.flac) | jnargus | CC BY 3.0 |
+| `sounds/rattlesnake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg) | U.S. Fish and Wildlife Service | Public domain |
 | `sounds/seagull.ogg` | [Larus argentatus - European Herring Gull XC436943.mp3](https://commons.wikimedia.org/wiki/File%3ALarus_argentatus_-_European_Herring_Gull_XC436943.mp3) | Joost van Bruggen | CC BY-SA 4.0 |
 | `sounds/snake.ogg` | [Rattlesnake.ogg](https://commons.wikimedia.org/wiki/File%3ARattlesnake.ogg) | U.S. Fish and Wildlife Service | Public domain |
+| `sounds/swan.ogg` | [Black Swan call (Cygnus atratus).ogg](https://commons.wikimedia.org/wiki/File:Black_Swan_call_%28Cygnus_atratus%29.ogg) | Marc Anderson | CC BY 4.0 |
+| `sounds/tiger.ogg` | [439280 schots angry-tiger.wav](https://commons.wikimedia.org/wiki/File:439280_schots_angry-tiger.wav) | schots | CC0 |
+| `sounds/toad.ogg` | [Erdkröte Paarungsruf.OGG](https://commons.wikimedia.org/wiki/File:Erdkr%C3%B6te_Paarungsruf.OGG) | Rabe19 | Public domain |
 | `sounds/turkey_bird.ogg` | [Gobbler.ogg](https://commons.wikimedia.org/wiki/File%3AGobbler.ogg) | bod | Public domain |
+| `sounds/walrus.ogg` | [Walrus sound effect.wav](https://commons.wikimedia.org/wiki/File:Walrus_sound_effect.wav) | Zagzav12 | CC0 |
 | `sounds/whale.ogg` | [Humpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga](https://commons.wikimedia.org/wiki/File%3AHumpback-Whale-Song-and-Foraging-Behavior-on-an-Antarctic-Feeding-Ground-pone.0051214.s001.oga) | Stimpert A, Peavey L, Friedlaender A, Nowacek D | CC BY 2.5 |
 | `sounds/wolf.ogg` | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | U.S. Fish and Wildlife Service | Public domain |
 
