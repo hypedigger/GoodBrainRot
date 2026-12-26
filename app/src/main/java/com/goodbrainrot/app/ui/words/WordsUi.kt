@@ -142,7 +142,7 @@ private fun DrawScope.bowl() { val w = size.width; val h = size.height; drawArc(
     val dens = LocalDensity.current; val u = l.u; val left = l.l + 12f * l.d; val right = l.hero.cx - l.hero.h * 0.36f; val w = (right - left).coerceAtLeast(110f * l.d); val y = l.hero.y + l.hero.h * (if (l.wide) 0.16f else 0.10f)
     val pop = remember { Animatable(1f) }; LaunchedEffect(hud.wish) { pop.snapTo(0.6f); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 320f)) }
     Column(with(dens) { Modifier.offset(left.toDp(), y.toDp()).width(w.toDp()) }.graphicsLayer { scaleX = pop.value; scaleY = pop.value }.shadow(5.dp, Speech(9f * l.d), clip = false).background(Cream, Speech(9f * l.d)).padding(start = 10.dp, end = 19.dp, top = 5.dp, bottom = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        QuizText(stringResource(R.string.words_wish), maxSp = 13f * u, minSp = 8f, weight = FontWeight.Bold, color = Sub)
+        QuizText(stringResource(R.string.words_wish), maxSp = 13f * u, minSp = 8f, maxLines = if (w < 150f * u * l.d) 2 else 1, weight = FontWeight.Bold, color = Sub)
         QuizText(hud.wish.uppercase(), maxSp = 25f * u, minSp = 11f)
     }
 }
