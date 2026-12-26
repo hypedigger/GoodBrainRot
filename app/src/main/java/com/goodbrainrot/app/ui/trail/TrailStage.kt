@@ -54,7 +54,10 @@ internal class Misses(private val st: TrailStage) {
 
 /** L'affaire en cours : ses endroits l'un après l'autre, l'œil, le doigt, et ce qu'il faut dire. */
 internal class TrailStage(val plan: Plan, start: Int = 0) : Filmed {
-    override val shot = Shot(); @Volatile override var aspect = 1f; @Volatile var dp = 1f / 400f; @Volatile override var top = 0f; @Volatile override var bottom = 0f; override val label get() = "${plan.case} $at" + (if (next < 0 && !over) place.next()?.let { " -> ${it.x} ${it.y} ${it.x2} ${it.y2} ${it.secs}" } ?: "" else ""); var time = 0f; private set
+    override val shot = Shot(); @Volatile override var aspect = 1f; @Volatile var dp = 1f / 400f; @Volatile override var top = 0f; @Volatile override var bottom = 0f
+    /** Ce que les boutons du téléphone couché prennent à gauche et à droite : la scène se cadre entre les deux. */
+    @Volatile var left = 0f; @Volatile var right = 0f
+    override val label get() = "${plan.case} $at" + (if (next < 0 && !over) place.next()?.let { " -> ${it.x} ${it.y} ${it.x2} ${it.y2} ${it.secs}" } ?: "" else ""); var time = 0f; private set
     val tall get() = aspect < 1f
     /** L'œil plonge : le fond du décor sort du cadre, une haie le remplace. */
     var steep = false; private set
@@ -111,8 +114,8 @@ internal class TrailStage(val plan: Plan, start: Int = 0) : Filmed {
     fun unit(x: Float, y: Float, z: Float): Float { project(x, y, z); return dp * 2f * aspect * tan(shot.fov * PIF / 360f) * o[2] }
 
     private fun aim(l: Look) {
-        val s = shot; steep = l.pitch > 28f; val t = tan(l.fov * PIF / 360f); val a = l.pitch * PIF / 180f; val d = max(l.halfW / (aspect * t), l.halfH / (t * (1f - top - bottom))); val lift = (top - bottom) * d * t; val sway = 0.010f * sn(time * 0.31f)
-        s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = l.x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free
+        val s = shot; steep = l.pitch > 28f; val t = tan(l.fov * PIF / 360f); val a = l.pitch * PIF / 180f; val d = max(l.halfW / (aspect * t * (1f - left - right)), l.halfH / (t * (1f - top - bottom))); val lift = (top - bottom) * d * t; val x = l.x + (right - left) * d * t * aspect; val sway = 0.010f * sn(time * 0.31f)
+        s.fov = l.fov; s.look[0] = x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free
         lens()
     }
     /** La même vue que le moteur, calculée ici : elle sert à viser. */

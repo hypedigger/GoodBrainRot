@@ -18,11 +18,11 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
     private val seen = FloatArray(TrailMaker.SPOTS) { -1f }; private val lk = FloatArray(16); private val who = (st.plan.seed % 3 + 3).toInt()
     private class At(val x: Float, val y: Float, val z: Float, val k: Float, val yaw: Float)
     private val tallAt = arrayOf(At(-1.55f, 0f, 2.35f, 1.05f, 0.2f), At(1.55f, 0f, 2.75f, 1.0f, -0.2f), At(-1.42f, 0f, -1.95f, 1.0f, 0.15f), At(1.30f, 0f, -1.85f, 1.0f, 0f), At(-0.02f, 0f, -3.25f, 1.1f, 0f), At(0.0f, 0f, 3.22f, 1.0f, 0f))
-    private val wideAt = arrayOf(At(-1.92f, 0f, 1.40f, 0.92f, 0.2f), At(1.92f, 0f, 1.40f, 0.92f, -0.2f), At(-2.15f, 0f, -2.30f, 0.95f, 0.2f), At(2.15f, 0f, -2.10f, 0.95f, 0f), At(-3.40f, 0f, 0.55f, 0.95f, 0.2f), At(3.40f, 0f, 0.55f, 0.95f, -0.2f))
+    private val wideAt = arrayOf(At(-1.94f, 0f, 1.39f, 0.92f, 0.2f), At(1.75f, 0f, 1.37f, 0.92f, -0.2f), At(-2.19f, 0f, -2.28f, 0.95f, 0.2f), At(2.16f, 0f, -2.11f, 0.95f, 0f), At(-3.07f, 0f, 0.32f, 0.95f, 0.2f), At(3.18f, 0f, 0.54f, 0.95f, -0.2f))
     private fun at(i: Int) = (if (st.tall) tallAt else wideAt)[i]
     private val lockZ get() = TrailProps.CHEST_D / 2 + 0.42f; private val lockY = 0.80f; private val lockK get() = if (n > 2) 0.96f else 1.16f
     private fun wx(i: Int) = (i - (n - 1) / 2f) * TrailProps.PITCH * lockK
-    override fun look(tall: Boolean) = if (tall) Look(0f, 0.75f, 0.35f, 35f, 2.32f, 2.95f, 34f, 3.2f) else Look(0f, 0.95f, 0.2f, 21f, 4.60f, 1.76f, 32f, 3.0f)
+    override fun look(tall: Boolean) = if (tall) Look(0f, 0.75f, 0.35f, 35f, 2.32f, 2.95f, 34f, 3.2f) else Look(0f, 0.95f, 0.2f, 21f, 4.24f, 1.76f, 32f, 3.0f)
     override fun enter() { st.say(Line.CHEST) }
     private fun shown(i: Int) = p.spots.indexOf(i)
     override fun down(x: Float, y: Float): Boolean {
@@ -37,8 +37,14 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
     override fun next(): Gesture? { if (won >= 0f) return null; val b = p.spots.firstOrNull { seen[it] < 0f }; if (b != null) return st.tap(at(b).x, 0.35f, at(b).z); val i = (0 until n).firstOrNull { !right(it) } ?: return null; return st.tap(wx(i), lockY, lockZ + 0.3f) }
     private fun box(x: Float, y: Float, z: Float, w: Float, h: Float): FloatArray { val a = st.tap(x - w, y + h, z); val b = st.tap(x + w, y - h, z); return floatArrayOf(a.x, a.y, b.x, b.y) }
     /** La place à l'écran de l'étiquette cachée en [i], et celle du cadenas : gauche, haut, droite, bas. */
-    fun card(i: Int): FloatArray { val a = at(i); return box(cardX(a), Hides.all[i].outY * a.k + 0.14f, a.z + 0.50f, TAG_W, TAG_H) }
+    fun card(i: Int): FloatArray { val a = at(i); return box(cardX(a), cardY(i), cardZ(i), TAG_W, TAG_H) }
     fun lockBox(): FloatArray = box(0f, lockY, lockZ, (n * TrailProps.PITCH / 2 + 0.05f) * lockK, TrailProps.LOCK_H / 2 * lockK)
+    /** L'étiquette du nichoir passe devant sa porte ouverte. */
+    private fun cardZ(i: Int) = at(i).z + (if (i == 2) 1.10f else 0.50f)
+    /** Debout, celles du nichoir et de l'arrosoir montent plus haut que le coffre, qui les cacherait. */
+    private fun cardY(i: Int) = Hides.all[i].outY * at(i).k + (if (!st.tall) 0.14f else if (i == 3) 1.29f else if (i == 2) 0.44f else 0.14f)
+    /** Le coffre et son couvercle, vus de l'écran. */
+    fun chestBox(): FloatArray { val a = st.tap(-1.27f, 1.80f, -0.45f); val b = st.tap(1.27f, 0f, 0.68f); return floatArrayOf(a.x, a.y, b.x, b.y) }
     private fun cardX(a: At) = if (st.tall) a.x.coerceIn(-1.20f, 1.20f) else a.x
     private fun digit(t: Float): Int = ((t.roundToInt() % count) + count) % count
     private fun right(i: Int) = digit(goal[i]) == p.digits[i]
@@ -68,7 +74,7 @@ internal class LockPlace(st: TrailStage, i: Int) : Mech<Puzzle.Padlock>(st, i) {
         // la charnière : on tourne autour de (px, py, pz)
         val tl = h.tilt * o + nud; val lid = h.lid; if (h.turn != 0f && h.tilt == 0f) st.on(m, lid, h.px, h.py, h.pz, 1f, h.turn * o) else st.on(m, lid, h.px, h.py + h.rise * o, h.pz, 1f, h.turn * o, tl)
         if (t < 0f) return; val up = TrailStage.back((t - 0.12f) / 0.6f)
-        if (stay) { val w = 1.08f * up; val y = h.outY * a.k + 0.14f; M4.set(m, cardX(a), y, a.z + 0.50f, w.coerceAtLeast(0.01f), 0f, if (st.tall) -0.50f else -0.30f, 0.04f * sn(st.time * 1.3f + i)); st.on(m, Hides.tag, 0f, 0f, 0f); st.on(m, TrailProps.shapes.getValue(p.shapes[k]), -0.28f, 0f, 0.04f, 0.36f, tint = COL[p.shapes[k].ordinal], cast = 0f); val g = if (misses[k].glow && won < 0f) 0.35f + 0.3f * sn(st.time * 4f) else 0f; st.sign(m, "${p.digits[k]}", 0.28f, 0f, 0.045f, 0.56f, 0x26304A, g); if (g > 0f) s.lamp(2, a.x, y + 0.5f, a.z + 1f, 1.4f, 3f * g, 2f * g, 0.9f * g) }
+        if (stay) { val w = 1.08f * up; val y = cardY(i); M4.set(m, cardX(a), y, cardZ(i), w.coerceAtLeast(0.01f), 0f, if (st.tall) -0.50f else -0.30f, 0.04f * sn(st.time * 1.3f + i)); st.on(m, Hides.tag, 0f, 0f, 0f); st.on(m, TrailProps.shapes.getValue(p.shapes[k]), -0.28f, 0f, 0.04f, 0.36f, tint = COL[p.shapes[k].ordinal], cast = 0f); val g = if (misses[k].glow && won < 0f) 0.35f + 0.3f * sn(st.time * 4f) else 0f; st.sign(m, "${p.digits[k]}", 0.28f, 0f, 0.045f, 0.56f, 0x26304A, g); if (g > 0f) s.lamp(2, a.x, y + 0.5f, a.z + 1f, 1.4f, 3f * g, 2f * g, 0.9f * g) }
         else { val e = up * ss(2.4f, 1.9f, t); st.put(Hides.guests[(i + who) % 3], a.x, (h.outY - 0.20f) * e + 0.05f * abs(sn(t * 7f)), a.z + 0.05f + 0.12f * e, (1.15f * e).coerceAtLeast(0.01f), 0.2f, 0f, 0.10f * sn(t * 5f)) }
     }
     private companion object { const val TAG_W = 0.58f * 1.08f; const val TAG_H = 0.36f * 1.08f; const val STEP = (PI / 2.7).toFloat(); val COL = intArrayOf(0xB8402F, 0x2F6C9E, 0x4C8A4A) }

@@ -8,10 +8,10 @@ import org.junit.Test
 /** L'affaire jouée d'un bout à l'autre par un doigt de test, sur les six formes d'écran ; et ce qu'on doit voir se voit. */
 class TrailPlayTest {
     /** Rapport, largeur en dp, marge du haut et du bas (en part de la hauteur). */
-    private class Form(val name: String, val aspect: Float, val wide: Float, val top: Float, val bottom: Float)
+    private class Form(val name: String, val aspect: Float, val wide: Float, val top: Float, val bottom: Float, val left: Float = 0f, val right: Float = 0f)
     private val forms = listOf(Form("téléphone", 1080f / 2340, 384f, 0.104f, 0.053f), Form("petit téléphone", 0.5625f, 360f, 0.134f, 0.106f), Form("tablette", 0.625f, 800f, 0.068f, 0.04f),
-        Form("téléphone couché", 2340f / 1080, 832f, 0.083f, 0.063f), Form("petit téléphone couché", 1.7778f, 640f, 0.09f, 0f), Form("tablette couchée", 1.6f, 1280f, 0.04f, 0.06f))
-    private fun stage(f: Form, seed: Long, level: Int, lang: String = "fr", at: Int = 0, case: Case = Case.BELL) = TrailStage(TrailMaker.make(seed, case, lang, level), at).also { it.aspect = f.aspect; it.dp = 1f / f.wide; it.top = f.top; it.bottom = f.bottom }
+        Form("téléphone couché", 2340f / 1080, 832f, 0.083f, 0.063f), Form("petit téléphone couché", 1.7778f, 640f, 0.09f, 0f, 0f, 0.075f), Form("tablette couchée", 1.6f, 1280f, 0.04f, 0.06f))
+    private fun stage(f: Form, seed: Long, level: Int, lang: String = "fr", at: Int = 0, case: Case = Case.BELL) = TrailStage(TrailMaker.make(seed, case, lang, level), at).also { it.aspect = f.aspect; it.dp = 1f / f.wide; it.top = f.top; it.bottom = f.bottom; it.left = f.left; it.right = f.right }
     private val said = ArrayList<Line>()
     private fun TrailStage.run(secs: Float) { var t = 0f; while (t < secs) { update(1 / 60f); t += 1 / 60f; while (true) said += takeLine() ?: break } }
     private fun TrailStage.touch(g: Gesture) { down(g.x, g.y); update(1 / 60f); val n = (g.secs * 60).toInt().coerceAtLeast(2); if (g.x != g.x2 || g.y != g.y2) for (k in 1..n) { move(g.x + (g.x2 - g.x) * k / n, g.y + (g.y2 - g.y) * k / n); run(1 / 60f) }; up(); run(0.05f) }
@@ -23,7 +23,7 @@ class TrailPlayTest {
         return o + listOf(Line.WHY, Line.SOLVED) }
     /** Joue jusqu'au bout ; chaque geste doit tomber dans l'écran. */
     private fun finish(st: TrailStage, where: String, f: Form) { var t = 0f
-        while (!st.over && t < 260f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in 0.02f..0.98f && (st.place !is CodePlace || g.x in 0.06f..0.94f) && g.y in f.top..1f - f.bottom + 0.02f && g.x2 in 0f..1f && g.y2 in 0f..1f); st.touch(g) }; st.run(0.5f); t += 0.6f }
+        while (!st.over && t < 260f) { val g = st.place.next(); if (g != null) { assertTrue("$where étape ${st.at} : ${g.x} ${g.y}", g.x in f.left + 0.02f..0.98f - f.right && (st.place !is CodePlace || g.x in 0.06f..0.94f) && g.y in f.top..1f - f.bottom + 0.02f && g.x2 in 0f..1f && g.y2 in 0f..1f); st.touch(g) }; st.run(0.5f); t += 0.6f }
         assertTrue("$where arrêté à ${st.at} : ${st.label}", st.over) }
 
     /** Les dix affaires se résolvent en suivant les signes, sans aide, sur chaque écran. */
@@ -48,7 +48,7 @@ class TrailPlayTest {
     /** Les étiquettes du jardin sont entières à l'écran, sans se couvrir ni passer sous le cadenas ; tout ce qui se touche est assez large. */
     @Test fun everyLabelIsSeenWhole() {
         for (f in forms) for (lv in 1..2) { val st = stage(f, 3, lv, at = 3); st.run(1f); val p = st.place as LockPlace; val lock = p.lockBox(); val cards = List(TrailMaker.SPOTS) { p.card(it) }
-            for (i in cards.indices) { val c = cards[i]; val w = "${f.name} palier $lv étiquette $i ${c.toList()}"; assertTrue(w, c[0] > -0.005f && c[2] < 1.005f && c[1] > f.top - 0.01f && c[3] < 1f - f.bottom + 0.02f); assertFalse("$w cadenas ${lock.toList()}", over(c, lock)); for (j in 0 until i) assertFalse("$w et $j ${cards[j].toList()}", over(c, cards[j])) }
+            for (i in cards.indices) { val c = cards[i]; val w = "${f.name} palier $lv étiquette $i ${c.toList()}"; assertTrue(w, c[0] > -0.005f && c[2] < 1.005f - f.right && c[1] > f.top - 0.01f && c[3] < 1f - f.bottom + 0.02f); assertFalse("$w cadenas ${lock.toList()}", over(c, lock)); assertFalse("$w coffre", over(c, p.chestBox())); for (j in 0 until i) assertFalse("$w et $j ${cards[j].toList()}", over(c, cards[j])) }
         }
         for (f in forms) for (lv in 1..2) { val d = stage(f, 3, lv, at = 2); d.run(0.5f); val n = if (lv == 1) 3 else 4; val note = (d.place as DoorsPlace).sheet(); assertTrue("${f.name} feuille ${note.toList()}", note[0] > 0.005f && note[2] < 0.995f && note[1] > f.top && note[3] < 1f - f.bottom); val step = if (n > 3) 1.34f else 1.52f; assertTrue("${f.name} portes $n", (d.tap(step, 1f, 0f).x - d.tap(0f, 1f, 0f).x) * f.wide > 60f)
             val l = stage(f, 3, lv, at = 3); l.run(0.5f); val k = if (n > 3) 0.96f else 1.16f; assertTrue("${f.name} roues", (l.tap(TrailProps.PITCH * k, 0.8f, 0.9f).x - l.tap(0f, 0.8f, 0.9f).x) * f.wide > 56f) }

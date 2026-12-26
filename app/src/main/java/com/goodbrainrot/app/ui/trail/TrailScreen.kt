@@ -55,6 +55,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -162,8 +163,9 @@ private fun Affair(first: Plan, reached: MutableIntState, finished: MutableState
         BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
             val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val d = LocalDensity.current; val upright = h > w
             stage.dp = 1f / maxWidth.value; val top = (WindowInsets.safeDrawing.getTop(d) + with(d) { (if (upright) 62.dp else 8.dp).toPx() }) / h; stage.top = top; stage.bottom = (WindowInsets.safeDrawing.getBottom(d) + with(d) { (if (upright) 20.dp else 0.dp).toPx() }) / h
+            val way = LocalLayoutDirection.current; val left = WindowInsets.safeDrawing.getLeft(d, way) / w; val right = WindowInsets.safeDrawing.getRight(d, way) / w; stage.left = left; stage.right = right
             AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
-            val s = friends; if (animals && s != null) { s.room = floatArrayOf(0f, top, 1f, 1f - stage.bottom); Animals(s, parting > 0f) { on -> if (on) { view.onPause(); view.visibility = View.INVISIBLE } else { view.visibility = View.VISIBLE; view.onResume() } } }
+            val s = friends; if (animals && s != null) { s.room = floatArrayOf(left, top, 1f - right, 1f - stage.bottom); Animals(s, parting > 0f) { on -> if (on) { view.onPause(); view.visibility = View.INVISIBLE } else { view.visibility = View.VISIBLE; view.onResume() } } }
             Box(Modifier.fillMaxSize().pointerInput(stage, w, h) {
                 awaitEachGesture {
                     val f = awaitFirstDown(); if (animals) { friends?.tap(f.position.x / w, f.position.y / h); f.consume(); return@awaitEachGesture }; stage.down(f.position.x / w, f.position.y / h)
