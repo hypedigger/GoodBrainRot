@@ -44,7 +44,7 @@ internal class BallObjects(cap: Int) {
 /** Ce que la partie raconte à l'écran (sons, voix, affichage). */
 internal class BallEvent(val type: Int, val kind: Int = -1, val n: Int = 0, val v: Float = 0f) {
     companion object { const val PICK = 0; const val BUMP = 1; const val STEP = 2; const val QUEST = 3; const val QUEST_PICK = 4; const val QUEST_DONE = 5; const val BEACON = 6; const val FINISH = 7
-        /** Une trouvaille ([n] : son rang) ; un cran de plus à la chaîne ([n]) ; les dix dernières secondes ; une seconde de moins ([n] : ce qu'il reste) ; le monument, en course. */
+        /** Une trouvaille ([n] : son rang, [v] : les points gagnés) ; un cran de plus à la chaîne ([n]) ; les dix dernières secondes ; une seconde de moins ([n] : ce qu'il reste) ; le monument, en course. */
         const val RARE = 8; const val COMBO = 9; const val LAST = 10; const val TICK = 11; const val CROWN = 12 }
 }
 
@@ -270,13 +270,13 @@ internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: 
         squashV -= min(2.4f, sz / r * 2.6f)
         stuck++; lastPick = time; found[k.index] = (found[k.index] ?: 0) + 1
         if (biggest < 0 || k.need * s > need(biggest)) biggest = i
-        val slot = town.rares.indexOf(i); val times = score.times; score.pick(k.need * s, sz / r, slot, i == finalIndex)
-        if (slot >= 0) emit(BallEvent(BallEvent.RARE, k.index, slot)); if (score.times > times) { emit(BallEvent(BallEvent.COMBO, n = score.times)); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
+        val slot = town.rares.indexOf(i); val times = score.times; val gain = score.pick(k.need * s, sz / r, slot, i == finalIndex).toFloat()
+        if (slot >= 0) emit(BallEvent(BallEvent.RARE, k.index, slot, gain)); if (score.times > times) { emit(BallEvent(BallEvent.COMBO, n = score.times)); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
         if (o.kind[i] == quest) {
             questHave++; emit(BallEvent(BallEvent.QUEST_PICK, k.index, questHave, sz / r))
             if (questHave >= questN) { questsDone++; score.bonus(ToyScore.QUEST); emit(BallEvent(BallEvent.QUEST_DONE, k.index, questN)); quest = -1; questWait = RUSH + 5f; rush = RUSH }
         } else if (sz > 0.07f * r) emit(BallEvent(BallEvent.PICK, k.index, found[k.index]!!, sz / r))
-        if (i == finalIndex) { if (race) { crowned = true; beacon = false; emit(BallEvent(BallEvent.CROWN, k.index)) } else doneIn = 1.5f }
+        if (i == finalIndex) { if (race) { crowned = true; beacon = false; emit(BallEvent(BallEvent.CROWN, k.index, v = gain)) } else doneIn = 1.5f }
     }
 
     /** Tous ceux qui viennent de passer « à la bonne taille » sautent de joie. */

@@ -303,13 +303,13 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
         eaten++; lastBite = time; found[k] = (found[k] ?: 0) + 1; gulpV += min(2.6f, 0.4f + rel * 2.6f)
         if (level < town.steps.size) fill += (GAIN * rel.pow(1.3f) * pace()).coerceAtMost(0.30f)
         if (biggest < 0 || fit(i) > fit(biggest)) biggest = i
-        val slot = town.rares.indexOf(i); val times = score.times; score.pick(fit(i) * 1.1f, rel, slot, i == finalIndex)
-        if (slot >= 0) emit(BallEvent.RARE, k, slot); if (score.times > times) { emit(BallEvent.COMBO, c = score.times); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
+        val slot = town.rares.indexOf(i); val times = score.times; val gain = score.pick(fit(i) * 1.1f, rel, slot, i == finalIndex).toFloat()
+        if (slot >= 0) emit(BallEvent.RARE, k, slot, gain); if (score.times > times) { emit(BallEvent.COMBO, c = score.times); if (score.times == ToyScore.TOP) rush = max(rush, RUSH) }
         if (k == quest) {
             questHave++; emit(BallEvent.QUEST_PICK, k, questHave, rel)
             if (questHave >= questN) { questsDone++; score.bonus(ToyScore.QUEST); emit(BallEvent.QUEST_DONE, k, questN); quest = -1; questWait = RUSH + 2.5f; rush = RUSH }
         } else if (rel > 0.05f) emit(BallEvent.PICK, k, found[k]!!, rel)
-        if (i == finalIndex) { hint = -1; if (race) { beacon = false; emit(BallEvent.CROWN, k) } else doneIn = 1.1f }
+        if (i == finalIndex) { hint = -1; if (race) { beacon = false; emit(BallEvent.CROWN, k, 0, gain) } else doneIn = 1.1f }
     }
 
     // ------------------------------------------------------------------ la vie de la ville

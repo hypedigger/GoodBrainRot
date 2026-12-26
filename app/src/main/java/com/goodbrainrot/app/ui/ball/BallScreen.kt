@@ -223,8 +223,8 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
 /** Ce qui se fête pendant une partie, dans les deux jeux : trouvailles, chaîne, dernières secondes. */
 internal fun runNews(context: android.content.Context, e: BallEvent, show: (Int, Int) -> Unit) {
     when (e.type) {
-        BallEvent.RARE -> { SoundEngine.playMagic(); SoundEngine.playVvYahoo(); Haptics.success(context); show(e.kind, ToyScore.RARE[e.n]) }
-        BallEvent.CROWN -> { SoundEngine.playVvFanfare(); Haptics.success(context); show(e.kind, ToyScore.MONUMENT) }
+        BallEvent.RARE -> { SoundEngine.playMagic(); SoundEngine.playVvYahoo(); Haptics.success(context); show(e.kind, e.v.toInt()) }
+        BallEvent.CROWN -> { SoundEngine.playVvFanfare(); Haptics.success(context); show(e.kind, e.v.toInt()) }
         BallEvent.COMBO -> { val i = (e.n * 2 - 3).coerceIn(0, CATCH.size - 3); SoundEngine.playXylo(CATCH[i], 160, 0.42f); SoundEngine.playXylo(CATCH[i + 2], 300, 0.36f); if (e.n == ToyScore.TOP) { SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context) } else Haptics.tap(context) }
         BallEvent.LAST -> { SoundEngine.playVvCount(); GameMusic.setSpeed(1.14f); Haptics.success(context) }
         BallEvent.TICK -> { SoundEngine.playVvTick(1f + 0.05f * (10 - e.n)); Haptics.tap(context) }

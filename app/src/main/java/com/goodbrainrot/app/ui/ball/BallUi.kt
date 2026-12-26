@@ -357,10 +357,11 @@ internal fun TownEnd(title: String, towns: String, r: TownTally, icons: Map<Int,
     RunRewardParty(party, 2100L)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (72.dp * (minOf(maxWidth, maxHeight) / 400.dp)).coerceIn(56.dp, 104.dp)
+        val lines = if (maxHeight > (if (land) 560.dp else 700.dp)) 5 else 3
         val rise = remember { Animatable(0f) }; LaunchedEffect(Unit) { delay(450); rise.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = 200f)) }
         val card: @Composable (Modifier) -> Unit = { m ->
             Column(m.graphicsLayer { translationY = (1f - rise.value) * size.height * 0.6f; alpha = rise.value.coerceIn(0f, 1f) }, verticalArrangement = Arrangement.spacedBy(if (land) 7.dp else 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Ranking(r, icons, want, unit, if (!land && maxHeight > 700.dp || land && maxHeight > 560.dp) 5 else 3)
+                Ranking(r, icons, want, unit, lines)
                 RewardStrip(party, modifier = Modifier.fillMaxWidth(), height = (unit * 0.82f).coerceIn(50.dp, 80.dp), onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     EndButton(towns, primary = false, appearAt = 1100L, modifier = Modifier.weight(0.46f).height(unit * 0.84f), onClick = onTowns)
