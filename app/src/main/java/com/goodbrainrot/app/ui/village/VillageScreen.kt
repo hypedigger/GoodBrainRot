@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -111,6 +112,9 @@ private fun demo(): VillageSim {
     return VillageSim.load("1;5;BUSH;NONE;0;40;7;9;CASTLE;$board;$dogs", VillageMode.ALL[1]) ?: VillageSim.fresh(VillageSim.SMALL, VillageMode.ALL[1], 7L)
 }
 
+/** Couché : la largeur du plateau ; il laisse à gauche le score et BrainRot, à droite la pièce à poser. */
+private fun lying(w: Float, h: Float, u: Float, inset: Float) = min((h - inset - 36f * u) * 1.24f, w - 316f * u)
+
 /** Où montrer le geste : tant que l'enfant n'a pas réussi trois fusions, ou quand il hésite longtemps. */
 private fun hintAt(sim: VillageSim, learned: Int, idle: Float): Int {
     if (idle < (if (learned < LESSONS) 1.6f else 14f)) return -1
@@ -178,7 +182,7 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
         val d = LocalDensity.current; val w = with(d) { maxWidth.toPx() }; val h = with(d) { maxHeight.toPx() }; val land = w > h; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val u = with(d) { 1.dp.toPx() } * unit; val inset = with(d) { 24.dp.toPx() }; val side = sim.side
         val ground = remember(w, h, side) {
-            if (land) { val top = inset + 46f * u; val room = h - top - 14f * u; val bw = min(room * 1.30f, w - 316f * u); val hb = min(room, bw * 0.86f); Ground(side, w / 2f, top + (room - hb) / 2f, bw * 0.84f, bw, hb) }
+            if (land) { val top = inset + 22f * u; val room = h - top - 14f * u; val bw = lying(w, h, u, inset); val hb = min(room, bw * 0.86f); Ground(side, w / 2f, top + (room - hb) / 2f, bw * 0.84f, bw, hb) }
             else { val lo = inset + 104f * u; val hi = h - 176f * u; val bw = min(w * 0.94f, (hi - lo) / 0.92f); val hb = min(bw * 0.95f, hi - lo); Ground(side, w / 2f, lo + (hi - lo - hb) * 0.55f, bw * 0.84f, bw, hb) }
         }
         var back by remember { mutableStateOf<Pair<Boolean, Bitmap>?>(null) }; LaunchedEffect(land) { back = land to withContext(Dispatchers.Default) { VillageArt.ground(context.resources, land, min(w, h).toInt()) } }
@@ -200,12 +204,12 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val pics = art
-        if (!playing && result == null) { if (pics != null) Menu(land, unit, pics, clock, mode) { open(it, false) }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
+        val margin = if (land) (maxWidth - lying(maxWidth.value, maxHeight.value, unit, 24f).dp) / 2 else 0.dp      // couché : la place à gauche du plateau
+        if (!playing && result == null) { if (pics != null) Menu(land, unit, margin, pics, clock, mode) { open(it, false) }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
         else if (playing) {
             turn; val said = stringResource(R.string.village_status, sim.score); val best = remember(table) { HighScores.best(HighScores.Games.VILLAGE + sim.side) }; val top = max(best, sim.score)
             if (!ending) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
-            Column(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) { Big("${sim.score}", (if (land) 34f else 42f) * unit); if (!land && best > 0) Best(top, unit) }
-            if (land && best > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 16.dp)) { Best(top, unit) }
+            Column((if (land) Modifier.align(Alignment.TopStart).padding(top = 54.dp).width(margin) else Modifier.align(Alignment.TopCenter).padding(top = 4.dp)).clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) { Big("${sim.score}", (if (land) 36f else 42f) * unit); if (best > 0) Best(top, unit) }
             if (pics != null && !ending) {
                 val swap = { if (clock.floatValue - table.began >= table.show.ready) { sim.swap(); sounds.swap(); idle = clock.floatValue; keep(); turn++ } }
                 val undo = { if (sim.undo()) { table.settle(); pops.clear(); sounds.swap(); idle = clock.floatValue; keep(); turn++ } }
@@ -260,10 +264,10 @@ private fun Undo(side: Dp, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Menu(land: Boolean, unit: Float, art: VillageArt, clock: State<Float>, mode: VillageMode, onPlay: (Int) -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Menu(land: Boolean, unit: Float, margin: Dp, art: VillageArt, clock: State<Float>, mode: VillageMode, onPlay: (Int) -> Unit) = Box(Modifier.fillMaxSize()) {
     val cards: @Composable () -> Unit = { for (side in listOf(VillageSim.SMALL, VillageSim.LARGE)) SizeCard(side, unit, art, clock, remember { VillageSim.load(ChildData.text("village_$side"), mode) }) { onPlay(side) } }
-    ToyTitle(stringResource(R.string.activity_village), Moss, (if (land) 36f else 40f) * unit, if (land) Modifier.align(Alignment.TopCenter).padding(top = 8.dp).fillMaxWidth(0.66f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 18.dp, end = 18.dp).fillMaxWidth())
-    if (land) Column(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp * unit)) { cards() } else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp * unit), horizontalArrangement = Arrangement.spacedBy(16.dp * unit)) { cards() }
+    ToyTitle(stringResource(R.string.activity_village), Moss, (if (land) 34f else 40f) * unit, if (land) Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 6.dp).width(margin - 14.dp) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 18.dp, end = 18.dp).fillMaxWidth())
+    if (land) Column(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp * unit)) { cards() } else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp * unit), horizontalArrangement = Arrangement.spacedBy(16.dp * unit)) { cards() }
 }
 
 /** Petit ou grand village : le damier et le record ; s'il y en a un en cours, sa plus belle construction. */
