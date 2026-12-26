@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 8.8 — 2026-12-26
+- **BrainRot en zombie :** sept touches de suite sur BrainRot à l'accueil la changent en zombie, avec ses bruits de prout. Sept autres la guérissent. Ses costumes s'ouvrent maintenant avec le cintre, à part.
+- **Options, qualité de l'image :** Mollo pour une tablette lente, Normal qui s'adapte tout seul, HD pour un appareil puissant. Le choix vaut pour tous les jeux en 3D.
+- **Quiz :** les lettres, chiffres, véhicules, dinosaures, fleurs, drapeaux et métiers ne sont plus nommés une deuxième fois après la bonne réponse.
+- **« Devine » s'appelle maintenant « Apprends ».**
+
 ## 8.7 — 2026-12-26
 - **Quiz, répondre vite rapporte plus :** une lumière dorée file sous la question. Trouvé avant qu'elle s'éteigne, c'est un éclair : trois fois plus de points et de pièces. Les plus petits ont plus de temps, et aller lentement ne fait rien perdre.
 - **Quiz, « Trop facile ! » :** ce que l'enfant reconnaît très vite trois fois reçoit une médaille et dix pièces, puis laisse sa place à des images nouvelles.
