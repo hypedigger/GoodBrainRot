@@ -94,4 +94,15 @@ class CaseTest {
         assertEquals(1 to 1, SleuthProgress.next(1, 0, 0, 1f)); assertEquals(2 to 0, SleuthProgress.next(1, 1, 1, 0.8f)); assertEquals(4 to 0, SleuthProgress.next(3, 1, 0, 1f)); assertEquals(4 to 1, SleuthProgress.next(4, 1, 0, 1f))
         assertEquals(1 to 0, SleuthProgress.next(2, 1, 9, 0.8f)); assertEquals(1 to 0, SleuthProgress.next(1, 0, 20, 0f)); assertEquals(2 to 0, SleuthProgress.next(2, 1, 4, 0.5f))
     }
+
+    /** « Regarde derrière l'arbre » : l'arbre du bord se voit, écran debout ou couché. */
+    @Test fun everyHidingPlaceFitsTheScreen() {
+        val garden = listOf(floatArrayOf(0.68f, 0.05f, 0.30f, 0.36f), floatArrayOf(1.38f, 0.55f, -1.08f, 0.48f), floatArrayOf(1.56f, 0.24f, 0.46f, 0.44f), floatArrayOf(-1.98f, 0.75f, -0.92f, 0.55f))
+        val th = kotlin.math.tan(Math.toRadians(15.0)); val c = kotlin.math.cos(Math.toRadians(13.0))
+        for (asp in listOf(0.44f, 0.5625f, 0.625f, 1.6f, 1.78f, 2.2f)) for (fh in listOf(0.72f, 0.84f, 1f)) {
+            val (ax, wide) = fitAll(garden, asp, 3.75f, 3.2f, 1f, fh, -0.5f, 13f); assertTrue("trop large : $wide", wide in 3.75f..5f)
+            val d = maxOf(3.2 / (2 * th * fh), wide / (2 * th * asp))
+            for (s in garden) { val x = 0.5 + (s[0] - ax) / (2 * th * asp * (d - (s[2] + 0.5) * c)); assertTrue("$asp $fh : $x", x in 0.05..0.95) }
+        }
+    }
 }
