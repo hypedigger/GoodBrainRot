@@ -73,7 +73,7 @@ internal class RunCourse(val seed: Int, val mode: RunMode, private val show: Boo
     val pieces = ArrayList<Piece>(); val ranks = ArrayList<Rank>(); val nuggets = ArrayList<Nugget>(); val gifts = ArrayList<Gift>()
     /** Jusqu'où le parcours est écrit. */
     var end = 0f; private set
-    private var salt = 0; private var turnNow = 0; private var lastTurn = 1; private var nextRank = mode.calm; private var scenic = 0; private var lastKind = -1; private var nextGift = 70f; private val bag = ArrayList<Power>()
+    private var salt = 0; private var turnNow = 0; private var lastTurn = 1; private var nextRank = mode.calm; private var scenic = 0; private var lastKind = -1; private var nextGift = 45f; private val bag = ArrayList<Power>()
     private fun r(): Float { var h = seed * 374761393 + (salt++) * 668265263; h = (h xor (h ushr 13)) * 1274126177; h = h xor (h ushr 16); return (h and 0xFFFFF) / 1048576f }
     private fun r(a: Float, b: Float) = a + (b - a) * r()
 
@@ -88,11 +88,11 @@ internal class RunCourse(val seed: Int, val mode: RunMode, private val show: Boo
     private fun add(p: Place, len: Float, bend: Float, side: Int) { pieces += Piece(p, end, len, bend, side, (r() * 1e6f).toInt()); end += len }
     /** Un chapitre : un grand lieu, une galerie, un virage. Deux virages de suite ne vont jamais du même côté : le chemin ne se recoupe pas. */
     private fun chapter() {
-        val from = end; val side = if (scenic == 0) 1 else if (r() < 0.5f) 1 else -1
+        val from = end; val far = (mode.speed(from) / 8f).coerceIn(1f, 1.5f); val side = if (scenic == 0) 1 else if (r() < 0.5f) 1 else -1
         when (scenic++ % 3) {
-            0 -> { add(Place.LEDGE, 44f, 0.10f * side, side); add(Place.LEDGE, r(42f, 54f), 0.70f * side, side) }
-            1 -> { add(Place.VIADUCT, r(62f, 78f), r(-0.6f, 0.6f), side) }
-            else -> { add(Place.LEDGE, r(50f, 62f), r(-0.35f, 0.5f) * side, side); add(Place.VIADUCT, r(36f, 46f), -0.3f * side, side) }
+            0 -> { add(Place.LEDGE, 44f, 0.10f * side, side); add(Place.LEDGE, r(42f, 54f) * far, 0.70f * side, side) }
+            1 -> { add(Place.VIADUCT, r(62f, 78f) * far, r(-0.6f, 0.6f), side) }
+            else -> { add(Place.LEDGE, r(50f, 62f) * far, r(-0.35f, 0.5f) * side, side); add(Place.VIADUCT, r(36f, 46f), -0.3f * side, side) }
         }
         add(Place.GALLERY, r(14f, 19f), 0f, side)
         val t = if (turnNow != 0) -turnNow else if (r() < 0.75f) -lastTurn else lastTurn
@@ -123,12 +123,12 @@ internal class RunCourse(val seed: Int, val mode: RunMode, private val show: Boo
     /** Un pouvoir, de loin en loin, dans l'élan d'un rang ; le gland seulement là où le dinosaure a la place de courir. */
     private fun gift(k: Rank, v: Float) {
         val at = k.end + v * 0.45f; if (at < nextGift || pieceAt(at).place.let { it == Place.TURN || it == Place.GALLERY }) return
-        val open = room(at, v); if (!open && Power.RIDE in bag && at < nextGift + 60f) return; if (bag.isEmpty() || (!open && bag.all { it == Power.RIDE })) { bag += listOf(Power.MAGNET, Power.HELMET, Power.GOLD, Power.RIDE); for (i in bag.size - 1 downTo 1) { val j = (r() * (i + 1)).toInt().coerceIn(0, i); val t = bag[i]; bag[i] = bag[j]; bag[j] = t } }
+        val open = nextGift > 46f && room(at, v); if (!open && nextGift > 46f && Power.RIDE in bag && at < nextGift + 60f) return; if (bag.isEmpty() || (!open && bag.all { it == Power.RIDE })) { bag += listOf(Power.MAGNET, Power.HELMET, Power.GOLD, Power.RIDE); for (i in bag.size - 1 downTo 1) { val j = (r() * (i + 1)).toInt().coerceIn(0, i); val t = bag[i]; bag[i] = bag[j]; bag[j] = t } }
         val i = if (open && Power.RIDE in bag) bag.indexOf(Power.RIDE) else bag.indexOfFirst { it != Power.RIDE }; if (i < 0) return
-        val free = (0..2).filter { k.lanes[it] != Bar.FULL }; gifts += Gift(at, free[(r() * free.size).toInt().coerceAtMost(free.size - 1)] - 1f, bag.removeAt(i)); nextGift = at + (if (mode.id == 0) r(85f, 115f) else r(120f, 165f))
+        val free = (0..2).filter { k.lanes[it] != Bar.FULL }; gifts += Gift(at, free[(r() * free.size).toInt().coerceAtMost(free.size - 1)] - 1f, bag.removeAt(i)); nextGift = at + (if (mode.id == 0) r(70f, 95f) else r(85f, 120f))
     }
     /** Le dinosaure a-t-il la place de courir ici, et la caméra derrière lui ? */
-    private fun room(at: Float, v: Float) = clear(at) - at > v * 5f && at > 16f && clear(at - 13f) == clear(at)
+    private fun room(at: Float, v: Float) = clear(at) - at > v * 5.5f && at > 16f && clear(at - 13f) == clear(at)
     /** Jusqu'où la grotte reste haute et large. */
     fun clear(s: Float): Float { var i = pieces.indexOfFirst { s < it.end }; if (i < 0) return s; while (i < pieces.size && (pieces[i].place == Place.LEDGE || pieces[i].place == Place.VIADUCT)) i++; return if (i < pieces.size) pieces[i].at else end }
     /** Les pépites montrent le geste : elles sautent, passent dessous ou contournent. */
