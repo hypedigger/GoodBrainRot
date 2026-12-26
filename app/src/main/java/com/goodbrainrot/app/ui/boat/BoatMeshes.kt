@@ -488,7 +488,7 @@ internal object BoatMeshes {
             val h00 = soil(x0, z0); val h10 = soil(x1, z0)
             val h01 = soil(x0, z1); val h11 = soil(x1, z1)
             if (max(max(h00, h10), max(h01, h11)) < -0.6f) continue
-            if (BoatTrack.course.inland && !wholeLand && (BoatTrack.edgeAt(x0, z0) > 24f || BoatTrack.edgeAt(x1, z1) in 0.2f..4.5f && BoatTrack.edgeAt(x0, z0) in 0.2f..4.5f)) continue      // plateau caché, ou derrière la paroi dessinée à part
+            if (BoatTrack.course.inland && !wholeLand && (BoatTrack.edgeAt(x0, z0) > 24f || BoatTrack.edgeAt(x1, z1) in 0.2f..4.5f && BoatTrack.edgeAt(x0, z0) in 0.2f..4.5f && BoatTrack.cliffNear(x0, z0) && BoatTrack.cliffNear(x1, z1))) continue      // plateau caché, ou derrière la paroi dessinée à part
             tv2(b, x0, h00, z0); tv2(b, x1, h11, z1); tv2(b, x1, h10, z0)
             tv2(b, x0, h00, z0); tv2(b, x0, h01, z1); tv2(b, x1, h11, z1)
         }

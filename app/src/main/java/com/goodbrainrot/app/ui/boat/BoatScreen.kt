@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -139,7 +140,8 @@ fun BoatScreen(onBack: () -> Unit) {
     }
     val w = world
     if (w == null) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0))))) {
+        Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
+        Box(Modifier.fillMaxSize()) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
         }
     } else androidx.compose.runtime.key(w) { BoatGame(w, course, { course = it; com.goodbrainrot.app.data.ChildData.put(COURSE_KEY to it) }, onBack) }
@@ -380,14 +382,14 @@ private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, onB
             Box(modifier = Modifier.fillMaxSize().padding(end = freeEnd / big, bottom = freeBottom / big)) {
                 if (hint && !pad && !picking) SideHints(pulse)
                 if (done == null && !picking) ChargeGauge(charge, boost, Modifier.align(Alignment.BottomCenter).padding(bottom = gaugePad))
-                if (minimap && done == null && !picking) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
+                if (minimap && done == null && !picking && (landscape || !lampsShown)) MiniMap(world, pulse, Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 10.dp).size(if (landscape) 100.dp else MINIMAP_PORTRAIT))
                 AnimatedVisibility(
                     visible = popShown, enter = fadeIn() + scaleIn(initialScale = 0.6f), exit = fadeOut(),
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 62.dp else 200.dp)
                 ) { LapPop(popText, popBest, popStars, popStarsBest) }
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
                 if (done == null && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
-                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 170.dp))
+                if (lampsShown && done == null && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 92.dp).graphicsLayer { if (!landscape) { scaleX = 0.85f; scaleY = 0.85f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) } })
                 if (done == null && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
@@ -409,10 +411,10 @@ private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, onB
             }
             }
 
-            BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
+            if (done == null) BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
             if (picking) BoatPaces(pace, course, onCourse, landscape) { pace = it; again() }
             done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
-            if (!panel) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
+            if (!panel && done == null) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
                 val shape = if (landscape) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
@@ -569,10 +571,15 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                 // les terres et les hauts-fonds, en tout petit : une image de 144 × 144 calculée une fois d'après la carte du relief
                 val ln = 144
                 val px = IntArray(ln * ln)
+                // les couleurs de la berge du circuit : herbe et sable du lagon, grès des gorges, neige des glaces
+                val look = BoatTrack.course.look; val lagoon = BoatTrack.course === BoatCourses.LAGOON
+                fun ink(v: FloatArray, k: Float): Int = (0xCC shl 24) or ((v[0] * k * 255f).toInt().coerceIn(0, 255) shl 16) or ((v[1] * k * 255f).toInt().coerceIn(0, 255) shl 8) or (v[2] * k * 255f).toInt().coerceIn(0, 255)
+                val inLand = if (lagoon) 0xCC74B878.toInt() else if (BoatTrack.course.inland) ink(look.rock, 1.12f) else ink(look.grass, 0.94f)
+                val beach = if (lagoon) 0xCCEFDDA8.toInt() else if (BoatTrack.course.inland) ink(look.sand, 1.12f) else ink(look.bank, 1f)
                 for (j in 0 until ln) for (q in 0 until ln) {
                     val wx = maxX - ((q + 0.5f) / ln * size.width - ox) / k; val wz = maxZ - ((j + 0.5f) / ln * size.height - oy) / k
                     val h = BoatTrack.groundAt(wx, wz)
-                    px[j * ln + q] = if (h > 0.95f) 0xCC74B878.toInt() else if (h > 0f) 0xCCEFDDA8.toInt()
+                    px[j * ln + q] = if (h > 0.95f) inLand else if (h > 0f) beach
                         else if (h > -0.8f && BoatTrack.edgeAt(wx, wz) < 9f) 0x6648D6CB else 0
                 }
                 val land = android.graphics.Bitmap.createBitmap(px, ln, ln, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
