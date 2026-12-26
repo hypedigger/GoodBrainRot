@@ -315,7 +315,7 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         lift = if (k < 0.05f) aim else lift + (aim - lift) * (1f - exp(-dt * 4f))
         focusX += (fx - focusX) * (1f - exp(-dt * 4f)); focusY += (fy - focusY) * (1f - exp(-dt * 4f)); zoom += (z - zoom) * (1f - exp(-dt * 5f))
         val dF = max(1.35f / (th * asp), 1.32f / th) * zoom
-        val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom
+        val dP = max(0.98f / (th * asp), 1.05f / th) * petZoom * (if (meBeast?.look?.kind == Kind.YETI) 1.15f else 1f)      // plus grand et plus large que les autres
         val d = dP + (dF - dP) * k; dist = d
         val a = (0.05f * sin(clock * 0.23f)) * k - 0.16f * k + 0.10f * sin(clock * 0.31f) * (1f - k) + (if (phase == Phase.INTRO) -0.5f * (1f - sstep(0f, 2.4f, intro)) else 0f); camA = a
         val sx = shake * sin(clock * 71f); val sy = shake * sin(clock * 83f + 1f)
