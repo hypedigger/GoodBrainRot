@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.goodbrainrot.app.R
+import com.goodbrainrot.app.ui.alive.aliveIcon
 import com.goodbrainrot.app.audio.MenuSfx
 import com.goodbrainrot.app.audio.SoundEngine
 import kotlin.math.atan2
@@ -371,6 +372,8 @@ private fun GlassKey(label: String, enabled: Boolean, onClick: () -> Unit, icon:
 /** Annuler, refaire, tout effacer (en ligne ou en colonne, selon l'endroit). */
 @Composable
 private fun Actions(doc: DrawDoc, onWipe: () -> Unit) {
+    doc.frame      // (relu à chaque trait : le bouton s'allume au premier)
+    GlassKey(stringResource(R.string.alive_wake), doc.ready && (doc.page != null || !doc.isBlank), { MenuSfx.tap("create"); Atelier.wake() }) { Canvas(Modifier.size(30.dp)) { aliveIcon(QuizInk) } }
     GlassKey(stringResource(R.string.draw_undo), doc.canUndo, { SoundEngine.playUndo(); doc.undo(); DrawingStore.saveSoon(doc) }) { Canvas(Modifier.size(24.dp)) { turnIcon(true, QuizInk) } }
     GlassKey(stringResource(R.string.draw_redo), doc.canRedo, { MenuSfx.tap("create"); doc.redo(); DrawingStore.saveSoon(doc) }) { Canvas(Modifier.size(24.dp)) { turnIcon(false, QuizInk) } }
     GlassKey(stringResource(R.string.draw_erase), true, onWipe) { Image(painterResource(R.drawable.ic_trash), null, Modifier.size(24.dp)) }

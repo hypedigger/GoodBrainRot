@@ -18,7 +18,7 @@ import kotlin.random.Random
  *
  * Unités : la marionnette compte en points de la feuille ; ici aussi, y compris pour sa place [x], [z] sur la table.
  */
-internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
+internal class Life(val puppet: Puppet, var eyes: List<Eye>, seed: Int = 7) {
     private val rnd = Random(seed); private val p = puppet; private val bones = p.bones.bones
     private val legs = p.legs; private val walks = legs.size >= 2
 
@@ -44,6 +44,10 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
     private var rising = false; private var tug = 0f; private var tugging = false; private var wave = 0f; private var waving = false
     val standing get() = up >= 1f
     val airborne get() = flying
+    /** Pendant une course, la hauteur du saut vient des règles du jeu (points de la feuille) ; NaN : elle saute d'elle-même. */
+    var ride = Float.NaN
+    /** Cadence des pas : 1 la sienne ; [stride], l'allure moyenne qu'elle lui donne, en points par seconde. */
+    var pace = 1f; var stride = 0f; private set
 
     // ---- yeux
     /** Ouverture (1 grands ouverts, 0 fermés), regard (-1..1 dans les deux sens, vers la droite et vers le haut). */
@@ -70,6 +74,11 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
     fun wave(on: Boolean) { waving = on }
     fun lookAt(gx: Float, gy: Float) { look = floatArrayOf(gx, gy) }
     fun lookFree() { look = null }
+    /** Elle vient de se cogner : elle vacille un instant. */
+    fun daze() { dizzy = 1f; squashV = -3.4f; blink = 0f }
+    private var dizzy = 0f
+    /** Debout tout de suite, tranquille, tournée vers nous. */
+    fun settle() { up = 1f; rising = false; tugging = false; tug = 0f; air = 0f; vy = 0f; flying = false; crouch = 0f; yaw = 0f; yawTo = 0f; dizzy = 0f; stride = 0f }
 
     fun step(dt: Float) {
         clock += dt; val h = p.height
@@ -77,11 +86,11 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
         tug += ((if (tugging) 1f else 0f) - tug) * (1f - exp(-dt * 5f))
         if (rising && up < 1f) { up = min(1f, up + dt / (if (up < 0.62f) 1.5f else 1.0f)); if (up >= 1f) { squashV = 3.2f; vy = 420f; flying = true } }
         // ---- marcher
-        go += ((if (standing && !flying && crouch <= 0f) abs(heading) else 0f) - go) * (1f - exp(-dt * 7f)); if (go < 0.01f) go = 0f
+        go += ((if (standing && (!flying || !ride.isNaN()) && crouch <= 0f) abs(heading) else 0f) - go) * (1f - exp(-dt * 7f)); if (go < 0.01f) go = 0f
         val dir = if (heading != 0f) sign(heading) else lastDir; lastDir = dir
         val reachA = (0.40f + 0.16f * exp(-legLen / (0.3f * h))) * if (legs.size >= 3) 0.82f else 1f
         val cadence = 7.2f * (1f + 0.5f * exp(-legLen / (0.22f * h)))
-        if (go > 0f) phase += dt * cadence * (0.55f + 0.45f * go)
+        if (go > 0f) phase += dt * cadence * pace * (0.55f + 0.45f * go)
         p.rest(); p.rise = up
         val breath = sin(clock * 2.3f)
         // ---- élan, étirement, atterrissage
@@ -89,6 +98,7 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
         if (crouch > 0f) { crouch -= dt; squashV -= 52f * dt; if (crouch <= 0f) { vy = 1150f * power; flying = true; squashV = 3.4f } }
         val was = vy
         if (flying) { vy -= G * dt; air += vy * dt; if (air <= 0f && vy < 0f) { air = 0f; flying = false; squashV = -min(4.2f, -vy / 330f); vy = 0f } }
+        if (!ride.isNaN()) { val up = (ride - air) / max(dt, 1e-3f); val fly = ride > 0f; if (fly && !flying) squashV = 2.6f; if (!fly && flying) squashV = -min(3.4f, abs(vy) / 420f); vy = up; air = ride; flying = fly }
         ay = (vy - was) / max(dt, 1e-3f)
         val sq = squash * (1f + 0.012f * breath * up)
         p.tall = sq; p.wide = 1f / kotlin.math.sqrt(sq); p.plump = 7f + 2.2f * breath
@@ -108,8 +118,9 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
             val u = (phase / 4.2f) % 1f; val f = ((u - 0.30f) / 0.52f).coerceIn(0f, 1f); hop = 4f * f * (1f - f) * 0.13f * h * go
             val c = if (u < 0.30f) sin(u / 0.30f * PI.toFloat()) else if (u > 0.82f) 0.7f * sin((u - 0.82f) / 0.18f * PI.toFloat()) else -0.5f * sin(f * PI.toFloat())
             p.tall *= 1f - 0.13f * go * c; p.wide *= 1f + 0.10f * go * c; p.lean = go * dir * (-0.10f * cos(f * PI.toFloat()) * (if (f > 0f && f < 1f) 1f else 0f) - 0.03f)
-            if (f > 0f && f < 1f) step = dir * go * 0.30f * h * dt * cadence / 4.2f / 0.52f
+            if (f > 0f && f < 1f) step = dir * go * 0.30f * h * dt * cadence * pace / 4.2f / 0.52f
         }
+        if (dizzy > 0f) { dizzy = max(0f, dizzy - dt * 1.1f); p.lean += 0.24f * dizzy * sin(clock * 19f) }
         // ---- ce qui suit : bras, cornes, cheveux, queue
         for ((i, l) in p.free.withIndex()) {
             val dx = l.tipX - l.rootX; val dy = l.tipY - l.rootY; val d = max(1f, kotlin.math.hypot(dx, dy)); val slim = (l.len / (2.2f * l.thick)).coerceIn(0.25f, 1f)
@@ -143,7 +154,7 @@ internal class Life(val puppet: Puppet, val eyes: List<Eye>, seed: Int = 7) {
             if (tipWas && go > 0f && !flying) { var sw = 0f; var m = 0f; for (i in legs.indices) { val w = exp(-(nowY[i] - low) / (0.012f * h)); sw += w; m -= w * (nowX[i] - tipX[i]) }; move = m / sw; if (move * dir < 0f) move *= 0.25f }
             for (i in legs.indices) tipX[i] = nowX[i]; tipWas = true
         }
-        val v = move / max(dt, 1e-3f); ax += ((v - vx) / max(dt, 1e-3f) - ax) * 0.25f; ax = ax.coerceIn(-6000f, 6000f); vx = v
+        val v = move / max(dt, 1e-3f); ax += ((v - vx) / max(dt, 1e-3f) - ax) * 0.25f; ax = ax.coerceIn(-6000f, 6000f); vx = v; if (!flying) stride += (abs(v) - stride) * min(1f, dt * 2.5f)
         // l'angle rattrape doucement celui qu'on lui demande
         yaw += (yawTo - yaw) * (1f - exp(-dt * 7.5f))
         x += move * cos(yaw); z -= move * sin(yaw)

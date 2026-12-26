@@ -26,4 +26,7 @@
     <string name="draw_colour_cd">Colore %1$d</string>
     <string name="draw_stamp_cd">Timbro %1$d</string>
     <string name="draw_page_cd">Disegno da colorare %1$d</string>
+    <!-- le dessin qui prend vie : le bouton, et le nom de la course dans les records -->
+    <string name="alive_wake">Dagli vita</string>
+    <string name="alive_name">Il disegno che prende vita</string>
 </resources>

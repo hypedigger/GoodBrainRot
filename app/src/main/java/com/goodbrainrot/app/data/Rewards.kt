@@ -55,6 +55,8 @@ object Rewards {
         return whole / rounds + (if (last) 12 else 0)
     }
 
+    /** Le dessin qui prend vie : une course sur la table, [stars] étoiles de papier attrapées. */
+    fun alive(stars: Int): Int = if (stars <= 0) 0 else (8 + stars).coerceAtMost(110)
     /** Saut vers les étoiles : [clouds] nuages gravis et [stars] étoiles attrapées ; une belle ascension vaut une course de Vroum. */
     fun jump(clouds: Int, stars: Int): Int = if (clouds <= 0) 0 else (10 + clouds * 3 + stars * 2).coerceAtMost(180)
     /**

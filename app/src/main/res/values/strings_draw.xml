@@ -26,4 +26,7 @@
     <string name="draw_colour_cd">Color %1$d</string>
     <string name="draw_stamp_cd">Stamp %1$d</string>
     <string name="draw_page_cd">Coloring picture %1$d</string>
+    <!-- le dessin qui prend vie : le bouton, et le nom de la course dans les records -->
+    <string name="alive_wake">Bring it to life</string>
+    <string name="alive_name">The drawing that comes to life</string>
 </resources>

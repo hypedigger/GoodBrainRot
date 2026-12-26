@@ -106,7 +106,9 @@ object HighScores {
         const val HOLE = "hole_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */
         const val MINE = "mine"
+        /** Le dessin qui prend vie : les étoiles de papier attrapées en une course. */
+        const val ALIVE = "alive"
         const val JELLY_CALM = "jelly_calm"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
+        val ALL = listOf(ALIVE, BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
     }
 }

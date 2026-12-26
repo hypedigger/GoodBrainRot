@@ -75,6 +75,10 @@ void main() {
         float hole = smoothstep(-px, px, f) * uCut.y;
         vec2 to = normalize(uKeyDir.xz + 1e-4) / uSheet; float dark = smoothstep(5.0, -5.0, min(field(vUV + to * 16.0), field(vUV + to * 8.0))); float deep = exp(-max(f, 0.0) / 16.0);
         vec3 under = PAPER * (0.955 + 0.03 * tooth(p + 200.0)) * (1.0 - 0.24 * deep) * 0.95; sh *= mix(1.0, 1.0 - 0.80 * dark, hole); c = mix(c, under, hole);
+        // avant les ciseaux : des pointillés qui défilent tout autour de celle qui va se lever
+        vec2 st = 6.0 / uSheet; vec2 way = vec2(field(vUV + vec2(st.x, 0.0)) - field(vUV - vec2(st.x, 0.0)), field(vUV + vec2(0.0, st.y)) - field(vUV - vec2(0.0, st.y)));
+        float run = abs(way.x) > abs(way.y) ? p.y * sign(way.x) : -p.x * sign(way.y);
+        float dots = uCut.z * smoothstep(3.4 + px, 2.2, abs(f)) * smoothstep(0.40, 0.52, abs(fract(run / 34.0 - uTime * 0.7) - 0.5) * 2.0); c = mix(c, vec3(0.16, 0.42, 0.86), dots * 0.92);
         float line = smoothstep(1.3 + px, 0.6, abs(f)) * done; c = mix(c, vec3(0.62, 0.55, 0.50), line * mix(0.62, 0.30, uCut.y));
         n = normalize(n + vec3(g, 0.0, tooth(p + 31.0)) * 0.14);
     } else { float s = fract(vWp.y * 190.0); c = PAPER * (0.84 + 0.10 * smoothstep(0.2, 0.5, abs(s - 0.5))); }

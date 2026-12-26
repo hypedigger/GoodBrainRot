@@ -494,6 +494,7 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
         Board(HighScores.Games.MINE, Routes.MINE, stringResource(R.string.activity_mine), R.drawable.ic_mine),
+        Board(HighScores.Games.ALIVE, Routes.DRAWING, stringResource(R.string.alive_name), R.drawable.ic_hub_create),
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
         Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)

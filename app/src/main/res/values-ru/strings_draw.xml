@@ -26,4 +26,7 @@
     <string name="draw_colour_cd">Цвет %1$d</string>
     <string name="draw_stamp_cd">Штамп %1$d</string>
     <string name="draw_page_cd">Раскраска %1$d</string>
+    <!-- le dessin qui prend vie : le bouton, et le nom de la course dans les records -->
+    <string name="alive_wake">Оживи рисунок</string>
+    <string name="alive_name">Оживший рисунок</string>
 </resources>

@@ -112,7 +112,7 @@ internal class Cutout(val scan: Scan, val field: FloatArray) {
 
 internal object Cutter {
     /** Le plus petit morceau qui compte, en cases : un point tombé du crayon n'est pas une créature. */
-    private const val LEAST = 60
+    private const val LEAST = 130
 
     /**
      * Découpe la créature de la feuille ; [tap] (points de la feuille) : celle que l'enfant montre, sinon la plus grande et
