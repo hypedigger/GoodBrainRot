@@ -19,7 +19,9 @@ internal class BoatLook(
     val bank: FloatArray,
     val sand: FloatArray, val grass: FloatArray, val rock: FloatArray,
     /** Hauteur de la houle, 1 = lagon. */
-    val swell: Float = 1f
+    val swell: Float = 1f,
+    /** Lave : matières qui rougeoient, lumière orangée sur l'eau (écrites dans les shaders de ce circuit seulement). */
+    val lava: Boolean = false
 ) {
     val sun = FloatArray(3).also {
         val a = azimuth * PI.toFloat() / 180f; val e = elevation * PI.toFloat() / 180f
@@ -56,6 +58,15 @@ internal class BoatLook(
             c(0.02f, 0.13f, 0.24f), c(0.03f, 0.27f, 0.38f), c(0.22f, 0.56f, 0.64f), c(0.66f, 0.80f, 0.84f),
             c(0.62f, 0.68f, 0.80f),
             c(0.93f, 0.95f, 0.98f), c(0.95f, 0.97f, 1.0f), c(0.44f, 0.45f, 0.50f), 1.45f
+        )
+        /** Volcan : soir de cendre, soleil bas derrière la brume, eau bleu nuit, basalte mauve et noir. */
+        val LAVA = BoatLook(
+            282f, 27f, c(1.40f, 0.98f, 0.70f), c(0.42f, 0.36f, 0.40f), c(0.46f, 0.50f, 0.66f),
+            c(0.84f, 0.60f, 0.53f), c(0.19f, 0.24f, 0.40f), c(1.0f, 0.62f, 0.38f), c(0.84f, 0.62f, 0.56f), c(0.36f, 0.32f, 0.42f),
+            c(0.64f, 0.50f, 0.50f), 0.0019f,
+            c(0.02f, 0.10f, 0.17f), c(0.04f, 0.22f, 0.30f), c(0.16f, 0.42f, 0.46f), c(0.36f, 0.33f, 0.33f),
+            c(0.22f, 0.18f, 0.19f),
+            c(0.17f, 0.16f, 0.175f), c(0.21f, 0.195f, 0.205f), c(0.25f, 0.235f, 0.26f), 1.0f, true
         )
     }
 }

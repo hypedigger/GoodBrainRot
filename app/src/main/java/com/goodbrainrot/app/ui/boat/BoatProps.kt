@@ -128,10 +128,13 @@ internal object BoatProps {
         return b.trimmed()
     }
 
+    /** Pierre du volcan : une croûte noire bosselée ; la lueur est ajoutée au dessin. */
+    fun stone(): FloatArray { val b = BoatMeshBuilder(1200); b.flag = 9f; b.crag(0f, 0f, 0f, 1f, 1f, 1f, 9, 12f, 0.30f, 0.20f, 0.18f, 0.95f, 0.42f, 0.12f, 0.1f, 9f); b.crag(0f, 0f, 0f, 0.92f, -1f, 0.92f, 9, 17f, 0.95f, 0.42f, 0.12f, 0.28f, 0.19f, 0.17f, 0.2f, 9f); return b.trimmed() }
+
     /** Corde d'un mètre le long de Z (étirée au dessin). */
     fun rope(): FloatArray { val b = BoatMeshBuilder(60); b.cyl(0f, 0f, 0f, 0f, 0f, 1f, 0.028f, 0.028f, 5, 0.90f, 0.80f, 0.58f, false); return b.trimmed() }
 
-    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val PODIUM = 11; const val FLAG = 12; const val COUNT = 13
+    const val CRATE = 3; const val SUDS = 4; const val WAVE = 5; const val FLOAT = 6; const val STAND = 7; const val BLADES = 8; const val DOLPHIN = 9; const val ROPE = 10; const val PODIUM = 11; const val FLAG = 12; const val STONE = 13; const val COUNT = 14
     /** Tous les maillages, dans l'ordre des constantes (0 à 2 : les adversaires). */
-    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope(), BoatPodium.mesh(), BoatPodium.flag()) }
+    val meshes: Array<FloatArray> by lazy { arrayOf(rival(0), rival(1), rival(2), crate(), suds(), wave(), float(), fanStand(), fanBlades(), dolphin(), rope(), BoatPodium.mesh(), BoatPodium.flag(), stone()) }
 }

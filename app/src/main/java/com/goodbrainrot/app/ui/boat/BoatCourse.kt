@@ -121,5 +121,29 @@ internal object BoatCourses {
         laps = 2, look = BoatLook.ICE
     )
 
-    val ALL = listOf(LAGOON, CANYON, ICE)
+    /** L'île du volcan : un tour complet du cône, entre les orgues de basalte et les coulées, et un tunnel de lave. */
+    val LAVA = BoatCourse(
+        id = "lava",
+        corners = floatArrayOf(
+            0f, 126f, 38f, 70f, 142f, 34f,                // vers le volcan, puis au pied de ses coulées
+            78f, 18f, 34f, 146f, -2f, 32f,                // on redescend, épingle
+            158f, 128f, 34f, 232f, 120f, 36f,             // de nouveau face au volcan
+            250f, 20f, 60f, 214f, -92f, 40f,              // le tunnel
+            120f, -84f, 50f, 60f, -118f, 40f, 0f, -84f, 38f
+        ),
+        shores = floatArrayOf(
+            // rive gauche, intérieure
+            -1f, 0f, 52f, 12f, 14f, -1f, 52f, 112f, 10f, 14f, -1f, 112f, 160f, 12f, 13.5f, -1f, 160f, 200f, 10f, 13.5f, -1f, 200f, 246f, 11f, 14f, -1f, 246f, 332f, 10f, 13.5f,
+            -1f, 332f, 380f, 11f, 14f, -1f, 380f, 402f, 12f, 13.5f, -1f, 402f, 500f, 10f, 12.5f, -1f, 500f, 546f, 12f, 14f, -1f, 546f, 600f, 11f, 14f, -1f, 600f, 706f, 10f, 13f,
+            -1f, 706f, 782f, 11f, 14f, -1f, 782f, 862f, 10f, 13.5f, -1f, 862f, 2000f, 12f, 14f,
+            // rive droite, extérieure : au pied du volcan dans les deux grandes courbes
+            1f, 0f, 62f, 12f, 15f, 1f, 62f, 96f, 10f, 15f, 1f, 96f, 138f, 11f, 16f, 1f, 138f, 152f, 10f, 16f, 1f, 152f, 190f, 11f, 16f, 1f, 190f, 206f, 10f, 15f,
+            1f, 206f, 248f, 11f, 15f, 1f, 248f, 398f, 10f, 15.5f, 1f, 398f, 426f, 12f, 15f, 1f, 426f, 472f, 10f, 15.5f, 1f, 472f, 492f, 11f, 16f, 1f, 492f, 504f, 10f, 16f,
+            1f, 504f, 534f, 11f, 16f, 1f, 534f, 704f, 10f, 13.5f, 1f, 704f, 800f, 10f, 16f, 1f, 800f, 850f, 11f, 16f, 1f, 850f, 930f, 12f, 15f, 1f, 930f, 2000f, 10f, 15f
+        ),
+        islands = floatArrayOf(),
+        laps = 2, look = BoatLook.LAVA, podium = floatArrayOf(-1f, 24f)
+    )
+
+    val ALL = listOf(LAGOON, CANYON, ICE, LAVA)
 }

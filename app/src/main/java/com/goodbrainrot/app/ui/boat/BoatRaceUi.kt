@@ -207,13 +207,13 @@ internal fun BoatPaces(last: Int, course: Int, onCourse: (Int) -> Unit, wide: Bo
     }
 }
 
-private val SITES = intArrayOf(R.string.boat_site_lagoon, R.string.boat_site_canyon, R.string.boat_site_ice)
+private val SITES = intArrayOf(R.string.boat_site_lagoon, R.string.boat_site_canyon, R.string.boat_site_ice, R.string.boat_site_lava)
 
 /** Les circuits : le ciel, l'eau et la berge de chacun, et son tracé vu du dessus. */
 @Composable
 private fun SiteRow(course: Int, h: Dp, onCourse: (Int) -> Unit) {
     fun col(v: FloatArray) = Color(v[0].coerceIn(0f, 1f), v[1].coerceIn(0f, 1f), v[2].coerceIn(0f, 1f))
-    Row(Modifier.widthIn(max = 560.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.widthIn(max = 640.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BoatCourses.ALL.forEachIndexed { k, c ->
             val on = k == course; val l = c.look
             Column(
@@ -231,7 +231,7 @@ private fun SiteRow(course: Int, h: Dp, onCourse: (Int) -> Unit) {
                     fun py(i: Int) = zs[(i + m) % m] * sc + oy
                     for (i in 0 until m) { val ax = (px(i - 1) + px(i)) / 2f; val ay = (py(i - 1) + py(i)) / 2f; if (i == 0) p.moveTo(ax, ay); p.quadraticTo(px(i), py(i), (px(i) + px(i + 1)) / 2f, (py(i) + py(i + 1)) / 2f) }
                     p.close(); val w = size.minDimension
-                    drawPath(p, col(l.bank), style = Stroke(w * 0.17f, join = StrokeJoin.Round)); drawPath(p, col(l.sand), style = Stroke(w * 0.115f, join = StrokeJoin.Round)); drawPath(p, col(l.mid), style = Stroke(w * 0.065f, join = StrokeJoin.Round))
+                    drawPath(p, if (l.lava) Color(0xFFE8722C) else col(l.bank), style = Stroke(w * 0.17f, join = StrokeJoin.Round)); drawPath(p, col(l.sand), style = Stroke(w * 0.115f, join = StrokeJoin.Round)); drawPath(p, col(l.mid), style = Stroke(w * 0.065f, join = StrokeJoin.Round))
                     if (on) drawRoundRect(Color(0xFFE0992F), style = Stroke(5.dp.toPx()), cornerRadius = CornerRadius(14.dp.toPx()))
                 }
                 QuizText(stringResource(SITES[k]), maxSp = 16f, color = Navy)

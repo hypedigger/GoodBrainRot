@@ -610,7 +610,7 @@ private fun MiniMap(world: BoatWorld, pulse: MutableFloatState, modifier: Modifi
                 for (j in 0 until ln) for (q in 0 until ln) {
                     val wx = maxX - ((q + 0.5f) / ln * size.width - ox) / k; val wz = maxZ - ((j + 0.5f) / ln * size.height - oy) / k
                     val h = BoatTrack.groundAt(wx, wz)
-                    px[j * ln + q] = if (h > 0.95f) inLand else if (h > 0f) beach
+                    px[j * ln + q] = if (look.lava && h > 0f && BoatTrack.coralAt(wx, wz) > 0.62f) 0xE6E8722C.toInt() else if (h > 0.95f) inLand else if (h > 0f) beach
                         else if (h > -0.8f && BoatTrack.edgeAt(wx, wz) < 9f) 0x6648D6CB else 0
                 }
                 val land = android.graphics.Bitmap.createBitmap(px, ln, ln, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()

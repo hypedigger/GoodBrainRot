@@ -39,6 +39,7 @@
     <string name="boat_site_lagoon">Лагуна</string>
     <string name="boat_site_canyon">Каньон</string>
     <string name="boat_site_ice">Льды</string>
+    <string name="boat_site_lava">Вулкан</string>
     <string name="activity_stars">Звёздный дождь</string>
     <string name="activity_jump">Лягушка-попрыгушка</string>
     <string name="activity_toss">Бросок йети</string>

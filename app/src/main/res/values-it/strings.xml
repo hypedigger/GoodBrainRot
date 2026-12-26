@@ -39,6 +39,7 @@
     <string name="boat_site_lagoon">La laguna</string>
     <string name="boat_site_canyon">Il canyon</string>
     <string name="boat_site_ice">I ghiacci</string>
+    <string name="boat_site_lava">Il vulcano</string>
     <string name="activity_stars">Pioggia di stelle</string>
     <string name="activity_jump">La rana saltellante</string>
     <string name="activity_toss">Il lancio dello yeti</string>
