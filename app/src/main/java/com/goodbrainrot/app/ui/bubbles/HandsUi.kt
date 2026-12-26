@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -200,20 +199,25 @@ internal fun HandsWarning(play: HandsPlay, modifier: Modifier) {
     val a by animateFloatAsState(if (shaky) 1f else 0f, tween(260), label = "shaky"); if (a > 0.01f) HandsNote(stringResource(R.string.bubbles_hands_moved), modifier.graphicsLayer { alpha = a })
 }
 
-/** À la fin : agiter la main sur « Rejouer » suffit ; la touche se remplit, puis la partie repart. Dessiné par-dessus la touche. */
+/** À la fin : agiter la main sur cette bulle suffit ; son anneau se remplit d'or, puis la partie repart. [icon] : la flèche « rejouer », dans sa case. */
 @Composable
-internal fun HandsReplay(play: HandsPlay, after: Long, modifier: Modifier, onReplay: () -> Unit) {
-    var full by remember { mutableFloatStateOf(0f) }; var ready by remember { mutableIntStateOf(0) }; val go by rememberUpdatedState(onReplay)
+internal fun HandsReplay(play: HandsPlay, after: Long, modifier: Modifier, onReplay: () -> Unit, icon: DrawScope.() -> Unit) {
+    var full by remember { mutableFloatStateOf(0f) }; var ready by remember { mutableIntStateOf(0) }; var wave by remember { mutableFloatStateOf(0f) }; val go by rememberUpdatedState(onReplay)
     LaunchedEffect(Unit) {
-        delay(after); ready = 1; var last = SystemClock.uptimeMillis()
-        while (true) { delay(33); val now = SystemClock.uptimeMillis(); val dt = (now - last) / 1000f; last = now; full = (full + (if (play.stir > 0.10f) dt / 1.1f else -dt / 1.6f)).coerceIn(0f, 1f); if (full >= 1f) { go(); return@LaunchedEffect } }
+        delay(after); ready = 1; var last = SystemClock.uptimeMillis(); val t0 = last
+        while (true) {
+            delay(33); val now = SystemClock.uptimeMillis(); val dt = (now - last) / 1000f; last = now; wave = kotlin.math.sin((now - t0) / 1000f * 5.2f)
+            full = (full + (if (play.stir > 0.10f) dt / 1.1f else -dt / 1.6f)).coerceIn(0f, 1f); if (full >= 1f) { go(); return@LaunchedEffect }
+        }
     }
     val a by animateFloatAsState(if (ready == 1) 1f else 0f, tween(300), label = "hand")
-    Canvas(modifier.graphicsLayer { alpha = a }) {
-        val r = size.height / 2f
-        val pill = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(Offset.Zero, size), androidx.compose.ui.geometry.CornerRadius(r))) }
-        if (full > 0.01f) clipPath(pill) { drawRect(Color(0x99FFD66B), Offset.Zero, Size(size.width * full, size.height)) }
-        val hand = r * 0.62f; val c = Offset(size.width - r * 0.10f, r * 0.10f)
-        drawCircle(Color(0xFF0E3C70), hand * 1.18f, c); drawCircle(Color.White, hand * 1.18f, c, style = Stroke(2.dp.toPx())); handIcon(c, hand * 0.80f, Color.White)
+    Box(modifier.graphicsLayer { alpha = a; val s = 0.8f + 0.2f * a; scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension / 2f; val pen = r * 0.13f
+            drawCircle(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFA6FBEA), Color(0xFF4CC4F7), Color(0xFF2B96E4))), r * 0.86f); drawCircle(Color.White.copy(alpha = 0.85f), r * 0.86f, style = Stroke(r * 0.05f))
+            if (full > 0.01f) drawArc(Color(0xFFFFD66B), -90f, 360f * full, false, Offset(pen / 2f, pen / 2f), Size(size.width - pen, size.height - pen), style = Stroke(pen, cap = StrokeCap.Round))
+            val c = Offset(size.width * 0.80f, size.height * 0.80f); drawCircle(Color(0xFF0E3C70), r * 0.40f, c); drawCircle(Color.White, r * 0.40f, c, style = Stroke(r * 0.045f)); rotate(wave * 14f, c) { handIcon(c, r * 0.27f, Color.White) }
+        }
+        Canvas(Modifier.fillMaxSize(0.46f)) { icon() }
     }
 }
