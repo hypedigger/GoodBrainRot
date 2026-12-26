@@ -55,7 +55,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         val JUICY = floatArrayOf(1f, 0.85f, 0.6f, 0.55f, 0.25f, 0.55f)
         val FLOOR = arrayOf("grass", "sand", "snow", "grass")
         val FALL = arrayOf("rumble", "softfall", "icefall", "softfall")
-        val AMBIENT = floatArrayOf(0.50f, 0.62f, 0.55f, 0.50f)
+        val AMBIENT = floatArrayOf(0.85f, 0.90f, 0.95f, 0.95f)
 
         /** Niveau (0..1) du grondement : [stir] = tailles x vitesses, [crowd] = combien bougent. Rien pour un cube tout seul, plein quand la tour part. */
         fun level(stir: Float, crowd: Float): Float = (1f - exp(-max(0f, stir - 1f) / 11f)) * ((crowd - 0.8f) / 4f).coerceIn(0f, 1f)
