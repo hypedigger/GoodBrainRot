@@ -115,14 +115,13 @@ internal fun WordsHudLayer(l: WordsLayout, hud: WordsHud, onHint: () -> Unit, on
     val dens = LocalDensity.current; val u = l.u; fun dp(px: Float): Dp = with(dens) { px.toDp() }
     Box(Modifier.fillMaxSize()) {
         // en haut : le score, la fournée et son avancement ; la place du bouton retour reste libre
-        val barW = if (l.wide) (l.hero.cx - l.hero.h * 0.42f - l.l - 74f * l.d).coerceAtLeast(150f * u * l.d) else l.w - l.l - l.r - 74f * l.d
-        Row(Modifier.offset(dp(l.l) + 64.dp, dp(l.t) + 8.dp).width(dp(barW)).height((46f * u).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Label("${counted(hud.score)}", 29f * u, color = Color(0xFFFFF6E4), shadow = true)
+        Row(Modifier.offset(dp(l.l) + 64.dp, dp(l.t) + 8.dp).width(dp(l.head)).height((46f * u).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val shown = "${counted(hud.score)}"; Label(shown, 29f * u * min(1f, 4.4f / shown.length), color = Color(0xFFFFF6E4), shadow = true)
             Column(Modifier.weight(1f).widthIn(max = 260.dp * u), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Label(stringResource(R.string.words_batch, hud.level), 14f * u, color = Color(0xFFFFE9C4), shadow = true)
+                val batch = stringResource(R.string.words_batch, hud.level); Label(batch, 14f * u * min(1f, 9f / batch.length), color = Color(0xFFFFE9C4), shadow = true)
                 val k by animateFloatAsState(hud.share.coerceIn(0f, 1f), tween(700), label = "batch"); Gauge(k, Color(0xFFFFD97A), Color(0xFFF0A02A), 9.dp * u)
             }
-            if (hud.hungry) Column(Modifier.width(64.dp * u), verticalArrangement = Arrangement.spacedBy(3.dp)) { Canvas(Modifier.size(19.dp * u)) { bowl() }; Gauge(hud.belly, if (hud.belly < 0.3f) Color(0xFFFF8A5C) else Color(0xFFFFB38A), if (hud.belly < 0.3f) Color(0xFFD23A1E) else Color(0xFFD9743A), 9.dp * u) }
+            if (hud.hungry) Column(Modifier.width(l.belly.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) { Canvas(Modifier.size(19.dp * u)) { bowl() }; Gauge(hud.belly, if (hud.belly < 0.3f) Color(0xFFFF8A5C) else Color(0xFFFFB38A), if (hud.belly < 0.3f) Color(0xFFD23A1E) else Color(0xFFD9743A), 9.dp * u) }
         }
         Wish(l, hud)
         Foot(l, hud, onHint, onShake, onEat)

@@ -32,7 +32,7 @@ internal class WordsLayout(val w: Float, val h: Float, val l: Float, val t: Floa
             val th = min(ih * 0.985f, iw * 0.50f / ASPECT); val tw = th * ASPECT; k = tw / WIDE
             val side = (iw - tw) * 0.04f + 6f * d
             tray = Zone(w - r - tw - side, t + (ih - th) / 2, tw, th)
-            val left = tray.x - l; val hh = min(ih - bar * 0.55f - foot - 26f * d, left * 0.62f)
+            val left = tray.x - l; val hh = min(ih - bar - foot - 14f * d, left * 0.62f)
             hero = Zone(l + left * 0.60f - hh * 0.55f, h - b - foot - 14f * d - hh, hh * 1.1f, hh)
         } else {
             // la plaque aussi grande que possible, en gardant à BrainRot au moins un sixième de l'écran
@@ -44,13 +44,21 @@ internal class WordsLayout(val w: Float, val h: Float, val l: Float, val t: Floa
         }
     }
 
-    /** BrainRot au menu et à la fin : entre le titre et les cartes debout, à gauche des cartes couché ; [cards] : la hauteur des cartes. */
-    fun alone(cards: Float): Zone {
+    /** Le bas du titre de l'écran de fin, debout (mêmes mesures que WordsEnd). */
+    val endTitle = (50f + 1.05f * (72f * min(w - l - r, h - t - b) / d / 400f).coerceIn(56f, 104f)) * d
+
+    /** BrainRot au menu et à la fin : entre le titre et les cartes debout, à gauche des cartes couché ; [cards] : la hauteur des cartes, [title] : le bas du titre. */
+    fun alone(cards: Float, title: Float = 0f): Zone {
         val iw = w - l - r; val ih = h - t - b
         if (wide) { val left = iw - min(iw * 0.50f, 560f * u * d) - 30f * d; val hh = min(ih * 0.74f, left * 0.72f); return Zone(l + left / 2 - hh * 0.55f, h - b - ih * 0.07f - hh, hh * 1.1f, hh) }
-        val top = t + 100f * u * d; val free = max(90f * d, ih - 100f * u * d - cards - 26f * d); val hh = min(free * 0.94f, iw * 0.66f)
+        val under = max(100f * u * d, title + 4f * d); val top = t + under; val free = max(90f * d, ih - under - cards - 26f * d); val hh = min(free * 0.94f, iw * 0.66f)
         return Zone(l + iw / 2 - hh * 0.55f, top + (free - hh) * 0.62f, hh * 1.1f, hh)
     }
+
+    /** La largeur de la ligne du haut, après le bouton retour ; la toque de BrainRot reste dessous. */
+    val head = (if (wide) tray.x - l else w - l - r) - 74f * d
+    /** La jauge du ventre, en dp : plus courte quand la ligne est serrée. */
+    val belly = u * (if (head < 270f * u * d) 46f else 64f)
 
     // ---- du plateau à l'écran, et retour
     fun sx(x: Float) = tray.cx + x * k
