@@ -118,11 +118,10 @@ internal fun WordsHudLayer(l: WordsLayout, hud: WordsHud, onHint: () -> Unit, on
         Row(Modifier.offset(dp(l.l) + 64.dp, dp(l.t) + 8.dp).width(dp(l.head)).height((46f * u).dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val shown = "${counted(hud.score)}"; Label(shown, 29f * u * min(1f, 4.4f / shown.length), color = Color(0xFFFFF6E4), shadow = true)
             Column(Modifier.weight(1f).widthIn(max = 260.dp * u), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                QuizText(stringResource(R.string.words_batch, hud.level), maxSp = 14f * u, minSp = 8f, color = Color(0xFFFFE9C4), align = androidx.compose.ui.text.style.TextAlign.Start)
+                val batch = stringResource(R.string.words_batch, hud.level); Label(batch, 14f * u * min(1f, 9f / batch.length), color = Color(0xFFFFE9C4), shadow = true)
                 val k by animateFloatAsState(hud.share.coerceIn(0f, 1f), tween(700), label = "batch"); Gauge(k, Color(0xFFFFD97A), Color(0xFFF0A02A), 9.dp * u)
-                if (hud.hungry && l.stacked) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(12.dp * u)) { bowl() }; Belly(hud, u) }
             }
-            if (hud.hungry && !l.stacked) Column(Modifier.width(64.dp * u), verticalArrangement = Arrangement.spacedBy(3.dp)) { Canvas(Modifier.size(19.dp * u)) { bowl() }; Belly(hud, u) }
+            if (hud.hungry) Column(Modifier.width(l.belly.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) { Canvas(Modifier.size(19.dp * u)) { bowl() }; Gauge(hud.belly, if (hud.belly < 0.3f) Color(0xFFFF8A5C) else Color(0xFFFFB38A), if (hud.belly < 0.3f) Color(0xFFD23A1E) else Color(0xFFD9743A), 9.dp * u) }
         }
         Wish(l, hud)
         Foot(l, hud, onHint, onShake, onEat)
@@ -133,7 +132,6 @@ internal fun WordsHudLayer(l: WordsLayout, hud: WordsHud, onHint: () -> Unit, on
     val r = CornerRadius(size.height / 2); drawRoundRect(Color(0x99301206), cornerRadius = r); val w = size.height + (size.width - size.height) * k.coerceIn(0f, 1f)
     if (k > 0.004f) drawRoundRect(Brush.verticalGradient(listOf(a, b)), Offset(1.5f, 1.5f), Size(w - 3f, size.height - 3f), r)
 }
-@Composable private fun Belly(hud: WordsHud, u: Float) = Gauge(hud.belly, if (hud.belly < 0.3f) Color(0xFFFF8A5C) else Color(0xFFFFB38A), if (hud.belly < 0.3f) Color(0xFFD23A1E) else Color(0xFFD9743A), 9.dp * u)
 /** Un bol : le ventre de BrainRot. */
 private fun DrawScope.bowl() { val w = size.width; val h = size.height; drawArc(Color(0xFFFFE9C4), 0f, 180f, true, Offset(w * 0.06f, -h * 0.02f), Size(w * 0.88f, h * 0.98f)); drawLine(Color(0xFFFFE9C4), Offset(0f, h * 0.44f), Offset(w, h * 0.44f), h * 0.11f, StrokeCap.Round); drawLine(Color(0xFFFFE9C4), Offset(w * 0.32f, h * 0.96f), Offset(w * 0.68f, h * 0.96f), h * 0.10f, StrokeCap.Round); for (i in 0..1) drawLine(Color(0xAAFFE9C4), Offset(w * (0.38f + 0.24f * i), h * 0.26f), Offset(w * (0.42f + 0.24f * i), h * 0.06f), h * 0.08f, StrokeCap.Round) }
 

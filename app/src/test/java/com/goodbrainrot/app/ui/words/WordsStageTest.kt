@@ -35,8 +35,9 @@ class WordsStageTest {
             assertTrue(at, l.tray.x >= l.l - 1 && l.tray.right <= l.w - l.r + 1 && l.tray.y >= l.t - 1 && l.tray.bottom <= l.h - l.b + 1)
             assertTrue(at, l.hero.y >= l.t - 1 && l.hero.h > 70 * d && l.hero.x >= l.l - 1 && l.hero.right <= l.w - l.r + 1)
             if (turned) assertTrue(at, l.hero.right < l.tray.x + 0.1f * l.hero.w) else assertTrue(at, l.tray.bottom <= l.h - l.b - l.foot + 15 * d)
-            // le score (cinq chiffres), la fournée et le ventre : chacun garde de quoi se lire, côte à côte ou l'un sous l'autre
-            val batch = l.head - (88f + 12f + if (l.stacked) 0f else 12f + 64f) * l.u * d; assertTrue("$at head ${batch / d}", batch >= 38f * l.u * d && 64f * d + l.head <= l.w - l.l - l.r)
+            // la ligne du haut : le score (cinq chiffres) et le ventre laissent à la fournée de quoi se lire, et rien ne passe sur la toque ni la plaque
+            val batch = l.head - ((88f + 12f + 12f) * l.u + l.belly) * d; assertTrue("$at head ${batch / d}", batch >= 78f * l.u * d); assertTrue("$at hat", l.hero.y >= l.t + 54f * l.u * d); if (turned) assertTrue(at, l.l + 64f * d + l.head < l.tray.x)
+            if (!turned) { val e = l.alone(262f * l.u * d, l.endTitle); assertTrue("$at end ${e.h / d}", e.y >= l.t + l.endTitle && e.h > 84 * d && e.bottom <= l.h - l.b - 262f * l.u * d) }
             val z = l.alone(260f * l.u * d); assertTrue("$at alone ${z.h / d}", z.x >= l.l - 1 && z.y >= l.t - 1 && z.right <= l.w - l.r + 1 && z.bottom <= l.h - l.b + 1 && z.h > 84 * d); if (!turned) assertTrue(at, z.bottom <= l.h - l.b - 252f * l.u * d)
             assertTrue("$at finger ${l.k * 2 / d}", l.k * 2 / d > 34f)
             for (c in 0 until WordBoard.COLS) for (r in 0 until WordBoard.ROWS) { val i = WordsLayout.hit(l.bx(l.sx(WordsLayout.cx(c))), l.by(l.sy(WordsLayout.cy(c, r))), 0.74f); assertEquals(c * WordBoard.ROWS + r, i) }

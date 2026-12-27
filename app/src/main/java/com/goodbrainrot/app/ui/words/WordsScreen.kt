@@ -191,7 +191,7 @@ fun WordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val dens = LocalDensity.current; val dir = LocalLayoutDirection.current; val safe = WindowInsets.safeDrawing
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat(); val l = remember(w, h, safe.getLeft(dens, dir), safe.getTop(dens), safe.getRight(dens, dir), safe.getBottom(dens)) { WordsLayout(w, h, safe.getLeft(dens, dir).toFloat(), safe.getTop(dens).toFloat(), safe.getRight(dens, dir).toFloat(), safe.getBottom(dens).toFloat(), dens.density) }
         val cards = (if (phase == WordsPhase.END) 262f else 252f) * l.u * dens.density
-        LaunchedEffect(l, view, phase) { view?.renderer?.let { it.alone = if (phase == WordsPhase.PLAY) null else l.alone(cards); it.layout = l } }
+        LaunchedEffect(l, view, phase) { view?.renderer?.let { it.alone = if (phase == WordsPhase.PLAY) null else l.alone(cards, if (phase == WordsPhase.END) l.endTitle else 0f); it.layout = l } }
         run?.takeIf { phase == WordsPhase.PLAY }?.let { r ->
             Box(Modifier.fillMaxSize().pointerInput(r, l) { awaitEachGesture {
                 val d = awaitFirstDown(); r.down(WordsLayout.hit(l.bx(d.position.x), l.by(d.position.y), 0.96f)); d.consume(); var x = d.position.x; var y = d.position.y
