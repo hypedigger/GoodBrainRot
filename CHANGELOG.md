@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 9.5.1 — 2026-12-27
+- **Le vol du dragon :** chez les plus petits, un doigt qui reste posé garde le dragon à la hauteur des anneaux, au lieu de le faire monter jusqu'au plafond.
+- **Un ami à la maison :** la nouvelle image du menu montre trois compagnons, le chiot, le chat et le bébé dragon.
+
 ## 9.5 — 2026-12-27
 - **Boa glouton :** trois nouveaux jardins à traverser. Après quelques fruits, un portail s'ouvre dans le mur : le boa le passe et reparaît dans le jardin suivant, avec sa longueur et ses points. Après le jardin de sable viennent la bambouseraie au petit matin, le cerisier en fleur sous la lune, puis le jardin sous la neige.
 - **Quiz :** deux drapeaux presque pareils (l'Australie et la Nouvelle-Zélande, l'Irlande et la Côte d'Ivoire…) ne sont plus proposés dans la même question. Même chose pour la mouette et l'albatros, le crocodile et le dragon de Komodo, le puceron et la termite.
