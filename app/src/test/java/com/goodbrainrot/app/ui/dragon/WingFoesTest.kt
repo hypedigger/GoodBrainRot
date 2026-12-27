@@ -33,4 +33,16 @@ class WingFoesTest {
             if (!idle) { assertTrue("apaisée", s.duel!!.calm); assertTrue("doublé", s.rival!!.passes >= 1) } else if (band == 0) assertTrue("les petits l'apaisent toujours", s.duel!!.calm)
         }
     }
+    /** Autour de la créature, la vraie caméra : le dragon de l'enfant reste entier dans l'image, couché comme debout. */
+    @Test fun the_child_dragon_stays_in_the_picture_around_the_creature() {
+        val home = listOf("src/main/assets/dragon", "app/src/main/assets/dragon").map { java.io.File(it) }.first { it.isDirectory }; val before = WingArt.files
+        WingArt.files = object : WingFiles { override fun rgb(name: String): java.nio.ByteBuffer { return raw(name) }
+            override fun raw(name: String): java.nio.ByteBuffer = java.nio.ByteBuffer.wrap(java.io.File(home, name).readBytes()) }
+        try { val ready = WingStage::class.java.getDeclaredField("ready").apply { isAccessible = true }; val beast = Beast(WingArt.files!!.raw("dragon.bin"))
+            for (shape in floatArrayOf(2.17f, 1.6f, 0.75f, 0.46f)) for (i in withFoe) { val l = WingSimTest.land(i); val st = WingStage(); st.aspect = shape; st.beast = beast; st.covered = true; val s = WingSim(l.plan, l, 0, false, 137, i % 2); ready.set(st, s); var done = false; var n = 0; var low = 0f
+                while (!done && n++ < 30 * 260) { if (st.sim != null) good(s); st.update(1 / 30f); while (true) { val e = s.poll() ?: break; if (e.type == WingEvent.DONE) done = true }; if (!s.dueling) continue
+                    val e = st.eye; val k = st.look; val tilt = { x: Float, y: Float, z: Float -> kotlin.math.atan2(y - e.y, sqrt((x - e.x) * (x - e.x) + (z - e.z) * (z - e.z))) }; low = max(low, kotlin.math.tan(tilt(k.x, k.y, k.z) - tilt(s.x, s.y, -s.t)) / kotlin.math.tan(st.fov * 0.0087266f)) }
+                assertTrue(done); assertTrue("${l.plan.id} $shape : $low", low < 0.62f) }
+        } finally { WingArt.files = before }
+    }
 }

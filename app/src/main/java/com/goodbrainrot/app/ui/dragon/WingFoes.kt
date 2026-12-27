@@ -17,7 +17,7 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
     init {
         val d = s.duel; if (d != null) { val set = s.land.set
             if (d.foe.kind == Foe.OWL) { rIsle = set.row(WingWorks.island(1), 1300f); if (set.lampAt < 0) { isleAt = rIsle!!.n; for (l in d.lamps) set.put(rIsle!!, l.x, l.y, -l.t, 0f, ISLE, 0f, 0f, 0x8C98B0); set.isleRow = isleAt } else isleAt = set.isleRow; for (i in d.lamps.indices) rIsle!!.size(isleAt + i, ISLE) }
-            lampS = if (d.foe.kind == Foe.OWL) 0.85f else 1.45f; val cup = cup(d.foe.kind); rLamp = set.row(cup, 1200f); lampAt = rLamp!!.n; if (set.lampAt < 0) { set.lampAt = set.hearths.size; for (l in d.lamps) { set.put(rLamp!!, l.x, l.y - LAMP_H, -l.t, 0f, lampS); set.fire(l.x, l.y - 0.5f, -l.t, 1.5f, lit = 0f, reach = 34f) }; set.lampRow = lampAt } else lampAt = set.lampRow
+            lampS = if (d.foe.kind == Foe.OWL) 0.85f else 1.45f; val cup = cup(d.foe.kind); rLamp = set.row(cup, 1200f); lampAt = rLamp!!.n; if (set.lampAt < 0) { set.lampAt = set.hearths.size; for (l in d.lamps) { set.put(rLamp!!, l.x, l.y - LAMP_H, -l.t, 0f, lampS); set.fire(l.x, l.y - 0.5f, -l.t, 1.5f, lit = 0f, reach = if (d.foe.kind == Foe.OWL) 13f else 34f) }; set.lampRow = lampAt } else lampAt = set.lampRow
             for (i in d.lamps.indices) rLamp!!.size(lampAt + i, lampS); rStone = set.row(WingKit.boulder(), 900f).also { it.n = 0; for (q in d.stones) set.put(it, 0f, -500f, 0f, 0f, 0f) }
         } else { val set = s.land.set; if (set.lampAt >= 0) for (i in 0 until Giants.lamps(s.plan.foe!!.kind).size) { set.row(cup(s.plan.foe!!.kind), 1200f).size(set.lampRow + i, 0f); if (set.isleRow >= 0) set.row(WingWorks.island(1), 1300f).size(set.isleRow + i, 0f) } }
     }
@@ -56,7 +56,6 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
         if (kind != Foe.TORTOISE) for (p in d.stones) veil(p, kind); val rs = rStone!!; if (kind == Foe.TORTOISE) for ((i, p) in d.stones.withIndex()) { if (p.u < 0f || p.u > 2.15f) { rs.size(i, 0f); continue }; rs.move(i, p.x, p.y, -p.t); rs.turn(i, p.spin, p.spin * 0.7f, p.spin * 0.4f); rs.size(i, p.size * step01(0f, 0.08f, p.u)); if (p.u < 1.2f && fx.rnd() < 0.4f) fx.add(p.x, p.y - p.size, -p.t, 0f, -2f, 0f, 1.1f, 0.8f, 2.6f, WingFx.PUFF); if (p.hit && p.u < 1.1f) { for (k in 0..5) fx.add(p.x, p.y, -p.t, (fx.rnd() - 0.5f) * 12f, 5f * fx.rnd(), (fx.rnd() - 0.5f) * 12f, 0.9f, 0.8f, 2.6f, WingFx.PUFF) } }
         // le grand souffle tiède
         if (d.breath > 0.1f) { g.mouth(v); val h = s.heading(s.r); val ex = s.x - v.x; val ey = s.y - v.y; val ez = -s.t - v.z; val l = kotlin.math.sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1f); val w = 46f; if (fx.rnd() < 0.6f) fx.add(v.x + (fx.rnd() - 0.5f) * 6f, v.y + (fx.rnd() - 0.5f) * 3f, v.z + (fx.rnd() - 0.5f) * 6f, ex / l * w + sin(h) * 6f + (fx.rnd() - 0.5f) * 7f, ey / l * w + (fx.rnd() - 0.5f) * 7f, ez / l * w + (fx.rnd() - 0.5f) * 7f, 1.4f, 1.1f, 4.2f, WingFx.PUFF) }
-        if (kind == Foe.TORTOISE && d.rise > 0.9f) for (a in SPRINGS) if (fx.rnd() < 0.22f) { g.bones.world(0, sin(a) * 4.9f, 0.7f, cos(a) * 4.9f, v); fx.add(v.x, v.y, v.z, (fx.rnd() - 0.5f) * 4f, 1.5f * fx.rnd(), (fx.rnd() - 0.5f) * 4f, 1.7f, 1.6f, 4.6f, WingFx.PUFF) }
         // les lanternes
         if (d.rise > 0.7f) for ((i, l) in d.lamps.withIndex()) { val h = set.hearths[set.lampAt + i]
             if (l.done) { h.lit = 1f; if (l.age < 0.05f) { stage.burst(l.x, l.y + 1f, -l.t, 46, WingFx.GOLD, 13f) } } else { val on = l === s.aim; val ex = l.x - s.x; val et = l.t - s.t; if (ex * ex + et * et < 230f * 230f) stage.sprites.add(l.x, l.y + 0.4f, -l.t, (if (on) 5.6f else 4.0f) + 0.5f * sin(clock * 5f + i), 1f, 0.72f, 0.32f, if (on) 0.8f else 0.5f, 0f, Sprites.HALO) } }
@@ -74,5 +73,5 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
     }
     private fun cup(kind: Int) = if (kind == Foe.OWL) WingKit.bowl() else WingKit.brazier()
     private fun sqrt01(a: Float) = kotlin.math.sqrt(a)
-    private companion object { const val ISLE = 0.24f; val SPRINGS = floatArrayOf(1.95f, 4.52f, 3.42f) }
+    private companion object { const val ISLE = 0.24f }
 }

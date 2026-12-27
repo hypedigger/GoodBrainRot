@@ -83,7 +83,7 @@ internal class WingStage {
 
     // ------------------------------------------------------------------ caméra
     private var camSet = false; private val ce = Vec(); private val cl = Vec(); private var kick = 0f; private var orbit = 0f
-    private companion object { const val LEAD = 3.6f; val FIREWORK = intArrayOf(WingFx.ROSE, WingFx.CYAN, WingFx.GOLD, WingFx.LIME) }
+    private companion object { const val LEAD = 3.6f; const val LOW = 0.54f; val FIREWORK = intArrayOf(WingFx.ROSE, WingFx.CYAN, WingFx.GOLD, WingFx.LIME) }
     /** Pour les images d'essai : la caméra est posée à la main. */
     var free = false
     /** En vol, ce qui passe entre l'œil et le dragon s'efface en deçà de cette distance. */
@@ -135,6 +135,8 @@ internal class WingStage {
         val ex = bx - fx * back * big; val ey = by + high * big; val et = bt - ft * back * big; val lx = bx + fx * 26f; val ly = mix(by, ahead, 0.7f) + (if (tall) 1.2f else -0.2f) + 5f * abs(swing) + (if (q.foe.kind == Foe.OWL) (if (tall) 8f else 12f) * step01(150f, 60f, far) else if (q.foe.kind == Foe.SERPENT && !tall) 5f * step01(130f, 60f, far) else 0f) - 9f * step01(48f, 74f, s.y - q.foe.y) * step01(120f, 70f, far); val lt = bt + ft * 26f
         if (first) { slip.set(ce.x - ex, ce.y - ey, ce.z + et); slipL.set(cl.x - lx, cl.y - ly, cl.z + lt) }; val k = 1f - step01(0f, 1.6f, around)
         ce.set(ex + slip.x * k, ey + slip.y * k, -et + slip.z * k); cl.set(lx + slipL.x * k, ly + slipL.y * k, -lt + slipL.z * k)
+        // le regard monte vers la créature, mais le dragon de l'enfant reste toujours entier dans l'image
+        val dx = s.x - ce.x; val dz = -s.t - ce.z; val lx2 = cl.x - ce.x; val lz2 = cl.z - ce.z; val most = kotlin.math.atan2(s.y - ce.y, sqrt(dx * dx + dz * dz)) + kotlin.math.atan(LOW * kotlin.math.tan((if (tall) 34f else 29f) * PI_F / 180f)); cl.y = min(cl.y, ce.y + sqrt(lx2 * lx2 + lz2 * lz2) * kotlin.math.tan(most))
     }
     var quake = 0f
     /** Vue de face de l'arrivée, au bord du perchoir. */

@@ -102,7 +102,7 @@ internal class WingHud {
     var lamps by mutableIntStateOf(0); var lit by mutableIntStateOf(0)
     fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0; lamps = 0; lit = 0 }
 }
-internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean, val calm: Boolean, val hasCalm: Boolean)
+internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean, val calm: Boolean, val hasCalm: Boolean, val foe: Int)
 
 /** Petites photos des pays et des dragons (dossier assets/dragon). */
 internal class WingPhotos(private val ctx: Context) {
@@ -234,7 +234,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.DONE -> {
                     val before = WingBook.stars(level); val total = WingBook.total(); val rings = sim.hardAll > 0 && sim.hardN == sim.hardAll; val lights = sim.lightAll > 0 && sim.lightN == sim.lightAll; val calm = sim.duel?.calm == true; val earned = Rewards.wings(sim.stars, before, sim.kiteN); val board = HighScores.Games.WINGS + level; val old = HighScores.best(board); val record = HighScores.record(board, sim.score) && old > 0; val next = level + 1 < WingBook.LEVELS && !WingBook.open(level + 1)
                     ChildData.put("wing_s$level" to maxOf(before, sim.stars)); if (rings) ChildData.put("wing_r$level" to 1); if (lights) ChildData.put("wing_b$level" to 1); if (calm) ChildData.put("wing_g$level" to 1); Settings.addCoins(earned); val after = WingBook.total(); val fresh = WingBook.LOOKS.indexOfLast { it in (total + 1)..after }
-                    done(WingResult(level, sim.stars, before, sim.score, maxOf(old, sim.score), record, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next, calm, sim.duel != null)); return@coroutineScope
+                    done(WingResult(level, sim.stars, before, sim.score, maxOf(old, sim.score), record, rings, lights, band > 0 && sim.hardAll > 0, sim.lightAll > 0, earned, fresh, next, calm, sim.duel != null, sim.duel?.foe?.kind ?: 0)); return@coroutineScope
                 }
             }
         }
