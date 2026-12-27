@@ -25,7 +25,7 @@ class WordGameTest {
     @Test fun booksKnowPluralsAndVerbsButNoNamesNorInsults() {
         val yes = mapOf("en" to "cat cats running quizzes zebra", "fr" to "chat chats mangeaient oeuf ecole maman papa monsieur zebre connexion salopette kiwi", "it" to "gatto gattini mangiavano segreto piscina capra noci zebra",
             "es" to "gato gatos cantaban niño pajaro", "ru" to "кошка кошки собакой жидкость большой ссылка")
-        val no = mapOf("en" to "london xqz ab shit nigger", "fr" to "lyon marseille xqz merde pute negre", "it" to "milano xqz cazzo negro", "es" to "barcelona xqz puta mierda", "ru" to "москва ъъъ сука жид")
+        val no = mapOf("en" to "london xqz ab shit nigger", "fr" to "lyon marseille xqz merde pute negre foute foutent foutez refoutre", "it" to "milano xqz cazzo negro scopando", "es" to "barcelona xqz puta mierda", "ru" to "москва ъъъ сука жид")
         for (l in langs) { for (w in yes.getValue(l).split(" ")) assertTrue("$l $w", w in open(l)); for (w in no.getValue(l).split(" ")) assertFalse("$l $w", w in open(l)) }
     }
 

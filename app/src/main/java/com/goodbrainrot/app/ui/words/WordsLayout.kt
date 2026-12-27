@@ -44,13 +44,13 @@ internal class WordsLayout(val w: Float, val h: Float, val l: Float, val t: Floa
         }
     }
 
-    /** Le bas du titre de l'écran de fin, debout (mêmes mesures que WordsEnd). */
-    val endTitle = (50f + 1.05f * (72f * min(w - l - r, h - t - b) / d / 400f).coerceIn(56f, 104f)) * d
+    /** Le bas du titre de l'écran de fin (mêmes mesures que WordsEnd). */
+    val endTitle = (72f * min(w - l - r, h - t - b) / d / 400f).coerceIn(56f, 104f).let { if (wide) 4f + 0.95f * it else 50f + 1.05f * it } * d
 
     /** BrainRot au menu et à la fin : entre le titre et les cartes debout, à gauche des cartes couché ; [cards] : la hauteur des cartes, [title] : le bas du titre. */
     fun alone(cards: Float, title: Float = 0f): Zone {
         val iw = w - l - r; val ih = h - t - b
-        if (wide) { val left = iw - min(iw * 0.50f, 560f * u * d) - 30f * d; val hh = min(ih * 0.74f, left * 0.72f); return Zone(l + left / 2 - hh * 0.55f, h - b - ih * 0.07f - hh, hh * 1.1f, hh) }
+        if (wide) { val left = iw - min(iw * 0.50f, 560f * u * d) - 30f * d; val hh = min(min(ih * 0.74f, left * 0.72f), if (title > 0f) ih * 0.93f - title - 12f * d else ih); return Zone(l + left / 2 - hh * 0.55f, h - b - ih * 0.07f - hh, hh * 1.1f, hh) }
         val under = max(100f * u * d, title + 4f * d); val top = t + under; val free = max(90f * d, ih - under - cards - 26f * d); val hh = min(free * 0.94f, iw * 0.66f)
         return Zone(l + iw / 2 - hh * 0.55f, top + (free - hh) * 0.62f, hh * 1.1f, hh)
     }
