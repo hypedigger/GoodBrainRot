@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.R
@@ -352,9 +353,10 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
 
         // ---- les meilleurs scores : une bulle par rang
         if (scores.isNotEmpty()) {
+            val wide = if (lay.land) 0.5f else 0.92f          // (« MEJORES PUNTUACIONES » ne tient pas dans une moitié d'écran debout)
             Box(
-                modifier = Modifier.offset { IntOffset((lay.labelCx - lay.w * 0.25f).roundToInt(), (lay.labelCy - 11f * lay.dp).roundToInt()) }
-                    .width(with(density) { (lay.w * 0.5f).toDp() })
+                modifier = Modifier.offset { IntOffset((lay.labelCx - lay.w * wide / 2f).roundToInt(), (lay.labelCy - 11f * lay.dp).roundToInt()) }
+                    .width(with(density) { (lay.w * wide).toDp() })
                     .graphicsLayer { alpha = smooth((anim.time.floatValue - T_BEST) / 0.4f) },
                 contentAlignment = Alignment.Center
             ) {
@@ -515,15 +517,17 @@ private fun GlossButton(
         // le mot tient toujours en entier : sur une touche étroite les marges se serrent, puis la lettre rapetisse
         val edge = min(with(density) { 16.dp.toPx() }, wPx * 0.08f); val gap = min(with(density) { 10.dp.toPx() }, wPx * 0.05f)
         val full = min(hPx * (if (primary) 0.34f else 0.32f), 24f * anim.lay.dp); val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        // (l'écart entre les lettres suit leur taille : celui du thème, fixe, ne serait ni mesuré ni réduit)
+        val apart = 0.028.em
         val letter = remember(label, wPx, hPx, full, density) {
-            val wide = measurer.measure(label, androidx.compose.ui.text.TextStyle(fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = with(density) { full.toSp() }), softWrap = false, maxLines = 1).size.width
+            val wide = measurer.measure(label, androidx.compose.ui.text.TextStyle(fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = with(density) { full.toSp() }, letterSpacing = apart), softWrap = false, maxLines = 1).size.width
             full * min(1f, (wPx - 2f * edge - gap - hPx * 0.40f) * 0.98f / wide.coerceAtLeast(1))
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = with(density) { edge.toDp() })) {
             Canvas(modifier = Modifier.size(with(density) { (hPx * 0.40f).toDp() })) { if (primary) replayIcon(ink) else backIcon(ink) }
             Text(
                 label, color = ink, fontFamily = BubbleFont, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
-                fontSize = with(density) { letter.toSp() }, modifier = Modifier.padding(start = with(density) { gap.toDp() })
+                fontSize = with(density) { letter.toSp() }, letterSpacing = apart, modifier = Modifier.padding(start = with(density) { gap.toDp() })
             )
         }
     }
