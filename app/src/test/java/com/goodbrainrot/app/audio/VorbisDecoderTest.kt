@@ -48,6 +48,37 @@ class VorbisDecoderTest {
         println("VORBIS ${all.size} files, ${s.toInt()} s of sound in ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
+    /** Les cordes de la guitare n'en gardent que le début : exactement le début du son entier, jamais au-delà de sa fin. */
+    @Test
+    fun a_beginning_is_the_beginning_of_the_whole() {
+        val dir = File(root.parentFile, "instruments"); val all = dir.walk().filter { it.extension == "ogg" }.toList(); assertTrue(all.size > 40)
+        for (f in all) {
+            val bytes = f.readBytes(); val whole = VorbisDecoder.decode(bytes)
+            for (s in floatArrayOf(0.5f, 6.5f, 60f)) {
+                val part = VorbisDecoder.decode(bytes, s); val n = minOf(whole.data.size, (s * whole.sr).toInt() * whole.ch)
+                assertEquals("${f.name} $s", n, part.data.size); assertTrue(f.name, part.data.contentEquals(whole.data.copyOf(n)))
+            }
+        }
+    }
+
+    /** Tous les sons de l'appli, contre leurs WAV décodés par ffmpeg (GBR_SOUNDS_WAV : mêmes chemins que src/main). */
+    @Test
+    fun every_sound_of_the_app() {
+        val dir = System.getenv("GBR_SOUNDS_WAV")?.let(::File); assumeTrue(dir != null && dir.isDirectory)
+        val main = root.parentFile.parentFile; var seen = 0; val bad = ArrayList<String>(); val t0 = System.nanoTime()
+        for (w in dir!!.walk().filter { it.extension == "wav" }) {
+            val name = w.relativeTo(dir).invariantSeparatorsPath.removeSuffix("wav") + "ogg"; val b = ByteBuffer.wrap(w.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
+            var p = 12; while (b.getInt(p) != 0x61746164) p += 8 + b.getInt(p + 4); p += 8
+            val d = try { VorbisDecoder.decode(File(main, name).readBytes()).data } catch (e: Exception) { bad += "$name $e"; continue }
+            val n = (b.capacity() - p) / 2; var m = 0; for (i in 0 until minOf(n, d.size)) m = max(m, abs(b.getShort(p + i * 2) - d[i]))
+            // ffmpeg arrondit la fin des bruits très courts ; ce qui boucle doit tomber juste
+            val slack = if ("/sfx_" in name && "engine" !in name && "spray" !in name) 2048 else 0
+            if (abs(n - d.size) > slack || m > 3) bad += "$name length $n ${d.size} worst $m"; seen++
+        }
+        println("VORBIS app $seen files in ${(System.nanoTime() - t0) / 1_000_000} ms, ${bad.size} differ"); bad.take(40).forEach { println("VORBIS $it") }
+        assertTrue(bad.take(5).toString(), bad.isEmpty())
+    }
+
     /** Échantillon par échantillon, contre des WAV décodés par ffmpeg (GBR_CONCERT_WAV, voir scripts/render_concert.py). */
     @Test
     fun sample_by_sample() {

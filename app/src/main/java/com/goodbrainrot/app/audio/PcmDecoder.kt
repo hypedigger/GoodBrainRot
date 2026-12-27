@@ -3,16 +3,18 @@ package com.goodbrainrot.app.audio
 import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.media.MediaCodec
+import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.max
+import kotlin.math.min
 
 /**
- * Décode un fichier audio de res/raw (OGG Vorbis…) en PCM 16 bits entrelacé, d'un bloc (MediaExtractor + MediaCodec).
- * Partagé par la musique du shmup ([GameMusic]) et les sons du bateau (boucles et sons brefs joués par AudioTrack).
+ * Décode un fichier audio de l'appli en PCM 16 bits entrelacé, d'un bloc : [VorbisDecoder] pour l'Ogg Vorbis, MediaCodec pour le reste.
+ * Partagé par la musique des jeux ([GameMusic]), la guitare, le bateau et le perroquet.
  */
 internal object PcmDecoder {
     class Pcm(val data: ShortArray, val sr: Int, val ch: Int) {
@@ -37,10 +39,23 @@ internal object PcmDecoder {
     /** Un fichier des assets, dont on ne garde que les [maxSeconds] premières secondes. */
     fun decode(ctx: Context, asset: String, maxSeconds: Float): Pcm = decode(ctx.assets.openFd(asset), maxSeconds)
 
+    /** Nos .ogg passent par le décodeur maison : MediaCodec met plusieurs millisecondes par paquet, la guitare attendait dix secondes. */
     private fun decode(afd: AssetFileDescriptor, maxSeconds: Float = Float.MAX_VALUE): Pcm {
+        val file = try { afd.createInputStream().use { it.readBytes() } } finally { afd.close() }
+        return try { VorbisDecoder.decode(file, maxSeconds) } catch (e: Exception) { system(file, maxSeconds) }
+    }
+
+    /** Tout autre format, par les services du téléphone. */
+    private fun system(file: ByteArray, maxSeconds: Float): Pcm {
         val ex = MediaExtractor()
-        ex.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-        afd.close()
+        ex.setDataSource(object : MediaDataSource() {
+            override fun getSize() = file.size.toLong()
+            override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+                if (position >= file.size) return -1
+                val n = min(size, file.size - position.toInt()); System.arraycopy(file, position.toInt(), buffer, offset, n); return n
+            }
+            override fun close() {}
+        })
         var trackIdx = -1
         var fmt: MediaFormat? = null
         for (i in 0 until ex.trackCount) {

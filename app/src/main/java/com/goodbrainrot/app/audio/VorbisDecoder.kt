@@ -18,7 +18,8 @@ import kotlin.math.sin
 internal object VorbisDecoder {
     class Unsupported(why: String) : Exception(why)
 
-    fun decode(file: ByteArray): PcmDecoder.Pcm {
+    /** [maxSeconds] : on ne garde que le début, sans décoder la suite. */
+    fun decode(file: ByteArray, maxSeconds: Float = Float.MAX_VALUE): PcmDecoder.Pcm {
         val ogg = Ogg(file); val id = ogg.next() ?: throw Unsupported("empty")
         if (id.size < 30 || id[0].toInt() != 1) throw Unsupported("not vorbis")
         val ch = id[11].toInt() and 0xFF; val sr = le(id, 12); val b0 = 1 shl (id[28].toInt() and 15); val b1 = 1 shl ((id[28].toInt() shr 4) and 15)
@@ -26,7 +27,7 @@ internal object VorbisDecoder {
         val head = ogg.next() ?: throw Unsupported("no setup")
         // les fichiers d'une même fabrique partagent leurs tables : on ne les lit qu'une fois
         val setup = setups.getOrPut("$ch $b0 $b1 ${head.size} ${head.contentHashCode()}") { Setup(Bits().also { it.open(head, head.size) }, ch, b0, b1) }
-        return PcmDecoder.Pcm(Stream(setup, ch).run(ogg), sr, ch)
+        return PcmDecoder.Pcm(Stream(setup, ch).run(ogg, (maxSeconds.toDouble() * sr).coerceAtMost(1e9).toLong() * ch), sr, ch)
     }
     private val setups = ConcurrentHashMap<String, Setup>()
     private fun le(b: ByteArray, o: Int) = (b[o].toInt() and 0xFF) or ((b[o + 1].toInt() and 0xFF) shl 8) or ((b[o + 2].toInt() and 0xFF) shl 16) or ((b[o + 3].toInt() and 0xFF) shl 24)
@@ -210,9 +211,10 @@ internal object VorbisDecoder {
         private val heard = BooleanArray(ch); private val mixed = FloatArray(half * ch); private var cls = IntArray(64)
         private var out = ShortArray(44100 * ch); private var at = 0
 
-        fun run(ogg: Ogg): ShortArray {
-            while (ogg.step()) { b.open(ogg.data, ogg.size); packet() }
-            val n = min(at.toLong(), ogg.total * ch).toInt(); return if (n == out.size) out else out.copyOf(n)
+        fun run(ogg: Ogg, limit: Long): ShortArray {
+            var whole = true; while (ogg.step()) { b.open(ogg.data, ogg.size); packet(); if (at >= limit) { whole = !ogg.step(); break } }
+            // la dernière page dit la vraie longueur ; arrêté avant elle, c'est la limite qui compte
+            val n = (if (whole) minOf(at.toLong(), ogg.total * ch, limit) else limit).toInt(); return if (n == out.size) out else out.copyOf(n)
         }
 
         private fun packet() {
