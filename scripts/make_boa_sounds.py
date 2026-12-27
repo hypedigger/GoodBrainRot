@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Boa glouton — sons PROPOSÉS, tirés de vrais enregistrements libres : le corps qui glisse sur le sable (boucle), la langue, le fruit
-avalé. Rien n'entre dans l'appli avant d'avoir été écouté : BoaSounds.kt ne joue pour l'instant que des sons déjà présents.
+Boa glouton — ses sons, tirés de vrais enregistrements libres : le corps qui glisse sur le sable (boucle), la langue, le fruit
+avalé. Trois prises de chaque ont été écoutées ; le propriétaire en a gardé une (KEPT), que BoaSounds.kt joue.
 
     python scripts/make_boa_sounds.py --out DOSSIER      -> écrit les .mp3 à écouter dans DOSSIER
+    python scripts/make_boa_sounds.py                      -> écrit les trois sons gardés dans app/src/main/res/raw (sfx_bo_*.ogg)
 
 Prises : FSD50K (extraits de Freesound, ici seulement CC0 et CC BY), téléchargées une fois dans .tmp/boa_src (ignoré par git).
 """
@@ -14,6 +15,9 @@ from pathlib import Path
 import numpy as np
 
 import make_sling_sounds as m
+import sound_bank as sb
+
+KEPT = {"glisse_1": "glide", "langue_2": "tongue", "avale_2": "gulp"}
 
 # numéro Freesound -> (partie de FSD50K, licence, auteur, titre)
 SOURCES = {
@@ -54,12 +58,17 @@ def gulp():
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--out", required=True)
-    out = Path(a.parse_args().out)
-    out.mkdir(parents=True, exist_ok=True)
+    a.add_argument("--out", default="")
+    out = a.parse_args().out
     m.CACHE = m.ROOT / ".tmp" / "boa_src"
     m.SOURCES.update(SOURCES)
     slide(), tongue(), gulp()
+    if not out:
+        sb.OUT.update({KEPT[k]: v for k, v in m.OUT.items() if k in KEPT})
+        sb.write(m.ROOT / "app/src/main/res/raw", "bo")
+        return
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     for name, (x, _, sr) in m.OUT.items():
         if name.startswith("glisse"):
             x = np.tile(x, 2)                       # deux tours : on entend si la boucle se referme bien

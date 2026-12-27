@@ -67,7 +67,7 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
         fun go(a: Float, b: Float, k: Float) = a + (b - a) * (1f - exp(-dt * k))
         chew = max(0f, chew - dt * 2.4f); val c = if (chew > 0f) 0.30f * abs(sn(chew * 9f)) * chew else 0f; val open = if (chew > 0.75f) 0f else s.hungry; jawUp = go(jawUp, 0.50f * open + c * 0.5f, 24f); jawLow = go(jawLow, 0.36f * open + c, 24f)
         nextBlink -= dt; if (nextBlink < 0f) nextBlink = 1.8f + 2.6f * dice.nextFloat(); val bl = if (nextBlink < 0.16f) sn(PIF * nextBlink / 0.16f) else 0f; blink = if (s.dizzy > 0f) 0.45f + 0.25f * sn(time * 20f) else max(bl, if (s.over) 0.5f else 0f)
-        nextTongue -= dt; if (nextTongue < 0f) { nextTongue = 1.6f + 2.4f * dice.nextFloat(); tongue = 1f }; tongue = max(0f, tongue - dt * 1.7f)
+        nextTongue -= dt; if (nextTongue < 0f) { nextTongue = 1.6f + 2.4f * dice.nextFloat(); tongue = 1f; if (jawLow < 0.12f && s.dizzy <= 0f && !s.over) s.heard(BoaSim.Ev.TONGUE, s.x, s.z) }; tongue = max(0f, tongue - dt * 1.7f)
         // le regard : le fruit le plus proche, sinon là où va la route
         val co = cs(s.head); val si = sn(s.head); var tx = 0.55f * (s.spin / 3f).coerceIn(-1f, 1f); var ty = 0.30f; var near = 6.5f; for (f in s.fruits) if (f.gulp < 0f) { val dx = f.x - s.x; val dz = f.z - s.z; val d = hypot(dx, dz); val fr = dx * co + dz * si; if (d < near && fr > -0.3f * d) { near = d; tx = (-dx * si + dz * co) / d * 0.9f; ty = lerp(-0.05f, 0.35f, step01(1f, 6f, d)) } }
         if (s.dizzy > 0f) { tx = 0.6f * cs(time * 13f); ty = 0.3f + 0.5f * sn(time * 13f) }; gx = go(gx, tx, 11f); gy = go(gy, ty, 11f)

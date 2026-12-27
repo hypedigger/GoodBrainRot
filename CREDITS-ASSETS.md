@@ -1687,12 +1687,30 @@ The recordings come from the FSD50K dataset (Fonseca et al.), which names each o
 | `sfx_rn_roar*.ogg` | [SRSFX_LargeBeast_LongGrunts.wav](https://freesound.org/s/186673/) | StephenSaldanha | CC BY 3.0 |
 | `sfx_rn_lick*.ogg` | [Impacts_Splatter_Pineapple_001.wav](https://freesound.org/s/204026/) | duckduckpony | CC BY 3.0 |
 | `sfx_rn_roar*.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
-| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, H.wav](https://freesound.org/s/352182/) | InspectorJ | CC BY 3.0 |
-| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, K.wav](https://freesound.org/s/352197/) | InspectorJ | CC BY 3.0 |
 | `sfx_rn_smash*.ogg` | [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/) | InspectorJ | CC BY 3.0 |
 | `sfx_rn_step*.ogg` | [PasosGrandes_Sound_FX.wav](https://freesound.org/s/389295/) | ThemaggotR | CC BY 3.0 |
 | `sfx_rn_growl*.ogg` | [BEARGrowl_03.wav](https://freesound.org/s/416859/) | tberger2168 | CC BY 3.0 |
 | `sfx_rn_step*.ogg` | [heavy impact 1.wav](https://freesound.org/s/429169/) | aropson | CC BY 3.0 |
+
+## Boa game sounds (FSD50K, CC0)
+
+<!-- app: group=sounds section=boa dir=raw changes=layered license=CC0 -->
+
+Cut and layered by `scripts/make_boa_sounds.py` (sound names without the `sfx_` prefix).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [418853](https://freesound.org/s/418853/) | Wizage | clean wet gulps.wav | `bo_gulp` |
+| [432686](https://freesound.org/s/432686/) | Vortichez | Boots gravel wind | `bo_glide` |
+
+## Boa game sounds (FSD50K, CC BY)
+
+<!-- app: group=sounds section=boa dir=raw changes=layered -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_bo_tongue.ogg` | [Tss Hiss](https://freesound.org/s/176157/) | retropttam | CC BY 3.0 |
 
 ## Word game sounds (Freesound, CC0)
 

@@ -1,7 +1,9 @@
 # Nouveautés — GoodBrainRot
 
 ## 9.4.2 — 2026-12-27
-- **La maison de BrainRot :** de nouveaux sons. Un souffle d'air doux quand on change de pièce, un petit coup de bois quand on touche un mur, un meuble à gagner ou une couleur.
+- **La maison de BrainRot :** de nouveaux sons. Un souffle d'air doux quand on change de pièce, un petit coup de bois quand on touche un mur, un meuble à gagner ou une couleur, et un vrai bruit pour les objets : le réfrigérateur s'ouvre, la marmite mijote, la plante frémit, la fusée décolle, le carillon tinte.
+- **Dino aux trousses :** le dinosaure a sa voix. Il rugit, gronde, souffle, on entend ses pas et son grand coup de langue, et le bois éclate pour de bon.
+- **Boa glouton :** le sable crisse sous le serpent, sa langue siffle, et on l'entend avaler.
 
 ## 9.4.1 — 2026-12-27
 - **Guitare :** elle s'ouvre presque tout de suite, au lieu de faire patienter devant un manche grisé. Changer de modèle aussi.

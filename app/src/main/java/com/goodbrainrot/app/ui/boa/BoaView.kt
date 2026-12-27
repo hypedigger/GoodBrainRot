@@ -36,6 +36,8 @@ internal class BoaRenderer(ctx: Context, private val mode: BoaMode) : GLSurfaceV
     @Volatile var mult = 1; private set
     @Volatile var chain = 0f; private set
     @Volatile var run = 0; private set
+    /** À quelle allure il glisse : 0 à l'arrêt, en l'air ou noué, 1 en pleine course. */
+    @Volatile var glide = 0f; private set
     private var sim: BoaSim? = null; private var stage: BoaStage? = null; private var engine: BoaEngine? = null; private val prefs = ctx.getSharedPreferences("boa_gl", Context.MODE_PRIVATE)
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var veil = 1f; private var cost = 0f; private var w = 1; private var h = 1; private var made = false
 
@@ -56,7 +58,7 @@ internal class BoaRenderer(ctx: Context, private val mode: BoaMode) : GLSurfaceV
             val s = sim!!; val st = stage!!; if (!shown && !e.heroReady(st.hero.m)) { dusk(); return }
             val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             if (demo) { s.pilot(); if (s.over && s.knot > 2.5f) fresh() } else { s.led = led; if (led) s.aim = aim }
-            s.step(dt); st.step(dt); score = s.score; mult = s.mult; chain = if (s.mult > 1) (s.chain / mode.chain).coerceIn(0f, 1f) else 0f; veil = max(0f, veil - dt * 2.0f); st.fill(dt, w / h.toFloat()); st.shot.fade = min(1f, veil); e.draw(st.shot); shown = true
+            s.step(dt); st.step(dt); glide = if (demo || s.over || s.air > 0.3f) 0f else (s.speed / mode.most).coerceIn(0f, 1f); score = s.score; mult = s.mult; chain = if (s.mult > 1) (s.chain / mode.chain).coerceIn(0f, 1f) else 0f; veil = max(0f, veil - dt * 2.0f); st.fill(dt, w / h.toFloat()); st.shot.fade = min(1f, veil); e.draw(st.shot); shown = true
             if (sample) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f, e) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }

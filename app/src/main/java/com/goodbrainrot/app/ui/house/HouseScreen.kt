@@ -157,7 +157,7 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
     }
     fun buy(p: Piece) {
         if (House.buy(p)) {
-            clear(); paint = p; Haptics.success(context); if (!Sfx.play("gz_buy", 0.8f)) SoundEngine.playMagic(); m.act(Mascot.Act.CHEER)
+            clear(); paint = p; HouseSounds.own(p); Haptics.success(context); if (!Sfx.play("gz_buy", 0.8f)) SoundEngine.playMagic(); m.act(Mascot.Act.CHEER)
             scope.launch { delay(650); m.sayWhenQuiet(context, MascotLines.HOUSE_THANKS, 3000L) }
         } else { nudge++; SoundEngine.playXylo(440.0, 160, 0.4f); m.sayWhenQuietIn(scope, context) }
     }
@@ -241,21 +241,13 @@ private suspend fun fly(context: android.content.Context, p: Piece, happy: () ->
 }
 /** Le bruit de chaque meuble, avec les sons que l'appli a déjà. */
 private suspend fun sound(p: Piece) {
-    when (p) {
+    if (!HouseSounds.play(p)) when (p) {
         Piece.LAMP, Piece.PENDANT -> SoundEngine.playVvUiToggle()
-        Piece.STAR, Piece.CHEST -> SoundEngine.playMagic()
-        Piece.FRIDGE -> SoundEngine.playZenPop()
-        Piece.STOVE -> for (k in 0..5) { SoundEngine.playBubblePopRising(k % 4); delay(260) }
-        Piece.TOASTER -> { SoundEngine.playUi(); delay(620); SoundEngine.playZenPop() }
-        Piece.TABLE -> for (k in 0..3) { SoundEngine.playBubblePopRising(2 * k); delay(90) }
+        Piece.CHEST -> SoundEngine.playMagic()
         Piece.CLOCK -> for (k in 0..6) { SoundEngine.playVvTick(if (k % 2 == 0) 1f else 0.84f); delay(170) }
         Piece.PIANO -> Unit                                             // (les notes viennent de la scène)
-        Piece.TANK -> for (k in 0..4) { SoundEngine.playBubblePop(); delay(150) }
-        Piece.PLANT -> SoundEngine.playChime()
         Piece.DRUM -> for (k in intArrayOf(0, 1, 0, 0, 1)) { SoundEngine.playDrum(if (k == 0) DrumKind.TOM else DrumKind.SNARE); delay(230) }
-        Piece.ROCKET, Piece.GLOBE, Piece.WASHER -> SoundEngine.playWhoosh()
-        Piece.TUB, Piece.TOILET -> SoundEngine.playSplash()
-        Piece.SINK, Piece.BUBBLES -> for (k in 0..6) { SoundEngine.playBubblePopRising(k); delay(130) }
+        Piece.GLOBE -> HouseSounds.move()
         Piece.SOFA, Piece.BED, Piece.RUG, Piece.MAT, Piece.BEANBAG, Piece.WICKER, Piece.CUSHIONS, Piece.SUNBED -> BrainRotSfx.squeeze(1)
         Piece.NEON, Piece.LANTERNS -> SoundEngine.playVvUiToggle()
         Piece.FOOSBALL -> for (k in 0..4) { Sfx.play("rl_wood_${1 + k % 3}", 0.6f, 1.1f + 0.1f * (k % 2)); delay(330) }
@@ -264,23 +256,19 @@ private suspend fun sound(p: Piece) {
         Piece.PINBALL -> { Sfx.play("hs_pin_plunger", 0.6f); delay(260); for (k in 0..2) { Sfx.play("hs_pin_bumper", 0.5f, 0.9f + 0.12f * k); delay(140) }; Sfx.play(if (kotlin.random.Random.nextBoolean()) "hs_pin_bell" else "hs_pin_bell_2", 0.5f) }
         Piece.CLAW -> { motor(0.4f, 1f, 1150); Sfx.play("hs_claw_grab", 0.6f); motor(0.35f, 0.85f, 2350); Sfx.play("hs_claw_drop", 0.6f) }
         Piece.JUKEBOX -> SoundEngine.playVvUiToggle()                   // (la musique vient de la scène)
-        Piece.TEATABLE -> for (k in 0..3) { SoundEngine.playBubblePopRising(k); delay(170) }
         Piece.PALM, Piece.HANGPOT -> Sfx.play("gt_leaf", 0.7f)
-        Piece.CHIME -> for (f in doubleArrayOf(1568.0, 1318.5, 1760.0, 1174.7, 2093.0)) { SoundEngine.playXylo(f, 900, 0.35f); delay(210) }
         Piece.HAMMOCK, Piece.PARASOL, Piece.FLAG -> Sfx.play("gz_swish", 0.6f, 0.8f)
-        Piece.RING, Piece.BALLOON, Piece.TYRES -> SoundEngine.playZenPop()
-        Piece.SLIDE -> SoundEngine.playJump()
         Piece.CITY -> SoundEngine.playRealHorn(1f)
         Piece.OFFROAD -> SoundEngine.playRealHorn(0.82f)
         Piece.RACER -> SoundEngine.playRealHorn(1.18f)
         Piece.PEGBOARD -> for (k in 1..3) { Sfx.play("rl_metal_$k", 0.4f, 1.1f); delay(160) }
-        Piece.PODIUM, Piece.SCOPE -> SoundEngine.playMagic()
         Piece.CAT -> HousePetSounds.meow(false, 0.5f)
         Piece.DOG -> HousePetSounds.bark(false, 0.55f)
         Piece.HELI, Piece.HELIPAD -> SoundEngine.playVvUiToggle()
         Piece.SAUCER -> Sfx.play("jp_shimmer", 0.45f)
         Piece.DRAGON -> Unit                                            // (il bâille : sa voix vient de la scène)
         Piece.PANNIER -> { SoundEngine.playVvTick(0.8f); delay(1450); SoundEngine.playZenPop() }
+        else -> Unit                                                    // (son vrai bruit est dans HouseSounds)
     }
 }
 

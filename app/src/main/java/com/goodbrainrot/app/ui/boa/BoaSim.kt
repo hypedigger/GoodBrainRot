@@ -30,7 +30,7 @@ internal class Bump(var s: Float, val size: Float) { var age = 0f }
  * à pas fixe : ni image ni son, tout passe par [heard].
  */
 internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
-    enum class Ev { BITE, GULP, FART, BONK, HOP, KNOT, CHAIN_LOST, NEW_FRUIT }
+    enum class Ev { BITE, GULP, FART, BONK, HOP, KNOT, CHAIN_LOST, NEW_FRUIT, TONGUE }
     private val rnd = java.util.Random(seed.toLong())
     val path = BoaPath(); var x = 0f; var z = 0f
     /** Cap (0 : vers la droite, un quart de tour : vers l'enfant), et vitesse de virage. */

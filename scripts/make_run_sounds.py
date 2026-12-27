@@ -7,7 +7,8 @@ des gravats ; la léchouille, de l'ananas écrasé et de l'éponge ; les obstacl
 RunSounds.kt dit quand et à quel niveau ils sont joués.
 
     python scripts/make_run_sounds.py --out DOSSIER        -> écrit les .ogg dans DOSSIER (à écouter d'abord)
-    python scripts/make_run_sounds.py                      -> écrit dans app/src/main/res/raw
+    python scripts/make_run_sounds.py                      -> écrit dans app/src/main/res/raw ; l'appli ne garde qu'une prise de chaque,
+                                                              choisie à l'oreille : roar_1, growl_1, snort, step_1, lick_1, clang, smash_3
     python scripts/make_run_sounds.py --only roar,step     -> seulement ces familles
 
 Prises : FSD50K (extraits de Freesound, chacun sous sa licence ; ici seulement CC0 et CC BY), téléchargées une fois dans --cache.

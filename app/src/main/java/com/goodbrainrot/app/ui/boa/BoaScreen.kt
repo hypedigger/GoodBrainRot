@@ -102,9 +102,9 @@ fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { renderer.led = false; view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }; owner.lifecycle.addObserver(obs)
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { renderer.led = false; BoaSounds.hush(); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }; owner.lifecycle.addObserver(obs)
         BoaSounds.load(); GameMusic.playRes(context, R.raw.gz_lofi)
-        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop() }
+        onDispose { BoaSounds.hush(); owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop() }
     }
     LaunchedEffect(renderer) { while (!renderer.failed) { ready = renderer.shown; delay(if (ready) 250 else 50) }; onBack() }
 
@@ -120,6 +120,7 @@ fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         var over = 0L
         while (true) {
             withFrameNanos { }
+            BoaSounds.slide(if (playing && !ending && !pause.open) renderer.glide else 0f)
             if (!playing) { over = 0L; continue }
             if (score != renderer.score) score = renderer.score; if (mult != renderer.mult) mult = renderer.mult; val c = (renderer.chain * 40f).toInt(); if (c != chain) chain = c; val now = FramePacer.playTime() / 1_000_000L
             while (true) { val h = renderer.heard.poll() ?: break; if (h.run != renderer.run) continue; when (h.ev) { BoaSim.Ev.BITE -> { bites++; BoaSounds.bite(context, h.n) }; BoaSim.Ev.KNOT -> { ending = true; over = now + 2600L; BoaSounds.play(context, h.ev) }; else -> BoaSounds.play(context, h.ev) } }
