@@ -65,15 +65,15 @@ internal class HoleStage {
     @Volatile private var ticket = 0
     val fresh: Boolean get() = scene?.ticket == ticket
 
-    /** Prépare le lieu [town] sur un fil à part, puis le montre. */
-    fun open(town: Int, show: Boolean, questMax: Int = 5) {
+    /** Prépare le lieu [town] sur un fil à part, puis le montre : un lieu neuf à chaque fois. */
+    fun open(town: Int, show: Boolean, questMax: Int = 5, race: Boolean = false) {
         val token = ++ticket
         Thread({
             try {
-                val t0 = System.nanoTime(); val tw = HoleTown.of(town); val sim = HoleSim(tw, questMax, if (show) (System.nanoTime() % 1000).toInt() else 7)
+                val t0 = System.nanoTime(); val seed = (t0 / 1000 and 0xFFFFFF).toInt(); val tw = HoleTown.of(town, seed); val sim = HoleSim(tw, questMax, seed, race)
                 if (show) { sim.level = 4; sim.r = tw.radii[4]; sim.rv = sim.r; sim.x = tw.showX; sim.z = tw.showZ }
                 val s = HoleScene(sim, show, token); if (token == ticket) pending = s
-                Log.i("Hole", "place $town ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
+                Log.i("Hole", "place $town seed $seed ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
             } catch (e: Throwable) { Log.e("Hole", "place", e); broken = true }
         }, "hole-town").apply { priority = Thread.NORM_PRIORITY - 1; start() }
     }
@@ -115,10 +115,11 @@ internal class HoleStage {
         var left = dt; while (left > 1e-4f) { val d = min(left, 1f / 50f); sim.step(d); left -= d }
         // un peu de terre au bord quand quelque chose de lourd tombe
         dustT -= dt; if (sim.gulp > 0.10f && dustT <= 0f) { dustT = 0.09f; val r = sim.rv; for (i in 0..2) { val a = fx.rnd.nextFloat() * TWO_PI; fx.add(BallFx.PUFF, sim.x + cos(a) * r, r * 0.05f, sim.z + sin(a) * r, cos(a) * r * 0.5f, r * 0.35f, sin(a) * r * 0.5f, 0.6f, r * 0.10f, r * 0.34f, 0xE5D2B0, 0.42f, 0f, 1.5f) } }
+        fx.twinkle(sim.o, sim.town, dt)
         // le chemin de lumière vers ce qu'on peut avaler
         hintT -= dt; val i = sim.hint
         if (i >= 0 && hintT <= 0f && !(scene?.show ?: true)) {
-            hintT = 0.09f; val dx = sim.o.x[i] - sim.x; val dz = sim.o.z[i] - sim.z; val d = sqrt(dx * dx + dz * dz); val k = (clock * 0.9f) % 1f; val a = sim.rv * 1.2f + (d - sim.rv * 1.2f) * k
+            hintT = 0.09f; val dx = sim.midX(i) - sim.x; val dz = sim.midZ(i) - sim.z; val d = sqrt(dx * dx + dz * dz); val k = (clock * 0.9f) % 1f; val a = sim.rv * 1.2f + (d - sim.rv * 1.2f) * k
             if (d > sim.rv) fx.add(BallFx.GLOW, sim.x + dx / d * a, sim.rv * (0.15f + 0.5f * sin(k * PI_F)), sim.z + dz / d * a, 0f, 0f, 0f, 0.8f, sim.rv * 0.17f, sim.rv * 0.04f, 0xFFD65A, 0.9f, 0f, 0f)
         }
     }
@@ -199,6 +200,8 @@ internal class HoleStage {
             val a = (1f - u) * (1f - u) * (if (i == i1) 3.2f else 9f + i % 5) / 2f; val hy = sim.homeYaw[i] / 2f; val ax = sin(i * 1.7f); val az = cos(i * 1.7f); mul(ax * sin(a), 0f, az * sin(a), cos(a), 0f, sin(hy), 0f, cos(hy), sim.q, q4)
         }
         for (i in 0 until o.n) if (o.wob[i] != 0f || o.wobV[i] != 0f) { o.wobV[i] += (-o.wob[i] * 260f - o.wobV[i] * 7f) * dt; o.wob[i] += o.wobV[i] * dt }
+        // (en course, le monument peut être resté debout : la fête a lieu quand même)
+        if (!fell && goT[i1] < 0f && t > 4.7f) { fell = true; for (k in 0..3) fx.confetti(sim.homeX[i1] + 12f * sin(k * 1.6f), 16f, sim.homeZ[i1] + 12f * cos(k * 1.6f), 8f, 60) }
         if (t > closeT + 0.5f && !closed) { closed = true; for (k in 0..15) { val a = k * TWO_PI / 16f; fx.add(BallFx.PUFF, sim.x + cos(a), 0.3f, sim.z + sin(a), cos(a) * 5f, 1.5f, sin(a) * 5f, 0.8f, 0.6f, 2.4f, 0xEADBBE, 0.5f, 0f, 1.8f) } }
         if (fell) { geyser -= dt; if (geyser < -0.5f) { geyser = 0f; fx.confetti(sim.homeX[i1] + 20f * sin(clock * 3f), 18f, sim.homeZ[i1] + 14f * cos(clock * 2f), 7f, 16) } }
         // la caméra s'élève et tourne doucement autour du lieu ; le bilan se pose en bas (debout) ou à droite (couché)

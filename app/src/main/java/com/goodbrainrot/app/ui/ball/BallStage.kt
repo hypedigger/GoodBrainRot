@@ -99,15 +99,15 @@ internal class BallStage {
     private var camR = 0.3f; private var camYaw = 0f; private var dustT = 0f; private var showYaw = 0f; private var hintT = 0f; private var last = 0f; private var landed = 0; private var shellT = 0f; private var goal = -1; private var goalT = 0f
     private val p0 = FloatArray(3); private val e0 = FloatArray(3)
 
-    /** Prépare la ville [town] sur un fil à part, puis la montre. */
-    fun open(town: Int, show: Boolean, questMax: Int = 5) {
+    /** Prépare la ville [town] sur un fil à part, puis la montre : une ville neuve à chaque fois. */
+    fun open(town: Int, show: Boolean, questMax: Int = 5, race: Boolean = false) {
         val token = ++ticket
         Thread({
             try {
-                val t0 = System.nanoTime(); val tw = BallTown.of(town); val sim = BallSim(tw, questMax, if (show) (System.nanoTime() % 1000).toInt() else 7)
+                val t0 = System.nanoTime(); val seed = (t0 / 1000 and 0xFFFFFF).toInt(); val tw = BallTown.of(town, seed); val sim = BallSim(tw, questMax, seed, race)
                 if (show) { sim.r = 2.4f; sim.rv = 2.4f; sim.x = tw.showX; sim.z = tw.showZ; while (sim.step < tw.steps.size && sim.r >= BallKinds.ALL[tw.steps[sim.step]].need) sim.step++ }
                 val s = BallScene(sim, show, token); if (token == ticket) pending = s
-                Log.i("Ball", "town $town ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
+                Log.i("Ball", "town $town seed $seed ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
             } catch (e: Throwable) { Log.e("Ball", "town", e); broken = true }
         }, "ball-town").apply { priority = Thread.NORM_PRIORITY - 1; start() }
     }
@@ -151,6 +151,7 @@ internal class BallStage {
         // poussière du chemin
         val sp = sqrt(sim.vx * sim.vx + sim.vz * sim.vz); dustT -= dt
         if (dustT <= 0f && sp > 0.4f * BallSim.speed(sim.rv)) { dustT = 0.07f; fx.dust(sim.x - sim.vx / sp * sim.rv * 0.6f, sim.z - sim.vz / sp * sim.rv * 0.6f, sim.rv, if (sim.town.mood.snow) 0xFFFFFF else if (sim.town.mood.night > 0.5f) 0xC9A8E0 else 0xF3E2C4) }
+        fx.twinkle(sim.o, sim.town, dt)
         // le chemin de lumière vers ce qu'on peut attraper
         hintT -= dt; val i = sim.hint
         if (i >= 0 && hintT <= 0f && !(scene?.show ?: true)) {

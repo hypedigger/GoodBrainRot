@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_hands">Sans toucher l\'écran</string>
+    <string name="bubbles_hands_sub">Téléphone debout, mains en l\'air !</string>
+    <string name="bubbles_hands_place">Pose le téléphone debout, recule de deux pas et éclate les deux bulles avec tes mains</string>
+    <string name="bubbles_hands_dark">Il fait sombre : allume une lumière</string>
+    <string name="bubbles_hands_moved">Le téléphone bouge : cale-le bien</string>
+    <string name="bubbles_hands_busy">La caméra ne répond pas. Tu peux jouer avec le doigt.</string>
+    <string name="bubbles_hands_finger">Jouer avec le doigt</string>
+    <string name="bubbles_hands_why">Pour éclater les bulles sans toucher l\'écran, l\'appli regarde les gestes de votre enfant avec la caméra avant. L\'image reste sur ce téléphone : elle montre à votre enfant son reflet et le mouvement de ses mains. Elle n\'est jamais enregistrée, jamais envoyée.</string>
+</resources>

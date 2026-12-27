@@ -57,4 +57,6 @@
     <string name="credits_ch_reencoded">Modification : converti dans un autre format audio</string>
     <string name="credits_ch_mixed">Modification : extraits mélangés à la musique</string>
     <string name="credits_ch_edited">Modification : image retouchée et convertie</string>
+    <string name="credits_words">Listes de mots</string>
+    <string name="credits_words_intro">Les listes de mots du jeu des mots, triées et raccourcies pour les enfants.</string>
 </resources>

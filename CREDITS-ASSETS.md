@@ -672,6 +672,7 @@ the Latin and Cyrillic alphabets, as static instances.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `rubik_black.ttf`, `rubik_black_italic.ttf`, `rubik_bold.ttf`, `rubik_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `ecole_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: school letter shapes for *a* and *l* (`scripts/make_school_font.py`) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `creepster.ttf` | [Creepster](https://fonts.google.com/specimen/Creepster) | Copyright (c) 2011, Font Diner, Inc, with Reserved Font Names "Creepster" | [OFL 1.1](https://scripts.sil.org/OFL) |
 
 ## Instrument samples ("realistic sound" option)
@@ -753,6 +754,7 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_vv_tick.ogg`, `sfx_vv_count.ogg`, `sfx_vv_go.ogg`, `sfx_vv_jump.ogg`, `sfx_vv_land.ogg`, `sfx_vv_bump.ogg`, `sfx_vv_horn.ogg`, `sfx_vv_crush.ogg`, `sfx_vv_thud.ogg`, `sfx_vv_boom.ogg`, `sfx_vv_turbo.ogg`, `sfx_vv_splash.ogg`, `sfx_vv_success.ogg`, `sfx_vv_fuel.ogg`, `sfx_vv_fanfare.ogg`, `sfx_vv_yahoo.ogg`, `sfx_vv_roar.ogg`, `sfx_vv_accel.ogg`, `sfx_vv_stall.ogg`, `sfx_vv_engine.ogg` | Original synthesis (`scripts/make_vroum_sfx.py`) | — | repository licence |
 | `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
 | `sfx_bv_*.ogg` (Flying Broom) | Original synthesis (`scripts/make_broom_sounds.py`) | — | repository licence |
+| `sfx_eq_*.ogg` (Funny Mysteries: garden bell, carrot flute, soap bubble; “Au clair de la lune” is a traditional tune, the waltz was written for the game) | Original synthesis (`scripts/make_sleuth_sounds.py`) | — | repository licence |
 | `sfx_mi_*.ogg` (miner's gallery) | Original synthesis (`scripts/make_mine_sounds.py`) | — | repository licence |
 | `sfx_mb_roll_*.ogg` (Marble Machine: a marble rolling on wood, metal and glass) | Original synthesis (`scripts/make_marble_roll.py`) | — | repository licence |
 
@@ -1040,7 +1042,7 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_gm_burst*.ogg`, `sfx_gm_land*.ogg` | [Step 12.wav](https://freesound.org/s/32638/) | carrigsound | CC0 |
 | `sfx_gm_boom*.ogg`, `sfx_gm_burst*.ogg`, `sfx_gm_dash*.ogg`, `sfx_gm_grab*.ogg`, `sfx_gm_land*.ogg`, `sfx_gm_poke*.ogg`, `sfx_gm_tick*.ogg` | [PloppyMix_2.wav](https://freesound.org/s/53764/) | digifishmusic | CC BY 3.0 |
 | `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg` | [Rubber Metal Wood Impact Collision Bang](https://freesound.org/s/54850/) | qubodup | CC0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg` | [snowball to door.wav](https://freesound.org/s/65925/) | juskiddink | CC BY 3.0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg`, `sfx_ar_snowroll.ogg` | [snowball to door.wav](https://freesound.org/s/65925/) | juskiddink | CC BY 3.0 |
 | `sfx_gm_balloon*.ogg` | [Balloon-Burst-02-edit.wav](https://freesound.org/s/82110/) | Gniffelbaf | CC0 |
 | `sfx_yt_drum*.ogg`, `sfx_yt_spring*.ogg` | [snapping ruler vibration.aif](https://freesound.org/s/82801/) | payattention | CC0 |
 | `sfx_gm_burst*.ogg`, `sfx_gm_dash*.ogg`, `sfx_gm_grab*.ogg`, `sfx_gm_honey*.ogg`, `sfx_gm_poke*.ogg`, `sfx_gm_tick*.ogg` | [walk-mud01.wav](https://freesound.org/s/85604/) | JanKoehl | CC BY 3.0 |
@@ -1049,20 +1051,20 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_gm_swap*.ogg` | [Soapy Hands](https://freesound.org/s/178021/) | LampEight | CC0 |
 | `sfx_yt_air*.ogg` | [Soft Wind Blowing.mp3](https://freesound.org/s/180328/) | Aeonemi | CC0 |
 | `sfx_gm_thaw*.ogg` | [Ice in glass 5.wav](https://freesound.org/s/211160/) | S. Dedalus | CC BY 3.0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_roll*.ogg` | [Snow Footsteps Foley 1222014.flac](https://freesound.org/s/215137/) | THEWULFMAN | CC BY 3.0 |
-| `sfx_yt_glide*.ogg`, `sfx_yt_roll*.ogg` | [Walk Snow](https://freesound.org/s/231852/) | alegemaate | CC0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_roll*.ogg`, `sfx_ar_snowroll.ogg` | [Snow Footsteps Foley 1222014.flac](https://freesound.org/s/215137/) | THEWULFMAN | CC BY 3.0 |
+| `sfx_yt_glide*.ogg`, `sfx_yt_roll*.ogg`, `sfx_ar_snowroll.ogg` | [Walk Snow](https://freesound.org/s/231852/) | alegemaate | CC0 |
 | `sfx_gm_balloon*.ogg` | [Balloon_Burst_Pop_2.wav](https://freesound.org/s/234172/) | Terhen | CC BY 3.0 |
 | `sfx_gm_refuse*.ogg` | [Balloon_Creak_Short_Twist_Multiple_4.wav](https://freesound.org/s/234195/) | Terhen | CC BY 3.0 |
-| `sfx_yt_joy*.ogg` | [Creature10.wav](https://freesound.org/s/235373/) | jessepash | CC BY 3.0 |
-| `sfx_yt_joy*.ogg` | [Creature3.wav](https://freesound.org/s/235377/) | jessepash | CC BY 3.0 |
+| `sfx_yt_joy*.ogg`, `sfx_ar_yeti_3.ogg` | [Creature10.wav](https://freesound.org/s/235373/) | jessepash | CC BY 3.0 |
+| `sfx_yt_joy*.ogg`, `sfx_ar_yeti_3.ogg` | [Creature3.wav](https://freesound.org/s/235377/) | jessepash | CC BY 3.0 |
 | `sfx_yt_spring*.ogg` | [Door handle spring](https://freesound.org/s/257050/) | Jagadamba | CC BY 3.0 |
 | `sfx_yt_spring*.ogg` | [Door handle spring](https://freesound.org/s/257052/) | Jagadamba | CC BY 3.0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_roll*.ogg` | [Walking on Snow](https://freesound.org/s/262699/) | mamos2 | CC0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_roll*.ogg`, `sfx_ar_snowroll.ogg` | [Walking on Snow](https://freesound.org/s/262699/) | mamos2 | CC0 |
 | `sfx_gm_ice*.ogg` | [Ice 1](https://freesound.org/s/263905/) | JarredGibb | CC0 |
 | `sfx_gm_honey*.ogg`, `sfx_gm_swap*.ogg` | [Soapy SQUELCH.wav](https://freesound.org/s/265109/) | nickrave | CC BY 3.0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg` | [snow_5.wav](https://freesound.org/s/269847/) | iujhu | CC BY 3.0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg` | [snow_24.wav](https://freesound.org/s/269860/) | iujhu | CC BY 3.0 |
-| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg` | [snow_22.wav](https://freesound.org/s/269864/) | iujhu | CC BY 3.0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg`, `sfx_ar_snowroll.ogg` | [snow_5.wav](https://freesound.org/s/269847/) | iujhu | CC BY 3.0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg`, `sfx_ar_snowroll.ogg` | [snow_24.wav](https://freesound.org/s/269860/) | iujhu | CC BY 3.0 |
+| `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_roll*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_stop*.ogg`, `sfx_ar_snowroll.ogg` | [snow_22.wav](https://freesound.org/s/269864/) | iujhu | CC BY 3.0 |
 | `sfx_gm_balloon*.ogg`, `sfx_yt_stop*.ogg` | [Pop Balloon 3.wav](https://freesound.org/s/324529/) | Adam_N | CC0 |
 | `sfx_gm_grab*.ogg` | [Rubber squeeze 8.wav](https://freesound.org/s/330247/) | Adam_N | CC0 |
 | `sfx_yt_rush*.ogg` | [Winter, Windy (Looped)](https://freesound.org/s/333900/) | TheDweebMan | CC BY 3.0 |
@@ -1090,7 +1092,7 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_gm_thaw*.ogg`, `sfx_yt_perfect*.ogg` | [Ice Cubes Drop Glass 04.wav](https://freesound.org/s/380273/) | Glitchedtones | CC0 |
 | `sfx_yt_stop*.ogg` | [Wood - Chopping 4](https://freesound.org/s/386222/) | ldezem | CC0 |
 | `sfx_gm_balloon*.ogg`, `sfx_gm_egg*.ogg`, `sfx_yt_stop*.ogg` | [paper - crumple 02.wav](https://freesound.org/s/398897/) | Anthousai | CC0 |
-| `sfx_yt_heave*.ogg`, `sfx_yt_oops*.ogg` | [Male grunts and groans](https://freesound.org/s/404327/) | pfranzen | CC BY 3.0 |
+| `sfx_yt_heave*.ogg`, `sfx_yt_oops*.ogg`, `sfx_ar_yeti_1.ogg`, `sfx_ar_yeti_2.ogg` | [Male grunts and groans](https://freesound.org/s/404327/) | pfranzen | CC BY 3.0 |
 | `sfx_gm_ice*.ogg`, `sfx_yt_glide*.ogg` | [footsteps - ice 03.wav](https://freesound.org/s/405632/) | Anthousai | CC0 |
 | `sfx_gm_thaw*.ogg`, `sfx_yt_perfect*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 01.wav](https://freesound.org/s/406073/) | Anthousai | CC0 |
 | `sfx_gm_thaw*.ogg`, `sfx_yt_perfect*.ogg` | [water - ice - cooler - dropping a chunk of ice into cooler 08.wav](https://freesound.org/s/406074/) | Anthousai | CC0 |
@@ -1099,8 +1101,8 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_yt_hit*.ogg` | [hit - wooden 01.wav](https://freesound.org/s/406273/) | Anthousai | CC0 |
 | `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg` | [hit - wooden 06.wav](https://freesound.org/s/406276/) | Anthousai | CC0 |
 | `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg` | [hit - wooden 09.wav](https://freesound.org/s/406278/) | Anthousai | CC0 |
-| `sfx_yt_puff*.ogg` | [Blowing Out Candle_harsh.wav](https://freesound.org/s/406643/) | tlcolbe | CC0 |
-| `sfx_yt_puff*.ogg` | [Blowing Out Candle_bigger breath.wav](https://freesound.org/s/406645/) | tlcolbe | CC0 |
+| `sfx_yt_puff*.ogg`, `sfx_ar_snowpuff_*.ogg` | [Blowing Out Candle_harsh.wav](https://freesound.org/s/406643/) | tlcolbe | CC0 |
+| `sfx_yt_puff*.ogg`, `sfx_ar_snowpuff_*.ogg` | [Blowing Out Candle_bigger breath.wav](https://freesound.org/s/406645/) | tlcolbe | CC0 |
 | `sfx_yt_stop*.ogg` | [7. Aleteo 2.wav](https://freesound.org/s/409643/) | las98 | CC0 |
 | `sfx_gm_bloom*.ogg`, `sfx_gm_born*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_star*.ogg` | [Celesta_D6.wav](https://freesound.org/s/410629/) | pjcohen | CC BY 3.0 |
 | `sfx_gm_bloom*.ogg`, `sfx_gm_born*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_calm*.ogg`, `sfx_gm_egg*.ogg`, `sfx_gm_goal*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_node*.ogg`, `sfx_gm_note*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_star*.ogg` | [Celesta_E5.wav](https://freesound.org/s/410632/) | pjcohen | CC BY 3.0 |
@@ -1123,8 +1125,8 @@ its own licence; only CC0 and CC BY 3.0 clips are used.
 | `sfx_yt_swing*.ogg` | [Swinging staff whoosh (strong) 04.wav](https://freesound.org/s/422513/) | Nightflame | CC BY 3.0 |
 | `sfx_gm_thaw*.ogg` | [Chipping Large Ice Block 2.wav](https://freesound.org/s/426204/) | kev_durr | CC BY 3.0 |
 | `sfx_gm_ice*.ogg` | [Chipping large Ice Block 1.wav](https://freesound.org/s/426205/) | kev_durr | CC BY 3.0 |
-| `sfx_yt_puff*.ogg` | [Torch_Swinging Quickly 1.wav](https://freesound.org/s/426206/) | kev_durr | CC BY 3.0 |
-| `sfx_gm_boom*.ogg`, `sfx_gm_shuffle*.ogg`, `sfx_yt_puff*.ogg` | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
+| `sfx_yt_puff*.ogg`, `sfx_ar_snowpuff_*.ogg` | [Torch_Swinging Quickly 1.wav](https://freesound.org/s/426206/) | kev_durr | CC BY 3.0 |
+| `sfx_gm_boom*.ogg`, `sfx_gm_shuffle*.ogg`, `sfx_yt_puff*.ogg`, `sfx_ar_snowpuff_*.ogg` | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
 | `sfx_gm_balloon*.ogg`, `sfx_gm_bloom*.ogg`, `sfx_gm_boom*.ogg`, `sfx_gm_born*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_burst*.ogg`, `sfx_gm_calm*.ogg`, `sfx_gm_dash*.ogg`, `sfx_gm_egg*.ogg`, `sfx_gm_goal*.ogg`, `sfx_gm_honey*.ogg`, `sfx_gm_ice*.ogg`, `sfx_gm_land*.ogg`, `sfx_gm_locked*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_node*.ogg`, `sfx_gm_note*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_poke*.ogg`, `sfx_gm_refuse*.ogg`, `sfx_gm_star*.ogg`, `sfx_gm_swap*.ogg`, `sfx_gm_thaw*.ogg`, `sfx_yt_bounce*.ogg`, `sfx_yt_drift*.ogg`, `sfx_yt_drum*.ogg`, `sfx_yt_end*.ogg`, `sfx_yt_hit*.ogg`, `sfx_yt_perfect*.ogg`, `sfx_yt_plop*.ogg`, `sfx_yt_post*.ogg`, `sfx_yt_record*.ogg`, `sfx_yt_spring*.ogg`, `sfx_yt_star*.ogg`, `sfx_yt_start*.ogg`, `sfx_yt_stop*.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (marimba, glockenspiel, drums, sleigh bells, bell tree, timpani, strings, horn) | Versilian Studios | CC0 |
 | `sfx_gm_bloom*.ogg`, `sfx_gm_bornstar*.ogg`, `sfx_gm_calm*.ogg`, `sfx_gm_goal*.ogg`, `sfx_gm_medal*.ogg`, `sfx_gm_party*.ogg`, `sfx_gm_star*.ogg`, `sfx_yt_end*.ogg`, `sfx_yt_post*.ogg`, `sfx_yt_record*.ogg`, `sfx_yt_star*.ogg`, `sfx_yt_stop*.ogg` | [VCSL](https://github.com/sgossner/VCSL) (concert harp) | Versilian Studios | CC0 |
 
@@ -1385,6 +1387,20 @@ Three small models that find a face and read its expression, run on the device b
 | `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
+## Secret trail sounds (Kenney CC0 + original synthesis)
+
+<!-- app: group=sounds section=brain dir=raw changes=layered -->
+
+Sound effects of the secret trail (`res/raw/sfx_tr_*.ogg`), made by `scripts/make_trail_sounds.py`: recordings trimmed,
+pitched and layered, some of them already in the app (`sfx_rl_snow_*`, `sfx_rl_paper_1`, `sfx_mb_roll_wood`, see their own
+sections), plus original synthesis.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_tr_winch.ogg`, `sfx_tr_books.ogg`, `sfx_tr_chest.ogg`, `sfx_tr_dig.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| `sfx_tr_pad.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
+| `sfx_tr_ink.ogg`, `sfx_tr_bell.ogg`, `sfx_tr_word.ogg`, `sfx_tr_yarn.ogg` | Original synthesis (`scripts/make_trail_sounds.py`) | — | repository licence |
+
 ## Marble machine sounds (Freesound recordings via FSD50K, VSCO 2)
 
 <!-- app: group=sounds section=arcade dir=raw changes=layered -->
@@ -1534,6 +1550,98 @@ Fabra), which redistributes them each under its own licence; only CC0 and CC BY 
 | `sfx_ar_ready.ogg`, `sfx_ar_cast_*.ogg`, `sfx_ar_perfect.ogg`, `sfx_ar_spin_*.ogg`, `sfx_ar_pop_*.ogg`, `sfx_ar_block_*.ogg`, `sfx_ar_slab_*.ogg`, `sfx_ar_fall_*.ogg`, `sfx_ar_rainbow.ogg`, `sfx_ar_slide.ogg`, `sfx_ar_hoop_*.ogg`, `sfx_ar_clack_*.ogg`, `sfx_ar_poof_*.ogg`, `sfx_ar_shout.ogg`, `sfx_ar_grow.ogg`, `sfx_ar_shrink.ogg`, `sfx_ar_motor.ogg`, `sfx_ar_bump_*.ogg`, `sfx_ar_dino.ogg`, `sfx_ar_lick.ogg`, `sfx_ar_flower.ogg`, `sfx_ar_dance_*.ogg`, `sfx_ar_squash.ogg`, `sfx_ar_unsquash.ogg`, `sfx_ar_helmet.ogg`, `sfx_ar_hose.ogg`, `sfx_ar_hug.ogg`, `sfx_ar_lull_*.ogg`, `sfx_ar_call.ogg`, `sfx_ar_go.ogg` | [Cork pop.wav](https://freesound.org/s/434143/) | mfearnley | CC0 |
 | `sfx_ar_ready.ogg`, `sfx_ar_cast_*.ogg`, `sfx_ar_perfect.ogg`, `sfx_ar_spin_*.ogg`, `sfx_ar_pop_*.ogg`, `sfx_ar_block_*.ogg`, `sfx_ar_slab_*.ogg`, `sfx_ar_fall_*.ogg`, `sfx_ar_rainbow.ogg`, `sfx_ar_slide.ogg`, `sfx_ar_hoop_*.ogg`, `sfx_ar_clack_*.ogg`, `sfx_ar_poof_*.ogg`, `sfx_ar_shout.ogg`, `sfx_ar_grow.ogg`, `sfx_ar_shrink.ogg`, `sfx_ar_honk.ogg`, `sfx_ar_motor.ogg`, `sfx_ar_bump_*.ogg`, `sfx_ar_dino.ogg`, `sfx_ar_lick.ogg`, `sfx_ar_flower.ogg`, `sfx_ar_dance_*.ogg`, `sfx_ar_squash.ogg`, `sfx_ar_unsquash.ogg`, `sfx_ar_helmet.ogg`, `sfx_ar_hose.ogg`, `sfx_ar_hug.ogg`, `sfx_ar_lull_*.ogg`, `sfx_ar_call.ogg`, `sfx_ar_go.ogg`, `sfx_ar_pick_*.ogg`, `sfx_ar_win.ogg`, `sfx_ar_bravo.ogg`, `sfx_ar_gift.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | CC0 |
 
+## Cubidou sounds (Freesound recordings via FSD50K, VSCO 2)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
+Sound effects of Cubidou, the cube island (`res/raw/sfx_cu_*.ogg`), made by `scripts/make_cube_sounds.py`: real recordings trimmed, pitched, layered, limited and
+loudness-matched, mono Ogg Vorbis. The clips come from the FSD50K dataset (Eduardo Fonseca et al., Universitat Pompeu
+Fabra), which redistributes them each under its own licence; only CC0 and CC BY 3.0 clips are used.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_cu_glass_*.ogg` | [gt11.aif](https://freesound.org/s/88910/) | lsprice | CC BY 3.0 |
+| `sfx_cu_tile_*.ogg` | [pt01.aif](https://freesound.org/s/89859/) | lsprice | CC BY 3.0 |
+| `sfx_cu_tile_*.ogg` | [pt02.aif](https://freesound.org/s/89860/) | lsprice | CC BY 3.0 |
+| `sfx_cu_tile_*.ogg` | [pt08.aif](https://freesound.org/s/89866/) | lsprice | CC BY 3.0 |
+| `sfx_cu_stone_*.ogg`, `sfx_cu_tile_*.ogg` | [Concrete block hitting the ground.flac](https://freesound.org/s/93959/) | CGEffex | CC BY 3.0 |
+| `sfx_cu_earth_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_flower_*.ogg`, `sfx_cu_grass_*.ogg`, `sfx_cu_land_*.ogg` | [leafpilehit.wav](https://freesound.org/s/106130/) | j1987 | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_nope_*.ogg` | [Knock_3b.wav](https://freesound.org/s/144946/) | Adam_N | CC0 |
+| `sfx_cu_flower_*.ogg`, `sfx_cu_water_*.ogg`, `sfx_cu_splash_*.ogg`, `sfx_cu_off_*.ogg`, `sfx_cu_undo.ogg`, `sfx_cu_redo.ogg`, `sfx_cu_hop_*.ogg` | [Water drop](https://freesound.org/s/156907/) | Elfman-Rox | CC0 |
+| `sfx_cu_water_*.ogg`, `sfx_cu_splash_*.ogg` | [Water splash 2.wav](https://freesound.org/s/164593/) | Adam_N | CC0 |
+| `sfx_cu_water_*.ogg`, `sfx_cu_splash_*.ogg` | [Water splash 6.wav](https://freesound.org/s/164595/) | Adam_N | CC0 |
+| `sfx_cu_glass_*.ogg`, `sfx_cu_lamp_*.ogg` | [glass jar_tap_knuckle.wav](https://freesound.org/s/235496/) | ekfink | CC0 |
+| `sfx_cu_stone_*.ogg`, `sfx_cu_sand_*.ogg`, `sfx_cu_beach_*.ogg` | [Walking On The Beach 02.aif](https://freesound.org/s/245676/) | TicAshfield | CC0 |
+| `sfx_cu_stone_*.ogg`, `sfx_cu_sand_*.ogg`, `sfx_cu_beach_*.ogg` | [Walking On The Beach 01.aif](https://freesound.org/s/245686/) | TicAshfield | CC0 |
+| `sfx_cu_hop_*.ogg` | [swoosh31.wav](https://freesound.org/s/269298/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_cu_hop_*.ogg` | [swoosh35.wav](https://freesound.org/s/269302/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_cu_off_*.ogg` | [swoosh16.wav](https://freesound.org/s/269316/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_cu_snow_*.ogg`, `sfx_cu_crisp_*.ogg` | [snow_9.wav](https://freesound.org/s/269856/) | iujhu | CC BY 3.0 |
+| `sfx_cu_open_*.ogg`, `sfx_cu_close_*.ogg` | [music box - wind up 01.wav](https://freesound.org/s/336608/) | Anthousai | CC0 |
+| `sfx_cu_earth_*.ogg`, `sfx_cu_land_*.ogg` | [Rabbit Thump on Soil](https://freesound.org/s/386007/) | kessir | CC0 |
+| `sfx_cu_splash_*.ogg` | [Water splash & drops 2](https://freesound.org/s/386440/) | giddster | CC0 |
+| `sfx_cu_tree_*.ogg` | [RustlingLeaves01.wav](https://freesound.org/s/390849/) | nickyg11p | CC0 |
+| `sfx_cu_water_*.ogg`, `sfx_cu_splash_*.ogg`, `sfx_cu_stream.ogg` | [water_forest_stream_03_l.wav](https://freesound.org/s/403048/) | teadrinker | CC0 |
+| `sfx_cu_earth_*.ogg`, `sfx_cu_sand_*.ogg`, `sfx_cu_snow_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_flower_*.ogg`, `sfx_cu_grass_*.ogg`, `sfx_cu_hard_*.ogg`, `sfx_cu_beach_*.ogg`, `sfx_cu_crisp_*.ogg`, `sfx_cu_land_*.ogg`, `sfx_cu_hop_*.ogg` | [Footstep_Dirt.wav](https://freesound.org/s/403164/) | FallujahQc | CC BY 3.0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_lamp_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_open_*.ogg`, `sfx_cu_wooden_*.ogg` | [hit - wooden 04.wav](https://freesound.org/s/406270/) | Anthousai | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_lamp_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_undo.ogg`, `sfx_cu_redo.ogg`, `sfx_cu_open_*.ogg`, `sfx_cu_wooden_*.ogg` | [hit - wooden 03.wav](https://freesound.org/s/406271/) | Anthousai | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_off_*.ogg`, `sfx_cu_wooden_*.ogg` | [hit - wooden 02.wav](https://freesound.org/s/406272/) | Anthousai | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_off_*.ogg`, `sfx_cu_wooden_*.ogg` | [hit - wooden 01.wav](https://freesound.org/s/406273/) | Anthousai | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_off_*.ogg`, `sfx_cu_undo.ogg`, `sfx_cu_redo.ogg` | [hit - wooden 08.wav](https://freesound.org/s/406274/) | Anthousai | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_off_*.ogg`, `sfx_cu_ui.ogg` | [hit - wooden 07.wav](https://freesound.org/s/406275/) | Anthousai | CC0 |
+| `sfx_cu_plank_*.ogg` | [hit - wooden 06.wav](https://freesound.org/s/406276/) | Anthousai | CC0 |
+| `sfx_cu_earth_*.ogg`, `sfx_cu_tree_*.ogg`, `sfx_cu_flower_*.ogg`, `sfx_cu_grass_*.ogg`, `sfx_cu_land_*.ogg` | [Crumpling Leaves](https://freesound.org/s/411070/) | Hjkloom11 | CC0 |
+| `sfx_cu_stream.ogg` | [creek.MP3](https://freesound.org/s/412748/) | imagiatv | CC0 |
+| `sfx_cu_open_*.ogg` | [Drawer Open and Close](https://freesound.org/s/413284/) | Timmeh515 | CC0 |
+| `sfx_cu_snow_*.ogg`, `sfx_cu_crisp_*.ogg` | [Snow step 3](https://freesound.org/s/419447/) | Mativve | CC BY 3.0 |
+| `sfx_cu_stone_*.ogg`, `sfx_cu_tile_*.ogg`, `sfx_cu_hard_*.ogg` | [Footsteps_Stone_2.wav](https://freesound.org/s/422756/) | KieranKeegan | CC0 |
+| `sfx_cu_note_1a.ogg`, `sfx_cu_note_1b.ogg`, `sfx_cu_note_2a.ogg`, `sfx_cu_note_2b.ogg`, `sfx_cu_note_3a.ogg`, `sfx_cu_note_3b.ogg`, `sfx_cu_note_4a.ogg`, `sfx_cu_note_4b.ogg`, `sfx_cu_good.ogg`, `sfx_cu_win.ogg`, `sfx_cu_night.ogg`, `sfx_cu_day.ogg` | [Forest Birds singing](https://freesound.org/s/427085/) | Maxyspb | CC0 |
+| `sfx_cu_close_*.ogg` | [CABINET CLOSE.wav](https://freesound.org/s/427297/) | tmrobin1 | CC0 |
+| `sfx_cu_block_*.ogg`, `sfx_cu_plank_*.ogg`, `sfx_cu_stone_*.ogg`, `sfx_cu_tile_*.ogg`, `sfx_cu_glass_*.ogg`, `sfx_cu_nope_*.ogg`, `sfx_cu_open_*.ogg`, `sfx_cu_close_*.ogg`, `sfx_cu_wooden_*.ogg` | [Tap on Wooden Table](https://freesound.org/s/427393/) | zembacraftworks | CC0 |
+| `sfx_cu_note_1a.ogg`, `sfx_cu_note_1b.ogg`, `sfx_cu_note_2a.ogg`, `sfx_cu_note_2b.ogg`, `sfx_cu_note_3a.ogg`, `sfx_cu_note_3b.ogg`, `sfx_cu_note_4a.ogg`, `sfx_cu_note_4b.ogg`, `sfx_cu_good.ogg`, `sfx_cu_win.ogg`, `sfx_cu_night.ogg`, `sfx_cu_day.ogg` | [Single cricket up close](https://freesound.org/s/428679/) | ClaudeDebussy | CC0 |
+| `sfx_cu_lamp_*.ogg`, `sfx_cu_ui.ogg`, `sfx_cu_note_1a.ogg`, `sfx_cu_note_1b.ogg`, `sfx_cu_note_2a.ogg`, `sfx_cu_note_2b.ogg`, `sfx_cu_note_3a.ogg`, `sfx_cu_note_3b.ogg`, `sfx_cu_note_4a.ogg`, `sfx_cu_note_4b.ogg`, `sfx_cu_good.ogg`, `sfx_cu_win.ogg`, `sfx_cu_night.ogg`, `sfx_cu_day.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | CC0 |
+
+## Sun vs Moon sounds (Freesound recordings via FSD50K, VSCO 2)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
+Sound effects of Sun vs Moon (`res/raw/sfx_du_*.ogg`), made by `scripts/make_duel_sounds.py`: real recordings trimmed, pitched, layered, limited and
+loudness-matched, mono Ogg Vorbis. The clips come from the FSD50K dataset (Eduardo Fonseca et al., Universitat Pompeu
+Fabra), which redistributes them each under its own licence; only CC0 and CC BY 3.0 clips are used.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_du_hit_*.ogg` | [7.wav](https://freesound.org/s/13959/) | adcbicycle | CC0 |
+| `sfx_du_nope_*.ogg`, `sfx_du_both_*.ogg`, `sfx_du_hit_*.ogg` | [Kick-FeltBeater-Hard3.wav](https://freesound.org/s/56435/) | Surfjira | CC BY 3.0 |
+| `sfx_du_nope_*.ogg`, `sfx_du_both_*.ogg`, `sfx_du_hit_*.ogg`, `sfx_du_win.ogg` | [Kick-FeltBeater-Medium.wav](https://freesound.org/s/56436/) | Surfjira | CC BY 3.0 |
+| `sfx_du_both_*.ogg`, `sfx_du_hit_*.ogg`, `sfx_du_confetti_*.ogg` | [leafpilehit.wav](https://freesound.org/s/106130/) | j1987 | CC0 |
+| `sfx_du_pop_*.ogg`, `sfx_du_away_*.ogg`, `sfx_du_card_ok_*.ogg`, `sfx_du_confetti_*.ogg` | [Water drop](https://freesound.org/s/156907/) | Elfman-Rox | CC0 |
+| `sfx_du_pop_*.ogg`, `sfx_du_blow_*.ogg` | [Bubble bursting, popping](https://freesound.org/s/168861/) | ianslattery | CC0 |
+| `sfx_du_moon_wave_*.ogg` | [swoosh29.wav](https://freesound.org/s/269285/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_moon_wave_*.ogg` | [swoosh23.wav](https://freesound.org/s/269293/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_count_*.ogg`, `sfx_du_go.ogg`, `sfx_du_golden.ogg`, `sfx_du_hint.ogg`, `sfx_du_ready.ogg`, `sfx_du_unready.ogg`, `sfx_du_confetti_*.ogg`, `sfx_du_win.ogg` | [swoosh31.wav](https://freesound.org/s/269298/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_moon_wave_*.ogg` | [swoosh34.wav](https://freesound.org/s/269303/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_sun_wave_*.ogg` | [swoosh05.wav](https://freesound.org/s/269307/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_card_*.ogg` | [swoosh16.wav](https://freesound.org/s/269316/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_du_hit_*.ogg`, `sfx_du_confetti_*.ogg` | [Body fall_03.wav](https://freesound.org/s/346693/) | Adam_N | CC0 |
+| `sfx_du_hit_*.ogg`, `sfx_du_confetti_*.ogg` | [Body fall_02.wav](https://freesound.org/s/346694/) | Adam_N | CC0 |
+| `sfx_du_pop_*.ogg` | [Water splash & drops 2](https://freesound.org/s/386440/) | giddster | CC0 |
+| `sfx_du_confetti_*.ogg` | [Paper Crumble.wav](https://freesound.org/s/405320/) | tberger2168 | CC0 |
+| `sfx_du_card_*.ogg`, `sfx_du_card_ok_*.ogg`, `sfx_du_count_*.ogg` | [hit - wooden 04.wav](https://freesound.org/s/406270/) | Anthousai | CC0 |
+| `sfx_du_card_*.ogg`, `sfx_du_card_ok_*.ogg`, `sfx_du_count_*.ogg`, `sfx_du_ready.ogg` | [hit - wooden 03.wav](https://freesound.org/s/406271/) | Anthousai | CC0 |
+| `sfx_du_card_*.ogg`, `sfx_du_card_ok_*.ogg`, `sfx_du_go.ogg`, `sfx_du_unready.ogg` | [hit - wooden 02.wav](https://freesound.org/s/406272/) | Anthousai | CC0 |
+| `sfx_du_card_*.ogg` | [hit - wooden 01.wav](https://freesound.org/s/406273/) | Anthousai | CC0 |
+| `sfx_du_pick_*.ogg` | [hit - wooden 07.wav](https://freesound.org/s/406275/) | Anthousai | CC0 |
+| `sfx_du_pick_*.ogg` | [hit - wooden 06.wav](https://freesound.org/s/406276/) | Anthousai | CC0 |
+| `sfx_du_blow_*.ogg` | [Blowing Out Candle_softer.wav](https://freesound.org/s/406646/) | tlcolbe | CC0 |
+| `sfx_du_both_*.ogg`, `sfx_du_hit_*.ogg`, `sfx_du_confetti_*.ogg` | [Crumpling Leaves](https://freesound.org/s/411070/) | Hjkloom11 | CC0 |
+| `sfx_du_sun_wave_*.ogg` | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
+| `sfx_du_sun_wave_*.ogg` | [Fire Torch_Whoosh 2(medium speed).wav](https://freesound.org/s/426209/) | kev_durr | CC BY 3.0 |
+| `sfx_du_confetti_*.ogg` | [Paper](https://freesound.org/s/426224/) | derjuli | CC0 |
+| `sfx_du_nope_*.ogg` | [Tap on Wooden Table](https://freesound.org/s/427393/) | zembacraftworks | CC0 |
+| `sfx_du_confetti_*.ogg` | [Cork pop.wav](https://freesound.org/s/434143/) | mfearnley | CC0 |
+| `sfx_du_nope_*.ogg`, `sfx_du_sun_*.ogg`, `sfx_du_moon_*.ogg`, `sfx_du_star_*.ogg`, `sfx_du_both_*.ogg`, `sfx_du_moon_wave_*.ogg`, `sfx_du_count_*.ogg`, `sfx_du_go.ogg`, `sfx_du_golden.ogg`, `sfx_du_hint.ogg`, `sfx_du_pick_*.ogg`, `sfx_du_ready.ogg`, `sfx_du_unready.ogg`, `sfx_du_confetti_*.ogg`, `sfx_du_win.ogg` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | CC0 |
+
 ## Living museum (animals, landscapes, skins)
 
 Made for this app on the developer's own computer: reference pictures and landscapes by Z-Image Turbo, turned into volumes by
@@ -1545,3 +1653,98 @@ TRELLIS.2, then rigged, retouched and animated by this repository's own code. Th
 |---|---|---|---|
 | `*.mus`, `*_c.webp`, `*_n.webp` (the animals) | [TRELLIS.2](https://huggingface.co/microsoft/TRELLIS.2-4B) | Microsoft | Model: MIT |
 | `p_*.webp`, `g_*.webp`, `s_*.webp`, `c_*.webp` (landscapes, grounds, skins and trees) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+
+## Mine run sounds (FSD50K, CC0)
+
+<!-- app: group=sounds section=run dir=raw changes=layered license=CC0 -->
+
+Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [14060](https://freesound.org/s/14060/) | adcbicycle | 7.wav | `rn_clang` |
+| [132929](https://freesound.org/s/132929/) | CkSned | Explosion and Rubble/Debris | `rn_step`, `rn_smash` |
+| [164472](https://freesound.org/s/164472/) | Adam_N | Crack of branch 3.wav | `rn_smash` |
+| [185069](https://freesound.org/s/185069/) | juryduty | dragonroar.wav | `rn_roar` |
+| [223978](https://freesound.org/s/223978/) | roman_cgr | Lion lament | `rn_roar` |
+| [261336](https://freesound.org/s/261336/) | Stereo Surgeon | Slowmo Voice Growl.wav | `rn_growl` |
+| [332668](https://freesound.org/s/332668/) | Reitanna | big thud2.wav | `rn_step`, `rn_clang`, `rn_smash` |
+| [361030](https://freesound.org/s/361030/) | gprosser | splat2.ogg | `rn_lick` |
+| [386113](https://freesound.org/s/386113/) | ldezem | Anvil - Lokomo 125 kg - Hammer on 3mm steel 1 time short | `rn_clang` |
+| [400702](https://freesound.org/s/400702/) | ohmypro | HORSE BLOWS FARM AMBIANCE.wav | `rn_snort` |
+
+## Mine run sounds (FSD50K, CC BY)
+
+<!-- app: group=sounds section=run dir=raw changes=layered -->
+
+Cut, slowed and layered by `scripts/make_run_sounds.py` (sound names without the `sfx_` prefix and the take number).
+The recordings come from the FSD50K dataset (Fonseca et al.), which names each one by its Freesound id.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_rn_lick*.ogg` | [squish.wav](https://freesound.org/s/88511/) | GagaMan | CC BY 3.0 |
+| `sfx_rn_roar*.ogg` | [SRSFX_LargeBeast_LongGrunts.wav](https://freesound.org/s/186673/) | StephenSaldanha | CC BY 3.0 |
+| `sfx_rn_lick*.ogg` | [Impacts_Splatter_Pineapple_001.wav](https://freesound.org/s/204026/) | duckduckpony | CC BY 3.0 |
+| `sfx_rn_roar*.ogg` | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, H.wav](https://freesound.org/s/352182/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Snapping, Wooden Fence, K.wav](https://freesound.org/s/352197/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_smash*.ogg` | [Crunching, Wooden Fence, A.wav](https://freesound.org/s/352207/) | InspectorJ | CC BY 3.0 |
+| `sfx_rn_step*.ogg` | [PasosGrandes_Sound_FX.wav](https://freesound.org/s/389295/) | ThemaggotR | CC BY 3.0 |
+| `sfx_rn_growl*.ogg` | [BEARGrowl_03.wav](https://freesound.org/s/416859/) | tberger2168 | CC BY 3.0 |
+| `sfx_rn_step*.ogg` | [heavy impact 1.wav](https://freesound.org/s/429169/) | aropson | CC BY 3.0 |
+
+## Word game sounds (Freesound, CC0)
+
+<!-- app: group=sounds section=words dir=raw changes=layered license=CC0 -->
+
+Bites, taps, flames and ice in `sfx_wo_*.ogg`, cut and mixed with our own notes:
+
+| Freesound | Author | Title | Used for |
+|---|---|---|---|
+| [119116](https://freesound.org/s/119116/) | domrodrig | Water; sizzling_1-2.aif | `wo_ice` |
+| [206155](https://freesound.org/s/206155/) | ahill86 | IceFromFreezer44.wav | `wo_ice` |
+| [218460](https://freesound.org/s/218460/) | thomasjaunism | Wood block hit | `wo_land` |
+| [256799](https://freesound.org/s/256799/) | HunteR4708 | Match Ignition 8 | `wo_ember` |
+| [398448](https://freesound.org/s/398448/) | brachern | Match Ignite (No Strike) | `wo_ember`, `wo_burn` |
+| [400374](https://freesound.org/s/400374/) | sabbyt2 | gulp.wav | `wo_long`, `wo_chew` |
+| [426897](https://freesound.org/s/426897/) | joe_anderson22 | Belchy Burp 1.aif | `wo_huge` |
+| [521010](https://freesound.org/s/521010/) | Sheyvan | Impact: Wood - Hitting Blocks | `wo_land` |
+| [535012](https://freesound.org/s/535012/) | ursenfuns | Crunchy Bite | `wo_huge`, `wo_burn` |
+| [588401](https://freesound.org/s/588401/) | FunWithSound | Campfire Close Crackling Sticks.mp3 | `wo_ember`, `wo_burn` |
+| [618147](https://freesound.org/s/618147/) | AddictPunk | Tummy Rumble.wav | `wo_over` |
+| [676457](https://freesound.org/s/676457/) | NearTheAtmoshphere | Wooden Blocks | `wo_touch` |
+| [690478](https://freesound.org/s/690478/) | MutilatorBCB | Bite and chew pork rind | `wo_burn` |
+| [699846](https://freesound.org/s/699846/) | 8bitmyketison | Biting a Chip.wav | `wo_long`, `wo_huge` |
+| [718593](https://freesound.org/s/718593/) | JoMungus | Crispy bite | `wo_short`, `wo_long` |
+| [745030](https://freesound.org/s/745030/) | poenia | Domino_sfx_putOnBoard | `wo_touch`, `wo_land` |
+| [807393](https://freesound.org/s/807393/) | Vrymaa | Food - Eating a fruit | `wo_chew` |
+| [855116](https://freesound.org/s/855116/) | Oldome | Ice, break, crack, squeak, close-up, small, sheet | `wo_ice` |
+
+## Word game sounds (our own notes)
+
+<!-- app: group=sounds section=words dir=raw changes=layered -->
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_wo_danger.ogg`, `sfx_wo_level.ogg` | Notes of the instruments already in the app (`scripts/make_words_sounds.py`) | — | repository licence |
+
+## Word books of the letter game (`assets/words/`)
+
+<!-- app: group=words dir=words changes=edited -->
+
+Built by `scripts/build_word_lists.py`: words of 3 to 12 letters, accents folded onto the plain letter, no proper nouns nor
+abbreviations, unsuitable words removed. No official tournament list was used. Each file stays under the licence of its source.
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `en.words` | [ENABLE](https://github.com/dolph/dictionary) | Alan Beale, M. Cooper and contributors | Public domain |
+| `fr.words` | [Lexique Grammalecte 7.7](https://grammalecte.net/) | Olivier R. and the Dicollecte contributors | [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/) |
+| `it.words` | [Morph-it! 0.4.8](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it) | Marco Baroni, Eros Zanchetta | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| `es.words` | [RLA-ES](https://github.com/LibreOffice/dictionaries/tree/master/es) | RLA-ES project | [MPL 1.1](https://www.mozilla.org/en-US/MPL/1.1/) |
+| `ru.words` | [Russian dictionary for Hunspell](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) | Alexander I. Lebedev | [BSD style](https://github.com/LibreOffice/dictionaries/tree/master/ru_RU) |
+| `en.known` `fr.known` `it.known` `es.known` `ru.known` | [FrequencyWords 2018](https://github.com/hermitdave/FrequencyWords) | Hermit Dave, from OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| `wishes.txt` | Our own list | — | repository licence |
+
+`*.known`: common words and letter frequencies, separate files, adapted. RLA-ES is used under the MPL 1.1, chosen among GPL 3, LGPL 3
+and MPL 1.1. The Russian dictionary is a modified version, Copyright (c) 1997-2008, Alexander I. Lebedev, notice in `licenses/words-ru.txt`.

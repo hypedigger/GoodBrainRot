@@ -109,6 +109,8 @@ internal object WingKit {
     fun bowl(): Mesh = get("bowl") {
         paint(STONE, Mat.STONE, 30); lathe(16, floatArrayOf(2.6f, 0f, 2.3f, 0.6f, 1.0f, 1.2f, 0.8f, 3.4f, 1.3f, 4.2f), foot = 150); paint(GOLDC, Mat.GOLD); lathe(24, floatArrayOf(1.3f, 4.1f, 2.6f, 4.7f, 3.4f, 5.9f, 3.6f, 6.6f, 3.3f, 6.6f, 2.4f, 5.6f, 0.02f, 5.1f))
     }
+    /** Un rocher soulevé par un pas de géant. */
+    fun boulder(): Mesh = get("boulder") { paint(0xA8967C, Mat.ROCK, 26); ao = 235; blob(0f, 0f, 0f, 1f, 0.82f, 0.9f, 9, 12, 0.34f, 2, WingNoise(23)) }
     /** Vasque sur pied, pour les feux du chemin. */
     fun brazier(): Mesh = get("brazier") {
         paint(STONE2, Mat.STONE, 32); lathe(10, floatArrayOf(1.0f, -8f, 0.75f, 0f, 0.42f, 0.4f, 0.36f, 2.3f, 0.6f, 2.8f), foot = 150); paint(GOLDC, Mat.GOLD); lathe(14, floatArrayOf(0.6f, 2.7f, 1.15f, 3.0f, 1.5f, 3.6f, 1.35f, 3.6f, 0.9f, 3.25f, 0.02f, 3.1f))

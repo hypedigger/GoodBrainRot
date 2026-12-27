@@ -66,20 +66,29 @@ internal enum class BallPhase { MENU, PLAY, END }
 /** Ce que les repères de l'écran affichent ; écrit une fois par image au plus. */
 @Stable
 internal class BallHud {
-    var count by mutableIntStateOf(0)
+    var points by mutableIntStateOf(0)
     /** Prochaine étape de l'échelle des tailles, et chemin parcouru vers elle (0..1). */
     var step by mutableIntStateOf(0); var toNext by mutableFloatStateOf(0f)
     var quest by mutableIntStateOf(-1); var questN by mutableIntStateOf(0); var questHave by mutableIntStateOf(0)
     /** Défi réussi : il reste affiché un instant, tout coché. */
     var questWon by mutableIntStateOf(0)
-    /** Ce que la boule vient d'atteindre, montré en grand un instant. */
-    var badge by mutableIntStateOf(-1); var badgeToken by mutableIntStateOf(0)
+    /** Ce que la boule vient d'atteindre, montré en grand un instant ; [gain] : les points d'une trouvaille, dessous. */
+    var badge by mutableIntStateOf(-1); var badgeToken by mutableIntStateOf(0); var gain by mutableIntStateOf(0)
+    /** Les trouvailles ramassées, une étoile chacune. */
+    var rares by mutableIntStateOf(0)
+    /** La course : secondes qui restent, points multipliés, temps qui reste pour garder la chaîne (0..1), les dix dernières secondes. */
+    var race by mutableStateOf(false); var clock by mutableIntStateOf(0); var times by mutableIntStateOf(1); var hold by mutableFloatStateOf(0f); var last by mutableStateOf(false)
     var hand by mutableStateOf(false); var beacon by mutableStateOf(false); var over by mutableStateOf(false)
-    fun reset() { count = 0; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; badge = -1; hand = false; beacon = false; over = false }
+    fun reset(run: Boolean) { points = 0; rares = 0; gain = 0; race = run; clock = ToyScore.RACE_T.toInt(); times = 1; hold = 0f; last = false; step = 0; toNext = 0f; quest = -1; questHave = 0; questN = 0; badge = -1; hand = false; beacon = false; over = false }
+    /** Recopie le score ; rien ne se redessine tant que rien n'a changé. */
+    fun follow(s: ToyScore) {
+        if (points != s.points) points = s.points; val n = s.rare.count { it }; if (rares != n) rares = n; if (!race) return
+        val c = kotlin.math.ceil(s.left).toInt(); if (clock != c) clock = c; if (times != s.times) times = s.times; val h = if (s.times > 1) (s.hold / ToyScore.HOLD).coerceIn(0f, 1f) else 0f; if (h > hold || h < hold - 0.03f) hold = h; if (last != s.last) last = s.last
+    }
 }
 
 /** Le bilan d'une partie. */
-internal class BallResult(val town: Int, val finale: BallFinale, val things: Int, val counted: Int, val earned: Int, val record: Boolean, val best: Int, val found: List<Pair<Int, Int>>, val first: Int, val biggest: Int)
+internal class BallResult(val town: Int, val finale: BallFinale, val tally: TownTally)
 
 internal val TOWN_NAMES = intArrayOf(R.string.ball_town_sunny, R.string.ball_town_snow, R.string.ball_town_fair)
 internal val TOWN_KEYS = arrayOf("sunny", "snow", "fair")
@@ -95,6 +104,7 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val hud = remember { BallHud() }
     var phase by remember { mutableStateOf(BallPhase.MENU) }
     var town by remember { mutableIntStateOf(ChildData.int("ball_town", 0).coerceIn(0, BallTown.COUNT - 1)) }
+    var race by remember { mutableStateOf(ChildData.int("ball_race", 0) == 1) }
     var round by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<BallResult?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -110,8 +120,8 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(Unit) { BallSounds.load(); stage.open(town, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
 
     fun play(i: Int) {
-        town = i; ChildData.put("ball_town" to i); hud.reset(); result = null; phase = BallPhase.PLAY; round++
-        val age = Profiles.current().age; stage.open(i, false, when (age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 })
+        town = i; ChildData.put("ball_town" to i); hud.reset(race); result = null; phase = BallPhase.PLAY; round++
+        val age = Profiles.current().age; stage.open(i, false, when (age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 }, race)
         GameMusic.playRes(context, MUSIC[i])
     }
     fun menu() { stage.release(); Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); result = null; phase = BallPhase.MENU; round++; stage.open(town, true) }
@@ -138,7 +148,7 @@ fun BallScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == BallPhase.MENU -> BallMenu(icons, renderer::wantIcon, ::play)
+                phase == BallPhase.MENU -> BallMenu(race, { race = it; ChildData.put("ball_race" to (if (it) 1 else 0)) }, icons, renderer::wantIcon, ::play)
                 phase == BallPhase.PLAY -> BallHudLayer(hud, stage, town, icons, renderer::wantIcon)
                 else -> result?.let { r -> BallEnd(r, icons, renderer::wantIcon, onReplay = { play(r.town) }, onTowns = { menu() }, onOpenReward = onOpenReward) }
             }
@@ -161,8 +171,9 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
     while (stage.scene.let { it == null || it.show } || !stage.fresh) withFrameNanos { }
     val scene = stage.scene!!; val sim = scene.sim; val steps = scene.town.steps
     for (k in steps) renderer.wantIcon(k)
+    GameMusic.setSpeed(1f)
     var combo = 0; var lastPick = 0L; var lastSound = 0L; var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs()
-    fun show(kind: Int) { renderer.wantIcon(kind); hud.badge = kind; hud.badgeToken++ }
+    fun show(kind: Int, gain: Int = 0) { renderer.wantIcon(kind); hud.badge = kind; hud.gain = gain; hud.badgeToken++ }
     while (true) {
         withFrameNanos { }
         if (stage.scene !== scene) return
@@ -187,11 +198,12 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind) }
-                BallEvent.FINISH -> { over = true; SoundEngine.playVictory(); Haptics.success(context) }
+                BallEvent.RARE, BallEvent.CROWN, BallEvent.COMBO, BallEvent.LAST, BallEvent.TICK -> runNews(context, e, ::show)
+                BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); SoundEngine.playVictory(); Haptics.success(context) }
             }
         }
         // repères
-        if (hud.count != sim.stuck) hud.count = sim.stuck
+        hud.follow(sim.score)
         if (hud.quest >= 0 && sim.quest != hud.quest && (wonAt == 0L || now - wonAt > 1500)) hud.quest = -1
         val s = sim.step.coerceAtMost(steps.size); if (hud.step != s) hud.step = s
         if (s < steps.size) {
@@ -203,11 +215,26 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
         if (over && stage.mode == BallStage.Mode.FINALE && stage.t > (when (scene.town.finale) { BallFinale.PLANET -> 5.6f; BallFinale.SNOWMAN -> 4.9f; BallFinale.FIREWORKS -> 4.6f })) break
         if (over && stage.mode == BallStage.Mode.FINALE && !hud.over) hud.over = true
     }
-    val key = HighScores.Games.BALL + scene.town.id; val had = HighScores.best(key); val record = HighScores.record(key, sim.stuck) && had > 0
-    val earned = Rewards.ball(sim.stuck, sim.questsDone); Settings.addCoins(earned)
+    val earned = Rewards.ball(sim.stuck, if (sim.race) sim.score.rare.count { it } * 2 else sim.questsDone); Settings.addCoins(earned)
     val seen = ChildData.set("ball_found") + sim.found.keys.map { BallKinds.ALL[it].id }; ChildData.put("ball_found" to seen)
-    val found = sim.found.entries.map { it.key to it.value }.sortedByDescending { (k, _) -> BallKinds.ALL[k].need }
-    for ((k, _) in found.take(12)) renderer.wantIcon(k)
-    if (record) SoundEngine.playFanfare()
-    done(BallResult(scene.town.index, scene.town.finale, sim.stuck, sim.questsDone, earned, record, maxOf(had, sim.stuck), found, sim.found.keys.firstOrNull() ?: steps[0], if (sim.biggest >= 0) sim.o.kind[sim.biggest] else steps[0]))
+    done(BallResult(scene.town.index, scene.town.finale, tally(HighScores.Games.BALL + scene.town.id, sim.score, sim.o, scene.town, earned, renderer::wantIcon)))
+}
+
+/** Ce qui se fête pendant une partie, dans les deux jeux : trouvailles, chaîne, dernières secondes. */
+internal fun runNews(context: android.content.Context, e: BallEvent, show: (Int, Int) -> Unit) {
+    when (e.type) {
+        BallEvent.RARE -> { SoundEngine.playMagic(); SoundEngine.playVvYahoo(); Haptics.success(context); show(e.kind, e.v.toInt()) }
+        BallEvent.CROWN -> { SoundEngine.playVvFanfare(); Haptics.success(context); show(e.kind, e.v.toInt()) }
+        BallEvent.COMBO -> { val i = (e.n * 2 - 3).coerceIn(0, CATCH.size - 3); SoundEngine.playXylo(CATCH[i], 160, 0.42f); SoundEngine.playXylo(CATCH[i + 2], 300, 0.36f); if (e.n == ToyScore.TOP) { SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context) } else Haptics.tap(context) }
+        BallEvent.LAST -> { SoundEngine.playVvCount(); GameMusic.setSpeed(1.14f); Haptics.success(context) }
+        BallEvent.TICK -> { SoundEngine.playVvTick(1f + 0.05f * (10 - e.n)); Haptics.tap(context) }
+    }
+}
+
+/** Inscrit le score au tableau du lieu et du mode, et prépare le bilan. */
+internal fun tally(place: String, s: ToyScore, o: BallObjects, town: ToyPlan, earned: Int, want: (Int) -> Unit): TownTally {
+    val key = ToyScore.key(place, s.race); val had = HighScores.best(key); val best = HighScores.record(key, s.points); val board = HighScores.top(key); val today = HighScores.today()
+    val rares = town.rares.toList().mapIndexedNotNull { i, at -> if (at >= 0) o.kind[at] to s.rare[i] else null }; for ((k, _) in rares) want(k)
+    if (best && had > 0) SoundEngine.playFanfare()
+    return TownTally(s.points, earned, best && had > 0, rares, board, board.indexOfFirst { it.score == s.points && it.name == today })
 }

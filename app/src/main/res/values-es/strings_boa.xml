@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- « Boa glouton » (ui/boa). -->
+    <string name="activity_boa">Boa glotona</string>
+    <string name="boa_status">%d puntos</string>
+</resources>

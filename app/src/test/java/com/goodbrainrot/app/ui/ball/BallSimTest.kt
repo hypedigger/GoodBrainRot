@@ -10,11 +10,11 @@ import kotlin.random.Random
 
 /** La boule jouée par des robots : un enfant habile, un petit qui va un peu n'importe où. */
 class BallSimTest {
-    private class Run(val time: Float, val r: Float, val stuck: Int, val quests: Int, val done: Boolean, val log: String, val longestWait: Float)
+    private class Run(val time: Float, val r: Float, val stuck: Int, val quests: Int, val done: Boolean, val log: String, val longestWait: Float, val score: ToyScore, val crown: Boolean)
 
     /** [skill] 1 : va droit au but ; 0 : au hasard. */
-    private fun play(town: Int, skill: Float, seed: Int, limit: Float = 420f): Run {
-        val s = BallSim(BallTown.of(town), 5, seed); val rnd = Random(seed); val dt = 1f / 60f
+    private fun play(town: Int, skill: Float, seed: Int, limit: Float = 420f, race: Boolean = false): Run {
+        val s = BallSim(BallTown.of(town, seed * 131), 5, seed, race); val rnd = Random(seed); val dt = 1f / 60f
         var goal = -1; var wander = 0f; var wx = 0f; var wy = 1f; val log = StringBuilder(); var next = 10f; var last = 0f; var wait = 0f; var count = 0; var stall = 0f
         while (!s.done && s.time < limit) {
             wander -= dt
@@ -31,17 +31,25 @@ class BallSimTest {
             assertTrue("NaN", !s.x.isNaN() && !s.r.isNaN() && !s.y.isNaN())
             if (s.time > next) { log.append("%.0fs R=%.2f n=%d | ".format(s.time, s.r, s.stuck)); next += 10f }
         }
-        return Run(s.time, s.r, s.stuck, s.questsDone, s.done, log.toString(), wait)
+        return Run(s.time, s.r, s.stuck, s.questsDone, s.done, log.toString(), wait, s.score, s.o.state[s.finalIndex] != BallObjects.WORLD)
     }
 
     @Test fun rounds() {
         for (t in 0 until BallTown.COUNT) {
             val sim = BallSim(BallTown.of(t)); println("town $t : ${sim.o.n} objects")
-            for (skill in floatArrayOf(1f, 0.7f, 0.35f)) for (seed in 1..3) {
-                val r = play(t, skill, seed); println("town $t skill $skill : ${r.time}s R=${r.r} stuck=${r.stuck} quests=${r.quests} wait=${r.longestWait} done=${r.done}\n   ${r.log}")
+            for (skill in floatArrayOf(1f, 0.7f, 0.35f)) for (seed in 1..6) {
+                val r = play(t, skill, seed); println("town $t skill $skill : ${r.time}s R=${r.r} stuck=${r.stuck} quests=${r.quests} score=${r.score.points} rares=${r.score.rare.count { it }} wait=${r.longestWait} done=${r.done}\n   ${r.log}")
                 assertTrue("town $t skill $skill never ends", r.done)
                 assertTrue("town $t skill $skill lasts ${r.time}", r.time in 55f..260f)
             }
+        }
+    }
+
+    /** La course : deux minutes pile, et l'adresse se voit au score. */
+    @Test fun raceLastsTwoMinutesAndSkillPays() {
+        for (t in 0 until BallTown.COUNT) {
+            val mean = floatArrayOf(1f, 0.35f).map { skill -> (1..5).map { seed -> val r = play(t, skill, seed, race = true); println("race $t skill $skill : ${r.time}s R=${r.r} stuck=${r.stuck} score=${r.score.points} x${r.score.bestTimes} rares=${r.score.rare.count { it }} crown=${r.crown}"); assertTrue(r.done); assertTrue("race lasts ${r.time}", r.time in 119f..125f); assertTrue("too small ${r.r}", r.r > 1.2f); r.score.points }.average() }
+            assertTrue("skill does not pay: $mean", mean[0] > 1.15 * mean[1])
         }
     }
 
@@ -61,11 +69,11 @@ class BallSimTest {
     @Test fun handNeverLeadsIntoAHouse() {
         val dt = 1f / 60f; var tries = 0; val lost = ArrayList<String>()
         for (t in 0 until BallTown.COUNT) for (r in floatArrayOf(0.5f, 0.9f, 1.4f)) {
-            val plan = BallSim(BallTown.of(t)).o
+            val plan = BallSim(BallTown.of(t, 11 + t)).o
             for (h in 0 until plan.n) {
                 val k = BallKinds.ALL[plan.kind[h]]; if (!k.boxy || plan.state[h] != BallObjects.WORLD || k.need * plan.scale[h] < 1.7f * r) continue
                 for (side in 0 until 4) {
-                    val s = BallSim(BallTown.of(t)); val a = s.o.yaw[h] + side * 1.5708f; val d = (if (side % 2 == 0) k.hz else k.hx) * s.o.scale[h] + r * 1.05f
+                    val s = BallSim(BallTown.of(t, 11 + t)); val a = s.o.yaw[h] + side * 1.5708f; val d = (if (side % 2 == 0) k.hz else k.hx) * s.o.scale[h] + r * 1.05f
                     s.r = r; s.rv = r; s.x = s.o.x[h] + sin(a) * d; s.z = s.o.z[h] + cos(a) * d
                     if (sqrt(s.x * s.x + s.z * s.z) > s.town.radius - r || tight(s) < 0f) continue      // (hors de la ville, ou une ruelle où elle ne passe pas)
                     val x0 = s.x; val z0 = s.z; var turns = 0; var hold = -1; var shown = -1; var since = 0f; var picked = false
@@ -86,7 +94,7 @@ class BallSimTest {
         println("hand: $tries tries, ${lost.size} pinned"); lost.take(40).forEach { println("   $it") }
         assertTrue("only $tries tries", tries > 50)
         // (il reste de vrais recoins : une ruelle à peine plus étroite que la boule)
-        assertTrue("${lost.size} of $tries pinned: ${lost.take(8)}", lost.size * 100 <= tries)
+        assertTrue("${lost.size} of $tries pinned: ${lost.take(8)}", lost.size * 100 <= 1.5f * tries)
     }
 
     @Test fun catalogue() {

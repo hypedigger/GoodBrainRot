@@ -12,13 +12,13 @@ class WingSimTest {
     /** Vole jusqu'au bout ; [play] agit à chaque pas. Rend le temps passé. */
     private fun fly(s: WingSim, play: (WingSim) -> Unit): Float {
         val dt = 1 / 30f; var done = false; var n = 0
-        while (!done && n++ < 30 * 260) { play(s); s.step(dt); while (true) { val e = s.poll() ?: break; if (e.type == WingEvent.DONE) done = true }; assertTrue("couloir", abs(s.ox) <= s.plan.half(s.t) + 3.01f || s.state != WingSim.State.FLY) }
+        while (!done && n++ < 30 * 260) { play(s); s.step(dt); while (true) { val e = s.poll() ?: break; if (e.type == WingEvent.DONE) done = true }; assertTrue("couloir", abs(s.ox) <= s.half(s.r) + 3.01f || s.state != WingSim.State.FLY) }
         assertTrue("${s.plan.id} se termine", done); return n * dt
     }
     /** Un enfant attentif : il suit la ligne des perles et crache du feu quand le bouton s'allume. */
     private fun good(s: WingSim) {
         if (s.state != WingSim.State.FLY) { if (s.state == WingSim.State.WAIT) s.tap(); return }
-        val o = s.orbs.firstOrNull { it.got == 0f && it.t > s.t + 6f }
+        val o = s.orbs.firstOrNull { it.got == 0f && it.t > s.r + 6f }
         val tx = o?.x ?: 0f; val ty = o?.y ?: 0f; val ex = tx - (s.ox + s.vx * 0.25f); if (abs(ex) > 0.8f) s.drag((ex * 0.012f).coerceIn(-0.03f, 0.03f)); s.holding = s.oy + s.vy * 0.25f < ty; s.fireHeld = s.aim != null
     }
 

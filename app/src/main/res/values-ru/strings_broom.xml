@@ -3,6 +3,7 @@
     <!-- « Balai volant » (ui/broom). -->
     <string name="activity_broom">Летучая метла</string>
     <string name="broom_status">%1$d м, звёзд: %2$d</string>
+    <string name="broom_hearts">Осталось сердец: %d</string>
     <string name="broom_metres">%d м</string>
     <string name="broom_best">Рекорд: %d м</string>
 </resources>

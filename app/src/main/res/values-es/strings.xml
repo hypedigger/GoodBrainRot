@@ -20,6 +20,7 @@
     <string name="activity_boat">Turbo Lancha</string>
     <string name="boat_minimap">Minimapa</string>
     <string name="boat_starfish_count">Estrellas de mar: %1$d de %2$d</string>
+    <string name="boat_podium_skip">Ver el resultado</string>
     <string name="boat_minimap_desc">Mapa del circuito</string>
     <string name="boat_controls">Controles</string>
     <string name="boat_controls_turn">Giro + doble toque para derrapar</string>
@@ -35,6 +36,10 @@
     <string name="boat_place_2">¡Segundo puesto!</string>
     <string name="boat_place_3">¡Tercer puesto!</string>
     <string name="boat_place_4">¡Cuarto puesto!</string>
+    <string name="boat_site_lagoon">La laguna</string>
+    <string name="boat_site_canyon">El cañón</string>
+    <string name="boat_site_ice">Los hielos</string>
+    <string name="boat_site_lava">El volcán</string>
     <string name="activity_stars">Lluvia de estrellas</string>
     <string name="activity_jump">La rana saltarina</string>
     <string name="activity_toss">El lanzamiento del yeti</string>
@@ -584,6 +589,7 @@
     <string name="island_play">Jugar</string>
     <string name="island_title_2">La isla de las sorpresas</string>
     <string name="island_title_3">La isla de las maravillas</string>
+    <string name="island_title_4">La isla de las aventuras</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Diminuto, pero lo hace lo mejor que puede.</string>
     <string name="gz_ws_d1">Prestadas de la cocina… ¡chis!</string>
@@ -680,6 +686,7 @@
     <string name="arena_p_foam">Espuma de bombero</string>
     <string name="arena_p_hug">Superabrazo</string>
     <string name="arena_p_lullaby">Canción de cuna</string>
+    <string name="arena_p_snow">Bola de nieve</string>
     <string name="arena_k_tuft">Bumbo</string>
     <string name="arena_k_sprout">Pipín</string>
     <string name="arena_k_cyclo">Zibú</string>
@@ -690,7 +697,25 @@
     <string name="arena_k_prance">Mío</string>
     <string name="arena_k_drop">Gluby</string>
     <string name="arena_k_astro">Astrú</string>
+    <string name="arena_k_yeti">Yetú</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Misterios divertidos</string>
+    <string name="sleuth_listen">Escuchar</string>
+    <string name="sleuth_next">Seguir</string>
+    <string name="sleuth_notebook">Cuaderno</string>
+    <string name="sleuth_colours">Sílabas de colores</string>
+    <string name="sleuth_reread">Vuelve a leer</string>
+    <string name="sleuth_solved">¡Misterio resuelto!</string>
+    <string name="sleuth_again">Otro misterio</string>
+    <string name="sleuth_chapter">Capítulo %1$d</string>
+    <string name="sleuth_locked">Aún no está abierto</string>
+    <string name="sleuth_gift_glass">¡Una lupa preciosa!</string>
+    <string name="sleuth_gift_hat">¡Un gorro de detective!</string>
+    <string name="sleuth_gift_badge">¡Una insignia de detective!</string>
+    <string name="sleuth_cases">Misterios resueltos</string>
+    <string name="sleuth_alone">Frases leídas sin ayuda</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Libros animados</string>
     <string name="bedtime_title">Cuento de la noche</string>
@@ -769,6 +794,7 @@
     <string name="vroum_3d_rainbow">La isla arcoíris</string>
     <string name="vroum_3d_night">La noche de los faroles</string>
     <string name="vroum_3d_sunset">Los picos del atardecer</string>
+    <string name="activity_trail">La pista secreta</string>
     <string name="image_title">Calidad de la imagen</string>
     <string name="image_light">Ligera</string>
     <string name="image_light_hint">Un poco menos de detalle y de efectos, para una tableta lenta.</string>
@@ -776,4 +802,18 @@
     <string name="image_normal_hint">Cada juego se adapta al dispositivo.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Todo al máximo, para un dispositivo potente.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_goulu">El Zampapalabras</string>
+    <string name="words_calm">Tranquilo</string>
+    <string name="words_hungry">Hambriento</string>
+    <string name="words_calm_note">Tómate tu tiempo</string>
+    <string name="words_hungry_note">Dale de comer antes de que se le vacíe la barriga</string>
+    <string name="words_continue">Continuar</string>
+    <string name="words_new">Partida nueva</string>
+    <string name="words_batch">Hornada %1$d</string>
+    <string name="words_wish">A BrainRot le apetece</string>
+    <string name="words_how">Une las letras que se tocan</string>
+    <string name="words_hint">Pista</string>
+    <string name="words_shake">Agitar la bandeja</string>
+    <string name="words_eat">Comer la palabra</string>
 </resources>

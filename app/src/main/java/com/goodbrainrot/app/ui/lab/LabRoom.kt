@@ -6,17 +6,18 @@ import kotlin.math.PI
  * La pièce autour de l'établi : boiseries, étagères de bocaux et de livres, lampes, une fenêtre bleue du soir. Elle est filmée une
  * seule fois, en cube, depuis l'établi : fond flou derrière les expériences, reflets dans les verres, lumière des creux.
  */
-internal class LabRoom {
+internal open class LabRoom(workshop: Boolean = true) {
     val things = ArrayList<Thing>(); val lampP = FloatArray(24); val lampC = FloatArray(24); val fill = floatArrayOf(0.13f, 0.14f, 0.19f)
     /** Largeur du flou du fond ; force de la lumière ambiante. */
-    val blur = 0.021f; val lift = 1.3f
+    open val blur = 0.021f; open val lift = 1.3f
     /** Teinte des creux : la pièce est chaude, mais l'ombre doit rester fraîche. */
-    val cool = floatArrayOf(0.62f, 0.98f, 1.75f)
+    open val cool = floatArrayOf(0.62f, 0.98f, 1.75f)
     private var nl = 0
-    private fun lamp(x: Float, y: Float, z: Float, soft: Float, r: Float, g: Float, b: Float) { val o = nl++ * 4; lampP[o] = x; lampP[o + 1] = y; lampP[o + 2] = z; lampP[o + 3] = soft; lampC[o] = r; lampC[o + 1] = g; lampC[o + 2] = b }
-    private fun add(m: Mesh, glow: Int = 0, k: Float = 0f) { things.add(Thing().also { t -> t.mesh = m; M4.set(t.m, 0f, 0f, 0f); t.tint.fill(1f); for (c in 0..2) t.glow[c] = (((glow shr (16 - 8 * c)) and 255) / 255f).let { it * it }; t.glow[3] = k }) }
+    protected fun lamp(x: Float, y: Float, z: Float, soft: Float, r: Float, g: Float, b: Float) { val o = nl++ * 4; lampP[o] = x; lampP[o + 1] = y; lampP[o + 2] = z; lampP[o + 3] = soft; lampC[o] = r; lampC[o + 1] = g; lampC[o + 2] = b }
+    protected fun add(m: Mesh, glow: Int = 0, k: Float = 0f) { things.add(Thing().also { t -> t.mesh = m; M4.set(t.m, 0f, 0f, 0f); t.tint.fill(1f); for (c in 0..2) t.glow[c] = (((glow shr (16 - 8 * c)) and 255) / 255f).let { it * it }; t.glow[3] = k }) }
 
-    init {
+    init { if (workshop) workshop() }
+    private fun workshop() {
         lamp(-3.4f, 4.6f, -5.2f, 0.045f, 1.75f, 1.05f, 0.55f); lamp(4.2f, 4.2f, -5.4f, 0.045f, 1.5f, 0.90f, 0.48f); lamp(0f, 7.5f, 3f, 0.020f, 0.9f, 0.62f, 0.42f); lamp(10.2f, 4.5f, -1.5f, 0.018f, 0.45f, 0.72f, 1.25f); lamp(-9f, 5f, 6f, 0.016f, 0.55f, 0.75f, 1.10f); lamp(0.6f, 0.6f, -5.6f, 0.14f, 0.7f, 0.38f, 0.18f)
         // murs : lambris sombre en bas, enduit chaud en haut, plancher, plafond à poutres
         add(shape {

@@ -41,9 +41,12 @@ internal abstract class Play(val st: LabStage) {
     open val messy: Boolean get() = false
 }
 
+/** Ce que [LabRenderer] sait filmer : une scène qui avance et dit quoi dessiner. */
+internal interface Filmed { val shot: Shot; var aspect: Float; val top: Float; val bottom: Float; val label: String; fun update(dt: Float) }
+
 /** L'établi, le regard, l'étagère des expériences ; confie le reste à l'expérience en cours. */
-internal class LabStage(start: Lab = Lab.VOLCANO) {
-    val shot = Shot(); @Volatile var aspect = 1f; var time = 0f; private set
+internal class LabStage(start: Lab = Lab.VOLCANO) : Filmed {
+    override val shot = Shot(); @Volatile override var aspect = 1f; override val label get() = lab.name; var time = 0f; private set
     /** Un dp, en fraction de la largeur : pour des cibles assez grandes sous le doigt. */
     @Volatile var dp = 1f / 400f
     val tall: Boolean get() = aspect < 1f
@@ -65,9 +68,9 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
     /** Sans rien faire depuis (secondes). */
     var idle = 0f
     /** Part du haut de l'écran à laisser libre : barre du système (elle avale les touchers) et boutons. */
-    @Volatile var top = 0f
+    @Volatile override var top = 0f
     /** Et du bas : la barre de navigation, et la phrase quand l'écran est debout (elle se pose sur le tiroir). */
-    @Volatile var bottom = 0f
+    @Volatile override var bottom = 0f
 
     // ---- le doigt : posé par le fil de l'écran, lu par celui de l'image
     private class Touch(val kind: Int, val x: Float, val y: Float); private val touches = ArrayDeque<Touch>()
@@ -105,7 +108,7 @@ internal class LabStage(start: Lab = Lab.VOLCANO) {
         return d
     }
 
-    fun update(dt: Float) {
+    override fun update(dt: Float) {
         time += dt; idle += dt; val s = shot; s.time = time; if (wasTall != tall) { wasTall = tall; plays.clear() }
         val p = play; val l = p.look(tall); val t = tan(l.fov * PI.toFloat() / 360f); val a = l.pitch * PI.toFloat() / 180f; val d = room(l, t, a); val sway = 0.012f * sn(time * 0.31f)
         s.fov = l.fov; s.look[0] = l.x; s.look[1] = l.y + lift * cs(a); s.look[2] = l.z - lift * sn(a); s.eye[0] = l.x + sway * d; s.eye[1] = s.look[1] + d * sn(a); s.eye[2] = s.look[2] + d * cs(a); s.focus = d; s.free = l.free

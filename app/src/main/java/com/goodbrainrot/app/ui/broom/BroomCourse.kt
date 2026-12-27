@@ -13,10 +13,11 @@ import kotlin.math.min
 // change à chaque vol.
 // ===========================================================================
 
-/** Une façon de jouer. [beat] : secondes entre deux passages ; [gap] : demi-hauteur du passage ; [help] : le balai se redresse vers le bon chemin. */
+/** Une façon de jouer. [beat] : secondes entre deux passages ; [gap] : demi-hauteur du passage ; [help] : le balai se redresse vers le bon chemin ;
+ * [lives] : les cœurs du départ, un de moins à chaque choc (0 : pas de cœurs, jamais arrêté) ; [stars] : les étoiles du départ. */
 internal class BroomMode(
     val id: Int, val gentle: Boolean, val v0: Float, val v1: Float, val growth: Float, val lift: Float, val fall: Float, val drag: Float,
-    val gap0: Float, val gap1: Float, val beat0: Float, val beat1: Float, val seg: Float, val lanes: Int, val help: Float, val moving: Float, val stars: Int
+    val gap0: Float, val gap1: Float, val beat0: Float, val beat1: Float, val seg: Float, val lanes: Int, val help: Float, val moving: Float, val stars: Int, val lives: Int
 ) {
     /** Vitesse d'avance à la distance [x] : elle monte vite au début, puis de moins en moins. */
     fun speed(x: Float) = v1 - (v1 - v0) * exp(-max(0f, x) / growth)
@@ -28,20 +29,37 @@ internal class BroomMode(
     companion object {
         /** Doux, normal, corsé. */
         val ALL = listOf(
-            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 8),
-            BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 138f, 2, 0.25f, 0.5f, 6),
-            BroomMode(2, false, 6.0f, 11.0f, 620f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 5)
+            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 8, 0),
+            BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 138f, 2, 0.25f, 0.5f, 0, 3),
+            BroomMode(2, false, 6.0f, 11.0f, 620f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 0, 3)
         )
     }
 }
 
 /** Ce qui barre la route. [low] : il vient d'en bas. [tip] : hauteur extrême de sa pointe ; il s'en éloigne de [sway] au plus. */
-internal class Obst(val x: Float, val low: Boolean, val tip: Float, val sort: Int, val sway: Float, val rate: Float, val phase: Float, val seed: Int) {
+internal class Obst(val x: Float, val low: Boolean, val tip: Float, val sort: Int, val sway: Float, val rate: Float, val phase: Float, val seed: Int, val shape: FloatArray = Shapes.PLAIN) {
     /** Heurté par le balai géant : il s'envole. */
     var hitAt = -1f
     /** Heurté par le balai ordinaire : il se penche vers le fond, puis revient. */
     var leanAt = -1f
     fun tipAt(t: Float): Float { val k = if (sway == 0f) 0f else sway * (0.5f - 0.5f * cs(t * rate + phase)); return if (low) tip - k else tip + k }
+}
+/**
+ * La place que tient chaque obstacle : par paires, à quelle distance de sa pointe commence une tranche, et sa demi-largeur. Relevé sur
+ * les modèles, un dixième en dedans : ce qui se voit se heurte, et rien d'autre. Même ordre que les modèles de [Sets].
+ */
+internal object Shapes {
+    val PLAIN = floatArrayOf(0f, 0.55f)
+    private val PILE = floatArrayOf(0f, 0.62f); private val SPIRAL = floatArrayOf(0f, 0.18f, 0.30f, 0.55f, 0.80f, 0.80f); private val POST = floatArrayOf(0f, 0.34f); private val BARRELS = floatArrayOf(0f, 0.54f)
+    private val FLASK = floatArrayOf(0f, 0.22f, 1.05f, 0.42f, 1.30f, 0.64f); private val SHROOM = floatArrayOf(0f, 0.74f, 0.25f, 0.85f, 0.80f, 0.30f); private val SPIRE = floatArrayOf(0f, 0.18f, 0.25f, 0.58f, 1.50f, 0.84f)
+    private val CHANDELIER = floatArrayOf(0f, 0.74f, 0.25f, 0.90f, 0.75f, 0.52f, 1.50f, 0.20f); private val BUNDLE = floatArrayOf(0f, 0.48f, 1.0f, 0.38f); private val BELL = floatArrayOf(0f, 0.70f, 0.50f, 0.50f, 1.40f, 0.20f); private val CAGE = floatArrayOf(0f, 0.10f, 0.25f, 0.38f, 1.25f, 0.46f, 1.80f, 0.20f)
+    private val PANS = floatArrayOf(0f, 0.58f, 1.80f, 0.20f); private val HERBS = floatArrayOf(0f, 0.48f, 1.50f, 0.25f); private val PIPE = floatArrayOf(0f, 0.30f); private val VINE = floatArrayOf(0f, 0.18f, 0.25f, 0.38f); private val ROOT = floatArrayOf(0f, 0.10f, 0.50f, 0.32f, 1.25f, 0.46f)
+    private val ISLET = floatArrayOf(0f, 0.15f, 0.50f, 0.42f, 0.80f, 0.70f, 1.25f, 0.95f, 2.75f, 0.50f); private val LAMPIONS = floatArrayOf(0f, 0.38f)
+    private val LOW = arrayOf(arrayOf(PILE, PILE, PILE), arrayOf(SPIRAL, POST, SPIRAL), arrayOf(BARRELS, FLASK, FLASK), arrayOf(SHROOM, SHROOM, SHROOM), arrayOf(SPIRE, SPIRE, SPIRE))
+    private val HIGH = arrayOf(arrayOf(CHANDELIER, BUNDLE, BUNDLE), arrayOf(BELL, CAGE, CAGE), arrayOf(PANS, HERBS, PIPE), arrayOf(VINE, ROOT, VINE), arrayOf(ISLET, LAMPIONS, LAMPIONS))
+    /** Lequel des trois modèles d'un lieu. */
+    fun pick(seed: Int) = (rnd(seed, 7) * 2.999f).toInt()
+    fun of(place: Int, low: Boolean, seed: Int) = (if (low) LOW else HIGH)[place][pick(seed)]
 }
 internal class Star(val x: Float, val y: Float) { var got = false; var dx = 0f; var dy = 0f }
 /** Une arche de pouvoir. [best] : la meilleure du groupe, la plus petite et la plus loin du chemin ; elle bouge de [sway] au plus. */
@@ -81,7 +99,7 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
         var c = lo + (hi - lo) * r(1); if (abs(c - last) < 0.9f) c = if (c < 4.6f) last + 1.6f else last - 1.6f; c = c.coerceIn(last - reach, last + reach).coerceIn(lo, hi); knot(x, c)
         // un peu d'air au début, puis de plus en plus souvent un passage fermé des deux côtés
         val both = r(2) < 0.35f + 0.45f * mode.hard(x); val fromLow = if (both) true else c > 4.6f == (r(3) < 0.85f); row++
-        fun add(low: Boolean, s: Int) { val sway = if (r(s) < 0.45f * mode.moving) 0.5f + 0.9f * r(s + 1) else 0f; obst += Obst(x, low, if (low) c - h else c + h, (r(s + 2) * 2f).toInt(), sway, 1.0f + 0.9f * r(s + 3), 6.28f * r(s + 4), n * 2 + (if (low) 1 else 0)) }
+        fun add(low: Boolean, s: Int) { val sway = if (r(s) < 0.45f * mode.moving) 0.5f + 0.9f * r(s + 1) else 0f; obst += Obst(x, low, if (low) c - h else c + h, (r(s + 2) * 2f).toInt(), sway, 1.0f + 0.9f * r(s + 3), 6.28f * r(s + 4), n * 2 + (if (low) 1 else 0), Shapes.of(place(x), low, n * 2 + (if (low) 1 else 0))) }
         if (both || fromLow) add(true, 10); if (both || !fromLow) add(false, 20)
         if (mode.gentle || r(5) < 0.72f) trail(x0 + FLAT, x + 0.4f, if (mode.gentle) 5 else 4); cx = x
     }
@@ -97,7 +115,5 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     /** Oublie ce qui est loin derrière. */
     fun forget(x: Float) { obst.removeAll { it.x < x - 24f }; stars.removeAll { it.x < x - 14f }; arches.removeAll { it.x < x - 24f }; while (kx.size > 3 && kx[2] < x - 24f) { kx.removeAt(0); ky.removeAt(0) } }
 
-    companion object { private val PAIRS = listOf(Spell.MAGNET to Spell.TURBO, Spell.GIANT to Spell.TURBO, Spell.MAGNET to Spell.GIANT); const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f
-        /** Demi-largeur d'un obstacle, à la pointe et plus loin : un peu moins que ce qu'on voit, pour que ce soit juste. */
-        const val WIDE = 0.55f }
+    companion object { private val PAIRS = listOf(Spell.MAGNET to Spell.TURBO, Spell.GIANT to Spell.TURBO, Spell.MAGNET to Spell.GIANT); const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f }
 }

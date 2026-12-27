@@ -123,14 +123,16 @@ private class BubLayout(val w: Float, val h: Float, val dp: Float) {
             // (la vue GL est dessinée sous les textes Compose : seul l'espacement peut l'empêcher)
             val titleBottom = titleCy + 0.75f * min(44f * dp, h * 0.062f)
             bigCx = w / 2f; bigCy = max(h * 0.175f + bigR * 1.25f, titleBottom + 8f * dp + DUCK_REACH_PORTRAIT * bigR)
-            labelCx = w / 2f; labelCy = bigCy + bigR + h * 0.060f
-            r1 = min(w * 0.098f, h * 0.056f)
-            rowCx = w / 2f; rowCy = labelCy + h * 0.035f + r1; zig = h * 0.011f
+            r1 = min(w * 0.098f, h * 0.056f); zig = h * 0.011f
             replayW = min(w * 0.80f, 330f * dp); replayH = min(72f * dp, h * 0.098f)
             backW = min(w * 0.50f, 210f * dp); backH = min(58f * dp, h * 0.080f)
             replayCx = w / 2f; backCx = w / 2f
             backCy = h - backH * 0.5f - h * 0.022f
             replayCy = backCy - backH * 0.5f - replayH * 0.5f - h * 0.012f
+            // (écran court : la rangée remonte, pour que les dates, sous les bulles, ne passent jamais sous « Rejouer »)
+            val floor = replayCy - replayH * 0.52f - 20f * dp - zig - r1; val wish = bigCy + bigR + h * 0.060f
+            rowCx = w / 2f; rowCy = min(wish + h * 0.035f + r1, floor)
+            labelCx = w / 2f; labelCy = min(wish, rowCy - r1 - zig * 0.4f - 15f * dp)
         } else {
             val split = w * 0.45f
             titleCx = (62f * dp + split) / 2f; titleCy = h * 0.130f; titleMaxW = split - 72f * dp
@@ -203,7 +205,7 @@ private class BubAnim(var lay: BubLayout, val score: Int, val record: Boolean, v
 }
 
 @Composable
-internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, onReplay: () -> Unit, onBack: () -> Unit) {
+internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, hands: HandsPlay? = null, onReplay: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val density = LocalDensity.current
     @Suppress("UNUSED_EXPRESSION") HighScores.version.value
@@ -401,6 +403,14 @@ internal fun BubblesGameOver(controller: ArcadeController, world: BubblesWorld, 
 
         GlossButton(stringResource(R.string.replay), true, lay.replayCx, lay.replayCy, lay.replayW, lay.replayH, anim, T_BUTTONS, onReplay)
         GlossButton(stringResource(R.string.back), false, lay.backCx, lay.backCy, lay.backW, lay.backH, anim, T_BUTTONS + 0.12f, onBack)
+        if (hands != null) {
+            // sans toucher l'écran : « Rejouer » est tout en bas, hors de portée des mains ; une bulle à leur hauteur fait pareil
+            val free = lay.w - lay.bigCx - lay.bigR; val r = if (lay.land) lay.h * 0.115f else free * 0.45f
+            val cx = if (lay.land) lay.w * 0.93f - r else lay.w - free / 2f; val cy = if (lay.land) lay.h * 0.60f else lay.bigCy
+            DisposableEffect(hands, cx, cy, r, ox, oy) { hands.key = androidx.compose.ui.geometry.Rect(cx + ox - r * 1.15f, cy + oy - r * 1.15f, cx + ox + r * 1.15f, cy + oy + r * 1.15f); onDispose { hands.key = null } }
+            val side = with(density) { (r * 2f).toDp() }
+            HandsReplay(hands, (anim.tEnd * 1000f).toLong() + 1600L, Modifier.offset { IntOffset((cx - r).roundToInt(), (cy - r).roundToInt()) }.size(side), onReplay) { replayIcon(Color(0xFF07294A)) }
+        }
         BubbleBackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
     }
 }
@@ -502,12 +512,18 @@ private fun GlossButton(
             }
         }
         val ink = if (primary) Color(0xFF07294A) else Color.White
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp)) {
+        // le mot tient toujours en entier : sur une touche étroite les marges se serrent, puis la lettre rapetisse
+        val edge = min(with(density) { 16.dp.toPx() }, wPx * 0.08f); val gap = min(with(density) { 10.dp.toPx() }, wPx * 0.05f)
+        val full = min(hPx * (if (primary) 0.34f else 0.32f), 24f * anim.lay.dp); val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val letter = remember(label, wPx, hPx, full, density) {
+            val wide = measurer.measure(label, androidx.compose.ui.text.TextStyle(fontFamily = BubbleFont, fontWeight = FontWeight.Black, fontSize = with(density) { full.toSp() }), softWrap = false, maxLines = 1).size.width
+            full * min(1f, (wPx - 2f * edge - gap - hPx * 0.40f) * 0.98f / wide.coerceAtLeast(1))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = with(density) { edge.toDp() })) {
             Canvas(modifier = Modifier.size(with(density) { (hPx * 0.40f).toDp() })) { if (primary) replayIcon(ink) else backIcon(ink) }
             Text(
-                label, color = ink, fontFamily = BubbleFont, fontWeight = FontWeight.Black, maxLines = 1,
-                fontSize = with(density) { min(hPx * (if (primary) 0.34f else 0.32f), 24f * anim.lay.dp).toSp() },
-                modifier = Modifier.padding(start = 10.dp)
+                label, color = ink, fontFamily = BubbleFont, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
+                fontSize = with(density) { letter.toSp() }, modifier = Modifier.padding(start = with(density) { gap.toDp() })
             )
         }
     }

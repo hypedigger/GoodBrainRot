@@ -164,6 +164,11 @@ object Sfx {
         "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_open" to R.raw.sfx_mi_open, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
         "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
         "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
+        // Le jeu des mots, à la boulangerie (scripts/make_words_sounds.py), voir WordsSounds
+        "wo_touch_1" to R.raw.sfx_wo_touch_1, "wo_touch_2" to R.raw.sfx_wo_touch_2, "wo_touch_3" to R.raw.sfx_wo_touch_3, "wo_touch_4" to R.raw.sfx_wo_touch_4, "wo_touch_5" to R.raw.sfx_wo_touch_5,
+        "wo_touch_6" to R.raw.sfx_wo_touch_6, "wo_touch_7" to R.raw.sfx_wo_touch_7, "wo_touch_8" to R.raw.sfx_wo_touch_8, "wo_short" to R.raw.sfx_wo_short, "wo_long" to R.raw.sfx_wo_long,
+        "wo_huge" to R.raw.sfx_wo_huge, "wo_land" to R.raw.sfx_wo_land, "wo_chew" to R.raw.sfx_wo_chew, "wo_ember" to R.raw.sfx_wo_ember, "wo_burn" to R.raw.sfx_wo_burn,
+        "wo_ice" to R.raw.sfx_wo_ice, "wo_level" to R.raw.sfx_wo_level, "wo_over" to R.raw.sfx_wo_over, "wo_danger" to R.raw.sfx_wo_danger,
         // Badaboum Pastèque : sa banque à lui (scripts/make_sling_sounds.py), voir SlingMix ; dans l'ordre où l'enfant les entend
         "sl_tap" to R.raw.sfx_sl_tap, "sl_wood_1" to R.raw.sfx_sl_wood_1, "sl_wood_2" to R.raw.sfx_sl_wood_2, "sl_wood_3" to R.raw.sfx_sl_wood_3, "sl_wood_4" to R.raw.sfx_sl_wood_4,
         "sl_wood_5" to R.raw.sfx_sl_wood_5, "sl_wood_6" to R.raw.sfx_sl_wood_6, "sl_beam_1" to R.raw.sfx_sl_beam_1, "sl_beam_2" to R.raw.sfx_sl_beam_2, "sl_beam_3" to R.raw.sfx_sl_beam_3,
@@ -202,8 +207,17 @@ object Sfx {
         "rl_plush_1" to R.raw.sfx_rl_plush_1, "rl_plush_2" to R.raw.sfx_rl_plush_2, "rl_plush_3" to R.raw.sfx_rl_plush_3, "rl_snow_1" to R.raw.sfx_rl_snow_1,
         "rl_snow_2" to R.raw.sfx_rl_snow_2, "rl_snow_3" to R.raw.sfx_rl_snow_3, "rl_wood_1" to R.raw.sfx_rl_wood_1, "rl_wood_2" to R.raw.sfx_rl_wood_2,
         "rl_wood_3" to R.raw.sfx_rl_wood_3, "rl_xylophone" to R.raw.sfx_rl_xylophone,
+        // Drôles d'enquêtes : la cloche, la flûte-carotte et la bulle (scripts/make_sleuth_sounds.py)
+        "eq_ding" to R.raw.sfx_eq_ding, "eq_dong" to R.raw.sfx_eq_dong, "eq_flute" to R.raw.sfx_eq_flute, "eq_concert" to R.raw.sfx_eq_concert,
+        "eq_waltz" to R.raw.sfx_eq_waltz, "eq_bubble" to R.raw.sfx_eq_bubble, "eq_plop" to R.raw.sfx_eq_plop,
+        // La course dans la mine : le dinosaure, la léchouille, le bois brisé (scripts/make_run_sounds.py), voir RunSounds
+        "rn_roar_1" to R.raw.sfx_rn_roar_1, "rn_roar_2" to R.raw.sfx_rn_roar_2, "rn_growl_1" to R.raw.sfx_rn_growl_1, "rn_growl_2" to R.raw.sfx_rn_growl_2, "rn_snort" to R.raw.sfx_rn_snort,
+        "rn_step_1" to R.raw.sfx_rn_step_1, "rn_step_2" to R.raw.sfx_rn_step_2, "rn_step_3" to R.raw.sfx_rn_step_3, "rn_lick_1" to R.raw.sfx_rn_lick_1, "rn_lick_2" to R.raw.sfx_rn_lick_2,
+        "rn_clang" to R.raw.sfx_rn_clang, "rn_smash_1" to R.raw.sfx_rn_smash_1, "rn_smash_2" to R.raw.sfx_rn_smash_2, "rn_smash_3" to R.raw.sfx_rn_smash_3,
         // Boîte à matières : l'eau qui coule (la gerbe de Turbo Glisse, en boucle)
         "bt_spray" to R.raw.sfx_bt_spray,
+        // La bulle de Turbo Glisse, pour le flipper du lagon et le poisson-lune
+        "bt_bubble" to R.raw.sfx_bt_bubble,
         // La maison de BrainRot : la pince, le garage, la voix des animaux, et le flipper (choisis et écoutés un par un
         // avec le propriétaire, scripts/make_house_sounds.py ; crédits dans CREDITS-ASSETS.md)
         "hs_claw_motor" to R.raw.sfx_hs_claw_motor, "hs_claw_grab" to R.raw.sfx_hs_claw_grab, "hs_claw_drop" to R.raw.sfx_hs_claw_drop,

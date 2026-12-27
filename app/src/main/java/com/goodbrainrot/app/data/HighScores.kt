@@ -81,6 +81,8 @@ object HighScores {
 
     object Games {
         const val BUBBLES = "bubbles"
+        /** Les bulles éclatées en l'air, devant la caméra : ni la même taille, ni les mêmes gestes, donc ses records à elles. */
+        const val BUBBLES_HANDS = "bubbles_hands"
         const val STARS = "stars"
         const val JUMP = "jump"
         const val TOSS = "toss"
@@ -96,19 +98,33 @@ object HighScores {
         const val GARDEN_RUSH = "garden_rush"
         const val GARDEN_SLICE = "garden_slice"
         const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
-        /** La boule qui ramasse tout : le plus d'objets collés, une clé par ville (« ball_sunny »…). */
+        /** La boule qui ramasse tout : un score par ville et par mode (« ball_sunny_calm », « ball_sunny_race »…) ; « ball_sunny » : l'ancien record, le plus d'objets collés. */
         const val BALL = "ball_"
         /** Balai volant : la distance, une clé par niveau (« broom_0 » doux, 1 normal, 2 corsé). */
         const val BROOM = "broom_"
+        /** La course dans la mine : le score, une clé par niveau, comme le balai. */
+        const val RUN = "run_"
+        /** Boa glouton : les points, une clé par allure (« boa_0 » doux, 1 normal, 2 corsé). */
+        const val BOA = "boa_"
         /** Le vol du dragon : les points, une clé par pays (« wings_0 »…). */
         const val WINGS = "wings_"
-        /** Le trou gourmand : le plus d'objets avalés, une clé par lieu (« hole_castle »…). */
+        /** Le trou gourmand : pareil, par lieu et par mode (« hole_castle_calm »…). */
         const val HOLE = "hole_"
         /** Le village aux cerbères : les points, une clé par grandeur (« village_5 », « village_6 »). */
         const val VILLAGE = "village_"
         /** Mine de rien : le score d'une descente, de galerie en galerie. */
         const val MINE = "mine"
+        /** Le dessin qui prend vie : les étoiles de papier attrapées en une course. */
+        const val ALIVE = "alive"
+        /** Le flipper de la maison : une clé par table (« pinball_lagoon »…). */
+        const val PINBALL = "pinball_"
+        /** Le poisson-lune de la borne d'arcade. */
+        const val PUFFER = "puffer"
         const val JELLY_CALM = "jelly_calm"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE)
+        /** Drôles d'enquêtes : le plus de phrases lues sans aide dans une affaire. */
+        const val SLEUTH = "sleuth"
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS, WORDS, WORDS_HUNGRY)
+        const val WORDS = "words_calm"
+        const val WORDS_HUNGRY = "words_hungry"
     }
 }

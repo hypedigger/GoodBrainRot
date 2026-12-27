@@ -23,7 +23,7 @@ internal class Row(val mesh: Mesh, val reach: Float, val shadow: Boolean, val wa
 }
 
 /** Une flamme (brasero, lanterne, phare) ; [lit] : 0 éteinte, 1 allumée. */
-internal class Hearth(val x: Float, val y: Float, val z: Float, val size: Float, val color: FloatArray, var lit: Float, val reach: Float) { val lit0 = lit; var glow = lit }
+internal class Hearth(var x: Float, var y: Float, var z: Float, val size: Float, val color: FloatArray, var lit: Float, val reach: Float) { val lit0 = lit; var glow = lit }
 
 /** Le pied d'une cascade : sa brume. */
 internal class Mist(val x: Float, val y: Float, val z: Float, val width: Float)
@@ -34,6 +34,8 @@ internal class WingSet {
     /** Rubans d'eau : x, y, z, travers (-1 à 1), longueur parcourue, force. */
     var falls = FloatArray(6 * 256); var nFall = 0
     var land: Land? = null
+    /** Premier foyer des lanternes de la grande créature (-1 : pas encore posées). */
+    var lampAt = -1; var lampRow = 0; var isleRow = -1
 
     fun row(m: Mesh, reach: Float = 1600f, shadow: Boolean = true, wave: FloatArray = Row.STILL): Row = byMesh.getOrPut(m) { Row(m, reach, shadow, wave).also { rows += it } }
     fun put(r: Row, x: Float, y: Float, z: Float, yaw: Float = 0f, s: Float = 1f, pitch: Float = 0f, roll: Float = 0f, tint: Int = 0xFFFFFF, glow: Float = 1f): Int {

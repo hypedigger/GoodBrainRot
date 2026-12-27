@@ -54,6 +54,7 @@ internal class HouseWings(private val h: HouseScene) {
         // (la couleur choisie est celle du pelage ; le panier, lui, reste d'osier)
         Piece.CAT -> HouseWingToys.soft(HouseToys.HUES[0], zero = 0xF0A193, zeroGloss = 0.12f, one = 0xF7EDE0, three = 0xC79A66, six = 0xA9DDEE, sixGloss = 0.9f)
         Piece.DOG -> HouseWingToys.soft(HouseToys.HUES[1], zero = 0x6FB0A8, zeroGloss = 0.12f, one = 0xF7EDE0, three = 0xB98A58, six = 0xA9DDEE, sixGloss = 0.9f)
+        Piece.HELI, Piece.HELIPAD, Piece.SAUCER, Piece.DRAGON -> h.pad.tint(t, hue)
         else -> if (t.p.ordinal >= Piece.BEANBAG.ordinal) HouseWingToys.soft(hue) else null
     }
     private fun mix(a: Int, b: Int, k: Float): Int { fun c(s: Int) = ((a shr s and 255) + ((b shr s and 255) - (a shr s and 255)) * k).toInt() shl s
@@ -63,10 +64,11 @@ internal class HouseWings(private val h: HouseScene) {
     private val lamp = FloatArray(5)
     fun light(r: Room): FloatArray? { when (r) {
         Room.GAMES, Room.ARCADE -> lamp(r.x, r.y + 2.05f, 0.25f, 3.1f, if (night) 0.62f else 0.46f)
-        Room.GARAGE, Room.STAND -> if (night) lamp(r.x, 1.95f, 0.35f, 3.1f, 0.75f) else return null
+        Room.GARAGE, Room.STAND -> if (night) lamp(r.x - (if (r == Room.GARAGE) BULB else 0f), 1.95f, 0.35f, 3.1f, 0.75f) else return null
         Room.VERANDA -> if (night) lamp(r.x, 2.0f, 0.2f, 3.2f, 0.70f) else return null
         Room.POOL -> if (night) lamp(r.x + 1f, -0.7f, 0.2f, 2.8f, 0.45f) else return null
         Room.CABIN -> if (night) lamp(r.x, r.y + 1.2f, 0.4f, 2.2f, 0.40f) else return null
+        Room.PAD -> if (night) lamp(r.x - 0.2f, r.y + 0.35f, 0.5f, 2.7f, if (h.pad.lamps) 0.60f else 0.28f) else return null
         else -> return null }; return lamp }
     private fun lamp(x: Float, y: Float, z: Float, reach: Float, force: Float) { lamp[0] = x; lamp[1] = y; lamp[2] = z; lamp[3] = reach; lamp[4] = force }
 
@@ -86,6 +88,7 @@ internal class HouseWings(private val h: HouseScene) {
     fun carry(t: HouseScene.Thing): FloatArray? = when (t.p) {
         Piece.HAMMOCK -> { spot[0] = t.cx; spot[1] = t.cy + 1f - 0.53f * cos(t.open); spot[2] = t.p.z + 0.53f * sin(t.open); spot }
         Piece.RING -> { spot[0] = t.cx + t.dx + drift(); spot[1] = t.cy + t.p.seat + wave(t.cx); spot[2] = t.p.z; spot }
+        Piece.HELI, Piece.SAUCER, Piece.DRAGON -> h.pad.carry(t.p)
         else -> null
     }
     private fun drift() = 0.07f * sin(time * 0.42f)
@@ -102,6 +105,7 @@ internal class HouseWings(private val h: HouseScene) {
         Piece.BALLOON, Piece.TYRES -> t.hopV = 2.9f
         Piece.SCOPE -> t.spinV = 0f
         Piece.CAT, Piece.DOG -> h.pets.of(t.p)?.call()
+        Piece.HELI, Piece.HELIPAD, Piece.SAUCER, Piece.DRAGON -> h.pad.play(t.p)
         else -> Unit
     } }
 
@@ -132,7 +136,7 @@ internal class HouseWings(private val h: HouseScene) {
     private var asked = false
     private fun shellFirst(s: ToySink) {
         if (asked) return; asked = true
-        HouseWingToys.run { for (t in arrayOf(EARTH, HouseToys.FLOOR, HouseToys.WALL, HouseToys.ROOF, HouseToys.TILES, HouseToys.ATTIC, HouseToys.SIDE, HouseToys.ARCH, DENROOF, DENBACK, DENSIDE, PERCH, GROOF, DOORWALL, VBACK, VROOF, VSIDE, LAWN, DECK, RIM, BASINBACK, BASINFLOOR, BASINSIDE, STAIR, LADDER)) s.has(t) }
+        HouseWingToys.run { for (t in arrayOf(EARTH, HouseToys.FLOOR, HouseToys.WALL, HouseToys.ROOF, HouseToys.TILES, HouseToys.ATTIC, HouseToys.SIDE, HouseToys.ARCH, DENROOF, DENBACK, DENSIDE, PERCH, GROOF, DOORWALL, VBACK, VROOF, VSIDE, LAWN, DECK, RIM, BASINBACK, BASINFLOOR, BASINSIDE, STAIR, LADDER, HousePadToys.DECK)) s.has(t) }
     }
     fun outside(s: ToySink) {
         shellFirst(s)
@@ -156,7 +160,7 @@ internal class HouseWings(private val h: HouseScene) {
     fun shell(s: ToySink, r: Room) { when (r) {
         Room.GAMES -> { g.at(0f, r.y, 0f); g.toy(s, HouseWingToys.BEAM, WOOD); g.at(HOLE_X, r.y, 0f); g.toy(s, HouseWingToys.STAIR, WOOD); g.toy(s, HouseWingToys.HOLE, WOOD); g.at(r.x + 0.4f, r.y, 0.1f); g.toy(s, HouseWingToys.STRIP, STRIP) }
         Room.ARCADE -> { g.at(r.x, r.y, 0.1f); g.toy(s, HouseWingToys.STRIP, STRIP) }
-        Room.GARAGE -> { g.at((Room.GARAGE.x + Room.STAND.x) / 2f, 0f, 0f); g.toy(s, HouseWingToys.BEAM, WOOD); g.at(r.x, HH, 0.25f); g.toy(s, HouseWingToys.LAMPION, if (night) LAMP_ON else LAMP_OFF) }
+        Room.GARAGE -> { g.at((Room.GARAGE.x + Room.STAND.x) / 2f, 0f, 0f); g.toy(s, HouseWingToys.BEAM, WOOD); h.pad.ladder(s); g.at(r.x - BULB, HH, 0.25f); g.toy(s, HouseWingToys.LAMPION, if (night) LAMP_ON else LAMP_OFF) }
         Room.STAND -> { g.at(HouseRooms.DOOR_X, 0f, 0f); g.toy(s, HouseWingToys.DOORWALL, CREAM); g.at(HouseRooms.DOOR_X + 0.13f, 1.60f, 0.02f, roll = door * 3f, scale = 1f + 0.12f * door); g.toy(s, HouseWingToys.DRUMBOX, STEEL)
             for (k in 0..10) { val y = 0.07f + 0.138f * k + 1.5f * door; if (y < 1.56f) { g.at(HouseRooms.DOOR_X, y, 0.02f); g.toy(s, HouseWingToys.SLAT, SHUTTER) } }; g.at(r.x, HH, 0.25f); g.toy(s, HouseWingToys.LAMPION, if (night) LAMP_ON else LAMP_OFF) }
         Room.VERANDA -> { g.at(r.x, 0f, -HD); g.toy(s, HouseWingToys.VBACK, FRAME); g.at(r.x, 0f, 0f); g.toy(s, HouseWingToys.VROOF, FRAME); g.at(r.x + HW + 0.08f, 0f, 0f); g.toy(s, HouseWingToys.VSIDE, FRAME); g.at(r.x, 0f, 0f); g.toy(s, HouseWingToys.BULBS, if (night) LAMP_ON else LAMP_OFF) }
@@ -175,6 +179,7 @@ internal class HouseWings(private val h: HouseScene) {
             for (e in intArrayOf(-1, 1)) { g.at(e * HouseWingToys.CW, r.y, 0f); g.toy(s, HouseWingToys.DENSIDE, WOODEN) }; g.at(0f, r.y, 0f); g.toy(s, HouseWingToys.DENROOF, DEN)
             g.at(LADDER_X, 2 * STOREY + 0.02f, HD + 0.10f); g.toy(s, HouseWingToys.LADDER, WOOD)
         }
+        Room.PAD -> h.pad.shell(s)
         else -> Unit
     } }
 
@@ -238,6 +243,7 @@ internal class HouseWings(private val h: HouseScene) {
             Piece.FLAG -> { one(HouseWingToys.FLAGPOLE); part(HouseWingToys.FLAG, 0.02f, 0.80f, 0f, yaw = 0.30f * sin(time * 1.4f) + 0.5f * h.bump(st, 1.8f) * sin(st * 11f), roll = 0.04f * sin(time * 2.3f)) }
             Piece.PANNIER -> { one(HouseWingToys.HOIST); val l = 0.62f + 0.95f * t.open; g.at(x, y - 0.09f, z, scale = k, squash = l); val m = g.m; m[0] = k; m[10] = k; m[5] = l * k; g.toy(s, HouseWingToys.ROPE, pal); part(HouseWingToys.PANNIER, 0f, -0.09f - l - 0.32f, 0f, yaw = 0.3f * sin(time * 0.7f), roll = 0.04f * sin(time * 1.6f)) }
             Piece.CAT, Piece.DOG -> { val e = if (t.p == Piece.CAT) 0.86f else 1f; part(HousePetToys.BASKET, HousePet.HOME_X, 0f, 0f, scale = e * (1f + 0.3f * t.sq)); part(HousePetToys.BOWL, HousePet.BOWL_X, 0f, HousePet.BOWL_Z, scale = if (t.p == Piece.CAT) 0.92f else 1.08f) }
+            Piece.HELI, Piece.HELIPAD, Piece.SAUCER, Piece.DRAGON -> h.pad.piece(s, t, pal, ghost)
             else -> Unit
         }
     }
@@ -262,15 +268,18 @@ internal class HouseWings(private val h: HouseScene) {
             h.thing(Piece.PINBALL).let { if (it.hue >= 0) p.add(ToySprites.GLOW, it.cx, it.cy + 1.17f, it.p.z - 0.25f, 0.45f, 0.40f, 0xFFC08A, if (it.since < 2.6f) 0.35f else 0.14f) } }
         if (seen[Room.GAMES.ordinal]) h.thing(Piece.NEON).let { if (it.hue >= 0 && it.on) { val c = HouseToys.HUES[it.hue].main; val f = if (it.since < 0.5f && sin(it.since * 60f) < 0f) 0.3f else 1f; p.add(ToySprites.GLOW, it.cx, it.cy, it.p.z + 0.10f, 0.95f, 0.62f, c, 0.42f * f); p.add(ToySprites.GLOW, it.cx, it.cy, it.p.z + 0.12f, 1.5f, 1.0f, c, 0.14f * f) } }
         for (r in arrayOf(Room.GAMES, Room.ARCADE)) if (seen[r.ordinal]) p.add(ToySprites.GLOW, r.x + (if (r == Room.GAMES) 0.4f else 0f), r.y + HH - 0.12f, 0.2f, 1.1f, 0.32f, 0xFFE2B8, 0.30f)
-        if (night) { for (r in arrayOf(Room.GARAGE, Room.STAND)) if (seen[r.ordinal]) p.add(ToySprites.GLOW, r.x, HH - 0.30f, 0.38f, 0.85f, 0.65f, 0xFFD08A, 0.42f)
+        if (night) { for (r in arrayOf(Room.GARAGE, Room.STAND)) if (seen[r.ordinal]) p.add(ToySprites.GLOW, r.x - (if (r == Room.GARAGE) BULB else 0f), HH - 0.30f, 0.38f, 0.85f, 0.65f, 0xFFD08A, 0.42f)
             if (seen[Room.VERANDA.ordinal]) for (q in 0..8) { val x = Room.VERANDA.x - 2.0f + 0.5f * q; p.add(ToySprites.GLOW, x, HH - 0.122f, HD + 0.08f, 0.17f, 0.17f, 0xFFD890, 0.75f); Unit } }
         if (seen[Room.CABIN.ordinal]) { h.thing(Piece.LANTERNS).let { if (it.hue >= 0 && it.on) for (q in 0..4) { val x = -1.12f + 0.56f * q; p.add(ToySprites.GLOW, it.cx + x, it.cy + HouseWingToys.garland(x) - 0.14f, it.p.z + 0.1f, 0.34f, 0.34f, 0xFFCB7A, 0.55f * n) } } }
         for (q in HouseScene.CARS) h.thing(q).let { if (it.hue >= 0 && (it.trip >= 0f || it.since < 2f)) { HouseRoad.at(it.cx, if (it.trip >= 0f) it.spin else 0f, road); val c = cos(road[2]); val f = sin(road[2]); p.add(ToySprites.GLOW, road[0] - 0.80f * c + 0.2f * f, it.cy + 0.31f, road[1] + 0.80f * f + 0.25f, 0.42f, 0.24f, 0xFFE9A8, 0.55f * n) } }
         h.thing(Piece.PODIUM).let { if (seen[Room.STAND.ordinal]) p.add(ToySprites.GLOW, it.cx, it.cy + 0.35f, it.p.z + 0.2f, 1.0f, 0.65f, 0xFFE2A0, if (it.since < 3f) 0.30f else 0.10f) }
+        h.pad.glows(p, seen[Room.PAD.ordinal])
     }
     private fun rgb(s: ToySink, n: String, c: Int, w: Float) = s.vec(n, (c shr 16 and 255) / 255f, (c shr 8 and 255) / 255f, (c and 255) / 255f, w)
 
     internal companion object {
+        /** La lampe du garage laisse la place à l'échelle. */
+        private const val BULB = 1.05f
         const val HOLE_X = -3.77f; const val LADDER_X = -1.12f; const val JUKE = 5.6f; const val KART = 0.47f
         /** « Ah ! vous dirai-je, maman », pour le juke-box ; 0 : un silence. */
         val TUNE = intArrayOf(60, 60, 67, 67, 69, 69, 67, 0, 65, 65, 64, 64, 62, 62, 60, 0)

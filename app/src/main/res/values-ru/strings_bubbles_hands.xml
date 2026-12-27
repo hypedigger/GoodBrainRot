@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bubbles_hands">Не касаясь экрана</string>
+    <string name="bubbles_hands_sub">Телефон стоит, руки вверх!</string>
+    <string name="bubbles_hands_place">Поставь телефон, отойди на два шага и лопни оба пузыря руками</string>
+    <string name="bubbles_hands_dark">Здесь темно: включи свет</string>
+    <string name="bubbles_hands_moved">Телефон шевелится: поставь его ровно</string>
+    <string name="bubbles_hands_busy">Камера не отвечает. Можно играть пальцем.</string>
+    <string name="bubbles_hands_finger">Играть пальцем</string>
+    <string name="bubbles_hands_why">Чтобы лопать пузыри, не касаясь экрана, приложение следит за движениями ребёнка через переднюю камеру. Изображение остаётся на этом телефоне: ребёнок видит своё отражение и движение рук. Оно никогда не сохраняется и не отправляется.</string>
+</resources>

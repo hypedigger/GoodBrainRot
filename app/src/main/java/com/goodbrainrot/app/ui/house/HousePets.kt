@@ -73,29 +73,36 @@ internal class HousePets(private val h: HouseScene) {
     fun hit(x: Float, y: Float): HousePet? = all.filter { it.here && it.hit(x, y) }.maxByOrNull { it.wz }
 
     // ------------------------------------------------------------------------------------------ le dessin
-    private val m = FloatArray(16); private val face = FloatArray(44); private val o = FloatArray(3)
+    private val m = FloatArray(16); private val o = FloatArray(3)
     fun draw(s: ToySink, seen: BooleanArray, dusk: Float) {
         for (p in all) {
-            val owned = p.here; if (!owned && (h.focus < 0 || !seen[p.piece.room.ordinal])) continue
+            val owned = p.here; if (!owned && (h.distant || !seen[p.piece.room.ordinal])) continue
             val g = h.g; val k = g.project(p.wx, p.wy + 0.2f, p.wz, o); if (o[0] < -0.4f * k || o[0] > 1f + 0.4f * k || o[1] < -0.35f * k - 0.05f || o[1] > 1.05f + 0.35f * k || !s.has(p.fur)) continue
             if (owned) p.shadow(s)
-            s.program(ToySink.FUR); s.mat("uVP", g.vp); s.vec("uEye", g.eye[0], g.eye[1], g.eye[2]); h.lit(s, p.room, dusk); s.vec("uHot", 0f)
-            M4.copy(p.frame, m); val e = p.scale * (if (owned) p.pop else 1f); M4.size(m, e); s.mat("uM", m)
-            val f = p.fur; rgb(s, "uInk", f.ink); rgb(s, "uMark", f.mark); rgb(s, "uTrimA", f.trimA); rgb(s, "uTrimB", f.trimB); s.vec("uMuzzle", f.muzzle[0], f.muzzle[1], f.muzzle[2], f.muzzle[3]); s.vec("uPix", g.px / e)
-            f.face.copyInto(face); p.body.face.copyInto(face, 36)
-            if (owned) { val d = coats(p.piece)[h.thing(p.piece).hue]; s.vec("uDye", d.r, d.g, d.b, d.own); s.vec("uAlpha", 1f); s.fur(f, p.body.bones, face, if (h.focus < 0) 0 else 9, 1f) }
-            else { s.vec("uDye", 1.35f, 1.33f, 1.55f, 0f); s.vec("uHot", 0.92f, 0.90f, 1f, 0.22f); val a = 0.56f; s.vec("uAlpha", a); s.fur(f, p.body.bones, face, 0, a) }
+            paint(s, h, p.fur, p.frame, p.scale * (if (owned) p.pop else 1f), p.body, if (owned) coats(p.piece)[h.thing(p.piece).hue] else null, p.room, dusk, if (h.focus < 0) 0 else 9)
         }
         // la balle du chien, la pelote du chat
         h.g.begin(s, ToySink.TOY); for (p in all) { val b = p.rolls ?: continue; if (!p.here || b.size <= 0.02f) continue; h.lit(s, p.room, dusk); p.ballAt(o); val g = h.g
             g.at(o[0], o[1], o[2], scale = Ball.RADIUS * p.scale * b.size / (if (p.piece == Piece.CAT) 1f else 0.15f)); M4.copy(g.m, m); M4.mul(g.m, 0, m, b.turn); g.toy(s, if (p.piece == Piece.CAT) HousePetToys.YARN else HouseToys.BALL, if (p.piece == Piece.CAT) YARN else BALL) }
     }
-    private fun rgb(s: ToySink, n: String, c: Int) = s.vec(n, (c shr 16 and 255) / 255f, (c shr 8 and 255) / 255f, (c and 255) / 255f, 1f)
 
     companion object {
+        private fun rgb(s: ToySink, n: String, c: Int) = s.vec(n, (c shr 16 and 255) / 255f, (c shr 8 and 255) / 255f, (c and 255) / 255f, 1f)
+        private val place = FloatArray(16); private val look = FloatArray(44)
+        /** Un corps à poil, debout dans [frame] à l'échelle [e], de la couleur [d] ; null : encore à gagner, pâle et transparent. */
+        fun paint(s: ToySink, h: HouseScene, f: Fur, frame: FloatArray, e: Float, body: DinoBody, d: Dye?, room: Room, dusk: Float, layers: Int) { val g = h.g
+            s.program(ToySink.FUR); s.mat("uVP", g.vp); s.vec("uEye", g.eye[0], g.eye[1], g.eye[2]); h.lit(s, room, dusk); s.vec("uHot", 0f)
+            M4.copy(frame, place); M4.size(place, e); s.mat("uM", place)
+            rgb(s, "uInk", f.ink); rgb(s, "uMark", f.mark); rgb(s, "uTrimA", f.trimA); rgb(s, "uTrimB", f.trimB); s.vec("uMuzzle", f.muzzle[0], f.muzzle[1], f.muzzle[2], f.muzzle[3]); s.vec("uPix", g.px / e)
+            f.face.copyInto(look); body.face.copyInto(look, 36)
+            if (d != null) { s.vec("uDye", d.r, d.g, d.b, d.own); s.vec("uAlpha", 1f); s.fur(f, body.bones, look, layers, 1f) }
+            else { s.vec("uDye", 1.35f, 1.33f, 1.55f, 0f); s.vec("uHot", 0.92f, 0.90f, 1f, 0.22f); val a = 0.56f; s.vec("uAlpha", a); s.fur(f, body.bones, look, 0, a) }
+        }
         /** Les cinq pelages de chacun. */
         fun coats(p: Piece): List<Dye> = if (p == Piece.CAT) CATS else DOGS
         fun isPet(p: Piece) = p == Piece.CAT || p == Piece.DOG
+        /** La pastille [k] de ce qui a un pelage plutôt qu'une peinture. */
+        fun dot(p: Piece, k: Int): HouseToys.Hue? = if (isPet(p)) coats(p)[k].dot else if (p == Piece.DRAGON) HousePad.COATS[k].dot else null
         private fun dye(r: Float, g: Float, b: Float, own: Float, main: Int, light: Int) = Dye(r, g, b, own, HouseToys.Hue(main, light))
         private val CATS = listOf(dye(1f, 1f, 1f, 1f, 0x8E9DB0, 0xD5DEEA), dye(1.52f, 0.99f, 0.58f, 0f, 0xE49A55, 0xFFDDB0), dye(0.44f, 0.43f, 0.48f, 0.2f, 0x46444E, 0x8C8996), dye(1.48f, 1.36f, 1.17f, 0f, 0xEBD9BC, 0xFFF8EA), dye(0.98f, 0.79f, 0.62f, 0f, 0x94775E, 0xD9C2AB))
         private val DOGS = listOf(dye(1f, 1f, 1f, 1f, 0xD98E45, 0xFFD9A6), dye(0.40f, 0.38f, 0.41f, 0.15f, 0x413D45, 0x8A8590), dye(0.86f, 0.58f, 0.44f, 0f, 0x8A5A40, 0xD3A98E), dye(1.44f, 1.30f, 1.06f, 0f, 0xEBD5AE, 0xFFF6E2), dye(1.02f, 1.07f, 1.16f, 0f, 0xA3AAB8, 0xE3E8F0))
@@ -172,7 +179,13 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     }
     private var moving = false; private var patience = 0f; private var waited = 0f
     /** Attend que la place au sol soit libre (pas indéfiniment). */
-    private fun blocked(l: Int, x: Float, z: Float, dt: Float): Boolean { if (waited < 9f && !pets.free(this, l, x, z)) { waited += dt; return true }; waited = 0f; return false }
+    private fun blocked(l: Int, x: Float, z: Float, dt: Float): Boolean { if (waited < 9f && !pets.free(this, l, x, z)) { waited += dt; if (waited > 1.2f) pets.all.first { it !== this }.makeRoom(x); return true }; waited = 0f; return false }
+    /** L'autre attend de sauter là, en [x] : s'il n'y fait que se reposer, il va s'asseoir plus loin. */
+    private fun makeRoom(x: Float) {
+        if (!walking || busy || act != Act.SIT && act != Act.STRETCH && act != Act.IDLE) return; val q = HouseTrail.LEVELS[level]
+        val to = floatArrayOf(1f, -1f, 1.8f, -1.8f).map { x + it }.firstOrNull { it in q.lo..q.hi && !(with() && abs(it - h.mx) < 0.7f) } ?: return
+        set(Act.STROLL); goal(level, to)
+    }
     /** Son épaisseur ; un point de son corps, de la croupe (0) au museau (5) ; ne peut-il pas se pousser ? */
     val girth = if (cat) 0.075f else 0.105f
     fun along(i: Int, x: Boolean): Float { val f = (-0.34f + i * 0.17f) * scale; return if (x) wx + sin(body.yaw * RAD) * f else wz + cos(body.yaw * RAD) * f }
@@ -191,7 +204,9 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun see(x: Float, y: Float, z: Float) { M4.local(frame, x, y, z, v4); body.lookX = v4[0] / scale; body.lookY = v4[1] / scale; body.lookZ = v4[2] / scale }
     private fun seeChild() = see(h.g.eye[0], h.g.eye[1] * 0.6f + wy * 0.4f, max(4f, h.g.eye[2] * 0.6f))
     private fun seeMascot() = see(h.mx, h.my + 0.5f, h.mz)
-    private fun with(): Boolean = h.home && HouseTrail.LEVELS[level].row == h.here.row
+    private fun with(): Boolean = h.home && h.here != Room.PAD && HouseTrail.LEVELS[level].row == h.here.row
+    /** Peut-il rejoindre la mascotte ? Le chien ne monte pas ; l'héliport, à la hauteur de l'étage mais dehors, n'est relié à aucun sol des animaux. */
+    private fun joins(): Boolean = h.home && h.here != Room.PAD && (cat || h.here.row <= 0)
 
     // ------------------------------------------------------------------------------------------ marcher
     /** Va vers (x, z) sur ce niveau, par le bord ; vrai quand il y est. */
@@ -296,7 +311,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
     private fun choose() {
         val w = ArrayList<Pair<Float, Act>>(); fun may(k: Float, a: Act) { if (k > 0f) w.add((if (a == last) k * 0.15f else k) to a) }
         val near = with() && (cat || level <= HouseTrail.GROUND); val f = h.focus
-        may(if (!h.home || !cat && h.here.row > 0) 0f else if (near) 2.2f else 2.8f, Act.GREET)
+        may(if (!joins()) 0f else if (near) 2.2f else 2.8f, Act.GREET)
         if (nests().isNotEmpty()) may(if (h.night) 2.2f else 0.8f, Act.NAP)
         if (cat && free(SOFA) && free(SILL)) may(if (h.night) 0.6f else 1.3f, Act.WINDOW)
         may(0.8f, Act.LOOKOUT); may(0.9f, Act.DRINK); if (near && (cat || h.here.row <= 0) && playable(h.here)) may(1.9f, Act.BALL)
@@ -305,17 +320,17 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         var r = rnd.nextFloat() * w.sumOf { it.first.toDouble() }.toFloat(); for ((k, a) in w) { r -= k; if (r <= 0f) { start(a); return } }; start(w.last().second)
     }
     /** La pièce [f], que l'enfant regarde, vaut-elle le détour ? */
-    private fun visits(f: Int) = f >= 0 && Room.entries[f].let { it != room && it != Room.STAND && (cat || it.row <= 0) }
+    private fun visits(f: Int) = f >= 0 && Room.entries[f].let { it != room && it != Room.STAND && it != Room.PAD && (cat || it.row <= 0) }
     private fun start(a: Act, on: Piece? = null) { set(a); when (a) {
         Act.NAP -> { val soft = nests().filter { on == null || it.piece == on }; if (soft.isEmpty()) { set(Act.IDLE); return }; plan = soft[rnd.nextInt(soft.size)]; long = 22f + 20f * rnd.nextFloat() }
         Act.WINDOW -> long = 14f + 10f * rnd.nextFloat()
         Act.LOOKOUT -> goal(HouseTrail.GROUND, Room.VERANDA.x - 0.05f, own, 180f)
         Act.DRINK -> goal(HouseTrail.GROUND, bowlX, bowlZ + DRINK * scale, 180f)
-        Act.STROLL -> { val f = h.focus; val some = Room.entries.filter { it != Room.STAND && (cat || it.row <= 0) && it != room }; stroll(if (visits(f) && rnd.nextFloat() < 0.6f) Room.entries[f] else some[rnd.nextInt(some.size)]) }
+        Act.STROLL -> { val f = h.focus; val some = Room.entries.filter { it != Room.STAND && it != Room.PAD && (cat || it.row <= 0) && it != room }; stroll(if (visits(f) && rnd.nextFloat() < 0.6f) Room.entries[f] else some[rnd.nextInt(some.size)]) }
         else -> Unit } }
     /** Pour les essais : fais ceci (là). */
     fun ask(name: String, on: Piece? = null, room: Room? = null) { start(Act.valueOf(name), on); room?.let { stroll(it) } }
-    private fun playable(r: Room) = r != Room.POOL && r != Room.STAND && r != Room.GARAGE && r != Room.CABIN
+    private fun playable(r: Room) = r != Room.POOL && r != Room.STAND && r != Room.GARAGE && r != Room.CABIN && r != Room.PAD
     private fun stroll(r: Room) { val l = when (r.row) { -1 -> HouseTrail.CELLAR; 0 -> HouseTrail.GROUND; 1 -> HouseTrail.UP; else -> HouseTrail.CABIN }; val side = if (rnd.nextBoolean()) 1f else -1f; var x = r.x + (if (r == Room.CABIN) 0.5f else 0.55f + 0.7f * rnd.nextFloat()) * side; if (r == Room.POOL) x = 9.5f + 0.5f * rnd.nextFloat()
         // pas là où la mascotte se tient
         if (h.home && h.here == r && abs(x - h.mx) < 0.7f) x = h.mx + (if (h.mx > r.x) -1.1f else 1.1f); goal(l, x, if (r == Room.CABIN) 0.72f else own) }
@@ -352,7 +367,7 @@ internal class HousePet(private val h: HouseScene, private val pets: HousePets, 
         if (!cat) { b.jaw = 0.26f + 0.10f * sin(time * 8.5f); b.happy = 0.35f }
     }
     private fun greet(dt: Float) {
-        val b = body; if (!h.home || !cat && h.here.row > 0) { set(Act.IDLE); return }
+        val b = body; if (!joins()) { set(Act.IDLE); return }
         val l = when (h.here.row) { -1 -> HouseTrail.CELLAR; 0 -> HouseTrail.GROUND; 1 -> HouseTrail.UP; else -> HouseTrail.CABIN }
         when (step) {
             0 -> { val r = h.here; val lo = max(r.x - r.hw + 0.40f, HouseTrail.LEVELS[l].lo); val hi = min(r.x + r.hw - 0.40f, HouseTrail.LEVELS[l].hi); var side = if (level != l) (if (h.mx > r.x) -1f else 1f) else if (wx < h.mx) -1f else 1f; if (h.mx + side * 0.72f !in lo..hi) side = -side

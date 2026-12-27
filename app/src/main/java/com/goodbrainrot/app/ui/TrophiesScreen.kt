@@ -59,6 +59,7 @@ import com.goodbrainrot.app.data.Profiles
 import com.goodbrainrot.app.data.ScoreEntry
 import com.goodbrainrot.app.data.Stats
 import com.goodbrainrot.app.data.shows
+import com.goodbrainrot.app.ui.ball.ToyScore
 import com.goodbrainrot.app.ui.sling.blockIcon
 import com.goodbrainrot.app.ui.sling.slingTrophies
 import com.goodbrainrot.app.ui.dragon.WingBook
@@ -93,6 +94,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
     val jelly = remember(scores, profile) { com.goodbrainrot.app.ui.jelly.JellyProgress.total() }
     val sling = remember(scores, profile) { slingTrophies() }
     val wings = remember(scores, profile) { WingBook.total() to WingBook.medals() }
+    val sleuth = remember(scores, profile) { com.goodbrainrot.app.ui.sleuth.SleuthProgress.trophies() }
     // un quiz compte dès qu'un mot y est acquis ou qu'une série est finie
     val quizzes = QUIZ_PAGES.filter { child.shows(it.route) && ((quizStars[it.type.name] ?: 0) > 0 || Stats.learnedCount(categoryKey(it.type)) > 0) }
 
@@ -106,9 +108,12 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.JUMP, R.string.activity_jump, R.drawable.ic_jump) to (Routes.JUMP !in records),
         Triple(Routes.TOSS, R.string.activity_toss, R.drawable.ic_toss) to (Routes.TOSS !in records),
         Triple(Routes.BROOM, R.string.activity_broom, R.drawable.ic_broom) to (Routes.BROOM !in records),
+        Triple(Routes.RUN, R.string.activity_run, R.drawable.ic_run) to (Routes.RUN !in records),
+        Triple(Routes.BOA, R.string.activity_boa, R.drawable.ic_boa) to (Routes.BOA !in records),
         Triple(Routes.BALL, R.string.activity_ball, R.drawable.ic_ball) to (Routes.BALL !in records),
         Triple(Routes.HOLE, R.string.activity_hole, R.drawable.ic_hole) to (Routes.HOLE !in records),
         Triple(Routes.MINE, R.string.activity_mine, R.drawable.ic_mine) to (Routes.MINE !in records),
+        Triple(Routes.WORDS, R.string.activity_goulu, R.drawable.ic_goulu) to (Routes.WORDS !in records),
         Triple(Routes.VILLAGE, R.string.activity_village, R.drawable.ic_village) to (Routes.VILLAGE !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
@@ -116,6 +121,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.DRAGON, R.string.activity_dragon, R.drawable.ic_dragon) to (wings.first == 0 && Routes.DRAGON !in records),
         Triple(Routes.SHMUP, R.string.activity_shmup, R.drawable.ic_shmup) to (Routes.SHMUP !in records),
         Triple(Routes.LEARN, R.string.activity_learn, R.drawable.ic_learn) to songs.isEmpty(),
+        Triple(Routes.SLEUTH, R.string.activity_sleuth, R.drawable.ic_sleuth) to (sleuth.first == 0 && sleuthOpen() && child.shows(Routes.HUB_LETTERS)),
         Triple(Routes.HUB_GUESS, R.string.tab_quiz, R.drawable.ic_hub_recognize) to quizzes.isEmpty()
     ).filter { it.second && child.shows(it.first.first) }.map { it.first }
 
@@ -161,7 +167,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.VILLAGE to R.string.activity_village, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.RUN to R.string.activity_run, Routes.BOA to R.string.activity_boa, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.VILLAGE to R.string.activity_village, Routes.WORDS to R.string.activity_goulu, Routes.HOUSE to R.string.house_title, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -187,6 +193,13 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         ValueRow(stringResource(R.string.sling_stars), "${wings.first} / ${3 * WingBook.LEVELS}") { quizStar(center, size.width * 0.42f, true) }
                         if (wings.second > 0) ValueRow(stringResource(R.string.wing_medals), "${wings.second} / ${2 * WingBook.LEVELS}") { trophyCup() }
                         for (r in records[Routes.DRAGON].orEmpty()) RecordRow(r)
+                    }
+                }
+                if (sleuth.first > 0 && sleuthOpen()) item {
+                    Shelf(37, stringResource(R.string.activity_sleuth), { TrophyIcon(R.drawable.ic_sleuth) }, onPlay = { onOpenActivity(Routes.SLEUTH) }) {
+                        ValueRow(stringResource(R.string.sleuth_cases), "${sleuth.first} / ${com.goodbrainrot.app.ui.sleuth.Affair.entries.size}") { trophyCup() }
+                        ValueRow(stringResource(R.string.sling_stars), "${sleuth.second} / ${3 * com.goodbrainrot.app.ui.sleuth.Affair.entries.size}") { quizStar(center, size.width * 0.42f, true) }
+                        for (r in records[Routes.SLEUTH].orEmpty()) RecordRow(r)
                     }
                 }
                 if (sling.first > 0) item {
@@ -428,7 +441,9 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
     Routes.JUMP -> Image(painterResource(R.drawable.ic_jump), null, Modifier.size(side.dp))
     Routes.TOSS -> Image(painterResource(R.drawable.ic_toss), null, Modifier.size(side.dp))
     Routes.BROOM -> Image(painterResource(R.drawable.ic_broom), null, Modifier.size(side.dp))
-    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else if (route == Routes.VILLAGE) R.drawable.ic_village else icon), null, Modifier.size(side.dp))
+    Routes.RUN -> Image(painterResource(R.drawable.ic_run), null, Modifier.size(side.dp))
+    Routes.BOA -> Image(painterResource(R.drawable.ic_boa), null, Modifier.size(side.dp))
+    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else if (route == Routes.WORDS) R.drawable.ic_goulu else if (route == Routes.HOUSE) R.drawable.ic_house else if (route == Routes.VILLAGE) R.drawable.ic_village else icon), null, Modifier.size(side.dp))
 }
 
 /** Ce qui reste à essayer : des tuiles qui invitent, jamais une liste de cases vides. */
@@ -467,9 +482,11 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
     val child = remember(profileVersion) { Profiles.current() }
     val hard = stringResource(R.string.shmup_mode_hard).lowercase().replaceFirstChar { it.uppercase() }
     class Board(val key: String, val route: String, val name: String, val icon: Int)
+    val bubblesHands = bubbles + " · " + stringResource(R.string.bubbles_hands)
     // une autre durée de partie que celle par défaut (choisie, ou celle de son âge) a ses propres tableaux
     val timed = listOf(
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
+        Board(HighScores.Games.BUBBLES_HANDS, Routes.BUBBLES, bubblesHands, R.drawable.ic_bubbles) to Settings.bubblesDurationNow(),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star) to Settings.starsDurationNow()
     ).filter { it.second != ARCADE_DEFAULT_DURATION }.flatMap { (g, sec) ->
         val len = "%d:%02d".format(sec / 60, sec % 60)
@@ -492,22 +509,37 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         // bulles / étoiles : un tableau par niveau (clé historique = niveau enfant, durée par défaut)
         Board(HighScores.Games.BUBBLES, Routes.BUBBLES, bubbles, R.drawable.ic_bubbles),
         Board(arcadeScoreKey(HighScores.Games.BUBBLES, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubbles · $expert", R.drawable.ic_bubbles),
+        Board(HighScores.Games.BUBBLES_HANDS, Routes.BUBBLES, bubblesHands, R.drawable.ic_bubbles),
+        Board(arcadeScoreKey(HighScores.Games.BUBBLES_HANDS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.BUBBLES, "$bubblesHands · $expert", R.drawable.ic_bubbles),
         Board(HighScores.Games.STARS, Routes.STARS, starRain, R.drawable.ic_star),
         Board(arcadeScoreKey(HighScores.Games.STARS, ArcadeLevel.EXPERT, ARCADE_DEFAULT_DURATION), Routes.STARS, "$starRain · $starStorm", R.drawable.ic_star),
+        Board(HighScores.Games.PINBALL + "lagoon", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_lagoon), R.drawable.ic_house),
+        Board(HighScores.Games.PINBALL + "greenhouse", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_greenhouse), R.drawable.ic_house),
+        Board(HighScores.Games.PINBALL + "workshop", Routes.HOUSE, stringResource(R.string.house_w_pinball) + " · " + stringResource(R.string.pin_workshop), R.drawable.ic_house),
+        Board(HighScores.Games.PUFFER, Routes.HOUSE, stringResource(R.string.house_game_puffer), R.drawable.ic_house),
         Board(HighScores.Games.MINE, Routes.MINE, stringResource(R.string.activity_mine), R.drawable.ic_mine),
+        Board(HighScores.Games.WORDS, Routes.WORDS, stringResource(R.string.activity_goulu), R.drawable.ic_goulu),
+        Board(HighScores.Games.WORDS_HUNGRY, Routes.WORDS, stringResource(R.string.activity_goulu) + " · " + stringResource(R.string.words_hungry), R.drawable.ic_goulu),
+        Board(HighScores.Games.SLEUTH, Routes.SLEUTH, stringResource(R.string.activity_sleuth) + " · " + stringResource(R.string.sleuth_alone), R.drawable.ic_sleuth),
+        Board(HighScores.Games.ALIVE, Routes.DRAWING, stringResource(R.string.alive_name), R.drawable.ic_hub_create),
         Board(HighScores.Games.VILLAGE + 5, Routes.VILLAGE, stringResource(R.string.activity_village) + " · " + stringResource(R.string.village_small), R.drawable.ic_village),
         Board(HighScores.Games.VILLAGE + 6, Routes.VILLAGE, stringResource(R.string.activity_village) + " · " + stringResource(R.string.village_large), R.drawable.ic_village),
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
         Board(HighScores.Games.TOSS, Routes.TOSS, stringResource(R.string.activity_toss), R.drawable.ic_toss),
         Board(HighScores.Games.TOSS_SMALL, Routes.TOSS, stringResource(R.string.activity_toss) + " · 1 2 3", R.drawable.ic_toss)
-    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + com.goodbrainrot.app.ui.ball.TOWN_KEYS.mapIndexed { i, k ->
-        Board(HighScores.Games.BALL + k, Routes.BALL, stringResource(R.string.activity_ball) + " · " + stringResource(com.goodbrainrot.app.ui.ball.TOWN_NAMES[i]), R.drawable.ic_ball)
-    } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
+    ) + timed + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + suffix, R.drawable.ic_broom) } + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.RUN + m, Routes.RUN, stringResource(R.string.activity_run) + suffix, R.drawable.ic_run) } + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BOA + m, Routes.BOA, stringResource(R.string.activity_boa) + suffix, R.drawable.ic_boa) } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
         Board(HighScores.Games.WINGS + i, Routes.DRAGON, stringResource(R.string.activity_dragon) + " · " + stringResource(n), R.drawable.ic_dragon)
-    } + com.goodbrainrot.app.ui.hole.PLACE_KEYS.mapIndexed { i, k ->
-        Board(HighScores.Games.HOLE + k, Routes.HOLE, stringResource(R.string.activity_hole) + " · " + stringResource(com.goodbrainrot.app.ui.hole.PLACE_NAMES[i]), R.drawable.ic_hole)
+    } + listOf(
+        // un tableau par lieu et par mode ; l'ancien (le nombre d'objets) reste, sous son nom
+        Triple(HighScores.Games.BALL, Routes.BALL, com.goodbrainrot.app.ui.ball.TOWN_KEYS to com.goodbrainrot.app.ui.ball.TOWN_NAMES), Triple(HighScores.Games.HOLE, Routes.HOLE, com.goodbrainrot.app.ui.hole.PLACE_KEYS to com.goodbrainrot.app.ui.hole.PLACE_NAMES)
+    ).flatMap { (game, route, places) ->
+        val title = stringResource(if (route == Routes.BALL) R.string.activity_ball else R.string.activity_hole); val icon = if (route == Routes.BALL) R.drawable.ic_ball else R.drawable.ic_hole
+        places.first.indices.flatMap { i ->
+            val name = "$title · " + stringResource(places.second[i]); val key = game + places.first[i]
+            listOf(ToyScore.key(key, false) to R.string.ball_mode_calm, ToyScore.key(key, true) to R.string.ball_mode_race, key to R.string.ball_old_record).map { (k, mode) -> Board(k, route, name + " · " + stringResource(mode), icon) }
+        }
     }
-    return boards.filter { all || child.shows(it.route) }
+    return boards.filter { (all || child.shows(it.route)) && (it.route != Routes.SLEUTH || sleuthOpen()) }
         .mapNotNull { b -> HighScores.top(b.key).firstOrNull()?.takeIf { it.score > 0 }?.let { GameRecord(b.route, b.name, b.icon, it) } }
 }
 

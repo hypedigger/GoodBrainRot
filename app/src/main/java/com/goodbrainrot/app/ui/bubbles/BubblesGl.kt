@@ -99,6 +99,10 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
     // visiteurs du décor (poissons, oiseaux, lanternes…) ; refusés par le pilote : le décor s'en passe
     private var guestProg = 0; private var gPos = 0; private var gRes = 0; private var gCtr = 0; private var gAx = 0; private var gGu = 0; private var gGp = 0
     private var gFlip = 0
+    /** Partie sans les mains sur l'écran : l'image de la caméra, dessinée dans le décor ; null d'ordinaire. */
+    @Volatile var hands: HandsImage? = null
+    @Volatile var handsLook = HandsLook.GLASS
+    private val glass = HandsGlass(::program)
     private var lastNs = 0L
     private var slowT = 0f; private var frames = 0
 
@@ -207,6 +211,8 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
             } else {
                 drawScene(sScene, 0f, 0f, w, h, 0f, 0f, 1f, sWonder)
                 drawGuests()
+                val im = hands
+                if (im != null) { GLES20.glViewport(0, 0, fbW, fbH); glass.draw(im, handsLook, sScene, w, h, sTime, 1f) }
             }
         }
 
@@ -592,6 +598,7 @@ internal class BubblesRenderer(private val world: BubblesWorld) : GLSurfaceView.
         loader.add { duckProg = program(BubblesShaders.DECO_VS, BubblesShaders.DUCK_FS) }
         loader.add { petProg = program(BubblesShaders.DECO_VS, BubblesWorldsArt.PET_FS) }       // (refusé : le canard vient partout)
         loader.add { guestProg = program(BubblesShaders.DECO_VS, BubblesArt.GUEST_FS) }
+        loader.add { glass.load() }
         loader.add { noiseTex = makeNoise() }
         loader.add { places(); buffers() }
         GLES20.glDisable(GLES20.GL_DEPTH_TEST); GLES20.glDisable(GLES20.GL_CULL_FACE)

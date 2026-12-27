@@ -57,6 +57,8 @@ internal class IslandDay {
     }
 
     companion object {
+        /** L'air au point [trip] du voyage : celui de l'île aux merveilles autour de la troisième île, l'ordinaire partout ailleurs. */
+        fun moodAt(trip: Float) = (1f - kotlin.math.abs(trip - 2f)).coerceIn(0f, 1f)
         /** Heure imposée pour les essais (négatif : l'horloge du téléphone). Sans effet dans l'appli publiée. */
         @Volatile var forced = -1f
         /** Essais : heures qui passent par seconde, à partir de l'heure imposée (pour voir défiler la journée). */

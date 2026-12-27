@@ -26,4 +26,7 @@
     <string name="draw_colour_cd">Color %1$d</string>
     <string name="draw_stamp_cd">Sello %1$d</string>
     <string name="draw_page_cd">Dibujo para colorear %1$d</string>
+    <!-- le dessin qui prend vie : le bouton, et le nom de la course dans les records -->
+    <string name="alive_wake">Dale vida</string>
+    <string name="alive_name">El dibujo que cobra vida</string>
 </resources>

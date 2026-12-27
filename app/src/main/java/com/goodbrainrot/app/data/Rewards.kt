@@ -55,6 +55,8 @@ object Rewards {
         return whole / rounds + (if (last) 12 else 0)
     }
 
+    /** Le dessin qui prend vie : une course sur la table, [stars] étoiles de papier attrapées. */
+    fun alive(stars: Int): Int = if (stars <= 0) 0 else (8 + stars).coerceAtMost(110)
     /** Saut vers les étoiles : [clouds] nuages gravis et [stars] étoiles attrapées ; une belle ascension vaut une course de Vroum. */
     fun jump(clouds: Int, stars: Int): Int = if (clouds <= 0) 0 else (10 + clouds * 3 + stars * 2).coerceAtMost(180)
     /**
@@ -62,6 +64,8 @@ object Rewards {
      * plafond. À durée égale, un quiz rapporte toujours nettement plus.
      */
     fun arena(won: Boolean, bravos: Int): Int = 18 + (bravos / 8).coerceIn(0, 18) + (if (won) 8 else 0)
+    /** Une enquête résolue : [alone] phrases lues sans aide (4 à 6 minutes de lecture). */
+    fun sleuth(alone: Int): Int = 40 + 4 * alone.coerceIn(0, 12)
     /** Turbo Bateau : une course à quatre, finie à la place [place] (1 à 4), et les étoiles de mer cueillies ; autant qu'une course de Vroum au mieux. */
     fun boat(place: Int, stars: Int): Int = 46 + 14 * (4 - place.coerceIn(1, 4)) + (stars / 2).coerceIn(0, 22)
     /** Une boule finie : [things] objets collés, [counted] défis « compte avec moi » réussis (autant qu'une course de Vroum). */
@@ -70,6 +74,12 @@ object Rewards {
     fun hole(things: Int, counted: Int): Int = 40 + (things / 6).coerceAtMost(40) + 8 * counted.coerceAtMost(6)
     /** Mine de rien : une descente ; surtout les galeries finies, un peu le score. */
     fun mine(score: Int, galleries: Int): Int = 10 + (score / 150).coerceAtMost(40) + 20 * galleries.coerceAtMost(4)
+    /** Le flipper de la maison : trois billes, une à trois minutes ; à durée égale, moins qu'un quiz. */
+    fun pinball(score: Int): Int = if (score <= 0) 0 else 10 + (score / 4000).coerceAtMost(50)
+    /** Le poisson-lune de la borne d'arcade : une partie d'une à deux minutes. */
+    fun puffer(score: Int): Int = if (score <= 0) 0 else 6 + (score / 40).coerceAtMost(44)
+    /** Le jeu des mots : une partie ; un peu le score, surtout les lieux traversés. */
+    fun words(score: Int, places: Int): Int = if (score <= 0) 0 else 10 + (score / 200).coerceAtMost(40) + 15 * places.coerceIn(0, 4)
     /** Boîte à matières : une réaction découverte, payée une seule fois par enfant. Le reste du jeu ne rapporte rien. */
     const val WONDER = 20
     /** Un dinosaure à la maison : première éclosion d'une espèce, puis chaque chose apprise ; une seule fois par enfant. */
@@ -88,6 +98,11 @@ object Rewards {
 
     /** Un vol en balai : [metres] parcourus, [stars] étoiles (autant qu'une course de Vroum, au plus). */
     fun broom(metres: Int, stars: Int): Int = if (metres < 30) 0 else (12 + metres / 12 + stars / 3).coerceAtMost(110)
+    /** Une course dans la mine : [metres] parcourus, [nuggets] pépites. */
+    fun run(metres: Int, nuggets: Int): Int = if (metres < 30) 0 else (12 + metres / 14 + nuggets / 5).coerceAtMost(110)
+
+    /** Une partie de Boa glouton : [score] points (autant qu'un vol en balai, au plus). */
+    fun boa(score: Int): Int = if (score < 30) 0 else (10 + score / 40).coerceAtMost(110)
 
     /** Un morceau de difficulté [level] (1 à 3) joué en entier ; [first] : l'enfant ne le savait pas encore. */
     fun song(level: Int, first: Boolean): Int = SONG[(level - 1).coerceIn(0, 2)] + (if (first) NEW_SONG else 0)
@@ -98,6 +113,8 @@ object Rewards {
     const val SPACE_TRIP = 120
     /** Le petit laboratoire : une découverte, payée une seule fois par enfant. */
     const val LAB_FIND = 15
+    /** La piste secrète : une affaire résolue. */
+    const val TRAIL_CASE = 60
     /** Tous les lieux du corps visités : une seule fois. */
     const val BODY_TRIP = 100
 

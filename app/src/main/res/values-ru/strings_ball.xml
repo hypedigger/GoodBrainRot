@@ -7,10 +7,11 @@
     <string name="ball_end_planet">Планета!</string>
     <string name="ball_end_snowman">Снеговик!</string>
     <string name="ball_end_fireworks">Салют!</string>
-    <string name="ball_things">На шаре: %1$d</string>
+    <string name="ball_mode_calm">Спокойно</string>
+    <string name="ball_mode_race">2 минуты</string>
+    <string name="ball_old_record">больше всего предметов</string>
     <string name="ball_best">Рекорд: %1$d</string>
     <string name="ball_new_best">Новый рекорд!</string>
-    <string name="ball_tap_to_hear">Нажми, чтобы услышать</string>
     <string name="ball_towns">Города</string>
     <string name="ball_choose">Где покатаемся?</string>
     <string name="ball_unsupported">Этот телефон не может показать эту игру.</string>

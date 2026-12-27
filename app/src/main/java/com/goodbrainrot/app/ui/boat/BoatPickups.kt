@@ -35,9 +35,13 @@ internal object BoatPickups {
 
     @Volatile private var built: BoatCourse? = null
 
-    @Synchronized fun ensure() {
+    /** (un seul verrou, celui du tracé, pour tout ce qu'on y pose : deux verrous pris en sens inverse figeaient le chargement) */
+    fun ensure() = synchronized(BoatTrack) {
         BoatTrack.ensure()
-        if (built === BoatTrack.course) return
+        if (built !== BoatTrack.course) build()
+    }
+
+    private fun build() {
         buildStars()
         buildBubbles()
         built = BoatTrack.course

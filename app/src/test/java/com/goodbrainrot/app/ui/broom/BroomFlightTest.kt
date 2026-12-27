@@ -24,12 +24,19 @@ class BroomFlightTest {
     @Test fun `every passage can be flown without a bump, in every mode`() {
         for (m in BroomMode.ALL) for (seed in 0 until 60) { val f = BroomFlight(BroomCourse(seed, m)); var steps = 0; while (f.x < m.seg * 11f && !f.home && steps++ < 60 * 500) { pilot(f); f.step(dt); assertEquals("mode ${m.id} seed $seed x ${f.x} y ${f.y} path ${f.course.path(f.x)}", 0, f.bumps); if (steps % 200 == 0) f.course.forget(f.x) }; if (m.gentle) assertTrue(f.home) }
     }
-    @Test fun `a bump costs stars and gives a shield, never the game while stars are left`() {
-        val f = free(BroomMode.ALL[1]); var bumps = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP) { bumps++; assertTrue(f.shield > 2f) } }; var n = 0; while (bumps == 0 && n++ < 9000) { f.stars = 20; f.step(dt) }; assertEquals(1, bumps); assertEquals(10, f.stars); assertFalse(f.over)
+    @Test fun `a bump costs one heart and gives a short shield, the third ends the flight`() {
+        for (m in BroomMode.ALL.drop(1)) { val f = free(m); var bumps = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP) { bumps++; assertTrue(f.shield in 1f..2f); assertEquals(3 - bumps, f.lives) } }
+            var n = 0; while (!f.over && n++ < 60 * 200) { f.stars = 50; f.step(dt) }; assertTrue("mode ${m.id}", f.over); assertEquals(2, bumps); assertEquals(3, f.bumps); assertEquals(0, f.lives); assertEquals("the stars are kept", 50, f.stars) }
     }
-    @Test fun `no star left, a bump ends the run, but never in gentle mode`() {
-        val f = free(BroomMode.ALL[2]); var n = 0; while (!f.over && n++ < 60 * 400) { f.stars = 0; f.step(dt) }; assertTrue(f.over)
-        val g = free(BroomMode.ALL[0]); n = 0; while (!g.home && n++ < 60 * 400) { g.stars = 0; g.step(dt); assertFalse(g.over) }; assertTrue("the gentle tour ends at home", g.home)
+    @Test fun `flying carelessly always ends, however many stars are picked`() {
+        for (m in BroomMode.ALL.drop(1)) for (seed in 0 until 40) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; while (!f.over && n++ < 60 * 240) { if (n % 20 == 0) f.hold = r.nextBoolean(); f.step(dt) }; assertTrue("mode ${m.id} seed $seed still flying at ${f.x} m", f.over) }
+    }
+    @Test fun `no obstacle is ever crossed without a reaction`() {
+        for (m in BroomMode.ALL) for (seed in 0 until 30) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; var felt = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP || e == BroomFlight.Ev.GRAZE || e == BroomFlight.Ev.SMASH || e == BroomFlight.Ev.OVER) felt++ }
+            while (!f.over && !f.home && n++ < 60 * 120) { if (n % 24 == 0) f.hold = r.nextBoolean(); f.step(dt); for (o in f.course.obst) if (abs(o.x - f.x) < 0.3f && f.touches(o)) assertTrue("mode ${m.id} seed $seed x ${o.x}", o.hitAt >= 0f || o.leanAt >= 0f || f.over || f.home) }; assertEquals(f.course.obst.count { it.hitAt >= 0f || it.leanAt >= 0f }, felt) }
+    }
+    @Test fun `the gentle flight has no hearts and never stops before home`() {
+        val g = free(BroomMode.ALL[0]); assertEquals(0, g.lives); var n = 0; while (!g.home && n++ < 60 * 400) { g.stars = 0; g.step(dt); assertFalse(g.over) }; assertTrue("the gentle tour ends at home", g.home)
     }
     @Test fun `the gentle tour lasts about two minutes`() { val f = free(BroomMode.ALL[0]); while (!f.home) { pilot(f); f.step(dt) }; assertTrue("${f.time}", f.time in 85f..190f) }
     /** Mène [f] jusqu'aux premières arches, par celle de rang [want]. */
@@ -43,6 +50,10 @@ class BroomFlightTest {
     }
     @Test fun `turbo and giant sweep the obstacles away, and a shield follows`() {
         for (s in listOf(Spell.TURBO, Spell.GIANT)) { val f = free(BroomMode.ALL[1]); f.course.grow(400f); val v = f.speed; f.spell = s; f.left = s.secs; var smashed = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.SMASH) smashed++ }; repeat(60) { f.step(dt) }; if (s == Spell.TURBO) assertTrue(f.speed > v * 1.6f); while (f.spell == s) f.step(dt); assertTrue("$s", smashed > 0); assertEquals(0, f.bumps); assertTrue(f.shield > 1f) }
+    }
+    @Test fun `every obstacle is a sound model, as wide as its hit shape says`() {
+        for (place in 0..4) for (low in listOf(true, false)) { val seen = HashSet<Kind>(); for (sd in 0 until 80) { val k = Sets.obstacle(place, low, sd); if (!seen.add(k)) continue; k.build(); val m = k.near!!; for (i in 0..2) assertTrue("${k.id} has an invalid point", m.lo[i].isFinite() && m.hi[i].isFinite())
+            val shape = Shapes.of(place, low, sd); val wide = maxOf(-m.lo[0], m.hi[0], -m.lo[2], m.hi[2]); for (i in 0 until shape.size / 2) assertTrue("${k.id}: hit wider than seen", shape[i * 2 + 1] <= wide) }; assertTrue(seen.isNotEmpty()) }
     }
     @Test fun `each flight starts in another place`() { assertEquals(5, (0 until 5).map { BroomCourse(it, BroomMode.ALL[1]).place(0f) }.toSet().size) }
     @Test fun `arches leave room around them and do not overlap`() {

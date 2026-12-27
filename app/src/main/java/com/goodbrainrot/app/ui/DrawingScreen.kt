@@ -17,9 +17,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.data.AgeBand
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.Profiles
+import com.goodbrainrot.app.ui.alive.AliveScreen
 
-/** Les trois pièces de l'atelier : la galerie de l'enfant, le choix d'un coloriage, la feuille. */
-internal enum class Room { GALLERY, PAGES, SHEET }
+/** Les pièces de l'atelier : la galerie de l'enfant, le choix d'un coloriage, la feuille, et la table où elle prend vie. */
+internal enum class Room { GALLERY, PAGES, SHEET, ALIVE }
 
 /**
  * L'atelier tel qu'on l'a laissé, gardé tant que l'appli tourne : la feuille, ses annulations et les outils survivent à la
@@ -85,6 +86,10 @@ internal object Atelier {
         room = Room.GALLERY
     }
 
+    /** Le dessin prend vie : la feuille est rangée d'abord, et l'attend telle quelle. */
+    fun wake() { val d = doc ?: return; d.commit(); d.bake(); DrawingStore.save(d); room = Room.ALIVE }
+    fun lieDown() { room = if (doc == null) Room.GALLERY else Room.SHEET }
+
     fun pause() { if (room == Room.SHEET) doc?.let { it.commit(); it.bake(); DrawingStore.save(it) } }
 
     /** Un simple confort (rouvrir la bonne feuille, les bons outils) : sur un appareil plein, on s'en passe sans s'arrêter. */
@@ -109,7 +114,7 @@ internal object Atelier {
  * bouton « enregistrer » : chaque dessin se range tout seul dans la galerie de l'enfant.
  */
 @Composable
-fun DrawingScreen(onBack: () -> Unit) {
+fun DrawingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
     val profile by Profiles.version
     remember(profile) { Atelier.enter() }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
@@ -118,13 +123,14 @@ fun DrawingScreen(onBack: () -> Unit) {
         lifecycle.addObserver(o)
         onDispose { lifecycle.removeObserver(o); Atelier.pause() }
     }
-    BackHandler(Atelier.room != Room.GALLERY) { Atelier.leaveSheet() }
+    BackHandler(Atelier.room != Room.GALLERY) { if (Atelier.room == Room.ALIVE) Atelier.lieDown() else Atelier.leaveSheet() }
     PaperScenery(MenuTheme.CREATE) {
         Crossfade(Atelier.room, animationSpec = tween(220), label = "atelier") { room ->
             when (room) {
                 Room.GALLERY -> DrawingGallery(onBack)
                 Room.PAGES -> ColouringPicker()
                 Room.SHEET -> Atelier.doc?.let { DrawingStudio(it) }
+                Room.ALIVE -> Atelier.doc?.let { AliveScreen(it, onBack = { Atelier.lieDown() }, onOpenReward = onOpenReward) }
             }
         }
     }

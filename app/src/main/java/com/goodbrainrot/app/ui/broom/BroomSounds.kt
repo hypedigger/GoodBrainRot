@@ -15,6 +15,7 @@ internal object BroomSounds {
         when (e) {
             BroomFlight.Ev.BUMP -> { Sfx.play(HIT[place], 0.9f, 0.95f); Sfx.play("bv_bump", 0.9f, 1f); Haptics.tap(context) }
             BroomFlight.Ev.SMASH -> { Sfx.play(HIT[place], 1f, 0.85f); if (place == 0) Sfx.play("bv_pages", 1f, 1f) else Sfx.play("bt_hop", 0.7f, 0.8f); Haptics.tap(context) }
+            BroomFlight.Ev.GRAZE -> { Sfx.play(HIT[place], 0.55f, 1.1f); Haptics.tap(context) }
             BroomFlight.Ev.FADE -> Sfx.play("bv_fizzle", 0.7f, 1f)
             BroomFlight.Ev.ARCHES -> Sfx.play("bv_arches", 0.9f, 1f)
             BroomFlight.Ev.PLACE -> SoundEngine.playWhoosh()

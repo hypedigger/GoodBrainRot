@@ -27,6 +27,8 @@ internal class BroomStage(var flight: BroomFlight) {
         when (e) {
             BroomFlight.Ev.STAR -> burst(7, x + 0.2f, y, 0f, 2.6f, 0.13f, 0.5f, 0xFFD878)
             BroomFlight.Ev.BUMP -> { shake = 1f; burst(16, x + 0.5f, y, 0f, 4.5f, 0.16f, 0.6f, 0xFFE9B8); repeat(min(14, f.lastLost)) { part(STARLET, x, y, 0f, v * 0.55f + 3f * (r() - 0.5f), 3f + 3f * r(), 3.2f * (r() - 0.5f), 0.55f, 1.5f, 0xFFFFFF, 9f) } }
+            BroomFlight.Ev.GRAZE -> { shake = max(shake, 0.3f); burst(9, x, y, 0f, 3.5f, 0.13f, 0.45f, 0xFFE9B8) }
+            BroomFlight.Ev.OVER -> { shake = 1f; burst(26, x + 0.5f, y, 0f, 5f, 0.18f, 0.9f, 0xFF9A86) }
             BroomFlight.Ev.SMASH -> { shake = 0.4f; burst(20, x, y, 0f, 6f, 0.2f, 0.7f, 0xFFC878); repeat(BroomFlight.LOOT) { part(STARLET, x, y, 0.4f, flight.speed * 0.8f + 2f * r(), 3f + 2f * r(), 0.5f - r(), 0.7f, 0.8f, 0xFFFFFF, 7f) } }
             BroomFlight.Ev.POWER -> burst(46, x + 0.6f, y, 0f, 6f, 0.17f, 1.1f, flight.spell?.rgb ?: 0xFFB53C, 1f)
             BroomFlight.Ev.RECORD, BroomFlight.Ev.HOME -> burst(60, x + 1f, y + 0.6f, 0f, 6.5f, 0.2f, 1.6f, 0xFFD070, 1.5f)

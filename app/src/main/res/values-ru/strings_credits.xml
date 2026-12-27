@@ -57,4 +57,6 @@
     <string name="credits_ch_reencoded">Изменения: другой аудиоформат</string>
     <string name="credits_ch_mixed">Изменения: фрагменты добавлены в музыку</string>
     <string name="credits_ch_edited">Изменения: ретушь и другой формат</string>
+    <string name="credits_words">Списки слов</string>
+    <string name="credits_words_intro">Списки слов для игры в слова, отобранные и сокращённые для детей.</string>
 </resources>

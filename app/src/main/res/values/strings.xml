@@ -22,6 +22,7 @@
     <string name="activity_boat">Turbo Boat</string>
     <string name="boat_minimap">Mini-map</string>
     <string name="boat_starfish_count">Starfish: %1$d of %2$d</string>
+    <string name="boat_podium_skip">See the result</string>
     <string name="boat_minimap_desc">Circuit map</string>
     <string name="boat_controls">Controls</string>
     <string name="boat_controls_turn">Steer + double tap to drift</string>
@@ -37,6 +38,10 @@
     <string name="boat_place_2">Second place!</string>
     <string name="boat_place_3">Third place!</string>
     <string name="boat_place_4">Fourth place!</string>
+    <string name="boat_site_lagoon">The lagoon</string>
+    <string name="boat_site_canyon">The canyon</string>
+    <string name="boat_site_ice">The ice</string>
+    <string name="boat_site_lava">The volcano</string>
     <string name="activity_stars">Star rain</string>
     <string name="activity_jump">Jumping Frog</string>
     <string name="activity_toss">Yeti Throw</string>
@@ -593,6 +598,7 @@
     <string name="island_play">Play</string>
     <string name="island_title_2">Surprise Island</string>
     <string name="island_title_3">Wonder Island</string>
+    <string name="island_title_4">Island of Adventures</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Tiny, but it does its best.</string>
     <string name="gz_ws_d1">Borrowed from the kitchen… shh!</string>
@@ -688,6 +694,7 @@
     <string name="arena_p_foam">Firefighter foam</string>
     <string name="arena_p_hug">Big cuddle</string>
     <string name="arena_p_lullaby">Lullaby</string>
+    <string name="arena_p_snow">Snowball</string>
     <string name="arena_k_tuft">Bumbo</string>
     <string name="arena_k_sprout">Pippin</string>
     <string name="arena_k_cyclo">Zibou</string>
@@ -698,7 +705,25 @@
     <string name="arena_k_prance">Mio</string>
     <string name="arena_k_drop">Glouby</string>
     <string name="arena_k_astro">Astrou</string>
+    <string name="arena_k_yeti">Yumbo</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Funny Mysteries</string>
+    <string name="sleuth_listen">Listen</string>
+    <string name="sleuth_next">Next</string>
+    <string name="sleuth_notebook">Notebook</string>
+    <string name="sleuth_colours">Syllables in color</string>
+    <string name="sleuth_reread">Read it again</string>
+    <string name="sleuth_solved">Mystery solved!</string>
+    <string name="sleuth_again">Another mystery</string>
+    <string name="sleuth_chapter">Chapter %1$d</string>
+    <string name="sleuth_locked">Not open yet</string>
+    <string name="sleuth_gift_glass">A fine magnifying glass!</string>
+    <string name="sleuth_gift_hat">A detective hat!</string>
+    <string name="sleuth_gift_badge">A detective badge!</string>
+    <string name="sleuth_cases">Solved mysteries</string>
+    <string name="sleuth_alone">Sentences read alone</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Pop-up books</string>
     <string name="bedtime_title">Evening story</string>
@@ -778,6 +803,7 @@
     <string name="vroum_3d_rainbow">Rainbow Island</string>
     <string name="vroum_3d_night">Lantern Night</string>
     <string name="vroum_3d_sunset">Sunset Peaks</string>
+    <string name="activity_trail">The secret trail</string>
     <string name="image_title">Image quality</string>
     <string name="image_light">Easy</string>
     <string name="image_light_hint">A little less detail and fewer effects, for a slow tablet.</string>
@@ -785,4 +811,18 @@
     <string name="image_normal_hint">Each game adapts to your device.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Everything at its best, for a powerful device.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_goulu">The Word Gobbler</string>
+    <string name="words_calm">Relaxed</string>
+    <string name="words_hungry">Hungry</string>
+    <string name="words_calm_note">Take your time</string>
+    <string name="words_hungry_note">Feed him before his belly is empty</string>
+    <string name="words_continue">Continue</string>
+    <string name="words_new">New game</string>
+    <string name="words_batch">Batch %1$d</string>
+    <string name="words_wish">BrainRot fancies</string>
+    <string name="words_how">Link the letters that touch</string>
+    <string name="words_hint">Hint</string>
+    <string name="words_shake">Shake the tray</string>
+    <string name="words_eat">Eat the word</string>
 </resources>

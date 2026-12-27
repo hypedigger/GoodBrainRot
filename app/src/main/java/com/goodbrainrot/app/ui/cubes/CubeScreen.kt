@@ -125,9 +125,9 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         val main = Handler(Looper.getMainLooper())
         renderer.onIcon = { k -> renderer.icons[k]?.let { b -> main.post { icons[k] = b.asImageBitmap() } } }
         renderer.onPhoto = { i, b -> main.post { photos[i] = b.asImageBitmap() }; CubeStore.keep(i, b, CubeStore.code(i) ?: "") }
-        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); view.setPreserveEGLContextOnPause(!renderer.failed); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { keep(); CubeSound.quiet(); view.setPreserveEGLContextOnPause(!renderer.failed); view.onPause() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         lifecycle.lifecycle.addObserver(obs)
-        onDispose { keep(); lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; renderer.onPhoto = null; stage.close(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
+        onDispose { keep(); lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; renderer.onPhoto = null; stage.close(); CubeSound.quiet(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
     fun show(i: Int) { slot = i; val w = CubeStore.load(i); stage.post { stage.day(false); stage.open(w, i, CubeStage.Mode.SHOW) } }
     LaunchedEffect(Unit) {
@@ -160,17 +160,18 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     // ce qui se passe dans l'île : sons, voix, vibrations, repères
     LaunchedEffect(phase, round) {
+        CubeSound.quiet()
         while (phase == CubePhase.PLAY || phase == CubePhase.PLAN) {
-            withFrameNanos { }
+            withFrameNanos { }; CubeSound.frame(stage.baked)
             if (hud.canUndo != stage.canUndo) hud.canUndo = stage.canUndo; if (hud.canRedo != stage.canRedo) hud.canRedo = stage.canRedo; if (hud.filled != stage.filled) hud.filled = stage.filled
             while (true) {
                 val e = stage.events.poll() ?: break
                 when (e.type) {
-                    CubeEvent.PLACE -> { CubeSound.place(Cube.of(e.a), e.b); Haptics.tap(context); if (hud.hand) { hud.hand = false; ChildData.put("cubes_seen" to true) } }
-                    CubeEvent.REMOVE -> { CubeSound.remove(); Haptics.tap(context) }
-                    CubeEvent.UNDO -> CubeSound.undo(); CubeEvent.TOCK -> CubeSound.tock(); CubeEvent.DOOR -> CubeSound.door(e.a == 1); CubeEvent.STEP -> CubeSound.step(Cube.of(e.a)); CubeEvent.HOP -> CubeSound.hop(); CubeEvent.LAND -> CubeSound.land(); CubeEvent.SPLASH -> CubeSound.splash()
+                    CubeEvent.PLACE -> { CubeSound.place(Cube.of(e.a), e.b, phase == CubePhase.PLAN); Haptics.tap(context); if (hud.hand) { hud.hand = false; ChildData.put("cubes_seen" to true) } }
+                    CubeEvent.REMOVE -> { CubeSound.remove(Cube.of(e.b)); Haptics.tap(context) }
+                    CubeEvent.UNDO -> CubeSound.undo(e.a == 0); CubeEvent.TOCK -> CubeSound.tock(); CubeEvent.DOOR -> CubeSound.door(e.a == 1); CubeEvent.STEP -> CubeSound.step(Cube.of(e.a)); CubeEvent.HOP -> CubeSound.hop(); CubeEvent.LAND -> CubeSound.land(); CubeEvent.SPLASH -> CubeSound.splash()
                     CubeEvent.CRY -> Animals.byKey(CubeStage.petId(e.a))?.let { AnimalSoundPlayer.play(context, it, sayNameAfter = true, speakIfMissing = true) }
-                    CubeEvent.PLAN_GOOD -> {}
+                    CubeEvent.PLAN_GOOD -> CubeSound.fits(e.a)
                     CubeEvent.PLAN_TINT -> { CubeSound.tock(); Tts.speak(context.getString(cubeName(Cube.of(e.a)))) }
                     CubeEvent.PLAN_DONE -> {
                         hud.won = true; hud.hand = false; CubeSound.good(); Haptics.success(context)

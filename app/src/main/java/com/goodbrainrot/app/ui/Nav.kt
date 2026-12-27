@@ -54,6 +54,7 @@ object Routes {
     // Deviner › L'aventure : le chemin d'îles qui relie les activités
     const val ADVENTURE = "adventure"
     const val LAB = "lab"
+    const val TRAIL = "trail"
     const val SPACE = "space"
     const val BODY = "body"
     const val MUSEUM = "museum"
@@ -117,11 +118,14 @@ object Routes {
     const val JUMP = "jump"
     const val TOSS = "throw"
     const val BROOM = "broom"
+    const val RUN = "run"
+    const val BOA = "boa"
     const val VILLAGE = "village"
     const val SLING = "sling"
     const val BALL = "ball"
     const val HOLE = "hole"
     const val MINE = "mine"
+    const val WORDS = "words"
     const val DRAGON = "dragon"
     const val CUBES = "cubes"
     const val MARBLE = "marble"
@@ -129,6 +133,7 @@ object Routes {
     const val VROUM = "vroum"
     const val GARDEN = "garden"
     const val ARENA = "arena"
+    const val SLEUTH = "sleuth"
     const val DUEL = "duel"
     const val JELLY = "jelly"
     const val TROPHIES = "trophies"
@@ -151,6 +156,9 @@ object Routes {
     const val WARDROBE = "wardrobe"
     const val PARTY = "party"
     const val HOUSE = "house"
+    /** Les deux machines de la salle de jeux : on y entre depuis la maison. */
+    const val PINBALL = "house_pinball"
+    const val PUFFER = "house_puffer"
 
     const val PARENTS = "parents"
 
@@ -187,6 +195,9 @@ private fun afterFilm(): String = if (com.goodbrainrot.app.data.Profiles.needsSe
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    // ESSAI SEULEMENT, a retirer : --es route <nom> ouvre un ecran apres le film de lancement
+    val essai = (androidx.compose.ui.platform.LocalContext.current as? android.app.Activity)?.intent?.getStringExtra("route")
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (essai != null) { while (navController.currentDestination?.route.let { it == null || it == Routes.SPLASH }) kotlinx.coroutines.delay(100); kotlinx.coroutines.delay(400); navController.navigate(essai) } }
     // Anti double-tap : deux taps rapprochés (ou deux doigts posés ensemble) n'empilent pas deux écrans,
     // et un double tap sur la flèche retour ne dépile pas deux écrans d'un coup.
     val lastNavAt = remember { longArrayOf(0L) }
@@ -305,6 +316,7 @@ fun AppNavHost() {
         }
         composable(Routes.ADVENTURE) { com.goodbrainrot.app.ui.adventure.AdventureScreen(openActivity, back) }
         composable(Routes.LAB) { com.goodbrainrot.app.ui.lab.LabScreen(back) }
+        composable(Routes.TRAIL) { com.goodbrainrot.app.ui.trail.TrailScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SPACE) { com.goodbrainrot.app.ui.space.SpaceScreen(openActivity, back) }
         composable(Routes.MUSEUM) { com.goodbrainrot.app.ui.museum.MuseumScreen(back) }
         composable(Routes.BODY) { com.goodbrainrot.app.ui.body.BodyScreen(openActivity, back) }
@@ -368,6 +380,7 @@ fun AppNavHost() {
         // Jeux & créer
         composable(Routes.BUBBLES) { BubblesScreen(onBack = back) }
         composable(Routes.BOAT) { com.goodbrainrot.app.ui.boat.BoatScreen(onBack = back) }
+        composable(Routes.SLEUTH) { com.goodbrainrot.app.ui.sleuth.SleuthScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.ARENA) { com.goodbrainrot.app.ui.arena.ArenaScreen(onBack = back, onOpenActivity = openActivity, onOpenReward = openReward) }
         composable(Routes.DUEL) { com.goodbrainrot.app.ui.duel.DuelScreen(onBack = back) }
         composable(Routes.STARS) { StarsScreen(onBack = back) }
@@ -375,11 +388,14 @@ fun AppNavHost() {
         composable(Routes.MARBLE) { com.goodbrainrot.app.ui.marble.MarbleScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JUMP) { com.goodbrainrot.app.ui.jump.JumpScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.TOSS) { com.goodbrainrot.app.ui.toss.TossScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.RUN) { com.goodbrainrot.app.ui.run.RunScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BROOM) { com.goodbrainrot.app.ui.broom.BroomScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.BOA) { com.goodbrainrot.app.ui.boa.BoaScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.VILLAGE) { com.goodbrainrot.app.ui.village.VillageScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.HOLE) { com.goodbrainrot.app.ui.hole.HoleScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.MINE) { com.goodbrainrot.app.ui.mine.MineScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.WORDS) { com.goodbrainrot.app.ui.words.WordsScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.DRAGON) { com.goodbrainrot.app.ui.dragon.WingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.JELLY) { com.goodbrainrot.app.ui.jelly.JellyScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SLING) { com.goodbrainrot.app.ui.sling.SlingScreen(onBack = back, onOpenReward = openReward) }
@@ -397,9 +413,11 @@ fun AppNavHost() {
         composable(Routes.STORIES) { com.goodbrainrot.app.ui.popup.StoriesScreen(onBack = back, onAlbum = { openActivity(Routes.album()) }, onGoal = openActivity) }
         composable(Routes.BEDTIME) { com.goodbrainrot.app.ui.popup.BedtimeScreen(onBack = back) }
         composable(Routes.WARDROBE) { com.goodbrainrot.app.ui.mascot.WardrobeScreen(onBack = back) }
-        composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back) }
+        composable(Routes.HOUSE) { com.goodbrainrot.app.ui.house.HouseScreen(onBack = back, onPlay = openActivity) }
+        composable(Routes.PINBALL) { com.goodbrainrot.app.ui.pinball.PinballScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.PUFFER) { com.goodbrainrot.app.ui.puffer.PufferScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.PARTY) { com.goodbrainrot.app.ui.party.PartyScreen(onBack = back) }
-        composable(Routes.DRAWING) { DrawingScreen(onBack = back) }
+        composable(Routes.DRAWING) { DrawingScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.SCRIBBLE) { ScribbleScreen(onBack = back) }
         composable(Routes.MATTER) { com.goodbrainrot.app.ui.matter.MatterScreen(onBack = back) }
         composable(Routes.PARENTS) { ParentScreen(onBack = back, onOpenActivity = openActivity) }

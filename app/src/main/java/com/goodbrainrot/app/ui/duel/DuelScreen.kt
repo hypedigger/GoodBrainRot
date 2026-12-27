@@ -142,10 +142,10 @@ fun DuelScreen(onBack: () -> Unit) {
     KeepFullFrameRate(); DarkEdges()
 
     DisposableEffect(owner) {
-        Sfx.prefer("vv_", "gz_swish", "gz_launch", "gz_coin", "powerup"); SoundEngine.warmJingles(); Haptics.init(context)
+        DuelSound.prepare(); Haptics.init(context)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) view.onPause(); if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
         owner.lifecycle.addObserver(obs)
-        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
+        onDispose { owner.lifecycle.removeObserver(obs); view.onPause(); DuelSound.say { quiet() }; GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
     // plein écran, sans rotation automatique : un téléphone posé à plat ne sait plus où est le haut
     DisposableEffect(activity) {
@@ -187,7 +187,7 @@ fun DuelScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         var last = stage.now(); var hush = 0f
         while (true) {
-            withFrameNanos { }; val t = stage.now(); val dt = (t - last).coerceIn(0f, 0.05f); last = t; tick.floatValue = t
+            withFrameNanos { }; val t = stage.now(); val dt = (t - last).coerceIn(0f, 0.05f); last = t; tick.floatValue = t; DuelSound.frame()
             // les champions glissent vers leur place
             val k = if (still.value) 1f else 1f - exp(-dt * 6.5f); still.value = false
             for (s in 0..1) { stage.ax[s] += (targets[s * 3] - stage.ax[s]) * k; stage.ay[s] += (targets[s * 3 + 1] - stage.ay[s]) * k; stage.ar[s] += (targets[s * 3 + 2] - stage.ar[s]) * k }
@@ -200,7 +200,7 @@ fun DuelScreen(onBack: () -> Unit) {
         lastLevels = sides.map { it.level }; game = DuelGame(sides.map { it.level }, shelf.content); match++
         for (s in sides) { s.items = emptyList(); s.pips = 0; s.openAt = DuelSide.FAR; s.found = false; s.reveal = false; s.wrong = emptySet(); s.sum = null; s.count = 0 }
         stage.clear(); stage.lead = 0f; stage.golden = false; stage.power = 0.2f; for (i in 0..1) { stage.prize[i] = 0; stage.feel(i, DuelMood.IDLE) }
-        ask = null; page = DuelPage.COUNT
+        ask = null; page = DuelPage.COUNT; DuelSound.say { fresh() }
     }
     fun lobby() { for (s in sides) { s.ready = false; stage.prize[s.index] = 0; stage.feel(s.index, DuelMood.IDLE) }; stage.clear(); stage.lead = 0f; stage.golden = false; stage.power = 0f; stage.focus = 0f; page = DuelPage.LOBBY }
     LaunchedEffect(page, failed) { if (page == DuelPage.LOBBY && !introHeard) { delay(900); introHeard = true; stage.talker = SUN; pulse++; Tts.speak(intro) } }
@@ -209,53 +209,55 @@ fun DuelScreen(onBack: () -> Unit) {
     LaunchedEffect(match) {
         val g = game ?: return@LaunchedEffect; if (page != DuelPage.COUNT) return@LaunchedEffect
         Tts.stop(); rest(0.5f)
-        for (n in 3 downTo 1) { counter = n; Sfx.play("vv_count", 0.6f); Haptics.light(); rest(0.72f) }
-        counter = 0; Sfx.play("vv_go", 0.7f); page = DuelPage.PLAY
+        for (n in 3 downTo 1) { counter = n; DuelSound.either({ count(it) }) { Sfx.play("vv_count", 0.6f) }; Haptics.light(); rest(0.72f) }
+        counter = 0; DuelSound.either({ go(it) }) { Sfx.play("vv_go", 0.7f) }; page = DuelPage.PLAY
         stage.power = 0.35f
         while (true) {
-            val golden = g.golden; if (golden && !stage.golden) { stage.golden = true; stage.power = 0.8f; Sfx.play("powerup", 0.6f) }
+            val golden = g.golden; if (golden && !stage.golden) { stage.golden = true; stage.power = 0.8f; DuelSound.either({ golden(it) }) { Sfx.play("powerup", 0.6f) } }
             val r = g.next(); val a = askOf(r)
             for ((i, s) in sides.withIndex()) { val h = r.sides[i]; s.openAt = DuelSide.FAR; s.leaveAt = DuelSide.FAR; s.pausedTo = -1f; s.nope.fill(-100f); s.wrong = emptySet(); s.found = false; s.reveal = false; s.right = h.right; s.sum = h.sum; s.count = h.count; s.items = h.choices.map(shelf::item) }
             ask = a; for (i in 0..1) stage.feel(i, DuelMood.IDLE)
             rest(0.32f); say(a); stage.focus = 1f; rest(if (r.task.heard) 0.30f else 0.12f)
             val began = ms(); g.show(began)
             for ((i, s) in sides.withIndex()) { s.openAt = stage.now() + r.sides[i].wait / 1000f; if (r.task == DuelTask.COLOUR || r.task == DuelTask.NUMBER) plan?.let { blow(stage, it, s, r.task) } }
+            DuelSound.say { ask(it, r.task == DuelTask.COLOUR || r.task == DuelTask.NUMBER) }
             var e: DuelResult? = null; var told = false
-            while (e == null) { withFrameNanos { }; e = g.settle(ms()); if (!told && ms() - began > DuelGame.HINT) { told = true; for (s in sides) s.reveal = true } }
+            while (e == null) { withFrameNanos { }; e = g.settle(ms()); if (!told && ms() - began > DuelGame.HINT) { told = true; for (s in sides) s.reveal = true; DuelSound.say { hint(it) } } }
             // ---- la vague
             val w = e.winner; stage.focus = 0.35f; val p = plan
             if (w >= 0) {
-                stage.send(w); stage.power = 1f; Sfx.play("gz_launch", 0.7f, if (w == SUN) 1f else 1.12f); rest(0.14f); stage.lead = e.lead / DuelGame.GOAL.toFloat(); rest(DuelStage.TRAVEL - 0.10f)
-                Sfx.play("vv_thud", 0.75f); Sfx.play("vv_bump", 0.35f, 0.8f); Haptics.heavy(); sides[1 - w].reveal = true
+                stage.send(w); stage.power = 1f; DuelSound.either({ send(it, w) }) { Sfx.play("gz_launch", 0.7f, if (w == SUN) 1f else 1.12f) }; rest(0.14f); stage.lead = e.lead / DuelGame.GOAL.toFloat(); rest(DuelStage.TRAVEL - 0.10f)
+                DuelSound.either({ hit(it) }) { Sfx.play("vv_thud", 0.75f); Sfx.play("vv_bump", 0.35f, 0.8f) }; Haptics.heavy(); sides[1 - w].reveal = true
             } else {
-                for (i in 0..1) { stage.hit(i, 0.45f); stage.feel(i, DuelMood.READY) }; stage.power = 1f; stage.burst(2, SUN, 0f, stage.h * (0.5f - DuelStage.REACH * stage.lead), 0f); Sfx.play("vv_star", 0.8f); Haptics.medium()
+                for (i in 0..1) { stage.hit(i, 0.45f); stage.feel(i, DuelMood.READY) }; stage.power = 1f; stage.burst(2, SUN, 0f, stage.h * (0.5f - DuelStage.REACH * stage.lead), 0f); DuelSound.either({ both(it) }) { Sfx.play("vv_star", 0.8f) }; Haptics.medium()
             }
-            for (s in sides) { val n = max(0, if (s.index == SUN) e.lead else -e.lead); if (n > s.pips && p != null) { val c = p.pip(n - 1); val o = FloatArray(2); stage.toTable(s.index, c.x, c.y, o); stage.burst(4, s.index, o[0], o[1], 0f); Sfx.play("vv_pick${min(3, 1 + n / 2)}", 0.6f, 0.9f + 0.08f * n) }; s.pips = n }
+            for (s in sides) { val n = max(0, if (s.index == SUN) e.lead else -e.lead); if (n > s.pips && p != null) { val c = p.pip(n - 1); val o = FloatArray(2); stage.toTable(s.index, c.x, c.y, o); stage.burst(4, s.index, o[0], o[1], 0f); DuelSound.either({ star(it, n) }) { Sfx.play("vv_pick${min(3, 1 + n / 2)}", 0.6f, 0.9f + 0.08f * n) } }; s.pips = n }
             rest(0.30f)
             // le mot qui reste : le nom de l'animal, ou le résultat du gagnant
             if (!Tts.isSpeaking) when (r.task) { DuelTask.ANIMAL -> { AnimalSoundPlayer.stop(); a.item?.let { Tts.speak(it.spoken) } }; DuelTask.SUM, DuelTask.COUNT -> Tts.speak(r.sides[max(0, w)].choices[r.sides[max(0, w)].right]); else -> {} }
             rest(1.05f); stage.power = if (g.golden) 0.8f else 0.35f
             for (s in sides) { s.leaveAt = stage.now(); for ((i, b) in stage.bubbles[s.index].withIndex()) if (b.on && b.burst == DuelBubble.NONE) b.burst = stage.now() + 0.03f * i }
+            if (r.task == DuelTask.COLOUR || r.task == DuelTask.NUMBER) DuelSound.say { away(it) }
             rest(0.24f); stage.clear(); if (e.over) break
         }
         // ---- la fête, pour les deux
         val win = g.winner; ask = null; for (s in sides) s.items = emptyList()
         stage.focus = 0f; stage.power = 0.5f; page = DuelPage.END; Settings.addCoins(Rewards.DUEL)
         stage.feel(win, DuelMood.JOY); stage.feel(1 - win, DuelMood.CHEER); stage.prize[win] = 1; stage.prize[1 - win] = 2
-        SoundEngine.playFanfare(); Haptics.boom()
-        for (k in 0 until 3) { if (page != DuelPage.END) return@LaunchedEffect; for (i in 0..1) stage.burst(3, i, 0f, stage.h * 0.5f, 0f); delay(if (k == 0) 900 else 700); if (k == 0) { stage.talker = win; Tts.speak(context.getString(if (win == SUN) R.string.duel_sun_wins else R.string.duel_moon_wins)) } }
+        DuelSound.either({ win(it) }) { SoundEngine.playFanfare() }; Haptics.boom()
+        for (k in 0 until 3) { if (page != DuelPage.END) return@LaunchedEffect; for (i in 0..1) stage.burst(3, i, 0f, stage.h * 0.5f, 0f); DuelSound.say { confetti(it) }; delay(if (k == 0) 900 else 700); if (k == 0) { stage.talker = win; Tts.speak(context.getString(if (win == SUN) R.string.duel_sun_wins else R.string.duel_moon_wins)) } }
     }
 
     // ------------------------------------------------------------------ les doigts
     fun touch(side: Int, hit: Int, uptime: Long) {
         val g = game ?: return; val s = sides[side]; if (page != DuelPage.PLAY || pause.open) return
         when (g.tap(side, hit, FramePacer.playTime(uptime * 1_000_000L) / 1_000_000L)) {
-            DuelTap.WRONG -> { val t = stage.now(); s.wrong = s.wrong + hit; s.nope[hit] = t; s.pausedTo = t + DuelGame.PAUSE / 1000f; val b = stage.bubbles[side][hit.coerceIn(0, 7)]; if (b.on) b.nope = t; Sfx.play("vv_ui_locked", 0.45f); Haptics.light() }
+            DuelTap.WRONG -> { val t = stage.now(); s.wrong = s.wrong + hit; s.nope[hit] = t; s.pausedTo = t + DuelGame.PAUSE / 1000f; val b = stage.bubbles[side][hit.coerceIn(0, 7)]; if (b.on) b.nope = t; DuelSound.either({ wrong(it) }) { Sfx.play("vv_ui_locked", 0.45f) }; Haptics.light() }
             DuelTap.RIGHT -> {
                 s.found = true; Haptics.medium(); val b = stage.bubbles[side].getOrNull(hit); val o = FloatArray(2); val t = stage.now()
-                if (b != null && b.on) { stage.toTable(side, b.x + b.dx(t), b.y + b.dy(t), o); b.burst = t; stage.burst(0, side, o[0], o[1], b.r, b.red, b.green, b.blue); SoundEngine.playBubbleHit(4) }
-                else { plan?.let { p -> val c = p.cells(s.items.size, s.count > 0)[hit].center; stage.toTable(side, c.x, c.y, o); stage.burst(1, side, o[0], o[1], p.cells(s.items.size, s.count > 0)[hit].width / 2f, 1f, 0.90f, 0.55f) } }
-                Sfx.play("vv_star", 0.55f, if (side == SUN) 1f else 1.12f)
+                if (b != null && b.on) { stage.toTable(side, b.x + b.dx(t), b.y + b.dy(t), o); b.burst = t; stage.burst(0, side, o[0], o[1], b.r, b.red, b.green, b.blue); DuelSound.either({ right(it, side, true) }) { SoundEngine.playBubbleHit(4) } }
+                else { plan?.let { p -> val c = p.cells(s.items.size, s.count > 0)[hit].center; stage.toTable(side, c.x, c.y, o); stage.burst(1, side, o[0], o[1], p.cells(s.items.size, s.count > 0)[hit].width / 2f, 1f, 0.90f, 0.55f) }; DuelSound.say { right(it, side, false) } }
+                if (!DUEL_SOUNDS_NEW) Sfx.play("vv_star", 0.55f, if (side == SUN) 1f else 1.12f)
             }
             DuelTap.IGNORED -> {}
         }
@@ -285,9 +287,9 @@ fun DuelScreen(onBack: () -> Unit) {
                 }) {
                     DuelHalfView(p, sides[i], page, ask, pulse, counter, stage, tick, game,
                         onSay = { if (page == DuelPage.LOBBY) { pulse++; stage.talker = i; Tts.speak(intro) } else ask?.let(::say) },
-                        onLevel = { l -> if (l != sides[i].level) { sides[i].level = l; sides[i].ready = false; Sfx.play("vv_ui_select", 0.5f) } },
+                        onLevel = { l -> if (l != sides[i].level) { sides[i].level = l; sides[i].ready = false; DuelSound.either({ age(it) }) { Sfx.play("vv_ui_select", 0.5f) } } },
                         onReady = {
-                            val s = sides[i]; s.ready = !s.ready; stage.feel(i, if (s.ready) DuelMood.READY else DuelMood.IDLE); Sfx.play(if (s.ready) "vv_ui_confirm" else "vv_ui_toggle", 0.6f); Haptics.light()
+                            val s = sides[i]; s.ready = !s.ready; val on = s.ready; stage.feel(i, if (on) DuelMood.READY else DuelMood.IDLE); DuelSound.either({ ready(it, on) }) { Sfx.play(if (on) "vv_ui_confirm" else "vv_ui_toggle", 0.6f) }; Haptics.light()
                             if (sides.all { it.ready }) start()
                         },
                         onTouch = { hit, up -> touch(i, hit, up) }, onAgain = { if (page == DuelPage.END) start() }, onAges = { lobby() })

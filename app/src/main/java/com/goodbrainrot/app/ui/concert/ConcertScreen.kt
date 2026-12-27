@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -77,6 +77,7 @@ import com.goodbrainrot.app.ui.XyloFx
 import com.goodbrainrot.app.ui.XyloLessonInstrument
 import com.goodbrainrot.app.ui.albumPageOf
 import com.goodbrainrot.app.ui.bleed
+import com.goodbrainrot.app.ui.forest.forestPainting
 import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.pianoWhiteRange
 import com.goodbrainrot.app.ui.quizPaper
@@ -116,7 +117,8 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
     var earned by remember { mutableIntStateOf(0) }
     val score = remember(song) { ConcertScore(song, xylo) }
     val age = remember { Profiles.current().age }
-    val scene = remember(run) { ConcertScene(whites, xylo, score.colour) }
+    val scene = remember(run) { ConcertScene(whites, xylo, score.colour) { n -> forestPainting(context, n) } }
+    DisposableEffect(scene) { onDispose { scene.close() } }
     val glView = remember(scene) { ToyView(context, scene) }
     var glFailed by remember { mutableStateOf(false) }
     val xfx = remember { XyloFx().apply { real = false; lesson = true } }
@@ -143,7 +145,8 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         act = Act.LOADING; at = 0; misses = 0; hint = false; earned = 0; glFailed = false
         val a = ConcertAudio.load(context, inst, song); audio = a
         var waited = 0
-        while (!scene.failed && scene.frames < 4 && waited < 8000) { delay(30); waited += 30 }
+        // (le rideau attend les musiciens : ils se fabriquent un par un)
+        while (!scene.failed && (scene.frames < 4 || !scene.everybody) && waited < 14000) { delay(30); waited += 30 }
         if (scene.failed) glFailed = true
         a.start()          // (la scène est construite : plus rien ne dispute le processeur au son)
         scene.pulse = a.band.pulse; scene.next = score.notes[0]
@@ -182,9 +185,9 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
 
     val stage: @Composable (Modifier) -> Unit = { m ->
         Box(m.clipToBounds()) {
-            // debout : juste au-dessus des touches, là où l'enfant regarde, sans cacher un musicien
+            // juste au-dessus des touches, là où l'enfant regarde, sans cacher un musicien
             if (glFailed) FlatStage(audio?.band?.pulse) else androidx.compose.runtime.key(glView) { AndroidView(factory = { glView.also { it.onResume() } }, modifier = Modifier.fillMaxSize()) }
-            if (act == Act.PLAY && at == 0 && !landscape) Turn(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp), 26f)
+            if (act == Act.PLAY && at == 0) Turn(Modifier.align(Alignment.BottomCenter).padding(bottom = if (landscape) 9.dp else 14.dp), if (landscape) 18f else 26f)
         }
     }
     // les touches restent à l'écart des boutons du téléphone : un doigt trop bas ne doit pas quitter le concert
@@ -196,10 +199,15 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
             else {
                 val h = if (hint && act == Act.PLAY) score.notes.getOrElse(at) { -1 } else -1
                 val dim by androidx.compose.animation.core.animateFloatAsState(if (act == Act.PLAY) 1f else 0.45f, tween(350), label = "dim")
-                val inner = Modifier.fillMaxSize().padding(top = 6.dp).alpha(dim)
+                val inner = Modifier.fillMaxSize().padding(top = if (landscape) 10.dp else 6.dp).alpha(dim)
                 if (xylo) XyloLessonInstrument(xfx, false, h, onPress = { press(it) }, modifier = inner)
                 else LessonKeyboard(whites = whites, demoLit = emptySet(), hint = h, onPress = { press(it) }, modifier = inner)
             } }
+            // couché, le titre et ses ampoules tiennent sur le liseré : en haut, ils couvriraient un visage
+            if (landscape && act != Act.END) Row(
+                Modifier.align(Alignment.TopCenter).offset(y = (-6).dp).height(24.dp).menuGlass(12.dp).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) { QuizText(stringResource(song.titleRes), maxSp = 13f, minSp = 10f); Progress(score, if (act == Act.BOW) score.notes.size else at, room = 130f) }
         }
     }
 
@@ -211,11 +219,7 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             BackButton(onBack = { audio?.stop(); onBack() })
             val done = if (act == Act.BOW || act == Act.END) score.notes.size else at
-            // couché, le titre tient dans le coin, sur deux lignes au besoin : le renard garde ses oreilles
-            if (landscape) Column(Modifier.widthIn(max = if (LocalConfiguration.current.screenWidthDp < 720) 90.dp else 124.dp).heightIn(min = 40.dp).menuGlass(14.dp).padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                QuizText(stringResource(song.titleRes), maxSp = 13f, minSp = 9f, maxLines = 2); Progress(score, done, room = 74f)
-            }
-            else Row(
+            if (!landscape) Row(
                 Modifier.weight(1f, fill = false).widthIn(max = 460.dp).height(40.dp).menuGlass(14.dp).padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -223,7 +227,6 @@ fun ConcertScreen(inst: LearnInstrument, song: LearnSong, onBack: () -> Unit, on
                 Progress(score, done)
             }
         }
-        if (act == Act.PLAY && at == 0 && landscape) Turn(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 16.dp), 21f)
         if (act == Act.LOADING) Box(Modifier.fillMaxSize().padding(bottom = 60.dp), contentAlignment = Alignment.Center) { Waiting() }
     }
 }

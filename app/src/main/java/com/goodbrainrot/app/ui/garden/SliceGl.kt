@@ -41,6 +41,8 @@ internal open class SMesh(val v: FloatArray, val ix: ShortArray) {
         GLES20.glVertexAttribPointer(3, 4, GLES20.GL_FLOAT, false, SV * 4, 32)
     }
     open fun draw() = GLES20.glDrawElements(GLES20.GL_TRIANGLES, count, GLES20.GL_UNSIGNED_SHORT, 0)
+    /** Rend sa mémoire au processeur graphique (fil de rendu, contexte [g]) ; il se renverrait tout seul si on le redessinait. */
+    fun free(g: Int) { if (gen == g && vbo != 0) GLES20.glDeleteBuffers(2, intArrayOf(vbo, ibo), 0); gen = -1 }
 }
 
 /** Texture RGBA (pré-multipliée) calculée hors du thread GL, envoyée au GPU à la première utilisation. */
@@ -61,6 +63,8 @@ internal class STex(val w: Int, val h: Int, private val px: ByteBuffer, private 
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
         } else GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
     }
+    /** Rend la texture au processeur graphique (fil de rendu). */
+    fun free(g: Int) { if (gen == g) GLES20.glDeleteTextures(1, intArrayOf(id), 0); gen = -1 }
 
     companion object {
         /** [argb] non pré-multiplié (une ligne = une rangée de l'image, la première en haut) -> octets RGBA pré-multipliés. */

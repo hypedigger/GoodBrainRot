@@ -130,25 +130,32 @@ private fun DrawScope.child(c: Offset, r: Float, color: Color) {
     drawArc(color, 180f, 180f, true, Offset(c.x - r * 0.72f, c.y + r * 0.12f), Size(r * 1.44f, r * 1.50f))
 }
 
-/** Pastille de verre à deux cases : un enfant, ou deux. */
+/** Façon de jouer : un enfant au doigt, deux enfants, ou un enfant les mains en l'air devant la caméra. */
+internal enum class BubbleMode { ONE, TWO, HANDS }
+
+/** Pastille de verre : un enfant, deux, ou les mains en l'air. [tight] : petit téléphone, cases plus étroites. */
 @Composable
-internal fun PlayersSwitch(duo: Boolean, modifier: Modifier = Modifier, onDuo: (Boolean) -> Unit) {
+internal fun PlayersSwitch(mode: BubbleMode, modes: List<BubbleMode>, tight: Boolean, modifier: Modifier = Modifier, onMode: (BubbleMode) -> Unit) {
     Row(modifier.glass(RoundedCornerShape(28.dp)).padding(5.dp)) {
-        for (two in listOf(false, true)) {
-            val on = duo == two
-            val label = stringResource(if (two) R.string.vroum_duel else R.string.vroum_players_1)
+        for (m in modes) {
+            val on = mode == m
+            val label = stringResource(when (m) { BubbleMode.ONE -> R.string.vroum_players_1; BubbleMode.TWO -> R.string.vroum_duel; BubbleMode.HANDS -> R.string.bubbles_hands })
             Canvas(
-                Modifier.size(48.dp, 44.dp).clip(RoundedCornerShape(22.dp))
+                Modifier.size(if (tight) 41.dp else 48.dp, 44.dp).clip(RoundedCornerShape(22.dp))
                     .background(if (on) Color(0xF2FFFFFF) else Color.Transparent)
                     .semantics { contentDescription = label; role = Role.Button; selected = on }
-                    .clickableNoRipple { if (!on) onDuo(two) }
+                    .clickableNoRipple { if (!on) onMode(m) }
             ) {
-                val r = size.height * 0.31f
-                val a = if (on) 1f else 0.85f
-                if (two) {
-                    child(center.copy(x = center.x - r * 0.72f), r, if (on) SideColors[0] else Color.White.copy(alpha = a))
-                    child(center.copy(x = center.x + r * 0.72f), r, if (on) Color(0xFF2C93E8) else Color.White.copy(alpha = a))
-                } else child(center, r, if (on) Color(0xFF2B4C8C) else Color.White.copy(alpha = a))
+                val r = size.height * (if (tight) 0.28f else 0.31f)
+                val ink = if (on) Color(0xFF2B4C8C) else Color.White.copy(alpha = 0.85f)
+                when (m) {
+                    BubbleMode.TWO -> {
+                        child(center.copy(x = center.x - r * 0.72f), r, if (on) SideColors[0] else ink)
+                        child(center.copy(x = center.x + r * 0.72f), r, if (on) Color(0xFF2C93E8) else ink)
+                    }
+                    BubbleMode.HANDS -> handIcon(center, r, ink)
+                    BubbleMode.ONE -> child(center, r, ink)
+                }
             }
         }
     }

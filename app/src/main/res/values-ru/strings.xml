@@ -20,6 +20,7 @@
     <string name="activity_boat">Турбо-лодка</string>
     <string name="boat_minimap">Мини-карта</string>
     <string name="boat_starfish_count">Морские звёзды: %1$d из %2$d</string>
+    <string name="boat_podium_skip">Показать результат</string>
     <string name="boat_minimap_desc">Карта трассы</string>
     <string name="boat_controls">Управление</string>
     <string name="boat_controls_turn">Поворот + двойное касание — занос</string>
@@ -35,6 +36,10 @@
     <string name="boat_place_2">Второе место!</string>
     <string name="boat_place_3">Третье место!</string>
     <string name="boat_place_4">Четвёртое место!</string>
+    <string name="boat_site_lagoon">Лагуна</string>
+    <string name="boat_site_canyon">Каньон</string>
+    <string name="boat_site_ice">Льды</string>
+    <string name="boat_site_lava">Вулкан</string>
     <string name="activity_stars">Звёздный дождь</string>
     <string name="activity_jump">Лягушка-попрыгушка</string>
     <string name="activity_toss">Бросок йети</string>
@@ -584,6 +589,7 @@
     <string name="island_play">Играть</string>
     <string name="island_title_2">Остров сюрпризов</string>
     <string name="island_title_3">Остров чудес</string>
+    <string name="island_title_4">Остров приключений</string>
     <!-- Jardinier Zen : Atelier (descriptions des outils, caractéristiques) -->
     <string name="gz_ws_d0">Крошечные, но очень стараются.</string>
     <string name="gz_ws_d1">Позаимствованы на кухне… тсс!</string>
@@ -681,6 +687,7 @@
     <string name="arena_p_foam">Пена пожарного</string>
     <string name="arena_p_hug">Обнимашки</string>
     <string name="arena_p_lullaby">Колыбельная</string>
+    <string name="arena_p_snow">Снежный ком</string>
     <string name="arena_k_tuft">Бумбо</string>
     <string name="arena_k_sprout">Пиппи</string>
     <string name="arena_k_cyclo">Зибу</string>
@@ -691,7 +698,25 @@
     <string name="arena_k_prance">Мио</string>
     <string name="arena_k_drop">Глюби</string>
     <string name="arena_k_astro">Астру</string>
+    <string name="arena_k_yeti">Йетту</string>
     <!-- /arena -->
+    <!-- sleuth -->
+    <string name="activity_sleuth">Весёлые загадки</string>
+    <string name="sleuth_listen">Послушать</string>
+    <string name="sleuth_next">Дальше</string>
+    <string name="sleuth_notebook">Блокнот</string>
+    <string name="sleuth_colours">Цветные слоги</string>
+    <string name="sleuth_reread">Прочитай ещё раз</string>
+    <string name="sleuth_solved">Загадка разгадана!</string>
+    <string name="sleuth_again">Новая загадка</string>
+    <string name="sleuth_chapter">Глава %1$d</string>
+    <string name="sleuth_locked">Ещё не открыто</string>
+    <string name="sleuth_gift_glass">Чудесная лупа!</string>
+    <string name="sleuth_gift_hat">Шляпа сыщика!</string>
+    <string name="sleuth_gift_badge">Значок сыщика!</string>
+    <string name="sleuth_cases">Разгаданные загадки</string>
+    <string name="sleuth_alone">Фразы без подсказки</string>
+    <!-- /sleuth -->
     <!-- Pop-up books and evening story -->
     <string name="stories_title">Книжки-раскладушки</string>
     <string name="bedtime_title">Вечерняя сказка</string>
@@ -770,6 +795,7 @@
     <string name="vroum_3d_rainbow">Радужный остров</string>
     <string name="vroum_3d_night">Ночь фонариков</string>
     <string name="vroum_3d_sunset">Закатные вершины</string>
+    <string name="activity_trail">Тайный след</string>
     <string name="image_title">Качество изображения</string>
     <string name="image_light">Лёгкое</string>
     <string name="image_light_hint">Чуть меньше деталей и эффектов, для медленного планшета.</string>
@@ -777,4 +803,18 @@
     <string name="image_normal_hint">Каждая игра подстраивается под устройство.</string>
     <string name="image_fine">HD</string>
     <string name="image_fine_hint">Всё на максимум, для мощного устройства.</string>
+    <!-- Le jeu des mots -->
+    <string name="activity_goulu">Словоглот</string>
+    <string name="words_calm">Спокойно</string>
+    <string name="words_hungry">Голодный</string>
+    <string name="words_calm_note">Не торопись</string>
+    <string name="words_hungry_note">Корми его, пока живот не опустел</string>
+    <string name="words_continue">Продолжить</string>
+    <string name="words_new">Новая игра</string>
+    <string name="words_batch">Противень %1$d</string>
+    <string name="words_wish">BrainRot хочет слово</string>
+    <string name="words_how">Соединяй соседние буквы</string>
+    <string name="words_hint">Подсказка</string>
+    <string name="words_shake">Встряхнуть противень</string>
+    <string name="words_eat">Съесть слово</string>
 </resources>

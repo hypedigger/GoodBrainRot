@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -206,6 +207,7 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         val land = maxWidth > maxHeight; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
         if (shown > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
             Meter(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 12.dp, top = 9.dp).widthIn(max = 380.dp * u).fillMaxWidth().height(40.dp * u))
+            Lanterns(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 50.dp, top = 9.dp + 46.dp * u))
             HowTo(hud, u, Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u))
         }
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
@@ -215,6 +217,13 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
 }
 
 /** Les points du vol : la barre se remplit vers la première, la deuxième et la troisième étoile. */
+@Composable
+private fun Lanterns(hud: WingHud, u: Float, modifier: Modifier) {
+    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); var shown by remember { mutableIntStateOf(8) }; if (hud.lamps > 0) shown = hud.lamps; if (on < 0.01f) return
+    Row(modifier.graphicsLayer { alpha = on; translationY = (on - 1f) * 24.dp.toPx() }.menuGlass(16.dp).padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp * u)) {
+        for (i in 0 until shown) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
+    }
+}
 @Composable
 private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
     val k by animateFloatAsState((hud.orbs / hud.all.toFloat()).coerceIn(0f, 1f), tween(260), label = "orbs")
@@ -226,6 +235,29 @@ private fun Meter(hud: WingHud, u: Float, modifier: Modifier) {
             for ((i, q) in floatArrayOf(0.12f, 0.52f, 0.80f).withIndex()) { val on = i == 0 || k >= q; quizStar(Offset(w * q / 0.86f, y), 9.5.dp.toPx() * u * (if (on) 1.1f else 1f), on) }
         }
     }
+}
+/** Le signe de la grande créature apaisée. */
+private fun DrawScope.creature(kind: Int, c: Offset, r: Float) = when (kind) { Foe.SERPENT -> serpent(c, r); Foe.OWL -> owl(c, r); else -> turtle(c, r) }
+private val FINS = arrayOf(floatArrayOf(-0.92f, -0.02f, -0.86f, -0.44f, -0.62f, -0.16f), floatArrayOf(-0.60f, -0.17f, -0.36f, -0.44f, -0.32f, -0.06f), floatArrayOf(-0.03f, -0.52f, -0.30f, -0.40f, 0.02f, -0.24f), floatArrayOf(0.04f, -0.22f, -0.18f, -0.02f, 0.22f, 0.06f))
+/** Un long corps qui ondule, la tête dressée, des bois, une crête. */
+private fun DrawScope.serpent(c: Offset, r: Float) {
+    val ink = Color(0xFF2B7470); val x = { v: Float -> c.x + r * v }; val y = { v: Float -> c.y + r * v }
+    drawPath(Path().apply { moveTo(x(-1.05f), y(0.70f)); cubicTo(x(-0.85f), y(-0.15f), x(-0.45f), y(-0.10f), x(-0.28f), y(0.38f)); cubicTo(x(-0.10f), y(0.92f), x(0.52f), y(0.95f), x(0.50f), y(0.30f)); cubicTo(x(0.48f), y(-0.12f), x(0.02f), y(-0.15f), x(0.14f), y(-0.62f)) }, ink, style = Stroke(r * 0.34f, cap = StrokeCap.Round))
+    drawOval(ink, Offset(x(-0.06f), y(-0.94f)), Size(r * 0.96f, r * 0.48f)); val round = StrokeCap.Round; drawLine(ink, Offset(x(0.20f), y(-0.80f)), Offset(x(-0.34f), y(-1.12f)), r * 0.12f, round); drawLine(ink, Offset(x(-0.02f), y(-0.94f)), Offset(x(0.02f), y(-1.22f)), r * 0.10f, round)
+    for (q in FINS) drawPath(Path().apply { moveTo(x(q[0]), y(q[1])); lineTo(x(q[2]), y(q[3])); lineTo(x(q[4]), y(q[5])); close() }, Color(0xFFC8623A))
+    drawCircle(Color(0xFFFFF6DE), r * 0.08f, Offset(x(0.50f), y(-0.76f)))
+}
+/** Une tête ronde, deux aigrettes, deux grands yeux. */
+private fun DrawScope.owl(c: Offset, r: Float) {
+    val ink = Color(0xFF4A5A86); val x = { v: Float -> c.x + r * v }; val y = { v: Float -> c.y + r * v }
+    drawPath(Path().apply { moveTo(x(-0.95f), y(-1.02f)); cubicTo(x(-0.55f), y(-0.86f), x(-0.30f), y(-0.72f), x(0f), y(-0.72f)); cubicTo(x(0.30f), y(-0.72f), x(0.55f), y(-0.86f), x(0.95f), y(-1.02f)); cubicTo(x(0.86f), y(-0.50f), x(1.02f), y(-0.20f), x(0.92f), y(0.22f)); cubicTo(x(0.80f), y(0.75f), x(0.40f), y(0.98f), x(0f), y(0.98f)); cubicTo(x(-0.40f), y(0.98f), x(-0.80f), y(0.75f), x(-0.92f), y(0.22f)); cubicTo(x(-1.02f), y(-0.20f), x(-0.86f), y(-0.50f), x(-0.95f), y(-1.02f)); close() }, ink)
+    for (k in floatArrayOf(-0.42f, 0.42f)) { drawCircle(Color(0xFFFFF6DE), r * 0.37f, Offset(x(k), y(-0.08f))); drawCircle(Color(0xFFE9A62A), r * 0.27f, Offset(x(k), y(-0.08f))); drawCircle(Color(0xFF2A2436), r * 0.14f, Offset(x(k * 0.92f), y(-0.08f))) }
+    drawPath(Path().apply { moveTo(x(-0.15f), y(0.18f)); lineTo(x(0.15f), y(0.18f)); lineTo(x(0f), y(0.56f)); close() }, Color(0xFFFFF6DE))
+}
+/** Une carapace et sa montagne. */
+private fun DrawScope.turtle(c: Offset, r: Float) {
+    val ink = Color(0xFF4F7D46); drawPath(Path().apply { moveTo(c.x - r, c.y + r * 0.35f); cubicTo(c.x - r * 0.9f, c.y - r * 0.35f, c.x - r * 0.45f, c.y - r * 0.45f, c.x - r * 0.28f, c.y - r * 0.5f); lineTo(c.x + r * 0.05f, c.y - r); lineTo(c.x + r * 0.36f, c.y - r * 0.45f); cubicTo(c.x + r * 0.7f, c.y - r * 0.35f, c.x + r * 0.95f, c.y, c.x + r, c.y + r * 0.35f); close() }, ink)
+    drawOval(ink, Offset(c.x + r * 0.86f, c.y - r * 0.02f), Size(r * 0.46f, r * 0.36f)); for (k in floatArrayOf(-0.66f, 0.40f)) drawRoundRect(ink, Offset(c.x + r * k, c.y + r * 0.30f), Size(r * 0.32f, r * 0.40f), CornerRadius(r * 0.12f))
 }
 private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E), r * 1.12f, c); drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF3CF), Color(0xFFFFCF6E), Color(0xFFEF9E36)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 1.4f), r, c) }
 
@@ -291,6 +323,7 @@ private fun Score(r: WingResult, photos: WingPhotos, sound: WingSound, unit: Dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Canvas(Modifier.size(22.dp * k)) { pearl(center, size.minDimension * 0.42f) }; Text("${r.score}", fontSize = (32f * k).sp, lineHeight = (35f * k).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1) }
             if (r.hasLights) Medal(r.lights, unit * 0.52f) { flame(Offset(center.x, center.y + size.height * 0.27f), size.height * 0.56f, 0f) }
+            if (r.hasCalm) Medal(r.calm, unit * 0.52f) { creature(r.foe, center, size.minDimension * 0.27f) }
             if (r.hasRings) Medal(r.rings, unit * 0.52f) { drawCircle(Color(0xFF3F9FD8), size.minDimension * 0.21f, style = Stroke(size.minDimension * 0.09f)) }
         }
         QuizText(stringResource(R.string.best, r.best), maxSp = 15f * k, color = if (r.record) Ember else Color(0xFF7A7488), modifier = Modifier.fillMaxWidth())
