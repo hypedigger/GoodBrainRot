@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.5.2 — 2026-12-27
+- **Véhicules :** sept nouvelles photos, comme on les voit en France : la voiture de police, le fourgon des pompiers, le TGV, le camion Renault, l'hélicoptère de la Sécurité civile, la fusée Ariane 5 et un grand tracteur Claas.
+
 ## 9.5.1 — 2026-12-27
 - **Le vol du dragon :** chez les plus petits, un doigt qui reste posé garde le dragon à la hauteur des anneaux, au lieu de le faire monter jusqu'au plafond.
 - **Un ami à la maison :** la nouvelle image du menu montre trois compagnons, le chiot, le chat et le bébé dragon.
