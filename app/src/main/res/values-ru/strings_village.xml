@@ -9,4 +9,7 @@
     <string name="village_small">Маленькая деревня</string>
     <string name="village_large">Большая деревня</string>
     <string name="village_continue">Продолжить</string>
+    <string name="village_clearing">Утренняя поляна</string>
+    <string name="village_terrace">Греческая терраса</string>
+    <string name="village_cave">Пещера с фонарями</string>
 </resources>

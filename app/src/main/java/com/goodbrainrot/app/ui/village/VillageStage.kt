@@ -7,7 +7,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -32,8 +31,8 @@ internal class Table(val sim: VillageSim) {
 /** Une fusion qui vient d'avoir lieu : sa bouffée de poussière et ses points. */
 internal class Pop(val at: Float, val cell: Int, val points: Int)
 
-/** Dessine le plateau. Rien de Compose ici : un canevas, le temps, et ce que l'enfant vise. */
-internal class VillageStage(private val art: VillageArt, private val back: Bitmap, private val plots: Bitmap, val ground: Ground, private val face: Typeface?) {
+/** Dessine le plateau. Rien de Compose ici : un canevas, le temps, et ce que l'enfant vise. [wide] × [high] : l'écran ; [horizon] : le haut du plateau pendant la partie, où commence le champ du décor. */
+internal class VillageStage(private val art: VillageArt, private val back: Bitmap, private val plots: Bitmap, val ground: Ground, val wide: Float, val high: Float, private val horizon: Float, private val face: Typeface?) {
     private val soft = Paint(Paint.FILTER_BITMAP_FLAG); private val ink = Paint(Paint.ANTI_ALIAS_FLAG); private val rect = RectF(); private val path = Path()
     private val side = ground.side
     private fun high(row: Float): Float { val r = min(row, side - 1f); return ground.y(0f, r + 0.5f) - ground.y(0f, r - 0.5f) }
@@ -46,9 +45,9 @@ internal class VillageStage(private val art: VillageArt, private val back: Bitma
     private fun rgb(c: Int, a: Float) = ((a.coerceIn(0f, 1f) * 255f).toInt() shl 24) or c
 
     /** [aim] : la case visée (sous le doigt, ou montrée), −1 sinon ; [held] : la pièce en main y flotte. */
-    fun draw(c: Canvas, w: Float, h: Float, table: Table, t: Float, aim: Int, held: Boolean, pops: List<Pop>, live: Boolean) {
-        val sim = table.sim; val k = max(w / back.width, h / back.height); val bw = back.width * k; val bh = back.height * k
-        rect.set((w - bw) / 2f, (h - bh) / 2f, (w + bw) / 2f, (h + bh) / 2f); c.drawBitmap(back, null, rect, soft); c.drawBitmap(plots, ground.left, ground.y0, null)
+    fun draw(c: Canvas, table: Table, t: Float, aim: Int, held: Boolean, pops: List<Pop>, live: Boolean) {
+        val sim = table.sim; val (k, y0) = art.place.fit(wide > high, back.width.toFloat(), back.height.toFloat(), wide, high, horizon); val bw = back.width * k
+        rect.set((wide - bw) / 2f, y0, (wide + bw) / 2f, y0 + back.height * k); c.drawBitmap(back, null, rect, soft); c.drawBitmap(plots, ground.left, ground.y0, null)
         val fits = live && aim >= 0 && sim.fits(aim); val near = if (fits && held) sim.preview(aim) else emptyList()
         if (live && sim.hand == Piece.BONE) for (i in 0 until sim.size) if (sim.fits(i)) { val a = 0.55f + 0.35f * sin(t * 4f); tile(c, i, rgb(0xFFE9A8, 0.10f + 0.25f * a), rgb(0xFFF3CF, a)) }
         if (live && aim >= 0) if (fits) tile(c, aim, 0x66FFF3CF, 0xE6FFF8E2.toInt()) else tile(c, aim, 0x33401808, 0x66401808)
@@ -73,7 +72,7 @@ internal class VillageStage(private val art: VillageArt, private val back: Bitma
     private fun dust(c: Canvas, p: Pop, q: Float, near: Boolean) {
         if (q < 0f || q > 0.8f) return; val r = (p.cell / side).toFloat(); val co = (p.cell % side).toFloat(); val x = ground.x(co, r); val y = ground.y(co, r) + 0.30f * high(r); val cw = ground.cell(r); val k = q / 0.8f; val e = 1f - (1f - k) * (1f - k) * (1f - k)
         for (i in 0 until 16) { val a = i * 0.3927f + 0.17f * sin(i * 5.1f + p.cell); val down = sin(a) > 0.05f; if (down != near) continue; val v = 0.5f + 0.5f * sin(i * 2.7f + p.cell * 1.3f); val far = cw * (0.34f + (0.26f + 0.16f * v) * e); art.puff(c, x + far * cos(a), y + 0.42f * far * sin(a) - cw * 0.10f * e * v, cw * (0.10f + 0.10f * v) * (0.7f + 0.8f * e), (0.34f + 0.18f * v) * (1f - k) * (1f - k)) }
-        if (near) for (i in 0 until 9) { val a = -0.35f - i * 0.305f; val v = 0.5f + 0.5f * sin(i * 3.9f + p.cell); val far = cw * (0.25f + 0.65f * e); val px = x + far * cos(a); val py = y - cw * 0.2f + far * sin(a) * (0.5f + 0.5f * v) + cw * 0.75f * k * k; val turn = a + k * (5f + 3f * v); val l = cw * (0.035f + 0.02f * v); ink.style = Paint.Style.STROKE; ink.strokeWidth = cw * 0.020f; ink.color = rgb(if (i % 3 == 0) 0xC9B26A else 0x5F8A35, min(1f, (1f - k) * 2f)); path.reset(); path.moveTo(px - l * cos(turn), py - l * sin(turn)); path.lineTo(px + l * cos(turn), py + l * sin(turn)); c.drawPath(path, ink) }
+        if (near) for (i in 0 until 9) { val a = -0.35f - i * 0.305f; val v = 0.5f + 0.5f * sin(i * 3.9f + p.cell); val far = cw * (0.25f + 0.65f * e); val px = x + far * cos(a); val py = y - cw * 0.2f + far * sin(a) * (0.5f + 0.5f * v) + cw * 0.75f * k * k; val turn = a + k * (5f + 3f * v); val l = cw * (0.035f + 0.02f * v); ink.style = Paint.Style.STROKE; ink.strokeWidth = cw * 0.020f; ink.color = rgb(art.place.blades[if (i % 3 == 0) 0 else 1], min(1f, (1f - k) * 2f)); path.reset(); path.moveTo(px - l * cos(turn), py - l * sin(turn)); path.lineTo(px + l * cos(turn), py + l * sin(turn)); c.drawPath(path, ink) }
         ink.style = Paint.Style.FILL
     }
 
