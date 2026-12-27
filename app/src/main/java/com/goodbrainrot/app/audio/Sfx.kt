@@ -330,6 +330,9 @@ object Sfx {
         pump()
     }
 
+    /** Prépare seulement ces sons-là, sans ouvrir toute la banque du jeu d'où ils viennent ni rendre celle qui est ouverte. */
+    fun ready(vararg keys: String) { for (k in keys) if (!ids.containsKey(k)) ask(k) }
+
     fun has(key: String): Boolean = RES.containsKey(key)
 
     /**

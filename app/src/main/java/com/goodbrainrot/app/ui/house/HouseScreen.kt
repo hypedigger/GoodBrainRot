@@ -119,12 +119,12 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
     fun clear() { ghost = null; paint = null; wall = false }
     val machine = paint?.let { GAMES[it] }                           // une machine à soi, touchée : on s'en approche, et on peut y jouer
     LaunchedEffect(machine) { scene.close = if (machine != null) paint else null }
-    fun open(r: Int) { if (r < -1 || r == room) return; clear(); room = r; scene.go(r); SoundEngine.playWhoosh() }
+    fun open(r: Int) { if (r < -1 || r == room) return; clear(); room = r; scene.go(r); HouseSounds.move() }
     fun leave() { if (room >= 0) open(-1) else onBack() }
     BackHandler(room >= 0) { open(-1) }
     LaunchedEffect(Unit) {
         if (room >= 0) scene.go(room)
-        m.enter(); withContext(Dispatchers.IO) { Instruments.piano.preload(context) }
+        HouseSounds.load(); m.enter(); withContext(Dispatchers.IO) { Instruments.piano.preload(context) }
     }
     LaunchedEffect(Unit) { delay(1400); m.act(Mascot.Act.WAVE); m.sayWhenQuiet(context, MascotLines.HOUSE_HELLO, 6000L) }
 
@@ -140,8 +140,8 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
             when (w) {
                 HouseScene.What.ROOM -> open(k)
                 HouseScene.What.PIECE -> { val p = Piece.entries[k]; clear(); paint = p; Haptics.tap(context); scope.launch { sound(p) } }
-                HouseScene.What.GHOST -> { val p = Piece.entries[k]; clear(); ghost = p; Haptics.tap(context); SoundEngine.playXylo(784.0, 160, 0.4f); if (!Settings.babyMode.value || Settings.mascotTalksToBaby.value) context.getString(p.nameRes).let { n -> if (Tts.recorded(n)) Tts.speak(n) } }     // (un nom pas encore enregistré reste muet)
-                HouseScene.What.WALL -> { clear(); wall = true; SoundEngine.playUi() }
+                HouseScene.What.GHOST -> { val p = Piece.entries[k]; clear(); ghost = p; Haptics.tap(context); HouseSounds.touch(); if (!Settings.babyMode.value || Settings.mascotTalksToBaby.value) context.getString(p.nameRes).let { n -> if (Tts.recorded(n)) Tts.speak(n) } }     // (un nom pas encore enregistré reste muet)
+                HouseScene.What.WALL -> { clear(); wall = true; HouseSounds.touch() }
                 HouseScene.What.FLOOR -> clear()
                 HouseScene.What.MASCOT -> { clear(); Haptics.tap(context); if (!m.say(context, MascotLines.TOUCH) && !Tts.isSpeaking) BrainRotSfx.squeeze(1) }
                 HouseScene.What.NOTE -> { val f = learnMidiToFreq(k); if (!Instruments.piano.play(f, 0.8f)) SoundEngine.playToyPiano(f, 0.8f) }
@@ -205,7 +205,7 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
         // de loin et debout, la maison dépasse de l'écran : une flèche là où il en reste
         if (room < 0) for (side in intArrayOf(-1, 1)) {
             var more by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { while (true) { more = scene.more(side); delay(120) } }
-            AnimatedVisibility(more, Modifier.align(if (side < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 8.dp), enter = fadeIn(), exit = fadeOut()) { Arrow(side, if (big) 64.dp else 48.dp) { scene.slide(-side * 0.8f); SoundEngine.playWhoosh() } }
+            AnimatedVisibility(more, Modifier.align(if (side < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = 8.dp), enter = fadeIn(), exit = fadeOut()) { Arrow(side, if (big) 64.dp else 48.dp) { scene.slide(-side * 0.8f); HouseSounds.move() } }
         }
         val foot = Modifier.align(Alignment.BottomCenter).padding(bottom = if (low) 6.dp else 18.dp).padding(horizontal = 10.dp)
         val g = ghost; val p = paint
@@ -213,12 +213,12 @@ fun HouseScreen(onBack: () -> Unit, onPlay: (String) -> Unit) {
             // (pendant que la barre s'efface, elle montre encore le dernier meuble regardé, mais n'achète plus rien)
             val last = remember { arrayOf(g) }; if (g != null) last[0] = g; val q = last[0] ?: return@AnimatedVisibility; key(q) { BuyBar(q, coins, nudge, big, Modifier.height(bar)) { ghost?.let { buy(it) } } } }
         AnimatedVisibility(p != null && g == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val last = remember { arrayOf(p) }; if (p != null) last[0] = p; val w = last[0] ?: return@AnimatedVisibility
-            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HousePets.dot(w, k) ?: HouseToys.HUES[k]) }) { k -> House.paint(w, k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.HOP) } }
+            Pots(House.hues()[w.ordinal], Modifier.height(bar), { k -> hue(HousePets.dot(w, k) ?: HouseToys.HUES[k]) }) { k -> House.paint(w, k); HouseSounds.touch(); m.act(Mascot.Act.HOP) } }
         AnimatedVisibility(machine != null && g == null, Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(bottom = if (land) 0.dp else bar + 34.dp, end = if (land) 34.dp else 0.dp), enter = fadeIn() + scaleIn(spring(0.5f, 380f)), exit = fadeOut(tween(90))) {
             val last = remember { arrayOf(machine) }; if (machine != null) last[0] = machine
-            com.goodbrainrot.app.ui.toybox.PlayButton(if (big) 116.dp else 88.dp) { last[0]?.let { SoundEngine.playUi(); onPlay(it) } } }
+            com.goodbrainrot.app.ui.toybox.PlayButton(if (big) 116.dp else 88.dp) { last[0]?.let { HouseSounds.touch(); onPlay(it) } } }
         AnimatedVisibility(wall && g == null && p == null, foot, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut(tween(90))) { val r = remember { room }
-            if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); SoundEngine.playBubblePopRising(2 + k); m.act(Mascot.Act.LOOK_AROUND) } }
+            if (r >= 0) Pots(House.walls()[r], Modifier.height(bar), { k -> swatch(House.PAPERS[k]) }) { k -> House.paper(Room.entries[r], k); HouseSounds.touch(); m.act(Mascot.Act.LOOK_AROUND) } }
         }
     }
 }

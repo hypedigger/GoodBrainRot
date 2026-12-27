@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.4.2 — 2026-12-27
+- **La maison de BrainRot :** de nouveaux sons. Un souffle d'air doux quand on change de pièce, un petit coup de bois quand on touche un mur, un meuble à gagner ou une couleur.
+
 ## 9.4.1 — 2026-12-27
 - **Guitare :** elle s'ouvre presque tout de suite, au lieu de faire patienter devant un manche grisé. Changer de modèle aussi.
 - **Scores :** les nombres qui défilent ne clignotent plus.

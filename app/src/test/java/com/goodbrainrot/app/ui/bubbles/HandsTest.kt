@@ -71,7 +71,7 @@ class HandsTest {
         }
     }
     @Test fun bubblesAreBiggerForHands() {
-        fun mean(on: Boolean): Float { var s = 0f; var n = 0; for (k in 0 until 12) { val g = world(); g.hands = on; g.startGame(0, 1f, 0); g.run(2f); for (b in g.bubbles) if (b.active && !b.giant) { s += b.r; n++ } }; return s / n }
+        fun mean(on: Boolean): Float { var s = 0f; var n = 0; for (k in 0 until 80) { val g = world(); g.hands = on; g.startGame(0, 1f, 0); g.run(2f); for (b in g.bubbles) if (b.active && !b.giant) { s += b.r; n++ } }; return s / n }
         assertTrue(mean(true) > mean(false) * 1.1f)
     }
 }
