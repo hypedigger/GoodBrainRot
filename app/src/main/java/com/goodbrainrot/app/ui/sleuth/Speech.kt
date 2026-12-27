@@ -4,7 +4,7 @@ package com.goodbrainrot.app.ui.sleuth
 // Les phrases des enquêtes. Chacune se lit, se touche et s'écoute ; aucune n'est doublée d'une image qui dirait la réponse.
 // ===========================================================================
 
-private val CUT = Regex("(?<=\\.) |(?<=,) (?=pas )")
+private val CUT = Regex("(?<=\\.) |(?<=,) (?=(pas|not|non|no|а не) )")
 /** Les morceaux d'une phrase que la voix enregistre à part : « Ce n'est pas sous la table. » puis « Regarde dans le panier. ». */
 internal fun pieces(t: String): List<String> = t.split(CUT)
 
@@ -42,7 +42,9 @@ internal interface Speech {
         for (x in listOf(Clue.AnyScarf) + Neck.entries.drop(1).map { Clue.HasNeck(it) }) out.add(clue(3, Clue.Two(x, Clue.NoHat))); for (x in listOf(Clue.AnyHat) + Head.entries.filter { it.tint != null }.map { Clue.HasHead(it) }) out.add(clue(3, Clue.Two(x, Clue.NoScarf)))
         return out
     }
-    companion object { /** Où peut se trouver la chose cherchée. */ fun goals(a: Affair): List<Spot?> = if (a.home != null) listOf(a.home) else a.site.big.toList() + null }
+    companion object {
+        fun of(language: String): Speech = when (language) { "fr" -> French; "it" -> Italian; "es" -> Spanish; "ru" -> Russian; else -> English }
+        /** Où peut se trouver la chose cherchée. */ fun goals(a: Affair): List<Spot?> = if (a.home != null) listOf(a.home) else a.site.big.toList() + null }
 }
 
 internal object French : Speech {

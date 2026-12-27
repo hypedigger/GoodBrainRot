@@ -40,7 +40,7 @@ class SleuthVoiceTest {
         val code = root("src/main/java/com/goodbrainrot/app/ui/sleuth").listFiles()!!.filter { it.extension == "kt" }
         assertTrue(code.size > 15)
         val used = code.flatMap { f -> Regex("Tts\\.(\\w+)").findAll(f.readText()).map { it.groupValues[1] } }.toSet()
-        assertEquals(setOf("Tts", "speakRecorded", "softClip", "isSpeaking", "stop"), used + "Tts")
+        assertEquals(setOf("Tts", "speakRecorded", "softClip", "isSpeaking", "stop", "currentLocale"), used + "Tts")
         assertFalse(code.any { "TextToSpeech" in it.readText() })
     }
 

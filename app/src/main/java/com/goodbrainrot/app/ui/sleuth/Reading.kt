@@ -71,7 +71,7 @@ internal class Reader(val words: Lexicon, private val scope: CoroutineScope, pri
     private suspend fun tellAll(t: String) { var heard = false; for (p in if (Tts.softClip(t) != null) listOf(t) else pieces(t)) if (tell(p)) { heard = true; hush(7000); delay(110) }; if (!heard) delay(900) }
     private suspend fun hush(most: Long) { delay(220); var w = 220L; while (Tts.isSpeaking && w < most) { delay(40); w += 40 } }
     fun word(text: String, at: Int) { val bit = words.read(text).getOrNull(at) ?: return; onHelp(text); start(text) { word = at
-        if (bit.parts.size > 1) { for ((i, s) in bit.parts.withIndex()) { syllable = i; if (tell(heard(s))) hush(900) else delay(420); delay(60) }; syllable = -1; delay(120) }
+        if (words.chant && bit.parts.size > 1) { for ((i, s) in bit.parts.withIndex()) { syllable = i; if (tell(heard(s))) hush(900) else delay(420); delay(60) }; syllable = -1; delay(120) }
         if (tell(bit.text.lowercase())) hush(1600) else delay(700) } }
     fun line(text: String) { onHelp(text); say(text) }
     /** Dit la phrase sans que ce soit une aide (la mise en scène, la fête). */

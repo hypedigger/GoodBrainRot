@@ -124,7 +124,7 @@ private val TUNES = setOf("eq_concert", "eq_waltz")
 /** Drôles d'enquêtes : douze affaires ; ce que l'enfant lit lui dit où chercher et qui écarter. */
 @Composable
 fun SleuthScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
-    val context = LocalContext.current; val talk: Speech = French; val scope = rememberCoroutineScope()
+    val context = LocalContext.current; val talk = remember { Speech.of(Tts.currentLocale().language) }; val scope = rememberCoroutineScope()
     var level by remember { mutableIntStateOf(tried ?: SleuthProgress.level) }
     fun draw(a: Affair): Case { val r = Random(System.nanoTime()); val last = SleuthProgress.last(a); while (true) { val c = Case.of(level, r.nextInt(1_000_000).toLong(), a); if (c.suspects[c.culprit].folk.name != last) return c } }
     remember { if (android.util.Log.isLoggable("SleuthAlmost", android.util.Log.DEBUG)) SleuthProgress.almost() }

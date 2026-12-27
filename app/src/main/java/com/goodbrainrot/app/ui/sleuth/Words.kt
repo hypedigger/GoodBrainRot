@@ -15,7 +15,7 @@ internal class Bit(val text: String, val word: Boolean, val parts: List<Syllable
  * Vocabulaire d'une langue. Écriture : syllabes séparées par des tirets, lettres muettes entre parenthèses : « cha-peau », « ta-pi(s) »,
  * « roug(e) ». Syllabes orales, comme on les frappe dans ses mains : « rouge » n'en a qu'une.
  */
-internal class Lexicon(list: String) {
+internal class Lexicon(list: String, /** La voix sait-elle dire les syllabes une à une ? Sinon elle dit le mot entier. */ val chant: Boolean = true) {
     private val known: Map<String, List<Syllable>> = list.split(Regex("\\s+")).filter { it.isNotEmpty() }.associate { w -> val p = w.split("-").map(::syllable); p.joinToString("") { it.text } to p }
     val size get() = known.size
     val words get() = known.keys
