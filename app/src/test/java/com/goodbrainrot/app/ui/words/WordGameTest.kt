@@ -35,6 +35,12 @@ class WordGameTest {
             val g = game(l); g.finder.visit(g.board, 2, 5) { _, _, x, v -> assertTrue("$l $x", v >= 2 && x.toString() in all); false } }
     }
 
+    /** On peut écrire ces mots, mais le jeu ne les montre jamais de lui-même : l'indice ne lit que les mots connus. */
+    @Test fun hintsNeverShowHatredOrViolence() {
+        val shy = mapOf("en" to "racist violence kidnap overdose", "fr" to "raciste violence viole overdose", "it" to "razzista violenza rapire overdose", "es" to "racista violencia matanza", "ru" to "насилие казнь бандит")
+        for (l in langs) for (w in shy.getValue(l).split(" ")) assertEquals("$l $w", 1, open(l).level(w))
+    }
+
     @Test fun everyWishIsAWordTheBookKnows() { for (l in langs) { assertTrue(wishes(l).size > 90); assertEquals(l, emptyList<String>(), wishes(l).filter { it !in open(l) || it.length !in 3..9 }) } }
 
     @Test fun neighboursAgreeAndInnerTilesHaveSix() {

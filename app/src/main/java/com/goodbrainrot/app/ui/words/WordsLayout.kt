@@ -52,6 +52,10 @@ internal class WordsLayout(val w: Float, val h: Float, val l: Float, val t: Floa
         return Zone(l + iw / 2 - hh * 0.55f, top + (free - hh) * 0.62f, hh * 1.1f, hh)
     }
 
+    /** La ligne du haut, après le bouton retour : sa largeur, et si la jauge du ventre doit passer sous celle de la fournée. */
+    val head = if (wide) (hero.cx - hero.h * 0.42f - l - 74f * d).coerceAtLeast(150f * u * d) else w - l - r - 74f * d
+    val stacked = head < 290f * u * d
+
     // ---- du plateau à l'écran, et retour
     fun sx(x: Float) = tray.cx + x * k
     fun sy(y: Float) = tray.cy - (y - MID) * k
