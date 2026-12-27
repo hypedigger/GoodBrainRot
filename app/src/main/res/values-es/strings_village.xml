@@ -9,4 +9,7 @@
     <string name="village_small">Aldea pequeña</string>
     <string name="village_large">Aldea grande</string>
     <string name="village_continue">Continuar</string>
+    <string name="village_clearing">Claro de la mañana</string>
+    <string name="village_terrace">Terraza griega</string>
+    <string name="village_cave">Cueva de los faroles</string>
 </resources>

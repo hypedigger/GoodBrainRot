@@ -9,4 +9,7 @@
     <string name="village_small">Petit village</string>
     <string name="village_large">Grand village</string>
     <string name="village_continue">Continuer</string>
+    <string name="village_clearing">Clairière du matin</string>
+    <string name="village_terrace">Terrasse grecque</string>
+    <string name="village_cave">Grotte aux lanternes</string>
 </resources>

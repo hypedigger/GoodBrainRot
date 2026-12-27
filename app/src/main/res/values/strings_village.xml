@@ -9,4 +9,7 @@
     <string name="village_small">Small village</string>
     <string name="village_large">Big village</string>
     <string name="village_continue">Continue</string>
+    <string name="village_clearing">Morning clearing</string>
+    <string name="village_terrace">Greek terrace</string>
+    <string name="village_cave">Lantern cave</string>
 </resources>
