@@ -35,6 +35,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -90,7 +92,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val renderer = remember { BroomRenderer.prewarm(); BroomRenderer(context, fresh()) }
     val view = remember { BroomGlView(context, renderer) }
     var playing by remember { mutableStateOf(false) }; var result by remember { mutableStateOf<BroomResult?>(null) }; var ready by remember { mutableStateOf(false) }
-    var stars by remember { mutableIntStateOf(0) }; var metres by remember { mutableIntStateOf(0) }; var spell by remember { mutableStateOf<Spell?>(null) }; var part by remember { mutableIntStateOf(0) }
+    var stars by remember { mutableIntStateOf(0) }; var metres by remember { mutableIntStateOf(0) }; var spell by remember { mutableStateOf<Spell?>(null) }; var part by remember { mutableIntStateOf(0) }; var lives by remember { mutableIntStateOf(mode.lives) }
     var learned by remember { mutableStateOf(ChildData.int("broom_learned", 0) > 0) }; var ending by remember { mutableStateOf(false) }
 
     val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -108,7 +110,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     var picked by remember { mutableIntStateOf(0) }
     fun bank() { if (playing && !ending && metres >= 30) finish(false, metres, picked) }
-    fun begin() { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; renderer.start(fresh(HighScores.best(board)), demo = false); playing = true; SoundEngine.playChime() }
+    fun begin() { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; lives = mode.lives; renderer.start(fresh(HighScores.best(board)), demo = false); playing = true; SoundEngine.playChime() }
     fun menu() { bank(); playing = false; result = null; ending = false; renderer.start(fresh(), demo = true) }
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.hold = false }; KeepFullFrameRate(playing)
@@ -120,7 +122,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         while (true) {
             withFrameNanos { }
             if (!playing) { over = 0L; continue }
-            if (stars != renderer.stars) stars = renderer.stars; if (metres != renderer.metres) metres = renderer.metres; if (spell != renderer.spell) spell = renderer.spell; val p = spell?.let { (renderer.left / it.secs * 40f).toInt() } ?: 0; if (p != part) part = p
+            if (stars != renderer.stars) stars = renderer.stars; if (metres != renderer.metres) metres = renderer.metres; if (lives != renderer.lives) lives = renderer.lives; if (spell != renderer.spell) spell = renderer.spell; val p = spell?.let { (renderer.left / it.secs * 40f).toInt() } ?: 0; if (p != part) part = p
             val now = FramePacer.playTime() / 1_000_000L
             while (true) {
                 val h = renderer.heard.poll() ?: break; if (h.run != renderer.run) continue
@@ -149,6 +151,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         else if (playing) {
             if (!ending) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             val said = stringResource(R.string.broom_status, metres, stars)
+            if (mode.lives > 0) Hearts(lives, mode.lives, h * 0.86f, Modifier.align(if (land) Alignment.TopCenter else Alignment.TopEnd).padding(top = if (land) 9.dp else 15.dp + h * 0.86f, end = if (land) 0.dp else 10.dp))
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp).clearAndSetSemantics { contentDescription = said }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 GlassChip(Modifier, h * 0.86f) { Count(stringResource(R.string.broom_metres, metres), 22f * unit) }
                 GlassChip(Modifier, h * 0.86f) { Canvas(Modifier.size(h * 0.46f)) { quizStar(center, size.minDimension * 0.46f, true) }; Count("$stars", 18f * unit) }
@@ -159,6 +162,22 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin() }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) } }
     GamePauseMenu(pause, Plum, onRestart = { begin() }, onQuit = { menu() })
+}
+
+/** Les cœurs qui restent ; celui qu'on perd gonfle, puis se vide. */
+@Composable
+private fun Hearts(left: Int, all: Int, side: Dp, modifier: Modifier) {
+    val said = stringResource(R.string.broom_hearts, left)
+    GlassChip(modifier.clearAndSetSemantics { contentDescription = said }, side) {
+        for (i in 0 until all) {
+            val full by animateFloatAsState(if (i < left) 1f else 0f, tween(620), label = "heart")
+            Canvas(Modifier.size(side * 0.62f)) {
+                val pop = 1f + 0.35f * sn(full * PIF); val r = size.minDimension * 0.5f; val c = center
+                val p = Path().apply { moveTo(c.x, c.y + r * 0.86f); cubicTo(c.x - r * 1.45f, c.y - r * 0.10f, c.x - r * 0.72f, c.y - r * 1.18f, c.x, c.y - r * 0.40f); cubicTo(c.x + r * 0.72f, c.y - r * 1.18f, c.x + r * 1.45f, c.y - r * 0.10f, c.x, c.y + r * 0.86f); close() }
+                scale(pop) { drawPath(p, Color(0x33463A66)); if (full > 0.02f) scale(full.coerceAtMost(1f), pivot = c) { drawPath(p, Color(0xFFE5484D)) }; drawPath(p, Color(0xFF463A66), style = Stroke(r * 0.13f, join = androidx.compose.ui.graphics.StrokeJoin.Round)) }
+            }
+        }
+    }
 }
 
 @Composable

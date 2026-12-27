@@ -3,6 +3,7 @@
     <!-- « Balai volant » (ui/broom). -->
     <string name="activity_broom">Scopa volante</string>
     <string name="broom_status">%1$d metri, %2$d stelle</string>
+    <string name="broom_hearts">Cuori rimasti: %d</string>
     <string name="broom_metres">%d m</string>
     <string name="broom_best">Record: %d m</string>
 </resources>

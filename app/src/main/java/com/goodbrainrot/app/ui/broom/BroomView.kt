@@ -31,7 +31,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight) : GLSurfaceView.R
     @Volatile var demo = true
     val heard = ConcurrentLinkedQueue<Heard>(); private val jobs = ConcurrentLinkedQueue<() -> Unit>()
     // ce que l'écran affiche
-    @Volatile var stars = 0; @Volatile var metres = 0; @Volatile var spell: Spell? = null; @Volatile var left = 0f; @Volatile var run = 0; private set; @Volatile var home = false; private set
+    @Volatile var stars = 0; @Volatile var metres = 0; @Volatile var lives = first.lives; @Volatile var spell: Spell? = null; @Volatile var left = 0f; @Volatile var run = 0; private set; @Volatile var home = false; private set
     @Volatile var place = 0; private set
     private var flight = first; private val stage = BroomStage(first); private val shot = Shot(); private val engine = BroomEngine { Log.i(TAG, it) }; private val prefs = ctx.getSharedPreferences("broom_gl", Context.MODE_PRIVATE)
     private var lastNs = 0L; private var frame = 0; private var slow = 0; private var quick = 0; private var ups = 0; private var veil = 1f; private var cost = 0f
@@ -50,7 +50,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight) : GLSurfaceView.R
             while (true) (jobs.poll() ?: break)(); if (engine.load()) { night(); return }; engine.trickle()
             val f = flight; val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             if (demo) f.pilot() else f.hold = hold; if (demo) f.stars = 5
-            f.step(dt); stage.step(dt); if (frame % 240 == 0) f.course.forget(f.x); stars = f.stars; metres = f.x.toInt(); spell = f.spell; left = f.left; home = f.home; place = f.course.place(f.x)
+            f.step(dt); stage.step(dt); if (frame % 240 == 0) f.course.forget(f.x); stars = f.stars; metres = f.x.toInt(); lives = f.lives; spell = f.spell; left = f.left; home = f.home; place = f.course.place(f.x)
             veil = max(0f, veil - dt * 1.8f); stage.fill(shot); shot.fade = min(1f, veil); engine.draw(shot); shown = true
             if (sample) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }

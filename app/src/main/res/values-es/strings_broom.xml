@@ -3,6 +3,7 @@
     <!-- « Balai volant » (ui/broom). -->
     <string name="activity_broom">Escoba voladora</string>
     <string name="broom_status">%1$d metros, %2$d estrellas</string>
+    <string name="broom_hearts">Corazones restantes: %d</string>
     <string name="broom_metres">%d m</string>
     <string name="broom_best">Récord: %d m</string>
 </resources>
