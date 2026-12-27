@@ -162,7 +162,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         vx = approach(vx, ((wantX - ox) * 3.0f + (if (r > stopAt) (duel?.breath ?: 0f) * 13f else plan.gust(r)) * (if (band == 0) 0.4f else 1f)).coerceIn(-19f, 19f), 5.5f, dt)
         // tenir fait monter ; si le doigt monte ou descend, le dragon le suit
         val hold = holding && hands; var e = 0f; while (true) e += liftQ.poll() ?: break; if (!hold) { guided = false; climbed = 0f } else { climbed += abs(e); if (!guided && climbed > 0.035f) { guided = true; wantY = oy }; if (guided) wantY = (wantY + e * h * 3.4f).coerceIn(-h, h) }
-        val up = (hold && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) 10.5f else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
+        val up = (hold && !guided) || tapUp > 0f; val own = if (guided) ((wantY - oy) * 3.2f).coerceIn(-13f, 13f) else if (up) (if (band == 0) ((gy + LEASH - oy) * 3f).coerceIn(-6f, 10.5f) else 10.5f) else -4.6f; val auto = ((gy - oy) * 1.5f).coerceIn(-8f, 9f); val k = if (up || guided) help * 0.45f else help; var vt = mix(own, auto, k)
         for (q in drafts) if (abs(q.t - r) < q.r && abs(q.x - ox) < q.r) { liftT = 1.1f; if (!q.used) { q.used = true; say(WingEvent.LIFT) } }
         if (liftT > 0f) { liftT -= dt; vt = 15f }
         // le couloir a des bords mous
@@ -176,6 +176,8 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         if (moment < course.moments.size && r > course.moments[moment]) { say(WingEvent.MOMENT, moment); moment++ }
         if (r > (duel?.end ?: (plan.length - 150f)) - 1f) { ox = x - plan.px(t); oy = y - plan.py(t); r = t; state = State.LAND; since = 0f; p0[0] = t; p0[1] = x; p0[2] = y; p0[3] = speed; p0[4] = plan.px(t + 5f) - plan.px(t); fire = 0f; say(WingEvent.NEAR_PERCH) }
     }
+    /** Chez les 3-4 ans, un doigt qui reste posé ne monte pas au plafond : le dragon se tient un peu au-dessus de la ligne des perles, là où elles se ramassent encore. */
+    private val LEASH = 2.4f
     val momentsDone: Int get() = moment
 
     private fun hits() {

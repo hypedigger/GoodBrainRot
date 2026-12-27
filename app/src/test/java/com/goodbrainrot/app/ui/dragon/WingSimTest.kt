@@ -31,6 +31,10 @@ class WingSimTest {
     @Test fun a_child_who_does_nothing_arrives_too() {
         for (i in 0 until WingBook.LEVELS) for (band in 0..2) { val s = WingSim(land(i).plan, land(i), band, false, 9); fly(s) { }; assertTrue("${s.plan.id} $band ${s.score}/${s.par}", s.stars in 1..2); println("${s.plan.id} $band sans rien faire : ${s.stars} étoiles ${s.score}/${s.par}, ${s.bumps} chocs") }
     }
+    /** À 3 ans, le doigt reste souvent posé tout le vol : on ne passe pas au-dessus de tout. */
+    @Test fun a_small_finger_that_never_lets_go_still_gathers() {
+        for (i in 0 until WingBook.LEVELS) { val s = WingSim(land(i).plan, land(i), 0, false, 9); fly(s) { it.holding = true }; val w = "${s.plan.id} doigt posé : ${s.orbN}/${s.orbs.size} perles, ${s.ringN} anneaux, ${s.score}/${s.par}, ${s.bumps} chocs"; println(w); assertTrue(w, s.orbN >= s.orbs.size * 0.4f); assertTrue(w, s.ringN >= 3) }
+    }
     @Test fun every_level_has_its_goods() {
         for (i in 0 until WingBook.LEVELS) for (seed in listOf(3, 777, 54321, 99999)) { val c = land(i).course.vary(seed); val w = "${land(i).plan.id} $seed: ${c.orbs.size} ${c.hoops.count { !it.hard }} ${c.hoops.count { it.hard }} ${c.kites.size}"; assertTrue(w, c.orbs.size in 120..460); assertTrue(w, c.hoops.count { !it.hard } >= 6); assertTrue(w, c.hoops.count { it.hard } >= 2); assertTrue(w, c.kites.size in 8..24); assertTrue(w, c.targets.count { it.kind == Target.TORCH } >= 5) }
     }
