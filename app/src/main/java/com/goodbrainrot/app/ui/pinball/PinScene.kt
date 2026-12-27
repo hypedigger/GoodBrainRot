@@ -136,9 +136,9 @@ internal class PinScene(private val theme: PinTheme, private val rules: PinRules
             mid = (u + v) / 2f; bounds(mid, d, sn, cs, tv, aspect)
             if (seen[1] <= hi && seen[0] >= lo && seen[2] <= side) z1 = d else z0 = d
         }
-        val d = z1 * (1f + (0.08f + 0.08f * wide) * (1f - near)); val push = 0.10f * kick
-        cam.at[0] = 0.25f * sin(t * 0.31f) * (1f - near); cam.at[1] = 0f; cam.at[2] = mid - push
-        cam.eye[0] = cam.at[0] + sin(t * 0.23f) * 2.0f * cs * (1f - near) + shake * 0.12f * sin(t * 60f); cam.eye[1] = d * sn; cam.eye[2] = mid + d * cs
+        val d = z1 * (1f + (0.08f + 0.22f * wide) * (1f - near)); val push = 0.10f * kick
+        cam.at[0] = (0.25f * (1f - wide) * sin(t * 0.31f) - 0.8f * wide) * (1f - near); cam.at[1] = 0f; cam.at[2] = mid - push
+        cam.eye[0] = cam.at[0] + sin(t * 0.23f) * (2.0f - 1.1f * wide) * cs * (1f - near) + shake * 0.12f * sin(t * 60f); cam.eye[1] = d * sn; cam.eye[2] = mid + d * cs
         cam.solve(aspect)
     }
     /** Les bords de la table à l'écran, vus à la distance [d] du point [mid] : bas, haut, plus grand écart de côté. */
