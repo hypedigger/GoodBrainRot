@@ -183,7 +183,7 @@ fun WordsScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(run, phase) { val r = run ?: return@LaunchedEffect; if (phase != WordsPhase.PLAY) return@LaunchedEffect; var last = FramePacer.playTime(); var still = 0f
         while (true) { withFrameNanos { }; val now = FramePacer.playTime(); val dt = ((now - last) / 1e9f).coerceIn(0f, 0.1f); last = now; if (pause.open) continue
             view?.renderer?.hour = ((r.game.level - 1) % 6) / 5f; r.frame(dt); still = if (stage.quiet && hud.word.isEmpty()) still + dt else 0f; val m = still < 1.2f; if (m != moving) moving = m
-            if (r.over && r.overAt > 2.6f) { val e = close(); if (e == null) menu() else { result = e; phase = WordsPhase.END; SoundEngine.playVictory(); if (e.record) SoundEngine.playFanfare() }; break } } }
+            if (r.over && r.overAt > 2.6f) { val e = close(); if (e == null) menu() else { result = e; phase = WordsPhase.END; hero.mood = Mascot.Mood.PROUD; hero.act(if (e.record) Mascot.Act.CHEER else Mascot.Act.CLAP); SoundEngine.playVictory(); if (e.record) SoundEngine.playFanfare() }; break } } }
 
     DarkEdges(true)
     BoxWithConstraints(Modifier.bleed().fillMaxSize().background(Color(0xFF2A150C))) {
