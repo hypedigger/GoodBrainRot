@@ -63,7 +63,7 @@ internal class EyeArt(val drawing: IntArray, val atlas: IntArray) {
             for (j in 0..3) { val v = FloatArray(n) { ring[it * 4 + j] }.sorted(); all[j] = (v[n / 2] + v[n / 2 - 4] + v[n / 2 + 4]) / 3f }
             if ((0 until n).count { ring[it * 4] < 0.08f } > n / 4) all.fill(0f)          // du papier nu autour : du papier nu dessous
             // un trait tout proche (l'autre œil, le bord du visage) ne bave pas dans le trou
-            for (a in 0 until n) if (abs(ring[a * 4] - all[0]) + (1..3).sumOf { abs(ring[a * 4 + it] - all[it]).toDouble() } / 255 > 0.30) for (j in 0..3) ring[a * 4 + j] = all[j]
+            for (a in 0 until n) if (abs(ring[a * 4] - all[0]) + (1..3).sumOf { abs(ring[a * 4 + it] - all[it]).toDouble() } / 255 > if (all[0] == 0f) 0.0 else 0.30) for (j in 0..3) ring[a * 4 + j] = all[j]
             for (y in max(0, (e.y - gy).toInt())..min(h - 1, (e.y + gy).toInt())) for (x in max(0, (e.x - gx).toInt())..min(w - 1, (e.x + gx).toInt())) {
                 val u = (x - e.x) / gx; val v = (y - e.y) / gy; val r = hypot(u, v); if (r >= 1f) continue
                 val f = ((atan2(v, u) / 6.2832f + 1f) % 1f) * n; val i = f.toInt() % n; val j = (i + 1) % n; val g = f - f.toInt(); val m = max(0f, (r - 0.55f) / 0.45f).let { it * it }

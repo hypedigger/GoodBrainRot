@@ -53,6 +53,19 @@ class AliveTest {
         val p = d.puppet()!!; val e = EyeFinder.find(p.cut, p.bones); assertEquals(2, e.size); assertTrue(e.all { it.drawn }); assertTrue(e[0].pr > 0f); assertEquals(0f, e[1].pr, 0f); assertEquals(625f, e[1].x, 10f); assertTrue("${e[1].rx}", e[1].rx in 56f..84f)
     }
 
+    /** De la cire épaisse, bosselée, trouée de grains de papier : tout le rond part avec l'œil, il n'en reste pas un arc au-dessus. */
+    @Test fun `nothing of a bumpy waxy circle stays on the face`() {
+        var seen = 0; val left = ArrayList<String>()
+        for (seed in 0 until 60) { val rnd = Random(seed); val d = figure(eyes = false)
+            for ((i, x) in listOf(455f, 625f).withIndex()) { val rx = 56f * (0.92f + 0.2f * rnd.nextFloat()); val ry = 56f * (0.92f + 0.2f * rnd.nextFloat()); val f = rnd.nextFloat() * 6f; val b = 0.02f + 0.05f * rnd.nextFloat()
+                for (k in 0..400) { val t = k * 0.0165f; val q = 1f + b * sin(3 * t + f); d.dot(x + rx * q * cos(t), 480f + ry * q * sin(t), 13f, BLUE) }
+                if (i == 0 || seed % 2 == 0) d.dot(x, 480f, 17f, BLUE) else d.dot(x - 14f, 500f, 20f, BLUE)
+                repeat(500) { val t = rnd.nextFloat() * 6.283f; val q = 0.72f + 0.6f * rnd.nextFloat(); d.dot(x + rx * q * cos(t), 480f + ry * q * sin(t), 1f + 3f * rnd.nextFloat(), 0) } }
+            val p = d.puppet() ?: continue; val e = EyeFinder.find(p.cut, p.bones); if (e.size < 2) continue; seen++; val a = EyeArt.of(d.px, d.w, d.h, e).drawing
+            for (x in listOf(455, 625)) { val n = (396..564).sumOf { y -> (x - 84..x + 84).count { i -> hypot(i - x.toFloat(), y - 480f) < 84f && a[y * d.w + i] ushr 24 > 60 } }; if (n > 0) left.add("$seed/$x: $n") } }
+        assertTrue("yeux vus : $seen sur 60", seen >= 50); assertTrue("reste $left", left.isEmpty())
+    }
+
     @Test fun `paper eyes are stuck on the empty circles the child drew`() {
         val d = figure(eyes = false); for (x in listOf(455f, 625f)) d.ring(x, 480f, 46f); val p = d.puppet()!!
         assertTrue(EyeFinder.find(p.cut, p.bones).isEmpty()); val e = EyeFinder.rings(p.cut, p.bones)
