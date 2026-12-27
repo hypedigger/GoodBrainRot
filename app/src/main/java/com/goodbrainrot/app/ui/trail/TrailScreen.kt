@@ -198,7 +198,7 @@ private fun Animals(scene: SuspectsScene, parting: Boolean, cover: (Boolean) -> 
 }
 
 /** Le jeu au menu : pas avant que ses images soient choisies. */
-internal const val TRAIL_OPEN = true
+internal const val TRAIL_OPEN = false
 /** La banque du jeu (scripts/make_trail_sounds.py). */
 internal const val TRAIL_SOUNDS = "tr_"
 

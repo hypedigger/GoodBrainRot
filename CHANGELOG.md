@@ -1,5 +1,19 @@
 # Nouveautés — GoodBrainRot
 
+## 9.4 — 2026-12-27
+- **L'île aux aventures :** une quatrième île accueille les nouveaux jeux.
+- **Dino aux trousses, nouveau jeu :** BrainRot file dans les galeries d'une mine, un dinosaure derrière lui. On glisse le doigt pour changer de voie, sauter ou se baisser, on ramasse des pépites et des pouvoirs, et on peut même grimper sur son dos. S'il rattrape BrainRot, c'est un grand coup de langue.
+- **Boa glouton, nouveau jeu :** un serpent se promène dans un jardin de sable et grandit à chaque fruit. Il faut le guider sans se cogner ni faire de nœuds.
+- **Le village aux cerbères, nouveau jeu :** on réunit trois choses pareilles pour en faire une plus belle, et le village pousse. Des chiens à trois têtes s'installent sur les cases libres : à toi de les coincer pour les endormir. Deux tailles de plateau et trois décors au choix : la clairière, la terrasse grecque ou la grotte aux lanternes.
+- **Le Goulu des mots, nouveau jeu :** dans sa boulangerie, BrainRot réclame des mots écrits en biscuits. Plus le mot est long, plus il se régale. Gare aux braises qui descendent. En cinq langues.
+- **Le dessin qui prend vie :** dans Dessiner, un bouton découpe le bonhomme de l'enfant, qui se décolle de sa feuille, marche, saute et fait la course entre les crayons.
+- **Éclater les bulles sans toucher :** le téléphone posé debout, on recule de deux pas et on éclate les bulles avec les mains. La caméra ne sert qu'à voir les gestes : aucune image n'est gardée.
+- **La maison de BrainRot :** un vrai flipper au sous-sol, avec trois tables au choix (le lagon, la serre aux lucioles, l'atelier d'horlogerie), une borne d'arcade avec un poisson-lune, et un héliport sur le toit du garage pour l'hélicoptère, la soucoupe volante et le bébé dragon.
+- **Le vol du dragon :** deux dragons rivaux à dépasser, et une grande créature à apaiser au bout de chaque décor : la tortue-montagne, le serpent de la forêt ou le harfang des neiges.
+- **Turbo Bateau :** un quatrième circuit, l'île volcan, et un podium fait pour l'écran debout.
+- **Roulacolle et Le trou gourmand :** des villes différentes à chaque partie, deux façons de jouer (tranquille ou contre la montre) et de vrais scores. Un gros objet couché au bord du trou finit toujours par tomber.
+- **Le concert des copains :** la scène se cadre mieux sur un téléphone couché.
+
 ## 9.3.2 — 2026-12-27
 - **Balai volant :** le vol s'arrête vraiment. On part avec trois cœurs, affichés en haut de l'écran ; chaque choc en enlève un, et au troisième c'est fini. Les étoiles ramassées restent gagnées. Chez les plus petits, toujours pas de cœurs : le vol va jusqu'au bout.
 - **Balai volant :** on ne passe plus à travers les obstacles. Tout ce qu'on touche bouge et s'entend, même sous le bouclier, et chaque obstacle se heurte là où on le voit. Dans le ciel, les îles du décor sont plus loin, pour ne plus les confondre avec les obstacles.
