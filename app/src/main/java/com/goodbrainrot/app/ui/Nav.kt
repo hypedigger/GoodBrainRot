@@ -195,9 +195,6 @@ private fun afterFilm(): String = if (com.goodbrainrot.app.data.Profiles.needsSe
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    // ESSAI SEULEMENT, a retirer : --es route <nom> ouvre un ecran apres le film de lancement
-    val essai = (androidx.compose.ui.platform.LocalContext.current as? android.app.Activity)?.intent?.getStringExtra("route")
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (essai != null) { while (navController.currentDestination?.route.let { it == null || it == Routes.SPLASH }) kotlinx.coroutines.delay(100); kotlinx.coroutines.delay(400); navController.navigate(essai) } }
     // Anti double-tap : deux taps rapprochés (ou deux doigts posés ensemble) n'empilent pas deux écrans,
     // et un double tap sur la flèche retour ne dépile pas deux écrans d'un coup.
     val lastNavAt = remember { longArrayOf(0L) }
