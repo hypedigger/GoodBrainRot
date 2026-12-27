@@ -22,7 +22,7 @@ internal object EnglishWords {
 
 internal object ItalianWords {
     val LEXICON = Lexicon("""
-        io dor-mi-vo sei tu la tor-ta spa-ri-ta le ca-ro-te ro-sic-chia-te sciar-pa per-du-ta or-set-to spa-ri-to cam-pa-na di mez-za-not-te lan-ter-ne spen-te
+        io dor-mi-vo sei tu la tor-ta spa-ri-ta le ca-ro-te ro-sic-chia-te sciar-pa per-du-ta or-set-to cam-pa-na di mez-za-not-te lan-ter-ne spen-te
         il pu-paz-zo ver-de fan-ta-sma del-lo sta-gno let-te-ra sen-za no-me i li-bri a te-sta in giù cal-zi-ni so-li non c'è nes-su-no è chi ro-sic-chia
         do-v'è do-v'e-ra suo-na not-te tut-to bu-io più lu-ce ne-ve un bal-la sul-l'ac-qua ac-qua ha scrit-to que-sta so-no do-ve man-ca sem-pre cal-zi-no spa-ri-ti tut-ti
         che co-sa fa con a-ve-va fred-do al-la fi-ne-stra per-ché fa-ce-va se-ra di-pin-to sot-to len-zuo-lo per co-me leg-ge bur-lo-ne o-ra fe-sta
@@ -40,7 +40,7 @@ internal object ItalianWords {
 
 internal object SpanishWords {
     val LEXICON = Lexicon("""
-        yo dor-mí-a e-res tú la tar-ta per-di-da las za-na-ho-rias mor-di-das bu-fan-da el o-si-to per-di-do cam-pa-na de me-dia-no-che los fa-ro-les a-pa-ga-dos
+        yo dor-mí-a e-res tú la tar-ta per-di-da las za-na-ho-rias mor-di-das bu-fan-da el o-si-to cam-pa-na de me-dia-no-che los fa-ro-les a-pa-ga-dos
         mu-ñe-co ver-de fan-tas-ma del es-tan-que car-ta sin nom-bre li-bros al re-vés cal-ce-ti-nes so-los no hay na-die es-tá quién muer-de dón-de sue-na no-che
         to-do ne-gro ya luz es nie-ve un bai-la en a-gua es-cri-bió es-ta es-tán siem-pre fal-ta cal-ce-tín to-dos es-ta-ba qué ha-ce con te-ní-a frí-o ven-ta-na
         por ha-cí-a pin-tó bro-mis-ta ba-jo sá-ba-na pa-ra có-mo le-e son a-ho-ra fies-ta flau-tas u-na so-pa na-riz pá-ja-ros co-ne-jo se se-ca duer-me jue-ga
@@ -57,7 +57,7 @@ internal object SpanishWords {
 /** En russe, l'école coupe avant la consonne : une syllabe finit par une voyelle quand elle le peut. */
 internal object RussianWords {
     val LEXICON = Lexicon("""
-        я е-щё сплю э-то ты торт про-пал кто гры-зёт мор-ков-ку шарф миш-ка ко-ло-кол в пол-ночь тём-ные фо-на-ри зе-лё-ный сне-го-вик при-зрак на пру-ду
+        я е-щё сплю э-то ты торт про-пал кто гры-зёт мор-ков-ку шарф по-те-рян-ный миш-ка ко-ло-кол в пол-ночь тём-ные фо-на-ри зе-лё-ный сне-го-вик при-зрак на пру-ду
         пись-мо без и-ме-ни кни-ги вверх но-га-ми нос-ки па-ры ни-ко-го нет где зво-нит но-чью как тем-но све-та боль-ше он стал зе-лё-ным там тан-цу-ет во-де
         на-пи-сал сто-ят все про-па-ли был что шут-ник де-ла-ет из мор-ков-ки ко-му бы-ло хо-лод-но у ок-на по-че-му де-лал ве-че-ром на-ри-со-вал под про-сты-нёй
         для ко-го чи-та-ет чем ста-ли празд-ник ду-доч-ки суп нос птич-кам зай-цу сне-го-ви-ку сох-нет спит иг-ра-ет че-шет-ся спи-на хо-чет-ся есть мёрз-нут ла-пы

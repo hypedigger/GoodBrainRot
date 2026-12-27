@@ -74,7 +74,7 @@ internal object Italian : Speech {
     override val words = ItalianWords.LEXICON
     override val nothing = "Io dormivo."; override val you = "Sei tu!"
     override fun title(a: Affair) = when (a) {
-        Affair.CAKE -> "La torta sparita"; Affair.CARROTS -> "Le carote rosicchiate"; Affair.SCARF -> "La sciarpa perduta"; Affair.TEDDY -> "L'orsetto sparito"
+        Affair.CAKE -> "La torta sparita"; Affair.CARROTS -> "Le carote rosicchiate"; Affair.SCARF -> "La sciarpa perduta"; Affair.TEDDY -> "Dov'è l'orsetto?"
         Affair.BELL -> "La campana di mezzanotte"; Affair.LANTERNS -> "Le lanterne spente"; Affair.SNOWMAN -> "Il pupazzo verde"; Affair.GHOST -> "Il fantasma dello stagno"
         Affair.LETTER -> "La lettera senza nome"; Affair.LIBRARY -> "I libri a testa in giù"; Affair.SOCKS -> "I calzini soli"; Affair.PARTY -> "Non c'è nessuno!" }
     override fun mystery(level: Int, a: Affair) = when (a) {
@@ -140,7 +140,7 @@ internal object Spanish : Speech {
     override val words = SpanishWords.LEXICON
     override val nothing = "Yo dormía."; override val you = "¡Eres tú!"
     override fun title(a: Affair) = when (a) {
-        Affair.CAKE -> "La tarta perdida"; Affair.CARROTS -> "Las zanahorias mordidas"; Affair.SCARF -> "La bufanda perdida"; Affair.TEDDY -> "El osito perdido"
+        Affair.CAKE -> "La tarta perdida"; Affair.CARROTS -> "Las zanahorias mordidas"; Affair.SCARF -> "La bufanda perdida"; Affair.TEDDY -> "¿Dónde está el osito?"
         Affair.BELL -> "La campana de medianoche"; Affair.LANTERNS -> "Los faroles apagados"; Affair.SNOWMAN -> "El muñeco verde"; Affair.GHOST -> "El fantasma del estanque"
         Affair.LETTER -> "La carta sin nombre"; Affair.LIBRARY -> "Los libros al revés"; Affair.SOCKS -> "Los calcetines solos"; Affair.PARTY -> "¡No hay nadie!" }
     override fun mystery(level: Int, a: Affair) = when (a) {
@@ -205,7 +205,7 @@ internal object Russian : Speech {
     override val words = RussianWords.LEXICON
     override val nothing = "Я ещё сплю."; override val you = "Это ты!"
     override fun title(a: Affair) = when (a) {
-        Affair.CAKE -> "Торт пропал"; Affair.CARROTS -> "Кто грызёт морковку?"; Affair.SCARF -> "Шарф пропал"; Affair.TEDDY -> "Мишка пропал"
+        Affair.CAKE -> "Торт пропал"; Affair.CARROTS -> "Кто грызёт морковку?"; Affair.SCARF -> "Потерянный шарф"; Affair.TEDDY -> "Где мишка?"
         Affair.BELL -> "Колокол в полночь"; Affair.LANTERNS -> "Тёмные фонари"; Affair.SNOWMAN -> "Зелёный снеговик"; Affair.GHOST -> "Призрак на пруду"
         Affair.LETTER -> "Письмо без имени"; Affair.LIBRARY -> "Книги вверх ногами"; Affair.SOCKS -> "Носки без пары"; Affair.PARTY -> "Никого нет!" }
     override fun mystery(level: Int, a: Affair) = when (a) {
