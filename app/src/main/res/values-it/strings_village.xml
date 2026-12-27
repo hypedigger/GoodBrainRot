@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- « Pousse-toi, Cerbère ! » (ui/village). -->
-    <string name="activity_village">Spostati, Cerbero!</string>
+    <!-- « Le village aux cerbères » (ui/village). -->
+    <string name="activity_village">Il villaggio dei cerberi</string>
     <string name="village_status">%d punti</string>
     <string name="village_hand">Pezzo da posare</string>
     <string name="village_basket">Cestino: tieni un pezzo per dopo</string>

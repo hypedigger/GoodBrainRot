@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- « Pousse-toi, Cerbère ! » (ui/village). -->
-    <string name="activity_village">Подвинься, Цербер!</string>
+    <!-- « Le village aux cerbères » (ui/village). -->
+    <string name="activity_village">Деревня церберов</string>
     <string name="village_status">Очки: %d</string>
     <string name="village_hand">Фигура, которую надо поставить</string>
     <string name="village_basket">Корзина: сохрани фигуру на потом</string>
