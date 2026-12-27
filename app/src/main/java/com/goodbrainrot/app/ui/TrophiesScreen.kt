@@ -556,7 +556,7 @@ internal fun GameRecords() {
             ) {
                 GameIcon(r.route, 26, r.icon)
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text(r.name, color = InkColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(r.name, color = InkColor, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(r.best.name, color = InkColor.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1)
                 }
                 Text("${r.best.score}", color = T_GOLD, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
