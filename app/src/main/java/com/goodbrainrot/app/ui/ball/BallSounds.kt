@@ -34,7 +34,8 @@ internal object BallSounds {
     }
     private val last = HashMap<String, Int>()
 
-    fun family(kind: Int, book: KindBook = BallKinds): String = FAMILY[book.ALL[kind].id] ?: "pearl"
+    fun family(kind: Int, book: KindBook = BallKinds): String = family(book.ALL[kind].id)
+    fun family(id: String): String = FAMILY[id] ?: "pearl"
     fun known(id: String) = id in FAMILY
     fun keys(): List<String> = FAMILY.values.distinct().flatMap { f -> if (f in SOLO) listOf(PREFIX + f) else (1..TAKES).map { "$PREFIX${f}_$it" } } + (PREFIX + "grow")
 

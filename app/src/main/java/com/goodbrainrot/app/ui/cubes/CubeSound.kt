@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 
 /** La banque de sons du jeu ([CubeMix], sfx_cu_*.ogg) à la place des sons empruntés aux autres jeux. */
-internal const val CUBE_SOUNDS_NEW = false
+internal const val CUBE_SOUNDS_NEW = true
 
 /** Les sons de Cubidou (l'ancienne banque : tous déjà dans l'appli) : chaque matière a le sien, et plus on construit haut, plus la note monte. */
 internal object CubeSound {

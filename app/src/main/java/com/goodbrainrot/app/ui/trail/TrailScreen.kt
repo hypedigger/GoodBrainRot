@@ -198,19 +198,19 @@ private fun Animals(scene: SuspectsScene, parting: Boolean, cover: (Boolean) -> 
 }
 
 /** Le jeu au menu : pas avant que ses images soient choisies. */
-internal const val TRAIL_OPEN = false
+internal const val TRAIL_OPEN = true
 /** La banque du jeu (scripts/make_trail_sounds.py). */
 internal const val TRAIL_SOUNDS = "tr_"
 
 /** Ceux que le doigt sent aussi. */
 private val FELT = setOf(Noise.CLICK, Noise.THUD, Noise.UNLOCK, Noise.PAD, Noise.DIG, Noise.BOOKS, Noise.WORD, Noise.CHEST)
 
-/** Les bruits du jeu, et quelques-uns que l'appli a déjà. La porte et le tiroir ([Noise.CREAK]) restent muets en attendant de vrais enregistrements. */
+/** Les bruits du jeu, et quelques-uns que l'appli a déjà. */
 private fun noise(n: Noise, v: Float) { fun one(name: String, k: Float, lo: Float = 0.94f) { Sfx.play("${name}_${1 + Random.nextInt(3)}", k * v, lo + 0.14f * Random.nextFloat()) }
     fun own(name: String, k: Float) { Sfx.play(TRAIL_SOUNDS + name, k * v) }
     when (n) { Noise.ROPE -> Sfx.play("gz_swish", 0.18f * v); Noise.THUD -> one("rl_wood", 0.40f, 0.62f); Noise.PAPER -> Sfx.play("gz_swish", 0.28f * v); Noise.RATTLE -> one("rl_metal", 0.22f); Noise.CLICK -> one("rl_wood", 0.26f, 1.15f)
         Noise.UNLOCK -> one("rl_metal", 0.42f); Noise.LIFT -> one("rl_wood", 0.22f); Noise.PEEP -> SoundEngine.playBubblePopRising(3); Noise.INK -> own("ink", 0.8f); Noise.ROLL -> own("yarn", 0.8f); Noise.BELL -> own("bell", 0.7f)
-        Noise.WINCH -> own("winch", 0.7f); Noise.PAD -> own("pad", 0.8f); Noise.DIG -> own("dig", 0.8f); Noise.BOOKS -> own("books", 0.8f); Noise.WORD -> own("word", 0.8f); Noise.CHEST -> own("chest", 0.9f); Noise.CREAK -> {} } }
+        Noise.WINCH -> own("winch", 0.7f); Noise.PAD -> own("pad", 0.8f); Noise.DIG -> own("dig", 0.8f); Noise.BOOKS -> own("books", 0.8f); Noise.WORD -> own("word", 0.8f); Noise.CHEST -> own("chest", 0.9f); Noise.DOOR -> own("door", 0.8f); Noise.DRAWER -> own("drawer", 0.8f) } }
 
 /** Le passeport du détective : une page, dix places numérotées, un tampon par affaire. Le dernier s'abat sous nos yeux. */
 @Composable

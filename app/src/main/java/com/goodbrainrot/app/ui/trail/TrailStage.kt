@@ -21,7 +21,7 @@ import kotlin.math.tan
 /** Ce que dit la voix ; jamais écrit à l'écran. */
 internal enum class Line { RIDDLE, CLUE, LAMP, DOOR, BOX, WOOL, CHEST, STEPS, BACK, TORN, COUNT, LIFT, FLOOR, MAP, SHELF, CODE, WORD, FOUND, HANKY, WRONG, WHY, SOLVED }
 /** Les petits bruits, muets tant qu'ils n'ont pas été écoutés. */
-internal enum class Noise { ROPE, THUD, PAPER, INK, CREAK, RATTLE, CLICK, UNLOCK, LIFT, PEEP, ROLL, BELL, WINCH, PAD, DIG, BOOKS, WORD, CHEST }
+internal enum class Noise { ROPE, THUD, PAPER, INK, DOOR, DRAWER, RATTLE, CLICK, UNLOCK, LIFT, PEEP, ROLL, BELL, WINCH, PAD, DIG, BOOKS, WORD, CHEST }
 
 /** Le prochain geste juste, en fractions d'écran : de (x, y) à (x2, y2), en [secs] secondes. */
 internal class Gesture(val x: Float, val y: Float, val x2: Float = x, val y2: Float = y, val secs: Float = 0.1f)

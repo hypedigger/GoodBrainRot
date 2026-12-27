@@ -32,7 +32,7 @@ internal class CountPlace(st: TrailStage, i: Int) : Mech<Puzzle.Count>(st, i) {
     override fun down(x: Float, y: Float): Boolean {
         if (opened) return false; var b = -1; var d = 62f; for (k in 0 until n) { val e = st.gap(x, y, x(k), y(k) + kind.mid * big, z(k)); if (e < d) { d = e; b = k } }; var c = -1; for (q in 0..2) { val e = st.gap(x, y, dx(q), dy(), dz()); if (e < d.coerceAtMost(56f) || (b < 0 && e < 62f)) { d = e; c = q; b = -1 } }
         if (b >= 0) { hit[b] = 0f; if (told[b] == 0) { count++; told[b] = count }; st.name("${told[b]}"); st.cue(Noise.PEEP, 0.7f); return false }
-        if (c < 0) return false; st.name("${z.choices[c]}"); if (c == at) { win(); st.cue(Noise.CREAK) } else { bad[c] = 0f; st.cue(Noise.RATTLE); if (misses.miss("$n") != Help.NAME) Unit }
+        if (c < 0) return false; st.name("${z.choices[c]}"); if (c == at) { win(); st.cue(Noise.DRAWER) } else { bad[c] = 0f; st.cue(Noise.RATTLE); if (misses.miss("$n") != Help.NAME) Unit }
         return false
     }
     override fun next(): Gesture? = if (opened) null else (0 until n).firstOrNull { told[it] == 0 }?.let { st.tap(x(it), y(it) + kind.mid * big, z(it)) } ?: st.tap(dx(at), dy(), dz())

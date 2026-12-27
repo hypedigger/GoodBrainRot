@@ -1387,7 +1387,7 @@ Three small models that find a face and read its expression, run on the device b
 | `landmarks.tflite` | [MediaPipe Face Landmarker, face mesh](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | `expressions.tflite` | [MediaPipe Face Landmarker, blendshapes](https://huggingface.co/litert-community/MediaPipe-FaceLandmarker) | The MediaPipe Authors (Google) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 
-## Secret trail sounds (Kenney CC0 + original synthesis)
+## Secret trail sounds (Kenney CC0, Freesound recordings, original synthesis)
 
 <!-- app: group=sounds section=brain dir=raw changes=layered -->
 
@@ -1398,6 +1398,8 @@ sections), plus original synthesis.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `sfx_tr_winch.ogg`, `sfx_tr_books.ogg`, `sfx_tr_chest.ogg`, `sfx_tr_dig.ogg` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| `sfx_tr_door.ogg` | [opening squeaky wooden door.wav](https://freesound.org/s/216881/) | CastIronCarousel | CC0 |
+| `sfx_tr_drawer.ogg` | [RBH_Household_drawer 01.wav](https://freesound.org/s/1008/) | RHumphries | CC BY 3.0 |
 | `sfx_tr_pad.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | CC0 |
 | `sfx_tr_ink.ogg`, `sfx_tr_bell.ogg`, `sfx_tr_word.ogg`, `sfx_tr_yarn.ogg` | Original synthesis (`scripts/make_trail_sounds.py`) | — | repository licence |
 
@@ -1691,6 +1693,44 @@ The recordings come from the FSD50K dataset (Fonseca et al.), which names each o
 | `sfx_rn_step*.ogg` | [PasosGrandes_Sound_FX.wav](https://freesound.org/s/389295/) | ThemaggotR | CC BY 3.0 |
 | `sfx_rn_growl*.ogg` | [BEARGrowl_03.wav](https://freesound.org/s/416859/) | tberger2168 | CC BY 3.0 |
 | `sfx_rn_step*.ogg` | [heavy impact 1.wav](https://freesound.org/s/429169/) | aropson | CC BY 3.0 |
+
+## Hungry hole sounds (Freesound recordings via FSD50K)
+
+<!-- app: group=sounds section=arcade dir=raw changes=layered -->
+
+Sound effects of the hungry hole (`res/raw/sfx_ho_*.ogg`), made by `scripts/make_hole_sounds.py`: real recordings trimmed, pitched and
+layered, with the echo of a stone well. They come from the FSD50K dataset (Fonseca et al.).
+
+| Local file | Source | Author | License |
+|---|---|---|---|
+| `sfx_ho_grow.ogg`, `sfx_ho_back.ogg` | [chimes 3sec gliss up.wav](https://freesound.org/s/44164/) | Stickinthemud | CC BY 3.0 |
+| `sfx_ho_big_*.ogg`, `sfx_ho_fall.ogg` | [Concrete block hitting the ground.flac](https://freesound.org/s/93959/) | CGEffex | CC BY 3.0 |
+| `sfx_ho_mid_*.ogg`, `sfx_ho_grow.ogg` | [Running_Slip_on_Gravel.wav](https://freesound.org/s/138343/) | Tdude9000 | CC BY 3.0 |
+| `sfx_ho_big_*.ogg`, `sfx_ho_grow.ogg`, `sfx_ho_fall.ogg` | [Heavy Impacts](https://freesound.org/s/232358/) | RICHERlandTV | CC BY 3.0 |
+| `sfx_ho_wobble_*.ogg` | [floorboards creaking](https://freesound.org/s/248258/) | stondi | CC0 |
+| `sfx_ho_big_*.ogg`, `sfx_ho_fall.ogg` | [Falling logs 01](https://freesound.org/s/258042/) | Jagadamba | CC BY 3.0 |
+| `sfx_ho_back.ogg` | [swoosh29.wav](https://freesound.org/s/269285/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_small_*.ogg` | [swoosh21.wav](https://freesound.org/s/269291/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_big_*.ogg` | [swoosh31.wav](https://freesound.org/s/269298/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_mid_*.ogg` | [swoosh34.wav](https://freesound.org/s/269303/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_small_*.ogg` | [swoosh05.wav](https://freesound.org/s/269307/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_small_*.ogg` | [swoosh16.wav](https://freesound.org/s/269316/) | kwahmah_02 | CC BY 3.0 |
+| `sfx_ho_mid_*.ogg` | [Body fall_04.wav](https://freesound.org/s/346692/) | Adam_N | CC0 |
+| `sfx_ho_back.ogg` | [Body fall_03.wav](https://freesound.org/s/346693/) | Adam_N | CC0 |
+| `sfx_ho_mid_*.ogg` | [Body fall_02.wav](https://freesound.org/s/346694/) | Adam_N | CC0 |
+| `sfx_ho_mid_*.ogg` | [Body fall_01.wav](https://freesound.org/s/346695/) | Adam_N | CC0 |
+| `sfx_ho_mid_*.ogg`, `sfx_ho_big_*.ogg` | [Clatter wood_08.wav](https://freesound.org/s/349267/) | Adam_N | CC0 |
+| `sfx_ho_small_*.ogg`, `sfx_ho_wobble_*.ogg`, `sfx_ho_back.ogg` | [Small Thuds](https://freesound.org/s/397601/) | Nightflame | CC BY 3.0 |
+| `sfx_ho_fall.ogg` | [Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre](https://freesound.org/s/402465/) | LampEight | CC0 |
+| `sfx_ho_grow.ogg` | [Footstep_Dirt.wav](https://freesound.org/s/403164/) | FallujahQc | CC BY 3.0 |
+| `sfx_ho_small_*.ogg`, `sfx_ho_back.ogg` | [hit - wooden 03.wav](https://freesound.org/s/406271/) | Anthousai | CC0 |
+| `sfx_ho_back.ogg` | [hit - wooden 02.wav](https://freesound.org/s/406272/) | Anthousai | CC0 |
+| `sfx_ho_back.ogg` | [hit - wooden 01.wav](https://freesound.org/s/406273/) | Anthousai | CC0 |
+| `sfx_ho_back.ogg` | [hit - wooden 06.wav](https://freesound.org/s/406276/) | Anthousai | CC0 |
+| `sfx_ho_small_*.ogg` | [hit - wooden 05.wav](https://freesound.org/s/406277/) | Anthousai | CC0 |
+| `sfx_ho_mid_*.ogg`, `sfx_ho_fall.ogg` | [Footsteps_Gravel_1.wav](https://freesound.org/s/422743/) | KieranKeegan | CC0 |
+| `sfx_ho_small_*.ogg` | [Footsteps_Stone_2.wav](https://freesound.org/s/422756/) | KieranKeegan | CC0 |
+| `sfx_ho_mid_*.ogg`, `sfx_ho_big_*.ogg` | [Footsteps_Gravel_4.wav](https://freesound.org/s/422758/) | KieranKeegan | CC0 |
 
 ## Boa game sounds (FSD50K, CC0)
 

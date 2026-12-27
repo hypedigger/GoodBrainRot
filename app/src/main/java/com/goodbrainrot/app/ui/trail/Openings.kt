@@ -61,7 +61,7 @@ internal class PostOpening(st: TrailStage, party: Boolean) : Opening(st, party) 
     private var open = 0f; private val tint = intArrayOf(0xB8402F, 0x3F7288, 0xD0962E)
     override fun look(tall: Boolean) = if (tall) Look(0f, 1.75f, 0f, 13f, 2.05f, 2.35f, 36f, 2.4f) else Look(0f, 1.42f, 0f, 13f, if (party) 3.8f else 3.3f, 1.85f, 34f, 2.4f)
     override fun spot() = floatArrayOf(0f, 1.6f, 0.3f); override val leave = 6.0f
-    override fun act() { st.cue(Noise.CREAK); st.cue(Noise.PAPER) }
+    override fun act() { st.cue(Noise.RATTLE); st.cue(Noise.PAPER) }
     override fun live(dt: Float) { open += ((if (done >= 0f) 1f else 0f) - open) * (1f - exp(-6f * dt)) }
     private fun box(x: Float, z: Float, k: Float, c: Int, o: Float) { st.put(Things.mailbox, x, 0f, z, k, tint = c); M4.set(m, x - 0.5f * k, 0f, z + 0.03f, k, -1.9f * o); st.on(m, Things.flap, 0f, 0f, 0f, tint = c) }
     override fun draw(s: Shot) {

@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 9.6 — 2026-12-27
+- **La piste secrète, nouveau jeu :** dix enquêtes pour l'enfant qui connaît ses lettres et ses chiffres. On suit la piste d'un lieu à l'autre, on compte, on choisit la bonne porte, on fait apparaître l'encre invisible, et la première lettre d'un prénom démasque le farceur. Chaque affaire donne un tampon sur le passeport du détective. Dans les cinq langues, sous « Découvre ».
+- **Le trou gourmand :** de vrais bruits de bois, de pierre et de gravier, avec l'écho du puits. Un petit objet tinte, un gros craque et roule jusqu'au fond, et à la fin tout ressort et retombe à sa place.
+- **Cubidou et Soleil contre Lune :** de vrais enregistrements remplacent les sons fabriqués.
+- **Anniversaire :** en anglais, en italien, en espagnol et en russe, c'est maintenant BrainRot qui parle autour du gâteau, comme en français.
+
 ## 9.5.2 — 2026-12-27
 - **Véhicules :** sept nouvelles photos, comme on les voit en France : la voiture de police, le fourgon des pompiers, le TGV, le camion Renault, l'hélicoptère de la Sécurité civile, la fusée Ariane 5 et un grand tracteur Claas.
 

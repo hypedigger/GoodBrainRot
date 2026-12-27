@@ -29,10 +29,10 @@ import java.util.Locale
 object Tts {
     /**
      * Les voix enregistrées : la voix douce de toute l'appli ; pour les acclamations de la course, l'annonceur
-     * d'arcade, ou le pasteur gospel en anglais ; pour les phrases du gâteau d'anniversaire, la voix de papa.
+     * d'arcade, ou le pasteur gospel en anglais.
      * ASK et CARD : la voix douce encore, pour une lettre, un chiffre ou une couleur dits dans une petite phrase (voir [speakIn]).
      */
-    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g"), PAPA("p"), ASK("q"), CARD("k") }
+    enum class Voice(internal val prefix: String) { SOFT("s"), ARCADE("a"), GOSPEL("g"), ASK("q"), CARD("k") }
 
     private const val CLIP_ROOT = "voice"
     private const val FALLBACK_LANG = "en"   // langue des textes quand la langue du téléphone n'est pas traduite

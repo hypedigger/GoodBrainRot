@@ -22,7 +22,7 @@ internal class DoorsPlace(st: TrailStage, i: Int) : Mech<Puzzle.Doors>(st, i) {
         if (st.gap(x, y, noteX, noteY, 0.45f) < 40f && !(won >= 0f)) { st.name(z.key); return false }
         if (won >= 0f) return false; val i = (0 until n).minByOrNull { st.gap(x, y, x(it), 0.95f, 0.05f) }!!; val p = st.onWall(x, y, 0.05f); if (abs(p[0] - x(i)) > step / 2 || p[1] !in 0f..2.2f) return false
         st.name(z.signs[i]); knock[i] = 0f
-        if (i == z.at) { win(); st.cue(Noise.CREAK) } else { peep[i] = 0f; st.cue(Noise.PEEP); misses.miss(z.signs[z.at]) }
+        if (i == z.at) { win(); st.cue(Noise.DOOR) } else { peep[i] = 0f; st.cue(Noise.PEEP); misses.miss(z.signs[z.at]) }
         return false
     }
     override fun next(): Gesture? = if (won < 0f) st.tap(x(z.at), if (post) 1.05f else 0.75f, 0.05f) else null

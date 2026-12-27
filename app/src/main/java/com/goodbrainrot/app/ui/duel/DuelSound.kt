@@ -8,7 +8,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** La banque de sons du jeu ([DuelMix], sfx_du_*.ogg) à la place des sons empruntés aux autres jeux. */
-internal const val DUEL_SOUNDS_NEW = false
+internal const val DUEL_SOUNDS_NEW = true
 
 internal object DuelSound {
     private val pool by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "duel-sound").apply { isDaemon = true } } }

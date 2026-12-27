@@ -2,7 +2,8 @@
 """
 La piste secrète — sa banque de sons (sfx_tr_*.ogg) : l'encre, la pelote, la clochette, le treuil, le nénuphar, la pelle, les
 livres, le mot qui s'anime et le coffre qui se secoue. Bruits de matière CC0 (Kenney, Impact Sounds et Interface Sounds),
-bruits déjà dans l'appli (sfx_rl_*, sfx_mb_roll_wood) et synthèse. La porte et le tiroir attendent de vrais enregistrements.
+bruits déjà dans l'appli (sfx_rl_*, sfx_mb_roll_wood) et synthèse. La porte (Freesound 216881) et le tiroir (1008) sont
+de vrais enregistrements du jeu FSD50K : passer leur dossier avec --fsd.
 
     python scripts/make_trail_sounds.py --out DOSSIER   -> écrit les .ogg dans DOSSIER (à écouter d'abord)
 
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-ap=argparse.ArgumentParser(); ap.add_argument('--out',type=Path,required=True); ap.add_argument('--kenney',type=Path,default=Path('.tmp/kenney_audio')); A=ap.parse_args()
+ap=argparse.ArgumentParser(); ap.add_argument('--out',type=Path,required=True); ap.add_argument('--kenney',type=Path,default=Path('.tmp/kenney_audio')); ap.add_argument('--fsd',type=Path); A=ap.parse_args()
 S=44100; O=A.out; O.mkdir(parents=True,exist_ok=True); K=A.kenney; RAW='app/src/main/res/raw/'; rng=np.random.default_rng(5)
 def rd(p,rate=1.0):
     if not os.path.exists(p): p=[q for q in glob.glob(str(K)+'/**/'+p,recursive=True)][0]
@@ -76,3 +77,7 @@ for _ in range(9):
     if abs(L+16)<.08: break
     y=y*10**((-16-L)/20)
 ogg('tr_chest',z)
+# la porte et le tiroir : l'ouverture seule ; le rapport ramène le grincement au niveau du loquet
+for k,n,a,b,g in (("tr_door",216881,.38,3.0,.55),("tr_drawer",1008,.0,1.45,.85)) if A.fsd else ():
+    x=hp(rd(str(A.fsd/f'{n}.wav')).astype(float),60)[int(a*S):int(b*S)]; w=int(.02*S); e=np.sqrt(np.convolve(x*x,np.hanning(2*w)/w,'same'))+1e-6; e=np.maximum(e,e.max()*.012); y=x*(e/e.max())**(g-1)
+    y*=10**(-21/20)/np.sqrt((y*y).mean()); y=np.where(abs(y)>.45,np.sign(y)*(.45+.25*np.tanh((abs(y)-.45)/.25)),y); ogg(k,fade(y,.008,.18))

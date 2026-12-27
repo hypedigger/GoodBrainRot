@@ -911,56 +911,6 @@
  },
  {
   "lang": "en",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Blow on the candles, nice and hard!",
-  "say": "Blow on the candles, nice and hard!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Happy birthday! I have a cake for you!",
-  "say": "Happy birthday! I have a cake for you!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Hooray! All the candles are out!",
-  "say": "Hooray! All the candles are out!",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Let's practice for your birthday!",
-  "say": "Let's practice for your birthday!",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "en",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Swipe your finger over the flames!",
-  "say": "Swipe your finger over the flames!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "en",
   "voice": "soft",
   "kind": "digit",
   "text": "0",
@@ -11413,6 +11363,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Blow on the candles, nice and hard!",
+  "say": "Blow on the candles, nice and hard!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Blue and yellow make green!",
   "say": "Blue and yellow make green!",
   "sources": [
@@ -12143,6 +12103,16 @@
   "lang": "en",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Happy birthday! I have a cake for you!",
+  "say": "Happy birthday! I have a cake for you!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "He breathes in slowly. The evening smells of grass and clover.",
   "say": "He breathes in slowly. The evening smells of grass and clover.",
   "sources": [
@@ -12227,6 +12197,16 @@
   "say": "His wings are still small: he flies just above the floor.",
   "sources": [
    "dino_dra_4"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Hooray! All the candles are out!",
+  "say": "Hooray! All the candles are out!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -13467,6 +13447,16 @@
   "say": "Let's play and win some coins, then we'll come back!",
   "sources": [
    "mascot_say_house_more"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Let's practice for your birthday!",
+  "say": "Let's practice for your birthday!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -14927,6 +14917,16 @@
   "say": "Sun! You spelled sun.",
   "sources": [
    "trail_say_word_sun"
+  ]
+ },
+ {
+  "lang": "en",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Swipe your finger over the flames!",
+  "say": "Swipe your finger over the flames!",
+  "sources": [
+   "mascot_say_party_finger"
   ]
  },
  {
@@ -18767,56 +18767,6 @@
   "say": "¡Esta es la letra eñe!",
   "sources": [
    "quiz_letter"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
-  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "¡Hurra! ¡Todas las velas están apagadas!",
-  "say": "¡Hurra! ¡Todas las velas están apagadas!",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "¡Pasa el dedo por las llamas!",
-  "say": "¡Pasa el dedo por las llamas!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "¡Sopla fuerte las velas!",
-  "say": "¡Sopla fuerte las velas!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "es",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "¡Vamos a ensayar tu cumpleaños!",
-  "say": "¡Vamos a ensayar tu cumpleaños!",
-  "sources": [
-   "mascot_say_party_try"
   ]
  },
  {
@@ -34184,6 +34134,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "say": "¡Feliz cumpleaños! ¡Tengo una tarta para ti!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Fsss! Te ducha de la cabeza a los pies.",
   "say": "¡Fsss! Te ducha de la cabeza a los pies.",
   "sources": [
@@ -34338,6 +34298,16 @@
   "say": "¡Hola! ¿Qué hacemos hoy?",
   "sources": [
    "mascot_say_hello3"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Hurra! ¡Todas las velas están apagadas!",
+  "say": "¡Hurra! ¡Todas las velas están apagadas!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -34944,6 +34914,16 @@
   "lang": "es",
   "voice": "soft",
   "kind": "prompt",
+  "text": "¡Pasa el dedo por las llamas!",
+  "say": "¡Pasa el dedo por las llamas!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "¡Pon cada uno en la cesta correcta!",
   "say": "¡Pon cada uno en la cesta correcta!",
   "sources": [
@@ -35098,6 +35078,16 @@
   "say": "¡Sol! Has escrito sol.",
   "sources": [
    "trail_say_word_sun"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Sopla fuerte las velas!",
+  "say": "¡Sopla fuerte las velas!",
+  "sources": [
+   "mascot_say_party_blow"
   ]
  },
  {
@@ -35328,6 +35318,16 @@
   "say": "¡Unas agujas de tejer! Y un pañuelo.",
   "sources": [
    "trail_say_found_socks"
+  ]
+ },
+ {
+  "lang": "es",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "¡Vamos a ensayar tu cumpleaños!",
+  "say": "¡Vamos a ensayar tu cumpleaños!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -62662,56 +62662,6 @@
  },
  {
   "lang": "it",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Buon compleanno! Ho una torta per te!",
-  "say": "Buon compleanno! Ho una torta per te!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Facciamo le prove per il tuo compleanno!",
-  "say": "Facciamo le prove per il tuo compleanno!",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Passa il dito sulle fiamme!",
-  "say": "Passa il dito sulle fiamme!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Soffia forte sulle candeline!",
-  "say": "Soffia forte sulle candeline!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "it",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Urrà! Tutte le candeline sono spente!",
-  "say": "Urrà! Tutte le candeline sono spente!",
-  "sources": [
-   "mascot_say_party_out"
-  ]
- },
- {
-  "lang": "it",
   "voice": "soft",
   "kind": "digit",
   "text": "0",
@@ -72914,6 +72864,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Buon compleanno! Ho una torta per te!",
+  "say": "Buon compleanno! Ho una torta per te!",
+  "sources": [
+   "mascot_say_party_day"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Buonasera! Ho un po' di sonno.",
   "say": "Buonasera! Ho un po' di sonno.",
   "sources": [
@@ -73778,6 +73738,16 @@
   "say": "Evviva! Che super cervello!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Facciamo le prove per il tuo compleanno!",
+  "say": "Facciamo le prove per il tuo compleanno!",
+  "sources": [
+   "mascot_say_party_try"
   ]
  },
  {
@@ -76824,6 +76794,16 @@
   "lang": "it",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Passa il dito sulle fiamme!",
+  "say": "Passa il dito sulle fiamme!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Passa la calamita sopra gli oggetti. Quali saltano?",
   "say": "Passa la calamita sopra gli oggetti. Quali saltano?",
   "sources": [
@@ -77628,6 +77608,16 @@
   "say": "Si tuffa a più di cinquecento metri di profondità.",
   "sources": [
    "mu_penguin_body"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Soffia forte sulle candeline!",
+  "say": "Soffia forte sulle candeline!",
+  "sources": [
+   "mascot_say_party_blow"
   ]
  },
  {
@@ -78848,6 +78838,16 @@
   "say": "Urano rotola su un fianco, come una palla.",
   "sources": [
    "space_say_uranus"
+  ]
+ },
+ {
+  "lang": "it",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Urrà! Tutte le candeline sono spente!",
+  "say": "Urrà! Tutte le candeline sono spente!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
@@ -80618,56 +80618,6 @@
   "say": "Вот буква я!",
   "sources": [
    "quiz_letter"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Подуй посильнее на свечи!",
-  "say": "Подуй посильнее на свечи!",
-  "sources": [
-   "mascot_say_party_blow"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Проведи пальцем по огонькам!",
-  "say": "Проведи пальцем по огонькам!",
-  "sources": [
-   "mascot_say_party_finger"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Репетируем твой день рождения!",
-  "say": "Репетируем твой день рождения!",
-  "sources": [
-   "mascot_say_party_try"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "С днём рождения! У меня для тебя торт!",
-  "say": "С днём рождения! У меня для тебя торт!",
-  "sources": [
-   "mascot_say_party_day"
-  ]
- },
- {
-  "lang": "ru",
-  "voice": "papa",
-  "kind": "prompt",
-  "text": "Ура! Все свечи погасли!",
-  "say": "Ура! Все свечи погасли!",
-  "sources": [
-   "mascot_say_party_out"
   ]
  },
  {
@@ -94648,6 +94598,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Подуй посильнее на свечи!",
+  "say": "Подуй посильнее на свечи!",
+  "sources": [
+   "mascot_say_party_blow"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Поиграем, заработаем монеток и вернёмся!",
   "say": "Поиграем, заработаем монеток и вернёмся!",
   "sources": [
@@ -94978,6 +94938,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Проведи пальцем по огонькам!",
+  "say": "Проведи пальцем по огонькам!",
+  "sources": [
+   "mascot_say_party_finger"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Прогулка подходит к концу. Зайчик идёт медленно, и веки у него тяжелеют.",
   "say": "Прогулка подходит к концу. Зайчик идёт медленно, и веки у него тяжелеют.",
   "sources": [
@@ -95158,6 +95128,16 @@
   "lang": "ru",
   "voice": "soft",
   "kind": "prompt",
+  "text": "Репетируем твой день рождения!",
+  "say": "Репетируем твой день рождения!",
+  "sources": [
+   "mascot_say_party_try"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
   "text": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
   "say": "Рисунок под его хвостом неповторим, как твои отпечатки пальцев.",
   "sources": [
@@ -95172,6 +95152,16 @@
   "say": "Ручей напевает свою песенку, всё тише и тише.",
   "sources": [
    "story"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "С днём рождения! У меня для тебя торт!",
+  "say": "С днём рождения! У меня для тебя торт!",
+  "sources": [
+   "mascot_say_party_day"
   ]
  },
  {
@@ -96532,6 +96522,16 @@
   "say": "Ура! Вот это голова!",
   "sources": [
    "mascot_say_three1"
+  ]
+ },
+ {
+  "lang": "ru",
+  "voice": "soft",
+  "kind": "prompt",
+  "text": "Ура! Все свечи погасли!",
+  "say": "Ура! Все свечи погасли!",
+  "sources": [
+   "mascot_say_party_out"
   ]
  },
  {
