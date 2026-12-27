@@ -21,7 +21,7 @@ vec3 lin(vec3 c) { return c * c * (0.30 + 0.70 * c); }
 """
     /** Le soleil et son ombre, le ciel, le rebond du sable. */
     private const val LIGHT = """
-uniform sampler2DShadow uShT; uniform mat4 uSh; uniform vec4 uShP; uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform sampler2D uNear; uniform vec4 uMap;
+uniform sampler2DShadow uShT; uniform mat4 uSh; uniform vec4 uShP; uniform vec3 uKey; uniform vec3 uKeyC; uniform vec3 uSkyC; uniform vec3 uGndC; uniform sampler2D uNear; uniform vec4 uMap; uniform vec3 uLampC;
 float shade(vec3 p, vec3 n) {
   vec4 s = uSh * vec4(p + n * uShP.y, 1.0); vec3 c = s.xyz * 0.5 + 0.5; vec2 e = abs(s.xy); if (max(e.x, e.y) > 0.995 || c.z > 1.0) return 1.0; float t = uShP.x; float a = 0.0;
 #ifdef SOFT
@@ -36,7 +36,7 @@ float shade(vec3 p, vec3 n) {
 float near(vec3 p) { float k = texture(uNear, (p.xz - uMap.xy) * uMap.zw).r; float d = max(0.0, (1.0 - k) * 1.5 - 0.42); return mix(1.0, smoothstep(-0.25, 0.75, d + p.y * 0.9), 0.72 * smoothstep(0.0, 0.12, k)); }
 void light(vec3 p, vec3 g, vec3 n, vec3 v, float ao, float gloss, float wrap, out vec3 dif, out vec3 spec) {
   float up = n.y * 0.5 + 0.5; dif = mix(uGndC, uSkyC, up) * ao; float kl = dot(n, uKey); float gl = dot(g, uKey); float sh = gl > -0.25 ? shade(p, g) : 0.0; float d0 = clamp((kl + wrap) / (1.0 + wrap), 0.0, 1.0);
-  vec3 key = uKeyC * d0 * sh * mix(ao, 1.0, 0.60); dif += key; vec3 h = normalize(uKey + v); float pw = mix(6.0, 90.0, gloss); spec = uKeyC * sh * step(0.0, gl) * pow(max(dot(n, h), 0.0), pw) * (0.10 + 1.6 * gloss) * ao;
+  vec3 key = uKeyC * d0 * sh * mix(ao, 1.0, 0.60); dif += key; float lm = texture(uNear, (p.xz - uMap.xy) * uMap.zw).g; dif += uLampC * lm * (0.55 + 0.45 * n.y) * mix(ao, 1.0, 0.3) * smoothstep(5.0, 1.0, p.y); vec3 h = normalize(uKey + v); float pw = mix(6.0, 90.0, gloss); spec = uKeyC * sh * step(0.0, gl) * pow(max(dot(n, h), 0.0), pw) * (0.10 + 1.6 * gloss) * ao;
 }
 """
     private fun defs(soft: Boolean, fine: Boolean) = (if (soft) "#define SOFT\n" else "") + (if (fine) "#define FINE\n" else "") + "#define ROCK ${BoaTex.ROCK}.0\n#define MOSS ${BoaTex.MOSS}.0\n#define SAND ${BoaTex.SAND}.0\n#define LEAF ${BoaTex.LEAF}.0\n#define FRUIT ${BoaTex.FRUIT}.0\n"
@@ -56,7 +56,7 @@ void main() { vec3 p = aP; float k = max(aN.w, 0.0); vec3 n = aN.xyz; float w = 
   vP = p; vN = turn(iRot, n); vUv = aUv; vC = vec4(aC.rgb * mix(vec3(1.0), iTint.rgb, aM.y), aC.a); vM = vec3(floor(aM.x * 255.0 + 0.5), aM.w, iFx.z); gl_Position = uVp * vec4(p, 1.0); }
 """
     fun solidFs(soft: Boolean, fine: Boolean, thin: Boolean) = HEAD + defs(soft, fine) + AIR + LIGHT + """
-in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; out vec4 o;
+in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vC; flat in vec3 vM; uniform sampler2DArray uTex; uniform float uSnow; out vec4 o;
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); float lay = vM.x; float gloss = vM.y; vec3 base = lin(vC.rgb); vec4 t; vec3 n = g; float ao = vC.a;
 """ + (if (thin) """
@@ -77,6 +77,8 @@ void main() {
   if (lay == ROCK) { // un peu de mousse sur les dessus, de la terre au pied
     float mo = smoothstep(0.60, 0.95, n.y * 0.55 + texture(uTex, vec3(vP.xz * 0.21, MOSS)).r * 0.75) * smoothstep(1.4, 0.2, vP.y); col = mix(col, vec3(0.070, 0.066, 0.022) * (0.5 + t.r), mo * 0.6); col *= mix(0.55, 1.0, smoothstep(0.0, 0.45, vP.y)); }
   if (lay == MOSS) { vec4 q = texture(uTex, vec3(vP.xz * 0.11 + 0.2, MOSS)); col *= mix(vec3(0.50, 0.40, 0.36), vec3(0.86, 0.90, 0.90), smoothstep(0.22, 0.55, q.r)); }
+  if (uSnow > 0.0 && lay != FRUIT && vM.z <= 0.0) { // la neige tient sur ce qui regarde le ciel, au bord irrégulier
+    float nz = texture(uTex, vec3(vP.xz * 0.31 + vP.y * 0.17, SAND)).r; float k = uSnow * smoothstep(0.42, 0.62, g.y + (nz - 0.5) * 0.55 + (lay == MOSS ? 0.25 : 0.0)); col = mix(col, vec3(0.70, 0.74, 0.80) * (0.90 + 0.20 * nz), k); ao = mix(ao, max(ao, 0.80), k); n = normalize(mix(n, g, k * 0.75)); gloss = mix(gloss, 0.05, k); }
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, gloss, lay == MOSS ? 0.30 : 0.08, dif, sp); vec3 c = col * dif + sp * 0.12 * mix(0.4, 1.0, t.r); float nv = clamp(dot(n, v), 0.0, 1.0);
   if (lay == FRUIT) { float up = smoothstep(0.02, 0.42, vP.y); c = c * mix(0.42, 1.0, up) + (base * vec3(1.0, 0.55, 0.25) * uKeyC * 0.10 * pow(1.0 - nv, 2.0) + uSkyC * pow(1.0 - nv, 3.0) * 0.20 * ao) * up; }
   c += vec3(1.0, 0.7, 0.3) * vM.z; o = leave(c, 1.0); }
@@ -88,7 +90,7 @@ void main() { vec3 p = aP; float w = uSway + iFx.y * 6.2832 + iPos.x * 0.6; if (
     // ------------------------------------------------------------------ le sable
     fun sandVs() = HEAD + "layout(location = 0) in vec2 aQ; uniform mat4 uVp; uniform vec4 uMap; out vec3 vP; void main() { vP = vec3(uMap.x + (aQ.x * 0.5 + 0.5) / uMap.z, 0.0, uMap.y + (aQ.y * 0.5 + 0.5) / uMap.w); gl_Position = uVp * vec4(vP, 1.0); }"
     fun sandFs(soft: Boolean, fine: Boolean) = HEAD + defs(soft, fine) + AIR + LIGHT + """
-in vec3 vP; uniform sampler2DArray uTex; uniform sampler2D uField; uniform sampler2D uTrail; out vec4 o;
+in vec3 vP; uniform sampler2DArray uTex; uniform sampler2D uField; uniform sampler2D uTrail; uniform vec3 uSand; uniform float uSnow; out vec4 o;
 void main() {
   vec2 p = vP.xz; vec2 uv = (p - uMap.xy) * uMap.zw; vec3 v = normalize(uEye - vP); vec4 f = texture(uField, uv); vec4 tr = texture(uTrail, uv); float a = smoothstep(0.0, 0.9, tr.a);
   mat2 ro = mat2(0.829, 0.559, -0.559, 0.829); vec4 t = texture(uTex, vec3(ro * p * 0.36, SAND)); vec4 t2 = texture(uTex, vec3(p.yx * vec2(0.083, -0.083) + 0.37, SAND)); vec2 sl = (t.ba - 0.502) * ro * 1.5 + (t2.ba - 0.502) * 0.7;
@@ -99,6 +101,7 @@ void main() {
   vec2 ts = (tr.rg - 0.5) * 2.0; grad += ts * 1.35 * a * rough; cav *= mix(1.0, 0.62 + 0.76 * tr.b, a);
   vec3 g = vec3(0.0, 1.0, 0.0); vec3 n = normalize(vec3(-grad.x + sl.x, 1.0, -grad.y + sl.y));
   float edge = smoothstep(0.0, 0.55, f.x); float ao = mix(0.55, 1.0, edge) * near(vP) * clamp(cav, 0.0, 1.0); vec3 sand = mix(vec3(0.190, 0.160, 0.128), vec3(0.258, 0.225, 0.184), clamp(t.r * 0.75 + t2.r * 0.55 - 0.16, 0.0, 1.0)); sand *= 0.48 + 0.92 * t.r; sand *= mix(vec3(0.62, 0.55, 0.46), vec3(1.0), smoothstep(-0.05, 0.42, f.x + (t.r - 0.5) * 0.4)); sand *= 0.80 + 0.40 * cav * mix(1.0, 0.9 + 0.2 * hgt, keep);
+  sand *= uSand; sand = mix(sand, vec3(0.70, 0.74, 0.80) * (0.86 + 0.16 * t.r + 0.12 * t2.r) * (0.80 + 0.22 * cav) * mix(0.86, 1.0, edge), uSnow);
   vec3 dif; vec3 sp; light(vP, g, n, v, ao, 0.05, 0.05, dif, sp); vec3 c = sand * dif + sp * 0.02 * t.r; o = leave(c, 1.0);
 }
 """
@@ -108,7 +111,7 @@ void main() {
     /** En travers : un creux ratissé de fines rides, deux bourrelets. Pente dans le jardin, hauteur, présence. */
     fun trailFs() = HEAD + "in vec4 vD; in float vX; out vec4 o; void main() { float x = vX; float r = abs(x); float s = sign(x); float in1 = smoothstep(0.62, 0.50, r); float w = x * 6.28318 * 5.0; float dh = cos(w) * 0.42 * in1; float berm = exp(-pow((r - 0.72) / 0.11, 2.0)); dh += -s * (r - 0.72) / 0.11 * berm * 0.95; float h = 0.42 + 0.16 * sin(w) * in1 - 0.18 * in1 + 0.42 * berm; float a = smoothstep(1.0, 0.86, r); vec2 sl = vD.xy * clamp(dh, -1.0, 1.0); o = vec4(sl * 0.5 + 0.5, clamp(h, 0.0, 1.0), a * vD.z); }"
     fun nearVs() = HEAD + "layout(location = 0) in vec2 aQ; layout(location = 1) in vec4 aC; uniform vec4 uMap; out vec2 vQ; flat out float vR; void main() { vQ = aQ; vR = aC.z; gl_Position = vec4(((aC.xy + aQ * (aC.w > 0.0 ? aC.w : 1.5) - uMap.xy) * uMap.zw) * 2.0 - 1.0, 0.0, 1.0); }"
-    fun nearFs() = HEAD + "in vec2 vQ; flat in float vR; out vec4 o; void main() { o = vec4(max(0.0, 1.0 - length(vQ) * 1.0) * vR, 0.0, 0.0, 1.0); }"
+    fun nearFs() = HEAD + "in vec2 vQ; flat in float vR; out vec4 o; void main() { float k = max(0.0, 1.0 - length(vQ)); o = vR < 0.0 ? vec4(0.0, k * k * (3.0 - 2.0 * k) * -vR, 0.0, 1.0) : vec4(k * vR, 0.0, 0.0, 1.0); }"
 
     // ------------------------------------------------------------------ le boa
     private const val SPINE = """
@@ -179,6 +182,8 @@ in vec2 vQ; in vec4 vK; flat in vec2 vT; uniform sampler2DArray uTex; out vec4 o
 void main() { float r = length(vQ); float a = 0.0; vec3 c = vK.rgb;
   if (vT.x < 0.5) { float n = texture(uTex, vec3(vQ * 0.13 + vT.y, 2.0)).r; float m = texture(uTex, vec3(vQ * 0.05 - vT.y, 0.0)).r; a = smoothstep(1.0, 0.15, r + (n - 0.4) * 0.75 + (m - 0.5) * 0.5); c *= 0.72 + 0.35 * dot(vQ, vec2(-0.6, 0.7)) + 0.35 * n; }   // nuage
   else if (vT.x < 1.5) { a = smoothstep(1.0, 0.75, r); vec3 n = vec3(vQ, sqrt(max(0.0, 1.0 - r * r))); c *= 0.55 + 0.6 * max(0.0, dot(n, normalize(vec3(-0.5, 0.7, 0.5)))); c += 0.35 * smoothstep(0.30, 0.10, length(vQ - vec2(-0.35, 0.40))); }   // goutte, grain
+  else if (vT.x > 3.5) { a = smoothstep(1.0, 0.35, r); }   // flocon
+  else if (vT.x > 2.5) { float k = max(0.0, 1.0 - r); a = k * k * vK.a; if (a < 0.003) discard; o = vec4(c * a, a * 0.12); return; }   // lueur
   else { float an = atan(vQ.y, vQ.x); float k = 0.62 + 0.22 * cos(an * 5.0 - 1.5708); a = smoothstep(k + 0.05, k - 0.05, r); c *= 0.75 + 0.35 * smoothstep(0.5, 0.0, r); }   // étoile
   a *= vK.a; if (a < 0.004) discard; o = vec4(c * a, a); }
 """
@@ -188,7 +193,7 @@ void main() { float r = length(vQ); float a = 0.0; vec3 c = vK.rgb;
     fun downFs() = HEAD + "in vec2 vUv; uniform sampler2D uT; uniform vec2 uPx; uniform float uCut; out vec4 o; void main() { vec3 a = texture(uT, vUv + uPx * vec2(-1.0, -1.0)).rgb + texture(uT, vUv + uPx * vec2(1.0, -1.0)).rgb + texture(uT, vUv + uPx * vec2(-1.0, 1.0)).rgb + texture(uT, vUv + uPx * vec2(1.0, 1.0)).rgb; a *= 0.25; float l = max(a.r, max(a.g, a.b)); o = vec4(a * smoothstep(uCut, 1.0, l), 1.0); }"
     fun blurFs() = HEAD + "in vec2 vUv; uniform sampler2D uT; uniform vec2 uD; out vec4 o; void main() { vec3 c = vec3(0.0); float w = 0.0; for (int i = -5; i <= 5; i++) { float k = exp(-float(i * i) / 11.0); c += texture(uT, vUv + uD * float(i)).rgb * k; w += k; } o = vec4(c / w, 1.0); }"
     fun finalFs(aa: Boolean) = HEAD + (if (aa) "#define AA\n" else "") + """
-in vec2 vUv; uniform sampler2D uT; uniform sampler2D uG; uniform vec2 uPx; uniform vec4 uFade; uniform float uAsp; uniform float uTime; out vec4 o;
+in vec2 vUv; uniform sampler2D uT; uniform sampler2D uG; uniform vec2 uPx; uniform vec4 uFade; uniform vec3 uHi; uniform float uAsp; uniform float uTime; out vec4 o;
 void main() { vec3 c = texture(uT, vUv).rgb;
 #ifdef AA
   { vec3 l = vec3(0.3, 0.6, 0.1); float a = dot(texture(uT, vUv + uPx * vec2(-1.0, -1.0)).rgb, l); float b = dot(texture(uT, vUv + uPx * vec2(1.0, -1.0)).rgb, l); float d = dot(texture(uT, vUv + uPx * vec2(-1.0, 1.0)).rgb, l); float e = dot(texture(uT, vUv + uPx * vec2(1.0, 1.0)).rgb, l); float m = dot(c, l); float lo = min(m, min(min(a, b), min(d, e))); float hi = max(m, max(max(a, b), max(d, e)));
@@ -196,7 +201,7 @@ void main() { vec3 c = texture(uT, vUv).rgb;
 #endif
   vec3 g = texture(uG, vUv).rgb; c += g * 0.22 * (1.0 - c * 0.7); vec2 q = (vUv - 0.5) * vec2(min(1.0, uAsp), min(1.0, 1.0 / uAsp)); c *= 1.0 - 0.95 * dot(q, q);
   // étalonnage : lumières de miel, ombres à peine froides
-  float l = dot(c, vec3(0.3, 0.6, 0.1)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.42); c += vec3(-0.004, 0.000, 0.010) * (1.0 - smoothstep(0.0, 0.40, l)); c *= mix(vec3(1.0), vec3(1.04, 1.0, 0.93), smoothstep(0.25, 0.9, l)); c = mix(vec3(l), c, 1.05);
+  float l = dot(c, vec3(0.3, 0.6, 0.1)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.42); c += vec3(-0.004, 0.000, 0.010) * (1.0 - smoothstep(0.0, 0.40, l)); c *= mix(vec3(1.0), uHi, smoothstep(0.25, 0.9, l)); c = mix(vec3(l), c, 1.05);
   c = mix(c, uFade.rgb, uFade.a); float n = hash(gl_FragCoord.xy + floor(uTime * 24.0) * 5.588); o = vec4(c + (n - 0.5) * 0.014, 1.0); }
 """.replace("hash(gl_FragCoord.xy + floor(uTime * 24.0) * 5.588)", "fract(52.9829189 * fract(dot(gl_FragCoord.xy + floor(uTime * 24.0) * 5.588, vec2(0.06711056, 0.00583715))))")
 

@@ -19,7 +19,7 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 - 🐉 **Dragon Flight** — fly on a dragon's back through eight lands, from a valley of giant bridges to a night of floating islands: hold a finger to beat the wings, slide to turn, light the beacons, set festival kites ablaze in a row, free a baby dragon; the course changes on every flight, there is no way to lose, and stars unlock four more dragons
 - 🧹 **Broom Flight** — a young wizard glides through ruins, woods and castles with three hearts (none for the youngest, whose flight always reaches its end): hold a finger to climb, lift it to come down, and reach the magnet, giant or turbo arch
 - 🦖 **Dino on My Heels** — BrainRot runs through a lantern-lit mine with a dinosaur behind: slide a finger to change lane, jump or duck, collect nuggets and powers, ride the dinosaur; the worst that can happen is a big lick
-- 🐍 **Greedy Boa** — steer a scaly snake through a sand garden; it grows with every fruit
+- 🐍 **Greedy Boa** — steer a scaly snake that grows with every fruit, through four gardens linked by gates: raked sand, bamboo, cherry blossom by moonlight and snow
 - 🐕 **Cerberus Village** — put three alike together to make something better and grow a village while three-headed dogs take up the free spots, in one of three settings
 - 🍪 **The Word Gobbler** — feed BrainRot words written with biscuit letters, in five languages
 - 🖍️ **The drawing that comes to life** — the child's own drawing is cut out, peels off its sheet, walks, jumps and races between the crayons

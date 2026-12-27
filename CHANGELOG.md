@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.5 — 2026-12-27
+- **Boa glouton :** trois nouveaux jardins à traverser. Après quelques fruits, un portail s'ouvre dans le mur : le boa le passe et reparaît dans le jardin suivant, avec sa longueur et ses points. Après le jardin de sable viennent la bambouseraie au petit matin, le cerisier en fleur sous la lune, puis le jardin sous la neige.
+
 ## 9.4.2 — 2026-12-27
 - **La maison de BrainRot :** de nouveaux sons. Un souffle d'air doux quand on change de pièce, un petit coup de bois quand on touche un mur, un meuble à gagner ou une couleur, et un vrai bruit pour les objets : le réfrigérateur s'ouvre, la marmite mijote, la plante frémit, la fusée décolle, le carillon tinte.
 - **Dino aux trousses :** le dinosaure a sa voix. Il rugit, gronde, souffle, on entend ses pas et son grand coup de langue, et le bois éclate pour de bon.

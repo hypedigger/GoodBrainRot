@@ -40,25 +40,34 @@ internal class BoaRider(val m: Mascot) {
 }
 
 /** Le metteur en scène : de la partie ([sim]) à l'image ([shot]) — le corps, la tête, la caméra, les traces, les éclats. */
-internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
-    val shot = BoaShot(); val hero = BoaRider(Mascot()); var time = 0f; private val g get() = sim.garden
+internal class BoaStage(var sim: BoaSim, scene: BoaScene) {
+    val shot = BoaShot()
+    var scene = scene; set(v) { field = v; shot.wear(v.place) }
+    init { shot.wear(scene.place) }
+    /** Le portail : 0 fermé, 1 ouvert ; [lure] : ce qui montre le chemin quand il vient de s'ouvrir. */
+    private var gate = 0f; private var lure = 0f
+    val hero = BoaRider(Mascot()); var time = 0f; private val g get() = sim.garden
     private class Bit(val kind: Int, var x: Float, var y: Float, var z: Float, var vx: Float, var vy: Float, var vz: Float, val life: Float, val size: Float, val rgb: Int, val seed: Float) { var age = 0f }
     private class Leaf(val i: Int) { var x = 0f; var y = -1f; var z = 0f; var rest = 0f; var turn = 0f }
     private val bits = ArrayList<Bit>(); private val leaves = List(9) { Leaf(it) }; private val dice = java.util.Random(5)
     private var cx = 0f; private var cz = 0f; private var wide = 1f; private var cut = true; private var lead = 0f; private var leadZ = 0f; private var shake = 0f; private var jawUp = 0f; private var jawLow = 0f; private var chew = 0f; private var blink = 0f; private var nextBlink = 2f; private var gx = 0f; private var gy = 0f; private var yaw = 0f; private var seat = SEAT; private var tongue = 0f; private var nextTongue = 1.2f; private var clock = 0f; private var endX = 0f; private var endZ = 0f
     private var mark = -1f; private var tailMark = -1f; private val lastA = FloatArray(6); private val lastB = FloatArray(6); private val o4 = FloatArray(4)
 
-    fun reset() { cut = true; bits.clear(); mark = -1f; tailMark = -1f; clock = 0f; for (l in leaves) l.y = -1f }
+    fun reset() { cut = true; gate = if (sim.coming) 1f else 0f; lure = 0f; bits.clear(); mark = -1f; tailMark = -1f; clock = 0f; for (l in leaves) l.y = -1f }
     private fun r() = dice.nextFloat() * 2f - 1f
     private fun bit(k: Int, x: Float, y: Float, z: Float, v: Float, up: Float, life: Float, size: Float, rgb: Int) { if (bits.size < 260) bits.add(Bit(k, x, y, z, r() * v, up * (0.5f + 0.5f * dice.nextFloat()), r() * v, life * (0.7f + 0.6f * dice.nextFloat()), size * (0.7f + 0.6f * dice.nextFloat()), rgb, dice.nextFloat())) }
 
     fun show(e: BoaSim.Ev, x: Float, z: Float) { when (e) {
-        BoaSim.Ev.BITE -> { chew = 1f; hero.cheer(); repeat(14) { bit(BoaShot.DROP, x, 0.45f, z, 2.6f, 4.2f, 0.65f, 0.055f, if (it % 3 == 0) 0xF6A04A else 0xE67A20) }; repeat(4) { bit(BoaShot.PUFF, x, 0.1f, z, 0.9f, 0.5f, 0.8f, 0.38f, 0xB9A488) } }
+        BoaSim.Ev.BITE -> { chew = 1f; hero.cheer(); repeat(14) { bit(BoaShot.DROP, x, 0.45f, z, 2.6f, 4.2f, 0.65f, 0.055f, if (it % 3 == 0) 0xF6A04A else 0xE67A20) }; repeat(4) { bit(BoaShot.PUFF, x, 0.1f, z, 0.9f, 0.5f, 0.8f, 0.38f, puff) } }
         BoaSim.Ev.FART -> { repeat(11) { bit(BoaShot.PUFF, x, 0.25f, z, 1.1f, 1.0f, 1.25f, 0.42f, if (it % 2 == 0) 0xB9B06A else 0x9FA45A) }; repeat(8) { bit(BoaShot.DROP, x, 0.1f, z, 2.0f, 2.4f, 0.5f, 0.030f, 0xB59F80) } }
-        BoaSim.Ev.BONK -> { shake = 1f; repeat(7) { bit(BoaShot.PUFF, x, 0.3f, z, 1.6f, 0.8f, 0.8f, 0.45f, 0xB9A488) }; repeat(10) { bit(BoaShot.DROP, x, 0.2f, z, 2.6f, 3.2f, 0.6f, 0.035f, 0x8F7F68) } }
-        BoaSim.Ev.KNOT -> { shake = 1.4f; repeat(12) { bit(BoaShot.PUFF, x, 0.3f, z, 2.0f, 1.0f, 1.0f, 0.55f, 0xB9A488) } }
-        BoaSim.Ev.HOP -> repeat(6) { bit(BoaShot.PUFF, x, 0.1f, z, 1.4f, 0.5f, 0.7f, 0.36f, 0xB9A488) }
+        BoaSim.Ev.BONK -> { shake = 1f; repeat(7) { bit(BoaShot.PUFF, x, 0.3f, z, 1.6f, 0.8f, 0.8f, 0.45f, puff) }; repeat(10) { bit(BoaShot.DROP, x, 0.2f, z, 2.6f, 3.2f, 0.6f, 0.035f, if (scene.place.snow > 0f) 0xD8E0EA else 0x8F7F68) } }
+        BoaSim.Ev.KNOT -> { shake = 1.4f; repeat(12) { bit(BoaShot.PUFF, x, 0.3f, z, 2.0f, 1.0f, 1.0f, 0.55f, puff) } }
+        BoaSim.Ev.HOP -> repeat(6) { bit(BoaShot.PUFF, x, 0.1f, z, 1.4f, 0.5f, 0.7f, 0.36f, puff) }
+        BoaSim.Ev.GATE -> repeat(16) { bit(BoaShot.PUFF, x + r() * 1.1f, 0.2f, z + 0.3f, 1.2f, 0.7f, 1.1f, 0.42f, puff) }
+        BoaSim.Ev.LEAVE -> hero.cheer()
         else -> {} } }
+    /** La poussière que soulève le boa : du sable, ou de la neige. */
+    private val puff get() = if (scene.place.snow > 0f) 0xE4EAF2 else 0xB9A488
 
     fun step(dt: Float) {
         time += dt; clock += dt; val s = sim; hero.update(dt, time, s.spin, s.dizzy > 0f || s.over, s.air, step01(-0.2f, 0.7f, sn(s.head + yaw))); shake = max(0f, shake - dt * 3f)
@@ -71,7 +80,8 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
         // le regard : le fruit le plus proche, sinon là où va la route
         val co = cs(s.head); val si = sn(s.head); var tx = 0.55f * (s.spin / 3f).coerceIn(-1f, 1f); var ty = 0.30f; var near = 6.5f; for (f in s.fruits) if (f.gulp < 0f) { val dx = f.x - s.x; val dz = f.z - s.z; val d = hypot(dx, dz); val fr = dx * co + dz * si; if (d < near && fr > -0.3f * d) { near = d; tx = (-dx * si + dz * co) / d * 0.9f; ty = lerp(-0.05f, 0.35f, step01(1f, 6f, d)) } }
         if (s.dizzy > 0f) { tx = 0.6f * cs(time * 13f); ty = 0.3f + 0.5f * sn(time * 13f) }; gx = go(gx, tx, 11f); gy = go(gy, ty, 11f)
-        for (l in leaves) drift(l, dt)
+        if (scene.place.fall != null) for (l in leaves) drift(l, dt)
+        val to = if (s.open || s.coming) 1f else 0f; gate += (to - gate) * (1f - exp(-dt * (if (to > gate) 2.6f else 3.5f))); lure += ((if (s.open && s.leaving < 0f && !s.over) 1f else 0f) - lure) * (1f - exp(-dt * 4f))
     }
     private fun drift(l: Leaf, dt: Float) {
         if (l.y < -0.5f) { l.x = cx + r() * 10f; l.z = cz + r() * 7f; l.y = if (cut) 6f * dice.nextFloat() else 6f + 3f * dice.nextFloat(); l.rest = 0f; l.turn = r() * 3f }
@@ -86,7 +96,7 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
         if (s.over && s.knot > 0.6f) { var a = 99f; var b = -99f; var c = 99f; var e = -99f; var q = 0f; while (q < s.len) { val x = s.path.x(s.path.far - q); val z = s.path.z(s.path.far - q); a = min(a, x); b = max(b, x); c = min(c, z); e = max(e, z); q += 0.5f }; endX = (a + b) / 2f; endZ = (c + e) / 2f; val fit = max((b - a + 3f) / (2f * d0 * t * asp), (e - c + 4f) * 0.84f / (2f * d0 * t)); wide += (fit.coerceIn(wide, 2.1f) - wide) * (1f - exp(-dt * 1.4f)) }; val d = d0 * wide; val pitch = (if (tall) 60f else 56f) * PIF / 180f
         val hw = d * t * asp; val hz = d * t / sn(pitch); val lx = cs(s.head) * 1.5f; val lz = sn(s.head) * 1.5f; val k = if (cut) 1f else 1f - exp(-dt * 1.6f); lead += (lx - lead) * k; leadZ += (lz - leadZ) * k
         fun hold(v: Float, a: Float, b: Float, h: Float): Float { val m = h - 1.5f; return if (b - a <= 2f * m) (a + b) / 2f else v.coerceIn(a + m, b - m) }
-        val show = s.over && s.knot > 0.6f; val tx = hold(if (show) endX else s.x + lead, g.x0, g.x1, hw); val tz = hold(if (show) endZ else s.z + leadZ, g.z0, g.z1, hz); val q = if (cut) 1f else 1f - exp(-dt * (if (show) 1.6f else 3.6f)); cx += (tx - cx) * q; cz += (tz - cz) * q; val f = shot; val sx = shake * shake * 0.10f * sn(time * 47f); val sz = shake * shake * 0.10f * cs(time * 39f)
+        val show = s.over && s.knot > 0.6f; val tx = hold(if (show) endX else s.x + lead, g.x0, g.x1, hw); val by = if (s.open || s.coming) 1.5f * step01(9f, 4f, hypot(s.x - g.gate, s.z - g.z0)) else 0f; val tz = hold(if (show) endZ else s.z + leadZ, g.z0 - by, g.z1, hz); val q = if (cut) 1f else 1f - exp(-dt * (if (show) 1.6f else 3.6f)); cx += (tx - cx) * q; cz += (tz - cz) * q; val f = shot; val sx = shake * shake * 0.10f * sn(time * 47f); val sz = shake * shake * 0.10f * cs(time * 39f)
         f.fov = fov; f.look[0] = cx + sx; f.look[1] = 0.2f; f.look[2] = cz + sz; f.eye[0] = cx + sx; f.eye[1] = 0.2f + d * sn(pitch); f.eye[2] = cz + d * cs(pitch) + sz; val far = hypot(hw * 1.12f, hz * 1.12f); f.shR = min(far + 0.8f, 20f); f.shAt[0] = cx; f.shAt[2] = cz - 0.3f; cut = false
     }
 
@@ -99,7 +109,7 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
     fun fill(dt: Float, asp: Float) {
         val f = shot; val s = sim; f.clear(); f.time = time; frame(dt, asp); val p = f.path; val row = BoaShaders.RINGS * 4; val up = 0.34f * step01(0f, 0.35f, s.knot) + 0.10f * s.hungry + 0.02f + 0.02f * sn(time * 2.2f)
         // ---- le corps
-        val s0 = BoaHead.BACK - 0.04f; val n = min(BoaShaders.RINGS, ((s.len - s0) / 0.115f).toInt() + 2); val ds = (s.len - s0) / (n - 1); f.rings = n; var u = s0 / BoaHead.R; var pr = 0f; val breath = { q: Float -> 1f + 0.012f * sn(time * 2.2f - q * 0.5f) }
+        val s0 = BoaHead.BACK - 0.04f; val long = s.shown; val n = min(BoaShaders.RINGS, ((long - s0) / 0.115f).toInt() + 2); val ds = (long - s0) / (n - 1); f.rings = n; var u = s0 / BoaHead.R; var pr = 0f; val breath = { q: Float -> 1f + 0.012f * sn(time * 2.2f - q * 0.5f) }
         for (i in 0 until n) { val q = s0 + i * ds; val pitch = at(q, up); val o = i * 4; val base = s.radius(q); val sw = s.swell(q); val r = base * breath(q) + sw; if (i > 0) u += ds * 2f / (base + pr); pr = base; val e = 0.05f; val dr = (s.radius(q - e) + s.swell(q - e) - s.radius(min(s.len, q + e)) - s.swell(q + e)) / (2f * e)
             p[o] = o4[0]; p[o + 1] = o4[1]; p[o + 2] = o4[2]; p[o + 3] = r; p[row + o] = o4[3]; p[row + o + 1] = pitch; p[row + o + 2] = u; p[row + o + 3] = dr.coerceIn(-1.5f, 1.5f) }
         // ---- le cou et la tête
@@ -112,13 +122,29 @@ internal class BoaStage(var sim: BoaSim, private val scene: BoaScene) {
         // ---- les fruits
         for ((i, q) in s.fruits.withIndex()) { var x = q.x; var z = q.z; var y = -0.025f; val b = min(1f, q.age * 3.2f); var k = q.size * step01(0f, 1f, b); val st = 1f + 0.16f * exp(-q.age * 5f) * sn(q.age * 17f);   // il pousse sur place, assis dans le sable
              if (q.gulp >= 0f) { val t = min(1f, q.gulp * 1.25f); x = lerp(x, hx + cs(hy) * 0.30f, t); z = lerp(z, hz + sn(hy) * 0.30f, t); y = lerp(-0.025f, hh - 0.22f, t); k *= 1f - 0.45f * t; if (q.gulp > 0.8f) continue }; val tl = 0.03f * sn(time * 1.6f + i * 2.1f); f.put(BoaProps.kaki, x, y, z, k, sn(tl) * cs(q.turn / 2f), sn(q.turn / 2f), -sn(tl) * sn(q.turn / 2f), cs(q.turn / 2f), 0xFFFFFF, st) }
-        for (l in leaves) if (l.y > -0.5f) { val a = l.turn; val t = if (l.y > 0.05f) 0.5f * sn(time * 1.7f + l.i) else 0.05f; val c = cs(t / 2f); val d = sn(t / 2f); val k = if (l.y <= 0.05f) step01(6f, 5f, l.rest) else 1f; f.put(BoaProps.leaf, l.x, l.y, l.z, 0.36f * k, d * cs(a / 2f), c * sn(a / 2f), -d * sn(a / 2f), c * cs(a / 2f), BoaScene.REDS[l.i % BoaScene.REDS.size], 1f, l.i * 0.13f) }
+        scene.place.fall?.let { kind -> val tints = scene.place.tints; val big = if (kind === BoaProps.petal) 0.22f else if (kind === BoaProps.blade) 0.46f else 0.36f; for (l in leaves) if (l.y > -0.5f) { val a = l.turn; val t = if (l.y > 0.05f) 0.5f * sn(time * 1.7f + l.i) else 0.05f; val c = cs(t / 2f); val d = sn(t / 2f); val k = if (l.y <= 0.05f) step01(6f, 5f, l.rest) else 1f; f.put(kind, l.x, l.y, l.z, big * k, d * cs(a / 2f), c * sn(a / 2f), -d * sn(a / 2f), c * cs(a / 2f), tints[l.i % tints.size], 1f, l.i * 0.13f) } }
+        for (l in scene.lamps) f.lamp(l[0], l[1], l[2], l[3] * (0.94f + 0.06f * sn(time * 7f + l[0]) * sn(time * 4.3f + l[1]))); doorway(); air()
         rider(hy); marks()
         // ---- ronds pour l'ombre proche : (x, z, force, largeur ; 0 : celle du corps)
         for (q in s.fruits) if (q.gulp < 0f && f.nn < BoaShot.NEAR) { val o = f.nn++ * 4; val k = q.size * step01(0f, 1f, min(1f, q.age * 3.2f)); f.near[o] = q.x; f.near[o + 1] = q.z; f.near[o + 2] = 1.5f * k; f.near[o + 3] = 1.05f * max(0.1f, k) }
-        var q = -0.5f; while (q < s.len && f.nn < BoaShot.NEAR) { val o = f.nn++ * 4; val b = max(0f, q); val far = s.path.far - b; f.near[o] = s.path.x(far) + (if (q < 0f) cs(s.head) * -q else 0f); f.near[o + 1] = s.path.z(far) + (if (q < 0f) sn(s.head) * -q else 0f); f.near[o + 2] = (s.radius(b) / BoaSim.THICK) * (1f - min(1f, s.lift(far) * 0.75f)); f.near[o + 3] = 0f; q += 0.34f }
+        var q = -0.5f; while (q < long && f.nn < BoaShot.NEAR) { val o = f.nn++ * 4; val b = max(0f, q); val far = s.path.far - b; f.near[o] = s.path.x(far) + (if (q < 0f) cs(s.head) * -q else 0f); f.near[o + 1] = s.path.z(far) + (if (q < 0f) sn(s.head) * -q else 0f); f.near[o + 2] = (s.radius(b) / BoaSim.THICK) * (1f - min(1f, s.lift(far) * 0.75f)); f.near[o + 3] = 0f; q += 0.34f }
         for (b in bits) { val t = b.age / b.life; if (b.kind == BoaShot.PUFF) f.spark(b.kind, b.x, b.y, b.z, b.size * (0.55f + 1.5f * sqrt(t)), b.rgb, 0.60f * (1f - t) * (1f - t), b.seed * 6f, 1f, b.seed) else f.spark(b.kind, b.x, b.y, b.z, b.size, b.rgb, min(1f, (1f - t) * 3f)) }
         if (s.dizzy > 0f || s.over) for (i in 0..4) { val a = time * 5f + i * 1.2566f; f.spark(BoaShot.STAR, hx + cs(a) * 0.72f, hh + 0.85f, hz + sn(a) * 0.72f, 0.15f, 0xFFC93C, 1f, a) }
+    }
+
+    /** Le portail : ses deux vantaux, ses lanternes qui s'allument, et des lueurs qui y mènent quand il est ouvert. */
+    private fun doorway() {
+        val f = shot; val x = g.gate; val z = g.z0 - 0.25f; val a = 1.72f * gate * gate * (3f - 2f * gate)
+        f.put(BoaProps.door, x - 0.93f, 0f, z, 1f, 0f, sn(a / 2f), 0f, cs(a / 2f)); val b = PIF - a; f.put(BoaProps.door, x + 0.93f, 0f, z, 1f, 0f, sn(b / 2f), 0f, cs(b / 2f))
+        val lit = max(gate, if (scene.place.lit) 0.8f else 0f) * (0.95f + 0.05f * sn(time * 6f)); for (s in intArrayOf(-1, 1)) { val w = 0.05f * sn(time * 1.3f + s); f.put(BoaProps.paper, x + s * 1.38f, 2.50f, z + 0.72f, 1.05f, 0f, 0f, sn(w / 2f), cs(w / 2f), glow = 0.40f * lit); f.spark(BoaShot.HALO, x + s * 1.38f, 2.02f, z + 0.76f, 1.15f, 0xFF9A48, 0.42f * lit) }
+        f.lamp(x, z + 1.0f, 4.6f, 0.95f * lit); for (q in scene.flames) { f.put(BoaProps.flame, q[0], q[1], q[2], 1f, 0f, sn(q[3] / 2f), 0f, cs(q[3] / 2f), glow = 1.25f); f.spark(BoaShot.HALO, q[0], q[1], q[2], 1.5f, 0xFF9C46, 0.40f) }
+        if (lure > 0.01f) { val s = sim; val dx = x - s.x; val dz = g.z0 + 0.4f - s.z; val l = hypot(dx, dz); val n = min(16, (l / 0.62f).toInt()); for (i in 2 until n) { val t = i * 0.62f / l; val k = 0.35f + 0.65f * step01(0.1f, 1f, sn(time * 5.5f - i * 0.62f)); f.spark(BoaShot.HALO, s.x + dx * t, 0.16f, s.z + dz * t, 0.30f + 0.10f * k, 0xFFC860, 0.95f * k * lure * step01(0f, 0.12f, t)) } }
+    }
+    /** Ce qui flotte dans l'air : flocons, lucioles. */
+    private fun air() {
+        val f = shot; val p = scene.place; fun wrap(v: Float, m: Float): Float { val a = v % m; return if (a < 0f) a + m else a }
+        for (i in 0 until p.flakes) { val y = wrap(9f * rnd(i, 81) - time * (0.85f + 0.5f * rnd(i, 82)), 8f); val w = 15f; val d = 13f; val x = cx - w / 2f + wrap(w * rnd(i, 83) + time * 0.35f + 0.35f * sn(time * 0.9f + i) - cx, w); val z = cz - d / 2f + wrap(d * rnd(i, 84) + 0.3f * cs(time * 0.7f + i * 2f) - cz, d); f.spark(BoaShot.FLAKE, x, y, z, 0.035f + 0.035f * rnd(i, 85), 0xF8FBFF, 0.95f * step01(0f, 0.5f, y) * step01(8f, 6.5f, y)) }
+        for (i in 0 until p.flies) { val a = time * (0.16f + 0.10f * rnd(i, 91)) + 6.28f * rnd(i, 92); val x = lerp(g.x0 + 2f, g.x1 - 2f, rnd(i, 93)) + 1.6f * sn(a) + 0.4f * sn(a * 3.7f); val z = lerp(g.z0 + 2f, g.z1 - 2f, rnd(i, 94)) + 1.3f * cs(a * 1.2f) + 0.4f * cs(a * 3.1f); val k = step01(-0.2f, 0.9f, sn(time * (0.9f + 0.5f * rnd(i, 95)) + i * 2.1f)); f.spark(BoaShot.HALO, x, 0.9f + 0.5f * sn(a * 2.3f), z, 0.34f, 0xC8F060, 0.95f * k); f.spark(BoaShot.HALO, x, 0.9f + 0.5f * sn(a * 2.3f), z, 0.09f, 0xFFFFD0, 1.0f * k) }
     }
 
     /** La mascotte sur l'encolure, tournée un peu vers l'enfant. */

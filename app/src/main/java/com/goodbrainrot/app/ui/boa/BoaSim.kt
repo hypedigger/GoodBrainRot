@@ -12,10 +12,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Trois allures, d'après l'âge. [curve] : rayon du virage le plus serré. [ends] : se mordre finit la partie. */
-internal class BoaMode(val speed: Float, val rise: Float, val most: Float, val curve: Float, val guard: Float, val ends: Boolean, val chain: Float) {
+/** Trois allures, d'après l'âge. [feast] : fruits à manger pour que le portail s'ouvre. [curve] : rayon du virage le plus serré. [ends] : se mordre finit la partie. */
+internal class BoaMode(val speed: Float, val rise: Float, val most: Float, val curve: Float, val guard: Float, val ends: Boolean, val chain: Float, val feast: Int) {
     companion object {
-        val BABY = BoaMode(3.1f, 0.010f, 3.8f, 1.15f, 1f, false, 9f); val CHILD = BoaMode(4.0f, 0.020f, 5.6f, 1.20f, 0.65f, true, 6.5f); val EXPERT = BoaMode(5.0f, 0.030f, 7.2f, 1.25f, 0.25f, true, 5f)
+        val BABY = BoaMode(3.1f, 0.010f, 3.8f, 1.15f, 1f, false, 9f, 6); val CHILD = BoaMode(4.0f, 0.020f, 5.6f, 1.20f, 0.65f, true, 6.5f, 8); val EXPERT = BoaMode(5.0f, 0.030f, 7.2f, 1.25f, 0.25f, true, 5f, 10)
         val ALL = listOf(BABY, CHILD, EXPERT)
     }
 }
@@ -29,8 +29,8 @@ internal class Bump(var s: Float, val size: Float) { var age = 0f }
  * La partie. Le doigt donne une direction ; la tête y va par de grandes courbes ; le corps suit exactement son chemin. Du calcul pur,
  * à pas fixe : ni image ni son, tout passe par [heard].
  */
-internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
-    enum class Ev { BITE, GULP, FART, BONK, HOP, KNOT, CHAIN_LOST, NEW_FRUIT, TONGUE }
+internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int, from: BoaSim? = null) {
+    enum class Ev { BITE, GULP, FART, BONK, HOP, KNOT, CHAIN_LOST, NEW_FRUIT, TONGUE, GATE, LEAVE, LEFT }
     private val rnd = java.util.Random(seed.toLong())
     val path = BoaPath(); var x = 0f; var z = 0f
     /** Cap (0 : vers la droite, un quart de tour : vers l'enfant), et vitesse de virage. */
@@ -48,9 +48,30 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
     /** Envie de mordre : de 0 à 1 quand un fruit est juste devant. */
     var hungry = 0f; private set
     var heard: (Ev, Float, Float) -> Unit = { _, _, _ -> }
+    /** Le portail : ouvert ou non, fruits mangés ici, et depuis quand le boa le franchit (-1 : il joue encore). [gone] : il est passé, [PASS] points de plus. */
+    var open = false; private set
+    var here = 0; private set
+    var leaving = -1f; private set
+    val gone get() = leaving >= 0f && z < garden.z0 - OUT
+    /** Il sort encore du portail par lequel il est arrivé : la queue n'est pas passée. */
+    val coming get() = born && path.far - len < enter
+    /** Longueur du corps qu'on voit : à l'arrivée, le reste est encore derrière le mur. */
+    val shown get() = if (born) min(len, path.far - enter + 1.3f) else len
+    private val born = from != null; private var enter = 0f
     private val arcs = ArrayList<FloatArray>(); private var calm = 0f; private var wave = 0f; private var asleep = 1.2f; private var away = 0f; private val wn = FloatArray(2)
 
-    init { x = -1.5f; z = 1.2f; head = 0.15f; aim = head; want = START; len = START; path.lay(x, z, cs(head), sn(head), START) { s -> 1.15f * sn(s * 0.62f) * step01(0.6f, 3.2f, s) }; repeat(FRUITS) { plant() } }
+    init {
+        if (from == null) { x = -1.5f; z = 1.2f; head = 0.15f; aim = head; want = START; len = START; path.lay(x, z, cs(head), sn(head), START) { s -> 1.15f * sn(s * 0.62f) * step01(0.6f, 3.2f, s) } }
+        else { // il arrive par le portail, tout droit, avec sa longueur, ses points et sa série
+            x = garden.gate; z = garden.z0 + 1.0f; head = PIF / 2f; aim = head; want = from.want; len = from.len; speed = mode.speed; score = from.score; eaten = from.eaten; mult = from.mult; chain = max(from.chain, 2.5f); asleep = 0.55f; for (b in from.bumps) bumps.add(Bump(b.s, b.size).also { it.age = b.age })
+            path.lay(x, z, cs(head), sn(head), len); enter = path.far - 1.6f }
+        repeat(FRUITS) { plant() }
+    }
+
+    /** Pour les essais et les photos : placer la tête, allonger le corps, ouvrir le portail. */
+    fun drop(px: Float, pz: Float, h: Float) { x = px; z = pz; head = h; aim = h; path.lay(x, z, cs(h), sn(h), len) }
+    fun grow(l: Float) { len = l; want = l }
+    fun unlock() { here = mode.feast; if (!open) { open = true; heard(Ev.GATE, garden.gate, garden.z0) } }
 
     /** Rayon du corps à [s] de la tête, sans les bosses. */
     fun radius(s: Float): Float { val t = (len - s).coerceAtLeast(0f); return THICK * (0.90f + 0.10f * step01(1.2f, 3.6f, s)) * tail(t) }
@@ -65,6 +86,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         time += h; for (f in fruits) f.age += h
         if (over) { knot += h; air *= exp(-h * 6f); return }
         asleep = max(0f, asleep - h); dizzy = max(0f, dizzy - h); calm = max(0f, calm - h)
+        if (leaving >= 0f) { leave(h); return }
         if (chain > 0f) { chain -= h; if (chain <= 0f) { chain = 0f; if (mult > 1) { mult = 1; heard(Ev.CHAIN_LOST, x, z) } } }
         // ---- le cap : vers le doigt, avec du poids ; un soupçon d'ondulation quand il file droit
         val go = min(mode.most, mode.speed + mode.rise * eaten) * (if (dizzy > 0f) 0.12f + 0.88f * step01(DIZZY * 0.6f, 0f, dizzy) else 1f) * (1f - 0.8f * step01(0.4f, 1.2f, asleep)); speed += (go - speed) * (1f - exp(-h * 7f))
@@ -74,10 +96,19 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         // ---- les choses dures
         for (k in 0 until 2) { val e = garden.solidAt(nx, nz, wn); if (e >= NOSE) break; if (k == 0) hit(wn[0], wn[1]); nx += wn[0] * (NOSE - e); nz += wn[1] * (NOSE - e) }
         val done = hypot(nx - x, nz - z); path.go(nx, nz, done); x = nx; z = nz
-        // ---- grandir, digérer
+        digest(h); eat(h); arcs(h); self()
+        if (open && !over && dizzy <= 0f && z < garden.z0 + DOOR && hypot(x - garden.gate, z - garden.z0) < DOOR) { leaving = 0f; heard(Ev.LEAVE, x, z) }
+    }
+    /** Il grandit, et les bosses descendent. */
+    private fun digest(h: Float) {
         len += (want - len) * (1f - exp(-h * 1.6f)); var i = 0
         while (i < bumps.size) { val b = bumps[i]; b.age += h; b.s += h * (3.2f + 0.10f * len + 1.2f * b.age); if (b.s > len - 0.35f) { bumps.removeAt(i); val q = path.far - len; heard(Ev.FART, path.x(q), path.z(q)) } else i++ }
-        eat(h); arcs(h); self()
+    }
+    /** Le portail l'attire : il se met dans l'axe et file tout droit dehors. */
+    private fun leave(h: Float) {
+        val was = gone; leaving += h; speed += (min(mode.most, mode.speed * 1.1f) - speed) * (1f - exp(-h * 7f)); val far = z - (garden.z0 + 0.5f); val to = if (far > 0f) atan2(-far - 0.9f, garden.gate - x) else -PIF / 2f; val top = speed / 0.75f
+        spin += ((wrap(to - head) * 6f).coerceIn(-top, top) - spin) * (1f - exp(-h * 14f)); head = wrap(head + spin * h); val d = speed * h; val ox = x; val oz = z; x += cs(head) * d; z += sn(head) * d; if (z < garden.z0 + 1.2f) x += (garden.gate - x) * (1f - exp(-h * 9f))
+        path.go(x, z, hypot(x - ox, z - oz)); digest(h); arcs(h); if (gone && !was) { score += PASS; heard(Ev.LEFT, x, z) }
     }
 
     /** Un peu d'aide : à l'approche d'une chose dure, la tête s'en écarte d'elle-même. */
@@ -101,7 +132,7 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
         var near = 9f; var got: Fruit? = null
         for (f in fruits) { if (f.gulp >= 0f) { f.gulp += h * 4.5f; continue }; val dx = f.x - x; val dz = f.z - z; val d = hypot(dx, dz); val front = (dx * cs(head) + dz * sn(head)) / max(0.01f, d); if (front > 0.1f && air < 0.4f) near = min(near, d - 0.5f * front); if (d < REACH && air < 0.5f) got = f }
         hungry += ((if (dizzy <= 0f) step01(2.6f, 1.1f, near) else 0f) - hungry) * (1f - exp(-h * 14f))
-        got?.let { f -> f.gulp = 0f; eaten++; mult = if (chain > 0f) min(MOST, mult + 1) else 1; chain = mode.chain; score += 10 * mult; heard(Ev.BITE, f.x, f.z) }
+        got?.let { f -> f.gulp = 0f; eaten++; mult = if (chain > 0f) min(MOST, mult + 1) else 1; chain = mode.chain; score += 10 * mult; heard(Ev.BITE, f.x, f.z); here++; if (here >= mode.feast && !open) { open = true; heard(Ev.GATE, garden.gate, garden.z0) } }
         var i = 0; while (i < fruits.size) { val f = fruits[i]; if (f.gulp >= 1f) { fruits.removeAt(i); bumps.add(Bump(0.2f, 0.34f * f.size)); want += GROW * f.size; heard(Ev.GULP, x, z); plant() } else i++ }
     }
 
@@ -141,13 +172,15 @@ internal class BoaSim(val garden: Garden, val mode: BoaMode, seed: Int) {
     /** Joue tout seul : va au fruit le plus proche en contournant son corps. Pour l'accueil, les essais et les photos. */
     fun pilot() {
         if (dizzy > 0f || over) return; var f: Fruit? = null; var m = 99f; for (q in fruits) if (q.gulp < 0f) { val d = hypot(q.x - x, q.z - z) + 1.6f * abs(wrap(atan2(q.z - z, q.x - x) - head)); if (d < m) { m = d; f = q } }
-        val to = f?.let { atan2(it.z - z, it.x - x) } ?: head; var best = to; var bc = 1e9f
-        for (i in -8..8) { val a = to + i * 0.34f; var c = abs(i) * 0.34f + 0.35f * abs(wrap(a - head)); var px = x; var pz = z; var h = head; for (k in 1..12) { h += (wrap(a - h)).coerceIn(-0.35f, 0.35f); px += cs(h) * 0.42f; pz += sn(h) * 0.42f; val o = 13 - k; if (!garden.free(px, pz, 0.75f)) c += o * 0.9f; if (k > 1 && bodyTo(px, pz, 2.4f + k * 0.42f) < 1.05f) c += o * 1.5f }; if (c < bc) { bc = c; best = a } }
+        val to = if (open) atan2(garden.z0 + 0.8f - z, garden.gate - x) else f?.let { atan2(it.z - z, it.x - x) } ?: head; var best = to; var bc = 1e9f
+        for (i in -8..8) { val a = to + i * 0.34f; var c = abs(i) * 0.34f + 0.35f * abs(wrap(a - head)); var px = x; var pz = z; var h = head; for (k in 1..12) { h += (wrap(a - h)).coerceIn(-0.35f, 0.35f); px += cs(h) * 0.42f; pz += sn(h) * 0.42f; val o = 13 - k; if (!garden.free(px, pz, 0.75f) && !(open && abs(px - garden.gate) < 1.6f && pz < garden.z0 + 3f)) c += o * 0.9f; if (k > 1 && bodyTo(px, pz, 2.4f + k * 0.42f) < 1.05f) c += o * 1.5f }; if (c < bc) { bc = c; best = a } }
         aim = best; led = true
     }
 
     companion object {
         const val START = 9f; const val THICK = 0.5f; const val NOSE = 0.62f; const val REACH = 0.95f; const val GROW = 0.85f; const val FRUITS = 4; const val DIZZY = 0.85f; const val MOST = 9
+        /** D'où le portail ouvert attire la tête ; et à quelle distance derrière le mur on est dehors. */
+        const val DOOR = 2.7f; const val PASS = 50; const val OUT = 1.3f
         fun wrap(a: Float): Float { var b = a % (2f * PIF); if (b > PIF) b -= 2f * PIF; if (b < -PIF) b += 2f * PIF; return b }
     }
 }

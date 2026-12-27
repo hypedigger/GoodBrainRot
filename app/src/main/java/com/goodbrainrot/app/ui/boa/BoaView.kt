@@ -43,7 +43,21 @@ internal class BoaRenderer(ctx: Context, private val mode: BoaMode) : GLSurfaceV
 
     /** Une nouvelle partie. */
     fun start(demo: Boolean) { val n = ++run; heard.clear(); this.demo = demo; led = false; jobs.add { if (n == run) fresh() } }
-    private fun fresh() { val sc = scene ?: return; val s = BoaSim(sc.garden, mode, (System.nanoTime() and 0xFFFFF).toInt()); val st = stage ?: BoaStage(s, sc).also { stage = it }; val mine = run; s.heard = { e, x, z -> st.show(e, x, z); if (!demo) heard.add(Heard(e, mine, if (e == BoaSim.Ev.BITE) s.mult else s.score)) }; st.sim = s; st.reset(); sim = s; veil = 1f }
+    private fun fresh() { trip = 0; enter(scene ?: return, null) }
+    /** Dans le jardin [sc] : une partie toute neuve, ou la suite de [from], qui sort du portail. */
+    private fun enter(sc: BoaScene, from: BoaSim?) {
+        engine?.place(sc); val s = BoaSim(sc.garden, mode, (System.nanoTime() and 0xFFFFF).toInt(), from); val st = stage ?: BoaStage(s, sc).also { stage = it }; val mine = run
+        s.heard = { e, x, z -> st.show(e, x, z); if (e == BoaSim.Ev.GATE) ahead(trip + 1); if (!demo) heard.add(Heard(e, mine, if (e == BoaSim.Ev.BITE) s.mult else s.score)) }; st.scene = sc; st.sim = s; st.reset(); sim = s; veil = 1f; shut = false
+    }
+    /** Combien de portails franchis ; le jardin d'après, planté d'avance dès que le portail s'ouvre ; [shut] : l'écran se voile. */
+    private var trip = 0; @Volatile private var next: BoaScene? = null; @Volatile private var sowing = -1; private var shut = false
+    private fun ahead(n: Int) { val p = BoaPlace.ALL[n % BoaPlace.ALL.size]; if (next?.place === p || p === BoaPlace.SAND || sowing == n % BoaPlace.ALL.size) return; sowing = n % BoaPlace.ALL.size; val k = sowing
+        Thread({ try { val s = BoaScene(p).warm(); if (sowing == k) next = s } catch (e: Throwable) { Log.e(TAG, "garden", e); failed = true }; if (sowing == k) sowing = -1 }, "boa-garden").apply { priority = Thread.NORM_PRIORITY - 1; start() } }
+    /** Il a franchi le portail : l'écran se voile, puis s'ouvre sur le jardin suivant. */
+    private fun travel(s: BoaSim, dt: Float) {
+        if (!shut) { veil = max(0f, veil - dt * 2.0f); if (s.gone) shut = true; return }; veil = min(1f, veil + dt * 3.4f); if (veil < 1f) return
+        val p = BoaPlace.ALL[(trip + 1) % BoaPlace.ALL.size]; val sc = if (p === BoaPlace.SAND) scene else next?.takeIf { it.place === p }; if (sc == null) { ahead(trip + 1); return }; trip++; enter(sc, s)
+    }
 
     override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; engine = null; made = false }
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { this.w = max(1, w); this.h = max(1, h); if (made && !failed) try { engine?.resize(w, h) } catch (e: Throwable) { Log.e(TAG, "targets", e); failed = true } }
@@ -58,7 +72,7 @@ internal class BoaRenderer(ctx: Context, private val mode: BoaMode) : GLSurfaceV
             val s = sim!!; val st = stage!!; if (!shown && !e.heroReady(st.hero.m)) { dusk(); return }
             val sample = shown && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             if (demo) { s.pilot(); if (s.over && s.knot > 2.5f) fresh() } else { s.led = led; if (led) s.aim = aim }
-            s.step(dt); st.step(dt); glide = if (demo || s.over || s.air > 0.3f) 0f else (s.speed / mode.most).coerceIn(0f, 1f); score = s.score; mult = s.mult; chain = if (s.mult > 1) (s.chain / mode.chain).coerceIn(0f, 1f) else 0f; veil = max(0f, veil - dt * 2.0f); st.fill(dt, w / h.toFloat()); st.shot.fade = min(1f, veil); e.draw(st.shot); shown = true
+            if (veil < 1f || !shut) { s.step(dt); st.step(dt) }; glide = if (demo || s.over || s.air > 0.3f) 0f else (s.speed / mode.most).coerceIn(0f, 1f); score = s.score; mult = s.mult; chain = if (s.mult > 1) (s.chain / mode.chain).coerceIn(0f, 1f) else 0f; travel(s, dt); if (sim !== s) return; st.fill(dt, w / h.toFloat()); st.shot.fade = min(1f, veil); e.draw(st.shot); shown = true
             if (sample) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f, e) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }
     }
@@ -76,6 +90,6 @@ internal class BoaRenderer(ctx: Context, private val mode: BoaMode) : GLSurfaceV
         /** Le jardin planté : gardé d'une ouverture à l'autre. */
         @Volatile private var scene: BoaScene? = null
         /** Prépare les matières, les modèles et le jardin pendant que l'écran s'ouvre. */
-        fun prewarm() { Thread({ BoaTextures.build(); BoaProps.build(); if (scene == null) scene = BoaScene(Garden.first()) }, "boa-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
+        fun prewarm() { Thread({ BoaTextures.build(); BoaProps.build(); if (scene == null) scene = BoaScene(BoaPlace.SAND).warm() }, "boa-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
     }
 }

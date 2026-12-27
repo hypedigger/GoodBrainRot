@@ -20,10 +20,11 @@ import kotlin.math.sqrt
 
 /** Une chose dure et ronde. [tall] : hauteur, pour l'ombre et les étoiles d'un choc. */
 internal class Lump(val x: Float, val z: Float, val r: Float, val kind: Int, val size: Float = r, val turn: Float = 0f, val tall: Float = 1f) {
-    companion object { const val ROCK = 0; const val TRUNK = 1; const val LANTERN = 2; const val POST = 3 }
+    companion object { const val ROCK = 0; const val TRUNK = 1; const val LANTERN = 2; const val CANES = 3 }
 }
 
-internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float, private val moss: FloatArray, val lumps: List<Lump>, val bridge: FloatArray) {
+/** [gate] : milieu du portail, dans le mur du fond. */
+internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float, private val moss: FloatArray, val lumps: List<Lump>, val bridge: FloatArray, val gate: Float) {
     /** Bords de ce qui est dessiné autour du terrain de jeu. */
     val ex0 = x0 - RIM; val ez0 = z0 - RIM; val ex1 = x1 + RIM; val ez1 = z1 + RIM
 
@@ -60,7 +61,7 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
     fun solidAt(x: Float, z: Float, n: FloatArray): Float { val e = 0.04f; val gx = solid(x + e, z) - solid(x - e, z); val gz = solid(x, z + e) - solid(x, z - e); val l = max(1e-6f, hypot(gx, gz)); n[0] = gx / l; n[1] = gz / l; return solid(x, z) }
     fun inside(x: Float, z: Float, m: Float) = x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m
     /** Place libre pour un fruit : loin des choses dures et du mur. */
-    fun free(x: Float, z: Float, m: Float): Boolean { if (!inside(x, z, m + 0.5f)) return false; for (l in lumps) if (hypot(x - l.x, z - l.z) < l.r + m) return false; return bridgeAt(x, z) > m }
+    fun free(x: Float, z: Float, m: Float): Boolean { if (!inside(x, z, m + 0.5f)) return false; for (l in lumps) if (hypot(x - l.x, z - l.z) < l.r + m) return false; return bridgeAt(x, z) > m && !(z < z0 + 3.2f && abs(x - gate) < 2.2f) }
     /** Sous le feuillage, vu d'en haut : on n'y pose pas de fruit. */
     fun hidden(x: Float, z: Float) = lumps.any { it.kind == Lump.TRUNK && abs(x - it.x) < 4.2f && z < it.z + 3f }
     /** Distance au tablier du pont : centre, demi-longueur, demi-largeur, angle. */
@@ -83,8 +84,34 @@ internal class Garden(val x0: Float, val z0: Float, val x1: Float, val z1: Float
                 Lump(-10.9f, -0.2f, 1.30f, Lump.ROCK, 1.50f, 1.2f, 1.8f), Lump(-10.6f, 1.7f, 0.55f, Lump.ROCK, 0.62f, 3.3f, 0.7f),
                 Lump(-0.7f, -8.9f, 1.02f, Lump.ROCK, 1.15f, 5.0f, 1.4f), Lump(1.3f, -8.6f, 0.45f, Lump.ROCK, 0.50f, 0.8f, 0.5f),
                 Lump(-7.1f, 8.2f, 1.18f, Lump.ROCK, 1.32f, 2.7f, 1.4f), Lump(10.6f, 5.7f, 1.12f, Lump.ROCK, 1.25f, 4.2f, 1.3f), Lump(9.3f, 6.6f, 0.45f, Lump.ROCK, 0.52f, 1.9f, 0.5f), Lump(-11.9f, -8.2f, 0.62f, Lump.LANTERN, 1f, 0.3f, 2.2f))
-            return Garden(-13.5f, -10.5f, 13.5f, 10.5f, m, l, floatArrayOf(-8.0f, -5.6f, 1.75f, 0.62f, 0.32f))
+            return Garden(-13.5f, -10.5f, 13.5f, 10.5f, m, l, floatArrayOf(-8.0f, -5.6f, 1.75f, 0.62f, 0.32f), -5f)
         }
+        /** La bambouseraie : des touffes serrées au fond et sur les côtés, deux îlots au milieu. */
+        fun bamboo(): Garden {
+            val m = floatArrayOf(-11.6f, -7.8f, 2.6f, -9.4f, -8.8f, 1.9f, -12.2f, -5.2f, 1.7f, 8.4f, -8.6f, 1.8f, 10.8f, -7.6f, 2.5f, 12.3f, -5.0f, 1.8f, -12.3f, 5.4f, 2.0f, -11.2f, 7.8f, 2.4f, -9.0f, 9.2f, 1.6f, 12.2f, 6.4f, 1.9f, 10.8f, 8.6f, 2.1f, -4.2f, 1.9f, 1.5f, -3.0f, 2.7f, 1.3f, -5.2f, 3.0f, 1.1f, 6.0f, 1.2f, 1.4f, 7.3f, 0.5f, 1.2f, -1.2f, -9.0f, 1.4f, 0.6f, 9.4f, 1.5f, 2.2f, 9.2f, 1.1f)
+            val l = listOf(
+                Lump(-11.4f, -7.7f, 1.05f, Lump.CANES, 1.10f, 0.3f, 6f), Lump(-9.2f, -9.0f, 0.75f, Lump.CANES, 0.92f, 2.0f, 6f), Lump(8.5f, -8.9f, 0.75f, Lump.CANES, 0.95f, 1.1f, 6f), Lump(11.0f, -7.6f, 1.05f, Lump.CANES, 1.12f, 4.0f, 6f),
+                Lump(-11.6f, 7.4f, 0.95f, Lump.CANES, 0.84f, 5.2f, 5f), Lump(11.2f, 8.2f, 0.95f, Lump.CANES, 0.86f, 3.0f, 5f), Lump(-4.1f, 2.3f, 0.80f, Lump.CANES, 0.74f, 0.9f, 4f),
+                Lump(6.4f, 0.9f, 1.05f, Lump.ROCK, 1.20f, 3.7f, 1.3f), Lump(-1.1f, -9.1f, 0.90f, Lump.ROCK, 1.02f, 1.6f, 1.2f), Lump(1.3f, 9.3f, 0.80f, Lump.ROCK, 0.92f, 5.5f, 1.0f), Lump(-12.2f, -4.9f, 0.62f, Lump.LANTERN, 1f, 0.2f, 2.2f), Lump(12.2f, -4.8f, 0.55f, Lump.ROCK, 0.64f, 2.6f, 0.8f))
+            return Garden(-13.5f, -10.5f, 13.5f, 10.5f, m, l, floatArrayOf(4.6f, -4.9f, 1.75f, 0.62f, -0.30f), 3f)
+        }
+        /** Le jardin de nuit : un vieux cerisier et des lanternes allumées. */
+        fun night(): Garden {
+            val m = floatArrayOf(-8.6f, -6.0f, 2.3f, -10.8f, -6.8f, 2.1f, -6.6f, -6.6f, 1.6f, 11.4f, -8.2f, 1.9f, 12.2f, -6.2f, 1.3f, 11.6f, 1.6f, 1.6f, 10.6f, 2.7f, 1.3f, -12.0f, 2.2f, 1.6f, -10.2f, 8.4f, 1.9f, -8.4f, 9.2f, 1.4f, 2.6f, 2.6f, 1.6f, 3.9f, 1.9f, 1.3f, 5.8f, 9.0f, 1.6f, 7.4f, 9.2f, 1.2f, -0.6f, -9.2f, 1.2f)
+            val l = listOf(
+                Lump(-8.7f, -6.6f, 0.62f, Lump.TRUNK, 1f, 0f, 4f), Lump(-11.0f, -6.6f, 1.05f, Lump.ROCK, 1.20f, 2.4f, 1.3f), Lump(11.6f, -8.2f, 0.62f, Lump.LANTERN, 1f, 0.4f, 2.2f), Lump(11.4f, 1.9f, 1.10f, Lump.ROCK, 1.26f, 1.0f, 1.5f),
+                Lump(-12.0f, 2.2f, 0.62f, Lump.LANTERN, 1f, 1.1f, 2.2f), Lump(-9.8f, 8.7f, 1.05f, Lump.ROCK, 1.18f, 4.4f, 1.2f), Lump(3.1f, 2.4f, 0.62f, Lump.LANTERN, 1f, 0.2f, 2.2f), Lump(6.3f, 9.1f, 0.62f, Lump.LANTERN, 1f, 0.7f, 2.2f), Lump(-0.6f, -9.3f, 0.75f, Lump.ROCK, 0.86f, 5.9f, 0.9f))
+            return Garden(-13.5f, -10.5f, 13.5f, 10.5f, m, l, floatArrayOf(-4.6f, 5.4f, 1.75f, 0.62f, 0.45f), 5f)
+        }
+        /** Le jardin sous la neige. */
+        fun snow(): Garden {
+            val m = floatArrayOf(-11.2f, -7.4f, 2.0f, -9.6f, -8.4f, 1.6f, 7.8f, -6.2f, 2.0f, 9.8f, -6.8f, 2.2f, 11.6f, -7.6f, 1.6f, -3.6f, -1.6f, 1.4f, -2.4f, -0.9f, 1.2f, 12.0f, 3.6f, 1.7f, 11.6f, 5.2f, 1.5f, -12.0f, 6.0f, 1.7f, -10.8f, 7.4f, 1.6f, 3.4f, 9.2f, 1.6f, 5.0f, 8.8f, 1.3f, 5.2f, 3.4f, 1.2f)
+            val l = listOf(
+                Lump(8.6f, -7.0f, 0.62f, Lump.TRUNK, 1f, 2.2f, 4f), Lump(10.9f, -6.8f, 1.00f, Lump.ROCK, 1.15f, 0.7f, 1.2f), Lump(-10.8f, -7.6f, 1.25f, Lump.ROCK, 1.42f, 3.5f, 1.7f), Lump(-3.1f, -1.3f, 1.10f, Lump.ROCK, 1.24f, 1.9f, 1.3f), Lump(11.9f, 4.4f, 1.05f, Lump.ROCK, 1.20f, 5.1f, 1.3f),
+                Lump(-11.5f, 6.6f, 0.62f, Lump.LANTERN, 1f, 0.5f, 2.2f), Lump(4.0f, 9.2f, 1.05f, Lump.ROCK, 1.18f, 2.8f, 1.2f), Lump(5.2f, 3.4f, 0.62f, Lump.LANTERN, 1f, 0.9f, 2.2f))
+            return Garden(-13.5f, -10.5f, 13.5f, 10.5f, m, l, floatArrayOf(-7.2f, 2.6f, 1.75f, 0.62f, -0.5f), -3f)
+        }
+        val ALL: List<() -> Garden> = listOf(::first, ::bamboo, ::night, ::snow)
 
         // ------------------------------------------------------------------ hasard doux, pour le décor
         fun hash(x: Int, y: Int, s: Int): Float = rnd(x * 7919 + y * 104729, s)
