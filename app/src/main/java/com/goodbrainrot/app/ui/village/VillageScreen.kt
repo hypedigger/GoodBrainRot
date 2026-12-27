@@ -67,6 +67,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -121,6 +122,9 @@ private fun demo(): VillageSim {
  * de tout l'écran. À gauche le score et BrainRot, à droite la pièce à poser : rien ne passe sur une case.
  */
 private class Lying(w: Float, h: Float, u: Float, inset: Float) { private val room = w - 288f * u; val board = min((h - inset - 36f * u) * 1.24f, room); val margin = 140f * u + (room - board) / 2f }
+
+/** Debout : le plateau entre les hauteurs [lo] et [hi]. */
+private fun upright(side: Int, w: Float, lo: Float, hi: Float): Ground { val bw = min(w * 0.94f, (hi - lo) / 0.92f); val hb = min(bw * 0.95f, hi - lo); return Ground(side, w / 2f, lo + (hi - lo - hb) * 0.55f, bw * 0.84f, bw, hb) }
 
 /** Où montrer le geste : tant que l'enfant n'a pas réussi trois fusions, ou quand il hésite longtemps. */
 private fun hintAt(sim: VillageSim, learned: Int, idle: Float): Int {
@@ -189,9 +193,11 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     Box(Modifier.bleed().fillMaxSize().background(Moss))
     BoxWithConstraints(Modifier.bleed().fillMaxSize()) {
         val d = LocalDensity.current; val w = with(d) { maxWidth.toPx() }; val h = with(d) { maxHeight.toPx() }; val land = w > h; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val u = with(d) { 1.dp.toPx() } * unit; val inset = with(d) { 24.dp.toPx() }; val side = sim.side; val left = safe.getLeft(d, LayoutDirection.Ltr).toFloat(); val right = safe.getRight(d, LayoutDirection.Ltr).toFloat()
-        val ground = remember(w, h, side, left, right) {
+        // debout, à l'accueil d'un petit téléphone, les deux cartes couvriraient le bas du plateau : il se range entre le titre et elles
+        val cards = h - safe.getBottom(d) - 182f * u; val menu = !land && !playing && result == null && upright(side, w, inset + 104f * u, h - 176f * u).bottom > cards; val head = safe.getTop(d) + with(d) { 6.dp.toPx() } + 89f * u
+        val ground = remember(w, h, side, left, right, menu) {
             if (land) { val top = inset + 22f * u; val room = h - top - 14f * u; val l = Lying(w - left - right, h, u, inset); val bw = l.board; val hb = min(room, bw * 0.86f); Ground(side, left + l.margin + bw / 2f, top + (room - hb) / 2f, bw * 0.84f, bw, hb) }
-            else { val lo = inset + 104f * u; val hi = h - 176f * u; val bw = min(w * 0.94f, (hi - lo) / 0.92f); val hb = min(bw * 0.95f, hi - lo); Ground(side, w / 2f, lo + (hi - lo - hb) * 0.55f, bw * 0.84f, bw, hb) }
+            else if (menu) upright(side, w, head, cards) else upright(side, w, inset + 104f * u, h - 176f * u)
         }
         var back by remember { mutableStateOf<Pair<Boolean, Bitmap>?>(null) }; LaunchedEffect(land) { back = land to withContext(Dispatchers.Default) { VillageArt.ground(context.resources, land, min(w, h).toInt()) } }
         var plots by remember { mutableStateOf<Pair<Ground, Bitmap>?>(null) }; LaunchedEffect(ground) { plots = ground to withContext(Dispatchers.Default) { ground.plots() } }
@@ -274,8 +280,13 @@ private fun Undo(side: Dp, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun Menu(land: Boolean, unit: Float, margin: Dp, art: VillageArt, clock: State<Float>, mode: VillageMode, onPlay: (Int) -> Unit) = Box(Modifier.fillMaxSize()) {
     val cards: @Composable () -> Unit = { for (side in listOf(VillageSim.SMALL, VillageSim.LARGE)) SizeCard(side, unit, art, clock, remember { VillageSim.load(ChildData.text("village_$side"), mode) }) { onPlay(side) } }
-    val title = stringResource(R.string.activity_village); val word = title.split(' ').maxOf { it.length }      // couché, le mot le plus long tient sur sa ligne
-    ToyTitle(title, Moss, if (land) min(34f * unit, (margin.value - 14f) / (word * 0.50f)) else 37f * unit, if (land) Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 6.dp).width(margin - 14.dp) else Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 54.dp, end = 54.dp).fillMaxWidth())
+    val title = stringResource(R.string.activity_village); val measure = rememberTextMeasurer(); val density = LocalDensity.current
+    // couché, la marge est étroite : la plus grande taille où le titre tient sur deux lignes sans couper un mot, mesurée avec la vraie police
+    val fit = remember(title, margin, density) { with(density) {
+        val words = title.split(' '); val style = TextStyle(fontSize = 40.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black); fun wide(t: String) = measure.measure(t, style, maxLines = 1, softWrap = false).size.width.toFloat()
+        val line = (1 until words.size).minOfOrNull { max(wide(words.take(it).joinToString(" ")), wide(words.drop(it).joinToString(" "))) } ?: wide(title); 40f * 0.97f * (margin - 14.dp).toPx() / line
+    } }
+    ToyTitle(title, Moss, if (land) min(34f * unit, fit) else 37f * unit, if (land) Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 6.dp).width(margin - 14.dp) else Modifier.align(Alignment.TopCenter).padding(top = 6.dp, start = 54.dp, end = 54.dp).fillMaxWidth())
     if (land) Column(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp * unit)) { cards() } else Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp * unit), horizontalArrangement = Arrangement.spacedBy(16.dp * unit)) { cards() }
 }
 
