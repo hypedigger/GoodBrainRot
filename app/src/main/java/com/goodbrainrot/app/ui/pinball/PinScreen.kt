@@ -182,8 +182,8 @@ private fun Menu(theme: PinTheme, board: String, land: Boolean, unit: Float, onT
         if (best > 0) GlassChip(Modifier, 44.dp * unit) { QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
         PlayButton(96.dp * unit, onClick = onPlay)
     }
-    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 14.dp).fillMaxWidth(0.26f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
-        ToyTitle(stringResource(R.string.house_w_pinball), Color(0xFF2B2550), 38f * unit, Modifier.fillMaxWidth()); choice()
+    Column(if (land) Modifier.align(Alignment.CenterStart).padding(start = 14.dp, bottom = 24.dp * unit).fillMaxWidth(0.26f) else Modifier.align(Alignment.TopCenter).padding(top = 58.dp, start = 20.dp, end = 20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp * unit)) {
+        ToyTitle(stringResource(R.string.house_w_pinball), Color(0xFF2B2550), (if (land) 32f else 38f) * unit, Modifier.fillMaxWidth()); choice()
     }
     Column(if (land) Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.25f) else Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
 }
