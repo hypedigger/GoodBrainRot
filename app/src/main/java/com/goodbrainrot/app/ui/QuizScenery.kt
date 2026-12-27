@@ -287,8 +287,10 @@ internal fun QuizText(
     text: String, maxSp: Float, modifier: Modifier = Modifier, maxLines: Int = 1, minSp: Float = 10f,
     weight: FontWeight = FontWeight.Black, color: Color = QuizInk, align: TextAlign = TextAlign.Center
 ) {
-    var fontSp by remember(text, maxSp, maxLines) { mutableStateOf(maxSp) }
-    var fits by remember(text, maxSp, maxLines) { mutableStateOf(false) }
+    // un score qui défile garde sa taille tant qu'il a autant de chiffres : la chercher à chaque fois le faisait clignoter
+    val shape = numberShape(text)
+    var fontSp by remember(shape, maxSp, maxLines) { mutableStateOf(maxSp) }
+    var fits by remember(shape, maxSp, maxLines) { mutableStateOf(false) }
     // une page ou une liste qui défile recycle ses éléments : le texte recyclé n'est pas remesuré et resterait invisible,
     // on le refait donc à neuf en même temps que [fits]
     val fresh = remember { Any() }
@@ -306,6 +308,9 @@ internal fun QuizText(
         }
     ) }
 }
+
+/** Le texte, tous ses chiffres confondus : « 128 m » et « 947 m » tiennent à la même taille, à un cheveu près. */
+internal fun numberShape(text: String): String = if (text.none { it in '1'..'9' }) text else String(CharArray(text.length) { if (text[it] in '1'..'9') '0' else text[it] })
 
 // ---------------------------------------------------------------------------
 // En-tête : étoiles de la série, score, révision

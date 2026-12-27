@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 9.4.1 — 2026-12-27
+- **Guitare :** elle s'ouvre presque tout de suite, au lieu de faire patienter devant un manche grisé. Changer de modèle aussi.
+- **Scores :** les nombres qui défilent ne clignotent plus.
+- **Espace parents :** dans la liste des records, le nom d'un jeu peut prendre deux lignes au lieu d'être coupé.
+
 ## 9.4 — 2026-12-27
 - **L'île aux aventures :** une quatrième île accueille les nouveaux jeux.
 - **Dino aux trousses, nouveau jeu :** BrainRot file dans les galeries d'une mine, un dinosaure derrière lui. On glisse le doigt pour changer de voie, sauter ou se baisser, on ramasse des pépites et des pouvoirs, et on peut même grimper sur son dos. S'il rattrape BrainRot, c'est un grand coup de langue.
