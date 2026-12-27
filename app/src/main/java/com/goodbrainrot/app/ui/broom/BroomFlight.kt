@@ -7,15 +7,16 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Le vol. Un doigt : posé, le balai monte ; levé, il redescend, avec du poids. Un choc ne finit jamais la partie d'un coup : le
- * balai tangue, perd des étoiles, un bouclier de lumière le protège un moment. Sans étoile, un choc l'arrête (jamais en mode doux).
+ * Le vol. Un doigt : posé, le balai monte ; levé, il redescend, avec du poids. Un choc coûte un cœur :
+ * le balai tangue, un bouclier de lumière le protège un court moment. Sans cœur, le vol est fini. En mode doux, pas de cœurs : un choc
+ * coûte des étoiles et n'arrête jamais.
  * Du calcul pur : pas d'image, pas de son, tout passe par [heard].
  */
 internal class BroomFlight(val course: BroomCourse) {
-    enum class Ev { STAR, BUMP, SMASH, ARCHES, POWER, FADE, PLACE, SURPRISE, RECORD, OVER, HOME }
+    enum class Ev { STAR, BUMP, GRAZE, SMASH, ARCHES, POWER, FADE, PLACE, SURPRISE, RECORD, OVER, HOME }
     val mode = course.mode; var x = 0f; var y = 4.6f; var vy = 0f; var pitch = 0f; var hold = false; var time = 0f; var stars = mode.stars; var got = 0; var best = 0f
     /** Bouclier de lumière après un choc, tangage qui s'amortit, sort en cours et son reste. */
-    var shield = 0f; var wobble = 0f; var spell: Spell? = null; var left = 0f; var size = 1f; var over = false; var home = false; var carried = 0f; var bumps = 0
+    var shield = 0f; var wobble = 0f; var spell: Spell? = null; var left = 0f; var size = 1f; var over = false; var home = false; var carried = 0f; var bumps = 0; var lives = mode.lives; private set
     /** Combien de fois plus vite avec le turbo. */
     var boost = 1f; private set
     /** Géant ou lancé à toute allure : rien ne l'arrête, les obstacles s'envolent. */
@@ -57,20 +58,28 @@ internal class BroomFlight(val course: BroomCourse) {
         if (x < q.x) return; val slack = if (mode.gentle) 0.35f else 0.15f; val i = q.gates.indices.filter { abs(mid - q.gates[it].yAt(time)) < q.gates[it].r + slack }.minByOrNull { abs(mid - q.gates[it].yAt(time)) - q.gates[it].r } ?: -1; q.chosen = i
         if (i >= 0 && !over) { val g = q.gates[i]; spell = g.spell; left = g.spell.secs; heard(Ev.POWER, x, g.yAt(time)) }
     }
-    /** Trois boules : le corps, la tête, l'avant du balai ; un peu plus petites que ce qu'on voit. */
-    private fun touches(o: Obst): Boolean { val tip = o.tipAt(time); for (i in 0..2) { val cx = x + BODY[i * 3] * size; val cy = y + BODY[i * 3 + 1] * size; val r = BODY[i * 3 + 2] * size; val dx = max(0f, abs(cx - o.x) - BroomCourse.WIDE); val dy = if (o.low) max(0f, cy - tip) else max(0f, tip - cy); if (dx * dx + dy * dy < r * r) return true }; return false }
+    /** Quatre boules (le corps, la tête, l'avant du balai, les jambes), un peu plus petites que ce qu'on voit, contre la forme de l'obstacle. */
+    internal fun touches(o: Obst): Boolean {
+        val tip = o.tipAt(time); val f = o.shape; val up = if (o.low) -1f else 1f
+        for (i in 0 until BODY.size / 3) {
+            val cx = abs(x + BODY[i * 3] * size - o.x); val r = BODY[i * 3 + 2] * size; val d = (y + BODY[i * 3 + 1] * size - tip) * up
+            for (k in 0 until f.size / 2) { val a = f[k * 2]; val b = if (k * 2 + 2 < f.size) f[k * 2 + 2] else 99f; val dx = max(0f, cx - f[k * 2 + 1]); val dy = max(0f, max(a - d, d - b)); if (dx * dx + dy * dy < r * r) return true }
+        }
+        return false
+    }
     private fun bump() {
         for (o in course.obst) { if (o.x > x + 4f) break; if (o.hitAt >= 0f || o.leanAt >= 0f || o.x < x - 3f || !touches(o)) continue
             if (strong) { o.hitAt = time; stars += LOOT; got += LOOT; heard(Ev.SMASH, o.x, mid); continue }
-            if (shield > 0f) continue
-            bumps++; wobble = 1f; shield = SHIELD; away(o); val lost = min(stars, max(5, stars / 2)); if (stars == 0 && !mode.gentle) { over = true; heard(Ev.OVER, x, mid) } else { stars -= lost; lastLost = lost; heard(Ev.BUMP, x, mid) }; return }
+            // sous le bouclier, l'obstacle s'écarte et s'entend, mais ne coûte rien : on ne passe jamais au travers
+            if (shield > 0f) { away(o); heard(Ev.GRAZE, o.x, mid); continue }
+            bumps++; wobble = 1f; shield = SHIELD; away(o); if (mode.gentle) { lastLost = min(stars, max(5, stars / 2)); stars -= lastLost } else lives--; if (lives <= 0 && !mode.gentle) { over = true; heard(Ev.OVER, x, mid) } else heard(Ev.BUMP, x, mid); return }
     }
     var lastLost = 0; private set
     private fun away(o: Obst) { o.leanAt = time; vy = if (o.low) max(vy, 2.6f) else min(vy, -2.6f) }
-    companion object { const val SHIELD = 2.6f
+    companion object { const val SHIELD = 1.5f
         /** Les étoiles que rend un obstacle bousculé, et la vitesse du turbo. */
         const val LOOT = 2; const val TURBO = 1.8f
         /** Les arches apparaissent tant de secondes avant qu'on les atteigne. */
         fun seen(gentle: Boolean) = if (gentle) 3.4f else 2.9f
-        private val BODY = floatArrayOf(-0.05f, 0.25f, 0.36f, 0.10f, 0.92f, 0.24f, 0.85f, 0.08f, 0.13f) }
+        private val BODY = floatArrayOf(-0.05f, 0.25f, 0.36f, 0.10f, 0.92f, 0.24f, 0.85f, 0.08f, 0.13f, 0.12f, -0.16f, 0.13f) }
 }

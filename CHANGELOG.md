@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 9.3.2 — 2026-12-27
+- **Balai volant :** le vol s'arrête vraiment. On part avec trois cœurs, affichés en haut de l'écran ; chaque choc en enlève un, et au troisième c'est fini. Les étoiles ramassées restent gagnées. Chez les plus petits, toujours pas de cœurs : le vol va jusqu'au bout.
+- **Balai volant :** on ne passe plus à travers les obstacles. Tout ce qu'on touche bouge et s'entend, même sous le bouclier, et chaque obstacle se heurte là où on le voit. Dans le ciel, les îles du décor sont plus loin, pour ne plus les confondre avec les obstacles.
+
 ## 9.3.1 — 2026-12-26
 - **Turbo Bateau :** l'écran de chargement pouvait rester bloqué en changeant de circuit. C'est corrigé.
 

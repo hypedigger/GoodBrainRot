@@ -32,7 +32,7 @@ internal object Moods {
 internal object Sets {
     private val LOW = arrayOf(arrayOf(Props.pile1, Props.pile2, Props.pile1), arrayOf(Halls.spiral, Halls.lampPost, Halls.spiral), arrayOf(Halls.barrels, Halls.flask, Halls.flask), arrayOf(Wilds.shroom1, Wilds.shroom2, Wilds.shroom1), arrayOf(Wilds.spire, Wilds.spire, Wilds.spire))
     private val HIGH = arrayOf(arrayOf(Props.chandelier, Props.bundle, Props.bundle), arrayOf(Halls.bell, Halls.cage, Halls.cage), arrayOf(Halls.pans, Halls.herbs, Halls.pipe), arrayOf(Wilds.vine, Wilds.root, Wilds.vine), arrayOf(Wilds.islet, Wilds.lampions, Wilds.lampions))
-    fun obstacle(place: Int, low: Boolean, seed: Int): Kind = (if (low) LOW else HIGH)[place][(rnd(seed, 7) * 2.999f).toInt()]
+    fun obstacle(place: Int, low: Boolean, seed: Int): Kind = (if (low) LOW else HIGH)[place][Shapes.pick(seed)]
     fun turnOf(place: Int, low: Boolean) = if (place == 4) 0.5f else if (low) 0.8f else 0.5f
     /** La lumière que porte un obstacle : flammes, globe, fiole, champignon… */
     fun obstacleLights(g: BroomStage, s: Shot, k: Kind, x: Float, y: Float, yaw: Float, t: Float, seed: Int) {
@@ -128,7 +128,7 @@ internal object Sets {
         row(2.6f, -1.1f, 4.4f, 1.15f, 141, 0.8f); row(-0.6f, -1.0f, 3.6f, 1.25f, 151, 0.8f); row(-4.0f, -0.6f, 4.2f, 1.7f, 161, 0.7f); row(-9f, -0.6f, 6.0f, 2.5f, 171, 0.6f); row(-16f, -0.6f, 8.0f, 3.6f, 181, 0.5f); row(-27f, -0.8f, 12f, 5.4f, 191, 0.4f)
         if (b > end - 1f) for (i in 0..8) s.put(if (i % 2 == 0) Wilds.cloud1 else Wilds.cloud2, end - 1.6f + 0.8f * rnd(i, 241), -1.0f + 0.2f * rnd(i, 242), 5.5f - 2.3f * i, 1.35f, 1.5f)
         every(a, b, 1.3f) { i, cx -> val z = 2.2f - 9f * rnd(i, 231); s.spark(Shot.SMOKE, cx + 1.5f * sn(t * 0.13f + i), -0.05f + 0.7f * rnd(i, 232) - 0.03f * z, z, 1.5f + 1.3f * rnd(i, 233), 0x8C9FD6, 0.12f) }
-        every(a, b, 17f) { i, cx -> val y = 2.6f + 3.4f * rnd(i, 201) + 0.25f * sn(t * 0.5f + i); val z = -9.5f - 2f * rnd(i, 202); s.put(Wilds.village, cx + 3f * rnd(i, 203), y, z, 1.05f, 0.8f * (rnd(i, 204) - 0.5f)); s.light(cx + 3f * rnd(i, 203), y + 1.2f, z + 1.4f, 4f, 3.4f, 1.9f, 0.8f) }
+        every(a, b, 17f) { i, cx -> val y = 2.6f + 3.4f * rnd(i, 201) + 0.25f * sn(t * 0.5f + i); val z = -16f - 4f * rnd(i, 202); s.put(Wilds.village, cx + 3f * rnd(i, 203), y, z, 1.25f, 0.8f * (rnd(i, 204) - 0.5f), tint = 0x8E9CD2); s.light(cx + 3f * rnd(i, 203), y + 1.2f, z + 1.4f, 4f, 2.2f, 1.2f, 0.6f) }
         every(a, b, 23f) { i, cx -> s.put(Wilds.village, cx + 5f, 6.6f + 3f * rnd(i, 205) + 0.3f * sn(t * 0.4f + i), -21f - 4f * rnd(i, 206), 1.6f, 1.2f * (rnd(i, 207) - 0.5f)) }
         every(a, b, 13f) { i, cx -> s.put(Wilds.cloud1, cx + 6f * rnd(i, 208), 7.5f + 3f * rnd(i, 209), -13f - 8f * rnd(i, 210), 1.5f, 0.4f, stretch = 0.55f) }
         // des étoiles tombent doucement
