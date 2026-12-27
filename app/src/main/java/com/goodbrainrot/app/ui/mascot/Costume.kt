@@ -224,13 +224,15 @@ enum class Costume {
         // --------------------------------------------------------------- chapeau d'explorateur
         private object Safari : Solid {
             private inline fun tilt(y: Float, z: Float, f: (Float, Float) -> Float): Float { val c = cos(0.09f); val s = sin(0.09f); return f(c * y - s * z, s * y + c * z) }
-            private fun brim(x: Float, y: Float, z: Float): Float { val r = len2(x, z * 0.96f); return len2(max(r - 1.10f, 0f), y - 0.90f + 0.13f * r * r) - 0.045f }
+            private fun brim(x: Float, y: Float, z: Float): Float { val r = len2(x * 1.12f, z * 0.96f); return len2(max(r - 1.08f, 0f), y - 0.90f + 0.13f * r * r) - 0.045f }
             private fun crown(x: Float, y: Float, z: Float): Float {
-                var d = ell(x, y - 0.80f, z, 0.76f, 0.62f, 0.75f)
-                d = smin(d, capsule(x, y, z, 0f, 1.35f, 0.26f, 0f, 1.35f, -0.26f, 0.09f), 0.16f)
+                var d = ell(x, y - 0.80f, z, 0.76f, 0.72f, 0.75f)
+                // le creux du dessus, d'avant en arrière, puis les deux pincements de devant
+                d = smax(d, -capsule(x, y, z, 0f, 1.62f, 0.62f, 0f, 1.62f, -0.40f, 0.20f), 0.16f)
+                d = smax(d, -ell(abs(x) - 0.52f, y - 1.36f, z - 0.62f, 0.20f, 0.22f, 0.26f), 0.14f)
                 return smax(d, 0.72f - y, 0.02f)
             }
-            private fun band(x: Float, y: Float, z: Float) = len2(ell(x, y - 0.80f, z, 0.77f, 0.63f, 0.76f), max(abs(y - 0.965f) - 0.055f, 0f)) - 0.028f
+            private fun band(x: Float, y: Float, z: Float) = len2(ell(x, y - 0.80f, z, 0.77f, 0.73f, 0.76f), max(abs(y - 0.965f) - 0.055f, 0f)) - 0.028f
             override fun d(x: Float, y: Float, z: Float) = tilt(y, z) { v, w -> min(smin(brim(x, v, w), crown(x, v, w), 0.03f), band(x, v, w)) }
             override fun mat(x: Float, y: Float, z: Float): Int { var m = 0; tilt(y, z) { v, w -> val b = brim(x, v, w); val c = crown(x, v, w); m = if (band(x, v, w) < min(b, c)) 1 else if (b < c) 2 else 0; 0f }; return m }
         }

@@ -77,6 +77,15 @@ class QuizRulesTest {
             assertEquals(q.size, q.toSet().size)
         }
         assertTrue(QuizRules.areTwins(QuizType.FLAG, "fl_ro", "fl_td"))
+        // tous les drapeaux du catalogue : jamais deux sosies, et toujours de quoi remplir la question
+        val flags = Regex("\"code\"\\s*:\\s*\"(\\w+)\"").findAll(File("src/main/assets/content/flags.json").readText()).map { "fl_" + it.groupValues[1] }.toList()
+        assertTrue(flags.size > 150)
+        for (window in listOf(8, 20, flags.size)) for (target in flags.take(window)) for (seed in 0..5) {
+            val q = pick(QuizType.FLAG, target, flags.take(window), far = flags.drop(window), count = 5, seed = seed) + target
+            assertEquals(6, q.size)
+            for (a in q) for (b in q) assertFalse("$a + $b", QuizRules.areTwins(QuizType.FLAG, a, b))
+        }
+        assertTrue(QuizRules.areTwins(QuizType.FLAG, "fl_au", "fl_nz") && QuizRules.areTwins(QuizType.IMG_ANIMAL, "seagull", "albatross"))
         assertTrue(QuizRules.areTwins(QuizType.IMG_MIXED, "boat", "ship") && QuizRules.areTwins(QuizType.IMG_MIXED, "lilac", "wisteria"))
     }
 

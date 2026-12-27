@@ -2,6 +2,8 @@
 
 ## 9.5 — 2026-12-27
 - **Boa glouton :** trois nouveaux jardins à traverser. Après quelques fruits, un portail s'ouvre dans le mur : le boa le passe et reparaît dans le jardin suivant, avec sa longueur et ses points. Après le jardin de sable viennent la bambouseraie au petit matin, le cerisier en fleur sous la lune, puis le jardin sous la neige.
+- **Quiz :** deux drapeaux presque pareils (l'Australie et la Nouvelle-Zélande, l'Irlande et la Côte d'Ivoire…) ne sont plus proposés dans la même question. Même chose pour la mouette et l'albatros, le crocodile et le dragon de Komodo, le puceron et la termite.
+- **Costume d'explorateur :** le chapeau est mieux taillé, et son bord ne traverse plus la main levée de BrainRot.
 
 ## 9.4.2 — 2026-12-27
 - **La maison de BrainRot :** de nouveaux sons. Un souffle d'air doux quand on change de pièce, un petit coup de bois quand on touche un mur, un meuble à gagner ou une couleur, et un vrai bruit pour les objets : le réfrigérateur s'ouvre, la marmite mijote, la plante frémit, la fusée décolle, le carillon tinte.

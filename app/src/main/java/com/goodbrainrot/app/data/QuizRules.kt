@@ -173,7 +173,8 @@ object QuizRules {
         g("seal sea_lion"), g("stingray manta_ray"), g("carp salmon tuna"), g("turtle tortoise"),
         g("frog toad tree_frog bullfrog"), g("salamander newt gila_monster"), g("cobra python_genus boa_genus rattlesnake anaconda"),
         g("crow raven"), g("hawk falcon"), g("heron stork crane_bird"), g("ostrich emu"), g("sparrow nightingale goldcrest"),
-        g("bee wasp hornet"), g("grasshopper cricket_insect"), g("spider tarantula tick"), g("ant termite")
+        g("bee wasp hornet"), g("grasshopper cricket_insect"), g("spider tarantula tick"), g("ant termite aphid"),
+        g("seagull albatross"), g("crocodile komodo_dragon")
     )
 
     /** Bateau / navire : un enfant les appelle pareil. Un camion de pompiers est un camion, une voiture de police une voiture. */
@@ -237,12 +238,26 @@ object QuizRules {
      */
     private val MIXED = ANIMALS + VEHICLES + DINOS + FLOWERS + TREES + TREES_AND_FLOWERS + listOf(g("crane_bird crane_vehicle"))
 
-    /** Mêmes bandes : seules la nuance, les proportions ou une minuscule étoile changent. */
+    /** Drapeaux qu'un enfant confond (regardés un à un) : mêmes couleurs aux mêmes places, seul un détail change, ou l'un est le miroir de l'autre. */
     private val FLAGS = listOf(
-        g("fl_", "id mc"),   // Indonésie / Monaco
+        g("fl_", "id mc pl"),   // Indonésie / Monaco / Pologne, la même à l'envers
         g("fl_", "ro td"),   // Roumanie / Tchad
         g("fl_", "nl lu"),   // Pays-Bas / Luxembourg
-        g("fl_", "jo ps")    // Jordanie / Palestine
+        g("fl_", "jo ps ae kw sd"),   // Jordanie / Palestine / Émirats / Koweït / Soudan
+        g("fl_", "au nz"),   // Australie / Nouvelle-Zélande
+        g("fl_", "ie ci"),   // Irlande / Côte d'Ivoire
+        g("fl_", "it mx"),   // Italie / Mexique
+        g("fl_", "sn ml gn"),   // Sénégal / Mali / Guinée
+        g("fl_", "ni sv hn"),   // Nicaragua / Salvador / Honduras
+        g("fl_", "co ec ve"),   // Colombie / Équateur / Venezuela
+        g("fl_", "qa bh"),   // Qatar / Bahreïn
+        g("fl_", "ru si sk"),   // Russie / Slovénie / Slovaquie
+        g("fl_", "us lr my"),   // États-Unis / Liberia / Malaisie
+        g("fl_", "sy iq eg ye"),   // Syrie / Irak / Égypte / Yémen
+        g("fl_", "at lv"),   // Autriche / Lettonie
+        g("fl_", "in ne"),   // Inde / Niger
+        g("fl_", "tr tn"),   // Turquie / Tunisie
+        g("fl_", "gh bo")    // Ghana / Bolivie
     )
 
     /** Métiers à la tenue presque identique sur les dessins. */
