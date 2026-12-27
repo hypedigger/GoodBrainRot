@@ -6,6 +6,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -64,6 +65,45 @@ class AliveTest {
             val p = d.puppet() ?: continue; val e = EyeFinder.find(p.cut, p.bones); if (e.size < 2) continue; seen++; val a = EyeArt.of(d.px, d.w, d.h, e).drawing
             for (x in listOf(455, 625)) { val n = (396..564).sumOf { y -> (x - 84..x + 84).count { i -> hypot(i - x.toFloat(), y - 480f) < 84f && a[y * d.w + i] ushr 24 > 60 } }; if (n > 0) left.add("$seed/$x: $n") } }
         assertTrue("yeux vus : $seen sur 60", seen >= 50); assertTrue("reste $left", left.isEmpty())
+    }
+
+    /** Un œil au crayon gras : un rond bosselé au bord flou, troué de grains, et sa prunelle. */
+    private fun Page.waxEye(x: Float, y: Float, seed: Int, c: Int, r: Float = 58f, gap: Float = 0f) {
+        val rnd = Random(seed); val f = rnd.nextFloat() * 6f; val soft = (c and 0xFFFFFF) or (120 shl 24)
+        for (edge in listOf(true, false)) { val k0 = if (edge) soft else c; val more = if (edge) 1.5f else 0f
+            for (k in 0..400) { val t = gap / 2 + (6.283f - gap) * k / 400; val q = 1f + 0.05f * sin(3 * t + f); val px0 = x + r * q * cos(t); val py0 = y + r * q * sin(t); ringed(px0, py0, 12f + more, k0, edge) }
+            ringed(x, y, 18f + more, k0, edge) }
+        repeat(260) { val t = rnd.nextFloat() * 6.283f; val q = 0.80f + 0.4f * rnd.nextFloat(); dot(x + r * q * cos(t), y + r * q * sin(t), 1f + 1.6f * rnd.nextFloat(), 0) }
+    }
+    /** (le flou ne mord pas sur ce qui est déjà peint) */
+    private fun Page.ringed(x: Float, y: Float, r: Float, c: Int, under: Boolean) { if (!under) dot(x, y, r, c) else for (j in (y - r).toInt()..(y + r).toInt()) for (i in (x - r).toInt()..(x + r).toInt()) if (hypot(i - x, j - y) <= r && px[j * w + i] ushr 24 == 0) px[j * w + i] = c }
+
+    /** Ce que l'on décolle : les yeux, et rien d'autre. [keep] : les ronds restent, seules les prunelles s'en vont. */
+    private fun lifted(name: String, d: Page, before: IntArray, xs: List<Float>, y: Float, keep: List<Boolean>) {
+        val p = d.puppet()!!; val e = EyeFinder.find(p.cut, p.bones, d.px, d.w); assertEquals("$name : yeux vus", xs.size, e.size); val a = EyeArt.of(d.px, d.w, d.h, e); assertEquals("$name : yeux décollés", xs.size, a.eyes.size)
+        for ((k, x) in xs.withIndex()) { val r = if (keep[k]) 16f else 84f; val n = (0 until d.h).sumOf { j -> (0 until d.w).count { i -> hypot(i - x, j - y) < r && before[j * d.w + i] ushr 24 == 0 && a.drawing[j * d.w + i] ushr 24 > 0 } }; assertEquals("$name : reste de l'œil $k", 0, n)
+            if (keep[k]) { val ring = (0 until 64).count { val t = it * 0.0982f; (46..70).any { q -> a.drawing[(y + q * sin(t)).toInt() * d.w + (x + q * cos(t)).toInt()] ushr 24 > 200 } }; assertTrue("$name : le rond $k reste ($ring)", ring > 58) } }
+        var gone = 0; for (i in before.indices) if (before[i] ushr 24 == 255 && a.drawing[i] ushr 24 < 200) gone++; assertTrue("$name : trait du visage entamé ($gone)", gone < 30)
+    }
+
+    @Test fun `an eye leaves the face whole, whatever its crayon`() {
+        for (seed in 0 until 8) for ((name, c, gap) in listOf(Triple("autre couleur", BROWN, 0f), Triple("couleur de la tête", BLUE, 0f), Triple("rond ouvert", BROWN, 0.7f))) {
+            val d = figure(eyes = false); val before = d.px.clone(); d.waxEye(450f, 480f, seed, c, gap = gap); d.waxEye(630f, 480f, seed + 90, c, gap = gap); lifted("$name $seed", d, before, listOf(450f, 630f), 480f, listOf(false, false)) }
+    }
+
+    @Test fun `eyes drawn one over the other keep their circles and only roll their pupils`() {
+        for (seed in 0 until 8) { val d = figure(eyes = false); val before = d.px.clone(); d.waxEye(478f, 480f, seed, BROWN); d.waxEye(602f, 480f, seed + 90, BROWN); lifted("collés $seed", d, before, listOf(478f, 602f), 480f, listOf(true, true)) }
+    }
+
+    @Test fun `when one eye cannot leave the face, neither moves`() {
+        // un œil tout colorié, relié au bord du visage par un gros trait de sa couleur
+        val d = figure(eyes = false); d.waxEye(450f, 480f, 1, BLUE); d.dot(630f, 480f, 70f, BLUE); d.line(630f, 480f, 900f, 480f, 12f, BLUE)
+        val eyes = listOf(450f, 630f).map { Eye(it, 480f, 72f, 72f, it, 480f, 18f, true) }; val a = EyeArt.of(d.px, d.w, d.h, eyes)
+        assertTrue(a.eyes.isEmpty()); assertArrayEquals(d.px, a.drawing)
+    }
+
+    @Test fun `two plain dots blink and leave nothing behind`() {
+        val d = figure(eyes = false); val before = d.px.clone(); for (x in listOf(470f, 610f)) d.dot(x, 480f, 22f, BROWN); lifted("points", d, before, listOf(470f, 610f), 480f, listOf(false, false))
     }
 
     @Test fun `paper eyes are stuck on the empty circles the child drew`() {
