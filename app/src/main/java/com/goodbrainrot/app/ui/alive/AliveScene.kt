@@ -50,8 +50,8 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
 
     /** Une créature et tout ce qu'il faut pour la montrer. */
     private inner class Cast(p: Puppet) {
-        val eyes = EyeFinder.find(p.cut, p.bones).ifEmpty { EyeFinder.rings(p.cut, p.bones) }.ifEmpty { EyeFinder.offer(p.bones) }
-        private val art = EyeArt.of(sheet.px, sheet.w, sheet.h, eyes)
+        private val art = EyeArt.of(sheet.px, sheet.w, sheet.h, EyeFinder.find(p.cut, p.bones, sheet.px, sheet.w).ifEmpty { EyeFinder.rings(p.cut, p.bones) }.ifEmpty { EyeFinder.offer(p.bones) })
+        val eyes = art.eyes
         val draw = STex.of(sheet.w, sheet.h, art.drawing, false); val eyeTex = STex.of(EyeArt.W, EyeArt.H, art.atlas, false)
         val fields = p.cut.let { c -> val fw = c.w - 2 * RIM; val fh = c.h - 2 * RIM
             STex.of(fw, fh, IntArray(fw * fh) { val v = (c.field[(it / fw + RIM) * c.w + it % fw + RIM] * 4f + 128.5f).toInt().coerceIn(0, 255); 255 shl 24 or (v shl 16) or (v shl 8) or v }, false, false) }
@@ -213,7 +213,7 @@ internal class AliveScene(private val sheet: Sheet, private val tap: FloatArray?
         GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFuncSeparate(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA, GLES20.GL_ZERO, GLES20.GL_ONE); GLES20.glDepthMask(false)
         c.paper.eyes(gen) { i ->
             val e = l.eyes[i]; val dot = e.drawn && e.pr <= 0f; val r = min(e.rx, e.ry)
-            GLES20.glUniform4f(y.u("uEyeA"), i.toFloat(), l.open, 1f, (if (dot && e.ry < 40f) 0.20f else 3.6f / e.ry).coerceIn(0.05f, 0.22f))
+            GLES20.glUniform4f(y.u("uEyeA"), i.toFloat(), l.open, 1f, (if (dot && e.ry < 40f) 0.16f else 3.6f / e.ry).coerceIn(0.05f, 0.22f))
             if (dot) GLES20.glUniform4f(y.u("uEyeB"), 0f, 0f, 0f, 0f)
             else { val roam = max(0f, r * 0.80f - e.pr); val dx = e.px - e.x; val dy = e.py - e.y
                 GLES20.glUniform4f(y.u("uEyeB"), (dx * 0.35f + l.gazeX * roam) / (e.rx * EyeArt.GLOBE), (dy * 0.35f - l.gazeY * roam) / (e.ry * EyeArt.GLOBE), e.pr * EyeArt.PUPIL / (e.rx * EyeArt.GLOBE), e.pr * EyeArt.PUPIL / (e.ry * EyeArt.GLOBE)) }

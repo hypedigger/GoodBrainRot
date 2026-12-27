@@ -20,9 +20,10 @@ internal class Eye(val x: Float, val y: Float, val rx: Float, val ry: Float, val
 internal object EyeFinder {
     private class Spot(val x: Float, val y: Float, val rx: Float, val ry: Float, val px: Float, val py: Float, val pr: Float, val globe: Boolean) { val r = sqrt(rx * ry) }
 
-    fun find(c: Cutout, k: Skeleton): List<Eye> {
+    /** [px], [pw] : le dessin et sa largeur, pour y voir aussi les ronds aux couleurs claires ou au trait épais. */
+    fun find(c: Cutout, k: Skeleton, px: IntArray? = null, pw: Int = 0): List<Eye> {
         val s = c.scan; val w = c.w; val h = c.h; val n = w * h; val size = sqrt(k.width * k.height) / CELL
-        val spots = ArrayList<Spot>()
+        val spots = ArrayList<Spot>(); if (px != null) spots.addAll(rounds(px, pw, c, k))
         // (le grain de la cire est lissé : sans quoi chaque éclat sombre d'un trait serait un œil)
         val lum = FloatArray(n) { i -> val x = i % w; val y = i / w; if (x == 0 || y == 0 || x == w - 1 || y == h - 1) s.lum(i) else (4 * s.lum(i) + 2 * (s.lum(i - 1) + s.lum(i + 1) + s.lum(i - w) + s.lum(i + w)) + s.lum(i - w - 1) + s.lum(i - w + 1) + s.lum(i + w - 1) + s.lum(i + w + 1)) / 16f }
         for (dark in floatArrayOf(0.24f, 0.33f, 0.42f, 0.50f)) {
@@ -40,6 +41,8 @@ internal object EyeFinder {
                 if (clear < 43) continue
                 val g = globe(c, cx, cy, r, size)
                 val spot = if (g != null) Spot(g[0], g[1], g[2], g[3], cx, cy, r, true) else Spot(cx, cy, bw / 2 + 0.6f, bh / 2 + 0.6f, cx, cy, 0f, false)
+                // (un grain sombre au bout d'une mèche n'est pas un œil : un œil a du visage autour de lui)
+                if (g == null && c.field[cy.toInt().coerceIn(0, h - 1) * w + cx.toInt().coerceIn(0, w - 1)] < 2.3f * r * CELL + 10f) continue
                 if (spots.none { hypot(it.x - spot.x, it.y - spot.y) < max(it.r, spot.r) }) spots.add(spot)
             }
         }
@@ -140,7 +143,53 @@ internal object EyeFinder {
                 while (q < max(bw, bh) + 8f) { val i = (cy + uy * q).toInt().coerceIn(0, h - 1) * w + (cx + ux * q).toInt().coerceIn(0, w - 1); if (l[i] != p) { if (c.field[i] <= 0f || l[i] != 0) break; ink += 0.5f } else ink = 0f; q += 0.5f }
                 if (ink in 1f..11f) lines.add(ink) }
             if (lines.size < 11) continue
-            lines.sort(); val line = lines[lines.size / 2]; found.add(Spot(cx, cy, (bw / 2 + line) * 1.07f, (bh / 2 + line) * 1.07f, cx, cy, line, true))
+            lines.sort(); val line = lines[lines.size / 2]
+            found.add(Spot(cx, cy, (bw / 2 + line) * 1.07f, (bh / 2 + line) * 1.07f, cx, cy, line, true))
+        }
+        return found
+    }
+
+    /**
+     * Les ronds de papier avec une tache au milieu : un œil et sa prunelle, quelle que soit la couleur du crayon. Cherchés sur le dessin
+     * lui-même (deux points par case) : le papier entre la prunelle et son rond est souvent plus fin qu'une case de la découpe, et la
+     * cire l'enjambe par endroits. Les croissants de papier d'un même œil sont donc réunis, et la prunelle est ce qui reste de plein
+     * au milieu une fois ces ponts coupés.
+     */
+    private fun rounds(px: IntArray, pw: Int, c: Cutout, k: Skeleton): List<Spot> {
+        val w = pw / 2; val h = px.size / pw / 2; val size = sqrt(k.width * k.height) / 2f; val found = ArrayList<Spot>()
+        val wax = BooleanArray(w * h) { i -> var n = 0; for (b in 0..1) for (a in 0..1) { val q = px[(i / w * 2 + b) * pw + i % w * 2 + a]; if (q ushr 24 > 60 && min(q shr 16 and 255, min(q shr 8 and 255, q and 255)) < 225) n++ }; n >= 2 }
+        val shut = EyeStain.spread(wax, w, h, 1); val seen = BooleanArray(w * h); val q = IntArray(w * h); val holes = ArrayList<IntArray>()
+        for (s in seen.indices) { if (shut[s] || seen[s]) continue
+            var n = 0; var a = 0; q[n++] = s; seen[s] = true; var x0 = w; var x1 = 0; var y0 = h; var y1 = 0
+            while (a < n) { val i = q[a++]; val x = i % w; val y = i / w; x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y)
+                if (x > 0 && !shut[i - 1] && !seen[i - 1]) { seen[i - 1] = true; q[n++] = i - 1 }; if (x < w - 1 && !shut[i + 1] && !seen[i + 1]) { seen[i + 1] = true; q[n++] = i + 1 }
+                if (y > 0 && !shut[i - w] && !seen[i - w]) { seen[i - w] = true; q[n++] = i - w }; if (y < h - 1 && !shut[i + w] && !seen[i + w]) { seen[i + w] = true; q[n++] = i + w } }
+            if (n >= 24 && x0 > 1 && y0 > 1 && x1 < w - 2 && y1 < h - 2 && max(x1 - x0, y1 - y0) < 0.30f * size) holes.add(intArrayOf(x0, y0, x1, y1)) }
+        // deux croissants voisins, l'un en face de l'autre : le même œil
+        var more = true
+        while (more) { more = false
+            search@ for (i in holes.indices) for (j in i + 1 until holes.size) { val a = holes[i]; val b = holes[j]; val gap = max(max(a[0], b[0]) - min(a[2], b[2]), max(a[1], b[1]) - min(a[3], b[3])); if (gap > 15) continue
+                val u = intArrayOf(min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])); val bw = u[2] - u[0] + 1f; val bh = u[3] - u[1] + 1f; if (max(bw, bh) > 0.30f * size || max(bw, bh) > 1.9f * min(bw, bh)) continue
+                holes.removeAt(j); holes[i] = u; more = true; break@search } }
+        for (o in holes) {
+            val u = o[2] - o[0] + 1; val v = o[3] - o[1] + 1; val low = min(u, v); val cx = (o[0] + o[2] + 1) / 2f; val cy = (o[1] + o[3] + 1) / 2f
+            if (low < max(9f, 0.035f * size) || max(u, v) > 2.2f * low || (cy * 2 + k.top) / k.height > 0.75f) continue
+            val paper = BooleanArray(u * v) { !shut[(o[1] + it / u) * w + o[0] + it % u] }; var sx = 0f; var sy = 0f; var m = 0; var r = 0f
+            // des ponts de plus en plus larges, jusqu'à ce que la prunelle se détache
+            for (cut in 2..6) {
+                val thin = EyeStain.spread(paper, u, v, cut); val (l, sz) = Grid.label(BooleanArray(u * v) { !thin[it] }, u, v)
+                val edge = BooleanArray(sz.size); for (i in l.indices) if (i % u == 0 || i % u == u - 1 || i / u == 0 || i / u == v - 1) edge[l[i]] = true
+                var best = 0; for (p in 1 until sz.size) if (!edge[p] && (best == 0 || sz[p] > sz[best])) best = p; if (best == 0) continue
+                val fat = EyeStain.spread(BooleanArray(u * v) { l[it] == best }, u, v, cut); sx = 0f; sy = 0f; m = 0
+                for (i in fat.indices) if (fat[i] && wax[(o[1] + i / u) * w + o[0] + i % u]) { sx += o[0] + i % u + 0.5f; sy += o[1] + i / u + 0.5f; m++ }
+                r = sqrt(m / 3.1416f); if (m >= 6 && r in 0.12f * low..0.54f * low) break else m = 0
+            }
+            if (m == 0) continue
+            // l'épaisseur du rond, au-delà de ce papier
+            val line = (0 until 16).map { a -> val t = a * 0.3927f; val dx = kotlin.math.cos(t); val dy = kotlin.math.sin(t); var e = 0.98f / max(abs(dx) * 2 / u, abs(dy) * 2 / v); e = min(e, max(u, v) / 2f); var z = 0f; var gone = 0
+                while (z < 24f && gone < 3) { e += 1f; val i = (cy + dy * e).toInt().coerceIn(0, h - 1) * w + (cx + dx * e).toInt().coerceIn(0, w - 1); if (wax[i]) { z += 1f; gone = 0 } else gone++ }; z }.sorted()[8].coerceIn(1f, 16f)
+            fun cell(z: Float) = z * 2 / CELL + RIM
+            found.add(Spot(cell(cx), cell(cy), (u / 2f + line + 1) * 2 / CELL, (v / 2f + line + 1) * 2 / CELL, cell(sx / m), cell(sy / m), r * 2 / CELL, true))
         }
         return found
     }

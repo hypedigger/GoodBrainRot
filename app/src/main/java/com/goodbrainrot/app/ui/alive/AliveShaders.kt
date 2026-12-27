@@ -97,8 +97,8 @@ void main() {
     float open = uEyeA.y; vec2 q = vUV; float mid = 0.22 * (1.0 - open); vec2 e = vec2(q.x, (q.y - mid) / max(open, 0.04));
     vec4 c = tile(e, 0.0) * smoothstep(0.05, 0.20, open);
     if (uEyeB.z > 0.0) { vec4 k = tile((e - uEyeB.xy) / uEyeB.zw, 1.0); k *= smoothstep(0.86, 0.74, length(e)) * smoothstep(0.05, 0.20, open); c = k + c * (1.0 - k.a); }
-    // fermé : une paupière, un simple trait courbe
-    float y = q.y - 0.22 - 0.20 * (1.0 - q.x * q.x * 1.6); float w = uEyeA.w; float l = smoothstep(1.0, 0.0, (abs(y) - w) / max(fwidth(q.y), 0.01)) * smoothstep(0.80, 0.70, abs(q.x)) * smoothstep(0.30, 0.10, open);
+    // fermé : une paupière, un simple trait courbe, qui s'affine aux deux bouts
+    float y = q.y - 0.22 - 0.20 * (1.0 - q.x * q.x * 1.6); float w = uEyeA.w * sqrt(max(0.0, 1.0 - q.x * q.x / 0.62)); float l = smoothstep(1.0, 0.0, (abs(y) - w) / max(fwidth(q.y), 0.01)) * smoothstep(0.80, 0.70, abs(q.x)) * smoothstep(0.30, 0.10, open);
     c = vec4(uLid * l, l) + c * (1.0 - l);
     if (c.a < 0.004) discard;
     vec3 b = c.rgb / c.a; float s; vec3 n = normalize(vN); vec3 o = light(b * b, n, vWp, 1.0, 0.06, 0.30, sunlit(vSh), s);
