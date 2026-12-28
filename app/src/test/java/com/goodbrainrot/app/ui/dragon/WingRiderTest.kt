@@ -27,7 +27,9 @@ class WingRiderTest {
                     val d = st.dragon ?: continue; r.step(d, s.speed, dt); for (v in r.out) assertTrue("cavalier $kind à $t s", v.isFinite())
                     for (v in 1 until K.NV) for (u in 0 until K.NU) { val a = (K.SHEET + (v + 1) * (K.NU + 2) + u + 1) * 4; val b = a - (K.NU + 2) * 4; val x = r.out[a] - r.out[b]; val y = r.out[a + 1] - r.out[b + 1]; val z = r.out[a + 2] - r.out[b + 2]; if (v > 1) worst = maxOf(worst, sqrt(x * x + y * y + z * z) / row); assertTrue("cape $kind sous la selle : ${r.out[a + 1]}", r.out[a + 1] > 0.3f) }
                     // le coude et le poignet restent attachés
-                    val o = r.bones.out; for (k in 0..1) { val a = K.ARM + k * K.LEFT; for (q in 0..1) { val c = (a + q + 1) * 3; fun at(i: Int, row: Int) = o[i * 12 + row * 4] * j[c] + o[i * 12 + row * 4 + 1] * j[c + 1] + o[i * 12 + row * 4 + 2] * j[c + 2] + o[i * 12 + row * 4 + 3]; for (w in 0..2) hand = maxOf(hand, abs(at(a + q, w) - at(a + q + 1, w))) } }; assertTrue(len(K.ARM) in 0.2f..0.6f)
+                    val o = r.bones.out; for (k in 0..1) { val a = K.ARM + k * K.LEFT; for (q in 0..1) { val c = (a + q + 1) * 3; fun at(i: Int, row: Int) = o[i * 12 + row * 4] * j[c] + o[i * 12 + row * 4 + 1] * j[c + 1] + o[i * 12 + row * 4 + 2] * j[c + 2] + o[i * 12 + row * 4 + 3]
+                        for (w in 0..2) hand = maxOf(hand, abs(at(a + q, w) - at(a + q + 1, w))) } }
+                    assertTrue(len(K.ARM) in 0.2f..0.6f)
                 }
                 println("cavalier $kind à ${(1 / dt).toInt()} images : étirement $worst, jointures $hand, vol $t s"); assertTrue(done); assertTrue("étirement $worst", worst < 1.45f); assertTrue("jointures $hand", hand < 0.004f)
             }
