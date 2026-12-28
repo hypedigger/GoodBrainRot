@@ -97,7 +97,7 @@ internal const val CONCERT_OPEN = true
 internal const val PARROT_OPEN = true
 
 /** Drôles d'enquêtes : les affaires ne sont écrites et dites qu'en français pour l'instant ; ailleurs, le jeu n'existe nulle part. */
-internal fun sleuthOpen(language: String = com.goodbrainrot.app.audio.Tts.currentLocale().language) = language == "fr"
+internal fun sleuthOpen(language: String = com.goodbrainrot.app.audio.Tts.currentLocale().language) = language in setOf("fr", "en", "it", "es", "ru")
 
 /** Contenu de chaque hub. */
 fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {

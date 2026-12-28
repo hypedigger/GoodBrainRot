@@ -450,9 +450,9 @@ def build():
         for line in stories[lang]:                              # livres animés et histoire du soir (make_story_voice_list.py) ; en dernier :
             known = entries.get((lang, "soft", key_of(line)))   # un mot déjà dit ailleurs garde son genre
             add(lang, "soft", known["kind"] if known else "prompt", line, source="story")
-        if lang == "fr":                                        # « Drôles d'enquêtes » : phrases, mots et syllabes (SleuthVoiceTest)
+        if lang in sleuth:                                      # « Drôles d'enquêtes » : phrases, mots et syllabes (SleuthVoiceTest)
             for part, kind in (("lines", "prompt"), ("words", "name"), ("syllables", "name")):
-                for line in sleuth[part]:
+                for line in sleuth[lang][part]:
                     known = entries.get((lang, "soft", key_of(line)))
                     add(lang, "soft", known["kind"] if known else kind, line, source="sleuth")
 

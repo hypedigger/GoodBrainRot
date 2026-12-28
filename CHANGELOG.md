@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.7 — 2026-12-28
+- **Drôles d'enquêtes en cinq langues :** les douze affaires se jouent maintenant aussi en anglais, en italien, en espagnol et en russe. Les phrases sont écrites pour chaque langue, avec ses propres mots courts et ses syllabes en couleurs, et chaque phrase, chaque mot se touche et s'écoute. En anglais, un mot touché se dit en entier.
+
 ## 9.6 — 2026-12-27
 - **La piste secrète, nouveau jeu :** dix enquêtes pour l'enfant qui connaît ses lettres et ses chiffres. On suit la piste d'un lieu à l'autre, on compte, on choisit la bonne porte, on fait apparaître l'encre invisible, et la première lettre d'un prénom démasque le farceur. Chaque affaire donne un tampon sur le passeport du détective. Dans les cinq langues, sous « Découvre ».
 - **Le trou gourmand :** de vrais bruits de bois, de pierre et de gravier, avec l'écho du puits. Un petit objet tinte, un gros craque et roule jusqu'au fond, et à la fin tout ressort et retombe à sa place.
