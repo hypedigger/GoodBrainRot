@@ -130,12 +130,5 @@ internal object GameBanks {
         "tr_door" to R.raw.sfx_tr_door, "tr_drawer" to R.raw.sfx_tr_drawer,
         "tr_ink" to R.raw.sfx_tr_ink, "tr_pad" to R.raw.sfx_tr_pad, "tr_winch" to R.raw.sfx_tr_winch, "tr_word" to R.raw.sfx_tr_word, "tr_yarn" to R.raw.sfx_tr_yarn,
     )
-    /** Le trou gourmand (scripts/make_hole_sounds.py). */
-    private val HOLE = mapOf(
-        "ho_small_1" to R.raw.sfx_ho_small_1, "ho_small_2" to R.raw.sfx_ho_small_2, "ho_small_3" to R.raw.sfx_ho_small_3, "ho_mid_1" to R.raw.sfx_ho_mid_1,
-        "ho_mid_2" to R.raw.sfx_ho_mid_2, "ho_mid_3" to R.raw.sfx_ho_mid_3, "ho_big_1" to R.raw.sfx_ho_big_1, "ho_big_2" to R.raw.sfx_ho_big_2,
-        "ho_big_3" to R.raw.sfx_ho_big_3, "ho_wobble_1" to R.raw.sfx_ho_wobble_1, "ho_wobble_2" to R.raw.sfx_ho_wobble_2, "ho_grow" to R.raw.sfx_ho_grow,
-        "ho_fall" to R.raw.sfx_ho_fall, "ho_back" to R.raw.sfx_ho_back,
-    )
-    val ALL: Map<String, Int> = MARBLE + ARENA + CUBES + DUEL + TRAIL + HOLE
+    val ALL: Map<String, Int> = MARBLE + ARENA + CUBES + DUEL + TRAIL
 }

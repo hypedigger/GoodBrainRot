@@ -106,7 +106,7 @@ internal class CubeStage {
     private var cutIn = 0f
     /** [who] : numéro du monde, -1 pour un plan ; [m] : ce qu'on y fait. */
     fun open(nw: CubeWorld, who: Int, m: Mode, p: CubePlan? = null, showGhosts: Boolean = true) {
-        world = nw; plan = p; mode = m; epoch++; asked = -1; actors.clear(); fx.clear(); popAt.fill(-99f); door.fill(0f); doorTo.fill(false); mark = -1; hero = null; taking = false; ghosts = p != null && showGhosts; idle = 0f; planOver = 0; counted.clear(); counting = -1f; saved = Saved(who, nw.encode())
+        world = nw; plan = p; mode = m; epoch++; asked = -1; actors.clear(); fx.clear(); popAt.fill(-99f); door.fill(0f); doorTo.fill(false); mark = -1; knobAt = -1; hero = null; taking = false; ghosts = p != null && showGhosts; idle = 0f; planOver = 0; counted.clear(); counting = -1f; saved = Saved(who, nw.encode())
         // le premier état se calcule d'un coup, avant de montrer quoi que ce soit
         if (p != null && p.kind == PlanKind.COUNT) for ((i, k) in p.cells) actors.add(Actor(i, k, Actor.KEEP))
         baked = null; herd(nw); flags(); request(nw); cutIn = if (m == Mode.SHOW) 0f else 1f; if (m != Mode.SHOW) home(true)
@@ -158,13 +158,31 @@ internal class CubeStage {
             if (p != null && i !in p.cells) { tock(i); return }
             take(cw, hx, hy, hz); return
         }
-        if (k == Cube.DOOR && tool != Cube.DOOR) { doorTo[i] = !doorTo[i]; say(CubeEvent.DOOR, if (doorTo[i]) 1 else 0); return }
+        if (k == Cube.DOOR && tool == Cube.DOOR) { knobAt = i; turnDoor(); return }
+        if (k == Cube.DOOR) { knob(i); doorTo[i] = !doorTo[i]; say(CubeEvent.DOOR, if (doorTo[i]) 1 else 0); return }
         if (p != null) { planPut(cw, p, i, k); return }
         // une porte se glisse dans un mur
-        if (tool == Cube.DOOR && k.solid && k != Cube.ROOF && hit.face != 2 && hit.face != 3 && hy > CubeWorld.GROUND && k != Cube.DOOR) { val e = cw.swap(tool, hx, hy, hz); if (e != null) { done(e, i, false); return } }
+        if (tool == Cube.DOOR && k.solid && k != Cube.ROOF && hit.face != 2 && hit.face != 3 && hy > CubeWorld.GROUND && k != Cube.DOOR) { val e = cw.swap(tool, hx, hy, hz, if (hit.face < 2) 1 else 0); if (e != null) { done(e, i, false); return } }
         val s = spot(); if (s < 0) { tock(i); return }
-        val e = cw.place(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s)); if (e == null) { tock(i); return }
+        val e = cw.place(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s), doorWay(cw, s)); if (e == null) { tock(i); return }
         done(e, e.at[0], false)
+    }
+    /** Sens d'une porte posée en visant la case [s] (elle descend jusqu'au sol). */
+    private fun doorWay(cw: CubeWorld, s: Int): Int { if (tool != Cube.DOOR) return -1; val l = cw.landing(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s)); val i = if (l >= 0) l else s; return cw.facing(CubeWorld.x(i), CubeWorld.y(i), CubeWorld.z(i), eye[0] - cx(i), eye[2] - cz(i)) }
+
+    // ------------------------------------------------------------------ tourner une porte
+    /** La porte qu'on vient de poser ou de toucher : un bouton la tourne, le temps d'y penser. */
+    private var knobAt = -1; private var knobEnd = 0f
+    private fun knob(i: Int) { knobAt = i; knobEnd = clock + 9f }
+    /** Où est ce bouton à l'écran, en pixels ; null : pas de bouton. */
+    class Knob(val x: Float, val y: Float)
+    @Volatile var turning: Knob? = null; private set
+    fun turnDoor() { idle = 0f; val cw = world ?: return; val i = knobAt; if (i < 0 || planOver > 0) return; val e = cw.turn(i) ?: return; done(e, i, false) }
+    private fun placeKnob(cw: CubeWorld?) {
+        val i = knobAt; if (i < 0) { turning = null; return }
+        if (cw == null || mode != Mode.BUILD || taking || planOver > 0 || clock > knobEnd || cw.at(i) != Cube.DOOR) { knobAt = -1; turning = null; return }
+        tmp4[0] = cx(i); tmp4[1] = cy(i) + 0.72f; tmp4[2] = cz(i); tmp4[3] = 1f; Matrix.multiplyMV(out4, 0, vp, 0, tmp4, 0)
+        turning = if (out4[3] < 0.3f) null else Knob((out4[0] / out4[3] * 0.5f + 0.5f) * w, (0.5f - out4[1] / out4[3] * 0.5f) * h)
     }
     private fun take(cw: CubeWorld, x: Int, y: Int, z: Int) { val e = cw.remove(x, y, z); if (e == null) tock(CubeWorld.ix(x, y, z)) else done(e, CubeWorld.ix(x, y, z), true) }
     private fun tock(i: Int) { jolt(i, 0.05f); say(CubeEvent.TOCK, i) }
@@ -175,7 +193,7 @@ internal class CubeStage {
         for (j in e.at.indices) {
             val i = e.at[j]; val was = Cube.of(e.was[j].toInt()); val now = Cube.of(e.now[j].toInt()); actors.removeAll { it.cell == i && it.type != Actor.KEEP }
             if (now != Cube.AIR) { popAt[i] = clock; if (now.full) actors.add(Actor(i, now, Actor.IN)) } else if (was.full) actors.add(Actor(i, was, Actor.OUT))
-            if (now == Cube.DOOR) { door[i] = 0f; doorTo[i] = false }
+            if (now == Cube.DOOR) { door[i] = 0f; doorTo[i] = false; knob(i) } else if (j == 0) knobAt = -1
             val c = if (now != Cube.AIR) color(now) else color(was); if (j < 24) fx.pop(cx(i), cy(i) - (if (now != Cube.AIR) 0.35f else 0f), cz(i), 1f, 0.34f, c)
             if (now != Cube.AIR && j < 12) for (q in 0..5) { val a = q * 1.047f; fx.add(BallFx.PUFF, cx(i) + cos(a) * 0.45f, cy(i) - 0.45f, cz(i) + sin(a) * 0.45f, cos(a) * 1.1f, 0.15f, sin(a) * 1.1f, 0.45f, 0.14f, 0.34f, 0xFFFFFF, 0.35f, 0f, 2.5f) }
         }
@@ -198,7 +216,7 @@ internal class CubeStage {
         var s = if (i in p.cells && k != Cube.AIR && k != p.cells[i] && tool != k) i else spot()
         if (s >= 0 && tool.soft) cw.landing(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s)).let { if (it >= 0) s = it }
         if (s !in p.cells || (cw.at(s) == p.cells[s])) { ghosts = true; tock(i); return }
-        val e = (if (cw.at(s) == Cube.AIR) cw.place(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s)) else cw.swap(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s))) ?: run { tock(i); return }
+        val e = (if (cw.at(s) == Cube.AIR) cw.place(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s), doorWay(cw, s)) else cw.swap(tool, CubeWorld.x(s), CubeWorld.y(s), CubeWorld.z(s))) ?: run { tock(i); return }
         done(e, e.at[0], false); val at = e.at[0]
         if (p.done(cw)) { planOver = 1; overT = 0f; counting = -1f; countN = 0; say(CubeEvent.PLAN_DONE) } else if (p.cells[at] == cw.at(at)) say(CubeEvent.PLAN_GOOD, filled) else { ghosts = true; say(CubeEvent.PLAN_TINT, p.cells[at]!!.code) }
     }
@@ -372,7 +390,7 @@ internal class CubeStage {
             if (!busy.get()) request(cw, if (actors.isEmpty()) emptySet() else actors.filter { it.type == Actor.KEEP || (it.type == Actor.IN && !it.over) }.map { it.cell }.toSet())
             for (p in pets) p.live(dt, cw); if (mode == Mode.WALK) stepWalk(dt, cw); stepPlan(dt); doors(dt, cw); water(dt)
         }
-        camera(dt)
+        camera(dt); placeKnob(cw)
     }
     /** Taille, écrasement et saut d'un cube qui arrive, s'en va, ou se fait compter. */
     private fun pose(a: Actor) { val t = a.t; when (a.type) {

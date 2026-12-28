@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -290,6 +292,30 @@ internal fun CubePlayLayer(hud: CubeHud, stage: CubeStage, kit: List<Cube>, icon
         }
         if (hud.hand && !hud.walking) Tapping(Modifier.fillMaxSize().padding(bottom = if (land) 0.dp else boxH, end = if (land) boxW else 0.dp))
     }
+}
+/** Au-dessus de la porte qu'on vient de poser ou de toucher : un bouton qui la tourne d'un quart de tour. Dans tout l'écran, comme la 3D. */
+@Composable
+internal fun DoorKnob(stage: CubeStage) {
+    var at by remember { mutableStateOf<CubeStage.Knob?>(null) }; var on by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { while (true) withFrameNanos { val k = stage.turning; if (k != null && (at == null || k.x != at!!.x || k.y != at!!.y)) at = k; on = k != null } }
+    val show by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.55f, stiffness = 420f), label = "knob")
+    if (!on && show < 0.02f) return
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.55f); val side = 58.dp * u
+        Box(Modifier.offset {
+            val k = at; val s = side.roundToPx(); val x = (k?.x ?: 0f) - s / 2f; val y = (k?.y ?: 0f) - s * 1.12f
+            androidx.compose.ui.unit.IntOffset(x.coerceIn(8f, maxOf(8f, constraints.maxWidth * (1f - stage.padRight) - s - 8f)).toInt(), y.coerceIn(s * 1.1f, maxOf(s * 1.1f, constraints.maxHeight * (1f - stage.padBottom) - s)).toInt())
+        }.graphicsLayer { scaleX = show; scaleY = show; alpha = show.coerceIn(0f, 1f) }) {
+            RoundKey(stringResource(R.string.cube_turn_door), side, { stage.post { stage.turnDoor() } }, on, top = Color(0xFFFFE58A), low = Color(0xFFFFB62E)) { doorTurn() }
+        }
+    }
+}
+/** Une porte, et la flèche qui en fait le tour. */
+private fun DrawScope.doorTurn() {
+    val s = size.minDimension; val ink = Color(0xFF7A3E12); val w = s * 0.20f; val h = s * 0.32f; val o = Offset(center.x - w / 2f, center.y - h * 0.62f); val r = CornerRadius(w * 0.45f, w * 0.45f)
+    drawRoundRect(Color(0xFFC9793C), o, Size(w, h), r); drawRoundRect(ink, o, Size(w, h), r, style = Stroke(s * 0.032f)); drawCircle(Color(0xFFFFE28A), s * 0.022f, o + Offset(w * 0.74f, h * 0.58f))
+    val rx = s * 0.33f; val ry = s * 0.17f; val c = Offset(center.x, center.y + s * 0.10f); drawArc(ink, 325f, 250f, false, Offset(c.x - rx, c.y - ry), Size(2 * rx, 2 * ry), style = Stroke(s * 0.058f, cap = StrokeCap.Round))
+    val a = Math.toRadians(215.0); val p = Offset(c.x + rx * cos(a).toFloat(), c.y + ry * sin(a).toFloat()); val t = Path().apply { moveTo(p.x + s * 0.095f, p.y - s * 0.075f); lineTo(p.x - s * 0.055f, p.y - s * 0.055f); lineTo(p.x + s * 0.035f, p.y + s * 0.085f); close() }; drawPath(t, ink); drawPath(t, ink, style = Stroke(s * 0.02f, join = StrokeJoin.Round))
 }
 @Composable
 private fun Turns(hud: CubeHud, stage: CubeStage, key: Dp) {

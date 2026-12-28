@@ -28,7 +28,7 @@ import kotlin.math.sin
  *
  * Les demandes viennent du fil de l'interface, [update] du fil de rendu : tout est protégé par le même verrou.
  */
-class Mascot(seed: Long = System.nanoTime()) {
+class Mascot(seed: Long = System.nanoTime(), asZombie: Boolean = com.goodbrainrot.app.ui.ZombieState.active.value) {
     enum class Mood { HAPPY, CALM, PROUD, SURPRISED, LAUGHING, BORED, SLEEPY, ASLEEP, SAD }
     enum class Act(internal val seconds: Float) {
         WAVE(2.3f), CHEER(2.2f), CLAP(1.9f), HOP(0.9f), YAWN(2.8f), THINK(2.4f), STRETCH(2.4f), SPIN(1.0f), LOOK_AROUND(3.0f), TAP_FOOT(2.6f), SHOW_OFF(2.4f), BOW(1.7f),
@@ -64,10 +64,10 @@ class Mascot(seed: Long = System.nanoTime()) {
     /** Elle porte quelque chose devant elle, des deux mains (0 à 1). */
     @Volatile var carry = 0f
 
-    /** L'œuf de Pâques de l'accueil : verte, recousue, les bras devant elle. */
-    @Volatile var undead = false
+    /** L'œuf de Pâques de l'accueil : verte, recousue, les bras devant elle. Changée à l'accueil, elle l'est dans tous les jeux. */
+    @Volatile var undead = asZombie
         set(v) { if (field != v) { field = v; synchronized(this) { vel[SQUASH] -= 5.5f; wobble = 0.05f; if (v) act(Act.SPIN) else act(Act.CHEER) } } }
-    internal var zombie = 0f; private set
+    internal var zombie = if (asZombie) 1f else 0f; private set
 
     /** Dit [text] en bougeant les lèvres ; faux si elle doit se taire. */
     fun say(text: String): Boolean = voice?.say(text) == true
@@ -162,7 +162,7 @@ class Mascot(seed: Long = System.nanoTime()) {
         idle(m, t)
         moodPose(m, t)
         zombie += ((if (undead) 1f else 0f) - zombie) * (1f - exp(-dt * 5f)); if (zombie < 0.004f && !undead) zombie = 0f
-        if (zombie > 0f) shamble(t, zombie)
+        if (zombie > 0f && m != Mood.ASLEEP && m != Mood.LAUGHING) shamble(t, zombie)
         actPose(dt)
         attend(dt)
         speak(dt)

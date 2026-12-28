@@ -100,7 +100,7 @@ object HighScores {
         const val ARENA = "arena" // Les Copains Boing : bravos du public en un match
         /** La boule qui ramasse tout : un score par ville et par mode (« ball_sunny_calm », « ball_sunny_race »…) ; « ball_sunny » : l'ancien record, le plus d'objets collés. */
         const val BALL = "ball_"
-        /** Balai volant : la distance, une clé par niveau (« broom_0 » doux, 1 normal, 2 corsé). */
+        /** Balai volant : la distance (« broom_1 » moyen, « broom_2 » difficile), et les étoiles du tour facile (« broom_tour »). */
         const val BROOM = "broom_"
         /** La course dans la mine : le score, une clé par niveau, comme le balai. */
         const val RUN = "run_"

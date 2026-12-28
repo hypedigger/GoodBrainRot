@@ -8,8 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -86,7 +84,6 @@ import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyEnd
 import com.goodbrainrot.app.ui.toybox.ToyTitle
 import kotlinx.coroutines.delay
-import kotlin.math.abs
 
 private val Dark = Color(0xFF05090B); private val Deep = Color(0xFF123B40)
 
@@ -120,13 +117,11 @@ fun RunScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
         if (veil > 0f) Box(Modifier.fillMaxSize().alpha(veil).background(Dark), contentAlignment = Alignment.Center) { Waiting() }
         // un doigt : glisser à gauche, à droite, en haut, en bas ; toucher simplement fait sauter les plus petits
-        if (playing) Box(Modifier.fillMaxSize().pointerInput(Unit) { val far = 22.dp.toPx(); awaitEachGesture { val d = awaitFirstDown(requireUnconsumed = false); var from = d.position; var moved = false
-            while (true) { val e = awaitPointerEvent(); val c = e.changes.firstOrNull { it.id == d.id } ?: break; val m = c.position - from
-                if (abs(m.x) > far || abs(m.y) > far) { moved = true; from = c.position; if (abs(m.x) > abs(m.y)) { val s = if (m.x > 0f) 1 else -1; renderer.act { it.steer(s) } } else if (m.y < 0f) renderer.act { it.jump() } else renderer.act { it.slide() }
-                    // le même geste ne compte qu'une fois : il faut s'arrêter ou changer de sens
-                    val dir = m; while (true) { val f = awaitPointerEvent().changes.firstOrNull { it.id == d.id } ?: break; if (!f.pressed) break; val v = f.position - f.previousPosition; from = f.position; if (v.x * dir.x + v.y * dir.y <= 0f) break } }
-                if (!c.pressed) break }
-            if (!moved && mode.auto) renderer.act { it.jump() } } })
+        if (playing) Box(Modifier.fillMaxSize().pointerInput(Unit) { val far = 18.dp.toPx(); awaitPointerEventScope { val fingers = HashMap<androidx.compose.ui.input.pointer.PointerId, Swipes>()
+            // chaque doigt est lu à part : un pouce posé au bord de l'écran, ou un deuxième doigt trop rapide, ne bloque plus rien
+            while (true) for (c in awaitPointerEvent().changes) { val at = c.position; val w = if (c.pressed && !c.previousPressed) Swipes(far, at.x, at.y, c.uptimeMillis).also { fingers[c.id] = it } else fingers[c.id] ?: continue
+                when (w.move(at.x, at.y, c.uptimeMillis)) { Swipes.LEFT -> renderer.act { it.steer(-1) }; Swipes.RIGHT -> renderer.act { it.steer(1) }; Swipes.UP -> renderer.act { it.jump() }; Swipes.DOWN -> renderer.act { it.slide() } }
+                if (!c.pressed) { fingers.remove(c.id); if (mode.auto && !w.used && c.uptimeMillis - w.born < 400L) renderer.act { it.jump() } } } } })
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)

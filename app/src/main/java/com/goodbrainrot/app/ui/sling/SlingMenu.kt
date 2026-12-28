@@ -67,7 +67,7 @@ import com.goodbrainrot.app.ui.quizStar
 import kotlinx.coroutines.delay
 
 // ===========================================================================
-// Le lance-pastèque — choix de la tour (quatre décors, huit cartes de papier, la 3D du décor derrière) et écran de fin.
+// Le lance-pastèque — choix de la tour (quatre décors, neuf cartes de papier, la 3D du décor derrière) et écran de fin.
 // ===========================================================================
 
 private val WorldPaper = listOf(Color(0xFFE3F6C9), Color(0xFFFFEBC2), Color(0xFFDCEBFF), Color(0xFFFFDCE6))
@@ -92,13 +92,13 @@ internal fun SlingMenu(world: Int, onWorld: (Int) -> Unit, onRoom: (Float, Float
             Box(Modifier.weight(0.40f).fillMaxHeight().padding(start = 62.dp, top = 9.dp, end = 8.dp)) { title(Modifier) }
             Column(Modifier.weight(0.60f).fillMaxHeight().padding(top = 8.dp, bottom = 10.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { WorldTabs(world, Modifier.weight(1f), 58.dp * big, onWorld); total() }
-                Cards(towers, stars, 4, Modifier.weight(1f).fillMaxWidth(), onPick)
+                Cards(towers, stars, 5, Modifier.weight(1f).fillMaxWidth(), onPick)
             }
         } else Column(Modifier.fillMaxSize().padding(bottom = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 60.dp, end = 10.dp, top = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Box(Modifier.weight(1f)) { title(Modifier) }; total() }
             Box(Modifier.weight(0.40f))
             WorldTabs(world, Modifier.padding(horizontal = 14.dp).widthIn(max = 640.dp).fillMaxWidth().align(Alignment.CenterHorizontally), 64.dp * big, onWorld)
-            Cards(towers, stars, if (wide / 4 > 84.dp) 4 else 3, Modifier.weight(0.52f).padding(horizontal = 14.dp).padding(top = 10.dp).widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally), onPick)
+            Cards(towers, stars, if (wide >= 600.dp) 5 else 3, Modifier.weight(0.52f).padding(horizontal = 14.dp).padding(top = 10.dp).widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally), onPick)
         }
     }
 }
@@ -140,8 +140,7 @@ private fun TowerCard(t: Tower, i: Int, stars: Int, modifier: Modifier, onClick:
     LaunchedEffect(t) { delay(40L * i); pop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 380f)) }
     val inter = remember { MutableInteractionSource() }; val pressed by inter.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 0.90f else 1f, spring(dampingRatio = 0.42f, stiffness = 520f), label = "card")
-    val word = towerWord(t)
-    val name = when (t.learn) { Learn.DIGIT -> stringResource(R.string.sling_number, t.say); Learn.LETTER -> stringResource(R.string.sling_letter, word ?: t.say); Learn.SHAPE -> word ?: ""; Learn.COUNT -> stringResource(R.string.sling_tower, t.blocks.size) }
+    val name = if (t.name != 0) stringResource(t.name) else stringResource(R.string.sling_tower, t.blocks.size)
     Column(
         modifier.graphicsLayer { val s = pop.value * press; scaleX = s; scaleY = s; alpha = pop.value.coerceIn(0f, 1f); rotationZ = if (i % 2 == 0) -0.8f else 0.8f }
             .quizPaper(i * 5 + t.world, 18.dp, lift = 5.dp).clickable(inter, null, role = Role.Button, onClick = onClick).clearAndSetSemantics { contentDescription = "$name, $stars / 3"; role = Role.Button; onClick { onClick(); true } }

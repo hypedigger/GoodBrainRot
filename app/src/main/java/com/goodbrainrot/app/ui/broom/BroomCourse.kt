@@ -29,9 +29,9 @@ internal class BroomMode(
     companion object {
         /** Doux, normal, corsé. */
         val ALL = listOf(
-            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 8, 0),
+            BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 0, 0),
             BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 138f, 2, 0.25f, 0.5f, 0, 3),
-            BroomMode(2, false, 6.0f, 11.0f, 620f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 0, 3)
+            BroomMode(2, false, 6.8f, 11.2f, 560f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 0, 3)
         )
     }
 }

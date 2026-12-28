@@ -27,7 +27,7 @@ internal class SlingGame {
         const val PATH = 46
         val JUICE = intArrayOf(0xFF3B4E, 0xFF9A3D, 0x9A3FD0, 0xFFC62E, 0xFFF6E6, 0xFFE04A)
         val RIND = intArrayOf(0x2E8B3A, 0xE8B25A, 0x7A2FB0, 0xD98A1E, 0x7A4A2A, 0xFFD530)
-        val BRICK = intArrayOf(0xF0343C, 0xFF8420, 0xFFC81E, 0x2DB552, 0x1F7BF2, 0x8E45E6, 0xFF6BB0, 0xF7F4EC)
+        val BRICK = intArrayOf(0xF0343C, 0xFF8420, 0xFFC81E, 0x2DB552, 0x1F7BF2, 0x8E45E6, 0xFF6BB0, 0xF7F4EC, 0x3A3A46, 0xA8683C)
     }
 
     val sim = SlingSim()
@@ -338,7 +338,7 @@ internal class SlingGame {
                     if (state == FLY) { state = CRASH; st = 0f; simT = 0f }
                     lastX = x; lastY = y; lastZ = z
                     fx.juice(x, y, z, JUICE[kind], 16, 6f); fx.ring(x, y, z, 0xFFFFFF, 2.6f); fx.sparks(x, y, z, 0xFFFFFF, 9, 7f, 0.34f)
-                    for (q in 0 until 5) fx.chips(x, y, z, BRICK[(q * 3) % 8], 1, 6f, 0.09f)
+                    for (q in 0 until 5) fx.chips(x, y, z, BRICK[(q * 3) % BRICK.size], 1, 6f, 0.09f)
                     SlingSound.first(k, thrown, kind, s.p.hitBy[b].let { if (it in 0 until s.blocks) s.mat[it] else Mat.WOOD }); Haptics.heavy(); shake = max(shake, 0.2f)
                 }
                 SlingSim.E_BURST -> {
@@ -354,7 +354,7 @@ internal class SlingGame {
                 SlingSim.E_TURN -> { powerReady = false; fx.sparks(x, y, z, 0xFFF3A0, 10, 6f, 0.3f); fx.ring(x, y, z, 0xFFF3A0, 2.2f); SlingSound.turn(); Haptics.light() }
                 SlingSim.E_BOING -> { fx.ring(x, y - 0.4f, z, 0xFFFFFF, 1.8f, 0.35f); fx.puff(x, y - 0.3f, z, 0xE8D8C0, 3, 0.7f, 0.4f); SlingSound.boing(k); Haptics.light() }
                 SlingSim.E_SHATTER -> { fx.chips(x, y, z, 0xD6F2FF, 14, 6f, 0.2f); fx.sparks(x, y, z, 0xE8FBFF, 8, 5f, 0.3f); fx.puff(x, y, z, 0xEAF8FF, 2, 1f, 0.4f); SlingSound.shatter(); Haptics.light() }
-                SlingSim.E_POP -> { val c = BRICK[s.evM[e].coerceIn(0, 7)]; fx.chips(x, y, z, c, 12, 7f, 0.2f); fx.ring(x, y, z, c, 2f, 0.3f); fx.confetti(x, y, z, 6, 4f); SlingSound.pop(); Haptics.light() }
+                SlingSim.E_POP -> { val c = BRICK[s.evM[e].coerceIn(0, BRICK.size - 1)]; fx.chips(x, y, z, c, 12, 7f, 0.2f); fx.ring(x, y, z, c, 2f, 0.3f); fx.confetti(x, y, z, 6, 4f); SlingSound.pop(); Haptics.light() }
             }
         }
     }

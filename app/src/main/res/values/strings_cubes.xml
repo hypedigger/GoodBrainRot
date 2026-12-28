@@ -9,6 +9,7 @@
     <string name="cube_restart_ask">Start this island over from the beginning?</string>
     <string name="cube_keep">Keep it</string>
     <string name="cube_take">Take away</string>
+    <string name="cube_turn_door">Turn the door</string>
     <string name="cube_walk">Go for a walk</string>
     <string name="cube_build">Build</string>
     <string name="cube_day">Day</string>

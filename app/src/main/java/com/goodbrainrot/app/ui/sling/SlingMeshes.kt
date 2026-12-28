@@ -38,6 +38,14 @@ internal object SlingMeshes {
         fun build() = BlockGeo(v.toFloatArray(), ix.toShortArray())
     }
 
+    /** Une bille un peu aplatie, posée sur la face avant d'un cube (les yeux) : son centre est repéré par rapport à celui du cube. */
+    val bead: BlockGeo by lazy {
+        val g = Raw(); val a = 16; val b = 9
+        for (i in 0..b) for (j in 0..a) { val u = PI_F * i / b; val w = 2f * PI_F * j / a; val x = sin(u) * cos(w); val y = sin(u) * sin(w); val z = cos(u); val l = sqrt(x * x + y * y + 4f * z * z); g.add(1f, 1f, 1f, x, y, z * 0.5f, x / l, y / l, 2f * z / l) }
+        for (i in 0 until b) for (j in 0 until a) { val p = i * (a + 1) + j; val q = p + a + 1; g.tri(p, q, p + 1); g.tri(p + 1, q, q + 1) }
+        g.build()
+    }
+
     private fun rounded(r: Float, n: Int): BlockGeo {
         val g = Raw(); val m = 2 * (n + 1)
         val sg = FloatArray(m); val q = FloatArray(m)

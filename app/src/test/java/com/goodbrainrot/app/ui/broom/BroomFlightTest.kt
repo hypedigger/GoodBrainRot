@@ -55,6 +55,10 @@ class BroomFlightTest {
         for (place in 0..4) for (low in listOf(true, false)) { val seen = HashSet<Kind>(); for (sd in 0 until 80) { val k = Sets.obstacle(place, low, sd); if (!seen.add(k)) continue; k.build(); val m = k.near!!; for (i in 0..2) assertTrue("${k.id} has an invalid point", m.lo[i].isFinite() && m.hi[i].isFinite())
             val shape = Shapes.of(place, low, sd); val wide = maxOf(-m.lo[0], m.hi[0], -m.lo[2], m.hi[2]); for (i in 0 until shape.size / 2) assertTrue("${k.id}: hit wider than seen", shape[i * 2 + 1] <= wide) }; assertTrue(seen.isNotEmpty()) }
     }
+    @Test fun `each level flies faster and tighter than the one before`() {
+        for ((a, b) in BroomMode.ALL.zipWithNext()) for (x in listOf(0f, 200f, 600f, 1500f)) { assertTrue("${b.id} at $x", b.speed(x) > a.speed(x) * 1.15f); assertTrue(b.gap(x) < a.gap(x)); assertTrue(b.beat(x) < a.beat(x)) }
+        assertEquals(listOf(true, false, false), BroomMode.ALL.map { it.gentle })
+    }
     @Test fun `each flight starts in another place`() { assertEquals(5, (0 until 5).map { BroomCourse(it, BroomMode.ALL[1]).place(0f) }.toSet().size) }
     @Test fun `arches leave room around them and do not overlap`() {
         for (m in BroomMode.ALL) for (seed in 0 until 30) { val c = BroomCourse(seed, m); c.grow(m.seg * 10f); assertTrue(c.arches.size >= 9); for (q in c.arches) { for (o in c.obst) assertTrue(abs(o.x - q.x) > m.speed(q.x) * 0.8f); for (a in q.gates) { assertTrue(a.y + a.sway + a.r < BroomCourse.TOP + 0.1f && a.y - a.sway - a.r > 0.2f); for (b in q.gates) if (a !== b) assertTrue(abs(a.y - b.y) - a.sway - b.sway >= a.r + b.r) } } }

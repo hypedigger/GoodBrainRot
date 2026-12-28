@@ -5,6 +5,7 @@ import com.goodbrainrot.app.Haptics
 import com.goodbrainrot.app.audio.BrainRotSfx
 import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
+import com.goodbrainrot.app.ui.ZombieState
 
 /** Les sons du boa : les siens (sfx_bo_*, scripts/make_boa_sounds.py : le sable, la langue, le fruit avalé), choisis à l'oreille avec le propriétaire, et des sons que l'appli a déjà. */
 internal object BoaSounds {
@@ -21,7 +22,7 @@ internal object BoaSounds {
     /** [n] : fruits d'affilée ; la gamme monte avec eux. */
     fun bite(context: Context, n: Int) { Sfx.play("gz_chew", 1f, 0.92f + 0.1f * Math.random().toFloat()); Sfx.play("rl_fruit_" + (1 + n % 3), 0.55f, 0.95f); SoundEngine.playXylo(SCALE[(n - 1).coerceIn(0, SCALE.size - 1)], 340, 0.40f); Haptics.tap(context) }
     fun play(context: Context, e: BoaSim.Ev) { when (e) {
-        BoaSim.Ev.FART -> BrainRotSfx.fart()
+        BoaSim.Ev.FART -> if (ZombieState.active.value) BrainRotSfx.fart()
         BoaSim.Ev.BONK -> { Sfx.play("gz_bamboo", 0.9f, 0.85f); Sfx.play("vv_thud", 0.6f, 1.1f); Haptics.tap(context) }
         BoaSim.Ev.GULP -> Sfx.play("bo_gulp", 1f, 0.94f + 0.12f * Math.random().toFloat())
         BoaSim.Ev.TONGUE -> Sfx.play("bo_tongue", 0.6f, 0.94f + 0.12f * Math.random().toFloat())

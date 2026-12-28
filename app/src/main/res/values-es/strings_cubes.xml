@@ -9,6 +9,7 @@
     <string name="cube_restart_ask">¿Empezar esta isla desde el principio?</string>
     <string name="cube_keep">Guardarla</string>
     <string name="cube_take">Quitar</string>
+    <string name="cube_turn_door">Girar la puerta</string>
     <string name="cube_walk">Pasear</string>
     <string name="cube_build">Construir</string>
     <string name="cube_day">Día</string>

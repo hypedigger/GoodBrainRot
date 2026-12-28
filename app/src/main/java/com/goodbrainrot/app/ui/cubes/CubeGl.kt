@@ -393,7 +393,7 @@ internal class CubeRenderer(private val stage: CubeStage, private val avatar: St
                 Cube.LAMP -> { put(CubeModels.of(CubeModels.LAMP), x, y, z, pop, yaw(0.4f), 0xFFFFFF, wob, 0f); dark(x, y, z, 0.32f, 0.45f); if (nightK > 0.02f && nFx < 50) { val o = nFx++ * INST; fxArr[o] = x; fxArr[o + 1] = y + 0.6f; fxArr[o + 2] = z; fxArr[o + 3] = 1.35f + 0.06f * sin(clock * 3f + h * 9f); fxArr[o + 4] = 5f; fxArr[o + 5] = 0f; fxArr[o + 6] = 1f; fxArr[o + 7] = 0f; stage.fx.color(fxArr, o + 8, 0xFFB04A, 0.62f * nightK) } }
                 Cube.FENCE -> { put(CubeModels.of(CubeModels.POST), x, y, z, pop, EMPTY_ROT, 0xFFFFFF, wob, 0f); for (f in intArrayOf(0, 1, 4, 5)) { val n = w.at(cx + CubeWorld.DX[f], cy, cz + CubeWorld.DZ[f]); if (n == Cube.FENCE || n.solid || n == Cube.DOOR) put(CubeModels.of(CubeModels.RAIL), x, y, z, pop, yaw(when (f) { 0 -> 0f; 1 -> PI_F; 4 -> -PI_F / 2f; else -> PI_F / 2f }), 0xFFFFFF, 0f, 0f) } }
                 Cube.DOOR -> {
-                    val side = (w.at(cx + 1, cy, cz).solid || w.at(cx - 1, cy, cz).solid) || !(w.at(cx, cy, cz + 1).solid || w.at(cx, cy, cz - 1).solid); val a = if (side) 0f else PI_F / 2f
+                    val a = w.turnOf(i) * PI_F / 2f
                     put(CubeModels.of(CubeModels.FRAME), x, y, z, pop, yaw(a), 0xFFFFFF, wob, 0f); val open = if (on) stage.door[i] else 0f; val hx = x - 0.37f * cos(a) * pop; val hz = z + 0.37f * sin(a) * pop; put(CubeModels.of(CubeModels.LEAF), hx, y, hz, pop, yaw(a + 1.75f * open), 0xFFFFFF, wob, 0f)
                 }
                 else -> {}

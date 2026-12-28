@@ -150,7 +150,7 @@ internal fun CinematicIntro(onDone: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                ArtImage(shArtOrNull(shArt(R.drawable.cs_mascot)), Modifier.fillMaxWidth(0.55f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Fit)
+                ArtImage(shArtOrNull(shArt(R.drawable.cs_mascot)), colorFilter = if (com.goodbrainrot.app.ui.ZombieState.active.value) com.goodbrainrot.app.ui.ZombieState.green else null, modifier = Modifier.fillMaxWidth(0.55f).aspectRatio(1f).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.Fit)
                 Text(stringResource(R.string.shmup_a_game_by), color = Color(0xFF9E8FB0), fontFamily = PixelHud,
                     fontSize = 15.sp, modifier = Modifier.padding(top = 20.dp))
                 Text("GOODBRAINROT", color = Color(0xFFF4AFC9), fontFamily = PixelHud,
@@ -449,7 +449,7 @@ private fun ShipTile(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
         ) {
             if (ship == ShShip.BRAINROT) {
                 Image(
-                    painter = painterResource(R.drawable.logo_brain),
+                    painter = painterResource(if (com.goodbrainrot.app.ui.ZombieState.active.value) R.drawable.zombie_brain else R.drawable.logo_brain),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize().padding(6.dp)
@@ -511,7 +511,7 @@ private fun ShipButton(ship: ShShip, selected: Boolean, onClick: () -> Unit) {
         ) {
             if (ship == ShShip.BRAINROT) {
                 Image(
-                    painter = painterResource(R.drawable.logo_brain),
+                    painter = painterResource(if (com.goodbrainrot.app.ui.ZombieState.active.value) R.drawable.zombie_brain else R.drawable.logo_brain),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize().padding(7.dp)

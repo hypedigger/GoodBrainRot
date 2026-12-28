@@ -151,7 +151,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         }
         fun draw() { if (n == 0) return; GLES30.glBindVertexArray(vao); GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLES, count, GLES30.GL_UNSIGNED_SHORT, 0, n) }
     }
-    private lateinit var bWood: Block; private lateinit var bStud: Block; private lateinit var bJelly: Block; private lateinit var bIce: Block; private lateinit var bBall: Block
+    private lateinit var bWood: Block; private lateinit var bStud: Block; private lateinit var bEye: Block; private lateinit var bJelly: Block; private lateinit var bIce: Block; private lateinit var bBall: Block
 
     private var shTex = 0; private var shFbo = 0; private var noiseTex = 0
     private var quad = 0; private var groundVao = 0; private var groundN = 0; private var ropeVao = 0; private var ropeN = 0; private var fxVao = 0; private var fxBuf = 0
@@ -197,7 +197,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
     }
     /** Ce qui sert à tous les décors, une fois calculé ([SlingMeshes.warm]). */
     private fun shapes() {
-        loader.add { bWood = Block(SlingMeshes.wood, 96); bStud = Block(SlingMeshes.stud, 420) }
+        loader.add { bWood = Block(SlingMeshes.wood, 96); bStud = Block(SlingMeshes.stud, 420); bEye = Block(SlingMeshes.bead, 36) }
         loader.add { bJelly = Block(SlingMeshes.jelly, 80); bIce = Block(SlingMeshes.ice, 128); bBall = Block(SlingMeshes.balloon, 80) }
         loader.add { buffers() }
         loader.add { shadowTarget() }
@@ -311,7 +311,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         if (ready) {
             val geo = SlingMeshes.world(g.world)
             // --- cubes de bois et fruits d'abord : tout ce qu'ils cachent ne coûte rien
-            light(pBlock[0]); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glUniform1f(pBlock[0].u("uSoft"), 0f); bWood.draw(); bStud.draw()
+            light(pBlock[0]); GLES30.glEnable(GLES30.GL_CULL_FACE); GLES30.glUniform1f(pBlock[0].u("uSoft"), 0f); bWood.draw(); bStud.draw(); bEye.draw()
             GLES30.glDisable(GLES30.GL_CULL_FACE)
             fruits(pFruit, false)
             light(pMesh); GLES30.glUniform1f(pMesh.u("uTime2"), g.time)
@@ -370,7 +370,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
     }
 
     // ------------------------------------------------------------------ cubes : du moteur aux instances
-    private val pal = FloatArray(24) { val c = SlingGame.BRICK[it / 3]; ((c shr (16 - 8 * (it % 3))) and 255) / 255f }
+    private val pal = FloatArray(SlingGame.BRICK.size * 3) { val c = SlingGame.BRICK[it / 3]; ((c shr (16 - 8 * (it % 3))) and 255) / 255f }
 
     private fun put(b: Block, i: Int, c: Int, hx: Float, hy: Float, hz: Float, soft: Boolean) {
         if (b.n >= b.max) return
@@ -385,7 +385,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
 
     private fun fill() {
         val g = game; val p = g.sim.p
-        bWood.n = 0; bStud.n = 0; bJelly.n = 0; bIce.n = 0; bBall.n = 0
+        bWood.n = 0; bStud.n = 0; bEye.n = 0; bJelly.n = 0; bIce.n = 0; bBall.n = 0
         // le translucide se range du plus loin au plus près
         var m = 0
         for (i in 0 until p.n) {
@@ -398,8 +398,21 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
             }
         }
         for (k in 0 until m) { val i = order[k]; put(when (g.sim.mat[i]) { Mat.JELLY -> bJelly; Mat.ICE -> bIce; else -> bBall }, i, g.sim.color[i], p.hx[i], p.hy[i], p.hz[i], g.sim.mat[i] != Mat.ICE) }
-        bWood.upload(); bStud.upload(); bJelly.upload(); bIce.upload(); bBall.upload()
+        eyes(); bWood.upload(); bStud.upload(); bEye.upload(); bJelly.upload(); bIce.upload(); bBall.upload()
     }
+
+    /** Des yeux qui roulent : droits, ils suivent le fruit qu'on tire ; dès que le cube penche, la pupille tombe vers le bas. */
+    private fun eyes() {
+        val g = game; val p = g.sim.p
+        for (e in g.tower.eyes) {
+            val i = e.block; if (i >= g.sim.blocks || !p.alive[i] || g.size[i] <= 0.01f) continue
+            val x = g.rqx[i]; val y = g.rqy[i]; val z = g.rqz[i]; val w = g.rqw[i]; val up = 1f - 2f * (x * x + z * z); val loose = ((1f - up) * 5f).coerceIn(0f, 1f)
+            val k = if (g.held >= 0) (g.heldX * 0.22f).coerceIn(-0.6f, 0.6f) else 0.25f * sin(g.time * 0.7f)
+            var lx = loose * -2f * (x * y + w * z) + (1f - loose) * (k + e.squint); var ly = loose * -up + (1f - loose) * -0.25f; val l = sqrt(lx * lx + ly * ly); if (l > 1f) { lx /= l; ly /= l }
+            val r = e.r; val hz = p.hz[i]; bead(i, 7, e.dx, e.dy, hz + 0.02f, r); val px = e.dx + lx * r * 0.42f; val py = e.dy + ly * r * 0.42f; bead(i, 8, px, py, hz + r * 0.24f, r * 0.56f); bead(i, 7, px - r * 0.17f, py + r * 0.20f, hz + r * 0.46f, r * 0.17f)
+        }
+    }
+    private fun bead(i: Int, c: Int, x: Float, y: Float, z: Float, r: Float) { if (bEye.n >= bEye.max) return; val o = bEye.n * INST; put(bEye, i, c, x, y, z, false); bEye.f[o + 17] *= r }
 
     /** Tenons sur le dessus : un par unité, centrés. Les dominos n'en ont pas (trop minces). */
     private fun studs(i: Int, p: Phys) {

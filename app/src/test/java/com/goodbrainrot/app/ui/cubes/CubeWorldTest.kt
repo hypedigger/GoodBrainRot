@@ -37,6 +37,22 @@ class CubeWorldTest {
         w.undo(); w.place(Cube.PINK, 11, g, 10); assertFalse(w.canRedo)
     }
 
+    /** Une porte suit ses murs, se tourne dans les quatre sens, et s'en souvient ; celles d'avant ne bougent pas. */
+    @Test fun doorsTurnAndRemember() {
+        val w = flat(); val i = CubeWorld.ix(10, g, 10)
+        // sans mur : face à celui qui regarde ; entre deux murs : dans leur alignement, d'où qu'on regarde
+        assertEquals(0, w.facing(10, g, 10, 0.3f, 2f)); assertEquals(1, w.facing(10, g, 10, 2f, 0.3f))
+        w.place(Cube.RED, 10, g, 9); w.place(Cube.RED, 10, g, 11); assertEquals(1, w.facing(10, g, 10, 0f, 2f))
+        w.place(Cube.DOOR, 10, g, 10, 1); assertEquals(Cube.DOOR, w.at(i)); assertEquals(1, w.turnOf(i))
+        for (q in listOf(2, 3, 0, 1)) { assertNotNull(w.turn(i)); assertEquals(q, w.turnOf(i)); assertEquals(q, CubeWorld.decode(Land.PLAN, w.encode())!!.turnOf(i)) }
+        w.undo(); assertEquals(0, w.turnOf(i)); assertNull("only doors turn", w.turn(CubeWorld.ix(10, g, 9)))
+        // elle descend avec son support sans changer de sens
+        val f = flat(); f.place(Cube.RED, 6, g, 6); f.place(Cube.DOOR, 6, g + 1, 6, 3); f.remove(6, g, 6); assertEquals(3, f.turnOf(CubeWorld.ix(6, g, 6)))
+        // une île d'avant : la porte suit toujours ses murs
+        val o = flat(); o.set(6, g, 6, Cube.DOOR); assertEquals(0, o.turnOf(CubeWorld.ix(6, g, 6))); o.set(6, g, 7, Cube.RED); assertEquals(1, o.turnOf(CubeWorld.ix(6, g, 6)))
+        assertEquals(1, CubeWorld.decode(Land.PLAN, o.encode())!!.turnOf(CubeWorld.ix(6, g, 6)))
+    }
+
     @Test fun softThingsFallToTheGround() {
         val w = flat(); val i = w.place(Cube.FLOWER, 10, g + 4, 10)!!.at[0]; assertEquals(CubeWorld.ix(10, g, 10), i)
         w.place(Cube.RED, 11, g, 10); w.place(Cube.LAMP, 11, g + 1, 10); w.remove(11, g, 10); assertEquals(Cube.LAMP, w.at(11, g, 10)); assertEquals(Cube.AIR, w.at(11, g + 1, 10))

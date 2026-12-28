@@ -32,6 +32,8 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
         /** Le plateau n'avait plus de mot : il a été mélangé gratuitement. */
         var mixed = false
         var levelUp = false; var over = false
+        /** La fournée vient de finir : son mot le plus long. */
+        var longest = ""
     }
 
     val board = WordBoard()
@@ -47,6 +49,8 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
     val goal get() = goalOf(level)
     var words = 0; private set
     var longest = ""; private set
+    /** Le mot le plus long de cette fournée (à longueur égale, le premier trouvé). */
+    var longestHere = ""; private set
     var best = 0; private set
     /** La glace sous chaque colonne. */
     val ice = BooleanArray(board.cols) { true }
@@ -60,16 +64,17 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
 
     // ------------------------------------------------------------------ garder une partie en cours
     /** Toute la partie en une ligne ; voir [resume]. */
-    fun save(): String = listOf(FORMAT, mode.name, score, level, inLevel, words, longest, best, ice.joinToString("") { if (it) "1" else "0" }, wish, (heat * 1000).toInt(), (belly * 1000).toInt(),
+    fun save(): String = listOf(FORMAT, mode.name, score, level, inLevel, words, longest, best, ice.joinToString("") { if (it) "1" else "0" }, wish, (heat * 1000).toInt(), (belly * 1000).toInt(), longestHere,
         board.tiles.joinToString("") { t -> "${book.letters[t!!.letter]}${t.flavour.ordinal}" }).joinToString(";")
 
     /** Reprend la partie écrite par [save] ; faux, et rien ne change, si elle n'est pas lisible (autre langue, autre version). */
     fun resume(text: String): Boolean {
-        val p = text.split(";"); if (p.size != 13 || p[0] != FORMAT || p[1] != mode.name) return false
+        // (une partie gardée avant la 9.8 n'a pas le mot de la fournée)
+        val p = text.split(";").let { if (it.size == 13) it.take(12) + "" + it[12] else it }; if (p.size != 14 || p[0] != FORMAT || p[1] != mode.name) return false
         val n = intArrayOf(2, 3, 4, 5, 7, 10, 11).map { p[it].toIntOrNull() ?: return false }
-        if (n[1] < 1 || p[8].length != board.cols || p[12].length != 2 * board.size) return false
-        val t = List(board.size) { i -> val l = book.letter(p[12][2 * i]); val f = Flavour.entries.getOrNull(p[12][2 * i + 1] - '0'); if (l < 0 || f == null) return false; l to f }
-        score = n[0]; level = n[1]; inLevel = n[2]; words = n[3]; longest = p[6]; best = n[4]; for (c in ice.indices) ice[c] = p[8][c] == '1'
+        if (n[1] < 1 || p[8].length != board.cols || p[13].length != 2 * board.size) return false
+        val t = List(board.size) { i -> val l = book.letter(p[13][2 * i]); val f = Flavour.entries.getOrNull(p[13][2 * i + 1] - '0'); if (l < 0 || f == null) return false; l to f }
+        score = n[0]; level = n[1]; inLevel = n[2]; words = n[3]; longest = p[6]; longestHere = p[12]; best = n[4]; for (c in ice.indices) ice[c] = p[8][c] == '1'
         wish = p[9].takeIf { it in book } ?: pickWish(); heat = n[5] / 1000f; belly = n[6] / 1000f; over = false
         for (i in t.indices) board.tiles[i] = Tile(nextId++, t[i].first, t[i].second)
         return true
@@ -90,7 +95,7 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
         if (over) return null
         val f = read(path) ?: return null
         val m = Meal(); m.word = f.word; m.score = worth(f); m.wish = f.word == wish
-        words++; if (f.word.length > longest.length) longest = f.word; if (m.score > best) best = m.score
+        words++; if (f.word.length > longest.length) longest = f.word; if (f.word.length > longestHere.length) longestHere = f.word; if (m.score > best) best = m.score
         belly = (belly + 0.16f + 0.09f * (f.word.length - 3)).coerceAtMost(1f)
         // la menthe d'abord : elle éteint les braises qui touchent le mot
         if (path.any { board[it]!!.flavour == Flavour.MINT }) for (i in path) for (j in board.around[i]) if (j !in path) cool(j, m)
@@ -196,7 +201,7 @@ class WordGame(private val book: WordBook, wishes: List<String>, val mode: Mode 
     private fun gain(m: Meal) {
         score += m.score; inLevel += m.score
         if (inLevel < goal) return
-        inLevel = 0; level++; m.levelUp = true; heat = 0f; belly = 1f
+        inLevel = 0; level++; m.levelUp = true; m.longest = longestHere; longestHere = ""; heat = 0f; belly = 1f
         for (c in ice.indices) if (!ice[c]) { ice[c] = true; m.frozen += c }
     }
 

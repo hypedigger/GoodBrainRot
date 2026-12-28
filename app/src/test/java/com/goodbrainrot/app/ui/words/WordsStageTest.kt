@@ -28,6 +28,19 @@ class WordsStageTest {
         val g = game(); val before = g.save(); for (bad in listOf("", "x", before.replace("CALM", "HUNGRY"), before.dropLast(3), before.replaceFirst("1;", "9;"))) assertFalse(bad, g.resume(bad)); assertEquals(before, g.save())
     }
 
+    @Test fun aFinishedBatchTellsItsLongestWord() {
+        val g = game(); var here = ""; var told = 0
+        repeat(120) { if (g.over) return@repeat; val m = g.hint()?.let { g.eat(it.path.toList()) } ?: return@repeat
+            if (m.word.length > here.length) here = m.word
+            if (m.levelUp) { assertEquals(here, m.longest); assertEquals("", g.longestHere); here = ""; told++ } else { assertEquals("", m.longest); assertEquals(here, g.longestHere) } }
+        assertTrue("no batch finished", told > 0)
+    }
+
+    @Test fun aGameKeptByAnOlderVersionStillOpens() {
+        val g = game(); repeat(5) { g.hint()?.let { h -> g.eat(h.path.toList()) } }; val p = g.save().split(";"); val b = game(seed = 99)
+        assertTrue(b.resume((p.take(12) + p.last()).joinToString(";"))); assertEquals(g.score, b.score); assertEquals("", b.longestHere)
+    }
+
     @Test fun everythingFitsOnEveryScreen() {
         // largeur, hauteur, points par dp
         for ((w, h, d) in listOf(Triple(1080, 2340, 2.8f), Triple(1440, 3120, 3.5f), Triple(720, 1280, 2f), Triple(480, 800, 1.5f), Triple(1600, 2560, 2f), Triple(1200, 1920, 1.5f), Triple(1080, 1920, 2.6f))) for (turned in listOf(false, true)) {

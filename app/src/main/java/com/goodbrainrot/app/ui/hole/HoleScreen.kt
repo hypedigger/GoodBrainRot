@@ -171,7 +171,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
     val scene = stage.scene!!; val sim = scene.sim; val steps = scene.town.steps
     for (k in steps) renderer.wantIcon(k)
     GameMusic.setSpeed(1f)
-    var lastSound = 0L; var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs(); var burst = false
+    var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs(); var burst = false
     fun show(kind: Int, gain: Int = 0) { renderer.wantIcon(kind); hud.badge = kind; hud.gain = gain; hud.badgeToken++ }
     while (true) {
         withFrameNanos { }
@@ -181,9 +181,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
             val e = sim.poll() ?: break
             when (e.type) {
                 BallEvent.PICK, BallEvent.QUEST_PICK -> {
-                    if (now - lastSound > 55) {
-                        lastSound = now; HoleSounds.swallow(HoleKinds.ALL[e.kind].id, now)
-                    }
+                    HoleSounds.swallow(e.kind, now)
                     if (e.v > 0.5f) Haptics.tap(context)
                     if (e.type == BallEvent.QUEST_PICK) {
                         hud.questHave = e.n; SoundEngine.playXylo(SCALE[(e.n * 2 - 2) % 10], 260, 0.42f)
@@ -192,13 +190,13 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                         val a = BallWords.animal(e.kind, HoleKinds); if (a != null && now - lastCry > (if (e.n == 1) 1500 else 5000)) { lastCry = now; AnimalSoundPlayer.play(context, a, sayNameAfter = false, speakIfMissing = false) }
                     }
                 }
-                BallEvent.BUMP -> { HoleSounds.wobble(); Haptics.tap(context) }
+                BallEvent.BUMP -> { SoundEngine.playBump(); Haptics.tap(context) }
                 BallEvent.STEP -> { HoleSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.level.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic() }
                 BallEvent.RARE, BallEvent.CROWN, BallEvent.COMBO, BallEvent.LAST, BallEvent.TICK -> runNews(context, e, ::show)
-                BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); HoleSounds.fall(); Haptics.success(context) }
+                BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); Haptics.success(context) }
             }
         }
         // repères
@@ -211,7 +209,7 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
         if (over && stage.mode == HoleStage.Mode.FINALE) {
             if (!hud.over) hud.over = true
             // tout ressort, puis retombe à sa place
-            if (stage.homecoming && !burst) { burst = true; HoleSounds.back() }
+            if (stage.homecoming && !burst) { burst = true; HoleSounds.grow() }
             if (stage.settled) break
         }
     }

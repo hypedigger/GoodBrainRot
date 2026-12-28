@@ -96,7 +96,7 @@ internal class WordsHud {
     /** Le mot en cours, ce qu'il rapporte (0 : ce n'est pas un mot). */
     var word by mutableStateOf(""); var worth by mutableIntStateOf(0); var craved by mutableStateOf(false)
     /** Ce que BrainRot vient d'avaler, et combien de fois : pour l'afficher au-dessus de la plaque. */
-    var gain by mutableIntStateOf(0); var gains by mutableIntStateOf(0); var batch by mutableIntStateOf(0); var fresh by mutableStateOf(true)
+    var gain by mutableIntStateOf(0); var gains by mutableIntStateOf(0); var batch by mutableIntStateOf(0); /** Le mot le plus long de la fournée finie. */ var batchWord by mutableStateOf(""); var fresh by mutableStateOf(true)
 }
 internal class WordsResult(val score: Int, val earned: Int, val record: Boolean, val best: Int)
 
@@ -190,10 +190,19 @@ private fun DrawScope.swirl() {
     val dens = LocalDensity.current; val t = remember { Animatable(1f) }; LaunchedEffect(hud.gains) { if (hud.gains > 0) { t.snapTo(0f); t.animateTo(1f, tween(1500)) } }
     if (hud.gains > 0 && t.value < 1f) { val q = t.value; val big = (24f + min(26f, hud.gain / 22f)) * l.u
         Box(with(dens) { Modifier.offset(l.l.toDp(), (l.hero.y + l.hero.h * (0.10f - 0.20f * q)).coerceAtLeast(l.t + l.bar * 0.72f).toDp()).width((min(l.w - l.r, l.hero.cx + l.hero.h * 0.95f) - l.l - 10f * l.d).toDp()) }.graphicsLayer { alpha = (min(1f, q * 8f) * min(1f, (1f - q) * 3f)); val s = 0.7f + 0.3f * min(1f, q * 7f); scaleX = s; scaleY = s; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f) }, contentAlignment = Alignment.CenterEnd) { Label("+${hud.gain}", big, color = Color(0xFFFFE08A), shadow = true) } }
-    val b = remember { Animatable(1f) }; LaunchedEffect(hud.batch) { if (hud.batch > 0) { b.snapTo(0f); b.animateTo(1f, tween(1700)) } }
-    if (hud.batch > 0 && b.value < 1f) { val q = b.value; val s = 1f + 0.35f * (1f - min(1f, q * 7f))
-        Box(with(dens) { Modifier.offset(l.tray.x.toDp(), (l.tray.y + l.tray.h * 0.36f).toDp()).width(l.tray.w.toDp()) }.graphicsLayer { alpha = min(1f, q * 9f) * min(1f, (1f - q) * 5f); scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
-            QuizText(stringResource(R.string.words_batch, hud.batch), maxSp = 46f * l.u, modifier = Modifier.shadow(9.dp, RoundedCornerShape(26.dp)).background(Cream, RoundedCornerShape(26.dp)).padding(horizontal = 26.dp, vertical = 10.dp)) } }
+    val b = remember { Animatable(1f) }; LaunchedEffect(hud.batch) { if (hud.batch > 0) { b.snapTo(0f); b.animateTo(1f, tween(4200, easing = androidx.compose.animation.core.LinearEasing)) } }
+    if (hud.batch > 0 && b.value < 1f) { val q = b.value; val s = 1f + 0.35f * (1f - min(1f, q * 16f))
+        Box(with(dens) { Modifier.offset(l.tray.x.toDp(), (l.tray.y + l.tray.h * 0.26f).toDp()).width(l.tray.w.toDp()) }.graphicsLayer { alpha = min(1f, q * 20f) * min(1f, (1f - q) * 9f); scaleX = s; scaleY = s }, contentAlignment = Alignment.Center) {
+            Column(Modifier.shadow(9.dp, RoundedCornerShape(26.dp)).background(Cream, RoundedCornerShape(26.dp)).padding(horizontal = 20.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (hud.batchWord.isNotEmpty()) {
+                    QuizText(stringResource(R.string.words_batch_word), maxSp = 21f * l.u, minSp = 11f, weight = FontWeight.Bold)
+                    // le mot en petits biscuits, une lettre après l'autre
+                    val n = hud.batchWord.length; val side = with(dens) { min(54f * l.u * l.d, (l.tray.w - 72f * l.d) / n).toDp() }
+                    Row { hud.batchWord.forEachIndexed { i, c -> val k = ((q * 4200f - 260f - i * 70f) / 260f).coerceIn(0f, 1f); val pop = k * (1f + 0.5f * (1f - k))
+                        Box(Modifier.size(side).padding(side * 0.05f).graphicsLayer { scaleX = pop; scaleY = pop }.shadow(3.dp, RoundedCornerShape(side * 0.24f)).background(Brush.verticalGradient(listOf(Color(0xFFF6C987), Color(0xFFDD9A4E))), RoundedCornerShape(side * 0.24f)), contentAlignment = Alignment.Center) { QuizText("$c", maxSp = side.value * 0.56f, minSp = 7f) } } }
+                }
+                QuizText(stringResource(R.string.words_batch, hud.batch), maxSp = 38f * l.u)
+            } } }
 }
 
 // ------------------------------------------------------------------ le départ

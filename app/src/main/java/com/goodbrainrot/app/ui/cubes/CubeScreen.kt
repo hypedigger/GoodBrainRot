@@ -189,6 +189,7 @@ fun CubeScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF9FD6F7))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
         if (phase == CubePhase.PLAY || phase == CubePhase.PLAN) Box(Modifier.fillMaxSize().pointerInput(round) { hands(stage) { hud.walking } })
+        if (phase == CubePhase.PLAY || phase == CubePhase.PLAN) DoorKnob(stage)
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }

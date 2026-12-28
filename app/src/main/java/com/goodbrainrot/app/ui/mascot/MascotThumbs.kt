@@ -69,7 +69,7 @@ internal object MascotThumbs {
         try {
             if (!EGL14.eglMakeCurrent(d, surf, surf, ctx)) return null
             val gl = MascotGl(); gl.create(); if (gl.failed) return null
-            val m = Mascot(2).also { it.costume = costume; it.presence = 1f; it.enter() }
+            val m = Mascot(2, asZombie = false).also { it.costume = costume; it.presence = 1f; it.enter() }
             repeat(150) { m.look(-0.15f, 0.1f); m.update(1f / 60f) }
             val vp = FloatArray(16); val tall = 3.14f; val fov = 0.40f; val dist = tall / 2f / tan(fov / 2f); val mid = tall / 2f - 0.13f; val ex = -dist * 0.22f
             MascotDraw.camera(vp, fov, 1f, ex, mid + dist * 0.09f, dist * 0.975f, 0f, mid, 0f)

@@ -18,7 +18,7 @@ internal class RunSim(val seed: Int, val mode: RunMode, show: Boolean = false) {
     var lane = 0; private set
     var speed = 0f; private set
     var time = 0f; private set
-    private var air = -1f; private var airLen = RunCourse.AIR; private var airTop = RunCourse.JUMP; private var slide = 0f; private var hurt = 0f; private var wantJump = 0f; private var wantSlide = 0f; private var strikeAt = -99f; private var chain = 0
+    private var air = -1f; private var airLen = RunCourse.AIR; private var airTop = RunCourse.JUMP; private var slide = 0f; private var hurt = 0f; private var wantJump = 0f; private var wantSlide = 0f; private var own = 0f; private var strikeAt = -99f; private var chain = 0
     /** Où en est le saut : 1 en montant, -1 en retombant. */
     val rise get() = if (air < 0f) 0f else 1f - 2f * air / airLen
     val jumping get() = air >= 0f; val sliding get() = slide > 0f; val stumbling get() = hurt > 0f
@@ -50,10 +50,11 @@ internal class RunSim(val seed: Int, val mode: RunMode, show: Boolean = false) {
     fun steer(d: Int) {
         if (over) return; val t = turnNear()
         if (t != null && !auto(t)) { if ((t.bend > 0f) == (d > 0)) { t.taken = 1; cues += Cue.TURN; score += 25 * mult; return } }
-        val l = (lane + d).coerceIn(-1, 1); if (l != lane) { lane = l; cues += Cue.LANE }
+        if (!pilot) own = OWN; val l = (lane + d).coerceIn(-1, 1); if (l != lane) { lane = l; cues += Cue.LANE }
     }
-    fun jump() { if (!over) { wantJump = 0.15f; wantSlide = 0f } }
-    fun slide() { if (!over) { wantSlide = 0.18f; wantJump = 0f } }
+    /** Un geste fait un peu trop tôt n'est pas perdu : il attend la fin du saut ou du faux pas. */
+    fun jump() { if (!over) { wantJump = PATIENCE; wantSlide = 0f } }
+    fun slide() { if (!over) { wantSlide = PATIENCE; wantJump = 0f } }
     private fun auto(p: Piece) = mode.auto || p.at < mode.autoTurn
 
     // ------------------------------------------------------------------ le temps
@@ -68,7 +69,7 @@ internal class RunSim(val seed: Int, val mode: RunMode, show: Boolean = false) {
         time += H; if (!running || over) { speed -= speed * min(1f, H * 5f); return }
         val aim = mode.speed(s) * (if (riding) 1.18f else 1f) * (if (hurt > 0f) 0.55f else 1f); speed += (aim - speed) * min(1f, H * (if (hurt > 0f) 9f else 2.6f)); s += speed * H; score += speed * H * mult
         if (course.end < s + 170f) { course.grow(s + 170f); path.extend(); course.forget(s) }
-        hurt = max(0f, hurt - H); slide = max(0f, slide - H); wantJump = max(0f, wantJump - H); wantSlide = max(0f, wantSlide - H); heels += ((if (time - strikeAt < MEMORY) 1f else 0f) - heels) * H * 1.2f
+        hurt = max(0f, hurt - H); slide = max(0f, slide - H); wantJump = max(0f, wantJump - H); if (air < 0f) wantSlide = max(0f, wantSlide - H); own = max(0f, own - H); heels += ((if (time - strikeAt < MEMORY) 1f else 0f) - heels) * H * 1.2f
         safe = max(0f, safe - H); power?.let { left -= H; if (left <= 0f || (it == Power.RIDE && s > rideTo)) drop() }; if (mode.goal > 0f && s > mode.goal && !riding && !pilot) { home = true; cues += Cue.HOME; return }
         if (mode.auto || pilot) guide()
         // le corps
@@ -107,9 +108,10 @@ internal class RunSim(val seed: Int, val mode: RunMode, show: Boolean = false) {
         if (riding) return; val k = course.ranks.firstOrNull { !it.passed && it.end > s - 0.2f } ?: return; val eta = (k.at - s) / v
         if (eta < 1.1f && k.lanes[lane + 1] == Bar.FULL) { val to = (0..2).filter { k.lanes[it] != Bar.FULL }.minBy { abs(it - 1 - lane) } - 1; val l = lane + (if (to > lane) 1 else -1); if (l != lane) { lane = l; cues += Cue.LANE } }
         val what = k.lanes[lane + 1]; if (what == Bar.LOW && air < 0f && (if (k.gap > 0f) max(0.06f, (airLen - k.gap / v) * 0.45f) else airLen * 0.5f) > eta && eta > -0.02f) jump(); if (what == Bar.HIGH && slide <= 0f && eta < 0.24f && eta > -0.02f) slide()
-        // les pépites, quand rien ne presse
+        // les pépites, quand rien ne presse, et jamais contre l'enfant qui vient de choisir sa voie
+        if (own > 0f) return
         if (eta > 0.5f) course.gifts.firstOrNull { it.got < 0f && it.at > s && it.at < s + v * 0.9f && it.at < k.at }?.let { val l = Math.round(it.lane); if (l != lane) { lane += if (l > lane) 1 else -1; cues += Cue.LANE }; return }
         if (eta > 1.3f) course.nuggets.firstOrNull { it.got < 0f && it.at > s + 1f && it.at < s + v * 0.8f }?.let { val l = Math.round(it.lane); if (l != lane) { lane += if (l > lane) 1 else -1; cues += Cue.LANE } }
     }
-    companion object { const val H = 1f / 90f; const val MEMORY = 10f }
+    companion object { const val H = 1f / 90f; const val MEMORY = 10f; const val PATIENCE = 0.34f; const val OWN = 2.5f }
 }

@@ -52,7 +52,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.goodbrainrot.app.R
-import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.ui.BackButton
 import com.goodbrainrot.app.ui.GamePauseMenu
 import com.goodbrainrot.app.ui.rememberGamePause
@@ -79,15 +78,6 @@ internal val FRUIT_NAMES = intArrayOf(R.string.sling_fruit_0, R.string.sling_fru
 private val POWERS = intArrayOf(R.string.sling_power_0, R.string.sling_power_1, R.string.sling_power_2, R.string.sling_power_3, R.string.sling_power_4, R.string.sling_power_5)
 internal val WORLD_NAMES = intArrayOf(R.string.sling_world_0, R.string.sling_world_1, R.string.sling_world_2, R.string.sling_world_3)
 
-/** Ce que dit la voix d'une tour (chiffre, lettre, forme) ; null : une tour à compter. */
-@Composable
-internal fun towerWord(t: Tower): String? = when (t.learn) {
-    Learn.DIGIT -> t.say
-    Learn.LETTER -> stringResource(R.string.sling_letters).getOrNull("ABCE".indexOf(t.say))?.toString() ?: t.say
-    Learn.SHAPE -> stringResource(when (t.say) { "CIRCLE" -> R.string.shape_circle; "TRIANGLE" -> R.string.shape_triangle; "HEART" -> R.string.shape_heart; "MOON" -> R.string.shape_moon; "HEXAGON" -> R.string.shape_hexagon; else -> R.string.shape_star })
-    Learn.COUNT -> null
-}
-
 /** Dernier décor ouvert (mémoire du processus). */
 private object SlingMemory { var world = Worlds.MEADOW; var fruit = Fruit.WATERMELON }
 
@@ -101,7 +91,7 @@ fun SlingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit = {}) {
     var world by remember { mutableIntStateOf(SlingMemory.world) }
     var tower by remember { mutableStateOf<Tower?>(null) }
 
-    DisposableEffect(view) { onDispose { view.onPause(); SlingSound.hush(); Tts.stop() } }
+    DisposableEffect(view) { onDispose { view.onPause(); SlingSound.hush() } }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, view) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { game.cancel(); view.onPause(); SlingSound.hush() } else if (e == Lifecycle.Event.ON_RESUME) view.onResume() }
@@ -157,8 +147,6 @@ private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, on
     var throws by remember { mutableIntStateOf(0) }
     var pulling by remember { mutableStateOf(false) }
     val clock = remember { mutableFloatStateOf(0f) }
-    val word = towerWord(tower)
-    val cheers = listOf(stringResource(R.string.vroum_cheer1), stringResource(R.string.vroum_cheer2), stringResource(R.string.vroum_cheer3))
 
     LaunchedEffect(tower) {
         var seq = game.countSeq; var wonAt = game.wonSeq; var build = -1
@@ -166,19 +154,14 @@ private fun SlingPlay(game: SlingGame, renderer: SlingRenderer, tower: Tower, on
             withFrameNanos { clock.floatValue = it / 1e9f % 1000f }
             if (game.tower !== tower) continue
             state = game.state; fallen = game.fallen; need = game.need; throws = game.throws; pulling = game.pulling
-            if (game.buildSeq != build) { build = game.buildSeq; won = null; counted = 0; seq = game.countSeq; wonAt = game.wonSeq; if (word != null) Tts.speak(word) }
+            if (game.buildSeq != build) { build = game.buildSeq; won = null; counted = 0; seq = game.countSeq; wonAt = game.wonSeq }
             if (game.countSeq != seq) {
                 seq = game.countSeq; counted = game.counted
             }
             if (game.wonSeq != wonAt) { wonAt = game.wonSeq; won = SlingWin.of(tower, game.throws, game.bestThrow) }
         }
     }
-    LaunchedEffect(won) {
-        onEnded(won != null)
-        val w = won ?: return@LaunchedEffect
-        delay(if (SLING_SOUNDS_NEW) 1500 else 150); if (word != null) { Tts.speak(word); delay(800) }
-        Tts.speak(cheers[w.stars - 1])
-    }
+    LaunchedEffect(won) { onEnded(won != null) }
 
     Box(Modifier.fillMaxSize().pointerInput(tower) {
         // un seul doigt compte : celui qui se pose le premier. On tire vers le bas ; un enfant qui pousse vers la tour

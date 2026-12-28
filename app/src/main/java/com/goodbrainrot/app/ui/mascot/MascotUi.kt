@@ -138,7 +138,7 @@ internal fun MascotTouch(mascot: Mascot, modifier: Modifier, onPress: (() -> Uni
             Haptics.tap(context)
             quick = if (d.uptimeMillis - lastTap < 450L) quick + 1 else 0; lastTap = d.uptimeMillis
             var tickled = quick >= 2
-            if (tickled && !mascot.undead && pressed == null) mascot.tickle(1.2f)
+            if (tickled && pressed == null) mascot.tickle(1.2f)
             // (un écran qui compte les tapes reçoit chacune d'elles ; pour lui, seul le doigt qui frotte chatouille)
             pressed?.let { tickled = false; it() } ?: told(tickled)
             var from = d.position; var way = 0f

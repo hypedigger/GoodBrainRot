@@ -59,7 +59,8 @@ internal class BoaStage(var sim: BoaSim, scene: BoaScene) {
 
     fun show(e: BoaSim.Ev, x: Float, z: Float) { when (e) {
         BoaSim.Ev.BITE -> { chew = 1f; hero.cheer(); repeat(14) { bit(BoaShot.DROP, x, 0.45f, z, 2.6f, 4.2f, 0.65f, 0.055f, if (it % 3 == 0) 0xF6A04A else 0xE67A20) }; repeat(4) { bit(BoaShot.PUFF, x, 0.1f, z, 0.9f, 0.5f, 0.8f, 0.38f, puff) } }
-        BoaSim.Ev.FART -> { repeat(11) { bit(BoaShot.PUFF, x, 0.25f, z, 1.1f, 1.0f, 1.25f, 0.42f, if (it % 2 == 0) 0xB9B06A else 0x9FA45A) }; repeat(8) { bit(BoaShot.DROP, x, 0.1f, z, 2.0f, 2.4f, 0.5f, 0.030f, 0xB59F80) } }
+        // (le gaz du dîner : seulement quand BrainRot est en zombie)
+        BoaSim.Ev.FART -> if (hero.m.undead) { repeat(11) { bit(BoaShot.PUFF, x, 0.25f, z, 1.1f, 1.0f, 1.25f, 0.42f, if (it % 2 == 0) 0xB9B06A else 0x9FA45A) }; repeat(8) { bit(BoaShot.DROP, x, 0.1f, z, 2.0f, 2.4f, 0.5f, 0.030f, 0xB59F80) } }
         BoaSim.Ev.BONK -> { shake = 1f; repeat(7) { bit(BoaShot.PUFF, x, 0.3f, z, 1.6f, 0.8f, 0.8f, 0.45f, puff) }; repeat(10) { bit(BoaShot.DROP, x, 0.2f, z, 2.6f, 3.2f, 0.6f, 0.035f, if (scene.place.snow > 0f) 0xD8E0EA else 0x8F7F68) } }
         BoaSim.Ev.KNOT -> { shake = 1.4f; repeat(12) { bit(BoaShot.PUFF, x, 0.3f, z, 2.0f, 1.0f, 1.0f, 0.55f, puff) } }
         BoaSim.Ev.HOP -> repeat(6) { bit(BoaShot.PUFF, x, 0.1f, z, 1.4f, 0.5f, 0.7f, 0.36f, puff) }

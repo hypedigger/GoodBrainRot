@@ -656,11 +656,12 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         if (has(AmberWorld.Slot.VILLAGE)) hound()
         if (has(AmberWorld.Slot.WORDS)) {
             gobbler = IB().run {
-                mat(fuzz = 0.12f); val c = rgb(0xF28CAB)
+                mat(fuzz = 0.12f); val sick = com.goodbrainrot.app.ui.ZombieState.active.value; val flesh = { pink: Int, green: Int -> if (sick) green else pink }
+                val c = rgb(flesh(0xF28CAB, 0x9BBF6E))
                 // BrainRot : deux hémisphères plissés, de grands yeux, la bouche ouverte
                 blob(0f, 0.25f, 0f, 0.225f, 0.205f, 0.20f, 411, 0.03f, 30, 44) { dx, dy, dz, _ -> val q = sin(dx * 15f + 2.6f * sin(dy * 9f + dz * 4f)) * sin(dy * 12f + 2.2f * sin(dx * 8f + dz * 7f)); val split = sstep(0.02f, 0.10f, abs(dx) + (if (dy < 0.1f && dz > 0f) 1f else 0f)); val fold = sstep(0.0f, 0.30f, abs(q)) * split; val face = sstep(0.55f, 0.80f, dz - 0.35f * abs(dy)); val k = mixf(0.76f + 0.25f * fold, 1.02f, face); cr = c[0] * k; cg = c[1] * k; cb = c[2] * k; ao = 1f }
                 for (g in -1..1 step 2) { hex(0xFFFDF8); sphere(g * 0.074f, 0.305f, 0.158f, 0.064f, 12, 18); hex(0x231A1C); sphere(g * 0.068f, 0.318f, 0.202f, 0.032f, 9, 12); hex(0xFFFFFF); sphere(g * 0.068f - 0.010f, 0.336f, 0.226f, 0.009f, 5, 6)
-                    hex(0xE8789A); blob(g * 0.095f, 0.030f, 0.055f, 0.062f, 0.036f, 0.080f, 0, 0f, 8, 12); hex(0xF9A5BC); sphere(g * 0.080f, 0.172f, 0.235f, 0.036f, 8, 11); hex(0xE97C9C); tube(g * 0.195f, 0.20f, 0.08f, g * 0.095f, 0.17f, 0.225f, 0.026f, 0.026f, 8) }
+                    hex(flesh(0xE8789A, 0x7FA557)); blob(g * 0.095f, 0.030f, 0.055f, 0.062f, 0.036f, 0.080f, 0, 0f, 8, 12); hex(flesh(0xF9A5BC, 0x8C7F8C)); sphere(g * 0.080f, 0.172f, 0.235f, 0.036f, 8, 11); hex(flesh(0xE97C9C, 0x7FA557)); tube(g * 0.195f, 0.20f, 0.08f, g * 0.095f, 0.17f, 0.225f, 0.026f, 0.026f, 8) }
                 hex(0x6B2036); blob(0f, 0.222f, 0.190f, 0.050f, 0.030f, 0.020f, 0, 0f, 7, 12); build() }
             cookie = IB().run { mat(fuzz = 0.3f); hex(0xDF9F55); push(); scale(0.17f); for (st in glyphs.getValue('C')) for (i in 0 until st.size / 2 - 1) tube(st[i * 2], st[i * 2 + 1], 0f, st[i * 2 + 2], st[i * 2 + 3], 0f, 0.15f, 0.15f, 8); pop(); build() }
         }

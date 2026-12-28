@@ -69,7 +69,7 @@ object AgeRules {
      * [jump] : Saut vers les étoiles, voir [Jump].
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [toss] : Le grand lancer, voir [Toss].
-     * [broom] : Balai volant, 0 doux (passages larges, le balai se redresse, on n'est jamais arrêté), 1 normal, 2 corsé.
+     * [broom] : Balai volant, le niveau proposé au premier vol : 0 doux (passages larges, le balai se redresse, on n'est jamais arrêté), 1 normal, 2 corsé.
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(

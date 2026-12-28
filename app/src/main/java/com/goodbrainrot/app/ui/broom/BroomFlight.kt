@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 /**
  * Le vol. Un doigt : posé, le balai monte ; levé, il redescend, avec du poids. Un choc coûte un cœur :
  * le balai tangue, un bouclier de lumière le protège un court moment. Sans cœur, le vol est fini. En mode doux, pas de cœurs : un choc
- * coûte des étoiles et n'arrête jamais.
+ * coûte quelques étoiles et n'arrête jamais.
  * Du calcul pur : pas d'image, pas de son, tout passe par [heard].
  */
 internal class BroomFlight(val course: BroomCourse) {
@@ -72,13 +72,13 @@ internal class BroomFlight(val course: BroomCourse) {
             if (strong) { o.hitAt = time; stars += LOOT; got += LOOT; heard(Ev.SMASH, o.x, mid); continue }
             // sous le bouclier, l'obstacle s'écarte et s'entend, mais ne coûte rien : on ne passe jamais au travers
             if (shield > 0f) { away(o); heard(Ev.GRAZE, o.x, mid); continue }
-            bumps++; wobble = 1f; shield = SHIELD; away(o); if (mode.gentle) { lastLost = min(stars, max(5, stars / 2)); stars -= lastLost } else lives--; if (lives <= 0 && !mode.gentle) { over = true; heard(Ev.OVER, x, mid) } else heard(Ev.BUMP, x, mid); return }
+            bumps++; wobble = 1f; shield = SHIELD; away(o); if (mode.gentle) { lastLost = min(stars, LOST); stars -= lastLost } else lives--; if (lives <= 0 && !mode.gentle) { over = true; heard(Ev.OVER, x, mid) } else heard(Ev.BUMP, x, mid); return }
     }
     var lastLost = 0; private set
     private fun away(o: Obst) { o.leanAt = time; vy = if (o.low) max(vy, 2.6f) else min(vy, -2.6f) }
     companion object { const val SHIELD = 1.5f
         /** Les étoiles que rend un obstacle bousculé, et la vitesse du turbo. */
-        const val LOOT = 2; const val TURBO = 1.8f
+        const val LOOT = 2; const val LOST = 3; const val TURBO = 1.8f
         /** Les arches apparaissent tant de secondes avant qu'on les atteigne. */
         fun seen(gentle: Boolean) = if (gentle) 3.4f else 2.9f
         private val BODY = floatArrayOf(-0.05f, 0.25f, 0.36f, 0.10f, 0.92f, 0.24f, 0.85f, 0.08f, 0.13f, 0.12f, -0.16f, 0.13f) }

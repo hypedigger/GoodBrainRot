@@ -132,7 +132,7 @@ internal class WordsRun(private val context: Context, private val scope: Corouti
             wait(WordsStage.mealMs(1)); WordsSounds.bite(n); wait(WordsStage.mealMs(m.eaten.size) - WordsStage.mealMs(1))
             hud.gain = m.score; hud.gains++; hud.score = game.score; if (!m.levelUp) show()
             if (Tts.recorded(m.word)) Tts.speak(m.word)
-            if (m.levelUp) { hud.share = 1f; wait(650f); hero.act(Mascot.Act.CHEER); hero.mood = Mascot.Mood.PROUD; stage.feast(60); stage.grown = grown(); hud.batch = game.level; WordsSounds.level(); Haptics.success(context); show() }
+            if (m.levelUp) { hud.share = 1f; wait(650f); hero.act(Mascot.Act.CHEER); hero.mood = Mascot.Mood.PROUD; stage.feast(60); stage.grown = grown(); hud.batchWord = m.longest.uppercase(); hud.batch = game.level; WordsSounds.level(); Haptics.success(context); show() }
             else if (m.wish || n >= 7) { hero.act(if (n >= 7) Mascot.Act.CHEER else Mascot.Act.CLAP); hero.mood = Mascot.Mood.PROUD; stage.feast(if (n >= 7) 46 else 24); Haptics.success(context) }
             else if (n >= 5) { hero.act(Mascot.Act.HOP); hero.mood = Mascot.Mood.PROUD } else hero.mood = Mascot.Mood.HAPPY
         }

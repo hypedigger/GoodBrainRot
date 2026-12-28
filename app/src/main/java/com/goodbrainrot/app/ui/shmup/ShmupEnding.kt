@@ -91,7 +91,7 @@ internal fun OutroLogoScreen(onDone: () -> Unit) {
         ) {
             Spacer(Modifier.weight(1f))
             Image(
-                painter = painterResource(R.drawable.cs_mascot),
+                painter = painterResource(R.drawable.cs_mascot), colorFilter = if (com.goodbrainrot.app.ui.ZombieState.active.value) com.goodbrainrot.app.ui.ZombieState.green else null,
                 contentDescription = null,
                 modifier = Modifier.size(side.dp).graphicsLayer {
                     val p = mascotIn.value

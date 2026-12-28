@@ -9,6 +9,7 @@
     <string name="cube_restart_ask">Начать этот остров с самого начала?</string>
     <string name="cube_keep">Оставить</string>
     <string name="cube_take">Убрать</string>
+    <string name="cube_turn_door">Повернуть дверь</string>
     <string name="cube_walk">Гулять</string>
     <string name="cube_build">Строить</string>
     <string name="cube_day">День</string>

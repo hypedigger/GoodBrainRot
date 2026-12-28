@@ -108,6 +108,10 @@ internal fun DrawScope.towerIcon(t: Tower) {
         drawRoundRect(if (b.mat == Mat.ICE) Color(0xFFBDE8FF) else c, tl, z, rr, alpha = alpha); if (b.mat == Mat.ICE) drawRoundRect(c, tl, z, rr, alpha = 0.25f)
         drawRoundRect(Color(0x40000000), tl, z, rr, style = Stroke(s * 0.08f)); drawRoundRect(Color.White, tl + Offset(s * 0.14f, s * 0.12f), Size((w - s * 0.33f).coerceAtLeast(0f), h * 0.16f), CornerRadius(h * 0.08f), alpha = 0.45f)
     }
+    for (e in t.eyes) {
+        val b = t.blocks[e.block]; val c = Offset(x0 + (b.x + e.dx) * s, y0 - (b.y + e.dy) * s); val q = e.r * s
+        drawCircle(Color(0x40000000), q * 1.12f, c); drawCircle(Color.White, q, c); val i = c + Offset(e.squint * q * 0.42f, q * 0.10f); drawCircle(BrickColors[8], q * 0.56f, i); drawCircle(Color.White, q * 0.18f, i + Offset(-q * 0.16f, -q * 0.20f))
+    }
 }
 
 /** Doigt qui montre le geste : une main de papier, l'index sur [p]. */

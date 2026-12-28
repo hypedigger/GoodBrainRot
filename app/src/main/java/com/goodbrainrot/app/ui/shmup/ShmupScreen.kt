@@ -139,7 +139,7 @@ fun ShmupScreen(onBack: () -> Unit) {
     }
     val logo = remember {
         try {
-            val d = androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, R.drawable.logo_brain)
+            val d = androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, if (com.goodbrainrot.app.ui.ZombieState.active.value) R.drawable.zombie_brain else R.drawable.logo_brain)
             if (d == null) null else {
                 val sz = 128
                 val bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888)

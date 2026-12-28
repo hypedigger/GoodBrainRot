@@ -53,6 +53,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.goodbrainrot.app.Haptics
+import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.R
 import com.goodbrainrot.app.Settings
 import com.goodbrainrot.app.audio.GameMusic
@@ -82,12 +91,15 @@ import com.goodbrainrot.app.ui.toybox.ToyTitle
 import kotlinx.coroutines.delay
 
 private val Night = Color(0xFF0B1026); private val Plum = Color(0xFF2B2A5C)
-private class BroomResult(val metres: Int, val stars: Int, val record: Boolean, val best: Int, val earned: Int)
+/** Le tour des petits se compte en étoiles, le vol des autres en mètres : chacun son record. */
+private fun boardOf(level: Int) = HighScores.Games.BROOM + (if (level == 0) "tour" else level)
+private class BroomResult(val tour: Boolean, val metres: Int, val stars: Int, val record: Boolean, val best: Int, val earned: Int)
 
 /** « Balai volant » : l'accueil, le vol, le bilan. */
 @Composable
 fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
-    val context = LocalContext.current; val mode = remember { BroomMode.ALL[AgeRules.of(Profiles.current().age).broom] }; val board = HighScores.Games.BROOM + mode.id
+    val context = LocalContext.current; // le niveau choisi la dernière fois ; au premier vol, celui de l'âge
+    var level by remember { mutableIntStateOf(ChildData.int("broom_level", AgeRules.of(Profiles.current().age).broom).coerceIn(0, 2)) }; val mode = BroomMode.ALL[level]; val board = boardOf(level)
     fun fresh(best: Int = 0) = BroomFlight(BroomCourse((System.nanoTime() and 0xFFFFF).toInt(), mode)).also { it.best = best.toFloat() }
     val renderer = remember { BroomRenderer.prewarm(); BroomRenderer(context, fresh()) }
     val view = remember { BroomGlView(context, renderer) }
@@ -105,12 +117,13 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     /** Le vol est fini, ou l'enfant s'en va : ce qu'il a gagné est gagné. */
     fun finish(show: Boolean, m: Int, s: Int) {
-        val old = HighScores.best(board); val record = m >= 30 && HighScores.record(board, m); val coins = Rewards.broom(m, s); Settings.addCoins(coins)
-        if (show) result = BroomResult(m, s, record && old > 0, maxOf(old, m), coins)
+        val old = HighScores.best(board); val n = if (mode.gentle) s else m; val record = (if (mode.gentle) show && s > 0 else m >= 30) && HighScores.record(board, n); val coins = Rewards.broom(m, s); Settings.addCoins(coins)
+        if (show) result = BroomResult(mode.gentle, m, s, record && old > 0, maxOf(old, n), coins)
     }
     var picked by remember { mutableIntStateOf(0) }
-    fun bank() { if (playing && !ending && metres >= 30) finish(false, metres, picked) }
-    fun begin() { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; lives = mode.lives; renderer.start(fresh(HighScores.best(board)), demo = false); playing = true; SoundEngine.playChime() }
+    fun score() = if (mode.gentle) stars else picked
+    fun bank() { if (playing && !ending && metres >= 30) finish(false, metres, score()) }
+    fun begin() { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; lives = mode.lives; renderer.start(fresh(if (mode.gentle) 0 else HighScores.best(board)), demo = false); playing = true; SoundEngine.playChime() }
     fun menu() { bank(); playing = false; result = null; ending = false; renderer.start(fresh(), demo = true) }
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.hold = false }; KeepFullFrameRate(playing)
@@ -134,7 +147,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     else -> BroomSounds.play(context, h.ev, renderer.place)
                 }
             }
-            if (over != 0L && now > over) { over = 0L; finish(true, metres, picked); playing = false }
+            if (over != 0L && now > over) { over = 0L; finish(true, metres, score()); playing = false }
         }
     }
 
@@ -147,13 +160,13 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val h = 46.dp * unit
-        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, HighScores.best(board)) { begin() } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
+        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, level, HighScores.best(board), { level = it; ChildData.put("broom_level" to it) }) { begin() } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
         else if (playing) {
             if (!ending) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             val said = stringResource(R.string.broom_status, metres, stars)
             if (mode.lives > 0) Hearts(lives, mode.lives, h * 0.86f, Modifier.align(if (land) Alignment.TopCenter else Alignment.TopEnd).padding(top = if (land) 9.dp else 15.dp + h * 0.86f, end = if (land) 0.dp else 10.dp))
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp).clearAndSetSemantics { contentDescription = said }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                GlassChip(Modifier, h * 0.86f) { Count(stringResource(R.string.broom_metres, metres), 22f * unit) }
+                if (!mode.gentle) GlassChip(Modifier, h * 0.86f) { Count(stringResource(R.string.broom_metres, metres), 22f * unit) }
                 GlassChip(Modifier, h * 0.86f) { Canvas(Modifier.size(h * 0.46f)) { quizStar(center, size.minDimension * 0.46f, true) }; Count("$stars", 18f * unit) }
             }
             spell?.let { s -> Canvas(Modifier.align(if (land) Alignment.BottomStart else Alignment.BottomCenter).padding(bottom = 20.dp, start = if (land) 24.dp else 0.dp).size(62.dp * unit)) { spellIcon(s, part / 40f) } }
@@ -184,18 +197,33 @@ private fun Hearts(left: Int, all: Int, side: Dp, modifier: Modifier) {
 private fun Count(t: String, sp: Float) = Text(t, fontSize = sp.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
 
 @Composable
-private fun Menu(land: Boolean, unit: Float, best: Int, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
-    val controls: @Composable () -> Unit = { if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(28.dp * unit)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(stringResource(R.string.broom_best, best), maxSp = 18f * unit) }; PlayButton(96.dp * unit, onClick = onPlay) }
-    if (land) { ToyTitle(stringResource(R.string.activity_broom), Plum, 40f * unit, Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxWidth(0.6f)); Column(Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() } }
-    else { ToyTitle(stringResource(R.string.activity_broom), Plum, 42f * unit, Modifier.align(Alignment.TopCenter).padding(top = 66.dp, start = 20.dp, end = 20.dp).fillMaxWidth()); Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls() } }
+private fun Menu(land: Boolean, unit: Float, level: Int, best: Int, onLevel: (Int) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
+    val controls: @Composable () -> Unit = { if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(28.dp * unit)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(stringResource(if (level == 0) R.string.broom_best_tour else R.string.broom_best, best), maxSp = 18f * unit) }; PlayButton(96.dp * unit, onClick = onPlay) }
+    if (land) { ToyTitle(stringResource(R.string.activity_broom), Plum, 40f * unit, Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxWidth(0.6f)); Column(Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }; LevelSwitch(level, unit, onLevel, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(330.dp * unit)) }
+    else { ToyTitle(stringResource(R.string.activity_broom), Plum, 42f * unit, Modifier.align(Alignment.TopCenter).padding(top = 66.dp, start = 20.dp, end = 20.dp).fillMaxWidth()); Column(Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls(); LevelSwitch(level, unit, onLevel, Modifier.width(360.dp * unit)) } }
+}
+
+/** Trois touches côte à côte : une, deux ou trois étoiles de difficulté. */
+@Composable
+private fun LevelSwitch(level: Int, unit: Float, onLevel: (Int) -> Unit, modifier: Modifier) {
+    val context = LocalContext.current; val names = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
+    Row(modifier.height(66.dp * unit).menuGlass(24.dp * unit).padding(5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        for (i in 0..2) {
+            val on = i == level; val k by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "level")
+            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(19.dp * unit)).background(Color(0xFFFFFBEC).copy(alpha = k)).selectable(on, role = Role.RadioButton) { if (!on) { Haptics.tap(context); SoundEngine.playVvUiToggle(); onLevel(i) } }.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Canvas(Modifier.size(62.dp * unit, 22.dp * unit)) { for (j in 0..i) quizStar(Offset(size.width / 2f + (j - i / 2f) * size.height * 0.92f, size.height / 2f), size.height * 0.44f, true) }
+                QuizText(stringResource(names[i]), maxSp = 17f * unit, minSp = 9f)
+            }
+        }
+    }
 }
 
 @Composable
 private fun ResultCard(r: BroomResult, modifier: Modifier, unit: Dp) {
-    val dist = stringResource(R.string.broom_metres, r.metres); val best = stringResource(R.string.broom_best, r.best)
-    Column(modifier.clearAndSetSemantics { contentDescription = "$dist. $best" }.quizPaper(19, 26.dp, lift = 8.dp).padding(horizontal = 18.dp, vertical = unit * 0.2f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(unit * 0.12f)) {
-        QuizText(dist, maxSp = unit.value * 0.80f, color = QuizInk, modifier = Modifier.fillMaxWidth())
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.12f)) { Canvas(Modifier.size(unit * 0.55f)) { quizStar(center, size.minDimension * 0.45f, true) }; QuizText("${r.stars}", maxSp = unit.value * 0.5f, color = QuizInk) }
+    val dist = stringResource(R.string.broom_metres, r.metres); val best = stringResource(if (r.tour) R.string.broom_best_tour else R.string.broom_best, r.best)
+    Column(modifier.clearAndSetSemantics { contentDescription = if (r.tour) "${r.stars}. $best" else "$dist. $best" }.quizPaper(19, 26.dp, lift = 8.dp).padding(horizontal = 18.dp, vertical = unit * 0.2f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(unit * 0.12f)) {
+        if (!r.tour) QuizText(dist, maxSp = unit.value * 0.80f, color = QuizInk, modifier = Modifier.fillMaxWidth())
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 0.12f)) { Canvas(Modifier.size(unit * (if (r.tour) 0.95f else 0.55f))) { quizStar(center, size.minDimension * 0.45f, true) }; QuizText("${r.stars}", maxSp = unit.value * (if (r.tour) 0.9f else 0.5f), color = QuizInk) }
         QuizText(best, maxSp = unit.value * 0.27f, color = if (r.record) Color(0xFFD96A00) else Color(0xFF7A6E92), modifier = Modifier.fillMaxWidth())
     }
 }

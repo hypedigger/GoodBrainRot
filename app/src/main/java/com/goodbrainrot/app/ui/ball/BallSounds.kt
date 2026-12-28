@@ -19,15 +19,15 @@ internal object BallSounds {
 
     private val FAMILY: Map<String, String> = buildMap {
         fun all(family: String, ids: String): Unit = ids.split(' ').forEach { put(it, family) }
-        all("pearl", "marble button bauble ladybug star shell")
-        all("wood", "die pencil block crate barrel bench sled deckchair fence")
+        all("pearl", "marble button bauble ladybug star shell moonlet sphere")
+        all("wood", "die pencil block crate barrel bench sled deckchair fence coal")
         all("glass", "cup lantern lamp")
         all("metal", "hydrant mailbox bicycle motorbike car police ambulance bus firetruck truck tractor helicopter")
-        all("fruit", "cherry strawberry apple watermelon candy mushroom icecream pumpkin")
-        all("plush", "heart mouse hen cat rabbit hedgehog teddy dog sheep pig goat cow horse reindeer firefighter clown duckling penguin snail")
+        all("fruit", "cherry strawberry apple watermelon candy mushroom icecream pumpkin carrot")
+        all("plush", "heart mouse hen cat rabbit hedgehog teddy dog sheep pig goat cow horse reindeer firefighter clown duckling penguin snail tophat scarf")
         all("paper", "book gift popcorn eraser")
-        all("leaf", "tulip daisy sunflower flowerpot butterfly bush tree roundtree fir palm hay corn")
-        all("snow", "snowflake snowman sandcastle")
+        all("leaf", "tulip daisy sunflower flowerpot butterfly bush tree roundtree fir palm hay corn grass hilltree hillfir")
+        all("snow", "snowflake snowman sandcastle cloud")
         all("bounce", "football balloons cone bucket parasol")
         all("big", "stand boat rocket train tent fountain carousel house bighouse shop chalet windmill church bigtop tower bigfir wheel castle lighthouse barn")
         for (s in SOLO) put(s, s)

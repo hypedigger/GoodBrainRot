@@ -7,13 +7,14 @@ import kotlin.math.sqrt
 
 /** Les tours : assez nombreuses, bien construites, debout avant le tir, et toujours gagnables. */
 class SlingTowersTest {
-    @Test fun thereAreEightTowersInEachOfTheFourSettings() {
-        for (w in 0 until Worlds.COUNT) assertEquals(8, Towers.of(w).size)
+    @Test fun thereAreNineTowersInEachOfTheFourSettings() {
+        for (w in 0 until Worlds.COUNT) assertEquals(9, Towers.of(w).size)
         assertEquals(Towers.ALL.size, Towers.ALL.map { it.id }.toSet().size)
         for (t in Towers.ALL) {
             assertTrue("${t.id} ${t.blocks.size}", t.blocks.size in 5..SlingSim.MAX_BLOCKS)
             assertTrue("${t.id} is ${t.width} wide", t.width < 11.5f); assertTrue("${t.id} is ${t.height} high", t.height in 4f..9f || t.id == "s_domino")
             for (b in t.blocks) assertTrue("${t.id} colour", b.color >= 0)
+            for (e in t.eyes) { val b = t.blocks[e.block]; assertTrue("${t.id}: an eye off its block", kotlin.math.abs(e.dx) <= b.w / 2 && kotlin.math.abs(e.dy) <= b.h / 2) }
         }
     }
 
@@ -30,6 +31,13 @@ class SlingTowersTest {
             repeat(120) { s.step() }
             assertEquals(t.id, 0, s.fallenN); assertTrue(t.id, s.calm())
         }
+    }
+
+    /** La réaction en chaîne : un seul tir bien visé couche presque tout. */
+    @Test fun oneThrowStartsTheWholeChain() {
+        for (id in listOf("m_giants", "b_spiral", "s_domino", "s_fan", "k_bridge")) { val t = Towers.byId(id)!!; var best = 0; val line = StringBuilder("%-9s %2d blocks, one throw:".format(id, t.blocks.size))
+            for (f in 0 until Fruit.COUNT) { val s = SlingSim(); s.load(t, if (t.world == Worlds.SKY) 9f else 0f); val a = t.blocks.maxByOrNull { it.z }!!; shoot(s, f, a.x, a.y); settle(s); best = maxOf(best, s.fallenN); line.append(" ${s.fallenN}") }
+            println(line); assertTrue("$id: $best of ${t.blocks.size}", best >= t.blocks.size * 0.6f) }
     }
 
     @Test fun towersThatStandReallyStand() {

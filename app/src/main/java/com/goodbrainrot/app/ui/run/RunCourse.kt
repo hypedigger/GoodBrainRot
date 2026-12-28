@@ -35,9 +35,9 @@ internal class RunMode(
     fun rest(s: Float) = rest0 + (rest1 - rest0) * heat(s)
     companion object {
         val ALL = listOf(
-            RunMode(0, 4.6f, 6.6f, 500f, 3.2f, 2.5f, 34f, 1e9f, 0, true, 640f),
-            RunMode(1, 6.4f, 11.5f, 700f, 2.3f, 1.35f, 30f, 420f, 2, false),
-            RunMode(2, 8.6f, 15.5f, 750f, 1.6f, 0.95f, 26f, 0f, 2, false)
+            RunMode(0, 5.6f, 8.0f, 450f, 3.0f, 2.3f, 34f, 1e9f, 0, true, 780f),
+            RunMode(1, 8.0f, 14.0f, 600f, 2.1f, 1.25f, 30f, 420f, 2, false),
+            RunMode(2, 10.4f, 18.0f, 650f, 1.5f, 0.92f, 26f, 0f, 2, false)
         )
     }
 }

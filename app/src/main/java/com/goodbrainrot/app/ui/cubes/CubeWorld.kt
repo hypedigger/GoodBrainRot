@@ -34,7 +34,9 @@ internal enum class Cube(val code: Int, val full: Boolean = false, val soft: Boo
     val plain get() = code in 10..19
 
     companion object {
-        private val BY = arrayOfNulls<Cube>(64).also { a -> for (k in entries) a[k.code] = k }
+        /** Une porte tournée s'enregistre [TURNED] + son nombre de quarts de tour (0..3) ; 30 : une porte d'avant, qui suit ses murs. */
+        const val TURNED = 40
+        private val BY = arrayOfNulls<Cube>(64).also { a -> for (k in entries) a[k.code] = k; for (q in 0..3) a[TURNED + q] = DOOR }
         fun of(code: Int): Cube = BY.getOrNull(code) ?: AIR
     }
 }
@@ -68,7 +70,7 @@ internal class CubeWorld(val land: Land) {
             for (run in s.split(",")) {
                 val p = run.split("x"); val code = p[0].toIntOrNull() ?: return null; val n = if (p.size > 1) p[1].toIntOrNull() ?: return null else 1
                 if (n < 1 || n > CELLS - i) return null
-                java.util.Arrays.fill(w.c, i, i + n, Cube.of(code).code.toByte()); i += n
+                java.util.Arrays.fill(w.c, i, i + n, if (Cube.of(code) == Cube.AIR) 0 else code.toByte()); i += n
             }
             return if (i == CELLS) w else null
         }
@@ -125,12 +127,30 @@ internal class CubeWorld(val land: Land) {
         val was = at(x, h, z); return if (was == Cube.AIR || was == Cube.FLOWER || was == Cube.WATER) ix(x, h, z) else -1
     }
 
-    fun place(k: Cube, x: Int, y: Int, z: Int): Edit? {
+    /** [turn] : quarts de tour d'une porte ; -1 : elle suit ses murs. */
+    fun place(k: Cube, x: Int, y: Int, z: Int, turn: Int = -1): Edit? {
         val i = landing(k, x, y, z); if (i < 0) return null
-        return commit(linkedMapOf(i to k.code.toByte()))
+        return commit(linkedMapOf(i to raw(k, turn)))
     }
+    private fun raw(k: Cube, turn: Int): Byte = (if (k == Cube.DOOR && turn >= 0) Cube.TURNED + turn % 4 else k.code).toByte()
+
+    // ------------------------------------------------------------------ le sens des portes
+    /** Quarts de tour de la porte [i] : 0, elle barre le chemin vers z ; 1, vers x ; 2 et 3, les mêmes, qui s'ouvrent de l'autre côté. */
+    fun turnOf(i: Int): Int {
+        val v = c[i].toInt(); if (v >= Cube.TURNED) return v - Cube.TURNED
+        val x = x(i); val y = y(i); val z = z(i)
+        return if ((at(x + 1, y, z).solid || at(x - 1, y, z).solid) || !(at(x, y, z + 1).solid || at(x, y, z - 1).solid)) 0 else 1
+    }
+    /** Le sens d'une porte qu'on pose : dans l'alignement de ses murs ; sans mur, ou dans un angle, face à celui qui regarde ([ex], [ez] : vers lui). */
+    fun facing(x: Int, y: Int, z: Int, ex: Float, ez: Float): Int {
+        fun wall(a: Int, b: Int) = if (at(a, y, b).let { it.solid || it == Cube.DOOR }) 1 else 0
+        val along = wall(x + 1, z) + wall(x - 1, z); val across = wall(x, z + 1) + wall(x, z - 1)
+        return if (along > across) 0 else if (across > along) 1 else if (abs(ez) >= abs(ex)) 0 else 1
+    }
+    /** Tourne la porte [i] d'un quart de tour. */
+    fun turn(i: Int): Edit? = if (at(i) != Cube.DOOR) null else commit(linkedMapOf(i to raw(Cube.DOOR, turnOf(i) + 1)))
     /** Met [k] à la place de ce qui est là (une porte dans un mur, une autre couleur). */
-    fun swap(k: Cube, x: Int, y: Int, z: Int): Edit? = if (!inside(x, y, z) || y < HARD) null else commit(linkedMapOf(ix(x, y, z) to k.code.toByte()))
+    fun swap(k: Cube, x: Int, y: Int, z: Int, turn: Int = -1): Edit? = if (!inside(x, y, z) || y < HARD) null else commit(linkedMapOf(ix(x, y, z) to raw(k, turn)))
 
     /** Enlève une case ; ce qui poussait ou tenait dessus descend d'autant. */
     fun remove(x: Int, y: Int, z: Int): Edit? {
@@ -139,9 +159,9 @@ internal class CubeWorld(val land: Land) {
         fun now(h: Int) = Cube.of((ch[ix(x, h, z)] ?: c[ix(x, h, z)]).toInt())
         var h = y + 1
         while (h < H && at(x, h, z).soft) {
-            val k = at(x, h, z); var d = h; while (d > 0 && now(d - 1) == Cube.AIR) d--
+            var d = h; while (d > 0 && now(d - 1) == Cube.AIR) d--
             if (d == 0) break                                     // (rien dessous : il flotte, on est sur une île volante)
-            ch[ix(x, h, z)] = 0; ch[ix(x, d, z)] = k.code.toByte(); h++
+            ch[ix(x, h, z)] = 0; ch[ix(x, d, z)] = c[ix(x, h, z)]; h++
         }
         return commit(ch)
     }

@@ -147,12 +147,12 @@ internal class HoleStage {
         // (au palier, on voit d'abord le trou s'ouvrir, puis la caméra recule)
         camR += (sim.r - camR) * (1f - exp(-dt * (if (grown < 0.35f) 0.3f else 2.4f)))
         val pitch: Float; val dist: Float; val yaw: Float
-        if (mode == Mode.SHOW) { showYaw += dt * 0.05f; yaw = 0.35f * sin(showYaw); pitch = 0.66f; dist = camR * reach(if (tall) 4.6f else 4.6f) } else { yaw = 0f; pitch = if (tall) 0.95f else 0.86f; dist = camR * reach(if (tall) 4.1f else 3.9f) * (1f - 0.07f * bell(0f, 0.4f)) }
-        val dx = sin(yaw); val dz = -cos(yaw); val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 0.9f else 0.35f); val left = if (mode == Mode.SHOW && !tall) camR * 1.5f * w / h else 0f
+        if (mode == Mode.SHOW) { showYaw += dt * 0.05f; yaw = 0.35f * sin(showYaw); pitch = 0.66f; dist = camR * reach(if (tall) 4.6f else 4.6f) } else { yaw = 0f; pitch = if (tall) 0.98f else 0.92f; dist = camR * reach(if (tall) 5.8f else 5.5f) * (1f - 0.07f * bell(0f, 0.4f)) }
+        val dx = sin(yaw); val dz = -cos(yaw); val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 1.2f else 0.5f); val left = if (mode == Mode.SHOW && !tall) camR * 1.5f * w / h else 0f
         val up = if (mode == Mode.SHOW) camR * (if (tall) -2.4f else -0.9f) else 0f
         look[0] = sim.x + dx * ahead - cos(yaw) * left; look[1] = up; look[2] = sim.z + dz * ahead - sin(yaw) * left
         eye[0] = look[0] - dx * cos(pitch) * dist; eye[1] = look[1] + sin(pitch) * dist; eye[2] = look[2] - dz * cos(pitch) * dist
-        focus = dist; span = camR * (if (tall) 11f else 13f); spanX = sim.x; spanZ = sim.z - camR * (if (tall) 3.5f else 2f)
+        focus = dist; span = camR * (if (tall) 15.5f else 18f); spanX = sim.x; spanZ = sim.z - camR * (if (tall) 3.5f else 2f)
         if (mode == Mode.INTRO) {
             val k0 = (t / (INTRO_T - 0.35f)).coerceIn(0f, 1f); val k = k0 * k0 * (3f - 2f * k0); val kk = 1f - (1f - k) * (1f - k); val i = sim.finalIndex; val tx = sim.homeX[i]; val tz = sim.homeZ[i]
             val far = reach(15f); val d = exp(ln(far) + (ln(dist) - ln(far)) * k); val a = yaw - 0.7f * (1f - k); val pp = pitch + (0.40f - pitch) * (1f - k); for (j in 0..2) l0[j] = look[j]
