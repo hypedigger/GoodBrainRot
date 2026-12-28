@@ -210,7 +210,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
                     clear[i] = (clear[i] + (if (out) -step else step) / 0.45f).coerceIn(0f, 1f); a = clear[i]; a *= a * (3f - 2f * a); if (a < 0.01f) continue
                 }
                 // (ce qui bascule ou se mange reste toujours plein)
-                val hides = !k.deco && seeK > 0f && hy > limit && mode == HoleSim.REST && !flat && sim.fit(i) >= rr0 && (tc - rr < al * 0.68f || (tc - rr < al - 0.4f * ball && side - rr < 1.9f * ball))
+                val hides = !k.deco && seeK > 0f && hy > limit && mode == HoleSim.REST && !flat && sim.fit(i) >= rr0 && (tc - rr < al * 0.88f || (tc - rr < al - 0.4f * ball && side - rr < 3.2f * ball))
                 if ((hides || a < 1f) && veil(k.index, lod, x, y, z, sc, tq, o.tint[i], wob, flash, a, tc)) apart = -1f
             }
             put(k.index, lod, x, y, z, sc, tq, o.tint[i], wob, flash, more = apart)

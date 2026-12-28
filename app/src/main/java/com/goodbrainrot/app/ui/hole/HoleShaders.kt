@@ -42,8 +42,8 @@ void main() {
 ${if (see) """
   float op = vA;
   if (uSeeK > 0.0) {
-    vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax); float r = length(e - ax * t); float w = uBall.w * 1.9 * mix(0.6, 1.0, t / al);
-    op *= 1.0 - uSeeK * max((1.0 - smoothstep(w * 0.55, w, r)) * smoothstep(0.4, 2.2, (al - t) / uBall.w), 1.0 - smoothstep(0.50, 0.68, t / al));
+    vec3 ax = uBall.xyz - uEye; float al = length(ax); ax /= al; vec3 e = vP - uEye; float t = dot(e, ax); float r = length(e - ax * t); float w = uBall.w * 3.2 * mix(0.6, 1.0, t / al);
+    op *= 1.0 - uSeeK * max((1.0 - smoothstep(w * 0.55, w, r)) * smoothstep(0.4, 2.2, (al - t) / uBall.w), 1.0 - smoothstep(0.68, 0.88, t / al));
   }
   if (op < 0.01) discard;
   if (uPass < 0.5) { o = vec4(0.0, 0.0, 0.0, mix(1.0, finish(vec3(0.0), vP).a, op)); return; }""" else ""}
