@@ -10,7 +10,7 @@ package com.goodbrainrot.app.ui.dragon
 internal object WingShaders {
     const val FRAME = 32 + 26 * 4
     const val HEAD = "#version 300 es\nprecision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp sampler2DShadow; precision highp sampler3D;\n"
-    private const val FRAME_UBO = """
+    const val FRAME_UBO = """
 layout(std140) uniform Frame { mat4 uVP; mat4 uSh; vec4 Fr[26]; };
 #define EYE Fr[0].xyz
 #define TIME Fr[0].w
@@ -39,7 +39,7 @@ layout(std140) uniform Frame { mat4 uVP; mat4 uSh; vec4 Fr[26]; };
 #define SNOW Fr[13].zw
 """
     /** Lumière et air, pour les programmes de surface. */
-    private const val LIGHT = """
+    const val LIGHT = """
 vec3 skyBase(vec3 d) {
   float h = max(d.y, 0.0); vec3 c = mix(HOR, ZEN, 1.0 - exp(-h * 3.1)); float s = max(dot(d, SUN), 0.0);
   float w = (0.24 * pow(s, 5.0) + 0.34 * pow(s, 18.0)) * AIR.w; w *= 1.0 - 0.55 * smoothstep(0.1, 0.9, h); return c * (1.0 - w * 0.8) + GLOW * w;
@@ -55,7 +55,7 @@ vec4 film(vec3 c, float d) {
   return vec4(pow(t, vec3(1.0 / 2.2)), clamp(log2(max(d, 4.0) * 0.25) / 11.0, 0.0, 1.0));
 }
 """
-    private const val SURF = """
+    const val SURF = """
 uniform sampler2DArray uMat; uniform sampler2DShadow uShT;
 float shade(vec3 wp, vec3 n) {
   if (SHADOW.w < 0.5) return 1.0;

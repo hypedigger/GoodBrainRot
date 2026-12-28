@@ -197,9 +197,9 @@ def along(P):
         a, b = line[i], line[i + 1]; h = np.clip(((P - a) @ (b - a)) / seg[i] ** 2, 0, 1); q = a + h[:, None] * (b - a); d = np.linalg.norm(P - q, axis=1); m = d < best; best = np.where(m, d, best); s = np.where(m, c[i] + h * seg[i], s); at = np.where(m[:, None], q, at)
     return s - c[6], at, best
 
-def dragon(kind=0):
-    """kind 0: the child's dragon and its rider; 1: the ivory rival (feathered mane and tail); 2: the copper rival (curled horns, a ball at the tip of the tail)."""
-    M = Model(); c = Clay(); wide = 1.0 if kind == 0 else 1.40
+def flesh():
+    """The shapes of the body without its jaw, and those of the jaw."""
+    c = Clay()
     # trunk
     c.ell(CHEST, .10, (0, -.04, -.72), (.50, .56, .82)).ell(CHEST, .25, (0, -.05, -.10), (.44, .47, .85)).ell(HIPS, .25, (0, .00, .72), (.38, .40, .78)).ell(HIPS, .22, (0, .02, 1.12), (.38, .38, .60))
     c.ell(CHEST, .16, (0, -.44, -.86), (.17, .20, .52)).ell(CHEST, .18, (.30, .30, -.62), (.30, .24, .46)).ell(CHEST, .15, (.31, -.20, -.86), (.27, .34, .42)).ell(HIPS, .14, (.30, .12, .92), (.20, .26, .44))
@@ -223,7 +223,12 @@ def dragon(kind=0):
     U = R(H_UP); c.ell(U, .14, (.45, -.20, .86), (.23, .37, .42)).cone(U, .08, HS, HK2, .20, .115).cone(R(H_LOW), .05, HK2, HA, .118, .062).ell(R(H_LOW), .06, (.575, -.50, .82), (.095, .10, .22)).cone(R(H_PAW), .04, HA, HT, .064, .052).ell(R(H_PAW), .04, (.44, -.61, 1.70), (.080, .050, .13))
     # wing arms
     c.cone(R(W_ARM), .12, SH, EL, .175, .098).ell(R(W_ARM), .10, (.92, .56, -.50), (.36, .125, .15)).cone(R(W_FORE), .05, EL, WR, .104, .062).ell(R(W_FORE), .06, (2.02, .69, -.42), (.36, .085, .11), 0, 0).ell(R(W_HAND), .04, WR, (.10, .075, .10))
-    P = c.arr(); up = np.concatenate([P[:jaw0], P[jaw1:]]); lo = P[jaw0:jaw1]
+    P = c.arr(); return np.concatenate([P[:jaw0], P[jaw1:]]), P[jaw0:jaw1]
+
+def dragon(kind=0):
+    """kind 0: the child's dragon and its rider; 1: the ivory rival (feathered mane and tail); 2: the copper rival (curled horns, a ball at the tip of the tail)."""
+    M = Model(); wide = 1.0 if kind == 0 else 1.40
+    up, lo = flesh()
     q = wide; X = sides(steps([(0, .34, .026 * q), (.34, .75, .042 * q), (.75, 3.15, .065 * q)])); Y = steps([(-1.02, -.62, .036 * q), (-.62, .55, .046 * q), (.55, 1.02, .032 * q), (1.02, 1.50, .020 * q)]); Z = steps([(-4.22, -2.92, .025 * q), (-2.92, -1.2, .055 * q), (-1.2, 1.9, .060 * q), (1.9, 6.85, .095 * q)])
     pal = Clay()
     for part, cut in ((up, 1.0), (lo, -1.0)):
@@ -362,7 +367,7 @@ def dragon(kind=0):
     tl = lambda k, r: tube(out if k else inn[:9], r * (1 - np.linspace(0, 1, 17 if k else 9)) ** .5 + .006, 6)
     M.part()
     for k in range(3): V, N, T = tube(rays[k], .017 * (1 - np.linspace(0, 1, 8)) ** .6 + .005, 6); rigid(V, N, T, R(EAR), 0, .9, .3)
-    if kind == 0: V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3); rider(M)
+    if kind == 0: V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3); M.part(); rider(M)      # (the last part is the first rider: not drawn when another one flies)
     M.part(); M.write("dragon.bin" if kind == 0 else "rival%d.bin" % kind, joints, parent, 9.6)
 
 def rider(M):

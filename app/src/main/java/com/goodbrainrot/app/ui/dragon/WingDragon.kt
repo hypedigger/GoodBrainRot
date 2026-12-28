@@ -85,7 +85,7 @@ internal class Flight(val m: Beast) {
     fun turnBack(side: Float) { behind = 1.5f; behindSide = side }
     /** Un tour complet a été fait : le cap se compte à nouveau depuis zéro, sans que la queue le sente. */
     fun wrap(a: Float) { yaw += a; py += a }
-    private var up = 0f; private var behind = 0f; private var behindSide = 1f; private var arms = 0f; private var turn = 0f; private var lean = 0f; private val sx = FloatArray(3); private val sy = FloatArray(3)
+    private var up = 0f; private var behind = 0f; private var behindSide = 1f; var arms = 0f; private set; var turn = 0f; private set; var lean = 0f; private set; private val sx = FloatArray(3); private val sy = FloatArray(3)
     // état
     var phase = 0f; private var amp = 0f; private var fo = 0f; private var jaw = 0f; private var la = 0f; var blink = 0f; private var blinkIn = 1.5f; private var clock = 0f; private var hx = 0f; private var hy = 0f
     private val tx = FloatArray(9); private val ty = FloatArray(9); private var py = 0f; private var pp = 0f; private var first = true
@@ -93,6 +93,8 @@ internal class Flight(val m: Beast) {
     var stroke = false; private set
     /** Le regard suit la tête. */
     val gaze: Float get() = hx
+    /** Pour le cavalier : force du battement en cours, et part du dragon déjà posée. */
+    val push: Float get() = amp; val perch: Float get() = la
     var bob = 0f; private set
 
     fun step(dt: Float) {
