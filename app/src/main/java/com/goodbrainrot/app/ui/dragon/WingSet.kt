@@ -102,12 +102,12 @@ internal class WingSet {
 
 /** Les petites images toujours tournées vers la caméra : lueurs, fumées, étincelles, flammes, perles de lumière. */
 internal class Sprites(val cap: Int) {
-    val a = FloatArray(cap * N); var n = 0
+    val a = FloatArray(cap * N); var n = 0; private var kept = false // (une image trop pâle n'est pas gardée : il ne faut pas étirer la précédente)
     companion object { const val N = 12; const val GLOW = 0f; const val SMOKE = 1f; const val SPARK = 2f; const val LEAF = 3f; const val DOT = 4f; const val FLAME = 5f; const val PEARL = 6f; const val HALO = 8f; const val STAR = 9f; const val BOLT = 10f; const val FAN = 11f }
     fun clear() { n = 0 }
     /** Couleur déjà développée ; [alpha] 0 : pure lumière, 1 : couvre ce qui est derrière. */
     fun add(x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float, k: Float, alpha: Float, kind: Float, rot: Float = 0f, extra: Float = 0f) {
-        if (n >= cap || k <= 0.004f) return; val o = n++ * N; a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = size; a[o + 4] = r * k; a[o + 5] = g * k; a[o + 6] = b * k; a[o + 7] = alpha * min(1f, k); a[o + 8] = rot; a[o + 9] = kind; a[o + 10] = extra; a[o + 11] = 1f
+        if (n >= cap || k <= 0.004f) { kept = false; return }; kept = true; val o = n++ * N; a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = size; a[o + 4] = r * k; a[o + 5] = g * k; a[o + 6] = b * k; a[o + 7] = alpha * min(1f, k); a[o + 8] = rot; a[o + 9] = kind; a[o + 10] = extra; a[o + 11] = 1f
     }
-    fun stretch(k: Float) { if (n > 0) a[(n - 1) * N + 11] = k }
+    fun stretch(k: Float) { if (kept) a[(n - 1) * N + 11] = k }
 }

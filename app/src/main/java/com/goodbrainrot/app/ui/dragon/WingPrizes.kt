@@ -88,7 +88,7 @@ internal object Forks {
                 val k = bag.removeAt(bag.indexOfFirst { it != other && (open || it != Prize.RUSH) }); other = k
                 val x = side(c, at, g); val y = height(c, at, x, s); c.prizes += Prize(at, x, y, k, n)
                 // trois perles montrent le chemin
-                for (j in 1..3) { val q = at - j * 6.6f; val u = 1f - j * 0.09f; val xx = x * u; if (abs(xx - c.lx(q)) > 8.6f && c.free(q, xx, y)) c.orbs += Orb(q, xx, y, true) }
+                for (j in 1..3) { val q = at - 6f - j * 6.6f; val u = 1f - j * 0.11f; val xx = x * u; if (abs(xx - c.lx(q)) > 8.6f && c.free(q, xx, y)) c.orbs += Orb(q, xx, y, true) }
             }
             n++; t = at + 180f + 40f * chance(n, s + 71)
         }
@@ -113,7 +113,7 @@ internal class WingPrizeView(private val s: WingSim, private val stage: WingStag
             r.move(j, x, yy, zz); r.turn(j, -s.heading(q.t) + 0.42f * sin(clock * 1.15f + i), 0.10f * sin(clock * 1.4f + i), 0.09f * sin(clock * 1.9f + i)); r.size(j, big)
             if (q.state == 1) { if (q.age < 0.05f) { stage.burst(at[0], y, z, 46, c.spark, 13f); stage.burst(at[0], y, z, 20, WingFx.GOLD, 9f); if (q.kind == Prize.CHEST) coins = 1.5f }; continue }
             // un halo de sa couleur et une colonne de lumière : on le voit de loin, du bon côté
-            val k = step01(430f, 330f, d) * step01(-20f, 0f, d); val beat = 1f + 0.06f * sin(clock * 3.1f + i); sp.add(x, yy, zz, 6.6f * beat, c.r, c.g, c.b, 0.42f * k, 0.10f, Sprites.GLOW); sp.add(x, yy + 5f, zz, 1.5f, c.r, c.g, c.b, 0.30f * k * step01(40f, 110f, d), 0f, Sprites.GLOW); sp.stretch(11f)
+            val k = step01(430f, 330f, d) * step01(-20f, 0f, d); val beat = 1f + 0.06f * sin(clock * 3.1f + i); sp.add(x, yy, zz, 6.6f * beat, c.r, c.g, c.b, 0.42f * k * mix(0.45f, 1f, step01(12f, 90f, d)), 0.10f, Sprites.GLOW); sp.add(x, yy + 5f, zz, 1.5f, c.r, c.g, c.b, 0.30f * k * step01(40f, 110f, d), 0f, Sprites.GLOW); sp.stretch(11f)
             if (d < 170f && fx.rnd() < 0.30f) { val a = fx.rnd() * TAU_F; fx.add(x + cos(a) * 3.2f, yy + sin(a) * 2.6f, zz, 0f, 1.6f, 0f, 0.9f, 0.20f, 0.03f, c.spark) }
         }
         val h = if (s.dueling) s.heading(s.r) else 0f; val fw = sin(h) * s.speed; val fz = -cos(h) * s.speed
@@ -157,7 +157,7 @@ internal object WingPrizeKit {
         paint(0x7A4826, Mat.BARK, 40); box(-0.95f, -0.85f, -0.60f, 0.95f, 0.05f, 0.60f, 1.04f, 170, true)
         paint(WingKit.GOLDC, Mat.GOLD); for (x in floatArrayOf(-0.80f, 0.80f)) box(x - 0.10f, -0.88f, -0.64f, x + 0.10f, 0.08f, 0.64f, 1.03f, 200, true); box(-1.01f, -0.04f, 0.56f, 1.01f, 0.10f, 0.67f, 1f, 220, true); box(-0.17f, -0.36f, 0.58f, 0.17f, 0.04f, 0.72f, 1f, 220, true)
         // les pièces
-        blob(0f, 0.02f, 0f, 0.86f, 0.36f, 0.50f, 8, 16, 0.22f, 2, WingNoise(9)); for (i in 0 until 11) { val a = i * 2.4f; val r = 0.62f * ((i + 0.5f) / 11f).pow(0.5f); at(cos(a) * r * 1.15f, 0.36f - 0.30f * r, sin(a) * r * 0.55f, a, 0.7f, 0.4f * sin(a)) { lathe(12, floatArrayOf(0.01f, -0.03f, 0.17f, -0.03f, 0.17f, 0.03f, 0.01f, 0.03f), sharp = true) } }
+        paint(0xE2A32E, Mat.PLAIN, 60); blob(0f, 0.02f, 0f, 0.86f, 0.36f, 0.50f, 8, 16, 0.22f, 2, WingNoise(9)); for (i in 0 until 11) { val a = i * 2.4f; val r = 0.62f * ((i + 0.5f) / 11f).pow(0.5f); at(cos(a) * r * 1.15f, 0.36f - 0.30f * r, sin(a) * r * 0.55f, a, 0.7f, 0.4f * sin(a)) { lathe(12, floatArrayOf(0.01f, -0.03f, 0.17f, -0.03f, 0.17f, 0.03f, 0.01f, 0.03f), sharp = true) } }
         // le couvercle bombé, ouvert vers l'arrière
         at(0f, 0.06f, -0.60f, 0f, -1.05f) { fun lid(x0: Float, x1: Float, r: Float) { val n = 8; for (i in 0 until n) { val a = PIF * i / n; val b = PIF * (i + 1) / n; val za = 0.60f + cos(a) * r; val ya = sin(a) * r * 0.75f; val zb = 0.60f + cos(b) * r; val yb = sin(b) * r * 0.75f; face(x0, ya, za, x1, ya, za, x1, yb, zb, x0, yb, zb); face(x0, yb, zb, x1, yb, zb, x1, ya, za, x0, ya, za); face(x1, 0f, 0.60f, x1, yb, zb, x1, yb, zb, x1, ya, za); tri(p(x1, 0f, 0.60f, 1f, 0f, 0f), p(x1, yb, zb, 1f, 0f, 0f), p(x1, ya, za, 1f, 0f, 0f)); tri(p(x0, 0f, 0.60f, -1f, 0f, 0f), p(x0, ya, za, -1f, 0f, 0f), p(x0, yb, zb, -1f, 0f, 0f)) } }
             paint(0x8A5530, Mat.BARK, 40); lid(-0.97f, 0.97f, 0.62f); paint(WingKit.GOLDC, Mat.GOLD); lid(-0.90f, -0.70f, 0.66f); lid(0.70f, 0.90f, 0.66f) }
