@@ -15,7 +15,7 @@ import kotlin.math.sin
 // ===========================================================================
 
 /** Un trésor posé à côté de la ligne ; [state] : 0 libre, 1 pris. Deux trésors d'une même fourche ont le même [fork]. */
-internal class Prize(val t: Float, val x: Float, val y: Float, val kind: Int, val fork: Int) { var state = 0; var age = 0f
+internal class Prize(var t: Float, var x: Float, var y: Float, val kind: Int, val fork: Int) { var state = 0; var age = 0f; /** Lâché par le rival : temps qu'il lui reste à tomber, et d'où il part. */ var drop = 0f; var fall = 1f; var sx = 0f; var sy = 0f; var st = 0f
     companion object { /** Aimant : les perles accourent. */ const val MAGNET = 0; /** Piment : un très grand feu. */ const val BLAZE = 1; /** Ailes de vent : on file. */ const val RUSH = 2; /** Coffre : beaucoup de points. */ const val CHEST = 3; const val KINDS = 4
         const val POINTS = 10; const val GOLD = 30
         /** Durée des pouvoirs, en secondes. */

@@ -165,23 +165,29 @@ internal class Rival(private val s: WingSim, val look: Int) {
     fun step(dt: Float) {
         since += dt; push = max(0f, push - dt); fire = max(0f, fire - dt * 1.6f)
         if (s.r > stop && mood != Mood.AWAY) { won = mood == Mood.BEHIND || mood == Mood.COMING; if (mood == Mood.WAIT) won = false; mood = Mood.AWAY; if (won) { s.earn(40); s.tell(WingEvent.RACE) }; return }
+        // il a eu son compte : il se laisse dépasser, bien à l'écart
+        val back = s.burn.let { it != null && (it.kind == Burn.SOOT && it.time > 2.3f || it.kind == Burn.CLASH && it.won && it.time > 0.8f) }
         when (mood) {
             Mood.AWAY -> return
             Mood.WAIT -> { r = s.r - 30f; if (s.time > 7.5f) { mood = Mood.COMING; side = if (s.ox > 0f) -1f else 1f }; return }
             Mood.COMING -> { speed = approach(speed, s.speed + 13f, 2.5f, dt); if (gap > 3f) { mood = Mood.AHEAD; tired = 0f; since = 0f; s.tell(WingEvent.PASSED) } }
             Mood.AHEAD -> { // il garde son avance, mais se fatigue : les petits finissent toujours par le doubler
-                tired += dt * (if (s.band == 0) 0.75f else if (s.band == 1) 0.30f else 0.24f); val want = lead - tired; speed = approach(speed, s.base + ((want - gap) * 0.35f).coerceIn(-5f, 7f) + (if (push > 0f) 6f else 0f), 2.2f, dt)
-                if (gap < -3f) { mood = Mood.BEHIND; passes++; since = 0f; left = (if (s.band == 2) 6f else 8.5f) + 3f * chance(passes, s.seedOf); s.earn(15); s.surge(1.3f); s.tell(WingEvent.OVERTAKE) } }
+                tired += dt * (if (s.band == 0) 0.75f else if (s.band == 1) 0.30f else 0.24f); val want = lead - tired; val b = s.burn; if (b != null && b.kind == Burn.TRAIL) tired = 0f; val still = b != null && (b.clashing || b.kind == Burn.SOOT || b.kind == Burn.CLASH) && !back
+                // touché par le feu : il se laisse dépasser, tient tête, ou file
+                speed = if (back) approach(speed, s.speed - 13f, 2.6f, dt) else if (still) approach(speed, s.speed + (((if (b!!.kind == Burn.SOOT) 21f else 25f) - gap) * 1.4f).coerceIn(-10f, 10f), 4f, dt) else if (b != null && b.kind == Burn.TRAIL) approach(speed, s.speed + (if (b.time < 0.45f) 4f else ((86f - gap) * 0.9f).coerceIn(0f, 32f)), 3.4f, dt) else approach(speed, s.base + ((want - gap) * 0.35f).coerceIn(if (gap > 40f) -10f else -5f, 7f) + (if (push > 0f) 6f else 0f), 2.2f, dt)
+                if (gap < -3f) { mood = Mood.BEHIND; passes++; since = 0f; left = if (back) 5f else (if (s.band == 2) 6f else 8.5f) + 3f * chance(passes, s.seedOf); s.earn(15); s.surge(1.3f); s.tell(WingEvent.OVERTAKE) } }
             Mood.BEHIND -> { left -= dt; speed = approach(speed, s.speed + ((-27f - gap) * 0.5f).coerceIn(-9f, 9f), 2.5f, dt); if (left < 0f && s.r < stop - 220f) { mood = Mood.COMING; side = if (s.ox > 0f) -1f else 1f } }
         }
         r += speed * dt; val w = s.plan.half(r) * 0.95f; val h = s.plan.lift(r); var tx = s.course.lx(r + 8f); var ty = s.course.ly(r + 8f) + 1.5f
-        if (mood == Mood.AHEAD) { val o = s.hoops.firstOrNull { it.state == 0 && !it.hard && it.t > r && it.t < r + 55f }; if (o != null) { tx = o.x; ty = o.y } else { tx += 5f * sin(s.time * 0.8f); ty += 2f * sin(s.time * 1.1f) } }
+        val hot = s.burn?.kind ?: Burn.NONE; if (mood == Mood.AHEAD && hot != Burn.NONE) { val b = s.burn!!; if (hot == Burn.TRAIL) { if (r < b.flares.last().t + 10f) { tx = b.wayX(r + 7f); ty = b.wayY(r + 7f) } } else { tx = mix(tx, s.ox, 0.6f); ty = mix(ty, s.oy + 2f, 0.7f) - (if (hot == Burn.SOOT) 1.5f * sin(s.time * 7f) else 0f) } } else if (mood == Mood.AHEAD) { val o = s.hoops.firstOrNull { it.state == 0 && !it.hard && it.t > r && it.t < r + 55f }; if (o != null) { tx = o.x; ty = o.y } else { tx += 5f * sin(s.time * 0.8f); ty += 2f * sin(s.time * 1.1f) } }
         // jamais dans l'enfant : à côté, un peu au-dessus
-        val near = 1f - step01(7f, 15f, abs(gap)); if (near > 0f) { if (mood == Mood.AHEAD || mood == Mood.BEHIND) side = if (ox >= s.ox) 1f else -1f; if (abs(s.ox + side * 11f) > w + 5f) side = -side; tx = mix(tx, s.ox + side * 11.5f, near); ty = mix(ty, s.oy + 3f, near) }
+        val near = 1f - step01(if (back) 14f else 7f, if (back) 27f else 15f, abs(gap)); if (near > 0f) { if (mood == Mood.AHEAD || mood == Mood.BEHIND) side = if (ox >= s.ox) 1f else -1f; if (abs(s.ox + side * 11f) > w + 5f) side = -side; tx = mix(tx, s.ox + side * 11.5f, near); ty = mix(ty, s.oy + 3f, near) }
         vx = approach(vx, ((tx - ox) * 2.2f).coerceIn(-15f, 15f), 4f, dt); vy = approach(vy, ((ty - oy) * 2f).coerceIn(-9f, 9f), 4f, dt); ox = (ox + vx * dt).coerceIn(-w - 6f, w + 6f); oy = (oy + vy * dt).coerceIn(-h - 2f, h + 5f)
         val lo = s.land.at(s.plan.px(r) + ox, r) + 5f - s.plan.py(r); if (oy < lo) { oy = lo; vy = max(vy, 0f) }
-        if (mood == Mood.AHEAD) steal(dt)
+        prey = null; if (mood == Mood.AHEAD && hot == Burn.NONE) steal(dt)
     }
+    /** La queue lui cuit : un bond. */
+    fun hop() { vy = 9f }
     private fun steal(dt: Float) {
         for (o in s.hoops) { if (o.t > r + 1f || o.state != 0 || o.hard || o.t < r - 3f) continue; push = 1.0f; if (chance(o.t.toInt(), s.seedOf + 3) < take && o.t > s.r + 6f) { o.state = 2; since = min(since, 5f) } }
         prey = null; if (take > 0f) for (q in s.targets) { if (q.way == null || q.done || q === s.aim || q.t < r + 5f || q.t > r + 34f || chance(q.way!!.t0.toInt(), s.seedOf + 9) > take * 0.55f) continue; prey = q; fire = 1f; q.heat += dt; if (q.heat > 0.55f) { s.lost(q); prey = null }; break }
