@@ -6,6 +6,7 @@
 - **Balai volant, trois niveaux :** le premier fait un tour complet sans jamais perdre, et on compte ses étoiles ; le deuxième est celui d'avant ; le troisième va plus vite.
 - **Dino aux trousses :** la course est plus rapide, et chaque geste répond. Un geste sur deux se perdait quand on les enchaînait.
 - **Le vol du dragon :** bien plus souvent, il faut choisir entre la gauche et la droite, avec quatre sortes d'objets : l'aimant attire les perles, le piment donne un grand feu, les ailes donnent de la vitesse, le coffre fait pleuvoir des pièces. Au duel final, la caméra montre toujours le prochain anneau, et la lanterne à rallumer est éclairée par une colonne de lumière.
+- **Mine de rien :** les murs qu'on ne peut pas casser sont maintenant lisses et bleu nuit, impossible de les confondre avec les blocs. Une porte débloquée s'ouvre en grand et reste baignée de lumière.
 - **Cubidou :** une porte se tourne, avant de la poser ou après, en la touchant.
 - **Le Goulu des mots :** à la fin d'une fournée, ton mot le plus long s'affiche en biscuits.
 - **Roulacolle et Le trou gourmand :** la caméra est plus haute et plus loin, on voit mieux où aller. Le trou a maintenant les sons de Roulacolle.
