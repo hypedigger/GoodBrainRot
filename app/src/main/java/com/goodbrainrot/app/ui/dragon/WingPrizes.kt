@@ -101,14 +101,14 @@ internal object Forks {
 
 /** Ce que l'on voit d'eux. */
 internal class WingPrizeView(private val s: WingSim, private val stage: WingStage) {
-    private val at = FloatArray(3); private val rows: Array<Row>; private val slot: IntArray; private var clock = 0f; private var coins = 0f
-    init { val set = s.land.set; rows = Array(Prize.KINDS) { k -> set.row(WingPrizeKit.of(k), 640f, true).also { it.n = 0 } }; slot = IntArray(s.prizes.size) { i -> set.put(rows[s.prizes[i].kind], 0f, -900f, 0f, 0f, 0f) } }
+    private val at = FloatArray(3); /** Ceux des bords, et ceux que lâche le rival. */ private val all = s.prizes + (s.burn?.gifts ?: emptyList()); private val rows: Array<Row>; private val slot: IntArray; private var clock = 0f; private var coins = 0f
+    init { val set = s.land.set; rows = Array(Prize.KINDS) { k -> set.row(WingPrizeKit.of(k), 640f, true).also { it.n = 0 } }; slot = IntArray(all.size) { i -> set.put(rows[all[i].kind], 0f, -900f, 0f, 0f, 0f) } }
     private fun tone(k: Int) = TONES[k]
     fun draw(dt: Float) {
         clock += dt; val sp = stage.sprites; val fx = stage.fx
-        for ((i, q) in s.prizes.withIndex()) {
-            val r = rows[q.kind]; val j = slot[i]; val d = q.t - s.r; if (d < -45f || d > 460f || (q.state == 1 && q.age > 0.4f)) { r.size(j, 0f); continue }
-            s.route(q.t, q.x, q.y, at); val c = tone(q.kind); val z = -at[2]; val y = at[1] + 0.45f * sin(clock * 1.7f + i * 2f); var x = at[0]; var yy = y; var zz = z; var big = SIZE * step01(460f, 360f, d)
+        for ((i, q) in all.withIndex()) {
+            val r = rows[q.kind]; val j = slot[i]; val d = q.t - s.r; if (d < -45f || d > 460f || q.state == 2 || (q.state == 1 && q.age > 0.4f)) { r.size(j, 0f); continue }
+            s.route(q.t, q.x, q.y, at); if (q.drop > 0f) stage.fall(1f - q.drop / q.fall, q.sx, q.sy, q.st, at); val c = tone(q.kind); val z = -at[2]; val y = at[1] + 0.45f * sin(clock * 1.7f + i * 2f); var x = at[0]; var yy = y; var zz = z; var big = SIZE * step01(460f, 360f, d)
             if (q.state == 1) { val u = sat(q.age / 0.32f); val k = u * u; x = mix(x, s.x, k); yy = mix(y, s.y + 1.2f, k); zz = mix(z, -s.t - 2f, k); big *= 1f + 0.35f * sin(u * PI.toFloat()) - 0.9f * k }
             r.move(j, x, yy, zz); r.turn(j, -s.heading(q.t) + 0.42f * sin(clock * 1.15f + i), 0.10f * sin(clock * 1.4f + i), 0.09f * sin(clock * 1.9f + i)); r.size(j, big)
             if (q.state == 1) { if (q.age < 0.05f) { stage.burst(at[0], y, z, 46, c.spark, 13f); stage.burst(at[0], y, z, 20, WingFx.GOLD, 9f); if (q.kind == Prize.CHEST) coins = 1.5f }; continue }

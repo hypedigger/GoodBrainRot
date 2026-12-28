@@ -45,7 +45,7 @@ internal class Burn(private val s: WingSim, private val rival: Rival) {
     val clashing: Boolean get() = kind == CLASH && !won
     /** Le feu l'atteindrait-il ? Alors on le montre. L'éventail est très large : il n'y a pas à viser. */
     val open: Boolean get() = kind == NONE && rest <= 0f && rival.mood == Rival.Mood.AHEAD && rival.since > 1f && s.r + ROOM[next] < end && near()
-    private fun near(): Boolean { val d = mark.t - s.t; return d in 4f..52f && abs(mark.x - s.x) < 14f + d * 0.8f && abs(mark.y - s.y) < 14f + d * 0.6f }
+    private fun near(): Boolean { val d = mark.t - s.t; return rival.gap > 10f && d < 52f && abs(mark.x - s.x) < 14f + d * 0.8f && abs(mark.y - s.y) < 14f + d * 0.6f }
 
     /** L'enfant souffle. */
     fun warm(dt: Float) { if (!open) return; mark.heat += if (s.blaze > 0f) dt * 2f else dt; if (mark.heat > 0.14f + (mark.t - s.t) / 95f) light() }
@@ -83,7 +83,7 @@ internal class Burn(private val s: WingSim, private val rival: Rival) {
     private fun pearl(q: Float, x: Float, y: Float, fall: Float) { if (q > end + 30f) return; val b = max(y, floor(q, x)); if (!s.course.free(q, x, b)) return; val p = Orb(q, x, b, true); p.drop = fall; p.fall = fall; p.sx = mark.x; p.sy = mark.y; p.st = mark.t; rain += p; val at = s.orbs.indexOfFirst { it.t > q }; s.orbs.add(if (at < 0) s.orbs.size else at, p) }
     private fun shower(n: Int, from: Float) { for (i in 0 until n) { val q = s.r + from + i * 5.4f; val a = i * 0.95f; pearl(q, s.course.lx(q) + 4.6f * sin(a) + 2f * (chance(i, s.seedOf + count) - 0.5f), s.course.ly(q) + 2.8f * sin(a * 0.7f + 1f), 0.45f + i * 0.045f) } }
     /** Un objet tout près de la ligne, à droite ou à gauche. */
-    private fun give(g: Prize, far: Float, side: Float, fall: Float) { val q = s.r + far; if (q > end + 30f) return; val l = s.course.lx(q); val w = s.plan.half(q) * 0.9f; for (e in floatArrayOf(5.5f, 3f, 0f, -4f)) { val x = (l + side * e).coerceIn(-w, w); val y = max(s.course.ly(q) + 0.5f, floor(q, x) + 1f); if (!s.course.free(q, x, y, 1f) && e > -4f) continue; g.t = q; g.x = x; g.y = y; g.state = 0; g.age = 0f; g.drop = fall; g.fall = fall; g.sx = mark.x; g.sy = mark.y; g.st = mark.t; return } }
+    private fun give(g: Prize, far: Float, side: Float, fall: Float) { var q = s.r + far; /* pas contre un trésor du bord */ while (s.prizes.any { it.state == 0 && abs(it.t - q) < 24f }) q += 8f; if (q > end + 30f) return; val l = s.course.lx(q); val w = s.plan.half(q) * 0.9f; for (e in floatArrayOf(5.5f, 3f, 0f, -4f)) { val x = (l + side * e).coerceIn(-w, w); val y = max(s.course.ly(q) + 0.5f, floor(q, x) + 1f); if (!s.course.free(q, x, y, 1f) && e > -4f) continue; g.t = q; g.x = x; g.y = y; g.state = 0; g.age = 0f; g.drop = fall; g.fall = fall; g.sx = mark.x; g.sy = mark.y; g.st = mark.t; return } }
 
     // ------------------------------------------------------------------ les cerceaux de flammes
     private fun bow(q: Float) = sin(sat((q - r0) / span) * 2f * PI.toFloat())

@@ -3,6 +3,7 @@ package com.goodbrainrot.app.ui.dragon
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import com.goodbrainrot.app.audio.Sfx
 import com.goodbrainrot.app.audio.SoundEngine
 import java.util.concurrent.Executors
 
@@ -14,7 +15,7 @@ internal class WingSound {
     private val scale = doubleArrayOf(392.0, 440.0, 523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51)
 
     fun start() {
-        if (alive) return; alive = true
+        if (alive) return; alive = true; Sfx.ready("dra_puff_1", "dra_puff_2", "dra_puff_3", "gt_flame_ignite")
         thread = Thread({
             var a: AudioTrack? = null
             try {
@@ -43,5 +44,13 @@ internal class WingSound {
     fun thunder(near: Float) = run { SoundEngine.playExplosion(big = near > 0.6f) }
     fun rumble() = run { SoundEngine.playBoom() }
     fun beacon() = run { SoundEngine.playVictory() }
+    /** Le rival et le feu. La suie : une petite explosion et la culbute ; il tousse : le petit dragon de la maison qui souffle (dra_puff). */
+    fun soot() = run { SoundEngine.playExplosion(big = false); SoundEngine.playWhoosh() }
+    fun cough(i: Int) = run { Sfx.play("dra_puff_${1 + i % 3}", 0.85f, 0.80f + 0.06f * (i % 3)) }
+    /** Les deux flammes se rencontrent, ou sa queue prend feu : une flamme qui s'allume. */
+    fun ignite(volume: Float) = run { Sfx.play("gt_flame_ignite", volume, 0.92f); SoundEngine.playWhoosh() }
+    fun gave() = run { SoundEngine.playExplosion(big = false); SoundEngine.playPowerUp() }
+    fun fizz() = run { Sfx.play("dra_puff_2", 0.9f, 0.70f) }
+    fun hoop(n: Int) = run { SoundEngine.playWhoosh(); SoundEngine.playXylo(scale[(2 + n).coerceAtMost(9)], 420, 0.32f) }
     fun star(i: Int) = run { SoundEngine.playXylo(scale[4 + i * 2], 520, 0.45f) }
 }

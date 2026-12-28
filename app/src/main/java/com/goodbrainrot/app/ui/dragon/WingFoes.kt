@@ -12,7 +12,9 @@ import kotlin.math.sin
 internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
     private val at = FloatArray(3); private val v = Vec(); private val dir = Vec(); private var clock = 0f; private var gone = 0f; private val from = FloatArray(3); private var wasPass = 0; private var gust = 0f
     private var rLamp: Row? = null; private var rStone: Row? = null; private var lampAt = -1; private var lampS = 1.45f; private var rIsle: Row? = null; private var isleAt = -1; private val struck = BooleanArray(8); private var bloom = 0f; private var sleep = true
-    private val fx get() = stage.fx
+    private val fx get() = stage.fx; /** Ce que le feu de l'enfant fait au rival. */ private val burn = s.rival?.let { q -> s.burn?.let { WingBurnView(s, stage, it, q) } }
+    /** Ses cerceaux de flammes. */
+    fun hoops(r: Row, from: Int) { burn?.hoops(r, from) }
 
     init {
         val d = s.duel; if (d != null) { val set = s.land.set
@@ -38,7 +40,7 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
         val yaw = if (first) 0f else if (q.mood == Rival.Mood.AWAY) atan2(-vx, -vz) else -s.heading(q.r) - q.vx / 40f; while (yaw - f.yaw > PI_F) f.wrap(TAU_F); while (yaw - f.yaw < -PI_F) f.wrap(-TAU_F)
         val turn = yaw - f.yaw; f.yaw = approach(f.yaw, yaw, 4f, dt); f.pitch = approach(f.pitch, if (first) 0f else (atan2(vy, run) * 0.8f).coerceIn(-0.6f, 0.6f), 4f, dt); f.roll = approach(f.roll, (if (q.mood == Rival.Mood.AWAY) turn * 1.2f else -q.vx * 0.045f).coerceIn(-0.8f, 0.8f), 4f, dt)
         val near = abs(q.gap) < 34f && q.mood != Rival.Mood.AWAY; val dx = s.x - f.pos.x; f.lookX = approach(f.lookX, if (near && abs(q.gap) < 16f) (dx * 0.10f).coerceIn(-1f, 1f) else 0f, 4f, dt); val prey = q.prey; f.fire = if (prey != null) 1f else 0f
-        f.beat = if (q.mood == Rival.Mood.COMING || q.speed > s.base + 3f) 1f else 0.42f + 0.40f * step01(-0.2f, 0.7f, sin(clock * 0.7f + 1f)); f.fold = 0f; f.joy = if (q.mood == Rival.Mood.AWAY) 0.8f else if (q.since < 2f) 0.7f else 0.2f; f.land = 0f; f.step(dt)
+        f.beat = if (q.mood == Rival.Mood.COMING || q.speed > s.base + 3f) 1f else 0.42f + 0.40f * step01(-0.2f, 0.7f, sin(clock * 0.7f + 1f)); f.fold = 0f; f.joy = if (q.mood == Rival.Mood.AWAY) 0.8f else if (q.since < 2f) 0.7f else 0.2f; f.land = 0f; burn?.act(f, dt); f.step(dt)
         if (prey != null) { f.bones.world(B.HEAD, 0f, 0.98f, -4.05f, v); dir.set(prey.x - v.x, prey.y - v.y, -prey.t - v.z).unit(); for (i in 0..1) fx.add(v.x, v.y, v.z, dir.x * 56f + (fx.rnd() - 0.5f) * 5f, dir.y * 56f + (fx.rnd() - 0.5f) * 5f, dir.z * 56f - q.speed * 0.6f, 0.55f + 0.2f * fx.rnd(), 0.4f, 2.2f, WingFx.FIRE); stage.sprites.add(v.x + dir.x, v.y + dir.y, v.z + dir.z, 2.2f, 1f, 0.62f, 0.25f, 0.7f, 0f, Sprites.GLOW) }
         return true
     }
@@ -47,6 +49,7 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
     fun effects(dt: Float) {
         val d0 = stage.dragon ?: return; val q = s.rival
         if (q != null) { if (q.passes > wasPass) { wasPass = q.passes; gust = 1f; d0.cheer(1.6f); val f = stage.rival!!; stage.burst(mix(d0.pos.x, f.pos.x, 0.5f), d0.pos.y + 1f, d0.pos.z - 3f, 26, WingFx.GOLD, 13f) }
+            if (stage.rivalOn) stage.rival?.let { burn?.effects(it, dt) }
             if (gust > 0f) { gust = max(0f, gust - dt * 0.9f); val h = s.heading(s.r); for (i in 0..2) { val a = fx.rnd() * TAU_F; val r = 5f + 5f * fx.rnd(); val f = 16f + 22f * fx.rnd(); fx.add(s.x + cos(a) * r * cos(h) + sin(h) * f, s.y + sin(a) * r, -s.t - cos(h) * f + cos(a) * r * sin(h), -sin(h) * 12f, 0f, cos(h) * 12f, 0.55f, 0.5f + 0.4f * gust, 2.4f, WingFx.PUFF) } } }
         val d = s.duel ?: return; val g = stage.giant ?: return; if (!stage.giantOn) return; val set = s.land.set
         // l'éveil : la terre tombe de ses flancs, le sol tremble

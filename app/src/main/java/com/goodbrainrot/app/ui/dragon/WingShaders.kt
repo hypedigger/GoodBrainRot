@@ -227,7 +227,9 @@ void main() {
     float th = max(dot(-n, SUN), 0.0); float fw = pow(max(dot(-V, SUN), 0.0), 5.0); vec3 tr = skin * (0.45 + skin * 1.1) * (0.55 + 0.9 * t.z); c += (SUNC * (th * 0.60 + fw * 0.5) * sun + SKYC * 0.22) * tr * mix(1.15, 0.10, thick); gloss = 0.12;
   } else if (mat == 4) { alb = vec3(0.30, 0.07, 0.07); c = lit(alb, n, vW, sun * 0.5, ao); }
   else { vec3 g = texture(uMat, vec3(vR.zy * 2.6 + vR.x * 1.7, 1.0)).rgb; n = normalize(n + (e1 * (g.x - 0.5) + cross(n, e1) * (g.y - 0.5)) * 0.8); alb = mat == 5 ? uHide[6].rgb : mat == 6 ? (vM.x > 0.5 ? vec3(0.17, 0.085, 0.04) : vec3(0.13, 0.12, 0.13)) : mat == 7 ? vec3(0.30, 0.125, 0.045) : mat == 11 ? mix(vec3(0.62, 0.42, 0.17), uHide[6].rgb, vM.x * 0.85) : mat == 9 ? vec3(0.006) : mat == 10 ? vec3(0.62, 0.42, 0.14) : vec3(0.62, 0.36, 0.24); alb *= 0.62 + 0.62 * g.z; c = lit(alb, n, vW, sun, ao); if (mat == 5 || mat == 11) c += alb * pow(1.0 - max(dot(n, V), 0.0), 3.0) * SKYC * 0.35; gloss = 0.03; }
-  vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0); c += SUNC * (pow(nh, 26.0) * 0.55 + pow(nh, 7.0) * 0.10) * gloss * sun * max(dot(n, SUN), 0.0) * ao; c += skyBase(reflect(-V, n)) * fr * (mat == 0 ? 0.10 : 0.22) * ao * (0.25 + gloss * 2.0); c += uHide[8].rgb * fr * 0.05 * ao * (0.5 + sun) * (mat == 0 ? 1.0 : 0.0); c += uHide[7].rgb * uLive.w * (0.35 + 0.65 * fr);
+  // la suie : noire et mate, par plaques sur les bords ; les yeux restent clairs
+  if (uLive.w > 0.0 && mat != 2) { float m = clamp(uLive.w * 1.45 - mott * 0.45, 0.0, 1.0); c = mix(c, lit(vec3(0.020, 0.018, 0.018) * (0.55 + 0.9 * mott), n, vW, sun, ao), m * 0.97); gloss *= 1.0 - 0.8 * m; }
+  vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0); float fr = pow(1.0 - max(dot(n, V), 0.0), 4.0); c += SUNC * (pow(nh, 26.0) * 0.55 + pow(nh, 7.0) * 0.10) * gloss * sun * max(dot(n, SUN), 0.0) * ao; c += skyBase(reflect(-V, n)) * fr * (mat == 0 ? 0.10 : 0.22) * ao * (0.25 + gloss * 2.0); c += uHide[8].rgb * fr * 0.05 * ao * (0.5 + sun) * (mat == 0 ? 1.0 : 0.0);
   o = film(air(c, vW, dist), dist);
 }
 """

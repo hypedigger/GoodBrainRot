@@ -200,7 +200,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         withFrameNanos { }
         if (stage.sim !== sim) return@coroutineScope
         val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
-        sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
+        sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f || sim.burn?.clashing == true) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
         hud.free = sim.hands // les conseils attendent que l'enfant tienne les rênes : ils cacheraient son visage au départ
         while (true) {
@@ -226,6 +226,14 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.STOMP -> { sound.rumble(); Haptics.tap(context) }
                 WingEvent.LAMP -> { sound.light(); sound.kite((e.v * 6f).toInt()); Haptics.tap(context) }
                 WingEvent.DODGE -> sound.orb()
+                WingEvent.SOOTY -> { sound.soot(); Haptics.tap(context) }
+                WingEvent.COUGH -> sound.cough(sim.burn?.coughs ?: 0)
+                WingEvent.CLASH -> { sound.ignite(0.6f); Haptics.tap(context) }
+                WingEvent.GAVE -> { sound.gave(); Haptics.success(context) }
+                WingEvent.FIZZ -> sound.fizz()
+                WingEvent.SINGED -> { sound.ignite(0.5f); Haptics.tap(context) }
+                WingEvent.HOOP -> { sound.hoop(e.n); Haptics.tap(context) }
+                WingEvent.TRAIL -> { sound.flock(); Haptics.success(context) }
                 WingEvent.PRIZE -> { when (e.n) { Prize.MAGNET -> sound.friend(); Prize.BLAZE -> { sound.kite(6); sound.flock() }; Prize.RUSH -> { sound.lift(); sound.flock() }; else -> { sound.ring(true); sound.light() } }; Haptics.success(context) }
                 WingEvent.SOOTHED -> { sound.friend(); sound.beacon(); Haptics.success(context) }
                 WingEvent.NEAR_PERCH -> { hud.over = true; hud.how = 0 }

@@ -79,7 +79,7 @@ internal class Flight(val m: Beast) {
     // intentions
     /** Force du battement (0 : plané, 1 : montée), repli des ailes (0 à 1), souffle de feu, atterrissage. */
     var beat = 0f; var fold = 0f; var fire = 0f; var land = 0f
-    var yaw = 0f; var pitch = 0f; var roll = 0f; var lookX = 0f; var lookY = 0f; var shake = 0f; var joy = 0f
+    var yaw = 0f; var pitch = 0f; var roll = 0f; var lookX = 0f; var lookY = 0f; var shake = 0f; var joy = 0f; /** Une culbute, un demi-tour sur place : tout le corps, d'un bloc. */ var spin = 0f; var about = 0f
     /** L'enfant lève les bras (un anneau), ou se retourne vers la gauche (-1) ou la droite (1) pour regarder ce qu'il vient d'allumer. */
     fun cheer(t: Float = 1.25f) { up = max(up, t) }
     fun turnBack(side: Float) { behind = 1.5f; behindSide = side }
@@ -140,6 +140,6 @@ internal class Flight(val m: Beast) {
         for (k in 0..1) { val g = if (k == 0) 1f else -1f; b.turn(B.K_ARM + k, 1f, 0f, 0f, 2.0f * arms + 0.10f * arms * sin(clock * 11f + k * 1.7f)); b.turn(B.K_ARM + k, 0f, 0f, 1f, -g * 0.75f * arms) }
         for (i in 0..2) { b.turn(B.SCARF + i, 0f, 1f, 0f, sx[i] * 0.6f + 0.12f * sin(clock * 3.1f - i * 1.1f)); b.turn(B.SCARF + i, 1f, 0f, 0f, sy[i] * 0.7f + 0.13f * sin(clock * 4.3f - i * 1.3f)) }
         val z = if (shake > 0f) sin(clock * 46f) * shake else 0f
-        Q.euler(yaw, pitch, roll + z * 0.16f, rq); b.solve(pos.x, pos.y + bob * size, pos.z, rq, size)
+        Q.euler(yaw + about, pitch, roll + spin + z * 0.16f, rq); b.solve(pos.x, pos.y + bob * size, pos.z, rq, size)
     }
 }

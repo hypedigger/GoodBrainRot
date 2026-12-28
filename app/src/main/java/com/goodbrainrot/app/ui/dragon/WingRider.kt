@@ -117,7 +117,7 @@ internal class Rider(val m: Beast, val kind: Int) {
                 // là où ce point serait resté dans le monde, moins l'allure
                 val wx = was[0] * x + was[1] * y + was[2] * z + was[3] + (gx - bx * 0.7f) - c[3]; val wy = was[4] * x + was[5] * y + was[6] * z + was[7] + (gy - by * 0.7f) - c[7]; val wz = was[8] * x + was[9] * y + was[10] * z + was[11] + (gz - bz * 0.7f) - c[11]
                 a[q] = mix(x, (c[0] * wx + c[4] * wy + c[8] * wz) * ix, 0.55f); a[q + 1] = mix(y, (c[1] * wx + c[5] * wy + c[9] * wz) * ix, 0.55f); a[q + 2] = mix(z, (c[2] * wx + c[6] * wy + c[10] * wz) * ix, 0.55f) }
-            val n = ceil(dt / 0.0095f).toInt().coerceIn(1, 7); val h = dt / n; val gs = 9.8f * ix * s; for (q in 0 until n) { val now = clock - dt + h * (q + 1); pull(h, -c[4] * gs, -c[5] * gs, -c[6] * gs, now); hold() }
+            val n = ceil(dt / 0.0095f).toInt().coerceIn(1, 7); val h = dt / n; val gs = 9.8f * ix * s; for (q in 0 until n) { val now = clock - dt + h * (q + 1); pull(h, -c[4] * gs, -c[5] * gs, -c[6] * gs, now); hold() }; limit()
         }
         System.arraycopy(c, B.CHEST * 12, was, 0, 12); sheet()
     }
@@ -141,11 +141,15 @@ internal class Rider(val m: Beast, val kind: Int) {
             for (i in 2 * nu until N) clear(i * 3)
         }
     }
+    /** Rien ne s'allonge de plus de [MOST] : on remonte des épaules à l'ourlet, chaque point suit celui du dessus. */
+    private fun limit() {
+        val far = rowLen * MOST; for (i in 2 * K.NU until N) { val q = i * 3; val a = q - K.NU * 3; val x = p[q] - p[a]; val y = p[q + 1] - p[a + 1]; val z = p[q + 2] - p[a + 2]; val d = sqrt(x * x + y * y + z * z); if (d > far) { val e = far / d; p[q] = p[a] + x * e; p[q + 1] = p[a + 1] + y * e; p[q + 2] = p[a + 2] + z * e } }
+    }
     /** Jamais dans la selle, ni dans le dos du dragon, ni dans celui du cavalier. */
     private fun clear(q: Int) {
         val x = p[q]; var y = p[q + 1]; var z = p[q + 2]; val low = floor(x, z); if (y < low) { y = low; o[q + 1] = mix(o[q + 1], y, 0.6f); o[q] = mix(o[q], x, 0.15f); o[q + 2] = mix(o[q + 2], z, 0.15f) }
         at(K.BUST, 0f, 1.24f, -0.255f); val ax = t3[0]; val ay = t3[1]; val az = t3[2]; val dx = -ax; val dy = 0.74f - ay; val dz = -0.14f - az; val u = (((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)).coerceIn(0f, 1f); val ex = (x - ax - dx * u) * 0.80f; val ey = y - ay - dy * u; val ez = z - az - dz * u; val l = sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1e-4f); val r = 0.200f
-        if (l < r) { z += (r - l) * (if (ez < 0.05f) 1f else ez / l); y += (r - l) * 0.3f * max(0f, ey / l) }; if (z < 0.02f && y < 1.15f) z = mix(z, 0.02f, 0.5f)
+        if (l < r) { z += (r - l) * (if (ez < 0.05f) 1f else ez / l); y += (r - l) * 0.3f * max(0f, ey / l) }; if (z < 0.02f && y < 1.25f) z = mix(z, 0.02f, 0.5f * sat((1.25f - y) * 3f)) /* peu à peu : un seuil net faisait trembler l'étoffe */
         // jamais devant les épaules
         val pin = p[(q / 3 % K.NU + K.NU) * 3 + 2] - 0.02f; if (z < pin) { z = pin; o[q + 2] = pin }
         p[q + 1] = y; p[q + 2] = z
@@ -161,7 +165,7 @@ internal class Rider(val m: Beast, val kind: Int) {
     /** r = a × b, trois lignes de quatre nombres. */
     private fun under(a: FloatArray, b: FloatArray, i: Int, r: FloatArray, k: Int) { for (u in 0..2) { val x = a[u * 4]; val y = a[u * 4 + 1]; val z = a[u * 4 + 2]; for (v in 0..3) r[k + u * 4 + v] = x * b[i + v] + y * b[i + 4 + v] + z * b[i + 8 + v] + (if (v == 3) a[u * 4 + 3] else 0f) } }
     companion object {
-        private const val N = K.NU * K.NV
+        private const val N = K.NU * K.NV; private const val MOST = 1.15f
         val CUTS = listOf(Cut(1.76f, 0.26f, 0.61f, 0.55f, 4f, 0.032f), Cut(1.52f, 0.29f, 0.59f, 0.80f, 3f, 0.030f), Cut(2.00f, 0.26f, 0.57f, 0.20f, 3.5f, 0.036f))
     }
 }

@@ -130,7 +130,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     private fun body(b: Beast): Gpu = bodies.getOrPut(b) { uploadBeast(b) }
     private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float, bare: Boolean = false) {
         val g = body(f.m); val p = if (shadow) pBeastSh else pBeast; boneB.position(0); boneB.put(f.bones.out).position(0); GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, uboBones); GLES30.glBufferData(GLES30.GL_UNIFORM_BUFFER, B.COUNT * 48, boneB, GLES30.GL_STREAM_DRAW); GLES30.glBindBufferBase(GLES30.GL_UNIFORM_BUFFER, 1, uboBones); p.use(); p.f4("uBody", f.m.scale, 1f, sun, hd.glow)
-        if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, f.gaze, 0f, 0f) }
+        if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, f.gaze, 0f, if (f === stage.rival) stage.rivalSoot else 0f) }
         trace(g, if (bare || Riders.which > 0 && f === stage.dragon) f.m.parts[f.m.parts.size - 2] else g.count)
     }
     /** Le cavalier : ses propres os, sa cape, ses matières. */
