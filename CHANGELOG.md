@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 9.8.1 — 2026-12-28
+- **Mine de rien :** plus rien ne cache la porte de la galerie. Les rochers devant elle sont plus bas et, téléphone debout, le score se range à droite de l'écran.
+
 ## 9.8 — 2026-12-28
 - **BrainRot zombie, partout :** changée en zombie sur l'accueil (sept petites tapes), BrainRot le reste dans tous les jeux où elle apparaît, et l'accueil prend une teinte de marais. Sept tapes la guérissent.
 - **Badaboum Pastèque :** plus de lettres, de chiffres ni de voix. À la place, des bonshommes en cubes qui roulent des yeux : une vache qui louche, un canard à lunettes de soleil, un monstre à un œil, une licorne, un extraterrestre… Et quatre nouvelles réactions en chaîne : les dominos géants, la spirale, l'éventail et le pont de ballons.

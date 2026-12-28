@@ -148,17 +148,22 @@ private val HEAT = listOf(Color(0xFFFFFFFF), Color(0xFFFFD84A), Color(0xFFFFAE2E
 internal fun MineHudLayer(hud: MineHud) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f)
-        Row(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = 62.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val count: @Composable () -> Unit = {
             Row(Modifier.menuGlass(20.dp).padding(horizontal = 14.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Canvas(Modifier.size(24.dp * u)) { crystal(Color(0xFFFF7A3C), center, size.minDimension * 0.54f) }
                 // le compte monte vite, jamais d'un coup
                 val shown = remember { mutableIntStateOf(0) }; LaunchedEffect(hud.score) { if (hud.score < shown.intValue) shown.intValue = hud.score; while (shown.intValue < hud.score) { withFrameNanos { }; shown.intValue = min(hud.score, shown.intValue + 1 + (hud.score - shown.intValue) / 7) } }
                 Text("${shown.intValue}", fontSize = (26f * u).sp, lineHeight = (30f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = QuizInk, maxLines = 1)
             }
+        }
+        val times: @Composable () -> Unit = {
             // la suite de casses : deux fois, trois fois… jusqu'à cinq fois les points
             val pop = remember { Animatable(1f) }; LaunchedEffect(hud.times) { if (hud.times > 1) { pop.snapTo(1.7f); pop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 380f)) } }
             if (hud.times > 1) Text("×${hud.times}", fontSize = (30f * u).sp, lineHeight = (34f * u).sp, fontWeight = FontWeight.Black, fontFamily = QuizFont, color = HEAT[(hud.times - 1).coerceIn(0, 4)], maxLines = 1, style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC1A0E06), Offset(0f, 3f), 10f)), modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; rotationZ = -6f })
         }
+        // debout, la porte est en haut au milieu : le compte se range à droite pour ne pas la cacher
+        if (maxWidth > maxHeight) Row(Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = 62.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { count(); times() }
+        else Column(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 12.dp), horizontalAlignment = Alignment.End) { count(); times() }
     }
 }
 /** Une main montre le geste : le doigt part du mineur et va se poser sur un bloc. */
