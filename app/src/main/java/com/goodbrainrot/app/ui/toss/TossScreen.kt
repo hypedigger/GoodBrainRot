@@ -94,7 +94,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     KeepFullFrameRate(playing)
     DisposableEffect(Unit) {
-        if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_frost)
+        if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_yeti)
         onDispose { GameMusic.stop(); if (YETI_SOUNDS_NEW) TossSound.hush() }
     }
     fun finish(list: List<Int>) {
