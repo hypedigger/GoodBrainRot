@@ -755,7 +755,12 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_sh_danger.ogg`, `sfx_sh_warning.ogg` | Original synthesis (`scripts/make_shmup_alarms.py`) | — | repository licence |
 | `sfx_bv_*.ogg` (Flying Broom) | Original synthesis (`scripts/make_broom_sounds.py`) | — | repository licence |
 | `sfx_eq_*.ogg` (Funny Mysteries: garden bell, carrot flute, soap bubble; “Au clair de la lune” is a traditional tune, the waltz was written for the game) | Original synthesis (`scripts/make_sleuth_sounds.py`) | — | repository licence |
-| `sfx_end_run.ogg` (end of a game) | Notes of the concert band above (nylon guitar, ukulele, double bass, vibraphone, glockenspiel, drums), arranged by `scripts/make_end_sounds.py` | see the concert band | CC0 1.0 |
+| `sfx_end_run.ogg` (end of a game: guitar) | [Spanish Classical Guitar](https://github.com/freepats/spanish-classical-guitar) | FreePats project | CC0 1.0 |
+| `sfx_end_run.ogg` (ukulele) | [Ukulele](https://github.com/freepats/ukulele1) | Mateusz Dąbrowski, FreePats project | CC0 1.0 |
+| `sfx_end_run.ogg` (double bass) | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) | D. Smolken | CC0 1.0 |
+| `sfx_end_run.ogg` (vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
+| `sfx_end_run.ogg` (drum) | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
+| `sfx_end_run.ogg` (claves) | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
 | `sfx_mi_way.ogg` (the gallery's door opens) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) and a guitar of the concert band above (`scripts/make_mine_door_sounds.py`) | Kenney, FreePats project | CC0 |
 | `sfx_mi_way.ogg` (gravel) | [Running_Slip_on_Gravel.wav](https://freesound.org/s/138343/) | Tdude9000 | CC BY 3.0 |
 | `sfx_mi_*.ogg` (miner's gallery) | Original synthesis (`scripts/make_mine_sounds.py`) | — | repository licence |
