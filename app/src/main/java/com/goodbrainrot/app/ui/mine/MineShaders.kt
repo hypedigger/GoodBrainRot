@@ -88,8 +88,8 @@ ${if (see) "uniform float uPass;" else ""}
 //                          roche dirt  bois  bois  bois  toile cuir  peau  cuivre os   crist peint lampe gemme fer   mère
 const float LAY[16] = float[16](0.0, 1.0, 2.0, 2.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 0.0, 5.0, 5.0, 0.0, 6.0, 0.0);
 const float DEN[16] = float[16](0.46, 0.42, 0.62, 0.62, 0.62, 1.70, 1.10, 1.20, 1.50, 1.00, 0.70, 1.00, 1.00, 0.70, 1.20, 0.30);
-const float BMP[16] = float[16](2.10, 1.50, 1.80, 1.80, 1.80, 0.90, 1.40, 0.30, 0.85, 1.30, 0.0, 0.40, 0.0, 0.0, 0.90, 0.42);
-const float TON[16] = float[16](1.10, 1.10, 1.15, 1.15, 1.15, 0.80, 0.95, 0.35, 0.90, 0.95, 0.0, 0.40, 0.0, 0.0, 0.80, 0.34);
+const float BMP[16] = float[16](2.10, 1.50, 1.80, 1.80, 1.80, 0.90, 1.40, 0.30, 0.85, 1.30, 0.0, 0.40, 0.0, 0.0, 0.90, 0.55);
+const float TON[16] = float[16](1.10, 1.10, 1.15, 1.15, 1.15, 0.80, 0.95, 0.35, 0.90, 0.95, 0.0, 0.40, 0.0, 0.0, 0.80, 0.46);
 void main() {
 ${if (see) """
   // ce qui cache le mineur, le wagonnet ou un coffre s'efface ; l'opacité voyage avec le rôle
@@ -101,9 +101,9 @@ ${if (see) """
   vec3 col = vC.rgb * max(0.42, 1.0 + (tx.r - 0.5) * 2.0 * TON[id]); ao *= mix(0.55, 1.0, tx.g); vec3 glow = vec3(0.0);
   vec4 pl = plan(vP, g); ao *= 1.0 - 0.62 * smoothstep(0.0, 1.1, pl.r * 3.0 - vP.y) * (role > 2.5 ? 0.25 : 1.0); ao *= 1.0 - 0.80 * smoothstep(0.35, 1.0, pl.g);
   if (id == 15) {
-    // roche mère : une ardoise polie, en longues couches couchées, un grain fin ; aucune arête, aucune fente
-    float w = texture(uTex, vec3(vP.xz * 0.055, 0.0)).r; float h = (vP.y + 0.22 * vP.x + (w - 0.5) * 1.3) * 5.2; float s = sin(h); float s2 = sin(h * 2.7 + 1.3);
-    col *= 1.0 + 0.24 * smoothstep(0.30, 0.95, s) - 0.20 * smoothstep(0.60, 1.0, -s) + 0.09 * s2 + (texture(uTex, vec3((abs(n.y) > 0.6 ? vP.xz : vec2(vP.x + vP.z, vP.y)) * 1.7, 1.0)).r - 0.5) * 0.34; ao *= 0.80 + 0.20 * smoothstep(0.0, 0.7, vP.y);
+    // roche mère : une ardoise polie, en longues couches couchées ; aucune arête, aucune fente
+    float h = (vP.y + 0.22 * vP.x + 0.22 * sin(vP.x * 1.3 + vP.z * 0.8) + 0.13 * sin(vP.z * 2.1 - vP.x * 0.6)) * 5.2 + (tx.r - 0.5) * 1.6; float s = sin(h); float s2 = sin(h * 2.7 + 1.3);
+    col *= 1.0 + 0.24 * smoothstep(0.30, 0.95, s) - 0.20 * smoothstep(0.60, 1.0, -s) + 0.09 * s2; ao *= 0.80 + 0.20 * smoothstep(0.0, 0.7, vP.y);
   }
   if (id == 0) {
     // l'arête usée prend un ton plus clair, la poussière se pose sur le dessus
@@ -148,7 +148,7 @@ ${if (see) """
 in vec3 vP; in vec3 vN; out vec4 o; uniform vec3 uDirt0; uniform vec3 uDirt1; uniform vec3 uRock; uniform vec3 uRub; uniform float uBed; uniform vec4 uDoor; uniform float uTime;
 void main() {
   vec3 g = normalize(vN); vec3 v = normalize(uEye - vP); vec4 pl = plan(vP, vec3(0.0)); vec3 n; vec4 a = tri(vP * 0.38, g, 1.0, 1.7, n); float big = texture(uTex, vec3(vP.xz * 0.061, 0.0)).r; float mid = texture(uTex, vec3(vP.zx * 0.19 + 0.3, 1.0)).r;
-  float wall = max(smoothstep(0.30, 0.95, vP.y + (a.r - 0.5) * 0.5), uBed * smoothstep(0.06, 0.34, vP.y + (a.r - 0.5) * 0.10)); vec3 col = mix(uDirt0, uDirt1, smoothstep(0.30, 0.70, big * 0.6 + mid * 0.4)) * (1.0 + (a.r - 0.5) * 1.9); float ao = mix(0.55, 1.0, a.g);
+  float wall = max(smoothstep(0.30, 0.95, vP.y + (a.r - 0.5) * 0.5), uBed * smoothstep(0.10, 0.20, vP.y + (a.r - 0.5) * 0.30)); vec3 col = mix(uDirt0, uDirt1, smoothstep(0.30, 0.70, big * 0.6 + mid * 0.4)) * (1.0 + (a.r - 0.5) * 1.9); float ao = mix(0.55, 1.0, a.g);
   // gravier clair sous les rails, éboulis là où un bloc a sauté
   vec2 off = (vec2(mid, texture(uTex, vec3(vP.xz * 0.23, 1.0)).r) - 0.5) * 2.6; float scat = texture(uOcc, (vP.xz + off - uGrid.xy) * uGrid.zw).a; float rub = smoothstep(0.25, 0.95, scat * (0.35 + 1.1 * mid) + (a.r - 0.5) * 0.9 * scat); col = mix(col, uRub * (0.30 + 0.50 * a.r), rub * 0.32); float bal = smoothstep(0.30, 0.75, pl.b + (a.r - 0.5) * 0.7); col = mix(col, uRub * (0.28 + 0.60 * a.r), bal * 0.50);
   if (wall > 0.0) { vec3 rn; vec4 r = tri(vP * 0.34, g, 0.0, 2.2, rn); col = mix(col, uRock * (1.0 + (r.r - 0.5) * mix(2.3, 1.3, uBed)), wall); n = normalize(mix(n, mix(rn, g, 0.65 * uBed), wall)); ao = mix(ao, mix(0.5, 1.0, r.g), wall); }

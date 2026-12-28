@@ -76,7 +76,11 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
         var d = 6f; for (j in j0 - 5..j0 + 5) for (i in i0 - 5..i0 + 5) if (open(i, j)) { val dx = max(0f, abs(x - cx(i)) - hf); val dz = max(0f, abs(z - cz(j)) - hf); d = min(d, sqrt(dx * dx + dz * dz)) }; return d
     }
     /** Hauteur des murs : hauts au fond, bas devant (l'œil passe par-dessus). */
-    private fun wallTop(x: Float, z: Float): Float { val v = (z - cz(0)) / ((h - 1) * C); return if (hall) 5.6f - 5.5f * ss(0.45f, 0.95f, v) else 4.8f - 3.9f * ss(0.40f, 1.0f, v) }
+    private fun wallTop(x: Float, z: Float): Float {
+        val v = (z - cz(0)) / ((h - 1) * C); if (hall || plan == null) return 5.6f - 5.5f * ss(0.45f, 0.95f, v)
+        // (un simple talus devant la porte, sous les ressauts : rien ne la cache)
+        val dx = abs(x - cx(plan.exitI)) / C; val dz = (z - cz(plan.exitJ)) / C; val low = ss(3.0f, 2.3f, dx) * ss(0.4f, 1.0f, dz) * ss(5.2f, 4.4f, dz); return (4.8f - 3.9f * ss(0.40f, 1.0f, v)) * (1f - low) + 0.45f * low
+    }
     private fun height(x: Float, z: Float): Float {
         val d = edge(x, z); val bump = (noise3(x * 0.55f, 0f, z * 0.55f, 3) - 0.5f) * 0.13f + (noise3(x * 1.7f, 3f, z * 1.7f, 4) - 0.5f) * 0.05f; if (d <= 0f) return bump * ss(0f, -0.4f, d - 0.4f)
         val rough = (noise3(x * 0.8f, 1f, z * 0.8f, 5) - 0.5f) * 1.5f + (noise3(x * 2.1f, 2f, z * 2.1f, 6) - 0.5f) * 0.55f; return bump + wallTop(x, z) * ss(0.12f, 1.9f, d + rough * 0.35f) * (0.92f + 0.10f * rough) + rough * 0.5f * ss(0.8f, 2.5f, d)
@@ -133,13 +137,14 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
             glows.add(Glow(x, 1.35f, z - 1.35f, 7.5f, 0xFFB868, 6.0f, 0.03f, 1.2f, gate = true)) }
         // les murs : la roche mère, d'une seule coulée, basse devant, haute au fond ; rien d'autre au bord que du petit matériel de mineur
         var stuff = 0; val things = listOf("planks", "rope", "planks", "rope").shuffled(rnd)
-        for (j in -2..h + 1) for (i in -2..w + 1) {
+        for (j in h + 1 downTo -2) for (i in -2..w + 1) {   // (de l'avant vers le fond : ce qui est caché n'est pas calculé)
             if (open(i, j)) continue; var near = 9; for (b in -2..2) for (a in -2..2) if (open(i + a, j + b)) near = min(near, max(abs(a), abs(b))); if (near > 2) continue; val x = cx(i); val z = cz(j); if (busy(x, z, 1.15f)) continue
-            val v = j / (h - 1f); val front = v > 0.62f; var gx = 0f; var gz = 0f; for (b in -1..1) for (a in -1..1) if (open(i + a, j + b)) { gx += a; gz += b }; val gl = sqrt(gx * gx + gz * gz).coerceAtLeast(1e-3f); gx /= gl; gz /= gl; val beam = (j * w + i) in taken; val gate = abs(i - p.exitI) == 1 && j <= p.exitJ
+            // (devant la porte aussi, la roche reste basse : rien ne la cache)
+            val v = j / (h - 1f); val front = v > 0.62f || (j > p.exitJ && j <= p.exitJ + 4 && abs(i - p.exitI) <= 2); var gx = 0f; var gz = 0f; for (b in -1..1) for (a in -1..1) if (open(i + a, j + b)) { gx += a; gz += b }; val gl = sqrt(gx * gx + gz * gz).coerceAtLeast(1e-3f); gx /= gl; gz /= gl; val beam = (j * w + i) in taken; val gate = abs(i - p.exitI) == 1 && j <= p.exitJ
             if (near == 1) {
-                val prop = !gate && !beam && f() < 0.10f && stuff < things.size; if (prop) put(things[stuff++], x + gx * 0.30f, 0f, z + gz * 0.30f, 1f, f() * 6f)
+                val prop = !gate && !beam && !front && f() < 0.10f && stuff < things.size; if (prop) put(things[stuff++], x + gx * 0.30f, 0f, z + gz * 0.30f, 1f, f() * 6f)
                 val back = if (beam) 0.60f else if (gate) 0.36f else if (prop) 0.62f else 0.26f; bed(x - gx * back, if (front) -0.10f else -0.16f, z - gz * back, if (front) 0.74f + 0.14f * f() else 0.98f + 0.16f * f(), front)
-                if (!front) { bed(x - gx * (back + 0.50f), 1.45f, z - gz * (back + 0.50f), 1.02f + 0.16f * f()); if (v < 0.35f) bed(x - gx * (back + 0.95f), 2.70f, z - gz * (back + 0.95f), 1.15f + 0.2f * f()) }
+                if (!front) { bed(x - gx * (back + 0.50f), 1.45f, z - gz * (back + 0.50f), 1.02f + 0.16f * f()); if (v < 0.35f && !(j > p.exitJ && j <= p.exitJ + 5 && abs(i - p.exitI) <= 4)) bed(x - gx * (back + 0.95f), 2.70f, z - gz * (back + 0.95f), 1.15f + 0.2f * f()) }
             } else if (f() < 0.85f) { val g = wallTop(x, z); bed(x + (f() - 0.5f) * 0.4f, if (front) 0f else g * (0.40f + 0.25f * f()), z + (f() - 0.5f) * 0.4f, if (front) 1.25f + 0.35f * f() else 1.6f + 0.5f * f(), front) }
         }
         // la couleur de la galerie vient des filons, qui se cassent : jamais des murs

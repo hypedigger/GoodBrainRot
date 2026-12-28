@@ -331,7 +331,8 @@ internal object MineKinds : KindBook {
     /** Le tambour à dents, autour de x. */
     private fun Clay.drum() { at(0f, 0f, 0f, rz = -90f) { c(0x7C746A).mt(Mat.IRON, 0.6f); pot(0f, -0.34f, 0.15f, -0.34f, 0.175f, -0.31f, 0.175f, 0.31f, 0.15f, 0.34f, 0f, 0.34f, seg = 20); c(0xC98A2C).mt(Mat.PAINT, 0.3f); for (y in floatArrayOf(-0.2f, 0f, 0.2f)) pot(0.174f, y - 0.03f, 0.185f, y - 0.02f, 0.185f, y + 0.02f, 0.174f, y + 0.03f, seg = 20); for (j in 0..5) for (i in 0..5) at(0f, -0.27f + 0.108f * j, 0f, ry = i * 60f + j * 22f) { at(0f, 0f, 0.170f, rx = 68f) { c(0xC4BCB0).mt(Mat.IRON, 0.8f); pot(0.036f, 0f, 0.028f, 0.05f, 0f, 0.105f, seg = 7) } } } }
 
-    override val ALL: List<BallKind> = (STONES + SOLID + SCENERY + HAUL + FOSSIL + HERO + GEAR + MineBones.KINDS).also { l -> l.forEachIndexed { i, k -> k.index = i } }
+    // (la roche mère en dernier : ce qui la cache est déjà dessiné, elle ne coûte rien dessous)
+    override val ALL: List<BallKind> = (STONES + SCENERY + HAUL + FOSSIL + HERO + GEAR + MineBones.KINDS + SOLID).also { l -> l.forEachIndexed { i, k -> k.index = i } }
     private val byId = ALL.associateBy { it.id }
     override operator fun get(id: String): BallKind = byId.getValue(id)
     fun ix(id: String) = byId.getValue(id).index
