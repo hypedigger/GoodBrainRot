@@ -8,7 +8,7 @@ from numba import njit, prange
 import make_dragon_model as D
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "dragon")
-WHO = [int(a) for a in sys.argv[2:]] or [1, 2, 3]
+WHO = [int(a) for a in sys.argv[2:]] or [3]          # 1 the knight of the sky, 2 the rider of the north, 3 the rune elf: the only one shipped
 UP, _ = D.flesh()                                                     # the back of the dragon, on which everything is laid
 V3 = lambda *a: np.array(a, float)
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))

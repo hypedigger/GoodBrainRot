@@ -50,7 +50,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         /** Paliers de qualité : échelle, échantillons, ombres, reflet, nuages (pas), portée des arbres. */
         val SCALE = floatArrayOf(0.50f, 0.62f, 0.75f, 0.90f); val MSAA = intArrayOf(0, 0, 2, 4); val SHADOW = intArrayOf(768, 1024, 1536, 2048); val WOODS = floatArrayOf(420f, 600f, 850f, 1100f); val PUFF = intArrayOf(12, 16, 24, 32); val FINE_TREE = floatArrayOf(45f, 70f, 110f, 160f); val MID_TREE = floatArrayOf(110f, 180f, 300f, 460f)
         @Volatile var goodTier = 2
-        val LAYERS = arrayOf("rock", "grass", "snow", "stone", "scale", "skin", "bark", "roof", "leaf", "frond", "hide") + (if (Riders.which > 0) arrayOf("engrave") else emptyArray())
+        val LAYERS = arrayOf("rock", "grass", "snow", "stone", "scale", "skin", "bark", "roof", "leaf", "frond", "hide", "engrave")
         fun direct(n: Int): ByteBuffer = ByteBuffer.allocateDirect(n).order(ByteOrder.nativeOrder())
         fun floats(n: Int): FloatBuffer = direct(n * 4).asFloatBuffer()
     }
@@ -86,7 +86,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
         loader.add { pLand = link(WingShaders.LAND_VS, WingShaders.landFs(tier >= 1)) }
         loader.add { pTree = link(WingShaders.treeVs(false), WingShaders.TREE_FS); pTreeSh = link(WingShaders.treeVs(true), WingShaders.TREE_SHADOW_FS) }
         loader.add { pBeast = link(WingShaders.beastVs(false), WingShaders.BEAST_FS); pBeastSh = link(WingShaders.beastVs(true), WingShaders.SHADOW_FS) }
-        pRider = null; pRiderSh = null; val who = Riders.which; if (who > 0) { loader.add { pRider = link(RiderShaders.vs(false), RiderShaders.fs(who)); pRiderSh = link(RiderShaders.vs(true), WingShaders.SHADOW_FS) }; loader.add { val b = stage.riderBody ?: Beast(files.raw("rider$who.bin")).also { stage.riderBody = it }; body(b) } }
+        pRider = null; pRiderSh = null; val who = Riders.CHOICE; loader.add { pRider = link(RiderShaders.vs(false), RiderShaders.fs(who)); pRiderSh = link(RiderShaders.vs(true), WingShaders.SHADOW_FS) }; loader.add { val b = stage.riderBody ?: Beast(files.raw("rider$who.bin")).also { stage.riderBody = it }; body(b) }
         loader.add { pGiant = link(WingShaders.giantVs(false), WingShaders.GIANT_FS); pGiantSh = link(WingShaders.giantVs(true), WingShaders.SHADOW_FS) }
         loader.add { val b = stage.beast ?: Beast(files.raw("dragon.bin")).also { stage.beast = it }; body(b); val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); uboBones = id[0] }
         loader.add { pWater = link(WingShaders.WATER_VS, WingShaders.waterFs(false)) }; loader.add { pWaterM = link(WingShaders.WATER_VS, WingShaders.waterFs(true)) }
@@ -128,10 +128,10 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     }
     private fun uploadBeast(b: Beast): Gpu { val id = IntArray(2); GLES30.glGenBuffers(2, id, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, b.verts * Beast.STRIDE, b.data, GLES30.GL_STATIC_DRAW); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[1]); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, b.count * (if (b.wide) 4 else 2), b.index, GLES30.GL_STATIC_DRAW); return Gpu(id[0], id[1], b.count, if (b.wide) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT) }
     private fun body(b: Beast): Gpu = bodies.getOrPut(b) { uploadBeast(b) }
-    private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float, bare: Boolean = false) {
+    private fun beast(f: Flight, hd: Hide, shadow: Boolean, sun: Float) {
         val g = body(f.m); val p = if (shadow) pBeastSh else pBeast; boneB.position(0); boneB.put(f.bones.out).position(0); GLES30.glBindBuffer(GLES30.GL_UNIFORM_BUFFER, uboBones); GLES30.glBufferData(GLES30.GL_UNIFORM_BUFFER, B.COUNT * 48, boneB, GLES30.GL_STREAM_DRAW); GLES30.glBindBufferBase(GLES30.GL_UNIFORM_BUFFER, 1, uboBones); p.use(); p.f4("uBody", f.m.scale, 1f, sun, hd.glow)
         if (!shadow) { val c = arrayOf(hd.back, hd.side, hd.belly, hd.horn, hd.skin, hd.iris, hd.cloak, BLACK, hd.sheen, hd.sheen); for (i in 0..9) { for (k in 0..2) hide[i * 4 + k] = c[i][k]; hide[i * 4 + 3] = if (i == 0) hd.spots else if (i == 1) hd.bands else 0f }; p.v4("uHide", hide, 10); p.f4("uLive", f.blink, f.gaze, 0f, if (f === stage.rival) stage.rivalSoot else 0f) }
-        trace(g, if (bare || Riders.which > 0 && f === stage.dragon) f.m.parts[f.m.parts.size - 2] else g.count)
+        trace(g, g.count)
     }
     /** Le cavalier : ses propres os, sa cape, ses matières. */
     private fun rider(r: Rider, shadow: Boolean, sun: Float) {
@@ -151,7 +151,7 @@ internal class WingEngine(val stage: WingStage, private val files: WingFiles) {
     private fun beasts(shadow: Boolean, l: Land, mirror: Boolean = false) {
         val r = stage.rival; if (r != null && stage.rivalOn && seen(r.pos.x, r.pos.y, r.pos.z, 9f)) beast(r, Hides.RIVALS[stage.rivalLook], shadow, mix(0.35f, 1f, l.sunny(r.pos.x, -r.pos.z)))
         val g = stage.giant; if (g != null && stage.giantOn && (!shadow || tier >= 1) && (!mirror || tier >= 3) && seen(g.pos.x, g.pos.y + 5f * g.foe.scale, g.pos.z, g.radius)) giant(g, shadow, 1f)
-        val f = stage.dragon ?: return; val lit = mix(0.35f, 1f, l.sunny(f.pos.x, -f.pos.z)); beast(f, Hides.ALL[stage.look1], shadow, lit); stage.rider?.let { rider(it, shadow, lit) }; val p = stage.pal; if (p != null && stage.palOn > 0f && seen(p.pos.x, p.pos.y, p.pos.z, 5f)) beast(p, Hides.PAL, shadow, mix(0.35f, 1f, l.sunny(p.pos.x, -p.pos.z)), true) }
+        val f = stage.dragon ?: return; val lit = mix(0.35f, 1f, l.sunny(f.pos.x, -f.pos.z)); beast(f, Hides.ALL[stage.look1], shadow, lit); stage.rider?.let { rider(it, shadow, lit) }; val p = stage.pal; if (p != null && stage.palOn > 0f && seen(p.pos.x, p.pos.y, p.pos.z, 5f)) beast(p, Hides.PAL, shadow, mix(0.35f, 1f, l.sunny(p.pos.x, -p.pos.z))) }
     /** Ouvrages : chaque forme en un seul tracé, avec les exemplaires visibles. */
     /** [veil] : seconde passe, en transparence, pour ce qui s'efface entre l'œil et le dragon. */
     private fun props(l: Land, shadow: Boolean, mirror: Boolean = false, veil: Boolean = false) {

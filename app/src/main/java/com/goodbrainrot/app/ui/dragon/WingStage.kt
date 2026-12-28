@@ -20,7 +20,7 @@ internal class WingStage {
     /** Quatre foyers éclairent vraiment : x, y, z, portée, rouge, vert, bleu. */
     val fires = FloatArray(32); val flash = FloatArray(4); val sprites = Sprites(1600); val fx = WingFx()
     @Volatile var beast: Beast? = null; var dragon: Flight? = null; @Volatile var look1 = 0
-    /** Le cavalier choisi dans [Riders] (nul : l'ancien enfant, dessiné avec le dragon). */
+    /** Le cavalier (nul tant que son fichier n'est pas lu). */
     @Volatile var riderBody: Beast? = null; var rider: Rider? = null; private set
     /** Le petit compagnon libéré vole à côté. */
     var pal: Flight? = null; var palLook = 4; var palOn = 0f; var palCage: Target? = null
@@ -73,7 +73,7 @@ internal class WingStage {
         d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) { val h = head(s); val ex = aim.x - s.x; val et = aim.t - s.t; val f = ex * sin(h) + et * cos(h); d.lookX = kotlin.math.atan2(ex * cos(h) - et * sin(h), max(f, 0f) + 4f).coerceIn(-1.2f, 1.2f) }
         val rings = s.ringN + s.hardN; if (rings > wasRing) d.cheer(); wasRing = rings; if (s.state == WingSim.State.WAIT && s.since < 1.2f) d.cheer(0.3f)
         if (s.lightN > wasLight) d.turnBack(if (s.targets.lastOrNull { it.kind == Target.TORCH && it.done }.let { (it?.x ?: s.x) >= s.x }) 1f else -1f); wasLight = s.lightN
-        d.step(dt); val rb = riderBody; if (rb != null) { val k = rider?.takeIf { it.m === rb } ?: Rider(rb, Riders.which).also { rider = it }; k.step(d, s.speed, dt) }; if (d.stroke && !s.show) strokes++; foes?.move(dt)
+        d.step(dt); val rb = riderBody; if (rb != null) { val k = rider?.takeIf { it.m === rb } ?: Rider(rb, Riders.CHOICE).also { rider = it }; k.step(d, s.speed, dt) }; if (d.stroke && !s.show) strokes++; foes?.move(dt)
         friend(s, b, dt); camera(s, d, dt)
         sprites.clear(); flame(s, d, dt); air?.update(dt); foes?.effects(dt); goods(s, dt); fx.step(dt, s.land); fx.draw(sprites); lamps(s, dt)
         flash[3] = max(0f, flash[3] - dt * 3.2f)

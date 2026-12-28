@@ -14,10 +14,8 @@ import kotlin.math.sqrt
 // rênes, ses cheveux dans le vent et sa cape, une vraie étoffe tirée par l'air. Tout est calculé à chaque image, sans rien allouer.
 // ===========================================================================
 internal object Riders {
-    /** Qui monte le dragon : 0 l'ancien enfant (dans dragon.bin), 1 le chevalier du ciel, 2 le cavalier du nord, 3 le cavalier des runes. */
+    /** Qui monte le dragon : l'elfe des runes. (scripts/make_dragon_riders.py sait aussi faire 1, le chevalier du ciel, et 2, le cavalier du nord : leurs teintes et leurs capes sont ici, leurs fichiers ne sont pas livrés.) */
     const val CHOICE = 3
-    /** Pour les essais : `adb shell setprop log.tag.WingRider2 VERBOSE` met le cavalier 2 en selle (relancer l'appli). */
-    val which: Int by lazy { (1..3).firstOrNull { android.util.Log.isLoggable("WingRider$it", android.util.Log.VERBOSE) } ?: CHOICE }
 
     private fun pal(vararg c: Int) = FloatArray(64).also { a -> for (i in c.indices) { val q = lin(c[i]); for (k in 0..2) a[i * 4 + k] = q[k] } }
     // peau, cheveux, métal, garniture, cuir, second cuir, étoffe, fourrure, corne, iris, cape, lumière, seconde étoffe, sombre, plaque gravée, bout des poils

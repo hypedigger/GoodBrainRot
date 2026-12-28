@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Sculpts the dragon, its rider and the sky whale (distance fields: no downloaded model) and writes the model files read by the game.
+"""Sculpts the dragon, its rivals and the sky whale (distance fields: no downloaded model) and writes the model files read by the game.
 Head towards -z, y up, x to the right. Usage: python scripts/make_dragon_model.py [out folder]"""
 import sys, os, struct, math
 import numpy as np
@@ -367,42 +367,8 @@ def dragon(kind=0):
     tl = lambda k, r: tube(out if k else inn[:9], r * (1 - np.linspace(0, 1, 17 if k else 9)) ** .5 + .006, 6)
     M.part()
     for k in range(3): V, N, T = tube(rays[k], .017 * (1 - np.linspace(0, 1, 8)) ** .6 + .005, 6); rigid(V, N, T, R(EAR), 0, .9, .3)
-    if kind == 0: V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3); M.part(); rider(M)      # (the last part is the first rider: not drawn when another one flies)
+    if kind == 0: V, N, T = tl(1, .022); rigid(V, N, T, TAIL + 8, 0, .95, .3)
     M.part(); M.write("dragon.bin" if kind == 0 else "rival%d.bin" % kind, joints, parent, 9.6)
-
-def rider(M):
-    """A child in a short travelling cloak, tousled hair, a long pale scarf. The saddle and the legs hold to the dragon, the rest moves."""
-    y = RY; z = RZ
-    def put(clay, mat, X, Y, Z, bel=0.0, al=0.0, bone=CHEST):
-        P = clay.arr(); X = sides(X); v = grid(P, X, Y, Z, 0.0); pts, ix = net(P, v, X, Y, Z, 0.0); V = np.array(pts); N, A, B, W = finish(P, V, 0.0, 1, np.zeros(1, int), .1); Bi = np.zeros((len(V), 4), int); Bi[:, 0] = np.where(V[:, 0] >= 0, bone, bone + (1 if bone == R_ARM else 0)); M.add(big(V), N, .55 + .45 * A if mat == 7 else A, bel, mat, Bi, np.tile([1., 0, 0, 0], (len(V), 1)), (V[:, 1] - y) if al is None else al, np.array(ix))
-    s5 = lambda a, b: steps([(a, b, .038)])
-    # tunic and a short cloak lifted by the wind
-    c = Clay(); c.cone(0, .06, (0, y + .10, z + .02), (0, y + .36, z - .02), .150, .115).cone(0, .05, (.08, y + .36, z - .02), (.155, y + .26, z - .10), .070, .060).cone(0, .05, (0, y + .40, z + .07), (0, y + .27, z + .30), .125, .110).cone(0, .06, (.05, y + .28, z + .28), (.08, y + .24, z + .66), .10, .035).cone(0, .04, (0, y + .41, z - .05), (0, y + .44, z + .02), .095, .090)
-    put(c, 5, s5(0, .27), s5(y - .08, y + .60), s5(z - .22, z + .76), bone=R_BODY)
-    # head: large, as a child's; ears, nose
-    hy = y + .635; hz = z - .045; f = steps([(0, .17, .024)]); fy = steps([(hy - .20, hy + .22, .025)]); fz = steps([(hz - .24, hz + .22, .025)])
-    c = Clay(); c.ell(0, .02, (0, hy, hz), (.128, .140, .135)).ell(0, .03, (0, hy - .055, hz - .045), (.098, .085, .095)).ell(0, .02, (.128, hy - .02, hz + .005), (.020, .034, .024)).ell(0, .02, (0, hy - .035, hz - .140), (.017, .015, .018)); put(c, 8, f, fy, fz, bone=R_HEAD)
-    c = Clay(); c.ell(0, .012, (.048, hy - .002, hz - .130), (.0155, .024, .014)); put(c, 9, steps([(.02, .08, .010)]), steps([(hy - .04, hy + .04, .010)]), steps([(hz - .16, hz - .10, .010)]), bone=R_HEAD)
-    # a small smile
-    xs = np.linspace(-.036, .036, 9); q = np.stack([xs, hy - .098 + 14 * xs ** 2, hz - .045 - .097 * np.sqrt(np.clip(1 - ((.043 - 14 * xs ** 2) / .088) ** 2 - (xs / .098) ** 2, 0, 1))], 1); V, N, T = tube(q, np.array([.003, .006, .0068, .007, .007, .007, .0068, .006, .003]), 6); Bi = np.zeros((len(V), 4), int); Bi[:, 0] = R_HEAD; M.add(big(V), N, .8, 0.0, 4, Bi, np.tile([1., 0, 0, 0], (len(V), 1)), 0.0, T)
-    # tousled hair
-    c = Clay(); c.ell(0, .04, (0, hy + .040, hz + .030), (.150, .150, .150)); r = np.random.default_rng(3)
-    for i in range(16): a = r.random() * 3.14 - 1.57; e = r.random() * 1.5 - .2; q = np.array([abs(math.sin(a)) * math.cos(e) * .150, math.sin(e) * .150 + .045, math.cos(a) * math.cos(e) * .150 + .035]); c.cone(0, .03, tuple(np.array([0, hy, hz]) + q * .8), tuple(np.array([0, hy, hz]) + q * 1.18 + (0, .012, .055)), .042, .012)
-    c.ell(0, .03, (0, hy - .045, hz - .125), (.118, .098, .085), 1); put(c, 7, steps([(0, .24, .024)]), steps([(hy - .16, hy + .27, .025)]), steps([(hz - .19, hz + .28, .025)]), bone=R_HEAD)
-    # the scarf: a thick round at the neck, then a long end in the wind
-    c = Clay(); c.cone(0, .05, (0, y + .425, z - .125), (.115, y + .44, z - .02), .058, .056).cone(0, .05, (.115, y + .44, z - .02), (0, y + .475, z + .130), .058, .080); put(c, 11, steps([(0, .20, .026)]), steps([(y + .33, y + .59, .026)]), steps([(z - .21, z + .24, .026)]), bone=R_BODY)
-    for sd, ln in ((1, 1.0), (-1, .70)):
-        n = 25; u = np.linspace(0, 1, n); line = bezier([np.array(q) * (1, 1, 1) if sd > 0 else np.array(SCARF_AT[0]) + (np.array(q) - SCARF_AT[0]) * ln + (-.055 - .05 * k, -.035 * k, 0) for k, q in enumerate(SCARF_AT)], n)
-        V, N, T = tube(line, .040 + .038 * u ** .7, 10, .24, up=(1, 0, 0), tip=False); q = np.repeat(u * 3 * (1 if sd > 0 else .8), 10); Bi = np.zeros((len(V), 4), int); Wi = np.zeros((len(V), 4)); k = np.clip(np.floor(q - .5).astype(int), 0, 1); f = np.clip(q - .5 - k, 0, 1); Bi[:, 0] = SCARF + k; Bi[:, 1] = SCARF + k + 1; Wi[:, 0] = 1 - f; Wi[:, 1] = f
-        M.add(big(V), N, 1.0, np.repeat((u * 9 % 1.0 > .82).astype(float), 10), 11, Bi, Wi, np.repeat(u, 10), T)
-    # arms to the handle, legs, small boots
-    c = Clay(); c.cone(0, .02, (.155, y + .28, z - .08), (.185, y + .19, z - .20), .050, .042).cone(0, .02, (.185, y + .19, z - .20), (.085, y + .175, z - .335), .042, .034); put(c, 5, s5(0, .28), s5(y + .08, y + .40), s5(z - .42, z + .0), bone=R_ARM)
-    c = Clay(); c.ell(0, .01, (.075, y + .175, z - .355), (.036, .032, .036)); put(c, 8, steps([(.02, .13, .018)]), steps([(y + .12, y + .23, .018)]), steps([(z - .41, z - .30, .018)]), bone=R_ARM)
-    c = Clay(); c.cone(0, .04, (.09, y + .04, z - .02), (.27, y - .03, z - .17), .078, .064).cone(0, .04, (.27, y - .03, z - .17), (.355, y - .25, z - .06), .060, .048); put(c, 6, s5(0, .45), s5(y - .36, y + .14), s5(z - .28, z + .10))
-    c = Clay(); c.cone(0, .04, (.352, y - .22, z - .07), (.375, y - .33, z - .04), .062, .058).ell(0, .03, (.378, y - .365, z - .085), (.052, .042, .092)); put(c, 6, steps([(.24, .48, .030)]), steps([(y - .44, y - .12, .030)]), steps([(z - .22, z + .06, .030)]), bel=1.0)
-    # saddle: a high back, a front handle, a strap across the lap, stirrup straps
-    c = Clay(); c.ell(0, .05, (0, y - .06, z + .02), (.26, .10, .38)).ell(0, .05, (0, y + .08, z + .22), (.19, .20, .060)).cone(0, .03, (0, y + .00, z - .34), (0, y + .15, z - .37), .055, .035).cone(0, .02, (0, y + .165, z - .37), (.12, y + .165, z - .365), .024, .024).cone(0, .03, (.26, y - .10, z), (.415, y - .36, z - .02), .050, .032).cone(0, .02, (.0, y + .165, z - .145), (.13, y + .10, z - .10), .024, .024).cone(0, .02, (.13, y + .10, z - .10), (.20, y - .02, z + .02), .024, .026); put(c, 6, s5(0, .50), s5(y - .46, y + .36), s5(z - .46, z + .48), bel=1.0)
-    c = Clay(); c.ell(0, .01, (0, y + .175, z - .160), (.034, .030, .018)); put(c, 10, steps([(0, .06, .014)]), steps([(y + .13, y + .22, .014)]), steps([(z - .20, z - .12, .014)]))
 
 def whale():
     """The whale of the clouds: long throat grooves, wide fins like sails."""
