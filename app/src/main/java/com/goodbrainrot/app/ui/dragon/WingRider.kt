@@ -109,10 +109,13 @@ internal class Rider(val m: Beast, val kind: Int) {
         if (first) for (r in 2 until K.NV) for (u in 0 until K.NU) { val a = ((r - 1) * K.NU + u) * 3; solid(a + K.NU * 3, half[r] * (u / 2f - 1f), p[a + 1] - rowLen * 0.45f, p[a + 2] + rowLen * 0.89f) }
         else {
             // l'étoffe garde un peu de son élan quand le dragon tourne, monte ou bat des ailes
-            val s = d.size; val ix = 1f / (s * s); val gx = c[3] - was[3]; val gy = c[7] - was[7]; val gz = c[11] - was[11]; val k = min(1f, 5f * dt); val bx = gx - vx * dt; val by = gy - vy * dt; val bz = gz - vz * dt; val far = bx * bx + by * by + bz * bz > 9f; if (dt > 0f) { vx += (gx / dt - vx) * k; vy += (gy / dt - vy) * k; vz += (gz / dt - vz) * k }
-            for (i in 2 * K.NU until N) for (h in 0..1) { val a = if (h == 0) p else o; val q = i * 3; val x = a[q]; val y = a[q + 1]; val z = a[q + 2]
+            val s = d.size; val ix = 1f / (s * s); val gx = c[3] - was[3]; val gy = c[7] - was[7]; val gz = c[11] - was[11]; val k = min(1f, 5f * dt); val h0 = max(dt, 1e-3f); val going = sqrt(gx * gx + gy * gy + gz * gz) / h0; val used = sqrt(vx * vx + vy * vy + vz * vz)
+            // un arrêt sur image, un nouveau départ, un demi-tour d'un coup : ce n'est pas un coup de frein, l'étoffe suit sans élan
+            val face = (was[0] * c[0] + was[4] * c[4] + was[8] * c[8] + was[1] * c[1] + was[5] * c[5] + was[9] * c[9] + was[2] * c[2] + was[6] * c[6] + was[10] * c[10]) * ix; val far = going > 90f || face < 2.7f || (used > 5f && going < used * 0.45f) || (going > 5f && used < going * 0.45f)
+            if (far) { vx = gx / h0; vy = gy / h0; vz = gz / h0 }; var bx = gx - vx * dt; var by = gy - vy * dt; var bz = gz - vz * dt; val slip = sqrt(bx * bx + by * by + bz * bz); val most = 3.5f * dt; if (slip > most) { val q = most / slip; bx *= q; by *= q; bz *= q }; if (dt > 0f) { vx += (gx / dt - vx) * k; vy += (gy / dt - vy) * k; vz += (gz / dt - vz) * k }
+            if (!far) for (i in 2 * K.NU until N) for (h in 0..1) { val a = if (h == 0) p else o; val q = i * 3; val x = a[q]; val y = a[q + 1]; val z = a[q + 2]
                 // là où ce point serait resté dans le monde, moins l'allure
-                val wx = was[0] * x + was[1] * y + was[2] * z + was[3] + (if (far) gx else gx - bx * 0.7f) - c[3]; val wy = was[4] * x + was[5] * y + was[6] * z + was[7] + (if (far) gy else gy - by * 0.7f) - c[7]; val wz = was[8] * x + was[9] * y + was[10] * z + was[11] + (if (far) gz else gz - bz * 0.7f) - c[11]
+                val wx = was[0] * x + was[1] * y + was[2] * z + was[3] + (gx - bx * 0.7f) - c[3]; val wy = was[4] * x + was[5] * y + was[6] * z + was[7] + (gy - by * 0.7f) - c[7]; val wz = was[8] * x + was[9] * y + was[10] * z + was[11] + (gz - bz * 0.7f) - c[11]
                 a[q] = mix(x, (c[0] * wx + c[4] * wy + c[8] * wz) * ix, 0.55f); a[q + 1] = mix(y, (c[1] * wx + c[5] * wy + c[9] * wz) * ix, 0.55f); a[q + 2] = mix(z, (c[2] * wx + c[6] * wy + c[10] * wz) * ix, 0.55f) }
             val n = ceil(dt / 0.0095f).toInt().coerceIn(1, 7); val h = dt / n; val gs = 9.8f * ix * s; for (q in 0 until n) { val now = clock - dt + h * (q + 1); pull(h, -c[4] * gs, -c[5] * gs, -c[6] * gs, now); hold() }
         }
@@ -143,9 +146,11 @@ internal class Rider(val m: Beast, val kind: Int) {
         val x = p[q]; var y = p[q + 1]; var z = p[q + 2]; val low = floor(x, z); if (y < low) { y = low; o[q + 1] = mix(o[q + 1], y, 0.6f); o[q] = mix(o[q], x, 0.15f); o[q + 2] = mix(o[q + 2], z, 0.15f) }
         at(K.BUST, 0f, 1.24f, -0.255f); val ax = t3[0]; val ay = t3[1]; val az = t3[2]; val dx = -ax; val dy = 0.74f - ay; val dz = -0.14f - az; val u = (((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)).coerceIn(0f, 1f); val ex = (x - ax - dx * u) * 0.80f; val ey = y - ay - dy * u; val ez = z - az - dz * u; val l = sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1e-4f); val r = 0.200f
         if (l < r) { z += (r - l) * (if (ez < 0.05f) 1f else ez / l); y += (r - l) * 0.3f * max(0f, ey / l) }; if (z < 0.02f && y < 1.15f) z = mix(z, 0.02f, 0.5f)
+        // jamais devant les épaules
+        val pin = p[(q / 3 % K.NU + K.NU) * 3 + 2] - 0.02f; if (z < pin) { z = pin; o[q + 2] = pin }
         p[q + 1] = y; p[q + 2] = z
     }
-    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 1.06f - 0.9f * max(0f, a - 0.16f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.23f * exp(-a * a * 13f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.05f }
+    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 1.06f - 0.9f * max(0f, a - 0.16f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.31f * exp(-a * a * 10f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.05f }
 
     /** La grille complète, avec un rang prolongé de chaque côté. */
     private fun sheet() {
