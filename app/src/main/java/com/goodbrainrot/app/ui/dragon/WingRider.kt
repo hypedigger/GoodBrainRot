@@ -22,13 +22,13 @@ internal object Riders {
     private fun pal(vararg c: Int) = FloatArray(64).also { a -> for (i in c.indices) { val q = lin(c[i]); for (k in 0..2) a[i * 4 + k] = q[k] } }
     // peau, cheveux, métal, garniture, cuir, second cuir, étoffe, fourrure, corne, iris, cape, lumière, seconde étoffe, sombre, plaque gravée, bout des poils
     val COATS: List<FloatArray> = listOf(
-        pal(0xE0A680, 0x7A4524, 0xB9C2CC, 0xD8A548, 0x4A3022, 0x6E472B, 0x27324E, 0xB9A58C, 0xF3EDDE, 0x3E7FA8, 0xA32B22, 0x7FE4FF, 0x7E2A24, 0x120D0B, 0xC3CBD4, 0x6A5644),
-        pal(0xE2A883, 0xC4682A, 0x858C94, 0xB98A4A, 0x5A3823, 0x7A5030, 0x5C6660, 0xCFC3B0, 0xE9DDC2, 0x4E8A5C, 0xC8B794, 0xFFC873, 0x7C3B26, 0x120D0B, 0x8E959C, 0x5C4A3A),
-        pal(0xD9A98C, 0xDCD6E4, 0xC9D2DE, 0xC8D4E4, 0x3C3448, 0x54486A, 0x3B4F78, 0xB9A58C, 0xEDEAF2, 0x7A5CC0, 0x3A2F7A, 0x7CF2FF, 0x2C2A58, 0x120D14, 0xCCD6E4, 0x6A5644))
+        pal(0xE0A680, 0x7A4524, 0x98A4B2, 0xD8A548, 0x4A3022, 0x6E472B, 0x27324E, 0xB9A58C, 0xF3EDDE, 0x3E7FA8, 0xA32B22, 0x7FE4FF, 0x7A1E1E, 0x120D0B, 0x9FAAB8, 0x6A5644),
+        pal(0xE2A883, 0xC4682A, 0x858C94, 0xB98A4A, 0x5A3823, 0x7A5030, 0x5C6660, 0xB6A78E, 0xE9DDC2, 0x4E8A5C, 0xC8B794, 0xFFC873, 0x7C3B26, 0x120D0B, 0x8E959C, 0x5C4A3A),
+        pal(0xD9A98C, 0xDCD6E4, 0xC9D2DE, 0xC8D4E4, 0x3C3448, 0x54486A, 0x3B4F78, 0xB9A58C, 0xEDEAF2, 0x7A5CC0, 0x3A2F7A, 0x7CF2FF, 0x2C2A58, 0x120D14, 0xA6D2EC, 0x6A5644))
     /** Les teintes de la cape selon la couleur du dragon : toujours détachées de son dos. Fond, puis doublure ou second ton. */
     private val CLOAKS = arrayOf(
-        intArrayOf(0xB02A20, 0xD8A548, 0x2A5A9C, 0xE0B25A, 0xA0283A, 0xE8C878, 0xC98A1E, 0x7A2A20, 0x23607A, 0xE8D8A8),
-        intArrayOf(0xD8C8A4, 0x8E2F22, 0xD8CDB4, 0x2F5D7E, 0xB4552C, 0xF0E0C0, 0xDCC898, 0x8E3A2A, 0x4A6650, 0xEAD9B0),
+        intArrayOf(0x8E1C1C, 0xD8A548, 0x2A5A9C, 0xE0B25A, 0xA0283A, 0xE8C878, 0xC98A1E, 0x7A2A20, 0x23607A, 0xE8D8A8),
+        intArrayOf(0xCDBB98, 0x8A2A1E, 0xD8CDB4, 0x2F5D7E, 0xB4552C, 0xF0E0C0, 0xDCC898, 0x8E3A2A, 0x4A6650, 0xEAD9B0),
         intArrayOf(0x34286E, 0xC9BCE8, 0x1F4A66, 0xBFE4E6, 0x4A2A70, 0xE6D0F0, 0xB9B4DC, 0x6A7CC8, 0x2C3A7A, 0xCBD6F4))
     private val cape = FloatArray(8)
     fun cape(kind: Int, look: Int): FloatArray { val c = CLOAKS[kind - 1]; for (j in 0..1) { val v = c[(look % 5) * 2 + j]; for (k in 0..2) { val q = ((v shr (16 - 8 * k)) and 255) / 255f; cape[j * 4 + k] = q * q * (0.7f + 0.3f * q) } }; return cape }
@@ -87,7 +87,7 @@ internal class Rider(val m: Beast, val kind: Int) {
         val ux = j[e] - j[s]; val uy = j[e + 1] - j[s + 1]; val uz = j[e + 2] - j[s + 2]; val l1 = sqrt(ux * ux + uy * uy + uz * uz); val wx = j[h] - j[e]; val wy = j[h + 1] - j[e + 1]; val wz = j[h + 2] - j[e + 2]; val l2 = sqrt(wx * wx + wy * wy + wz * wz)
         at(K.BUST, j[s], j[s + 1], j[s + 2]); val px = t3[0]; val py = t3[1]; val pz = t3[2]
         // la main : sur la rêne (elle tire du côté du virage), ou levée
-        val hx0 = j[h]; val hy0 = j[h + 1] + 0.012f * sin(clock * 2.1f + k); val hz0 = j[h + 2] + d.roll * g * 0.07f - 0.03f * d.lean; val wave = sin(clock * 7f + k * 1.7f); at(K.BUST, j[s] + g * (0.16f + 0.03f * wave), j[s + 1] + 0.53f, j[s + 2] - 0.06f + 0.02f * wave); val u = up * up * (3f - 2f * up); val arc = sin(u * PI_F)
+        val hx0 = j[h]; val hy0 = j[h + 1] + 0.012f * sin(clock * 2.1f + k); val hz0 = j[h + 2] + d.roll * g * 0.07f - 0.03f * d.lean; val wave = sin(clock * 7f + k * 1.7f); at(K.BUST, j[s] + g * (0.16f + 0.03f * wave), j[s + 1] + 0.57f, j[s + 2] - 0.06f + 0.02f * wave); val u = up * up * (3f - 2f * up); val arc = sin(u * PI_F)
         val tx = mix(hx0, t3[0], u) + g * 0.16f * arc; val ty = mix(hy0, t3[1], u); val tz = mix(hz0, t3[2], u) - 0.14f * arc
         var dx = tx - px; var dy = ty - py; var dz = tz - pz; val l = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(0.05f); val r = min(l, (l1 + l2) * 0.985f); dx /= l; dy /= l; dz /= l
         val c = ((l1 * l1 + r * r - l2 * l2) / (2f * l1 * r)).coerceIn(-1f, 1f); val q = sqrt(1f - c * c) * l1; var ox = g * mix(0.75f, 0.90f, u); var oy = mix(-0.55f, -0.10f, u); var oz = mix(0.25f, 0.30f, u); val f = ox * dx + oy * dy + oz * dz; ox -= f * dx; oy -= f * dy; oz -= f * dz; val n = 1f / sqrt(ox * ox + oy * oy + oz * oz).coerceAtLeast(1e-4f); ox *= n; oy *= n; oz *= n
@@ -141,11 +141,11 @@ internal class Rider(val m: Beast, val kind: Int) {
     /** Jamais dans la selle, ni dans le dos du dragon, ni dans celui du cavalier. */
     private fun clear(q: Int) {
         val x = p[q]; var y = p[q + 1]; var z = p[q + 2]; val low = floor(x, z); if (y < low) { y = low; o[q + 1] = mix(o[q + 1], y, 0.6f); o[q] = mix(o[q], x, 0.15f); o[q + 2] = mix(o[q + 2], z, 0.15f) }
-        at(K.BUST, 0f, 1.16f, -0.255f); val ax = t3[0]; val ay = t3[1]; val az = t3[2]; val dx = -ax; val dy = 0.74f - ay; val dz = -0.14f - az; val u = (((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)).coerceIn(0f, 1f); val ex = (x - ax - dx * u) * 0.80f; val ey = y - ay - dy * u; val ez = z - az - dz * u; val l = sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1e-4f); val r = 0.185f
+        at(K.BUST, 0f, 1.24f, -0.255f); val ax = t3[0]; val ay = t3[1]; val az = t3[2]; val dx = -ax; val dy = 0.74f - ay; val dz = -0.14f - az; val u = (((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)).coerceIn(0f, 1f); val ex = (x - ax - dx * u) * 0.80f; val ey = y - ay - dy * u; val ez = z - az - dz * u; val l = sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1e-4f); val r = 0.200f
         if (l < r) { z += (r - l) * (if (ez < 0.05f) 1f else ez / l); y += (r - l) * 0.3f * max(0f, ey / l) }; if (z < 0.02f && y < 1.15f) z = mix(z, 0.02f, 0.5f)
         p[q + 1] = y; p[q + 2] = z
     }
-    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 0.985f - 1.1f * max(0f, a - 0.12f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.20f * exp(-a * a * 34f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.03f }
+    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 1.05f - 1.1f * max(0f, a - 0.12f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.20f * exp(-a * a * 34f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.03f }
 
     /** La grille complète, avec un rang prolongé de chaque côté. */
     private fun sheet() {
@@ -157,6 +157,6 @@ internal class Rider(val m: Beast, val kind: Int) {
     private fun under(a: FloatArray, b: FloatArray, i: Int, r: FloatArray, k: Int) { for (u in 0..2) { val x = a[u * 4]; val y = a[u * 4 + 1]; val z = a[u * 4 + 2]; for (v in 0..3) r[k + u * 4 + v] = x * b[i + v] + y * b[i + 4 + v] + z * b[i + 8 + v] + (if (v == 3) a[u * 4 + 3] else 0f) } }
     companion object {
         private const val N = K.NU * K.NV
-        val CUTS = listOf(Cut(1.42f, 0.24f, 0.52f, 0.55f, 4f, 0.030f), Cut(1.12f, 0.27f, 0.50f, 0.85f, 3f, 0.026f), Cut(1.62f, 0.22f, 0.46f, 0.15f, 3.5f, 0.032f))
+        val CUTS = listOf(Cut(1.76f, 0.26f, 0.61f, 0.55f, 4f, 0.032f), Cut(1.52f, 0.29f, 0.59f, 0.80f, 3f, 0.030f), Cut(2.00f, 0.26f, 0.57f, 0.20f, 3.5f, 0.036f))
     }
 }

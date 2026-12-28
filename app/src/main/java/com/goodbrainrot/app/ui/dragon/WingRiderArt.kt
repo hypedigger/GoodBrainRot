@@ -18,7 +18,7 @@ void main() {
     vec4 bu = vec4(q.x * q.x * q.x, 3.0 * f.x * f.x * f.x - 6.0 * f.x * f.x + 4.0, 3.0 * q.x * q.x * q.x - 6.0 * q.x * q.x + 4.0, f.x * f.x * f.x) / 6.0; vec4 bv = vec4(q.y * q.y * q.y, 3.0 * f.y * f.y * f.y - 6.0 * f.y * f.y + 4.0, 3.0 * q.y * q.y * q.y - 6.0 * q.y * q.y + 4.0, f.y * f.y * f.y) / 6.0;
     vec4 du = vec4(-q.x * q.x, 3.0 * f.x * f.x - 4.0 * f.x, -3.0 * q.x * q.x + 4.0 * q.x, f.x * f.x) * 0.5; vec4 dv = vec4(-q.y * q.y, 3.0 * f.y * f.y - 4.0 * f.y, -3.0 * q.y * q.y + 4.0 * q.y, f.y * f.y) * 0.5; vec3 s = vec3(0.0), su = vec3(0.0), sv = vec3(0.0);
     for (int r = 0; r < 4; r++) { vec3 a = vec3(0.0), e = vec3(0.0); for (int c = 0; c < 4; c++) { vec3 k = bone[S0 + (i.y + r) * SW + i.x + c].xyz; a += bu[c] * k; e += du[c] * k; } s += bv[r] * a; su += bv[r] * e; sv += dv[r] * a; }
-    vec3 m = normalize(cross(sv, su)); float ph = (p.x - 0.5) * uCut.x * 6.2832; float deep = uCut.y * smoothstep(0.02, 0.55, p.y) * (0.55 + 0.45 * smoothstep(0.0, 0.18, min(p.x, 1.0 - p.x))); float sway = 0.7 * sin(TIME * 1.3 + p.y * 2.2) + 1.1 * p.y * sin(p.x * 5.0 + 1.0);
+    vec3 m = normalize(cross(sv, su)); float ph = (p.x - 0.5) * uCut.x * 6.2832; float deep = uCut.y * smoothstep(0.02, 0.55, p.y) * (0.55 + 0.45 * smoothstep(0.0, 0.18, min(p.x, 1.0 - p.x))) * (1.0 - 0.6 * (1.0 - smoothstep(0.10, 0.30, abs(p.x - 0.5))) * (1.0 - smoothstep(0.50, 0.85, p.y))); float sway = 0.7 * sin(TIME * 1.3 + p.y * 2.2) + 1.1 * p.y * sin(p.x * 5.0 + 1.0);
     float d = cos(ph + sway) + 0.35 * cos(ph * 2.0 + 1.3 - sway); float dd = -(sin(ph + sway) + 0.70 * sin(ph * 2.0 + 1.3 - sway)) * uCut.x * 6.2832; s += m * d * deep; m = normalize(m - su * ${K.NU - 1}.0 / max(dot(su, su) * ${(K.NU - 1) * (K.NU - 1)}.0, 1e-5) * dd * deep);
     vS = vec2(d, p.y); vM.x = p.x; vec4 a4 = vec4(s, 1.0); w = vec3(dot(bone[0], a4), dot(bone[1], a4), dot(bone[2], a4)); n = vec3(dot(bone[0].xyz, m), dot(bone[1].xyz, m), dot(bone[2].xyz, m));
   } else {
@@ -52,8 +52,8 @@ void main() {
 #CAPES#
     alb *= 0.72 + 0.42 * w.z; sheen = 0.55; tone = alb;
   } else if (mat == 2 || mat == 14) {
-    vec3 g = grain(1.9, 2.0); float worn = texture(uMat, vec3(vR.zy * 0.8 + vR.x * 0.6, 0.0)).b; n = normalize(n + (e1 * (g.x - 0.5) + e2 * (g.y - 0.5)) * 0.22); metal = 1.0; alb = MET * (0.72 + 0.40 * worn); gloss = 0.55; power = 20.0;
-    if (mat == 14) { float u = vM.x, v = vM.z, a = min(u, 1.0 - u) * 2.2, b = min(v, 1.0 - v); float e = min(a, b * 1.4); float s = vS.x; vec3 t = texture(uMat, vec3(vec2(abs(u - 0.5) * 2.6, v * 0.95) * (s > 2.5 ? 1.25 : 1.0), ${WingEngineLayers.ENGRAVE}.0)).rgb; float on = smoothstep(0.14, 0.18, e); float line = band(e, 0.095, 0.130); n = normalize(n + (e1 * (t.x - 0.5) + e2 * (t.y - 0.5)) * 1.1 * on); alb = mix(alb * (1.0 - 0.45 * on * (1.0 - t.z)), ORN, max(line, on * smoothstep(0.55, 0.80, t.z) * (s > 1.5 ? 0.35 : 0.85))); ao *= 1.0 - 0.30 * on * (1.0 - t.z); }
+    vec3 g = grain(1.9, 2.0); float worn = texture(uMat, vec3(vR.zy * 0.8 + vR.x * 0.6, 0.0)).b; n = normalize(n + (e1 * (g.x - 0.5) + e2 * (g.y - 0.5)) * 0.22); metal = 1.0; alb = alb * (0.72 + 0.40 * worn); gloss = 0.55; power = 20.0;
+    if (mat == 14) { float u = vM.x, v = vM.z, a = min(u, 1.0 - u) * 2.2, b = min(v, 1.0 - v); float e = min(a, b * 1.4); float s = vS.x; vec3 t = texture(uMat, vec3(vec2(abs(u - 0.5) * 2.6, v * 0.95) * (s > 2.5 ? 1.25 : 1.0), ${WingEngineLayers.ENGRAVE}.0)).rgb; float on = smoothstep(0.14, 0.18, e); float line = band(e, 0.095, 0.130); n = normalize(n + (e1 * (t.x - 0.5) + e2 * (t.y - 0.5)) * 1.1 * on); alb = mix(alb * (1.0 - (s > 1.5 && s < 2.5 ? 0.22 : 0.45) * on * (1.0 - t.z)), ORN, max(line, on * smoothstep(0.55, 0.80, t.z) * (s > 1.5 ? 0.35 : 0.85))); ao *= 1.0 - 0.30 * on * (1.0 - t.z); }
     else if (vM.x > 0.5) { vec3 t = texture(uMat, vec3(vec2(abs(vR.x), vR.y) * 2.3 + vec2(0.0, 0.1), ${WingEngineLayers.ENGRAVE}.0)).rgb; n = normalize(n + (e1 * (t.x - 0.5) + e2 * (t.y - 0.5)) * 0.7); alb *= 0.74 + 0.36 * t.z; }
     tone = alb;
   } else if (mat == 3) { vec3 g = grain(2.6, 2.0); n = normalize(n + (e1 * (g.x - 0.5) + e2 * (g.y - 0.5)) * 0.25); metal = 1.0; gloss = 0.60; power = 18.0; alb *= 0.70 + 0.45 * g.z; tone = alb; }
@@ -66,12 +66,12 @@ void main() {
   else if (mat == 1) { float s = texture(uMat, vec3(vec2(vM.z * 3.1 + vS.x * 0.13, vS.x * 0.6), 6.0)).b; alb *= (0.55 + 0.75 * s) * (0.72 + 0.50 * vM.x) * (0.80 + 0.40 * vM.z); gloss = 0.10; power = 10.0; sheen = 0.25; }
   else if (mat == 0) { vec3 g = grain(3.0, 2.0); alb *= 0.93 + 0.12 * g.z; alb = mix(alb, alb * vec3(1.02, 0.52, 0.48), vM.x * 0.75); alb = mix(alb, uCape[1].rgb * 0.8, vM.z * 0.75); gloss = 0.05; }
   else if (mat == 8) { alb = mix(alb * vec3(0.42, 0.34, 0.28), alb, smoothstep(0.0, 0.75, vM.x)) * (0.86 + 0.14 * sin(vS.x * 46.0)) * (0.80 + 0.35 * mott); gloss = 0.14; }
-  else if (mat == 9) { float r = vS.x; alb = r < 0.30 ? vec3(0.006) : r < 0.62 ? uPal[9].rgb * (0.55 + 1.6 * smoothstep(0.30, 0.60, r)) : r < 0.70 ? vec3(0.02) : vec3(0.62, 0.60, 0.57); ao = 0.9; gloss = 0.5; power = 90.0; }
+  else if (mat == 9) { float r = vS.x; float w = fwidth(r) * 0.8 + 0.01; alb = mix(vec3(0.006), uPal[9].rgb * (0.55 + 1.5 * smoothstep(0.36, 0.76, r)), smoothstep(0.36 - w, 0.36 + w, r)); alb = mix(alb, vec3(0.03), smoothstep(0.74 - w, 0.74 + w, r)); alb = mix(alb, vec3(0.56, 0.54, 0.52), smoothstep(0.83 - w, 0.83 + w, r)); ao = 0.9; gloss = 0.5; power = 90.0; }
   else if (mat == 11) { lum = LUM * (1.10 + 0.35 * sin(TIME * 1.9 + vR.z * 5.0)); alb = LUM * 0.4; }
   float sun = shade(vW, n) * uBody.z; vec3 H = normalize(SUN + V); float nh = max(dot(n, H), 0.0), nv = max(dot(n, V), 0.0), fr = pow(1.0 - nv, 4.0);
   if (metal > 0.5) {
     // métal : peu de couleur propre, le ciel et le sol qui s'y étalent, et un long reflet de soleil
-    vec3 R = normalize(reflect(-V, n) + n * 0.35); vec3 sky = mix(GNDC * (0.6 + 0.5 * SUNC * 0.3), skyBase(vec3(R.x, max(R.y, 0.0), R.z)), smoothstep(-0.25, 0.30, R.y)); c = lit(alb * 0.52, n, vW, sun, ao) + sky * tone * (0.62 + 0.38 * fr) * ao; c += SUNC * tone * (pow(nh, power) * gloss + pow(nh, 5.0) * 0.10) * sun * ao;
+    vec3 R = normalize(reflect(-V, n) + n * 0.35); vec3 sky = mix(GNDC * 0.42 + SKYC * 0.34, skyBase(vec3(R.x, max(R.y, 0.0), R.z)), smoothstep(-0.25, 0.30, R.y)); c = lit(alb * 0.40, n, vW, sun, ao) + sky * tone * (0.62 + 0.38 * fr) * ao; c += SUNC * tone * (pow(nh, power) * gloss + pow(nh, 5.0) * 0.10) * sun * ao;
   } else {
     c = lit(alb, n, vW, sun, ao); if (mat == 0) c += alb * SUNC * vec3(0.30, 0.09, 0.05) * smoothstep(-0.45, 0.35, dot(n, SUN)) * (0.4 + 0.6 * sun); if (mat == 10 || mat == 7) c += alb * SUNC * max(dot(-n, SUN), 0.0) * 0.20 * sun; c += SUNC * pow(nh, power) * gloss * sun * ao * 0.6;
     c += alb * (SKYC * 1.1 + SUNC * 0.10 * sun) * pow(1.0 - nv, 3.0) * sheen * ao;
@@ -82,10 +82,10 @@ void main() {
 """
     /** Ce qui est tissé dans la cape. q : mètres depuis le milieu du col ; rim : distance au bord ; front : l'endroit. */
     private val WOVEN = arrayOf(
-        // rouge profond, galon d'or double, et un blason : le soleil porté par deux ailes
+        // rouge profond, galon d'or double, et un blason : le soleil à huit rayons
         """
     alb = front ? uCape[0].rgb : uCape[0].rgb * 0.42; float z = abs(fract((a > 0.86 ? v * 9.0 : u * 8.0)) - 0.5); float gold = band(rim, 0.020, 0.044) + band(rim + z * 0.020, 0.066, 0.076);
-    vec2 h = vec2(abs(q.x), q.y - 0.62); float s = abs(length(h) - 0.066) - 0.011; s = min(s, length(h) - 0.030); float t = clamp((h.x - 0.085) / 0.24, 0.0, 1.0); for (int k = 0; k < 4; k++) { float f = float(k); vec2 r = h - vec2(0.085, 0.022 * f - 0.02); float y = r.y + (0.62 - 0.30 * f) * r.x * (1.25 - 1.6 * r.x); float l = 0.27 - 0.052 * f; float x = r.x / l; s = min(s, max(abs(y) - 0.0155 * sqrt(max(1.0 - x * x, 0.0)), max(-r.x, r.x - l))); } s = min(s, max(abs(h.x) * 1.9 + abs(h.y - 0.135) - 0.050, -1.0)); s = min(s, max(abs(h.x) * 2.6 + abs(h.y + 0.125) - 0.042, -1.0));
+    vec2 h = vec2(q.x, q.y - 0.66); float l = length(h); float k = abs(fract(atan(h.x, h.y) * 1.27324 + 0.5) - 0.5) * 2.0; float w8 = abs(fract(atan(h.x, h.y) * 0.63662 + 0.5) - 0.5) * 2.0; float far = mix(0.330, 0.225, smoothstep(0.25, 0.75, w8)); float s = min(l - 0.070, abs(l - 0.106) - 0.0100); s = min(s, max(k * l * 0.785 - 0.050 * (1.0 - l / far), 0.128 - l));
     if (front) alb = mix(alb, uCape[1].rgb, clamp(gold + inside(s), 0.0, 1.0) * 0.92);
 """,
         // laine claire, bandes tissées de chevrons, ourlet effiloché
