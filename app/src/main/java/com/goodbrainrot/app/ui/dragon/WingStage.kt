@@ -56,8 +56,8 @@ internal class WingStage {
     @Volatile var wet = 0f; @Volatile var near = 0f
     /** Petit fondu entre deux pays. */
     private var swap = 0f; private var wasRing = 0; private var wasLight = 0
-    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; if (!s.show) s.hands = false; sim = s; fx.clear(); air = WingAir(s, this); foes = WingFoes(s, this); camSet = false; around = 0f; swing = 0f; slip.set(0f, 0f, 0f); slipL.set(0f, 0f, 0f);
-        rival = s.rival?.let { q -> Herd.get(Herd.RIVALS[q.look])?.let { b -> rivalLook = q.look; Flight(b) } }; rivalOn = false; giantOn = false; giant = s.duel?.let { q -> Herd.get(Giants.FILES[q.foe.kind])?.let { b -> Giant(b, q.foe, q.ring) } }; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (ready === s) ready = null }
+    private fun adopt(s: WingSim) { wet = 0f; near = 0f; for (h in s.land.set.hearths) { h.lit = h.lit0; h.glow = h.lit0 }; for (q in s.targets) q.row?.size(q.at, q.full); land = s.land; if (!s.show) s.hands = false; sim = s; val dev = !s.show && WingDev.begin(s); fx.clear(); air = WingAir(s, this); foes = WingFoes(s, this); camSet = false; around = 0f; swing = 0f; slip.set(0f, 0f, 0f); slipL.set(0f, 0f, 0f);
+        rival = s.rival?.let { q -> Herd.get(Herd.RIVALS[q.look])?.let { b -> rivalLook = q.look; Flight(b) } }; rivalOn = false; giantOn = false; giant = s.duel?.let { q -> Herd.get(Giants.FILES[q.foe.kind])?.let { b -> Giant(b, q.foe, q.ring) } }; lead = 0f; palOn = 0f; val d = dragon; if (d != null) { d.land = 0f; d.shake = 0f; d.joy = 0f; d.fire = 0f }; orbit = 0f; wasRing = 0; wasLight = 0; if (dev) lead = 9f; if (ready === s) ready = null }
     var air: WingAir? = null; private set
     private var foes: WingFoes? = null
     fun show(rivalOn: Boolean, giantOn: Boolean) { this.rivalOn = rivalOn; this.giantOn = giantOn }
@@ -67,7 +67,7 @@ internal class WingStage {
         clock += dt; val r = ready
         if (r != null && covered) { swap = 0f; adopt(r) } else if (r != null) { swap = min(1f, swap + dt * (if (sim == null) 99f else 3.4f)); if (swap >= 1f) adopt(r) } else if (sim != null && !hold) swap = max(0f, swap - dt * 1.7f); fade = swap * swap * (3f - 2f * swap); val s = sim ?: return; val b = beast ?: return
         val d = dragon ?: Flight(b).also { dragon = it }
-        var q = dt; while (q > 1e-5f) { val h = min(q, 0.02f); s.step(h); q -= h }
+        var q = dt; while (q > 1e-5f) { val h = min(q, 0.02f); WingDev.play(s); s.step(h); q -= h }
         if (s.show && s.t > s.plan.post[1] && r == null) ready = WingSim(s.plan, s.land, s.band, true, 1).also { it.index = s.index }
         d.pos.set(s.x, s.y, -s.t); val ya = s.yaw(); while (ya - d.yaw > PI_F) d.wrap(TAU_F); while (ya - d.yaw < -PI_F) d.wrap(-TAU_F); d.yaw = approach(d.yaw, ya, 6f, dt); d.pitch = approach(d.pitch, s.pitch(), 5f, dt); d.roll = approach(d.roll, s.roll(), 5f, dt); d.beat = s.beat; d.fold = if (s.state == WingSim.State.WAIT || s.state == WingSim.State.FEAST) 0.75f else s.fold; d.fire = if (s.fire > 0.3f) 1f else 0f; d.land = s.landing; d.shake = s.shake
         d.lookX = (-s.vx * -0.05f).coerceIn(-0.8f, 0.8f); d.lookY = (s.vy * 0.04f).coerceIn(-0.6f, 0.6f); d.joy = if (s.state == WingSim.State.FEAST) 1f else if (s.boost > 1f) 0.7f else 0f; val aim = s.aim; if (aim != null && s.fire > 0.3f) { val h = head(s); val ex = aim.x - s.x; val et = aim.t - s.t; val f = ex * sin(h) + et * cos(h); d.lookX = kotlin.math.atan2(ex * cos(h) - et * sin(h), max(f, 0f) + 4f).coerceIn(-1.2f, 1.2f) }

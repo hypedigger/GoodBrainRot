@@ -633,7 +633,7 @@ no photo, no AI. The pictures of the menu are renders of the game itself.
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `*.jpg` | Original (`scripts/make_dragon_textures.py`, renders of the game) | — | repository licence |
-| `*.bin` | Original (`scripts/make_dragon_model.py`, `scripts/make_dragon_riders.py`) | — | repository licence |
+| `*.bin` | Original (`scripts/make_dragon_model.py`) | — | repository licence |
 
 ## AI-generated content
 
