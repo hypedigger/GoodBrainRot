@@ -184,10 +184,10 @@ internal class BallStage {
         fov = if (tall) 60f else 42f
         camR += (sim.rv - camR) * (1f - exp(-dt * 1.7f)); camYaw += (sim.yaw - camYaw) * (1f - exp(-dt * 7f))
         val pitch: Float; val dist: Float; val yaw: Float
-        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 4.0f) } else { yaw = camYaw; pitch = if (tall) 0.68f else 0.56f; dist = camR * reach(if (tall) 3.8f else 4.1f) * (1f - 0.12f * bell(0f, 0.5f) + 0.20f * bell(0.3f, 1.9f)) }
+        if (mode == Mode.SHOW) { showYaw += dt * 0.10f; yaw = showYaw; pitch = 0.40f; dist = camR * reach(if (tall) 3.1f else 4.0f) } else { yaw = camYaw; pitch = if (tall) 0.68f else 0.56f; dist = camR * reach(if (tall) 3.9f else 5.1f) * (1f - 0.12f * bell(0f, 0.5f) + 0.20f * bell(0.3f, 1.9f)) }
         val fx = sin(yaw); val fz = -cos(yaw)
         // en hauteur, on voit loin devant ; la boule reste dans le bas de l'image
-        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.5f else 1.3f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.75f) else 0.9f)
+        val ahead = camR * (if (mode == Mode.SHOW) 0f else if (tall) 2.5f else 1.7f); val up = camR * (if (mode == Mode.SHOW) (if (tall) -1.5f else -0.75f) else 0.9f)
         // téléphone couché, au menu : le titre est à gauche, la boule roule à droite
         val left = if (mode == Mode.SHOW && !tall) camR * 1.6f * w / h else 0f
         look[0] = sim.x + fx * ahead - cos(yaw) * left; look[1] = max(0f, sim.y - sim.rv) + camR * 0.4f + up; look[2] = sim.z + fz * ahead - sin(yaw) * left

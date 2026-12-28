@@ -409,7 +409,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
             val x = g.rqx[i]; val y = g.rqy[i]; val z = g.rqz[i]; val w = g.rqw[i]; val up = 1f - 2f * (x * x + z * z); val loose = ((1f - up) * 5f).coerceIn(0f, 1f)
             val k = if (g.held >= 0) (g.heldX * 0.22f).coerceIn(-0.6f, 0.6f) else 0.25f * sin(g.time * 0.7f)
             var lx = loose * -2f * (x * y + w * z) + (1f - loose) * (k + e.squint); var ly = loose * -up + (1f - loose) * -0.25f; val l = sqrt(lx * lx + ly * ly); if (l > 1f) { lx /= l; ly /= l }
-            val r = e.r; val hz = p.hz[i]; bead(i, 7, e.dx, e.dy, hz + 0.02f, r); val px = e.dx + lx * r * 0.42f; val py = e.dy + ly * r * 0.42f; bead(i, 8, px, py, hz + r * 0.24f, r * 0.56f); bead(i, 7, px - r * 0.17f, py + r * 0.20f, hz + r * 0.46f, r * 0.17f)
+            val r = e.r; val hz = p.hz[i]; bead(i, 7, e.dx, e.dy, hz + 0.02f, r); val px = e.dx + lx * r * 0.42f; val py = e.dy + ly * r * 0.42f; bead(i, 8, px, py, hz + 0.02f + r * 0.36f, r * 0.56f); bead(i, 7, px - r * 0.17f, py + r * 0.20f, hz + 0.02f + r * 0.58f, r * 0.17f)
         }
     }
     private fun bead(i: Int, c: Int, x: Float, y: Float, z: Float, r: Float) { if (bEye.n >= bEye.max) return; val o = bEye.n * INST; put(bEye, i, c, x, y, z, false); bEye.f[o + 17] *= r }
