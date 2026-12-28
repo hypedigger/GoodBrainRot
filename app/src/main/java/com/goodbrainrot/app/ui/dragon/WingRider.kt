@@ -145,7 +145,7 @@ internal class Rider(val m: Beast, val kind: Int) {
         if (l < r) { z += (r - l) * (if (ez < 0.05f) 1f else ez / l); y += (r - l) * 0.3f * max(0f, ey / l) }; if (z < 0.02f && y < 1.15f) z = mix(z, 0.02f, 0.5f)
         p[q + 1] = y; p[q + 2] = z
     }
-    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 1.05f - 1.1f * max(0f, a - 0.12f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.20f * exp(-a * a * 34f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.03f }
+    private fun floor(x: Float, z: Float): Float { val a = abs(x); val side = 0.60f - 0.42f * max(0f, a - 0.22f); val seat = 1.06f - 0.9f * max(0f, a - 0.16f) - 3.0f * max(0f, abs(z - 0.13f) - 0.10f); val crest = 0.60f + 0.23f * exp(-a * a * 13f) * step01(0.10f, 0.45f, z); return max(max(side, crest), if (a < 0.30f) seat else 0f) + 0.05f }
 
     /** La grille complète, avec un rang prolongé de chaque côté. */
     private fun sheet() {
