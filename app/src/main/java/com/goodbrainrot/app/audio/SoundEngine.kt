@@ -610,7 +610,6 @@ object SoundEngine {
     }
 
     private const val LEVEL_UP_MS = 2300
-    private const val FANFARE_MS = 2900
 
     /**
      * Montée de niveau : trois notes de cuivres qui grimpent (sol-do-mi) vers un grand accord de do majeur
@@ -642,56 +641,23 @@ object SoundEngine {
         return reverbMaster(dry, wetMix = 0.30)
     }
 
-    /**
-     * Fanfare de fin de série : la même mélodie qu'avant (do do ré mi, mi ré mi sol), jouée par les cuivres
-     * doublés au glockenspiel, avec un accord final tenu et sa cymbale.
-     */
-    private fun synthFanfare(): ShortArray {
-        val dry = DoubleArray(SAMPLE_RATE * FANFARE_MS / 1000)
-        val melody = arrayOf(
-            523.25 to 160, 523.25 to 160, 587.33 to 160, 659.25 to 320,
-            659.25 to 160, 587.33 to 160, 659.25 to 160, 783.99 to 480
-        )
-        var at = 0.0
-        for ((index, note) in melody.withIndex()) {
-            val (freq, ms) = note
-            val lastNote = index == melody.lastIndex
-            val hold = if (lastNote) 0.85 else ms / 1000.0 * 0.78
-            addBrass(dry, freq, at, hold, 0.62, release = if (lastNote) 0.22 else 0.06)
-            addGlock(dry, freq * 2, at, 0.16, tau = if (lastNote) 0.6 else 0.25)
-            if (lastNote) {
-                // accord final sous la dernière note
-                addBrass(dry, 261.63, at, hold, 0.40, release = 0.22)
-                addBrass(dry, 392.00, at, hold, 0.40, release = 0.22)
-                addBrass(dry, 523.25, at, hold, 0.44, release = 0.22)
-                addBrass(dry, 659.25, at, hold, 0.40, release = 0.22)
-                addShimmer(dry, at, 0.45, 0.20, seed = 73)
-                val first = (at * SAMPLE_RATE).toInt()
-                for (i in first until dry.size) {
-                    val t = (i - first).toDouble() / SAMPLE_RATE
-                    dry[i] += (sin(2 * PI * 130.81 * t) + 0.5 * sin(2 * PI * 261.63 * t)) * min(1.0, t / 0.01) * exp(-t / 0.6) * 0.30
-                }
-                for ((k, f) in doubleArrayOf(1567.98, 2093.00, 2637.02, 3135.96).withIndex()) {
-                    addGlock(dry, f, at + 0.03 + k * 0.06, 0.20, tau = 0.5)
-                }
-            }
-            at += ms / 1000.0
-        }
-        return reverbMaster(dry, wetMix = 0.28)
-    }
-
     /** Montée de niveau. */
     fun playLevelUp() = playCached("levelup", LEVEL_UP_MS, 0.95f) { synthLevelUp() }
 
-    /** Fanfare plus longue pour l'écran de notation de fin de série. */
-    fun playFanfare() = playCached("fanfare", FANFARE_MS, 0.95f) { synthFanfare() }
+    /** La fin d'une partie, d'une série, d'une leçon : cordes pincées, contrebasse, gros tambour et lames, de vrais instruments (scripts/make_end_sounds.py). */
+    fun playFanfare() {
+        if (muted || appPaused) return
+        // (demandé avant d'être décodé, il part dès qu'il est prêt)
+        if (Sfx.playEx(END, 0.85f, priority = 5) == 0) scope.launch { for (i in 0 until 12) { delay(60); if (Sfx.playEx(END, 0.85f, priority = 5) != 0) break } }
+    }
+    private const val END = "end_run"
 
     /** Prépare en tâche de fond les jingles du quiz : le premier joué part alors sans retard. */
     fun warmJingles() {
+        Sfx.ready(END)
         scope.launch {
             cached("success") { synthSuccess() }
             cached("levelup") { synthLevelUp() }
-            cached("fanfare") { synthFanfare() }
         }
     }
 

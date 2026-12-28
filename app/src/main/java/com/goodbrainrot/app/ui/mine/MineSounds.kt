@@ -38,8 +38,8 @@ internal object MineSounds {
     private var lastLoad = 0L; private var lastBreak = 0L; private var loads = 0; private val last = HashMap<String, Int>(); private var wagon = 0
     private val tool = ToolLoop({ t, v -> Sfx.playEx("${PREFIX}tool_$t", v, 1f, 3, loop = true) }, { id, v, r -> Sfx.setStreamVolume(id, v); Sfx.setStreamRate(id, r) }, { Sfx.stopStream(it) })
 
-    /** La porte s'ouvre : le son en service. Trois propositions attendent d'être écoutées (scripts/make_mine_door_sounds.py) : il suffit de changer ce nom. */
-    private const val OPEN = "open"
+    /** La porte s'ouvre : la dalle de pierre glisse, se cale, et la guitare s'ouvre vers le haut (scripts/make_mine_door_sounds.py, choisi à l'oreille par le propriétaire). */
+    private const val OPEN = "way"
 
     fun load() { Sfx.prefer(PREFIX, "rl_wood", "rl_glass", "rl_metal", "rl_pearl", "vv_yahoo"); Sfx.ready("cu_stone_1", "cu_stone_2", "cu_stone_3", "cu_stone_4") }
     private fun rate(half: Int) = 2f.pow(half / 12f)

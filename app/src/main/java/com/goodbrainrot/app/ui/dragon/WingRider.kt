@@ -15,7 +15,7 @@ import kotlin.math.sqrt
 // ===========================================================================
 internal object Riders {
     /** Qui monte le dragon : 0 l'ancien enfant (dans dragon.bin), 1 le chevalier du ciel, 2 le cavalier du nord, 3 le cavalier des runes. */
-    const val CHOICE = 0
+    const val CHOICE = 3
     /** Pour les essais : `adb shell setprop log.tag.WingRider2 VERBOSE` met le cavalier 2 en selle (relancer l'appli). */
     val which: Int by lazy { (1..3).firstOrNull { android.util.Log.isLoggable("WingRider$it", android.util.Log.VERBOSE) } ?: CHOICE }
 

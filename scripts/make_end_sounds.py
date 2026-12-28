@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Fin de partie des jeux d'action : cinq propositions, jouées par les vrais instruments du jeu de concert
-(app/src/main/assets/concert, bibliothèques CC0, scripts/build_concert_samples.py). Aucun son de synthèse.
+(app/src/main/assets/concert, bibliothèques CC0, scripts/build_concert_samples.py). Aucun son de synthèse. Le jardin est en service (SoundEngine.playFanfare).
 
     python scripts/make_end_sounds.py --out DOSSIER          -> fin_<nom>.wav, à écouter
                                       --ogg NOM              -> écrit aussi app/src/main/res/raw/sfx_end_run.ogg

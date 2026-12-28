@@ -8,7 +8,7 @@ scripts/build_concert_samples.py).
     python scripts/make_mine_door_sounds.py --kenney DOSSIER --gravel 138343.wav --concert DOSSIER --out DOSSIER    -> mine_porte_1..3.mp3, à écouter
                                             --ogg N   -> écrit aussi sfx_mi_way.ogg avec la proposition N
 
-Le son en service se choisit dans MineSounds.OPEN.
+La première est en service (MineSounds.OPEN).
 """
 import argparse
 import subprocess
@@ -88,7 +88,7 @@ def loud(f):
 def write(x, f, *codec): subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(R), "-ac", "1", "-i", "-", "-map_metadata", "-1", *codec, str(f)], input=x.astype("<f4").tobytes(), check=True)
 
 
-ref = loud(APP / "res/raw/sfx_mi_open.ogg")
+ref = -16.9      # (la sonie du premier son de porte)
 for k, make in enumerate((pierre, bois, cloche), 1):
     x = fade(cave(hp(make(), 60)), .002, .5); x /= np.abs(x).max(); f = A.out / f"mine_porte_{k}.mp3"
     for _ in range(3):      # (aussi fort à l'oreille que le son actuel, sans écrêter)
