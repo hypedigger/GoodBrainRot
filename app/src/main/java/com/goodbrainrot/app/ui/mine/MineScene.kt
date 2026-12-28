@@ -16,24 +16,25 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /** Couleurs et lumière d'une galerie, en 0xRRGGBB. */
-internal class MineLook(val rock: Int, val hard: Int, val wall: Int, val dirt0: Int, val dirt1: Int, val rub: Int, val vein: Int, val key: Int, val keyK: Float, val sky: Int, val skyK: Float, val fog: Int) {
+internal class MineLook(val rock: Int, val hard: Int, val wall: Int, val dirt0: Int, val dirt1: Int, val rub: Int, val vein: Int, val key: Int, val keyK: Float, val sky: Int, val skyK: Float, val fog: Int, val bed: Int) {
     companion object {
-        /** Les profondeurs : roche brune et cristaux bleus, ardoise et ambre, grès rouge et turquoise, basalte et améthyste, calcaire et émeraude, roche noire et braise. */
+        /** Les profondeurs : roche brune et cristaux bleus, ardoise et ambre, grès rouge et turquoise, basalte et améthyste, calcaire et émeraude, roche noire et braise.
+         *  Ce qui se casse est plus clair et plus chaud ; [bed], la roche mère des murs, est toujours sombre et froide. */
         val ALL = listOf(
-            MineLook(0xA69C8E, 0x76757A, 0x8A7B6A, 0x523A2C, 0x725644, 0xA89C8A, 0x2FA8E8, 0xFFDDB4, 0.95f, 0x8E8A98, 0.32f, 0x201812),
-            MineLook(0x8C98A8, 0x66707E, 0x6C7686, 0x3E4048, 0x5A5A60, 0xA4B0BC, 0xFFA024, 0xFFE0B8, 1.00f, 0x8494B4, 0.38f, 0x141A24),
-            MineLook(0xB4866A, 0x86605A, 0x946A54, 0x5E3A2C, 0x7E5440, 0xCCA288, 0x18D0B0, 0xFFD8B0, 1.00f, 0xA08880, 0.34f, 0x2A120C),
-            MineLook(0x857694, 0x5E5470, 0x64547A, 0x352A44, 0x4E3E5C, 0xA898B8, 0xE850D0, 0xFFD8C0, 1.00f, 0x9484B8, 0.40f, 0x1A1226),
-            MineLook(0xD2C09A, 0x9C9078, 0xAE9A70, 0x6E5A3A, 0x8E764C, 0xE8DAB8, 0x2ED060, 0xFFE4B4, 1.00f, 0x98A08C, 0.34f, 0x221C0E),
-            MineLook(0x6E645E, 0x4C4644, 0x52484A, 0x2E2422, 0x46342E, 0x9A8C82, 0xFF5A20, 0xFFC890, 1.10f, 0x8C7C88, 0.40f, 0x180E0C))
+            MineLook(0xA69C8E, 0x76757A, 0x8A7B6A, 0x523A2C, 0x725644, 0xA89C8A, 0x2FA8E8, 0xFFDDB4, 0.95f, 0x8E8A98, 0.32f, 0x201812, 0x474C55),
+            MineLook(0xA3A29E, 0x807C7A, 0x6C7686, 0x3E4048, 0x5A5A60, 0xA4B0BC, 0xFFA024, 0xFFE0B8, 1.00f, 0x8494B4, 0.38f, 0x141A24, 0x363F4A),
+            MineLook(0xB4866A, 0x86605A, 0x946A54, 0x5E3A2C, 0x7E5440, 0xCCA288, 0x18D0B0, 0xFFD8B0, 1.00f, 0xA08880, 0.34f, 0x2A120C, 0x46454F),
+            MineLook(0x9C88A4, 0x7C6A84, 0x64547A, 0x352A44, 0x4E3E5C, 0xA898B8, 0xE850D0, 0xFFD8C0, 1.00f, 0x9484B8, 0.40f, 0x1A1226, 0x35384C),
+            MineLook(0xD2C09A, 0x9C9078, 0xAE9A70, 0x6E5A3A, 0x8E764C, 0xE8DAB8, 0x2ED060, 0xFFE4B4, 1.00f, 0x98A08C, 0.34f, 0x221C0E, 0x47525A),
+            MineLook(0x8C7C70, 0x6C5C54, 0x52484A, 0x2E2422, 0x46342E, 0x9A8C82, 0xFF5A20, 0xFFC890, 1.10f, 0x8C7C88, 0.40f, 0x180E0C, 0x30343C))
         fun of(depth: Int) = ALL[depth % ALL.size]
     }
 }
 
 /** Un objet posé pour toujours. */
 internal class Prop(val kind: Int, val x: Float, val y: Float, val z: Float, val s: Float, val q: FloatArray, val tint: Int, val more: Float = 0f)
-/** Une lumière : place, portée, couleur, force ; [flick] : elle vacille. */
-internal class Glow(val x: Float, val y: Float, val z: Float, val r: Float, val color: Int, val k: Float, val flick: Float = 0f, val halo: Float = 0f)
+/** Une lumière : place, portée, couleur, force ; [flick] : elle vacille ; [of] : le bloc qui la porte, elle s'éteint avec lui ; [gate] : elle attend que la porte s'ouvre. */
+internal class Glow(val x: Float, val y: Float, val z: Float, val r: Float, val color: Int, val k: Float, val flick: Float = 0f, val halo: Float = 0f, val of: Block? = null, val gate: Boolean = false)
 
 internal fun quat(yaw: Float = 0f, rx: Float = 0f, rz: Float = 0f): FloatArray {
     val a = sin(yaw / 2f); val b = cos(yaw / 2f); val c = sin(rx / 2f); val d = cos(rx / 2f); val e = sin(rz / 2f); val f = cos(rz / 2f)
@@ -48,6 +49,8 @@ internal fun quat(yaw: Float = 0f, rx: Float = 0f, rz: Float = 0f): FloatArray {
 internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ticket: Int, val depth: Int = 0, seed: Int = 1) {
     companion object { const val MAP = 72; private const val C = MinePlan.C; private const val CELL = 0.32f
         const val HALL_W = 9; const val HALL_H = 8
+        /** Les lanternes de la porte : hauteur, avance devant les montants. */
+        const val LAMP_Y = 1.98f; const val LAMP_Z = 0.33f
         private fun ss(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
     }
     val hall get() = sim == null
@@ -101,6 +104,8 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
         val r = min(255, (((c shr 16) and 255) * k).toInt()); val g = min(255, (((c shr 8) and 255) * k).toInt()); val b = min(255, ((c and 255) * k).toInt()); return (r shl 16) or (g shl 8) or b
     }
     private fun wallRock(x: Float, y: Float, z: Float, s: Float) = put("rock${rnd.nextInt(MineKinds.ROCKS)}", x, y, z, s, f() * TWO_PI, (f() - 0.5f) * 0.5f, (f() - 0.5f) * 0.5f, shade(look.wall, 0.80f + 0.34f * f()))
+    /** La roche mère : une masse ronde et lisse, qui se fond dans la suivante. [low] : un simple ressaut, devant. */
+    private fun bed(x: Float, y: Float, z: Float, s: Float, low: Boolean = false) = put(if (low) "sill${rnd.nextInt(MineKinds.SILLS)}" else "bed${rnd.nextInt(MineKinds.BEDS)}", x, y, z, s, f() * TWO_PI, tint = shade(look.bed, 0.94f + 0.12f * f()))
     private fun lamp(x: Float, y: Float, z: Float, k: Float = 1f) { put("lantern", x, y, z, 1f, f() * 6f); glows.add(Glow(x, y - 0.38f, z, 6.6f, 0xFFB468, 3.1f * k, 0.06f, 0.95f)) }
     private fun crystals(x: Float, z: Float, s: Float, y: Float = 0f) { put("cluster${rnd.nextInt(3)}", x, y, z, s, f() * TWO_PI, tint = look.vein); glows.add(Glow(x, y + 0.75f * s, z, 3.4f * s, look.vein, 1.5f, 0.02f, 0.8f * s)) }
     /** Un portique contre un mur : deux montants, une poutre, des lanternes. */
@@ -122,20 +127,23 @@ internal class MineScene(val sim: MineSim?, val look: MineLook, @Volatile var ti
         for (s in intArrayOf(-1, 1)) for (i in 0 until w) { var j = 0; while (j < h * 0.50f) { if (inside(i, j) && !open(i + s, j)) { var e = j; while (e + 1 < h * 0.50f && inside(i, e + 1) && !open(i + s, e + 1)) e++; val x = cx(i) + s * (C * 0.5f + 0.06f); if (e - j >= 2 && !busy(x, cz(j), 1.2f) && !busy(x, cz(e), 1.2f)) { frame(x, cz(j) - 0.42f, x, cz(e) + 0.42f, 2.7f); for (k in j..e) taken.add(k * w + i + s) }; j = e + 1 } else j++ } }
         // le portail de la sortie
         run { val x = p.x(p.exitI); val z = p.z(p.exitJ) + C * 0.42f; for (s in intArrayOf(-1, 1)) { put("post", x + s * 0.80f, 0f, z, 0.80f, 0f); put("brace", x + s * 0.72f, 1.55f, z, 0.9f, -s * PI_F / 2f) }; put("beam", x, 2.56f, z + 0.02f, 1.06f)
-            for (k in 1..3) { wallRock(x - 0.55f, 2.55f + 0.1f * k, z - k * 1.15f, 1.35f); wallRock(x + 0.60f, 2.62f + 0.1f * k, z - 0.4f - k * 1.15f, 1.30f) } }
-        // les murs de grosses pierres, une rangée au bord, d'autres derrière et au-dessus ; des creux pour les outils et les cristaux
-        var gems = 0; var stuff = 0; val things = listOf("barrel", "crate", "stump", "bucket", "planks", "rope", "barrel", "crate").shuffled(rnd)
+            for (k in 1..3) { bed(x - 0.62f, 2.62f + 0.1f * k, z - k * 1.15f, 0.95f); bed(x + 0.66f, 2.70f + 0.1f * k, z - 0.4f - k * 1.15f, 0.92f) }
+            // ses lanternes, éteintes tant qu'elle est fermée, et la clarté du tunnel derrière elle
+            for (s in intArrayOf(-1, 1)) { put("bracket", x + s * 0.80f, LAMP_Y + 0.06f, z + 0.10f); glows.add(Glow(x + s * 0.80f, LAMP_Y - 0.38f, z + LAMP_Z + 0.10f, 5.6f, 0xFFB060, 3.0f, 0.05f, 1.5f, gate = true)) }
+            glows.add(Glow(x, 1.35f, z - 1.35f, 7.5f, 0xFFB868, 6.0f, 0.03f, 1.2f, gate = true)) }
+        // les murs : la roche mère, d'une seule coulée, basse devant, haute au fond ; rien d'autre au bord que du petit matériel de mineur
+        var stuff = 0; val things = listOf("planks", "rope", "planks", "rope").shuffled(rnd)
         for (j in -2..h + 1) for (i in -2..w + 1) {
             if (open(i, j)) continue; var near = 9; for (b in -2..2) for (a in -2..2) if (open(i + a, j + b)) near = min(near, max(abs(a), abs(b))); if (near > 2) continue; val x = cx(i); val z = cz(j); if (busy(x, z, 1.15f)) continue
-            val v = j / (h - 1f); val front = v > 0.62f; var gx = 0f; var gz = 0f; for (b in -1..1) for (a in -1..1) if (open(i + a, j + b)) { gx += a; gz += b }; val gl = sqrt(gx * gx + gz * gz).coerceAtLeast(1e-3f); gx /= gl; gz /= gl; val beam = (j * w + i) in taken; val gate = abs(i - (plan?.exitI ?: -9)) == 1 && j <= (plan?.exitJ ?: -9)
+            val v = j / (h - 1f); val front = v > 0.62f; var gx = 0f; var gz = 0f; for (b in -1..1) for (a in -1..1) if (open(i + a, j + b)) { gx += a; gz += b }; val gl = sqrt(gx * gx + gz * gz).coerceAtLeast(1e-3f); gx /= gl; gz /= gl; val beam = (j * w + i) in taken; val gate = abs(i - p.exitI) == 1 && j <= p.exitJ
             if (near == 1) {
-                val r = f()
-                if (!gate && !beam && r < 0.20f && gems < 6) { gems++; crystals(x + gx * 0.18f, z + gz * 0.18f, 0.80f + 0.40f * f()); if (!front) wallRock(x - gx * 0.7f, 0.2f, z - gz * 0.7f, 1.6f); continue }
-                if (!gate && !beam && r < 0.42f && stuff < things.size) { val id = things[stuff++]; val yaw = f() * 6f; put(id, x + gx * 0.12f, 0f, z + gz * 0.12f, 1f, yaw); if (id == "crate" && f() < 0.6f) { put("bucket", x + gx * 0.12f, 0.755f, z + gz * 0.12f, 0.9f, yaw) } else if (id == "barrel" && front) { lamp(x + gx * 0.12f, 1.36f, z + gz * 0.12f, 0.9f) }; if (!front) wallRock(x - gx * 0.8f, 0.2f, z - gz * 0.8f, 1.6f); continue }
-                val s = if (front) 0.66f + 0.26f * f() else 1.10f + 0.40f * f(); val back = if (beam) 0.55f else if (gate) 0.32f else 0.14f; wallRock(x - gx * back, -0.14f, z - gz * back, s)
-                if (!front) { wallRock(x - gx * (back + 0.45f), 1.05f * s, z - gz * (back + 0.45f), 1.0f + 0.5f * f()); if (v < 0.35f) wallRock(x - gx * (back + 0.85f) + (f() - 0.5f) * 0.4f, 2.35f, z - gz * (back + 0.85f), 1.2f + 0.5f * f()) }
-            } else if (f() < 0.75f) { val g = wallTop(x, z); wallRock(x + (f() - 0.5f) * 0.6f, if (front) 0.1f else g * (0.45f + 0.35f * f()), z + (f() - 0.5f) * 0.6f, if (front) 1.0f + 0.7f * f() else 1.6f + 0.9f * f()) }
+                val prop = !gate && !beam && f() < 0.10f && stuff < things.size; if (prop) put(things[stuff++], x + gx * 0.30f, 0f, z + gz * 0.30f, 1f, f() * 6f)
+                val back = if (beam) 0.60f else if (gate) 0.36f else if (prop) 0.62f else 0.26f; bed(x - gx * back, if (front) -0.10f else -0.16f, z - gz * back, if (front) 0.74f + 0.14f * f() else 0.98f + 0.16f * f(), front)
+                if (!front) { bed(x - gx * (back + 0.50f), 1.45f, z - gz * (back + 0.50f), 1.02f + 0.16f * f()); if (v < 0.35f) bed(x - gx * (back + 0.95f), 2.70f, z - gz * (back + 0.95f), 1.15f + 0.2f * f()) }
+            } else if (f() < 0.85f) { val g = wallTop(x, z); bed(x + (f() - 0.5f) * 0.4f, if (front) 0f else g * (0.40f + 0.25f * f()), z + (f() - 0.5f) * 0.4f, if (front) 1.25f + 0.35f * f() else 1.6f + 0.5f * f(), front) }
         }
+        // la couleur de la galerie vient des filons, qui se cassent : jamais des murs
+        val lit = ArrayList<Block>(); for (b in sim!!.blocks) if (b.spot.rock == Rock.VEIN && lit.size < 6 && lit.none { (it.x - b.x) * (it.x - b.x) + (it.z - b.z) * (it.z - b.z) < 7f }) { lit.add(b); glows.add(Glow(b.x, 1.05f, b.z, 3.2f, look.vein, 1.3f, 0.02f, of = b)) }
         // cailloux semés le long des murs, des rails, un peu partout
         for (k in 0 until 170) { val x = x0 + 4f + f() * (sx - 8f); val z = z0 + 5f + f() * (sz - 9f); val i = p.col(x); val j = p.row(z); if (!open(i, j)) continue; val d = -edge(x, z); if (d > 0.55f && f() > 0.30f) continue; put(if (f() < 0.6f) "pebble" else "chunk${rnd.nextInt(3)}", x, -0.01f, z, 0.07f + 0.17f * f() * f(), f() * TWO_PI, tint = shade(look.rock, 0.75f + 0.4f * f())) }
     }

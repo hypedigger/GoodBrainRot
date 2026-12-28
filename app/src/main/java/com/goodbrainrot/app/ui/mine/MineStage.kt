@@ -53,6 +53,9 @@ internal class MineStage {
     /** Où est le mineur à l'écran, en pixels (la main qui montre). */
     @Volatile var manX = 0f; @Volatile var manY = 0f; @Volatile var goalX = 0f; @Volatile var goalY = 0f
 
+    /** La porte à l'écran, une fois ouverte : le repère du bord la montre quand elle est hors de l'image. */
+    @Volatile var doorX = 0f; @Volatile var doorY = 0f; @Volatile var doorOpen = false
+
     // ---- ce que le rendu dessine
     val eye = FloatArray(3); val look = FloatArray(3); var fov = 34f; var w = 1f; var h = 1f; var focus = 1f; var span = 9f
     /** Voile noir des fondus, 0 à 1. */
@@ -78,7 +81,7 @@ internal class MineStage {
 
     private fun adopt(s: MineScene) {
         if (scene == null) fade = 0f // (l'écran se dévoile lui-même la première fois)
-        scene = s; pending = null; mode = if (s.hall) Mode.HALL else Mode.PLAY; t = 0f; fx.clear(); for (c in chips) c.life = 0f; px = -1f; shake = 0f; pulse[3] = 0f; landed = 0; fast = false; news.clear(); s.sim?.let { cx = it.x; cz = it.z }; camera(s, 0f, true)
+        scene = s; pending = null; mode = if (s.hall) Mode.HALL else Mode.PLAY; t = 0f; fx.clear(); for (c in chips) c.life = 0f; px = -1f; shake = 0f; pulse[3] = 0f; jab = 0f; doorOpen = false; landed = 0; fast = false; news.clear(); s.sim?.let { cx = it.x; cz = it.z }; camera(s, 0f, true)
     }
     fun step(dt0: Float) {
         val dt = if (paused) 0f else dt0; clock += dt; val p = pending
@@ -90,17 +93,20 @@ internal class MineStage {
     }
 
     // ------------------------------------------------------------------ une galerie
+    /** Un coup d'outil contre ce qui ne se casse pas (secondes qui restent). */
+    private var jab = 0f
     private fun play(s: MineScene, sim: MineSim, dt: Float) {
         val fx0 = px; if (fx0 >= 0f && t > 0.25f) { val g = ground(fx0, py, 0.35f); if (g) sim.goTo(hitX, hitZ); fresh = false }
         var left = dt; while (left > 1e-4f) { val d = min(left, 1f / 50f); sim.step(d); left -= d }
         while (true) { val e = sim.poll() ?: break; show(s, sim, e); if (news.size < 400) news.add(e) }
-        miner.pose(sim.x, sim.z, sim.yaw, sim.walk, sim.speed, sim.working, sim.clear && sim.clearT in 0.15f..1.3f, sim.tool, clock, dt)
+        jab = max(0f, jab - dt); miner.pose(sim.x, sim.z, sim.yaw, sim.walk, sim.speed, if (jab > 0f) 1f else sim.working, sim.clear && sim.clearT in 0.15f..1.3f, sim.tool, clock, dt)
         // la poussière et les éclats qui jaillissent sous l'outil
         dustT -= dt; if (sim.working > 0f && dustT <= 0f) { dustT = 0.045f; val m = miner.point; val bx = -sin(sim.yaw); val bz = -cos(sim.yaw); shake = max(shake, 0.05f + 0.02f * sim.tool)
             chip(m[0], m[1], m[2], bx * 1.6f, 1.9f, bz * 1.6f, 1.5f, 0.035f + 0.045f * r(), s.look.rock, 0.6f); if (r() < 0.6f) puff(BallFx.PUFF, m[0], m[1], m[2], bx * 0.5f + u() * 0.5f, 0.35f, bz * 0.5f + u() * 0.5f, 0.75f, 0.10f, 0.50f, dust(s), 0.20f, 0f, 1.6f); if (r() < 0.45f) fx.add(BallFx.SPARK, m[0], m[1], m[2], bx * 2f + u() * 2f, 1.6f * r() + 0.4f, bz * 2f + u() * 2f, 0.22f, 0.10f, 0.02f, 0xFFD890, 0.9f, 5f, 0.5f) }
         // ce qui reste à trouver brille quand l'enfant hésite
         hintT -= dt; val b = sim.hint; if (b != null && hintT <= 0f && sim.working <= 0f) { hintT = 0.10f; val a = r() * TWO_PI; fx.add(BallFx.GLOW, b.x + cos(a) * 0.62f, 0.15f + 1.0f * r(), b.z + sin(a) * 0.62f, 0f, 0.55f, 0f, 0.8f, 0.11f, 0.02f, 0xFFD87A, 0.95f, 0f, 0f) }
-        if (sim.opened && hintT <= 0f) { hintT = 0.08f; val k = (clock * 0.8f) % 1f; fx.add(BallFx.GLOW, sim.exitX + u() * 0.55f, 0.15f + 1.7f * r(), sim.exitZ + 0.5f - 1.2f * k, 0f, 0.15f, 0.5f, 0.9f, 0.12f, 0.03f, 0xFFE2A0, 0.8f, 0f, 0.5f) }
+        // la porte est ouverte : des poussières dorées glissent au ras du sol et entrent dans le tunnel, sans fin
+        if (sim.opened && hintT <= 0f) { hintT = 0.09f; val a = u(); val d = 0.6f + 2.4f * r(); fx.add(BallFx.GLOW, sim.exitX + a * (0.45f + 0.30f * d), 0.12f + 0.9f * r() * r(), sim.exitZ + 0.5f + d, -a * (0.45f + 0.30f * d) * 0.45f, 0.10f, -0.9f - 0.45f * d, 1.5f, 0.10f, 0.03f, 0xFFD890, 0.85f, 0f, 0f) }
         // plus la suite est longue, plus l'air est chargé d'étincelles
         beatT -= dt; if (sim.times >= 3 && beatT <= 0f) { beatT = 0.16f - 0.025f * sim.times; val a = r() * TWO_PI; fx.add(BallFx.GLOW, sim.x + cos(a) * 0.6f, 0.1f, sim.z + sin(a) * 0.6f, 0f, 1.5f + r(), 0f, 0.7f, 0.10f, 0.02f, if (sim.times >= 5) 0xFFB040 else 0xFFDE90, 0.8f, 0f, 0f) }
         for (f in sim.finds) if (f.hide != Hide.CHEST && f.t in 0.3f..2.4f && r() < dt * 26f) { val a = r() * TWO_PI; fx.add(BallFx.GLOW, f.x + cos(a) * 0.7f, 1.0f + r(), f.z + sin(a) * 0.7f, 0f, 0.3f, 0f, 0.7f, 0.12f, 0.02f, 0xFFE6A8, 0.9f, 0f, 0f) }
@@ -134,7 +140,13 @@ internal class MineStage {
             MineEvent.FOUND -> { for (i in 0..15) { val a = i * TWO_PI / 16f; fx.add(BallFx.SPARK, x, 0.9f, z, cos(a) * 3.2f, 1.6f, sin(a) * 3.2f, 0.6f, 0.24f, 0.04f, 0xFFE4A0, 1f, 3f, 1.2f) }; flash(x, 1.2f, z, 3.4f, 0xFFDC90) }
             MineEvent.CHEST -> { for (i in 0..25) { val a = r() * TWO_PI; fx.add(BallFx.SPARK, x, 0.6f, z, cos(a) * 1.6f, 2.5f + 3f * r(), sin(a) * 1.6f, 0.8f, 0.24f, 0.04f, if (i % 3 == 0) 0xFF8468 else 0xFFD468, 1f, 5f, 0.6f) }; flash(x, 1f, z, 3.6f, 0xFFC050) }
             MineEvent.CLEAR -> { shake = 0.6f }
-            MineEvent.OPEN -> { for (i in 0..39) chip(e.x + u() * 0.7f, 1.8f * r() + 0.1f, e.z + 0.4f, u() * 1.2f, 2.8f, 2.6f * r() + 0.8f, 1f, 0.09f + 0.16f * r(), s.look.rock, 1.3f); for (i in 0..21) puff(BallFx.PUFF, e.x + u() * 0.8f, 0.2f + 1.4f * r(), e.z + 0.5f, u() * 1.2f, 0.5f * r(), 1.8f * r(), 1.4f, 0.4f, 1.5f, dust(s), 0.34f, 0f, 1.4f); flash(e.x, 1.1f, e.z + 0.6f, 4.5f, 0xFFD898); shake = 1f }
+            MineEvent.KNOCK -> { jab = 0.13f; val dx = x - sim.x; val dz = z - sim.z; fx.add(BallFx.RING, x - dx * 0.2f, 0.62f, z - dz * 0.2f, 0f, 0f, 0f, 0.30f, 0.10f, 0.40f, if (e.a == 1) 0xC8A078 else 0x90A8C8, 0.42f, 0f, 0f) }
+            MineEvent.OPEN -> {
+                for (i in 0..13) chip(x + u() * 0.7f, 2.3f, z + 0.65f, u() * 0.5f, 0.6f, 0.7f * r(), 0.5f, 0.05f + 0.06f * r(), s.look.bed, 1.1f)
+                for (i in 0..15) puff(BallFx.PUFF, x + u() * 0.8f, 0.15f + 0.5f * r(), z + 0.7f, u() * 1.3f, 0.35f * r(), 0.6f + 1.6f * r(), 1.3f, 0.35f, 1.3f, dust(s), 0.26f, 0f, 1.4f)
+                for (i in 0..33) { val a = r() * TWO_PI; fx.add(BallFx.SPARK, x + u() * 0.5f, 0.5f + 1.5f * r(), z + 0.7f, cos(a) * 2.2f, 1.2f + 2.6f * r(), 1.2f + 2.6f * r(), 0.9f, 0.26f, 0.04f, if (i % 3 == 0) 0xFFF0C8 else 0xFFC060, 1f, 4.5f, 0.6f) }
+                flash(x, 1.2f, z + 1.0f, 5f, 0xFFC880); shake = 0.8f
+            }
         }
     }
 

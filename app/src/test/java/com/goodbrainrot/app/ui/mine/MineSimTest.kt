@@ -88,4 +88,20 @@ class MineSimTest {
         assertTrue("suite jamais montée", best >= 3); assertTrue(sim.score > sim.total * 10)
     }
     @Test fun aGalleryTakesAFewMinutesAtMost() { for (depth in 0..5) { val t = play(MineSim(plan(depth, 4), minOf(depth, 4), 2)); println("galerie $depth : ${t.toInt()} s"); assertTrue("trop long : $t s", t < 260f); assertTrue(abs(t) > 15f) } }
+    /** Le doigt vise la roche des murs, ou la porte fermée : l'outil bute, rien ne se casse, et cela ne se répète pas sans fin. */
+    @Test fun whatCannotBreakAnswersWithADullKnock() {
+        for (depth in 0..6) for (seed in 1..4) {
+            val sim = MineSim(plan(depth, seed), minOf(depth, 4), seed); val p = sim.plan; for (b in sim.blocks) b.alive = false
+            fun push(ax: Float, az: Float, sec: Float): List<MineEvent> { val l = ArrayList<MineEvent>(); var t = 0f; while (t < sec) { sim.goTo(ax, az); sim.step(dt); sim.drain { if (it.type == MineEvent.KNOCK) l.add(it) else assertTrue(it.type != MineEvent.BREAK && it.type != MineEvent.HIT) }; t += dt }; return l }
+            val wall = push(sim.x, p.z(p.h) + 1f, 9f); assertTrue("aucun choc contre le mur ($depth, $seed)", wall.isNotEmpty()); assertTrue("trop de chocs : ${wall.size}", wall.size <= 3); assertTrue(wall.all { it.a == 0 })
+            val door = push(sim.exitX, sim.exitZ, 40f); assertTrue("aucun choc contre la porte ($depth, $seed)${sim.map()}", door.any { it.a == 1 }); assertTrue(!sim.opened && !sim.done)
+        }
+    }
+    /** Casser un bloc ne fait jamais entendre le choc sourd du mur. */
+    @Test fun diggingNeverSoundsLikeAWall() {
+        for (seed in 1..4) { val sim = MineSim(plan(1, seed), 1, seed); var knocks = 0; var breaks = 0; play(sim) { if (it.type == MineEvent.KNOCK) knocks++; if (it.type == MineEvent.BREAK) breaks++ }; assertEquals(0, knocks); assertTrue(breaks > 20) }
+    }
+    @Test fun theDoorCountsItsOwnTime() {
+        val sim = MineSim(plan(0, 2), 0, 2); assertEquals(-1f, sim.openT, 0f); play(sim, max = 900f) { if (it.type == MineEvent.OPEN) { assertTrue(sim.opened); assertEquals(0f, sim.openT, 0.05f) } else if (it.type == MineEvent.CLEAR) assertTrue(sim.openT < 0f) }; assertTrue(sim.openT > 0.2f)
+    }
 }

@@ -16,6 +16,9 @@ internal class Block(val spot: Spot, val x: Float, val z: Float, val look: Int, 
     /** Éclat du dernier coup, et tremblement. */
     var flash = 0f; var shake = 0f; var fuse = -1f
     val crack get() = (1f - hp / full).coerceIn(0f, 1f)
+    /** Ce qu'on voit de ses fentes : déjà un peu fendu au départ, c'est ce qui dit « ça se casse » (la roche des murs, elle, est lisse). */
+    val seam get() = SEAM + (1f - SEAM) * crack
+    companion object { const val SEAM = 0.20f }
 }
 /** Un morceau tombé d'un bloc : il saute, se pose, puis file dans le wagonnet. */
 internal class Piece {
@@ -24,7 +27,7 @@ internal class Piece {
 }
 /** Ce qui vient d'être découvert et se montre un instant : coffre, fossile ou os. */
 internal class Find(val hide: Int, val what: Int, val x: Float, val z: Float) { var t = 0f; var given = 0 }
-internal class MineEvent(val type: Int, val a: Int, val x: Float, val z: Float) { companion object { const val HIT = 0; const val BREAK = 1; const val STREAK = 2; const val LOAD = 3; const val LEAVE = 4; const val TIP = 5; const val FOUND = 6; const val CHEST = 7; const val CLEAR = 8; const val OPEN = 9; const val DONE = 10; const val DROP = 11; const val BACK = 12; const val JEWEL = 13 } }
+internal class MineEvent(val type: Int, val a: Int, val x: Float, val z: Float) { companion object { const val HIT = 0; const val BREAK = 1; const val STREAK = 2; const val LOAD = 3; const val LEAVE = 4; const val TIP = 5; const val FOUND = 6; const val CHEST = 7; const val CLEAR = 8; const val OPEN = 9; const val DONE = 10; const val DROP = 11; const val BACK = 12; const val JEWEL = 13; /** L'outil bute sur ce qui ne se casse pas : la roche des murs (0) ou la porte fermée (1). */ const val KNOCK = 14 } }
 
 // ===========================================================================
 // « Mine de rien » — le jeu, sans dessin ni Android : le mineur va vers le doigt et casse ce qu'il touche ; les morceaux partent dans
@@ -63,7 +66,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
     var tx = x; var tz = z; var going = false; var idle = 0f
     val body = BODY[tool]; private val front = FRONT[tool]; private val rig = tool == 4
     /** Le doigt montre un point du sol ; le mineur y va même une fois le doigt levé. */
-    fun goTo(ax: Float, az: Float) { tx = ax; tz = az; going = true; idle = 0f }
+    fun goTo(ax: Float, az: Float) { if (abs(ax - tx) + abs(az - tz) > 0.9f) knocks = 0; tx = ax; tz = az; going = true; idle = 0f }
     fun halt() { going = false }
 
     // ---- suite de casses, points
@@ -82,6 +85,8 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
 
     // ---- la sortie
     var clear = false; private set; var clearT = 0f; private set; var opened = false; private set; var done = false; private set
+    /** Secondes depuis que la porte s'est ouverte ; négatif tant qu'elle est fermée. */
+    var openT = -1f; private set
     val exitX = plan.x(plan.exitI); val exitZ = plan.z(plan.exitJ)
 
     private val news = ArrayDeque<MineEvent>()
@@ -98,7 +103,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         if (hold > 0f && working <= 0f) { hold -= dt; if (hold <= 0f) { streak = 0; hold = 0f } }
         move(dt); drops(dt); haul(dt); shown(dt)
         if (left == 0 && !clear) { clear = true; clearT = 0f; score += 200 * (plan.depth + 1); tell(MineEvent.CLEAR) }
-        if (clear) { clearT += dt; if (clearT > 0.9f && !opened) { opened = true; tell(MineEvent.OPEN, 0, exitX, exitZ) }; if (opened && z < exitZ - 0.35f && abs(x - exitX) < 0.9f) finish() }
+        if (clear) { clearT += dt; if (opened) openT += dt; if (clearT > 0.9f && !opened) { opened = true; openT = 0f; tell(MineEvent.OPEN, 0, exitX, exitZ) }; if (opened && z < exitZ - 0.35f && abs(x - exitX) < 0.9f) finish() }
         hintT -= dt; if (hintT <= 0f) { hintT = 0.5f; hint = if (left in 1..4 || idle > 4f) closest() else null }
     }
     private fun finish() { done = true; for (p in pieces) if (p.state != Piece.NONE && p.state != Piece.POUR) score += 5; tell(MineEvent.DONE) }
@@ -132,10 +137,18 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         val f = first; val face = if (f != null) atan2(f.x - x, f.z - z) else atan2(dx, dz); if (want > 0f) { var e = face - yaw; while (e > 3.1416f) e -= 6.2832f; while (e < -3.1416f) e += 6.2832f; val old = yaw; val was = if (rig) space(cart) else 0f; yaw += e * (1f - exp(-dt * (if (rig) 9f else 13f))); if (rig && cartSeen > 0f && worse(was, space(cart))) { yaw = old; if (abs(e) > 0.15f) { held += dt; if (held > 0.35f) { held = 0f; hop() } } } else held = max(0f, held - dt) }
         // droit sur un bloc, il ne glisse pas à côté
         val k = if (f != null && fa > 0.72f) 0.30f else 1f; speed += (want * k - speed) * (1f - exp(-dt * 12f)); val ox = x; val oz = z; val was = if (rig) space(cart) else 0f; x += dx * speed * dt; z += dz * speed * dt
-        for (n in 0..3) solve(); if (rig && cartSeen > 0f && worse(was, space(cart))) { x = ox; z = oz }; val mx = x - ox; val mz = z - oz; walk += sqrt(mx * mx + mz * mz)
+        wallX = 0f; wallZ = 0f; for (n in 0..3) solve(); if (rig && cartSeen > 0f && worse(was, space(cart))) { x = ox; z = oz }; val mx = x - ox; val mz = z - oz; walk += sqrt(mx * mx + mz * mz); butt(dt, first, dx, dz, sqrt(mx * mx + mz * mz))
         if (going && first == null && !opened && sqrt(mx * mx + mz * mz) < SPEED[tool] * dt * 0.30f) { stuck += dt; if (stuck > 0.22f) { stuck = 0f; detour = 1.4f; val s = near(x, z); if (cartState == FOLLOW && (if (rig) !room(cart, 0.30f) else (cartX - x) * (cartX - x) + (cartZ - z) * (cartZ - z) < (body + 1.0f) * (body + 1.0f)) && ++jam >= 2) { jam = 0; hop() } } } else stuck = max(0f, stuck - dt * 2f)
     }
     private var stuck = 0f; private var detour = 0f
+    private var wallX = 0f; private var wallZ = 0f; private var wallDoor = false; private var knocks = 0; private var knockT = 0f; private var off = 0f
+    /** Le doigt vise la roche lisse ou la porte fermée, et le mineur y est : l'outil bute net, il recule d'un rien. Trois fois, puis il attend. */
+    private fun butt(dt: Float, first: Block?, dx: Float, dz: Float, moved: Float) {
+        knockT -= dt; val l = sqrt(wallX * wallX + wallZ * wallZ); val on = l > 1e-4f && first == null && going && !passable(plan.col(tx), plan.row(tz)) && moved < SPEED[tool] * dt * 0.45f && (dx * wallX + dz * wallZ) / l < -0.55f
+        if (!on) { off += dt; if (off > 0.5f) knocks = 0; return }
+        off = 0f; if (knockT > 0f || knocks >= 3) return
+        knocks++; knockT = 0.62f; val nx = wallX / l; val nz = wallZ / l; val ox = x; val oz = z; val was = space(cart); x += nx * 0.07f; z += nz * 0.07f; if (cartSeen > 0f && worse(was, space(cart))) { x = ox; z = oz }; speed = 0f; tell(MineEvent.KNOCK, if (wallDoor) 1 else 0, x - nx * body, z - nz * body)
+    }
     /** Le wagonnet coincé par le mineur : il s'efface en douceur et reparaît de l'autre côté. */
     private var held = 0f; private var shut = 0f; private var jam = 0; private var hopT = 0f; private var moved = false
     /** Combien on voit le wagonnet et ce qu'il porte (1 : tout à fait). */
@@ -165,7 +178,7 @@ internal class MineSim(val plan: MinePlan, val tool: Int, seed: Int = 1) {
         for (j in j0 - 2..j0 + 2) for (i in i0 - 2..i0 + 2) { if (i !in 0 until plan.w || j !in 0 until plan.h) continue; for (b in cell[j * plan.w + i]) if (b.alive && b.level == 0) { val bx = b.x - x; val bz = b.z - z; val l = sqrt(bx * bx + bz * bz).coerceAtLeast(1e-3f); push(b.x, b.z, body + 0.60f * b.size + front * (((bx * sin(yaw) + bz * cos(yaw)) / l - 0.45f) / 0.4f).coerceIn(0f, 1f)) } }
         // les murs : la case ne se traverse pas, ses coins sont ronds
         for (j in j0 - 1..j0 + 1) for (i in i0 - 1..i0 + 1) {
-            if (passable(i, j)) continue; val h = MinePlan.C * 0.5f - 0.10f; val cx = plan.x(i); val cz = plan.z(j); val qx = x.coerceIn(cx - h, cx + h); val qz = z.coerceIn(cz - h, cz + h); val dx = x - qx; val dz = z - qz; val d = sqrt(dx * dx + dz * dz); val r = body * 0.92f
+            if (passable(i, j)) continue; val h = MinePlan.C * 0.5f - 0.10f; val cx = plan.x(i); val cz = plan.z(j); val qx = x.coerceIn(cx - h, cx + h); val qz = z.coerceIn(cz - h, cz + h); val dx = x - qx; val dz = z - qz; val d = sqrt(dx * dx + dz * dz); val r = body * 0.92f; if (d < r) { wallX += dx; wallZ += dz; wallDoor = i == plan.exitI && j == plan.exitJ }
             if (d < 1e-4f) { if (abs(x - cx) > abs(z - cz)) x = cx + (h + r) * (if (x > cx) 1f else -1f) else z = cz + (h + r) * (if (z > cz) 1f else -1f) } else if (d < r) { x += dx / d * (r - d); z += dz / d * (r - d) }
         }
     }

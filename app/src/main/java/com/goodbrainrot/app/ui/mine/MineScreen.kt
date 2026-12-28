@@ -143,6 +143,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             }
             BackButton(onBack = { if (phase == MinePhase.MENU) onBack() else if (phase == MinePhase.PLAY && !failed) pause.show() else menu() })
         }
+        if (phase == MinePhase.PLAY && hud.door && !hud.hand) MineDoorSign { Offset(stage.doorX, stage.doorY) }
         if (phase == MinePhase.PLAY && hud.hand) MineHand({ Offset(stage.manX, stage.manY) }) { Offset(stage.goalX, stage.goalY) }
         GamePauseMenu(pause, Color(0xFF6A4630), onRestart = { stage.release(); close(); play(run.from) }, onQuit = { quit() })
     }
@@ -161,6 +162,7 @@ private suspend fun follow(context: android.content.Context, stage: MineStage, h
             val e = stage.news.poll() ?: break
             when (e.type) {
                 MineEvent.HIT -> MineSounds.crack()
+                MineEvent.KNOCK -> { MineSounds.knock(e.a == 1); tap(now) }
                 MineEvent.BREAK -> { MineSounds.burst(now, Rock.entries[e.a], streak++, sim?.times ?: 1); tap(now) }
                 MineEvent.STREAK -> { MineSounds.streak(e.a); Haptics.success(context); hud.bang++ }
                 MineEvent.LOAD -> MineSounds.load(now, e.a)
@@ -190,6 +192,7 @@ private suspend fun follow(context: android.content.Context, stage: MineStage, h
             val m = sim.times; if (hud.times != m) hud.times = m; if (sim.streak == 0) streak = 0
             val hand = !sim.done && stage.t > 1.0f && now - hud.touched > (if (sim.broken == 0 && run.done == 0) 1500 else 6500) && sim.working <= 0f; if (hand != hud.hand) hud.hand = hand
         } else { if (hud.hand) hud.hand = false; if (hud.times != 1) hud.times = 1; hud.touched = now }
+        val door = sim != null && stage.doorOpen; if (door != hud.door) hud.door = door
         val total = run.score(sim ?: stage.scene?.sim); if (total != hud.score) hud.score = total
     }
 }

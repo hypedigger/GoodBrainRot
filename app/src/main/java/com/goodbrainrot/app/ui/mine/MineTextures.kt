@@ -13,6 +13,8 @@ import kotlin.math.sqrt
 /** Matières de la mine : numéro porté par chaque sommet (voir [mt]), le shader en tire la trame et la façon de prendre la lumière. */
 internal object Mat {
     const val ROCK = 0; const val DIRT = 1; const val WOOD = 2; const val WOOD_Y = 3; const val WOOD_Z = 4; const val CLOTH = 5; const val LEATHER = 6; const val SKIN = 7; const val METAL = 8; const val BONE = 9; const val CRYSTAL = 10; const val PAINT = 11; const val LAMP = 12; const val GEM = 13; const val IRON = 14
+    /** La roche mère : les murs, que rien ne casse. Lisse, sombre et froide, à l'opposé des blocs. */
+    const val BED = 15
 }
 
 // ===========================================================================

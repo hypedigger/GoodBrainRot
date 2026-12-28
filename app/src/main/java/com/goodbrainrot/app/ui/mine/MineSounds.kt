@@ -38,7 +38,10 @@ internal object MineSounds {
     private var lastLoad = 0L; private var lastBreak = 0L; private var loads = 0; private val last = HashMap<String, Int>(); private var wagon = 0
     private val tool = ToolLoop({ t, v -> Sfx.playEx("${PREFIX}tool_$t", v, 1f, 3, loop = true) }, { id, v, r -> Sfx.setStreamVolume(id, v); Sfx.setStreamRate(id, r) }, { Sfx.stopStream(it) })
 
-    fun load() = Sfx.prefer(PREFIX, "rl_wood", "rl_glass", "rl_metal", "rl_pearl", "vv_yahoo")
+    /** La porte s'ouvre : le son en service. Trois propositions attendent d'être écoutées (scripts/make_mine_door_sounds.py) : il suffit de changer ce nom. */
+    private const val OPEN = "open"
+
+    fun load() { Sfx.prefer(PREFIX, "rl_wood", "rl_glass", "rl_metal", "rl_pearl", "vv_yahoo"); Sfx.ready("cu_stone_1", "cu_stone_2", "cu_stone_3", "cu_stone_4") }
     private fun rate(half: Int) = 2f.pow(half / 12f)
     private fun near() = 0.96f + 0.08f * Random.nextFloat()
     private fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1) = Sfx.playEx(PREFIX + key, volume, rate, priority)
@@ -54,6 +57,8 @@ internal object MineSounds {
     fun hush() { tool.hush(); Sfx.stopStream(wagon); wagon = 0 }
 
     fun crack() { some("soft", 3, 0.20f, 1.45f + 0.20f * Random.nextFloat(), 0) }
+    /** L'outil bute sur ce qui ne se casse pas : un choc sourd et bref, sans éclats ; sur la porte, le bois creux répond. */
+    fun knock(door: Boolean) { if (door) some("cart", 3, 0.62f, 0.62f * near()) else if (Sfx.playEx("cu_stone_${take("dull", 4)}", 0.50f, 0.62f * near(), 1) == 0) some("cart", 3, 0.40f, 0.5f) }
     fun drop() { some("soft", 3, 0.42f, 0.74f * near()) }
     fun burst(now: Long, rock: Rock, streak: Int, times: Int) {
         val quick = now - lastBreak < 90; lastBreak = now; val up = RISE[streak % RISE.size]; val k = if (quick) 0.55f else 1f
@@ -84,5 +89,5 @@ internal object MineSounds {
     fun whole() { if (play("whole", 0.72f, 1f, 3) == 0) SoundEngine.playFanfare() }
     /** Tout est cassé : le cri de joie de Vroum, ramené au niveau de la mine. */
     fun clear() { if (!Sfx.play("vv_yahoo", 0.60f)) SoundEngine.playMagic() }
-    fun opens() { if (play("open", 0.92f, 1f, 3) == 0) SoundEngine.playExplosion(true) }
+    fun opens() { if (play(OPEN, 0.92f, 1f, 3) == 0) SoundEngine.playExplosion(true) }
 }

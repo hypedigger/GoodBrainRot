@@ -35,6 +35,7 @@ private const val SCARF = 0xE0A02E
 private const val TROUSERS = 0x6E4632
 private const val BOOTS = 0x4A3226
 private const val WARM = 0xFFC46C
+private const val DOORW = 0x6A4A34
 
 // ------------------------------------------------------------------ bruit
 private fun h3(x: Int, y: Int, z: Int, s: Int): Float { var h = x * 374761393 + y * 668265263 + z * 1440662683 + s * 974711; h = (h xor (h ushr 13)) * 1274126177; return ((h xor (h ushr 16)) and 0xFFFF) / 65535f }
@@ -127,10 +128,10 @@ private fun Clay.wood(hex: Int = WOODY, k: Float = 1f, axis: Int = 0): Clay = c(
 private fun Clay.iron(k: Float = 1f): Clay = c(IRONC, k).mt(Mat.IRON, 0.45f)
 private fun Clay.stud(x: Float, y: Float, z: Float, r: Float) { iron(1.25f); ball(x, y, z, r, r, r, lat = 5, lon = 8) }
 /** Une lanterne qui pend à son anneau (l'origine). */
-private fun Clay.lantern() {
+private fun Clay.lantern(on: Boolean = true) {
     iron(); ring3(0f, -0.05f, 0f, 0.05f, 0.011f); rod(0f, -0.09f, 0f, 0f, -0.15f, 0f, 0.014f, seg = 6)
     pot(0f, -0.14f, 0.05f, -0.15f, 0.075f, -0.18f, 0.165f, -0.235f, 0.172f, -0.255f, 0.150f, -0.262f, 0f, -0.262f, seg = 14)
-    c(WARM).mt(Mat.LAMP).lit(1f); pot(0f, -0.262f, 0.110f, -0.262f, 0.122f, -0.34f, 0.112f, -0.50f, 0f, -0.50f, seg = 14)
+    if (on) c(WARM).mt(Mat.LAMP).lit(1f) else c(0x2A3038).mt(Mat.PAINT, 0.35f); pot(0f, -0.262f, 0.110f, -0.262f, 0.122f, -0.34f, 0.112f, -0.50f, 0f, -0.50f, seg = 14)
     iron(0.9f); pot(0f, -0.60f, 0.10f, -0.60f, 0.155f, -0.575f, 0.16f, -0.545f, 0.13f, -0.50f, 0f, -0.50f, seg = 14)
     for (i in 0..3) { val a = i * PI_F / 2f + 0.4f; rod(cos(a) * 0.130f, -0.255f, sin(a) * 0.130f, cos(a) * 0.126f, -0.52f, sin(a) * 0.126f, 0.012f, seg = 5) }; for (y in floatArrayOf(-0.38f)) ring(0f, y, 0f, 0.128f, 0.009f, n = 16, m0 = 5)
 }
@@ -152,7 +153,7 @@ private fun Clay.slab(seed: Int) { ct(0.78f).mt(Mat.ROCK, 0.08f); push(); size(1
 private fun Clay.bone(k: Float = 1f): Clay = c(0xDCC594, k).mt(Mat.BONE, 0.22f)
 
 internal object MineKinds : KindBook {
-    const val ROCKS = 5; const val CHUNKS = 3; const val GEMS = 3; const val TOOLS = 5; const val FOSSILS = 5
+    const val ROCKS = 5; const val CHUNKS = 3; const val GEMS = 3; const val TOOLS = 5; const val FOSSILS = 5; const val BEDS = 4; const val SILLS = 3
     private fun k(id: String, make: Clay.() -> Unit) = BallKind(id, "", deco = true, make = make)
 
     private val STONES = List(ROCKS) { i -> k("rock$i") { rock(11 + i * 7, 0.66f + 0.02f * (i % 3), 0.60f + 0.03f * (i % 2), 0.65f, 7 + i % 3) } } +
@@ -169,6 +170,25 @@ internal object MineKinds : KindBook {
             c(0x8A8078).mt(Mat.ROCK, 0.10f); boulder(Boulder(281 + i, 0.52f, 0.20f, 0.44f, 8, 14f, 1f), 9, 0.9f)
             for (j in 0..5) { val a = j * 1.05f + i; at(cos(a) * 0.52f, 0f, sin(a) * 0.46f) { c(0x80756C).mt(Mat.ROCK, 0.1f); boulder(Boulder(290 + j + i * 9, 0.11f + 0.03f * (j % 3), 0.09f, 0.10f, 5, 12f, 1f), 5, 0.9f) } }
             val r = Random(i * 5 + 1); shard(0f, 0.22f, 0f, 0f, 0f, 1.02f, 0.17f, 3 + i, 0.6f); for (j in 0..5 + i) { val a = j * TWO_PI / (6 + i) + 0.4f; val t = 16f + 22f * r.nextFloat(); shard(cos(a) * 0.17f, 0.22f, sin(a) * 0.15f, sin(a) * t, -cos(a) * t, 0.40f + 0.36f * r.nextFloat(), 0.08f + 0.045f * r.nextFloat(), 20 + j + i * 11, 0.55f) } } }
+
+    // ------------------------------------------------------------------ ce qui ne se casse pas : la roche mère, tout en rondeurs, et la porte
+    private val SOLID = List(BEDS) { i -> k("bed$i") { ct().mt(Mat.BED, 0.06f); boulder(Boulder(501 + i * 9, 0.94f, 1.18f, 0.92f, 4, 6.5f, 0.30f), 12, 0.97f, 0.96f, 0.02f) } } +
+        List(SILLS) { i -> k("sill$i") { ct().mt(Mat.BED, 0.06f); boulder(Boulder(541 + i * 9, 0.98f, 0.44f, 0.86f, 3, 5f, 0.28f), 11, 0.60f, 0.96f, 0.02f) } } +
+        List(2) { i -> k("leaf$i") { leaf(if (i == 0) 1f else -1f) } } + listOf(k("padlock") { padlock() }, k("lampout") { lantern(false) })
+    /** Un battant : ses planches debout, deux traverses, une écharpe, des pentures de fer. Les gonds sont à l'origine, il part vers [s]. */
+    private fun Clay.leaf(s: Float) {
+        for (j in 0..3) { wood(DOORW, 0.84f + 0.10f * ((j * 2 + 1) % 3), 1); box(s * (0.086f + 0.168f * j), 1.20f, 0f, 0.082f, 1.165f, 0.035f, 0.012f) }
+        for (y in floatArrayOf(0.42f, 1.96f)) { wood(DOORW, 1.12f); box(s * 0.338f, y, 0.050f, 0.325f, 0.095f, 0.028f, 0.012f) }
+        wood(DOORW, 1.04f, 1); at(s * 0.338f, 1.19f, 0.046f, rz = s * 24f) { box(0f, 0f, 0f, 0.075f, 0.74f, 0.022f, 0.010f) }
+        iron(); for (y in floatArrayOf(0.42f, 1.96f)) { box(s * 0.27f, y, 0.084f, 0.265f, 0.035f, 0.010f, 0.006f); for (j in 0..2) stud(s * (0.08f + 0.18f * j), y, 0.094f, 0.018f); log(0f, y - 0.10f, 0.02f, 0.034f, 0.20f, seg = 10) }
+        box(s * 0.600f, MineDoor.LOCK + 0.18f, 0.050f, 0.072f, 0.050f, 0.016f, 0.010f)
+    }
+    /** Le cadenas, gros comme une tête de mineur : fermé, cela se voit de loin. */
+    private fun Clay.padlock() {
+        c(0x8E8880).mt(Mat.METAL, 0.5f); for (x in intArrayOf(-1, 1)) rod(x * 0.095f, 0.10f, 0f, x * 0.095f, 0.21f, 0f, 0.028f, seg = 9); arc(0f, 0.205f, 0f, 0.095f, 0f, 180f, 0.028f, 12, 9)
+        c(BRASS).mt(Mat.METAL, 0.5f); box(0f, -0.02f, 0f, 0.175f, 0.150f, 0.070f, 0.045f); c(BRASS, 0.72f).mt(Mat.METAL, 0.4f); for (y in floatArrayOf(-0.135f, 0.095f)) box(0f, y, 0f, 0.180f, 0.018f, 0.076f, 0.010f)
+        c(0x15100C).mt(Mat.PAINT, 0f); ball(0f, 0.018f, 0.070f, 0.044f, 0.044f, 0.012f); box(0f, -0.050f, 0.070f, 0.017f, 0.055f, 0.008f, 0.003f)
+    }
 
     // ------------------------------------------------------------------ décor
     private val SCENERY = listOf(
@@ -311,7 +331,7 @@ internal object MineKinds : KindBook {
     /** Le tambour à dents, autour de x. */
     private fun Clay.drum() { at(0f, 0f, 0f, rz = -90f) { c(0x7C746A).mt(Mat.IRON, 0.6f); pot(0f, -0.34f, 0.15f, -0.34f, 0.175f, -0.31f, 0.175f, 0.31f, 0.15f, 0.34f, 0f, 0.34f, seg = 20); c(0xC98A2C).mt(Mat.PAINT, 0.3f); for (y in floatArrayOf(-0.2f, 0f, 0.2f)) pot(0.174f, y - 0.03f, 0.185f, y - 0.02f, 0.185f, y + 0.02f, 0.174f, y + 0.03f, seg = 20); for (j in 0..5) for (i in 0..5) at(0f, -0.27f + 0.108f * j, 0f, ry = i * 60f + j * 22f) { at(0f, 0f, 0.170f, rx = 68f) { c(0xC4BCB0).mt(Mat.IRON, 0.8f); pot(0.036f, 0f, 0.028f, 0.05f, 0f, 0.105f, seg = 7) } } } }
 
-    override val ALL: List<BallKind> = (STONES + SCENERY + HAUL + FOSSIL + HERO + GEAR + MineBones.KINDS).also { l -> l.forEachIndexed { i, k -> k.index = i } }
+    override val ALL: List<BallKind> = (STONES + SOLID + SCENERY + HAUL + FOSSIL + HERO + GEAR + MineBones.KINDS).also { l -> l.forEachIndexed { i, k -> k.index = i } }
     private val byId = ALL.associateBy { it.id }
     override operator fun get(id: String): BallKind = byId.getValue(id)
     fun ix(id: String) = byId.getValue(id).index

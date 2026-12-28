@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -50,6 +52,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -94,7 +98,9 @@ import kotlin.math.sin
 /** Ce que l'écran montre pendant la partie. */
 internal class MineHud {
     var score by mutableIntStateOf(0); var times by mutableIntStateOf(1); var hand by mutableStateOf(false); var bang by mutableIntStateOf(0); var touched = 0L
-    fun reset() { score = 0; times = 1; hand = false }
+    /** La porte est ouverte : un repère la montre si elle est hors de l'image. */
+    var door by mutableStateOf(false)
+    fun reset() { score = 0; times = 1; hand = false; door = false }
 }
 private fun rgb(c: Int) = Color(0xFF000000.toInt() or c)
 
@@ -165,6 +171,27 @@ internal fun MineHand(from: () -> Offset, to: () -> Offset) {
         val p0 = from(); val p1 = to().let { Offset(it.x.coerceIn(u * 0.08f, size.width - u * 0.08f), it.y.coerceIn(u * 0.30f, size.height - u * 0.16f)) }; val p = Offset(p0.x + (p1.x - p0.x) * e, p0.y + (p1.y - p0.y) * e)
         drawLine(Color.White.copy(alpha = 0.45f * a), p0, p, u * 0.024f, StrokeCap.Round); drawCircle(Color.White.copy(alpha = 0.35f * a), u * (0.055f + 0.012f * sin(t.floatValue * 9f)), p); finger(p, u * 0.15f, a)
     }
+}
+
+/** Au bord de l'écran, vers la porte ouverte qu'on ne voit pas : une lueur de lanterne et un chevron qui pousse doucement dans sa direction. */
+@Composable
+internal fun MineDoorSign(door: () -> Offset) {
+    val t = remember { mutableFloatStateOf(0f) }; val shown = remember { floatArrayOf(0f, 0f) }; val o = remember { FloatArray(3) }; val safe = WindowInsets.safeDrawing; val density = LocalDensity.current; val dir = LocalLayoutDirection.current
+    LaunchedEffect(Unit) { val t0 = withFrameNanos { it }; while (true) withFrameNanos { t.floatValue = (it - t0) / 1e9f } }
+    Canvas(Modifier.fillMaxSize()) {
+        val now = t.floatValue; val u = (size.minDimension / 384.dp.toPx()).coerceIn(0.86f, 1.6f) * 1.dp.toPx(); val r = 23f * u; val m = r + 12f * u; val d = door()
+        // (sous le score, à l'écart des barres du téléphone)
+        val out = MineDoor.edge(d.x, d.y, size.width, size.height, safe.getLeft(density, dir) + m, safe.getTop(density) + m + 52f * u, size.width - safe.getRight(density, dir) - m, size.height - safe.getBottom(density) - m, o)
+        val dt = (now - shown[1]).coerceIn(0f, 0.1f); shown[1] = now; shown[0] = (shown[0] + (if (out && now > 0.5f) dt else -dt) / 0.25f).coerceIn(0f, 1f); val a = shown[0]; if (a <= 0f) return@Canvas
+        drawSign(Offset(o[0], o[1]), o[2], r, a, now)   // (sorti du bord, il s'efface là où il était)
+    }
+}
+private fun DrawScope.drawSign(at: Offset, angle: Float, r: Float, a: Float, t: Float) {
+    val push = 0.5f + 0.5f * sin(t * 4.2f); val dx = kotlin.math.cos(angle); val dy = sin(angle); val c = Offset(at.x + dx * r * 0.14f * push, at.y + dy * r * 0.14f * push)
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB04A).copy(alpha = (0.42f + 0.16f * push) * a), Color.Transparent), c, r * 2.1f), r * 2.1f, c)
+    drawCircle(Color(0xFF2A1B10).copy(alpha = 0.78f * a), r, c); drawCircle(Color(0xFFFFC878).copy(alpha = 0.85f * a), r, c, style = Stroke(r * 0.075f))
+    val nx = -dy; val k = r * 0.40f; val f = Offset(c.x + dx * k * 0.95f, c.y + dy * k * 0.95f); val p = Path().apply { moveTo(c.x - dx * k * 0.35f + nx * k, c.y - dy * k * 0.35f + dx * k); lineTo(f.x, f.y); lineTo(c.x - dx * k * 0.35f - nx * k, c.y - dy * k * 0.35f - dx * k) }
+    drawPath(p, Color(0xFFFFE2AE).copy(alpha = a), style = Stroke(r * 0.23f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 // ------------------------------------------------------------------ la fin

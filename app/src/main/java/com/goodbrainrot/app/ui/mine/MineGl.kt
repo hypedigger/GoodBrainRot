@@ -61,7 +61,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
             // les matières définitives remplacent les premières, une par image
             val n = MineTextures.layers; if (n != null && n !== texOf && swap.isEmpty()) { for (k in n.indices) swap += { layer(n, k) }; swap += { mips(); texOf = n } }; return false
         }
-        val l = MineTextures.layers; if (!asked && l != null && MineKinds.ready) { asked = true; big = BooleanArray(MineKinds.ALL.size) { MineKinds.ALL[it].id.let { id -> id.startsWith("rock") || id.startsWith("hard") || id.startsWith("vein") || id.startsWith("ore") } }; loader.add { array(l) }; for (k in 1 until l.size) loader.add { layer(l, k) }; loader.add { mips(); texOf = l }; upload(MineKinds.ALL) }
+        val l = MineTextures.layers; if (!asked && l != null && MineKinds.ready) { asked = true; big = BooleanArray(MineKinds.ALL.size) { MineKinds.ALL[it].id.let { id -> id.startsWith("bed") || id.startsWith("sill") || id.startsWith("rock") || id.startsWith("hard") || id.startsWith("vein") || id.startsWith("ore") } }; loader.add { array(l) }; for (k in 1 until l.size) loader.add { layer(l, k) }; loader.add { mips(); texOf = l }; upload(MineKinds.ALL) }
         return true
     }
     private fun array(l: Array<ByteBuffer>) {
@@ -87,6 +87,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         GLES30.glUniform4fv(p["uLampP"], nLamps, lampP, 0); GLES30.glUniform3fv(p["uLampC"], nLamps, lampC, 0)
         val m = stage.miner; val on = s.sim != null; p.f4("uHeadP", m.lamp[0], m.lamp[1], m.lamp[2], if (on) 9.5f else 0f); p.f4("uHeadD", m.beam[0], m.beam[1], m.beam[2], 0.80f); p.f3("uHeadC", 1.0f, 0.86f, 0.60f); p.m4("uHSh", hsh)
         hex(stage.pulseColor, c0); p.f4("uPulse", stage.pulse[0], stage.pulse[1], stage.pulse[2], stage.pulse[3]); p.f3("uPulseC", c0); p.f3("uVein", cVein); val v = s.look.vein; p.f3("uVeinS", ((v shr 16) and 255) / 255f, ((v shr 8) and 255) / 255f, (v and 255) / 255f); p.f3("uGold", 1.0f, 0.62f, 0.16f); p.f1("uTime", stage.clock)
+        val o = s.sim?.openT ?: -1f; p.f4("uWave", s.sim?.exitX ?: 0f, s.sim?.exitZ ?: 0f, MineDoor.waveAt(o), MineDoor.wave(o))
     }
     override fun frame(dt: Float) {
         stage.w = viewW.toFloat(); stage.h = viewH.toFloat(); stage.step(dt); val s = stage.scene; if (s == null) { black(); return }
@@ -96,7 +97,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         val e = stage.eye; val k = stage.look; Matrix.perspectiveM(proj, 0, stage.fov, viewW.toFloat() / viewH, stage.focus * 0.25f, stage.focus * 2.4f + 8f); Matrix.setLookAtM(view, 0, e[0], e[1], e[2], k[0], k[1], k[2], 0f, 1f, 0f); Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
         for (i in 0..2) for (j in 0..3) { planes[i * 8 + j] = vp[j * 4 + 3] + vp[j * 4 + i]; planes[i * 8 + 4 + j] = vp[j * 4 + 3] - vp[j * 4 + i] }
         for (i in 0..5) { val n = 1f / sqrt(planes[i * 4] * planes[i * 4] + planes[i * 4 + 1] * planes[i * 4 + 1] + planes[i * 4 + 2] * planes[i * 4 + 2]); for (j in 0..3) planes[i * 4 + j] *= n }
-        s.sim?.let { m -> screen(m.x, 0.6f, m.z); stage.manX = ox; stage.manY = oy; val b = m.hint ?: m.closest(); if (b != null) { screen(b.x, 0.7f, b.z); stage.goalX = ox; stage.goalY = oy } else { screen(m.exitX, 0.4f, m.exitZ); stage.goalX = ox; stage.goalY = oy } }
+        s.sim?.let { m -> screen(m.x, 0.6f, m.z); stage.manX = ox; stage.manY = oy; val b = m.hint ?: m.closest(); if (b != null) { screen(b.x, 0.7f, b.z); stage.goalX = ox; stage.goalY = oy } else { screen(m.exitX, 0.4f, m.exitZ); stage.goalX = ox; stage.goalY = oy }; screen(m.exitX, 1.1f, m.exitZ + 0.6f); stage.doorX = ox; stage.doorY = oy; stage.doorOpen = m.opened && !m.done }
         // ---- ombres : un carré autour de ce qu'on voit, calé sur ses points
         val span = stage.span * 1.12f; val rn = 1f / sqrt(key[2] * key[2] + key[0] * key[0]); rx[0] = key[2] * rn; rx[2] = -key[0] * rn; val ux = key[1] * rx[2]; val uy = key[2] * rx[0] - key[0] * rx[2]; val uz = -key[1] * rx[0]; val texel = 2f * span / shSize; val fx = k[0]; val fz = k[2] - 0.8f
         val ca = floor((fx * rx[0] + fz * rx[2]) / texel) * texel; val cb = floor((fx * ux + fz * uz) / texel) * texel; val cd = fx * key[0] + fz * key[2]; val zr = span * 1.4f + 9f
@@ -118,7 +119,9 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glColorMask(true, true, true, false); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glDepthMask(false)
         for (i in 1..7) GLES30.glDisableVertexAttribArray(i); GLES30.glEnableVertexAttribArray(0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
         val d = 1f - stage.fade
-        if (s.sim != null) { val p = pBeam; p.use(); p.m4("uVP", vp); p.f3("uEye", e); p.f4("uA", m.lamp[0], m.lamp[1], m.lamp[2], 0.07f); p.f4("uB", m.lamp[0] + m.beam[0] * 3.6f, m.lamp[1] + m.beam[1] * 3.6f, m.lamp[2] + m.beam[2] * 3.6f, 1.45f); p.f4("uCol", 1f, 0.84f, 0.55f, 0.36f * d); p.i1("uTex", 1); p.f1("uTime", stage.clock); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4) }
+        s.sim?.let { q -> beam(m.lamp[0], m.lamp[1], m.lamp[2], 0.07f, m.lamp[0] + m.beam[0] * 3.6f, m.lamp[1] + m.beam[1] * 3.6f, m.lamp[2] + m.beam[2] * 3.6f, 1.45f, 0.36f * d)
+            // la lumière du tunnel, dans la poussière, dès que la porte est ouverte
+            val k = MineDoor.light(q.openT); if (k > 0f) beam(q.exitX, 1.50f, q.exitZ - 0.5f, 0.50f, q.exitX, 0.25f, q.exitZ + 3.9f, 1.55f, 0.34f * k * d) }
         for (i in 4..6) GLES30.glEnableVertexAttribArray(i); if (d > 0.4f) { pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx) }; GLES30.glDepthMask(true)
         if (nVeil > 0) { lights(pSee, s); veils(pSee) }
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND); for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
@@ -131,14 +134,20 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     private var ox = 0f; private var oy = 0f
     private fun screen(x: Float, y: Float, z: Float) { val w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15]; if (w <= 0f) return; ox = ((vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / w * 0.5f + 0.5f) * viewW; oy = (0.5f - (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / w * 0.5f) * viewH }
 
+    private fun beam(ax: Float, ay: Float, az: Float, wa: Float, bx: Float, by: Float, bz: Float, wb: Float, k: Float) { val p = pBeam; p.use(); p.m4("uVP", vp); p.f3("uEye", stage.eye); p.f4("uA", ax, ay, az, wa); p.f4("uB", bx, by, bz, wb); p.f4("uCol", 1f, 0.84f, 0.55f, k); p.i1("uTex", 1); p.f1("uTime", stage.clock); GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4) }
+
+    /** Ce qu'une lumière donne en ce moment : rien si son bloc a sauté ou si la porte est encore fermée. */
+    private var gateK = 0f
+    private fun power(g: Glow) = if (g.gate) gateK else if (g.of?.alive == false) 0f else 1f
     /** Les lumières les plus proches de ce qu'on regarde ; une lointaine s'éteint avant de céder sa place. */
     private val near8 = IntArray(MineShaders.LAMPS + 1); private val dist8 = FloatArray(MineShaders.LAMPS + 1)
     private fun lamps(s: MineScene) {
         val n = nLamps; dist8.fill(1e9f); near8.fill(-1); val fx = stage.look[0]; val fz = stage.look[2] - 0.6f
-        for (i in s.glows.indices) { val g = s.glows[i]; val d = sqrt((g.x - fx) * (g.x - fx) + (g.z - fz) * (g.z - fz)); var b = n; if (d >= dist8[b]) continue; while (b > 0 && dist8[b - 1] > d) { dist8[b] = dist8[b - 1]; near8[b] = near8[b - 1]; b-- }; dist8[b] = d; near8[b] = i }
+        gateK = MineDoor.light(s.sim?.openT ?: -1f)
+        for (i in s.glows.indices) { val g = s.glows[i]; if (power(g) <= 0f) continue; val d = sqrt((g.x - fx) * (g.x - fx) + (g.z - fz) * (g.z - fz)) * (if (g.gate) 0.4f else 1f); var b = n; if (d >= dist8[b]) continue; while (b > 0 && dist8[b - 1] > d) { dist8[b] = dist8[b - 1]; near8[b] = near8[b - 1]; b-- }; dist8[b] = d; near8[b] = i }
         val lim = dist8[n]
         for (k in 0 until n) { val i = near8[k]; if (i < 0) { for (j in 0..2) lampC[k * 3 + j] = 0f; lampP[k * 4 + 3] = 1f; lampP[k * 4 + 1] = -99f; continue }
-            val g = s.glows[i]; val w = if (lim > 1e8f) 1f else ((lim - dist8[k]) / (0.22f * lim)).coerceIn(0f, 1f); hex(g.color, c0, g.k * w * flick(g, i)); for (j in 0..2) lampC[k * 3 + j] = c0[j]; lampP[k * 4] = g.x; lampP[k * 4 + 1] = g.y; lampP[k * 4 + 2] = g.z; lampP[k * 4 + 3] = 1f / (g.r * g.r) }
+            val g = s.glows[i]; val w = if (lim > 1e8f) 1f else ((lim - dist8[k]) / (0.22f * lim)).coerceIn(0f, 1f); hex(g.color, c0, g.k * w * flick(g, i) * power(g)); for (j in 0..2) lampC[k * 3 + j] = c0[j]; lampP[k * 4] = g.x; lampP[k * 4 + 1] = g.y; lampP[k * 4 + 2] = g.z; lampP[k * 4 + 3] = 1f / (g.r * g.r) }
     }
     private fun flick(g: Glow, i: Int) = 1f - g.flick * (0.5f + 0.5f * sin(stage.clock * 7.3f + i * 2.1f) * sin(stage.clock * 11.9f + i))
 
@@ -153,7 +162,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     private fun part(id: Int, j: Joint, tint: Int = WHITE, wob: Float = 0f) = add(id, j.x, j.y, j.z, j.s, j.q, tint, wob, 0f, 3f, always = true)
     private val K = MineKinds
     private val iRock = K.many("rock", MineKinds.ROCKS); private val iHard = K.many("hard", 2); private val iVein = K.many("vein", 2); private val iOre = K.ix("ore0"); private val iChunk = K.many("chunk", MineKinds.CHUNKS); private val iGem = K.many("gem", MineKinds.GEMS); private val iNugget = K.ix("nugget"); private val iTool = K.many("tool", MineKinds.TOOLS); private val iTip = K.many("tip", MineKinds.TOOLS); private val iFossil = K.many("fossil", MineKinds.FOSSILS)
-    private val iTorso = K.ix("torso"); private val iHead = K.ix("head"); private val iEyes = K.ix("eyes"); private val iUp = K.ix("uparm"); private val iLo = K.ix("loarm"); private val iLeg = K.ix("leg"); private val iBoot = K.ix("boot"); private val iWheel = K.ix("mwheel"); private val iBase = K.ix("wagbase"); private val iBox = K.ix("wagbox"); private val iWag = K.ix("wagwheel"); private val iChest = K.ix("chest"); private val iLid = K.ix("lid")
+    private val iTorso = K.ix("torso"); private val iHead = K.ix("head"); private val iEyes = K.ix("eyes"); private val iUp = K.ix("uparm"); private val iLo = K.ix("loarm"); private val iLeg = K.ix("leg"); private val iBoot = K.ix("boot"); private val iWheel = K.ix("mwheel"); private val iBase = K.ix("wagbase"); private val iBox = K.ix("wagbox"); private val iWag = K.ix("wagwheel"); private val iChest = K.ix("chest"); private val iLid = K.ix("lid"); private val iLeaf = K.many("leaf", 2); private val iPad = K.ix("padlock"); private val iLamp = K.ix("lantern"); private val iOut = K.ix("lampout"); private val lock = FloatArray(4)
     private val slot = FloatArray(3); private val rail = FloatArray(4)
     private fun yaw(a: Float): FloatArray { tq[0] = 0f; tq[1] = sin(a / 2f); tq[2] = 0f; tq[3] = cos(a / 2f); return tq }
     private fun tumble(a: Float, k: Float): FloatArray { val c = cos(a / 2f); val s = sin(a / 2f); val u = sin(k * 6f); val v = 0.45f; val w = cos(k * 6f); val l = s / sqrt(u * u + v * v + w * w); tq[0] = u * l; tq[1] = v * l; tq[2] = w * l; tq[3] = c; return tq }
@@ -202,7 +211,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         }
         val c = stage.clock; if (sim != null) gallery(s, sim, c, np) else hall(s, c)
         for (h in stage.chips) if (h.life > 0f) { val k = min(1f, h.life / h.full * 3f); add(if (h.kind == 1) iGem[2] else iChunk[(h.w * 10f).toInt().and(1)], h.x, h.y, h.z, h.s * k, tumble(h.a, h.w), h.tint, cast = false) }
-        for ((i, g) in s.glows.withIndex()) if (g.halo > 0f) { val f = nFx * INST; fxArr[f] = g.x; fxArr[f + 1] = g.y; fxArr[f + 2] = g.z; fxArr[f + 3] = g.halo; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, g.color, 0.30f * flick(g, i) * (1f - stage.fade)); nFx++; if (nFx > 40) break }
+        for ((i, g) in s.glows.withIndex()) if (g.halo > 0f && power(g) > 0f) { val f = nFx * INST; fxArr[f] = g.x; fxArr[f + 1] = g.y; fxArr[f + 2] = g.z; fxArr[f + 3] = g.halo; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, g.color, 0.30f * flick(g, i) * min(1.6f, power(g)) * (1f - stage.fade)); nFx++; if (nFx > 40) break }
         if (sim != null) { val m = stage.miner; val f = nFx * INST; fxArr[f] = m.lamp[0] + m.beam[0] * 0.05f; fxArr[f + 1] = m.lamp[1]; fxArr[f + 2] = m.lamp[2] + m.beam[2] * 0.05f; fxArr[f + 3] = 0.42f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 1f; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFE2A8, 0.55f * (1f - stage.fade)); nFx++ }
         nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 50); pack()
     }
@@ -210,12 +219,11 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
         for ((bi, b) in sim.blocks.withIndex()) {
             if (!b.alive) continue; val k = when (b.spot.rock) { Rock.STONE -> iRock[b.look % iRock.size]; Rock.HARD -> iHard[b.look % 2]; Rock.VEIN -> iVein[b.look % 2]; Rock.ORE -> iOre }
             val j = b.shake * b.shake * 0.014f; val x = b.x + j * sin(c * 91f + b.look); val z = b.z + j * sin(c * 83f + b.look * 2f); val shade = 0.86f + 0.24f * b.shade; val tint = tone(if (b.spot.rock == Rock.HARD) s.look.hard else s.look.rock, shade)
-            val role = if (b.spot.hide != Hide.NONE || b.spot.rock == Rock.ORE) 2f else if (b.spot.rock == Rock.VEIN) 1f else 0f; val fx = floor(b.crack * 60f) + min(0.95f, b.flash * 0.5f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
+            val role = if (b.spot.hide != Hide.NONE || b.spot.rock == Rock.ORE) 2f else if (b.spot.rock == Rock.VEIN) 1f else 0f; val fx = floor(b.seam * 60f) + min(0.95f, b.flash * 0.5f + (if (b === sim.hint) 0.10f + 0.10f * sin(c * 6f) else 0f))
             val op = clear(np + bi, b.x, b.y + 0.58f, b.z, 0.60f * b.size, 0.56f, b.level); if (op < 0.995f && ghost(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role.toInt(), op)) continue
             add(k, x, b.y, z, b.size, yaw(b.yaw), tint, 0f, fx, role)
         }
-        // le bouchon de la sortie
-        if (!sim.opened) { val sh2 = if (sim.clear) 0.03f * sin(c * 80f) else 0f; val t = tone(s.look.rock, 0.92f); add(iRock[1], sim.exitX - 0.05f + sh2, -0.05f, sim.exitZ + 0.28f, 1.02f, yaw(0.7f), t); add(iRock[3], sim.exitX + 0.08f - sh2, 0.98f, sim.exitZ + 0.20f, 0.98f, yaw(2.1f), t) }
+        door(s, sim, c)
         miner(sim)
         // le wagonnet, son chargement et ce qui vole vers lui
         val p = sim.plan; p.railAt(sim.cart, rail); val yw = kotlin.math.atan2(rail[2], rail[3]); val bob = 0.012f * sin(sim.cart * 9f) * min(1f, abs(sim.cartV)); val y0 = 0.166f; cartOp = sim.cartSeen; cart(iBase, rail[0], y0 - 0.03f + bob, rail[1], 1f, yaw(yw), WHITE)
@@ -233,6 +241,15 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
             val sz = q.size * (if (q.kind == Piece.STONE) 1.25f else 1.15f) * grow; if (q.state == Piece.IN) cart(kind, x, y, z, sz, tumble(q.ang, q.tint), tint) else add(kind, x, y, z, sz, tumble(q.ang, q.tint), tint)
         }
         for (f in sim.finds) find(s, sim, f, c)
+    }
+    /** La porte : ses battants et son cadenas, qui tremblent juste avant de céder ; ses deux lanternes, et celle du tunnel qui se balance. */
+    private fun door(s: MineScene, sim: MineSim, c: Float) {
+        val t = sim.openT; val x = sim.exitX; val z = sim.exitZ + MinePlan.C * 0.42f; val a = MineDoor.leaf(t) + (if (sim.clear && t < 0f) 0.035f * abs(sin(c * 34f)) else 0f)
+        for (i in 0..1) add(iLeaf[i], x + (if (i == 0) -0.685f else 0.685f), 0f, z, 1f, yaw(if (i == 0) a else -a), WHITE)
+        MineDoor.lock(t, lock); if (lock[3] > 0.02f) { val r = lock[2] + (if (sim.clear && t < 0f) 0.16f * sin(c * 38f) else 0f); mul(0f, 0f, sin(r * 0.12f), cos(r * 0.12f), sin(r / 2f), 0f, 0f, cos(r / 2f), tq); add(iPad, x, lock[0], z + 0.150f + lock[1], lock[3], tq, WHITE) }
+        val on = t > 0.12f; val lamp = if (on) iLamp else iOut
+        for (i in intArrayOf(-1, 1)) { val r = if (on) 0.10f * sin(c * 1.9f + i) + 0.55f * kotlin.math.exp(-t * 1.6f) * sin(t * 7f) else 0f; tq[0] = sin(r / 2f); tq[1] = 0f; tq[2] = 0f; tq[3] = cos(r / 2f); add(lamp, x + i * 0.80f, MineScene.LAMP_Y, z + MineScene.LAMP_Z + 0.10f, 1f, tq, WHITE) }
+        if (on) { val r = 0.16f * sin(c * 1.5f); tq[0] = 0f; tq[1] = 0f; tq[2] = sin(r / 2f); tq[3] = cos(r / 2f); add(iLamp, x, 2.42f, sim.exitZ - 0.55f, 1.05f, tq, WHITE) }
     }
     private fun tone(c: Int, k: Float): Int { val r = min(255, (((c shr 16) and 255) * k).toInt()); val g = min(255, (((c shr 8) and 255) * k).toInt()); val b = min(255, ((c and 255) * k).toInt()); return (r shl 16) or (g shl 8) or b }
     private fun ease(a: Float): Float { val k = a.coerceIn(0f, 1f); return k * k * (3f - 2f * k) }
@@ -278,7 +295,7 @@ internal class MineRenderer(private val stage: MineStage) : ToyRenderer("MineGl"
     }
     private fun own(k: Int) = k == iHead || k == iEyes || k == iTorso || k == iUp || k == iLo || k == iLeg || k == iBoot || k == iWheel || iTool.contains(k) || iTip.contains(k)
     private fun drawLand(s: MineScene) {
-        val g = land ?: return; val p = pLand; lights(p, s); val l = s.look; p.f3("uDirt0", hex(l.dirt0, c0)); p.f3("uDirt1", hex(l.dirt1, c0)); p.f3("uRock", hex(l.wall, c0, 0.8f)); p.f3("uRub", hex(l.rub, c0))
+        val g = land ?: return; val p = pLand; lights(p, s); val l = s.look; p.f3("uDirt0", hex(l.dirt0, c0)); p.f3("uDirt1", hex(l.dirt1, c0)); p.f3("uRock", hex(if (s.hall) l.wall else l.bed, c0, 0.8f)); p.f1("uBed", if (s.hall) 0f else 1f); p.f4("uDoor", s.sim?.exitX ?: 0f, s.sim?.exitZ ?: 0f, MineDoor.light(s.sim?.openT ?: -1f), 0f); p.f3("uRub", hex(l.rub, c0))
         for (i in 2..7) GLES30.glDisableVertexAttribArray(i); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 24, 0); GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 24, 12); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0)
     }
 }
