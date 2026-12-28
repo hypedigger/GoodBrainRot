@@ -1,5 +1,16 @@
 # Nouveautés — GoodBrainRot
 
+## 9.8 — 2026-12-28
+- **BrainRot zombie, partout :** changée en zombie sur l'accueil (sept petites tapes), BrainRot le reste dans tous les jeux où elle apparaît, et l'accueil prend une teinte de marais. Sept tapes la guérissent.
+- **Badaboum Pastèque :** plus de lettres, de chiffres ni de voix. À la place, des bonshommes en cubes qui roulent des yeux : une vache qui louche, un canard à lunettes de soleil, un monstre à un œil, une licorne, un extraterrestre… Et quatre nouvelles réactions en chaîne : les dominos géants, la spirale, l'éventail et le pont de ballons.
+- **Balai volant, trois niveaux :** le premier fait un tour complet sans jamais perdre, et on compte ses étoiles ; le deuxième est celui d'avant ; le troisième va plus vite.
+- **Dino aux trousses :** la course est plus rapide, et chaque geste répond. Un geste sur deux se perdait quand on les enchaînait.
+- **Le vol du dragon :** bien plus souvent, il faut choisir entre la gauche et la droite, avec quatre sortes d'objets : l'aimant attire les perles, le piment donne un grand feu, les ailes donnent de la vitesse, le coffre fait pleuvoir des pièces. Au duel final, la caméra montre toujours le prochain anneau, et la lanterne à rallumer est éclairée par une colonne de lumière.
+- **Cubidou :** une porte se tourne, avant de la poser ou après, en la touchant.
+- **Le Goulu des mots :** à la fin d'une fournée, ton mot le plus long s'affiche en biscuits.
+- **Roulacolle et Le trou gourmand :** la caméra est plus haute et plus loin, on voit mieux où aller. Le trou a maintenant les sons de Roulacolle.
+- **Boa glouton :** le boa digère en silence, sauf quand BrainRot est en zombie.
+
 ## 9.7 — 2026-12-28
 - **Drôles d'enquêtes en cinq langues :** les douze affaires se jouent maintenant aussi en anglais, en italien, en espagnol et en russe. Les phrases sont écrites pour chaque langue, avec ses propres mots courts et ses syllabes en couleurs, et chaque phrase, chaque mot se touche et s'écoute. En anglais, un mot touché se dit en entier.
 

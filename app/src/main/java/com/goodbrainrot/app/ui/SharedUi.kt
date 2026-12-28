@@ -50,7 +50,7 @@ internal fun Modifier.zombieTint(): Modifier {
     if (k <= 0f) return this
     return drawWithContent {
         // moitié moins de couleur, puis un voile vert
-        val m = FloatArray(20); val lum = floatArrayOf(0.30f, 0.59f, 0.11f); val veil = floatArrayOf(0.74f, 0.96f, 0.60f)
+        val m = FloatArray(20); val lum = floatArrayOf(0.30f, 0.59f, 0.11f); val veil = floatArrayOf(0.68f, 0.80f, 0.52f)
         for (r in 0..2) for (c in 0..2) { val one = if (r == c) 1f else 0f; m[r * 5 + c] = one + ((0.42f * one + 0.58f * lum[c]) * veil[r] - one) * k }; m[18] = 1f
         val paint = androidx.compose.ui.graphics.Paint().apply { colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix(m)) }
         val c = drawContext.canvas; c.saveLayer(androidx.compose.ui.geometry.Rect(-600f, -600f, size.width + 600f, size.height + 600f), paint); drawContent(); c.restore()
