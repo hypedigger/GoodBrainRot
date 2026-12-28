@@ -22,4 +22,6 @@
     <string name="wing_free">It’s free! It’s coming with us.</string>
     <string name="wing_beacon">Light the great fire!</string>
     <string name="wing_medals">Medals</string>
+    <string name="wing_lamps">Touch the flame to relight the great creature’s lanterns.</string>
+    <string name="wing_lamps_easy">Fly near the lanterns: your dragon relights them.</string>
 </resources>

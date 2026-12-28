@@ -18,7 +18,7 @@ class WingSimTest {
     /** Un enfant attentif : il suit la ligne des perles et crache du feu quand le bouton s'allume. */
     private fun good(s: WingSim) {
         if (s.state != WingSim.State.FLY) { if (s.state == WingSim.State.WAIT) s.tap(); return }
-        val o = s.orbs.firstOrNull { it.got == 0f && it.t > s.r + 6f }
+        val o = s.orbs.firstOrNull { it.got == 0f && !it.side && it.t > s.r + 6f }
         val tx = o?.x ?: 0f; val ty = o?.y ?: 0f; val ex = tx - (s.ox + s.vx * 0.25f); if (abs(ex) > 0.8f) s.drag((ex * 0.012f).coerceIn(-0.03f, 0.03f)); s.holding = s.oy + s.vy * 0.25f < ty; s.fireHeld = s.aim != null
     }
 

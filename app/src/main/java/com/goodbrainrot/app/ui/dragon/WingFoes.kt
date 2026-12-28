@@ -58,9 +58,16 @@ internal class WingFoes(private val s: WingSim, private val stage: WingStage) {
         if (d.breath > 0.1f) { g.mouth(v); val h = s.heading(s.r); val ex = s.x - v.x; val ey = s.y - v.y; val ez = -s.t - v.z; val l = kotlin.math.sqrt(ex * ex + ey * ey + ez * ez).coerceAtLeast(1f); val w = 46f; if (fx.rnd() < 0.6f) fx.add(v.x + (fx.rnd() - 0.5f) * 6f, v.y + (fx.rnd() - 0.5f) * 3f, v.z + (fx.rnd() - 0.5f) * 6f, ex / l * w + sin(h) * 6f + (fx.rnd() - 0.5f) * 7f, ey / l * w + (fx.rnd() - 0.5f) * 7f, ez / l * w + (fx.rnd() - 0.5f) * 7f, 1.4f, 1.1f, 4.2f, WingFx.PUFF) }
         // les lanternes
         if (d.rise > 0.7f) for ((i, l) in d.lamps.withIndex()) { val h = set.hearths[set.lampAt + i]
-            if (l.done) { h.lit = 1f; if (l.age < 0.05f) { stage.burst(l.x, l.y + 1f, -l.t, 46, WingFx.GOLD, 13f) } } else { val on = l === s.aim; val ex = l.x - s.x; val et = l.t - s.t; if (ex * ex + et * et < 230f * 230f) stage.sprites.add(l.x, l.y + 0.4f, -l.t, (if (on) 5.6f else 4.0f) + 0.5f * sin(clock * 5f + i), 1f, 0.72f, 0.32f, if (on) 0.8f else 0.5f, 0f, Sprites.HALO) } }
+            if (l.done) { h.lit = 1f; if (l.age < 0.05f) { stage.burst(l.x, l.y + 1f, -l.t, 46, WingFx.GOLD, 13f) } } else { val on = l === s.aim; val ex = l.x - s.x; val et = l.t - s.t; val far = kotlin.math.sqrt(ex * ex + et * et); if (l === d.next) call(l, on, far) else if (far < 230f) stage.sprites.add(l.x, l.y + 0.4f, -l.t, 3.0f, 1f, 0.72f, 0.32f, 0.26f, 0f, Sprites.HALO) } }
         // apaisée : la mousse fleurit, des lueurs montent de la carapace
         if (d.calm) { bloom = d.calmT; if (bloom < 9f) for (k in 0..2) { val a = fx.rnd() * TAU_F; val r = sqrt01(fx.rnd()) * 3.9f * g.foe.scale; val c = intArrayOf(WingFx.GOLD, WingFx.ROSE, WingFx.PETAL, WingFx.LIME)[(fx.rnd() * 3.99f).toInt()]; fx.add(g.pos.x + cos(a) * r, if (kind == Foe.TORTOISE) g.foe.y + (6.6f - 1.4f * r / (3.9f * g.foe.scale)) * g.foe.scale else if (kind == Foe.OWL) g.pos.y - 8f + 16f * fx.rnd() else g.foe.y + 3f + 24f * fx.rnd(), g.pos.z + sin(a) * r, 0f, 5f + 6f * fx.rnd(), 0f, 3f, 0.34f, 0.12f, c) }; if (bloom - dt <= 0f) { stage.flash[0] = 1f; stage.flash[1] = 0.85f; stage.flash[2] = 0.55f; stage.flash[3] = 0.35f } }
+    }
+    /** La prochaine lanterne appelle : une haute colonne de lumière chaude, et des cercles qui se referment sur elle ; plus vif quand le feu peut l'atteindre. */
+    private fun call(l: Target, on: Boolean, far: Float) {
+        val k = step01(420f, 300f, far) * (if (on) 1f else 0.72f); if (k <= 0f) return; val sp = stage.sprites; val z = -l.t; val beat = 0.88f + 0.12f * sin(clock * (if (on) 9f else 5f))
+        sp.add(l.x, l.y + 15f, z, 3.0f, 1f, 0.62f, 0.24f, 0.75f * k * beat, 0.15f, Sprites.GLOW); sp.stretch(6.5f); sp.add(l.x, l.y + 0.6f, z, 6.5f, 1f, 0.66f, 0.28f, 0.60f * k * beat, 0f, Sprites.GLOW)
+        for (j in 0..1) { val u = (clock * (if (on) 1.1f else 0.7f) + j * 0.5f) % 1f; sp.add(l.x, l.y + 0.4f, z, mix(10f, 3.2f, u), 1f, 0.70f, 0.28f, k * sin(u * PI_F), 0.25f, Sprites.HALO) }
+        if (far < 180f && fx.rnd() < 0.6f) fx.add(l.x + (fx.rnd() - 0.5f) * 2.4f, l.y, z + (fx.rnd() - 0.5f) * 2.4f, 0f, 9f + 5f * fx.rnd(), 0f, 1.5f, 0.24f, 0.05f, WingFx.EMBER)
     }
     /** Ce qu'il faut contourner chez les deux autres : une colonne d'eau (le serpent), une boule d'orage (le harfang). */
     private fun veil(p: Stone, kind: Int) {

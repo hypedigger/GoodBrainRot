@@ -22,4 +22,6 @@
     <string name="wing_free">¡Está libre! Se viene con nosotros.</string>
     <string name="wing_beacon">¡Enciende el gran fuego!</string>
     <string name="wing_medals">Medallas</string>
+    <string name="wing_lamps">Toca la llama para volver a encender los faroles de la gran criatura.</string>
+    <string name="wing_lamps_easy">Vuela cerca de los faroles: tu dragón los vuelve a encender.</string>
 </resources>

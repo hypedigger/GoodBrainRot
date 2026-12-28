@@ -193,7 +193,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
     while (stage.opened != token || stage.sim.let { it == null || it.show }) withFrameNanos { }
     // (l'ancien vol peut encore être là le temps du fondu)
     val first = stage.sim; if (stage.changing) { while (stage.changing) withFrameNanos { } }; val sim = stage.sim ?: first!!
-    hud.all = sim.par; hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var rung = false; val s = context.resources
+    hud.all = sim.par; hud.hand = 1; val t0 = ms(); var voice: Job? = null; var strokes = stage.strokes; var rung = false; var called = false; val s = context.resources
     fun speak(vararg w: String) { voice?.cancel(); voice = tell(*w) }
     if (ChildData.int("wing_told", 0) < 2) { hud.how = 1; ChildData.put("wing_told" to ChildData.int("wing_told", 0) + 1); launch { delay(1300); speak(s.getString(R.string.wing_how)); delay(10500); if (hud.how == 1) hud.how = 0 } }
     while (true) {
@@ -226,6 +226,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.STOMP -> { sound.rumble(); Haptics.tap(context) }
                 WingEvent.LAMP -> { sound.light(); sound.kite((e.v * 6f).toInt()); Haptics.tap(context) }
                 WingEvent.DODGE -> sound.orb()
+                WingEvent.PRIZE -> { when (e.n) { Prize.MAGNET -> sound.friend(); Prize.BLAZE -> { sound.kite(6); sound.flock() }; Prize.RUSH -> { sound.lift(); sound.flock() }; else -> { sound.ring(true); sound.light() } }; Haptics.success(context) }
                 WingEvent.SOOTHED -> { sound.friend(); sound.beacon(); Haptics.success(context) }
                 WingEvent.NEAR_PERCH -> { hud.over = true; hud.how = 0 }
                 WingEvent.LANDED -> { hud.perched = true; speak(s.getString(R.string.wing_beacon)) }
@@ -240,6 +241,8 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         }
         if (hud.orbs != sim.score) hud.orbs = sim.score
         val duel = sim.duel; if (duel != null) { val n = if (sim.dueling && duel.rise > 0.6f) duel.lamps.size else 0; if (hud.lamps != n) hud.lamps = n; if (hud.lit != duel.lit) hud.lit = duel.lit }
+        // la première fois autour d'une grande créature, une phrase dit quoi faire ; elle s'en va dès la première lanterne
+        if (hud.lamps > 0 && hud.lit == 0 && !called) { called = true; if (ChildData.int("wing_lamp", 0) == 0) { ChildData.put("wing_lamp" to 1); hud.how = if (band == 0) 4 else 3; launch { delay(9000); if (hud.how >= 3) hud.how = 0 } } }; if (hud.how >= 3 && hud.lit > 0) hud.how = 0
         val p = (sim.t / sim.plan.length).coerceIn(0f, 1f); if (abs(p - hud.progress) > 0.004f) hud.progress = p
         val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
         if (aim && !rung && band > 0 && sim.aim!!.kind.let { it == Target.TORCH || it == Target.KITE } && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }

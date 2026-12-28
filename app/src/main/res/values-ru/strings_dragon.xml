@@ -22,4 +22,6 @@
     <string name="wing_free">Он свободен! Он летит с нами.</string>
     <string name="wing_beacon">Зажги большой огонь!</string>
     <string name="wing_medals">Медали</string>
+    <string name="wing_lamps">Нажми на пламя, чтобы снова зажечь фонари огромного существа.</string>
+    <string name="wing_lamps_easy">Лети рядом с фонарями: твой дракон зажжёт их снова.</string>
 </resources>

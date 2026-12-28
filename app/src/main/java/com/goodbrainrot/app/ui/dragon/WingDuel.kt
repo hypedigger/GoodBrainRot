@@ -38,6 +38,8 @@ internal class Ring(plan: WingPlan, land: Land, val foe: Foe, pts: Array<FloatAr
     }
     private fun heads() { var last = 0f; for (i in 0 until n) { val a = max(0, i - 1); val b = min(n - 1, i + 1); var h = atan2(x[b] - x[a], t[b] - t[a]); while (h - last > PI.toFloat()) h -= TAU_F; while (h - last < -PI.toFloat()) h += TAU_F; psi[i] = h; last = h } }
     private fun read(a: FloatArray, s: Float): Float { val f = (s / STEP).coerceIn(0f, n - 1.001f); val i = f.toInt(); return mix(a[i], a[i + 1], f - i) }
+    /** De combien on tourne dans les soixante mètres qui mènent à [s] (radians), et sur l'anneau même. */
+    fun bend(s: Float): Float { var v = 0f; var u = max(0f, s - 60f); while (u < s + 8f) { v += abs(psi(u + 4f) - psi(u)); u += 4f }; return v }
     fun x(s: Float) = read(x, s); fun y(s: Float) = read(y, s); fun t(s: Float) = read(t, s); fun psi(s: Float) = read(psi, s)
 }
 
@@ -75,7 +77,7 @@ internal class Duel(private val s: WingSim, val foe: Foe, val ring: Ring) {
     }
     fun step(dt: Float) {
         val d = sqrt((s.x - ring.cx) * (s.x - ring.cx) + (s.t - foe.t) * (s.t - foe.t)); if (!awake && d < 440f) { awake = true; s.tell(WingEvent.GIANT) }
-        if (awake) rise = min(1f, rise + dt / 6.5f); if (calm) calmT += dt; for (l in lamps) if (l.done) l.age += dt
+        if (awake) rise = min(1f, rise + dt / 6.5f); if (calm) calmT += dt; for (l in lamps) if (l.done) l.age += dt; seek -= dt; if (seek < 0f || next?.done == true) { seek = 0.25f; next = if (calm) null else find() }
         val rate = 1f / (s.base * FLY)
         for (q in stomps) { val u = 1f + (s.r - q.at) * rate; q.lift = if (u < -0.55f || q.struck) max(0f, q.lift - dt * 6f) else step01(-0.55f, -0.12f, u) * (1f - step01(-0.05f, 0f, u)); if (!q.struck && u >= 0f && s.r < q.at) { q.struck = true; s.tell(WingEvent.STOMP) } }
         for (q in stones) { q.u = 1f + (s.r - q.at) * rate; if (q.u < -0.1f || q.u > 2.2f) continue; s.route(q.at, q.ox, q.oy, p); q.x = p[0]; q.t = p[2]; val g = max(s.land.at(q.x, q.t), s.plan.water) - 3f; q.y = if (foe.kind == Foe.OWL) p[1] + 9f * (1f - q.u) else g + (p[1] - g) * (1f - (1f - q.u) * (1f - q.u)); q.spin += dt * 1.1f
@@ -85,6 +87,10 @@ internal class Duel(private val s: WingSim, val foe: Foe, val ring: Ring) {
     private val p = FloatArray(3)
     /** La lanterne à portée de souffle, devant ou sur le côté. */
     fun aim(): Target? { var best: Target? = null; var bv = 0f; if (rise < 0.8f) return null; for (l in lamps) { if (l.done) continue; val v = bears(l); if (v > bv) { bv = v; best = l } }; return best }
+    /** La prochaine lanterne à rallumer : celle que l'on vise, sinon la première dont le tour s'approche. */
+    var next: Target? = null; private set
+    private var seek = 0f
+    private fun find(): Target? { aim()?.let { return it }; var u = s.r - from; val stop = min(ring.length, u + 460f); while (u < stop) { for (l in lamps) if (!l.done) { val dx = l.x - ring.x(u); val dt = l.t - ring.t(u); val dy = l.y - ring.y(u); if (dx * dx + dt * dt + dy * dy < 62f * 62f && dx * sin(ring.psi(u)) + dt * cos(ring.psi(u)) > 0f) return l }; u += 8f }; return null }
     private fun bears(l: Target): Float { val ex = l.x - s.x; val ey = l.y - s.y; val et = l.t - s.t; val d = sqrt(ex * ex + ey * ey + et * et); val far = if (s.band == 0) 85f else if (s.band == 1) 76f else 70f; if (d > far) return 0f; val h = s.heading(s.r); val f = (ex * sin(h) + et * cos(h)) / d; val need = if (s.band == 0) -0.05f else if (s.band == 1) 0.12f else 0.16f; return if (f < need) 0f else 1f + (far - d) / far + f * 0.4f }
     /** Le feu souffle : la lanterne visée chauffe, puis s'allume. */
     fun warm(l: Target, dt: Float) { l.heat += dt; if (l.heat < (if (s.band == 2) 0.30f else 0.18f) + sqrt((l.x - s.x) * (l.x - s.x) + (l.t - s.t) * (l.t - s.t)) / 95f) return; l.done = true; lit++; s.earn(if (s.active) POINTS else POINTS / 3); s.tell(WingEvent.LAMP, lit.toFloat() / lamps.size); if (lit == lamps.size) { calm = true; s.earn(GRAND); s.tell(WingEvent.SOOTHED) } }

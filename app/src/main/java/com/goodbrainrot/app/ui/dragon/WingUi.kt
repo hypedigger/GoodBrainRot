@@ -208,7 +208,8 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
         if (shown > 0.01f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
             Meter(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 12.dp, top = 9.dp).widthIn(max = 380.dp * u).fillMaxWidth().height(40.dp * u))
             Lanterns(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 50.dp, top = 9.dp + 46.dp * u))
-            HowTo(hud, u, Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u))
+            // autour de la créature, sous la rangée de lanternes ; couché, dans le coin libre en bas à gauche : elle reste entière
+            HowTo(hud, u, if (hud.how < 3) Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u) else if (land) Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp).widthIn(max = minOf(300.dp * u, this@BoxWithConstraints.maxWidth * 0.30f)) else Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 86.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 380.dp * u))
         }
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
         else if (hud.perched) FireButton(hud, Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).size(118.dp * u), onFire)
@@ -219,9 +220,9 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
 /** Les points du vol : la barre se remplit vers la première, la deuxième et la troisième étoile. */
 @Composable
 private fun Lanterns(hud: WingHud, u: Float, modifier: Modifier) {
-    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); var shown by remember { mutableIntStateOf(8) }; if (hud.lamps > 0) shown = hud.lamps; if (on < 0.01f) return
+    val on by animateFloatAsState(if (hud.lamps > 0) 1f else 0f, tween(500), label = "lamps"); var shown by remember { mutableIntStateOf(8) }; if (hud.lamps > 0) shown = hud.lamps; if (on < 0.01f) return; val t = clock()
     Row(modifier.graphicsLayer { alpha = on; translationY = (on - 1f) * 24.dp.toPx() }.menuGlass(16.dp).padding(horizontal = 10.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(5.dp * u)) {
-        for (i in 0 until shown) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
+        for (i in 0 until shown) { val k by animateFloatAsState(if (i < hud.lit) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "lamp"); Canvas(Modifier.size(22.dp * u)) { drawCircle(Color(0x33304050), size.minDimension * 0.30f); if (i == hud.lit) drawCircle(Ember.copy(alpha = 0.65f + 0.35f * sin(t.floatValue * 6f)), size.minDimension * (0.36f + 0.05f * sin(t.floatValue * 6f)), style = Stroke(size.minDimension * 0.11f)); if (k > 0.02f) flame(Offset(center.x, size.height * (0.5f + 0.42f * k)), size.height * 0.95f * k, 0f) } }
     }
 }
 @Composable
@@ -263,8 +264,8 @@ private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E),
 
 @Composable
 private fun HowTo(hud: WingHud, u: Float, modifier: Modifier) {
-    if (hud.how == 0 || !hud.free) return; val text = stringResource(if (hud.how == 1) R.string.wing_how else R.string.wing_fire)
-    Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) }.padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
+    if (hud.how == 0 || !hud.free) return; val text = stringResource(when (hud.how) { 1 -> R.string.wing_how; 2 -> R.string.wing_fire; 3 -> R.string.wing_lamps; else -> R.string.wing_lamps_easy }); val spoken = hud.how < 3
+    Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).then(if (spoken) Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) } else Modifier).padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
 }
 
 @Composable

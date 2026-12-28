@@ -10,10 +10,8 @@ import kotlin.math.sqrt
 /** Le rival se dépasse et revient ; la grande créature se contourne sans jamais la toucher, et s'apaise. */
 class WingFoesTest {
     private val withFoe = (0 until WingBook.LEVELS).filter { WingSimTest.land(it).plan.foe != null }
-    private fun good(s: WingSim) {
-        if (s.state != WingSim.State.FLY) { if (s.state == WingSim.State.WAIT) s.tap(); return }
-        val o = s.orbs.firstOrNull { it.got == 0f && it.t > s.r + 6f }; val tx = o?.x ?: 0f; val ty = o?.y ?: 0f; val ex = tx - (s.ox + s.vx * 0.25f); if (abs(ex) > 0.8f) s.drag((ex * 0.012f).coerceIn(-0.03f, 0.03f)); s.holding = s.oy + s.vy * 0.25f < ty; s.fireHeld = s.aim != null
-    }
+    /** (le vol d'un enfant attentif : la ligne, les feux, et un trésor à chaque fourche) */
+    private fun good(s: WingSim) = WingPrizeTest.line(s, if (s.seedOf % 2 == 0) -1f else 1f, 70f)
     private fun fly(s: WingSim, play: (WingSim) -> Unit, look: (WingEvent, Float) -> Unit): Float { var n = 0; var done = false; while (!done && n++ < 30 * 260) { play(s); s.step(1 / 30f); while (true) { val e = s.poll() ?: break; look(e, n / 30f); if (e.type == WingEvent.DONE) done = true } }; assertTrue(done); return n / 30f }
 
     @Test fun every_land_has_its_great_creature_and_never_twice_the_same_in_a_row() { assertEquals(WingBook.LEVELS, withFoe.size); val k = withFoe.map { WingSimTest.land(it).plan.foe!!.kind }; assertEquals(setOf(0, 1, 2), k.toSet()); for (i in 1 until k.size) assertTrue("pays $i", k[i] != k[i - 1]) }
@@ -30,7 +28,7 @@ class WingFoesTest {
             val l = WingSimTest.land(i); val s = WingSim(l.plan, l, band, false, seed, seed % 2); val say = StringBuilder(); var from = 0f; var to = 0f
             val t = fly(s, { if (!idle) good(it) else if (it.state == WingSim.State.WAIT) it.tap() }) { e, a -> val k = when (e.type) { WingEvent.OVERTAKE -> "double"; WingEvent.PASSED -> "passe"; WingEvent.RACE -> "gagne"; WingEvent.GIANT -> { from = a; "eveil" }; WingEvent.SOOTHED -> "apaisee"; WingEvent.STOMP -> "pas"; WingEvent.DODGE -> "evite"; WingEvent.NEAR_PERCH -> { to = a; "perchoir" }; WingEvent.BUMP -> "choc"; WingEvent.LAMP -> "l"; else -> null }; if (k != null) say.append(" $k@${"%.0f".format(a)}") }
             println("${l.plan.id} âge $band ${if (idle) "sans rien faire" else "bien"} graine $seed : ${s.duel!!.lit}/${s.duel!!.lamps.size} lanternes, doublé ${s.rival!!.passes}, ${s.score}/${s.par}, ${s.bumps} chocs, duel ${to - from} s, vol $t s ;$say")
-            if (!idle) { assertTrue("apaisée", s.duel!!.calm); assertTrue("doublé", s.rival!!.passes >= 1) } else if (band == 0) assertTrue("les petits l'apaisent toujours", s.duel!!.calm)
+            if (!idle) { assertTrue("apaisée", s.duel!!.calm); assertTrue("doublé ${l.plan.id} $band $seed", s.rival!!.passes >= 1) } else if (band == 0) assertTrue("les petits l'apaisent toujours", s.duel!!.calm)
         }
     }
     /** Autour de la créature, la vraie caméra : le dragon de l'enfant reste entier dans l'image, couché comme debout. */
