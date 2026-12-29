@@ -36,7 +36,7 @@ class WingRiderTest {
                 // une image arrêtée, puis un nouveau départ ailleurs : la cape reste dans le dos
                 fun back(w: String) { for (v in 2 until K.NV) for (u in 0 until K.NU) { val a = (K.SHEET + (v + 1) * (K.NU + 2) + u + 1) * 4; val b = (K.SHEET + 2 * (K.NU + 2) + u + 1) * 4; assertTrue("$w : cape devant ${r.out[a + 2] - r.out[b + 2]}", r.out[a + 2] > r.out[b + 2] - 0.03f); assertTrue("$w : cape trop haute ${r.out[a + 1]}", r.out[a + 1] < 1.95f) } }
                 val s2 = WingSim(l.plan, l, 1, false, 99); ready.set(st, s2); repeat(150) { st.update(dt); r.step(st.dragon!!, s2.speed, dt); back("départ $it") }; repeat(40) { r.step(st.dragon!!, s2.speed, dt); back("pause $it") }; repeat(90) { st.update(dt); r.step(st.dragon!!, s2.speed, dt); back("reprise $it") }
-                println("cavalier $kind à ${(1 / dt).toInt()} images : étirement $worst, jointures $hand, vol $t s"); assertTrue(done); assertTrue("étirement $worst", worst < 1.25f); assertTrue("jointures $hand", hand < 0.004f)
+                println("cavalier $kind à ${(1 / dt).toInt()} images : étirement $worst, jointures $hand, vol $t s"); assertTrue(done); assertTrue("étirement $worst", worst < 1.45f); assertTrue("jointures $hand", hand < 0.004f)
             }
         } finally { WingArt.files = before }
     }

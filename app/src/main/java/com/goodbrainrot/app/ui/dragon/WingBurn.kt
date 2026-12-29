@@ -43,8 +43,10 @@ internal class Burn(private val s: WingSim, private val rival: Rival) {
     private val end = s.stopAt - 70f; private var rest = 1f; private var cough = 0f; private val rain = ArrayList<Orb>(); private val o = FloatArray(3); private var r0 = 0f; private var span = 1f; private var amp = 0f
     private val next: Int get() = order[count % order.size]
     val clashing: Boolean get() = kind == CLASH && !won
+    /** Une farce est prête : il n'y manque que la distance. */
+    val ripe: Boolean get() = kind == NONE && rest <= 0f && s.r + ROOM[next] < end
     /** Le feu l'atteindrait-il ? Alors on le montre. L'éventail est très large : il n'y a pas à viser. */
-    val open: Boolean get() = kind == NONE && rest <= 0f && rival.mood == Rival.Mood.AHEAD && rival.since > 1f && s.r + ROOM[next] < end && near()
+    val open: Boolean get() = ripe && rival.mood == Rival.Mood.AHEAD && rival.since > 1f && near()
     private fun near(): Boolean { val d = mark.t - s.t; return rival.gap > 10f && d < 52f && abs(mark.x - s.x) < 14f + d * 0.8f && abs(mark.y - s.y) < 14f + d * 0.6f }
 
     /** L'enfant souffle. */

@@ -24,7 +24,7 @@ class WingBurnTest {
     @Test fun the_three_pranks_come_in_turn_the_soot_first() {
         for (level in 0 until WingBook.LEVELS) for (band in 1..2) for (seed in intArrayOf(7, 1234)) { val (s, g) = fly(level, band, seed) { kid(it) }
             println("pays $level âge $band : ${g.kinds} à ${g.at.map { it.toInt() }}, durées ${g.long.map { "%.1f".format(it) }}, toux ${g.coughs}, cédé ${g.gave}, fumée ${g.fizz}, cerceaux ${g.hoops} (tous ${g.all}), perles ${g.rain}, doublé ${s.rival!!.passes}, ${s.score}/${s.par}, chocs ${s.bumps}")
-            for ((i, k) in g.kinds.withIndex()) assertEquals(i % 3, k); assertTrue("pays $level : ${g.kinds}", g.kinds.size >= 3); assertTrue(g.coughs >= 2); assertTrue(g.gave >= 1); assertEquals(0, g.fizz); assertTrue("cerceaux ${g.hoops}", g.hoops >= 3); assertFalse(g.late); for (d in g.long) assertTrue("$d s", d in 1.5f..16.1f) }
+            for ((i, k) in g.kinds.withIndex()) assertEquals(i % 3, k); assertTrue("pays $level : ${g.kinds}", g.kinds.size >= 3); assertTrue("première farce à ${g.at[0]} s", g.at[0] < 14f); assertTrue(g.coughs >= 2); assertTrue(g.gave >= 1); assertEquals(0, g.fizz); assertTrue("cerceaux ${g.hoops}", g.hoops >= 3); assertFalse(g.late); for (d in g.long) assertTrue("$d s", d in 1.5f..16.1f) }
     }
     @Test fun the_youngest_get_soot_and_trail_with_nothing_to_hold() {
         for (level in 0 until WingBook.LEVELS) for (hands in booleanArrayOf(true, false)) { val (s, g) = fly(level, 0, 7) { if (hands) kid(it) else if (it.state == WingSim.State.WAIT) it.tap() }; println("pays $level petits, ${if (hands) "au jeu" else "sans rien faire"} : ${g.kinds} à ${g.at.map { it.toInt() }}, cerceaux ${g.hoops}, ${s.score}/${s.par} ${s.stars}")
@@ -45,6 +45,9 @@ class WingBurnTest {
     }
     @Test fun he_comes_back_clean_and_stays_out_of_the_child() {
         for (band in 0..2) { var was = 0f; var clean = 0; var near = 99f; fly(1, band, 7, { s, _ -> val q = s.rival!!; val b = s.burn!!; if (q.mood == Rival.Mood.COMING) assertTrue("propre au retour", b.soot < 0.05f); if (was > 0.5f && b.soot < 0.05f) clean++; if (b.soot > 0.5f || b.soot < 0.05f) was = b.soot; if (abs(q.gap) < 4f && q.mood != Rival.Mood.WAIT && q.mood != Rival.Mood.AWAY) near = minOf(near, kotlin.math.hypot(q.ox - s.ox, q.oy - s.oy)) }) { kid(it) }; println("âge $band : redevenu propre $clean fois, au plus près $near m"); assertTrue(clean >= 1); assertTrue("trop près $near", near > 5f) }
+    }
+    @Test fun behind_the_child_he_keeps_to_one_side_of_the_camera() {
+        for (band in 0..2) { var all = 0; var mid = 0; fly(0, band, 7, { s, _ -> val q = s.rival!!; if (q.mood != Rival.Mood.WAIT && q.mood != Rival.Mood.AWAY && q.gap in -22f..-5f) { all++; if (abs(q.ox - s.ox) < 5f) mid++ } }) { kid(it) }; println("âge $band : au milieu $mid images sur $all"); assertTrue(all > 0); assertTrue("$mid / $all", mid <= all / 12) }
     }
     @Test fun the_hoops_stand_in_free_air() {
         for (level in 0 until WingBook.LEVELS) for (band in 0..2) { var worst = 99f; var few = 9; var slow = 0L; var kind = Burn.NONE; fly(level, band, 7, { s, _ -> val b = s.burn!!; if (b.kind == Burn.TRAIL && kind != Burn.TRAIL) { few = minOf(few, b.flares.size); for (f in b.flares) { assertTrue("dans un obstacle", s.course.free(f.t, f.x, f.y)); val g = s.plan.py(f.t) + f.y - s.land.at(s.plan.px(f.t) + f.x, f.t); worst = minOf(worst, g - f.r); assertTrue(f.t < s.stopAt - 70f) } }; kind = b.kind }) { s -> val n = System.nanoTime(); kid(s); slow = maxOf(slow, System.nanoTime() - n) }; println("pays $level âge $band : $few cerceaux au moins, bas à $worst m du sol"); assertTrue("cerceaux $few", few >= 3); assertTrue("sol $worst", worst > 0f) }
