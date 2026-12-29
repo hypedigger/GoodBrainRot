@@ -161,7 +161,7 @@ object Sfx {
         "mi_soft_1" to R.raw.sfx_mi_soft_1, "mi_soft_2" to R.raw.sfx_mi_soft_2, "mi_soft_3" to R.raw.sfx_mi_soft_3, "mi_hard_1" to R.raw.sfx_mi_hard_1, "mi_hard_2" to R.raw.sfx_mi_hard_2,
         "mi_tool_0" to R.raw.sfx_mi_tool_0, "mi_tool_1" to R.raw.sfx_mi_tool_1, "mi_cart_1" to R.raw.sfx_mi_cart_1, "mi_cart_2" to R.raw.sfx_mi_cart_2, "mi_cart_3" to R.raw.sfx_mi_cart_3,
         "mi_crystal_1" to R.raw.sfx_mi_crystal_1, "mi_crystal_2" to R.raw.sfx_mi_crystal_2, "mi_nugget" to R.raw.sfx_mi_nugget, "mi_chest" to R.raw.sfx_mi_chest, "mi_found" to R.raw.sfx_mi_found,
-        "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_way" to R.raw.sfx_mi_way, "end_run" to R.raw.sfx_end_run, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
+        "mi_roll" to R.raw.sfx_mi_roll, "mi_tip" to R.raw.sfx_mi_tip, "mi_way" to R.raw.sfx_mi_way, "end_run" to R.raw.sfx_end_run, "sig_ball" to R.raw.sfx_sig_ball, "sig_hole" to R.raw.sfx_sig_hole, "mi_tool_2" to R.raw.sfx_mi_tool_2, "mi_tool_3" to R.raw.sfx_mi_tool_3,
         "mi_tool_4" to R.raw.sfx_mi_tool_4, "mi_bone_1" to R.raw.sfx_mi_bone_1, "mi_bone_2" to R.raw.sfx_mi_bone_2, "mi_bone_3" to R.raw.sfx_mi_bone_3, "mi_bone_4" to R.raw.sfx_mi_bone_4,
         "mi_bone_5" to R.raw.sfx_mi_bone_5, "mi_whole" to R.raw.sfx_mi_whole,
         // Le jeu des mots, à la boulangerie (scripts/make_words_sounds.py), voir WordsSounds

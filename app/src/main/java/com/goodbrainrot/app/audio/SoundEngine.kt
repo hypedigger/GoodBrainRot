@@ -646,9 +646,14 @@ object SoundEngine {
 
     /** La fin d'une partie, d'une série, d'une leçon : cordes pincées, contrebasse, gros tambour et lames, de vrais instruments (scripts/make_end_sounds.py). */
     fun playFanfare() {
+        playSure(END, 0.85f)
+    }
+    /** La pièce du milieu peut être avalée : trompettes de big band pour Roulacolle, roulement et grand orchestre pour Le trou gourmand (choisis par le propriétaire). */
+    fun playBeacon(hole: Boolean) = playSure(if (hole) "sig_hole" else "sig_ball", 0.95f)
+    /** Un son long qu'on n'entend qu'une fois : les petits bruits du jeu ne lui prennent pas sa place, et demandé avant d'être décodé, il part dès qu'il est prêt. */
+    private fun playSure(key: String, volume: Float) {
         if (muted || appPaused) return
-        // (demandé avant d'être décodé, il part dès qu'il est prêt)
-        if (Sfx.playEx(END, 0.85f, priority = 5) == 0) scope.launch { for (i in 0 until 12) { delay(60); if (Sfx.playEx(END, 0.85f, priority = 5) != 0) break } }
+        if (Sfx.playEx(key, volume, priority = 5) == 0) scope.launch { for (i in 0 until 12) { delay(60); if (Sfx.playEx(key, volume, priority = 5) != 0) break } }
     }
     private const val END = "end_run"
 

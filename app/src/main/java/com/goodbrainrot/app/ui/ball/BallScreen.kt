@@ -197,7 +197,7 @@ private suspend fun follow(context: android.content.Context, stage: BallStage, h
                 BallEvent.STEP -> { BallSounds.grow(); Haptics.success(context); show(e.kind); hud.step = sim.step.coerceAtMost(steps.size); stage.grow() }
                 BallEvent.QUEST -> { renderer.wantIcon(e.kind); hud.quest = e.kind; hud.questN = e.n; hud.questHave = 0; wonAt = 0L; SoundEngine.playVvUiConfirm() }
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
-                BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playMagic(); show(e.kind) }
+                BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playBeacon(hole = false); show(e.kind) }
                 BallEvent.RARE, BallEvent.CROWN, BallEvent.COMBO, BallEvent.LAST, BallEvent.TICK -> runNews(context, e, ::show)
                 BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); SoundEngine.playVictory(); Haptics.success(context) }
             }
