@@ -85,7 +85,7 @@ internal object WingBook {
     fun total() = (0 until LEVELS).sumOf { stars(it) }
     fun medals() = (0 until LEVELS).count { rings(it) } + (0 until LEVELS).count { lights(it) } + (0 until LEVELS).count { calm(it) }
     /** Les deux premiers pays sont ouverts ; chaque arrivée ouvre le suivant. */
-    fun open(i: Int) = true || i < 2 || stars(i) > 0 || stars(i - 1) > 0
+    fun open(i: Int) = i < 2 || stars(i) > 0 || stars(i - 1) > 0
     val look: Int get() = ChildData.int("wing_look", 0).coerceIn(0, LOOKS.size - 1).let { if (total() >= LOOKS[it]) it else 0 }
     val pal: Boolean get() = ChildData.int("wing_pal", 0) == 1
 }
@@ -113,9 +113,9 @@ internal class WingPhotos(private val ctx: Context) {
 @Composable
 fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val stage = remember { WingStage() }; val renderer = remember { WingRenderer(context, stage) }; val view = remember { WingGlView(context, renderer) }; val sound = remember { WingSound() }; val photos = remember { WingPhotos(context) }
-    val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf((WingDev.prop("level").toIntOrNull() ?: ChildData.int("wing_level", 0)).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
+    val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
     var round by remember { mutableIntStateOf(0) }; var token by remember { mutableIntStateOf(0) }; var result by remember { mutableStateOf<WingResult?>(null) }; var failed by remember { mutableStateOf(false) }; var look by remember { mutableIntStateOf(WingBook.look) }
-    val band = remember { WingDev.prop("band").toIntOrNull() ?: when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
+    val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
     stage.look1 = look
 
     fun load(show: Boolean) { val turn = ChildData.int("wing_rival", 0); if (!show) ChildData.put("wing_rival" to (turn + 1) % 2); token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), if (show) -1 else turn) }
