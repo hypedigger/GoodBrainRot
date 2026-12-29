@@ -20,8 +20,8 @@ class VillageShowTest {
         }
     }
 
-    @Test fun headsFallAsleepOneAfterTheOther() {
+    @Test fun headsOpenOneAfterTheOtherThenItCatchesFire() {
         val s = VillageShow(5, List(25) { if (it == 0) Piece.DOG else Piece.NONE }, List(25) { if (it == 0) 3 else 0 }, listOf(Ev.Sleep(3, 0, true)))
-        val closed = (0..100).map { i -> s.frame(i * 0.01f).single().doze.count { it >= 1f } }; assertEquals(listOf(0, 1, 2, 3), closed.distinct()); assertEquals(Piece.SLEEPER, s.frame(1.2f).single().piece)
+        val open = (0..100).map { i -> s.frame(i * 0.01f).single().rage.count { it >= 1f } }; assertEquals(listOf(0, 1, 2, 3), open.distinct()); assertEquals(Piece.SLEEPER, s.frame(1.2f).single().piece)
     }
 }

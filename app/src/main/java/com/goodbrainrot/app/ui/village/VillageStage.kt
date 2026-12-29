@@ -2,6 +2,7 @@ package com.goodbrainrot.app.ui.village
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -17,11 +18,10 @@ internal class Table(val sim: VillageSim) {
     /** Combien de sons du tour sont déjà partis. */
     var heard = 0
     private fun still() = VillageShow(sim.side, List(sim.size) { sim.at(it) }, List(sim.size) { sim.dog(it) }, emptyList())
-    /** Un cerbère dont une tête commence à bâiller à l'instant [t], ou un dormeur s'il n'y a personne d'éveillé ; NONE si rien. */
-    fun murmur(t: Float): Piece {
-        var asleep = false
-        for (i in 0 until sim.size) when (sim.at(i)) { Piece.DOG -> for (h in 0..2) if (DogMind.show(sim.dog(i), h, Face.YAWN, t) in 0.05f..0.9f && DogMind.show(sim.dog(i), h, Face.YAWN, t + 0.03f) > DogMind.show(sim.dog(i), h, Face.YAWN, t)) return Piece.DOG; Piece.SLEEPER -> asleep = true; else -> Unit }
-        return if (asleep) Piece.SLEEPER else Piece.NONE
+    /** Vrai si une tête de cerbère ouvre la gueule à l'instant [t]. */
+    fun murmur(t: Float): Boolean {
+        for (i in 0 until sim.size) if (sim.at(i) == Piece.DOG) for (h in 0..2) if (DogMind.show(sim.dog(i), h, Face.YAWN, t) in 0.05f..0.9f && DogMind.show(sim.dog(i), h, Face.YAWN, t + 0.03f) > DogMind.show(sim.dog(i), h, Face.YAWN, t)) return true
+        return false
     }
     fun play(cell: Int, now: Float): List<Ev> { val cells = List(sim.size) { sim.at(it) }; val ids = List(sim.size) { sim.dog(it) }; val e = sim.play(cell); if (e.isNotEmpty()) { show = VillageShow(sim.side, cells, ids, e); began = now; heard = 0 }; return e }
     /** Saute à la fin du tour. */
@@ -33,24 +33,24 @@ internal class Pop(val at: Float, val cell: Int, val points: Int)
 
 /** Dessine le plateau. Rien de Compose ici : un canevas, le temps, et ce que l'enfant vise. [wide] × [high] : l'écran ; [horizon] : le haut du plateau pendant la partie, où commence le champ du décor. */
 internal class VillageStage(private val art: VillageArt, private val back: Bitmap, private val plots: Bitmap, val ground: Ground, val wide: Float, val high: Float, private val horizon: Float, private val face: Typeface?) {
-    private val soft = Paint(Paint.FILTER_BITMAP_FLAG); private val ink = Paint(Paint.ANTI_ALIAS_FLAG); private val rect = RectF(); private val path = Path()
+    private val soft = Paint(Paint.FILTER_BITMAP_FLAG); private val ink = Paint(Paint.ANTI_ALIAS_FLAG); private val rect = RectF(); private val path = Path(); private val round = CornerPathEffect(ground.cell(ground.side / 2f) * 0.13f)
     private val side = ground.side
     private fun high(row: Float): Float { val r = min(row, side - 1f); return ground.y(0f, r + 0.5f) - ground.y(0f, r - 0.5f) }
 
     private fun tile(c: Canvas, cell: Int, fill: Int, line: Int) {
-        val q = ground.corners(cell, 0.07f); path.reset(); path.moveTo(q[0], q[1]); path.lineTo(q[2], q[3]); path.lineTo(q[4], q[5]); path.lineTo(q[6], q[7]); path.close()
+        val q = ground.corners(cell, 0.06f); path.reset(); ink.pathEffect = round; path.moveTo(q[0], q[1]); path.lineTo(q[2], q[3]); path.lineTo(q[4], q[5]); path.lineTo(q[6], q[7]); path.close()
         if (fill != 0) { ink.style = Paint.Style.FILL; ink.color = fill; c.drawPath(path, ink) }
-        ink.style = Paint.Style.STROKE; ink.strokeWidth = ground.cell(side / 2f) * 0.032f; ink.strokeJoin = Paint.Join.ROUND; ink.color = line; c.drawPath(path, ink); ink.style = Paint.Style.FILL
+        ink.style = Paint.Style.STROKE; ink.strokeWidth = ground.cell(side / 2f) * 0.032f; ink.strokeJoin = Paint.Join.ROUND; ink.color = line; c.drawPath(path, ink); ink.style = Paint.Style.FILL; ink.pathEffect = null
     }
     private fun rgb(c: Int, a: Float) = ((a.coerceIn(0f, 1f) * 255f).toInt() shl 24) or c
 
     /** [aim] : la case visée (sous le doigt, ou montrée), −1 sinon ; [held] : la pièce en main y flotte. */
     fun draw(c: Canvas, table: Table, t: Float, aim: Int, held: Boolean, pops: List<Pop>, live: Boolean) {
         val sim = table.sim; val (k, y0) = art.place.fit(wide > high, back.width.toFloat(), back.height.toFloat(), wide, high, horizon); val bw = back.width * k
-        rect.set((wide - bw) / 2f, y0, (wide + bw) / 2f, y0 + back.height * k); c.drawBitmap(back, null, rect, soft); c.drawBitmap(plots, ground.left, ground.y0, null)
+        rect.set((wide - bw) / 2f, y0, (wide + bw) / 2f, y0 + back.height * k); c.drawBitmap(back, null, rect, soft); c.drawBitmap(plots, ground.left - ground.pad, ground.y0 - ground.pad, null)
         val fits = live && aim >= 0 && sim.fits(aim); val near = if (fits && held) sim.preview(aim) else emptyList()
-        if (live && sim.hand == Piece.BONE) for (i in 0 until sim.size) if (sim.fits(i)) { val a = 0.55f + 0.35f * sin(t * 4f); tile(c, i, rgb(0xFFE9A8, 0.10f + 0.25f * a), rgb(0xFFF3CF, a)) }
-        if (live && aim >= 0) if (fits) tile(c, aim, 0x66FFF3CF, 0xE6FFF8E2.toInt()) else tile(c, aim, 0x33401808, 0x66401808)
+        if (live && sim.hand == Piece.BONE) for (i in 0 until sim.size) if (sim.fits(i)) { val a = 0.55f + 0.35f * sin(t * 4f); tile(c, i, rgb(0xF2A62E, 0.10f + 0.28f * a), rgb(0xD97B0E, a)) }
+        if (live && aim >= 0) if (fits) tile(c, aim, 0x70F7B63C, 0xE6D97B0E.toInt()) else tile(c, aim, 0x40401808, 0x80401808.toInt())
         val things = table.show.frame(t - table.began)
         fun foot(n: Thing) = ground.y(n.col, n.row) + art[n.piece].foot * high(n.row)
         for (p in pops) dust(c, p, t - p.at, false)
@@ -60,10 +60,10 @@ internal class VillageStage(private val art: VillageArt, private val back: Bitma
             if (n.cell in near) { val pull = 0.10f + 0.03f * sin(t * 9f); val ax = ground.x((aim % side).toFloat(), (aim / side).toFloat()) - ground.x(n.col, n.row); val ay = ground.y((aim % side).toFloat(), (aim / side).toFloat()) - ground.y(n.col, n.row); dx = ax * pull; dy = ay * pull; lean = (ax / cw).coerceIn(-1f, 1f) * 0.05f }
             // ce qui se dresse devant la case visée devient transparent
             val veil = if (live && aim >= 0 && n.cell == aim + side && n.piece in TALL) 0.38f else 1f
-            art.draw(c, n.piece, x + dx, y + dy, cw, t, n.wide, n.tall, n.alpha * veil, n.id, n.doze, lean, n.dir)
+            art.draw(c, n.piece, x + dx, y + dy, cw, t, n.wide, n.tall, n.alpha * veil, n.id, n.rage, lean, n.dir)
         }
         // une case libre derrière une haute tour garde son contour
-        if (live) for (i in 0 until sim.size - side) if (i != aim && sim.at(i) == Piece.NONE && sim.at(i + side) in TALL) tile(c, i, 0, 0x4AFFF6DC)
+        if (live) for (i in 0 until sim.size - side) if (i != aim && sim.at(i) == Piece.NONE && sim.at(i + side) in TALL) tile(c, i, 0, 0x99C58A34.toInt())
         if (fits && held) { val r = (aim / side).toFloat(); val co = (aim % side).toFloat(); val cw = ground.cell(r); val p = sim.hand; art.draw(c, p, ground.x(co, r), ground.y(co, r) + art[p].foot * high(r) - (0.20f + 0.03f * sin(t * 6f)) * cw, cw, t, alpha = 0.88f, id = 1) }
         for (p in pops) { dust(c, p, t - p.at, true); points(c, p, t - p.at) }
     }
@@ -81,5 +81,5 @@ internal class VillageStage(private val art: VillageArt, private val back: Bitma
         val a = min(1f, min(q / 0.1f, (1.1f - q) / 0.3f)); val ty = y - cw * (0.75f + 0.45f * VillageShow.ease(q / 0.9f)); ink.textSize = cw * 0.34f; ink.typeface = face; ink.textAlign = Paint.Align.CENTER
         ink.color = rgb(0x1E160C, 0.6f * a); c.drawText("+${p.points}", x, ty + cw * 0.035f, ink); ink.color = rgb(0xFFF6DC, a); c.drawText("+${p.points}", x, ty, ink)
     }
-    private companion object { val TALL = setOf(Piece.TREE, Piece.MANOR, Piece.CASTLE, Piece.PALACE, Piece.GUARDIAN) }
+    private companion object { val TALL = setOf(Piece.CASTLE, Piece.PALACE, Piece.GUARDIAN) }
 }

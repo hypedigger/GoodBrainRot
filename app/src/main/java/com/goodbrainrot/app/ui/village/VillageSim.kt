@@ -2,8 +2,8 @@ package com.goodbrainrot.app.ui.village
 
 // ===========================================================================
 // Le village aux cerbères — les règles, sans une ligne d'Android. Une pièce par tour ; trois pareilles côte à côte n'en font
-// plus qu'une, plus belle, là où la dernière a été posée. Les cerbères se promènent et prennent la place ; coincés, ils s'endorment,
-// et trois dormeurs voisins font une niche à trois portes. Le hasard fait partie de l'état : reprendre son coup ne change pas la suite.
+// plus qu'une, plus belle, là où la dernière a été posée. Les cerbères se promènent et prennent la place ; coincés, ils prennent feu,
+// et trois feux voisins font une grotte à la gueule ouverte. Le hasard fait partie de l'état : reprendre son coup ne change pas la suite.
 // ===========================================================================
 
 /** Ce qui peut se trouver sur une case, ou dans la main ([SEED] et [BONE] n'existent que dans la main). */
@@ -11,9 +11,9 @@ internal enum class Piece(val points: Int) {
     NONE(0), GRASS(0), BUSH(10), TREE(30), HOUSE(100), MANOR(300), CASTLE(1000), PALACE(3000),
     /** Un cerbère éveillé. */
     DOG(0),
-    /** Un cerbère endormi, sa niche, puis le grand gardien. */
+    /** Un cerbère coincé (un feu à trois têtes), la grotte en gueule de chien, puis le mont aux trois têtes de lave. */
     SLEEPER(5), KENNEL(80), GUARDIAN(500),
-    /** Graine magique : devient ce qui manque. Os : endort un cerbère, où qu'il soit. */
+    /** Graine magique : devient ce qui manque. Os : change un cerbère en feu, où qu'il soit. */
     SEED(0), BONE(0);
 
     /** Ce que trois pareilles deviennent ; null : elles restent comme elles sont. */
@@ -126,7 +126,7 @@ internal class VillageSim(val side: Int, private val mode: VillageMode, seed: Lo
 
     private fun sleep(cell: Int, bone: Boolean, out: MutableList<Ev>) { s.cells[cell] = Piece.SLEEPER; s.score += Piece.SLEEPER.points; out += Ev.Sleep(s.ids[cell], cell, bone); if (bone) settle(cell, out) }
 
-    /** Les cerbères coincés s'endorment, les autres font un pas ; celui qu'on vient de poser ([fresh]) regarde d'abord autour de lui. */
+    /** Les cerbères coincés prennent feu, les autres font un pas ; celui qu'on vient de poser ([fresh]) regarde d'abord autour de lui. */
     private fun live(fresh: Int, out: MutableList<Ev>) {
         val seen = HashSet<Int>()
         for (c in s.cells.indices) if (s.cells[c] == Piece.DOG && c !in seen) {

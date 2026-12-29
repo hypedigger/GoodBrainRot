@@ -11,8 +11,8 @@ internal class Thing(var piece: Piece, val id: Int, var col: Float, var row: Flo
     var wide = 1f; var tall = 1f; var alpha = 1f
     /** Hauteur au-dessus du sol, en cases. */
     var lift = 0f
-    /** Combien chaque tête dort, de 0 à 1 (gauche, milieu, droite). */
-    val doze = FloatArray(3)
+    /** Combien chaque tête d'un cerbère coincé a la gueule ouverte, de 0 à 1 (gauche, milieu, droite) : à trois, il s'embrase. */
+    val rage = FloatArray(3)
     /** Vers où il marche : −1 à gauche, 1 à droite, 0 s'il ne bouge pas. */
     var dir = 0
     var cell = 0
@@ -37,7 +37,7 @@ internal class VillageShow(private val side: Int, private val cells: List<Piece>
         for (e in events) when (e) {
             is Ev.Put -> { add(0f, e); t = DROP }
             is Ev.Merge -> { t = max(t, tail); add(t, e); t += GATHER + 0.16f; tail = t; ready = t }
-            is Ev.Sleep -> { add(t, e); t += 0.14f; tail = max(tail, t - 0.14f + DOZE) }
+            is Ev.Sleep -> { add(t, e); t += 0.14f; tail = max(tail, t - 0.14f + SPARK + POP) }
             is Ev.Walk -> { if (walk < 0f) walk = max(t, tail); add(walk, e) }
             is Ev.Over -> Unit
         }
@@ -49,7 +49,7 @@ internal class VillageShow(private val side: Int, private val cells: List<Piece>
     /** Le plateau à [t] secondes, du fond vers l'avant. */
     fun frame(t: Float): List<Thing> {
         val on = arrayOfNulls<Thing>(side * side); val loose = ArrayList<Thing>()
-        fun thing(p: Piece, id: Int, c: Int) = Thing(p, id, (c % side).toFloat(), (c / side).toFloat()).also { it.cell = c; if (p == Piece.SLEEPER) it.doze.fill(1f) }
+        fun thing(p: Piece, id: Int, c: Int) = Thing(p, id, (c % side).toFloat(), (c / side).toFloat()).also { it.cell = c; if (p == Piece.SLEEPER) it.rage.fill(1f) }
         for (c in cells.indices) if (cells[c] != Piece.NONE) on[c] = thing(cells[c], ids[c], c)
         for (s in steps) { val k = t - s.at; if (k < 0f) continue
             when (val e = s.ev) {
@@ -59,7 +59,7 @@ internal class VillageShow(private val side: Int, private val cells: List<Piece>
                     for (c in e.from) { val n = on[c] ?: continue; on[c] = null; if (q < 1f) { n.col += (tc - n.col) * go; n.row += (tr - n.row) * go; n.lift += 0.30f * sin(PI.toFloat() * q); val z = 1f - 0.35f * go; n.wide *= z; n.tall *= z; loose += n } }
                     if (q >= 1f) { val n = thing(e.piece, 0, e.to); val p = pop((k - GATHER) / POP); n.wide = p; n.tall = p * p; on[e.to] = n }
                 }
-                is Ev.Sleep -> on[e.cell]?.let { n -> for (h in 0..2) n.doze[ORDER[(e.id + h) % 3]] = ease((k - 0.10f - 0.26f * h) / 0.24f); if (k >= DOZE) n.piece = Piece.SLEEPER }
+                is Ev.Sleep -> on[e.cell]?.let { n -> for (h in 0..2) n.rage[ORDER[(e.id + h) % 3]] = ease((k - 0.06f - 0.20f * h) / 0.18f); if (k >= SPARK) { n.piece = Piece.SLEEPER; val p = pop((k - SPARK) / POP); n.wide = 0.70f + 0.30f * p; n.tall = p } }
                 is Ev.Walk -> { val n = on[e.from] ?: continue; on[e.from] = null; val q = min(1f, k / STEP); val go = q * q * (3f - 2f * q); val c0 = e.from % side; val c1 = e.to % side; n.col = c0 + (c1 - c0) * go; n.row = e.from / side + (e.to / side - e.from / side) * go; n.lift = 0.13f * kotlin.math.abs(sin(2f * PI.toFloat() * q)); n.cell = e.to; if (q < 1f) n.dir = if (c1 != c0) c1 - c0 else 0; loose += n }
                 is Ev.Over -> Unit
             } }
@@ -68,7 +68,8 @@ internal class VillageShow(private val side: Int, private val cells: List<Piece>
 
     private fun squash(n: Thing, k: Float, a: Float) { if (k <= 0f || k > 0.4f) return; val q = a * kotlin.math.cos(k * 22f) * (1f - k / 0.4f); n.wide = 1f + q; n.tall = 1f - q }
     companion object {
-        const val DROP = 0.14f; const val GATHER = 0.24f; const val POP = 0.34f; const val STEP = 0.46f; const val DOZE = 1.0f
+        const val DROP = 0.14f; const val GATHER = 0.24f; const val POP = 0.34f; const val STEP = 0.46f; /** Quand un cerbère coincé prend feu, après que ses trois gueules se sont ouvertes. */
+        const val SPARK = 0.66f
         private val ORDER = intArrayOf(0, 2, 1)
         fun ease(x: Float): Float { val q = x.coerceIn(0f, 1f); return q * q * (3f - 2f * q) }
         /** De 0,55 à 1 en dépassant un peu. */

@@ -193,7 +193,7 @@ fun VillageScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 is Ev.Walk -> sounds.step()
                 is Ev.Over -> Unit
             }
-            if (playing && !ending && t > quiet && k > b.show.length + 1f) when (b.murmur(t)) { Piece.DOG -> { sounds.yawn(); quiet = t + 11f }; Piece.SLEEPER -> { sounds.snore(); quiet = t + 9f }; else -> Unit }
+            if (playing && !ending && t > quiet && k > b.show.length + 1f && b.murmur(t)) { sounds.yawn(); quiet = t + 11f }
             if (playing && ending && result == null && k > b.show.length + 1.5f) { playing = false; finish(true) }
         }
     }
