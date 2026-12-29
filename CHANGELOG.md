@@ -1,5 +1,13 @@
 # Nouveautés — GoodBrainRot
 
+## 9.9 — 2026-12-29
+- **Le vol du dragon, une elfe en selle :** une elfe aux runes, longue cape au vent, remplace l'enfant sur le dragon. Elle est aussi sur les images du menu.
+- **Le vol du dragon, le rival réagit au feu :** quand il est à portée, on le voit, et souffler dessus déclenche une farce. D'abord il est couvert de suie, tousse et lâche des perles et des cadeaux ; ensuite il se retourne pour un duel de flammes ; enfin sa queue prend feu et laisse des cerceaux à traverser. Les plus petits n'ont pas le duel.
+- **Un vrai son de fin de partie :** l'ancienne fanfare synthétique est partie de tous les jeux, remplacée par un petit air aux cordes pincées.
+- **Le lancer du yéti :** une musique au ukulélé, bien plus détendue.
+- **Mine de rien :** quand la porte se débloque, on entend la dalle glisser, puis une guitare.
+- **Roulacolle et Le trou gourmand :** chacun a son signal quand on peut avaler la pièce du milieu, des trompettes de big band pour l'un, un roulement et un grand orchestre pour l'autre.
+
 ## 9.8.1 — 2026-12-28
 - **Mine de rien :** plus rien ne cache la porte de la galerie. Les rochers devant elle sont plus bas et, téléphone debout, le score se range à droite de l'écran.
 
