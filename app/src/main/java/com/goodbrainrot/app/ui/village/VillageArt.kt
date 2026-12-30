@@ -46,7 +46,9 @@ internal class Ground(val side: Int, private val cx: Float, private val top: Flo
     /** Les dalles : une pierre claire et mate par case, un ton sur deux, avec son épaisseur et son ombre sur le sol. À poser [pad] pixels en haut et à gauche du terrain. */
     fun plots(o: Lots): Bitmap {
         val w = bottomW.toInt().coerceAtLeast(1) + 2 * pad; val h = height.toInt().coerceAtLeast(1) + 2 * pad; val px = IntArray(w * h); val line = FloatArray(w * 2); val soft = 1.1f * side / bottomW
-        fun red(c: Int) = (c shr 16 and 255).toFloat(); fun green(c: Int) = (c shr 8 and 255).toFloat(); fun blue(c: Int) = (c and 255).toFloat()
+        fun red(c: Int) = (c shr 16 and 255).toFloat()
+        fun green(c: Int) = (c shr 8 and 255).toFloat()
+        fun blue(c: Int) = (c and 255).toFloat()
         for (j in 0 until h) {
             for (i in 0 until w) { line[2 * i] = left - pad + i + 0.5f; line[2 * i + 1] = top - pad + j + 0.5f }
             back.mapPoints(line)
