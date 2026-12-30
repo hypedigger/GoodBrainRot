@@ -47,21 +47,21 @@ internal enum class Place(
 
         /** Les cerbères, ce qu'ils deviennent (le feu à trois têtes, la gueule de roche, le mont en lave), la graine et l'os sont les mêmes partout. */
         val SHARED = mapOf(
-            Piece.DOG to Shape(R.drawable.vl_dog, 0.80f, 0.35f, sit = 0.10f), Piece.SLEEPER to Shape(R.drawable.vl_fire, 0.90f, 0.37f, sit = 0.09f), Piece.KENNEL to Shape(R.drawable.vl_maw, 0.94f, 0.37f, sit = 0.09f), Piece.GUARDIAN to Shape(R.drawable.vl_mount, 0.99f, 0.39f, sit = 0.09f),
+            Piece.DOG to Shape(R.drawable.vl_dog, 0.80f, 0.35f, sit = 0.10f), Piece.SLEEPER to Shape(R.drawable.vl_fire, 0.82f, 0.37f, sit = 0.09f), Piece.KENNEL to Shape(R.drawable.vl_maw, 0.94f, 0.37f, sit = 0.09f), Piece.GUARDIAN to Shape(R.drawable.vl_mount, 1.05f, 0.39f, sit = 0.09f),
             Piece.SEED to Shape(R.drawable.vl_seed, 0.52f, 0.32f, 0.004f), Piece.BONE to Shape(R.drawable.vl_bone, 0.70f, 0.34f))
         // le même rang garde partout la même couleur : toit rouge, turquoise, violet, puis or
         private val SHAPES = mapOf(
             CLEARING to SHARED + mapOf(
                 Piece.GRASS to Shape(R.drawable.vl_grass, 0.66f, 0.32f, 0.010f, 0.10f), Piece.BUSH to Shape(R.drawable.vl_bush, 0.76f, 0.34f, 0.005f, 0.12f), Piece.TREE to Shape(R.drawable.vl_tree, 0.88f, 0.35f, 0.008f, 0.06f),
-                Piece.HOUSE to Shape(R.drawable.vl_house, 0.86f, 0.38f), Piece.MANOR to Shape(R.drawable.vl_manor, 0.99f, 0.38f), Piece.CASTLE to Shape(R.drawable.vl_castle, 0.72f, 0.39f), Piece.PALACE to Shape(R.drawable.vl_palace, 0.94f, 0.39f)),
-            // blé, laurier-rose, olivier, puis les maisons grecques
+                Piece.HOUSE to Shape(R.drawable.vl_house, 0.86f, 0.38f), Piece.MANOR to Shape(R.drawable.vl_manor, 0.99f, 0.38f), Piece.CASTLE to Shape(R.drawable.vl_castle, 0.65f, 0.39f), Piece.PALACE to Shape(R.drawable.vl_palace, 0.90f, 0.39f)),
+            // blé, laurier-rose, pin parasol, puis les maisons grecques
             TERRACE to SHARED + mapOf(
-                Piece.GRASS to Shape(R.drawable.vl_t_grass, 0.70f, 0.34f, 0.010f, 0.17f), Piece.BUSH to Shape(R.drawable.vl_t_bush, 0.74f, 0.36f, 0.006f, 0.17f), Piece.TREE to Shape(R.drawable.vl_t_tree, 0.92f, 0.34f, 0.010f, 0.09f),
-                Piece.HOUSE to Shape(R.drawable.vl_t_house, 0.86f, 0.38f, sit = 0.12f), Piece.MANOR to Shape(R.drawable.vl_t_manor, 0.99f, 0.38f), Piece.CASTLE to Shape(R.drawable.vl_t_castle, 0.80f, 0.39f, sit = 0.13f), Piece.PALACE to Shape(R.drawable.vl_t_palace, 0.94f, 0.39f)),
-            // fougère, champignons, arbre d'ambre, puis les maisons des nains
+                Piece.GRASS to Shape(R.drawable.vl_t_grass, 0.50f, 0.33f, 0.010f, 0.06f), Piece.BUSH to Shape(R.drawable.vl_t_bush, 0.74f, 0.36f, 0.006f, 0.17f), Piece.TREE to Shape(R.drawable.vl_t_tree, 0.82f, 0.35f, 0.008f, 0.06f),
+                Piece.HOUSE to Shape(R.drawable.vl_t_house, 0.88f, 0.37f), Piece.MANOR to Shape(R.drawable.vl_t_manor, 0.99f, 0.37f), Piece.CASTLE to Shape(R.drawable.vl_t_castle, 0.96f, 0.39f, sit = 0.13f), Piece.PALACE to Shape(R.drawable.vl_t_palace, 0.90f, 0.39f)),
+            // fougère, champignons, arbre rose, puis les maisons des nains
             CAVE to SHARED + mapOf(
                 Piece.GRASS to Shape(R.drawable.vl_c_grass, 0.70f, 0.34f, 0.008f, 0.17f), Piece.BUSH to Shape(R.drawable.vl_c_bush, 0.76f, 0.35f, 0.002f, 0.14f), Piece.TREE to Shape(R.drawable.vl_c_tree, 0.88f, 0.35f, 0.006f, 0.09f),
-                Piece.HOUSE to Shape(R.drawable.vl_c_house, 0.82f, 0.38f), Piece.MANOR to Shape(R.drawable.vl_c_manor, 0.88f, 0.38f), Piece.CASTLE to Shape(R.drawable.vl_c_castle, 0.80f, 0.39f), Piece.PALACE to Shape(R.drawable.vl_c_palace, 0.60f, 0.40f))
+                Piece.HOUSE to Shape(R.drawable.vl_c_house, 0.86f, 0.37f), Piece.MANOR to Shape(R.drawable.vl_c_manor, 0.90f, 0.38f), Piece.CASTLE to Shape(R.drawable.vl_c_castle, 0.62f, 0.39f), Piece.PALACE to Shape(R.drawable.vl_c_palace, 0.94f, 0.39f))
         )
     }
 }
