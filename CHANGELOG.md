@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 10.0 — 2026-12-30
+- **Le village aux cerbères, tout redessiné :** le plateau est fait de dalles claires, et chaque pièce se reconnaît du premier coup d'œil. Dans les trois décors, une couleur par rang : toit rouge pour la maison, turquoise pour le manoir, violet pour le château, or pour le palais.
+- **Des cerbères bien plus féroces :** un chien noir à trois têtes, qui montrent les crocs chacune à leur tour. Coincé, il s'enflamme : un brasier à trois têtes, puis une grotte en gueule de chien, puis une montagne d'où coule la lave.
+
 ## 9.9 — 2026-12-29
 - **Le vol du dragon, une elfe en selle :** une elfe aux runes, longue cape au vent, remplace l'enfant sur le dragon. Elle est aussi sur les images du menu.
 - **Le vol du dragon, le rival réagit au feu :** quand il est à portée, on le voit, et souffler dessus déclenche une farce. D'abord il est couvert de suie, tousse et lâche des perles et des cadeaux ; ensuite il se retourne pour un duel de flammes ; enfin sa queue prend feu et laisse des cerceaux à traverser. Les plus petits n'ont pas le duel.
