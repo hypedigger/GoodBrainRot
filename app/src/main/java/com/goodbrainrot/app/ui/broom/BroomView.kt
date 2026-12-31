@@ -38,7 +38,7 @@ internal class BroomRenderer(ctx: Context, first: BroomFlight) : GLSurfaceView.R
 
     init { listen(first) }
     /** Un nouveau vol ; l'image s'éclaire depuis le bleu nuit. */
-    fun start(f: BroomFlight, demo: Boolean) { val n = ++run; heard.clear(); this.demo = demo; hold = false; jobs.add { if (n == run) { flight = f; listen(f); stage.flight = f; stage.reset(); veil = 1f } } }
+    fun start(f: BroomFlight, demo: Boolean) { val n = ++run; heard.clear(); this.demo = demo; hold = false; jobs.add { if (n == run) { flight = f; listen(f); stage.flight = f; stage.idle = if (demo) 1f else 0f; stage.reset(); veil = 1f } } }
     private fun listen(f: BroomFlight) { val mine = run; f.heard = { e, x, y -> stage.show(e, x, y); if (!demo) heard.add(Heard(e, mine, when (e) { BroomFlight.Ev.STAR, BroomFlight.Ev.SMASH -> f.got; BroomFlight.Ev.POWER -> f.spell?.ordinal ?: 0; else -> f.lastLost })) } }
 
     override fun onSurfaceCreated(gl: GL10?, c: EGLConfig?) { failed = false; shown = false; lastNs = 0L; try { engine.create(Quality.tier(prefs.getInt("tier", 2))); engine.signs(PowerSigns.sheet(), PowerSigns.CELL * Spell.entries.size, PowerSigns.CELL) } catch (e: Throwable) { Log.e(TAG, "create", e); failed = true } }
