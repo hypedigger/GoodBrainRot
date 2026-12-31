@@ -5,7 +5,7 @@
     <string name="age_5_6">5–6 лет</string>
     <string name="age_7_plus">7 лет и старше</string>
     <string name="age_unset">Возраст не указан</string>
-    <string name="age_question">Сколько лет ребёнку?</string>
+    <string name="age_question">Сколько лет игроку?</string>
     <string name="age_question_named">%1$s: сколько лет ребёнку?</string>
     <string name="age_offer">%1$s: сколько лет ребёнку? Приложение подберёт вопросы и игры по возрасту. Пока вы не выберете, ничего не изменится.</string>
     <string name="age_choose">Выбрать возраст</string>

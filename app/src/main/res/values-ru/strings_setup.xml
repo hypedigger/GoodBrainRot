@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Premier lancement : l'âge et l'anniversaire de l'enfant (ui/SetupScreen) -->
 <resources>
+    <string name="setup_older">13 лет и старше</string>
     <string name="setup_month">Когда день рождения?</string>
     <string name="setup_day">Какого числа?</string>
     <string name="setup_check">Всё верно?</string>

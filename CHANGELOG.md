@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 10.2 — 2026-12-31
+- **Pour toute la famille :** au premier lancement, on peut donner n'importe quel âge jusqu'à 99 ans. Les 12 premiers se touchent directement ; un bouton « 13 ans et plus » ouvre les autres, par dizaine. La question s'adresse à la personne qui joue, plus seulement à un enfant.
+- **L'anniversaire d'un adulte :** dans l'espace parents, l'année de naissance remonte jusqu'à 100 ans en arrière, avec des touches pour avancer de dix ans.
+
 ## 10.1 — 2026-12-31
 - **La réussite et la magie :** ces deux petits sons, entendus partout dans l'appli, étaient fabriqués par ordinateur. De vrais instruments les remplacent : xylophone et claquement de doigts pour une réussite, vibraphone qui monte pour une surprise.
 - **Le village aux cerbères :** les cerbères ont enfin leur voix. Un grognement grave quand la gueule s'ouvre, un feu et un hurlement de loup quand ils s'enflamment, une explosion et un rugissement quand la montagne apparaît.

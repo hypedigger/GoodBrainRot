@@ -75,7 +75,7 @@ private fun Pill(text: String, back: Color, ink: Color, onClick: () -> Unit) = B
 private fun BirthdayDialog(date: LocalDate?, onDismiss: () -> Unit) {
     val now = remember { LocalDate.now() }
     var d by remember { mutableStateOf(date ?: now.minusYears(5)) }
-    fun move(day: Int, month: Int, year: Int) { val y = year.coerceIn(now.year - 14, now.year); val n = Birthday.safe(day, month, y); d = if (n.isAfter(now)) now else n }
+    fun move(day: Int, month: Int, year: Int) { val y = year.coerceIn(now.year - 100, now.year); val n = Birthday.safe(day, month, y); d = if (n.isAfter(now)) now else n }
     Dialog(onDismissRequest = onDismiss) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -83,7 +83,7 @@ private fun BirthdayDialog(date: LocalDate?, onDismiss: () -> Unit) {
                 val last = d.lengthOfMonth()
                 Stepper(stringResource(R.string.birthday_day), "${d.dayOfMonth}", { move(if (d.dayOfMonth == 1) last else d.dayOfMonth - 1, d.monthValue, d.year) }) { move(if (d.dayOfMonth == last) 1 else d.dayOfMonth + 1, d.monthValue, d.year) }
                 Stepper(stringResource(R.string.birthday_month), d.month.getDisplayName(TextStyle.FULL_STANDALONE, Tts.currentLocale()), { move(d.dayOfMonth, if (d.monthValue == 1) 12 else d.monthValue - 1, d.year) }) { move(d.dayOfMonth, d.monthValue % 12 + 1, d.year) }
-                Stepper(stringResource(R.string.birthday_year), "${d.year}", { move(d.dayOfMonth, d.monthValue, d.year - 1) }) { move(d.dayOfMonth, d.monthValue, d.year + 1) }
+                Stepper(stringResource(R.string.birthday_year), "${d.year}", { move(d.dayOfMonth, d.monthValue, d.year - 1) }, tens = { move(d.dayOfMonth, d.monthValue, d.year + it) }) { move(d.dayOfMonth, d.monthValue, d.year + 1) }
                 Box(
                     Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF3C9A62)).clickable(role = Role.Button) { Birthday.set(d); onDismiss() }.heightIn(min = 48.dp).padding(12.dp), contentAlignment = Alignment.Center
                 ) { Text(stringResource(R.string.age_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
@@ -93,17 +93,18 @@ private fun BirthdayDialog(date: LocalDate?, onDismiss: () -> Unit) {
     }
 }
 
-/** Une valeur entre un « moins » et un « plus ». */
+/** Une valeur entre un « moins » et un « plus » ; [tens] ajoute les pas de dix (l'année d'un adulte). */
 @Composable
-private fun Stepper(label: String, value: String, onLess: () -> Unit, onMore: () -> Unit) {
+private fun Stepper(label: String, value: String, onLess: () -> Unit, tens: ((Int) -> Unit)? = null, onMore: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, fontSize = 13.sp, color = InkColor.copy(alpha = 0.8f))
         Row(Modifier.fillMaxWidth().padding(top = 2.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFF6E3)), verticalAlignment = Alignment.CenterVertically) {
             @Composable fun key(plus: Boolean, onClick: () -> Unit) = Box(Modifier.clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = "$label ${if (plus) "+" else "−"}" }.size(56.dp, 48.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(18.dp)) { val c = size.height / 2; drawLine(InkColor, androidx.compose.ui.geometry.Offset(0f, c), androidx.compose.ui.geometry.Offset(size.width, c), 3.dp.toPx(), StrokeCap.Round); if (plus) drawLine(InkColor, androidx.compose.ui.geometry.Offset(c, 0f), androidx.compose.ui.geometry.Offset(c, size.height), 3.dp.toPx(), StrokeCap.Round) } }
-            key(false, onLess)
+            @Composable fun ten(n: Int) { if (tens != null) Box(Modifier.clickable(role = Role.Button) { tens(n) }.semantics { contentDescription = "$label ${if (n > 0) "+10" else "−10"}" }.size(48.dp), contentAlignment = Alignment.Center) { Text(if (n > 0) "+10" else "−10", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = InkColor, maxLines = 1) } }
+            ten(-10); key(false, onLess)
             Text(value, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = InkColor, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
-            key(true, onMore)
+            key(true, onMore); ten(10)
         }
     }
 }

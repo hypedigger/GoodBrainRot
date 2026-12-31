@@ -5,7 +5,7 @@
     <string name="age_5_6">5-6 años</string>
     <string name="age_7_plus">7 años o más</string>
     <string name="age_unset">Edad sin indicar</string>
-    <string name="age_question">¿Cuántos años tiene?</string>
+    <string name="age_question">¿Cuántos años tiene quien juega?</string>
     <string name="age_question_named">¿Cuántos años tiene %1$s?</string>
     <string name="age_offer">¿Cuántos años tiene %1$s? La aplicación puede adaptar las preguntas y los juegos a su edad. Nada cambia hasta que elijas.</string>
     <string name="age_choose">Elegir la edad</string>

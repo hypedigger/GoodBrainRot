@@ -13,7 +13,7 @@ import java.time.Period
 class SetupDatesTest {
     @Test fun birthGivesTheAgeAsked() {
         for (now in listOf("2026-12-25", "2027-01-01", "2028-02-28", "2028-02-29", "2027-02-28", "2028-12-31").map(LocalDate::parse))
-            for (age in 1..12) for (m in 1..12) {
+            for (age in 1..99) for (m in 1..12) {
                 val last = Birthday.lastDay(age, m, now)
                 for (d in 1..last) {
                     val b = Birthday.birthOf(age, m, d, now); assertNotNull("$now $age $d/$m", b); b!!
@@ -31,7 +31,9 @@ class SetupDatesTest {
         assertEquals(LocalDate.parse("2024-02-29"), Birthday.birthOf(2, 2, 29, now)); assertEquals(LocalDate.parse("2021-12-25"), Birthday.birthOf(5, 12, 25, now))
         assertEquals(LocalDate.parse("2020-12-26"), Birthday.birthOf(5, 12, 26, now))
     }
+    /** Adolescents et adultes : chaque âge de 13 à 99 ans se choisit une fois, et une seule. */
+    @Test fun everyOlderAgeCanBeChosen() { assertEquals((13..99).toList(), (1..9).flatMap { com.goodbrainrot.app.ui.agesOf(it * 10) }) }
     @Test fun ageBands() {
-        assertEquals(listOf(AgeBand.AGE_3_4, AgeBand.AGE_3_4, AgeBand.AGE_5_6, AgeBand.AGE_5_6, AgeBand.AGE_7_PLUS, AgeBand.AGE_7_PLUS), listOf(1, 4, 5, 6, 7, 12).map(AgeBand::ofYears))
+        assertEquals(listOf(AgeBand.AGE_3_4, AgeBand.AGE_3_4, AgeBand.AGE_5_6, AgeBand.AGE_5_6, AgeBand.AGE_7_PLUS, AgeBand.AGE_7_PLUS), listOf(1, 4, 5, 6, 7, 40).map(AgeBand::ofYears))
     }
 }
