@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Deux petits sons entendus partout, « réussite » et « magie » : quatre propositions chacun, jouées par les vrais instruments du jeu de concert
+Deux petits sons entendus partout, « réussite » et « magie » : quatre propositions chacun (en service : ok_bois et mg_lames), jouées par les vrais instruments du jeu de concert
 (voir make_end_sounds.py), pour remplacer les sons calculés par l'appli.
 
     python scripts/make_cue_sounds.py --out DOSSIER          -> cue_<nom>.wav, à écouter
+                                      --ogg                  -> écrit aussi les deux sons en service, app/src/main/res/raw/sfx_sig_{ok,magic}.ogg
 """
 import argparse
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -83,6 +85,8 @@ def mg_grelots():
 
 SOUNDS = {f.__name__: f for f in (ok_cordes, ok_bois, ok_piano, ok_mains, mg_lames, mg_harpe, mg_triangle, mg_grelots)}
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", type=Path, required=True); a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", type=Path, required=True); ap.add_argument("--ogg", action="store_true"); a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     for name, make in SOUNDS.items():
         end.rnd = np.random.default_rng(5); y = make(); wavfile.write(a.out / f"cue_{name}.wav", R, (y * 32767).astype("int16")); print(name, f"{len(y) / R:.1f} s")
+        key = {"ok_bois": "ok", "mg_lames": "magic"}.get(name)
+        if a.ogg and key: subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(a.out / f"cue_{name}.wav"), "-c:a", "libvorbis", "-q:a", "5", "-map_metadata", "-1", str(end.APP / f"res/raw/sfx_sig_{key}.ogg")], check=True)

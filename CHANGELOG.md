@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 10.1 — 2026-12-31
+- **La réussite et la magie :** ces deux petits sons, entendus partout dans l'appli, étaient fabriqués par ordinateur. De vrais instruments les remplacent : xylophone et claquement de doigts pour une réussite, vibraphone qui monte pour une surprise.
+- **Le village aux cerbères :** les cerbères ont enfin leur voix. Un grognement grave quand la gueule s'ouvre, un feu et un hurlement de loup quand ils s'enflamment, une explosion et un rugissement quand la montagne apparaît.
+- **Balai volant :** téléphone ou tablette debout, la sorcière vole au-dessus des boutons du menu au lieu de passer derrière.
+
 ## 10.0 — 2026-12-30
 - **Le village aux cerbères, tout redessiné :** le plateau est fait de dalles claires, et chaque pièce se reconnaît du premier coup d'œil. Dans les trois décors, une couleur par rang : toit rouge pour la maison, turquoise pour le manoir, violet pour le château, or pour le palais.
 - **Des cerbères bien plus féroces :** un chien noir à trois têtes, qui montrent les crocs chacune à leur tour. Coincé, il s'enflamme : un brasier à trois têtes, puis une grotte en gueule de chien, puis une montagne d'où coule la lave.

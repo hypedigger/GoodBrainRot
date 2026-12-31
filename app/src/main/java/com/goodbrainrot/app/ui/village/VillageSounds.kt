@@ -8,10 +8,10 @@ import com.goodbrainrot.app.ui.dino.FriendSounds
 import com.goodbrainrot.app.ui.dino.Species
 import kotlin.random.Random
 
-/** Les sons du village : rien que des enregistrements que l'appli a déjà. Le chiot de la maison prête sa voix aux cerbères, un peu plus grave. */
+/** Les sons du village : rien que des enregistrements que l'appli a déjà. Le chiot de la maison prête sa voix aux cerbères, un peu plus grave ; la gueule, le feu et la montagne : scripts/make_cerberus_sounds.py. */
 internal class VillageSounds(private val context: Context) {
     private val pup = FriendSounds(context).also { it.load(Species.PUP) }
-    init { Sfx.prefer("rl_wood", "mi_soft", "mi_hard", "gt_leaf", "vv_thud"); SoundEngine.warmJingles() }
+    init { Sfx.prefer("vi_", "rl_wood", "mi_soft", "mi_hard", "gt_leaf", "vv_thud"); SoundEngine.warmJingles() }
     fun release() = pup.release()
 
     private fun any(key: String, n: Int, v: Float, r: Float = 1f) { Sfx.play("${key}_${1 + Random.nextInt(n)}", v, r * (0.94f + 0.12f * Random.nextFloat())) }
@@ -24,12 +24,12 @@ internal class VillageSounds(private val context: Context) {
     /** Une fusion : la matière qui se tasse, et une note qui monte avec la beauté de ce qui naît et avec la chaîne. */
     fun merge(p: Piece, chain: Int) {
         Haptics.tap(context); if (p <= Piece.TREE) pup.play("all_leaves", 0.9f) else { any("mi_soft", 3, 0.7f, 0.9f); any("rl_wood", 3, 0.8f, 0.75f) }
-        if (p == Piece.GUARDIAN) pup.play("pup_bark", 1f, 0.7f)
+        if (p == Piece.GUARDIAN) Sfx.playEx("vi_peak", 0.9f, priority = 4)
         val rank = if (p <= Piece.PALACE) p.ordinal else if (p == Piece.KENNEL) 4 else 7; val i = (rank - 2 + chain).coerceIn(0, SCALE.size - 3); SoundEngine.playXylo(SCALE[i], 380, 0.42f); if (rank >= 4) SoundEngine.playXylo(SCALE[i + 2], 520, 0.36f)
     }
     fun step() { pup.play("all_steppaw", 0.35f, 1f, 60) }
-    fun yawn() { pup.play("pup_yawn", 0.5f, 0.92f, 5000) }
-    fun sleep(bone: Boolean) { if (bone) pup.play("all_crunch", 0.9f); pup.play("pup_whine", 0.45f, 0.9f, 500) }
+    fun yawn() { Sfx.play("vi_gape", 0.5f, 0.96f + 0.08f * Random.nextFloat()) }
+    fun sleep(bone: Boolean) { if (bone) pup.play("all_crunch", 0.9f); Sfx.playEx("vi_fire", 0.75f, priority = 3) }
     fun no() { Sfx.play("vv_thud", 0.35f, 1.25f) }
     fun swap() = any("rl_wood", 3, 0.5f, 1.15f)
     private companion object { val SCALE = doubleArrayOf(392.0, 440.0, 523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98) }

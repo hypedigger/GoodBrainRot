@@ -762,6 +762,20 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_end_run.ogg` (vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
 | `sfx_end_run.ogg` (drum) | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
 | `sfx_end_run.ogg` (claves) | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
+| `sfx_sig_ok.ogg`, `sfx_sig_magic.ogg` (success and magic: xylophone, vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
+| `sfx_sig_ok.ogg` (finger snap) | [Body Percussion](https://github.com/sfzinstruments/body_percussion) | sfzinstruments | CC0 1.0 |
+| `sfx_sig_ok.ogg` (double bass) | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) | D. Smolken | CC0 1.0 |
+| `sfx_vi_gape.ogg` (Cerberus Village: growl) | [Chihuahuas Fight/Growl](https://freesound.org/s/208032/) | Mewsel | CC0 |
+| `sfx_vi_fire.ogg` (howl; the flame is an original synthesis) | [Wolf howls.ogg](https://commons.wikimedia.org/wiki/File%3AWolf_howls.ogg) | U.S. Fish and Wildlife Service | Public domain |
+| `sfx_vi_peak.ogg` (mountain of fire: roar) | [dragonroar.wav](https://freesound.org/s/185069/) | juryduty | CC0 |
+| `sfx_vi_peak.ogg` (roar) | [Lion lament](https://freesound.org/s/223978/) | roman_cgr | CC0 |
+| `sfx_vi_peak.ogg` (boom) | [7.wav](https://freesound.org/s/13959/) | adcbicycle | CC0 |
+| `sfx_vi_peak.ogg` (boom) | [Concrete block hitting the ground.flac](https://freesound.org/s/93959/) | CGEffex | CC BY 3.0 |
+| `sfx_vi_peak.ogg` (boom) | [leafpilehit.wav](https://freesound.org/s/106130/) | j1987 | CC0 |
+| `sfx_vi_peak.ogg` (boom) | [Heavy Impacts](https://freesound.org/s/232358/) | RICHERlandTV | CC BY 3.0 |
+| `sfx_vi_peak.ogg` (boom) | [Torch_Swinging_ medium speed 1.wav](https://freesound.org/s/426207/) | kev_durr | CC BY 3.0 |
+| `sfx_vi_peak.ogg` (roar) | [SRSFX_LargeBeast_LongGrunts.wav](https://freesound.org/s/186673/) | StephenSaldanha | CC BY 3.0 |
+| `sfx_vi_peak.ogg` (roar) | [tiger roards at zoo - edit.wav](https://freesound.org/s/347258/) | jeremywen | CC BY 3.0 |
 | `sfx_mi_way.ogg` (the gallery's door opens) | [Impact Sounds](https://kenney.nl/assets/impact-sounds) and a guitar of the concert band above (`scripts/make_mine_door_sounds.py`) | Kenney, FreePats project | CC0 |
 | `sfx_mi_way.ogg` (gravel) | [Running_Slip_on_Gravel.wav](https://freesound.org/s/138343/) | Tdude9000 | CC BY 3.0 |
 | `sfx_mi_*.ogg` (miner's gallery) | Original synthesis (`scripts/make_mine_sounds.py`) | — | repository licence |
