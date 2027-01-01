@@ -98,7 +98,7 @@ internal fun DrawScope.worldIcon(w: Int) {
 /** La tour vue de face, en petits cubes de papier. */
 internal fun DrawScope.towerIcon(t: Tower) {
     val s = minOf(size.width / (t.width + 0.3f), size.height / (t.height + 0.3f)); val x0 = size.width / 2; val y0 = size.height / 2 + t.height * s / 2
-    val r = CornerRadius(s * 0.16f)
+    val r = CornerRadius(s * 0.16f); rideIcons(t, s, x0, y0)
     for (b in t.blocks.sortedBy { it.z }) {
         val w = (abs(cos(b.yaw)) * b.w + abs(sin(b.yaw)) * b.d) * s; val h = b.h * s; val tl = Offset(x0 + b.x * s - w / 2, y0 - b.y * s - h / 2)
         val c = BrickColors[b.color]; val gap = s * 0.05f; val z = Size(w - gap, h - gap)
@@ -111,6 +111,22 @@ internal fun DrawScope.towerIcon(t: Tower) {
     for (e in t.eyes) {
         val b = t.blocks[e.block]; val c = Offset(x0 + (b.x + e.dx) * s, y0 - (b.y + e.dy) * s); val q = e.r * s
         drawCircle(Color(0x40000000), q * 1.12f, c); drawCircle(Color.White, q, c); val i = c + Offset(e.squint * q * 0.42f, q * 0.10f); drawCircle(BrickColors[8], q * 0.56f, i); drawCircle(Color.White, q * 0.18f, i + Offset(-q * 0.16f, -q * 0.20f))
+    }
+}
+
+/** Ce qui bouge, sur la carte : chariot et ses roues, étagère, coffre, portique et ses cordes. */
+private fun DrawScope.rideIcons(t: Tower, s: Float, x0: Float, y0: Float) {
+    val wood = Color(0xFFC98C52); val dark = Color(0xFF8A5A34); val rope = Color(0xFFB98F55)
+    fun box(cx: Float, cy: Float, hx: Float, hy: Float, c: Color) = drawRoundRect(c, Offset(x0 + (cx - hx) * s, y0 - (cy + hy) * s), Size(2 * hx * s, 2 * hy * s), CornerRadius(s * 0.08f))
+    for (r in t.rides.sortedBy { it.z }) {
+        val f = r.fixed; for (i in f.indices step 6) box(f[i], f[i + 1], f[i + 3], f[i + 4], wood)
+        when (r.kind) {
+            Ride.LIFT -> box(r.x, r.y / 2, r.w / 2, r.y / 2, wood)
+            Ride.ROLL -> { box(r.x, r.y - 0.22f, r.w / 2, 0.22f, wood)
+                for (k in -1..1 step 2) { val c = Offset(x0 + (r.x + k * (r.w / 2 - 0.72f)) * s, y0 - Ride.WHEEL * s); drawCircle(dark, Ride.WHEEL * s, c); drawCircle(wood, Ride.WHEEL * 0.68f * s, c); drawCircle(dark, Ride.WHEEL * 0.22f * s, c) } }
+            else -> box(r.x, r.y - Ride.BOARD / 2, r.w / 2, Ride.BOARD / 2 + 0.03f, dark)
+        }
+        if (r.kind == Ride.SWING) for (k in -1..1 step 2) { val x = x0 + (r.x + k * (r.w / 2 - 0.12f)) * s; drawLine(rope, Offset(x, y0 - r.beamY * s), Offset(x, y0 - r.y * s), s * 0.12f) }
     }
 }
 

@@ -209,7 +209,7 @@ void main() {
         o = vec4(tone(haze(c, vWp)), 1.0); return;
     }
     float sh = shadowAt(vWp, n);
-    if (m > 2.5 && m < 3.5) { base = grain(base, vO); }
+    if (m > 2.5 && m < 3.5) { base = grain(base, m > 3.2 ? vO.yxz : vO); }
     if (m > 6.5) { float s = nz(vWp.xz * 1.7 + vWp.y).a; base *= 0.95 + 0.08 * nz(vWp.xz * 0.15).r; gloss += 0.0; base += vec3(0.5) * step(0.93, s) * max(0.0, 1.0 - length(vWp - uEye) / 30.0) * step(0.5, fract(s * 37.0 + uTime * 0.4)); }
     c = lit(base, n, v, vCol.a, sh, gloss, m > 6.5 ? 0.5 : 0.25);
     if (m > 3.5 && m < 4.5) { vec3 r = reflect(-v, n); c = base * (env(r) * 1.15 + 0.10) * vCol.a + uSunC * pow(max(dot(r, uSun), 0.0), 60.0) * 1.4 * sh; }

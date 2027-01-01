@@ -24,13 +24,15 @@ internal class SlingScene {
     @JvmField val stir = FloatArray(4); @JvmField var crowd = 0f
     /** Cubes encore debout qui penchent doucement, et matière du plus gros. */
     @JvmField var lean = 0; @JvmField var leanMat = 0
+    /** Vitesse du plus rapide des chariots (0 : rien ne roule). */
+    @JvmField var roll = 0f
     @JvmField var world = 0
     /** Assez de cubes sont tombés : la victoire monte. */
     @JvmField var beaten = false
     @JvmField var quiet = false
     fun copyFrom(o: SlingScene) {
         pulling = o.pulling; pull = o.pull; speed = o.speed; way = o.way; spin = o.spin; fruit = o.fruit; o.stir.copyInto(stir); crowd = o.crowd
-        lean = o.lean; leanMat = o.leanMat; world = o.world; beaten = o.beaten; quiet = o.quiet
+        lean = o.lean; leanMat = o.leanMat; world = o.world; beaten = o.beaten; quiet = o.quiet; roll = o.roll
     }
 }
 
@@ -44,6 +46,8 @@ internal class SlingScene {
 internal class SlingMix(private val out: SlingVoices, private val rnd: Random = Random.Default) {
     companion object {
         const val PREFIX = "sl_"
+        /** De vraies roues de bois qui roulent : prises à la machine à billes, un ton plus bas. */
+        const val WHEELS = "ma_roll_wood"
         /** Priorités du SoundPool (20 flux) : une boucle volée laisserait un trou, un gros coup ne doit jamais manquer. */
         const val P_DUST = 0; const val P_LOW = 1; const val P_MID = 2; const val P_BIG = 3; const val P_LOOP = 4
         /** Creux autour d'un très gros coup : profondeur, tenue, retour. */
@@ -102,7 +106,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
     }
 
     /** Une boucle qui suit une valeur : montée et descente douces, flux rendu quand elle s'éteint. */
-    private inner class Follow(val up: Float, val down: Float) {
+    private inner class Follow(val up: Float, val down: Float, val prefix: String = PREFIX) {
         private var key = ""; private var id = 0; var volume = 0f; private set
         private var sent = -1f; private var sentR = -1f
         fun to(name: String, level: Float, rate: Float, dt: Float) {
@@ -112,14 +116,14 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
             if (want <= 0f && volume < 0.012f) { hush(); return }
             if (id == 0) {
                 if (want <= 0f) { volume = 0f; return }
-                key = name; id = out.play(PREFIX + name, volume * duck, rate.coerceIn(0.5f, 2f), P_LOOP, true); sent = volume * duck; sentR = rate
+                key = name; id = out.play(prefix + name, volume * duck, rate.coerceIn(0.5f, 2f), P_LOOP, true); sent = volume * duck; sentR = rate
             } else { val v = volume * duck; if (abs(v - sent) > 0.004f || abs(rate - sentR) > 0.004f) { out.set(id, v, rate.coerceIn(0.5f, 2f)); sent = v; sentR = rate } }
         }
         fun hush() { if (id != 0) out.stop(id); id = 0; volume = 0f }
     }
 
     private val taut = Follow(0.05f, 0.03f); private val air = Follow(0.05f, 0.07f); private val whirl = Follow(0.08f, 0.09f)
-    private val fall = Array(4) { Follow(0.045f, 0.20f) }; private val ambient = Follow(0.9f, 0.5f)
+    private val fall = Array(4) { Follow(0.045f, 0.20f) }; private val ambient = Follow(0.9f, 0.5f); private val wheels = Follow(0.25f, 0.20f, "")
 
     /** Un très gros coup : tout le reste s'efface un instant. */
     private fun duck(now: Long) { duck = DUCK; hold = now + DUCK_HOLD; ducked = true; for (s in shots) if (s.id != 0 && !s.over && now - s.at in 25..1500) out.set(s.id, s.volume * duck, s.rate) }
@@ -144,6 +148,8 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         air.to("air", if (fast > 0f) (0.30f + 0.62f * fast) * far else 0f, pitch, dt)
         whirl.to("whirl", if (fast > 0f && s.spin > 12f) 0.55f * far else 0f, 0.9f + 0.35f * fast, dt)
         falling(now, s, dt)
+        // le chariot roule : à peine plus fort que l'air du décor, plus grave quand il ralentit
+        val roll = (s.roll / 1.3f).coerceIn(0f, 1f); wheels.to(WHEELS, if (roll > 0.06f) 0.30f * roll else 0f, 0.62f + 0.16f * roll, dt)
         ambient.to("amb_${s.world}", AMBIENT[s.world], 1f, dt)
         // la victoire se prépare : timbale et cordes montent dès que la tour est vaincue
         if (s.beaten && !swelling && !over) { swelling = true; swellV = 0.62f; swell = shot(now, "swell", swellV, 1f, P_BIG, true) }
@@ -193,7 +199,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
 
     /** Plus rien : pause, sortie, appli en arrière-plan. */
     fun hush() {
-        taut.hush(); air.hush(); whirl.hush(); ambient.hush(); for (f in fall) f.hush()
+        taut.hush(); air.hush(); whirl.hush(); ambient.hush(); wheels.hush(); for (f in fall) f.hush()
         if (swell != 0) { out.stop(swell); swell = 0 }
         peak = 0f; wasPulling = false
     }

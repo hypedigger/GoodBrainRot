@@ -7,8 +7,8 @@ import kotlin.math.sqrt
 
 /** Les tours : assez nombreuses, bien construites, debout avant le tir, et toujours gagnables. */
 class SlingTowersTest {
-    @Test fun thereAreNineTowersInEachOfTheFourSettings() {
-        for (w in 0 until Worlds.COUNT) assertEquals(9, Towers.of(w).size)
+    @Test fun thereAreElevenTowersInEachOfTheFourSettings() {
+        for (w in 0 until Worlds.COUNT) assertEquals(11, Towers.of(w).size)
         assertEquals(Towers.ALL.size, Towers.ALL.map { it.id }.toSet().size)
         for (t in Towers.ALL) {
             assertTrue("${t.id} ${t.blocks.size}", t.blocks.size in 5..SlingSim.MAX_BLOCKS)

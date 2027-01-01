@@ -316,9 +316,83 @@ internal object SlingMeshes {
         return (m(16) shl 16) or (m(8) shl 8) or m(0)
     }
 
+    // ------------------------------------------------------------------ chariots, étagères, cachettes et balançoires
+    /** Un support mobile : [body] suit son corps (repère : milieu du dessus), [fixed] reste (repère du décor), [wheels] : x, y, z, rayon de chaque roue. */
+    class RideGeo(val body: IMesh, val fixed: IMesh?, val wheels: FloatArray)
+    private val rides = java.util.IdentityHashMap<Ride, RideGeo>()
+    fun ride(r: Ride): RideGeo = synchronized(rides) { rides.getOrPut(r) { buildRide(r) } }
+
+    /** Veines du bois : debout, ou couchées le long de x. */
+    private const val UPRIGHT = 3f; private const val LYING = 3.4f; private const val STEEL = 4f
+    private val OAK = intArrayOf(0xD9A066, 0xCB9058, 0xE0AA70, 0xC98C52)
+    private fun IB.piece(x: Float, y: Float, z: Float, hx: Float, hy: Float, hz: Float, c: Int, vein: Float, r: Float = 0.04f) {
+        push(); translate(x, y, z); hex(c); mat(if (vein == STEEL) 0.5f else 0.22f, 0f, vein); rbox(hx, hy, hz, r); pop()
+    }
+    /** Un plancher de quatre lames : son dessus est en y = 0. */
+    private fun IB.planks(w: Float, d: Float, h: Float) { val n = 4; val hz = d / (2 * n); for (i in 0 until n) piece(0f, -h / 2, -d / 2 + hz * (2 * i + 1), w / 2, h / 2, hz - 0.018f, OAK[i], LYING) }
+
+    private fun buildRide(r: Ride): RideGeo {
+        val b = IB(); b.ao = 1f; var wheels = FloatArray(0); val hw = r.w / 2; val hd = r.d / 2
+        when (r.kind) {
+            Ride.ROLL -> {
+                val wx = hw - 0.72f; val ax = Ride.WHEEL - r.y; val wz = hd + 0.10f
+                b.planks(r.w, r.d, 0.16f)
+                // longerons peints, traverses, essieux
+                for (s in -1..1 step 2) { b.piece(0f, -0.29f, s * (hd - 0.20f), hw - 0.10f, 0.13f, 0.09f, 0xB4553C, LYING); b.piece(s * (hw - 0.16f), -0.29f, 0f, 0.09f, 0.12f, hd - 0.30f, 0xA2703F, UPRIGHT) }
+                for (s in -1..1 step 2) { b.hex(0x6D7078); b.mat(0.4f, 0f, STEEL); b.tube(s * wx, ax, -wz, s * wx, ax, wz, 0.065f, 0.065f, 12); for (q in -1..1 step 2) b.piece(s * wx, (ax - 0.16f) / 2 - 0.04f, q * (hd - 0.20f), 0.13f, 0.17f, 0.10f, 0xA2703F, UPRIGHT) }
+                wheels = floatArrayOf(-wx, ax, wz, Ride.WHEEL, wx, ax, wz, Ride.WHEEL, -wx, ax, -wz, Ride.WHEEL, wx, ax, -wz, Ride.WHEEL)
+            }
+            Ride.SLIDE -> {
+                b.planks(r.w, r.d, Ride.BOARD); b.piece(0f, -0.15f, hd + 0.03f, hw, 0.13f, 0.045f, 0x3E86A8, LYING)
+                val a = ArrayList<Float>(); for (s in -1..1 step 2) for (x in floatArrayOf(-0.34f, 0.34f)) a.addAll(listOf(x * r.w, -Ride.BOARD - 0.10f, s * 0.24f, 0.17f)); wheels = a.toFloatArray()
+            }
+            Ride.LIFT -> {
+                // un coffre de planches debout, cerclé, qui sort du sol
+                val h = r.thick; val n = 4; val hx = hw / n
+                b.piece(0f, -0.07f, 0f, hw + 0.05f, 0.07f, hd + 0.05f, 0xE0AA70, LYING)
+                for (s in -1..1 step 2) for (i in 0 until n) b.piece(-hw + hx * (2 * i + 1), -h / 2 - 0.07f, s * (hd - 0.07f), hx - 0.012f, h / 2 - 0.07f, 0.06f, OAK[(i + s + 1) % 4], UPRIGHT)
+                for (s in -1..1 step 2) b.piece(s * (hw - 0.07f), -h / 2 - 0.07f, 0f, 0.055f, h / 2 - 0.07f, hd - 0.13f, OAK[1], UPRIGHT)
+                for (s in -1..1 step 2) b.piece(0f, -0.42f, s * (hd + 0.01f), hw + 0.01f, 0.09f, 0.035f, 0xB4553C, LYING)
+            }
+            else -> {
+                b.planks(r.w, r.d, Ride.BOARD - 0.08f)
+                for (s in -1..1 step 2) { b.piece(s * (hw - 0.25f), -Ride.BOARD + 0.05f, 0f, 0.10f, 0.05f, hd - 0.04f, 0xA2703F, UPRIGHT)
+                    // la corde passe dans la planche : un nœud dessus, un dessous
+                    for (q in -1..1 step 2) { b.hex(0xD8B47C); b.mat(0.1f, 0f, 0f); b.sphere(s * (hw - 0.12f), 0.05f, q * (hd - 0.16f), 0.095f, 8, 12); b.sphere(s * (hw - 0.12f), -Ride.BOARD - 0.02f, q * (hd - 0.16f), 0.105f, 8, 12) } }
+            }
+        }
+        val f = r.fixed; if (f.isEmpty() && r.kind != Ride.LIFT) return RideGeo(b.build(), null, wheels)
+        val g = IB(); g.ao = 1f
+        for (i in f.indices step 6) { val lie = f[i + 3] > f[i + 4]; g.piece(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], f[i + 5], if (lie) 0xC98C52 else OAK[(i / 6) % 4], if (lie) LYING else UPRIGHT, 0.05f) }
+        when (r.kind) {
+            // pieds et jambes de force du portique, colliers de corde sur la poutre
+            Ride.SWING -> for (s in -1..1 step 2) {
+                g.piece(s * r.frame, 0.10f, r.z, 0.15f, 0.10f, 0.95f, 0xA2703F, UPRIGHT, 0.05f)
+                for (q in -1..1 step 2) { g.push(); g.translate(s * r.frame, 0.62f, r.z + q * 0.40f); g.rotate(-q * 36f, 1f, 0f, 0f); g.piece(0f, 0f, 0f, 0.075f, 0.62f, 0.075f, 0xCB9058, UPRIGHT); g.pop() }
+                g.push(); g.translate(s * (r.frame - 0.42f), r.beamY - 0.42f, r.z); g.rotate(s * 45f, 0f, 0f, 1f); g.piece(0f, 0f, 0f, 0.075f, 0.58f, 0.075f, 0xCB9058, UPRIGHT); g.pop()
+            }
+            Ride.LIFT -> for (s in -1..1 step 2) { g.piece(r.x, 0.05f, r.z + s * (r.d / 2 + 0.17f), r.w / 2 + 0.26f, 0.07f, 0.10f, 0xA2703F, LYING); g.piece(r.x + s * (r.w / 2 + 0.17f), 0.05f, r.z, 0.10f, 0.068f, r.d / 2 + 0.08f, 0xA2703F, UPRIGHT) }
+        }
+        return RideGeo(b.build(), g.build(), wheels)
+    }
+
+    /** Roue de bois de rayon 1, axe le long de z : jante cerclée de fer, six rayons, moyeu. */
+    val wheel: IMesh by lazy {
+        IB().apply {
+            ao = 1f
+            push(); rotate(90f, 1f, 0f, 0f)
+            hex(0x5B5E66); mat(0.35f, 0f, 0f); lathe(floatArrayOf(-0.17f, -0.17f, -0.17f, 0.17f, 0.17f, 0.17f), floatArrayOf(0.90f, 1f, 1f, 1f, 1f, 0.90f), 36)
+            hex(0xC98C52); mat(0.22f, 0f, UPRIGHT); lathe(floatArrayOf(-0.19f, -0.19f, -0.19f, 0.19f, 0.19f, 0.19f, 0.19f, -0.19f), floatArrayOf(0.70f, 0.93f, 0.93f, 0.93f, 0.93f, 0.70f, 0.70f, 0.70f), 36)
+            pop()
+            for (k in 0 until 6) { push(); rotate(k * 60f, 0f, 0f, 1f); piece(0f, 0.42f, 0f, 0.085f, 0.34f, 0.10f, if (k == 0) 0xB4553C else 0xDDA76E, UPRIGHT); pop() }
+            hex(0xA2703F); mat(0.22f, 0f, UPRIGHT); push(); rotate(90f, 1f, 0f, 0f); lathe(floatArrayOf(-0.27f, -0.25f, 0.25f, 0.27f), floatArrayOf(0f, 0.21f, 0.21f, 0f), 20); pop()
+            hex(0x6D7078); mat(0.4f, 0f, STEEL); for (s in -1..1 step 2) sphere(0f, 0f, s * 0.26f, 0.09f, 8, 12)
+        }.build()
+    }
+
     // ------------------------------------------------------------------ les quatre décors
     private val cache = arrayOfNulls<WorldGeo>(Worlds.COUNT)
-    fun world(w: Int): WorldGeo = synchronized(cache) { cache[w] ?: when (w) { Worlds.BEACH -> beach(); Worlds.SNOW -> snow(); Worlds.SKY -> sky(); else -> meadow() }.also { cache[w] = it } }
+    fun world(w: Int): WorldGeo = synchronized(cache) { cache[w] ?: when (w) { Worlds.BEACH -> beach(); Worlds.SNOW -> snow(); Worlds.SKY -> sky(); else -> meadow() }.also { for (t in Towers.of(w)) for (r in t.rides) ride(r); wheel.count; cache[w] = it } }
     fun ready(w: Int): Boolean = cache[w] != null
 
     /** Les formes communes à tous les décors et le bruit sont calculés : le rendu peut les envoyer sans attendre. */

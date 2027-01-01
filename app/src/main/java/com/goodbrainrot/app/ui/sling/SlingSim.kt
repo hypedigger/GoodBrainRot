@@ -60,6 +60,8 @@ internal class SlingSim {
 
         // rôles des corps
         const val R_BLOCK = 0; const val R_FRUIT = 1; const val R_HALF = 2; const val R_GRAPE = 3; const val R_SHARD = 4
+        /** Support mobile, poteau, poutre (voir [Rides]) : rangés juste après les cubes, ils y restent toute la partie. */
+        const val R_PROP = 5
 
         // évènements
         const val E_HIT = 1          // choc : b = corps, k = force (0..1), m = matière (-1 : fruit)
@@ -88,6 +90,10 @@ internal class SlingSim {
     /** Pas restants d'un éclat de glace. */
     val life = IntArray(128)
     private val free = IntArray(128)          // pas depuis lesquels un ballon ne touche plus rien
+    val rides = Rides()
+    /** Les supports mobiles sont en marche. */
+    var go = true
+    private val was = FloatArray(256)         // vitesse des fruits avant le pas (x, z) : ce qu'ils en perdent bouscule les supports
     var blocks = 0; private set
     var fallenN = 0; private set
     var top = 0f; private set                 // hauteur de la tour au départ
@@ -121,12 +127,12 @@ internal class SlingSim {
         o.fallen.copyInto(fallen); o.life.copyInto(life); o.free.copyInto(free)
         blocks = o.blocks; fallenN = o.fallenN; top = o.top
         fruit = o.fruit; kind = o.kind; fly = o.fly; hitAt = o.hitAt; used = o.used; phase = o.phase; left = o.left
-        dirX = o.dirX; dirY = o.dirY; dirZ = o.dirZ; hops = o.hops; throws = o.throws; evN = 0
+        dirX = o.dirX; dirY = o.dirY; dirZ = o.dirZ; hops = o.hops; throws = o.throws; evN = 0; rides.copyFrom(o.rides); go = o.go
     }
 
     // ------------------------------------------------------------------ la tour
     fun load(t: Tower, groundR: Float) {
-        p.clear(); evN = 0; fruit = -1; fallenN = 0; blocks = 0; top = 0f; throws = 0
+        p.clear(); evN = 0; fruit = -1; go = true; fallenN = 0; blocks = 0; top = 0f; throws = 0
         fallen.fill(false); life.fill(0); free.fill(0)
         p.gx = 0f; p.gy = GRAVITY; p.gz = 0f
         p.groundR2 = if (groundR > 0f) groundR * groundR else Float.MAX_VALUE
@@ -145,7 +151,10 @@ internal class SlingSim {
             if (b.y + b.h * 0.5f > top) top = b.y + b.h * 0.5f
             blocks++
         }
-        p.base = blocks
+        // les cubes d'un support qui n'attend pas au milieu de sa course partent de là où il est
+        for (r in t.rides) for (i in r.first until min(r.first + r.count, blocks)) { val ox = r.dx(r.start); val oy = r.dy(r.start, 0f); p.px[i] += ox; p.py[i] += oy; x0[i] += ox; y0[i] += oy; top = max(top, p.py[i] + p.hy[i]) }
+        rides.load(t.rides, p) { i -> role[i] = R_PROP; mat[i] = -1 }
+        p.base = p.n
         p.sleepAll()
     }
 
@@ -154,7 +163,7 @@ internal class SlingSim {
     // ------------------------------------------------------------------ le tir
     /** Range les restes du fruit précédent. */
     fun clearFruit() {
-        for (i in blocks until p.n) if (p.alive[i] && role[i] != R_SHARD) p.remove(i)
+        for (i in p.base until p.n) if (p.alive[i] && role[i] != R_SHARD) p.remove(i)
         fruit = -1
     }
 
@@ -190,13 +199,25 @@ internal class SlingSim {
         val f = fruit
         if (f >= 0 && p.alive[f]) before(f)
         balloons()
+        if (rides.n > 0) { rides.drive(p, go, fallen, x0, y0, z0); for (i in p.base until p.n) { was[i * 2] = p.vx[i]; was[i * 2 + 1] = p.vz[i] } }
         p.step()
         fly++
+        if (rides.n > 0) shove()
         hits()
         if (fruit >= 0 && p.alive[fruit]) after(fruit)
         shards()
         bounds()
         fallenScan()
+    }
+
+    /** Le fruit pousse le support qu'il heurte, un peu aussi à travers les cubes posés dessus. */
+    private fun shove() {
+        for (i in p.base until p.n) if (p.alive[i] && role[i] != R_SHARD && p.hitJ[i] > 3f) {
+            val by = p.hitBy[i]; if (by < 0 || by >= p.base) continue
+            val on = rides.ofBody(by); val k = if (on >= 0) on else if (by < blocks) rides.ofBlock(by) else -1; if (k < 0) continue
+            val m = (if (on >= 0) 1f else 0.3f) / p.invM[i]
+            rides.kick(k, (was[i * 2] - p.vx[i]) * m, (was[i * 2 + 1] - p.vz[i]) * m)
+        }
     }
 
     /** Ce que font les pouvoirs avant le pas : l'ananas avance tout droit, la banane vise son point. */
@@ -235,7 +256,7 @@ internal class SlingSim {
 
     private fun after(f: Int) {
         val by = p.hitBy[f]
-        val block = by in 0 until blocks
+        val block = by in 0 until p.base            // un cube, ou ce qui le porte
         if (block && hitAt < 0) { hitAt = fly; ev(E_FIRST, f, p.hitX[f], p.hitY[f], p.hitZ[f], min(p.hitJ[f] / 60f, 1f)) }
         when (kind) {
             Fruit.MELON -> if (!used && (block || (by == p.ground && fly > 8))) burst(f)
@@ -347,10 +368,10 @@ internal class SlingSim {
     private fun hits() {
         for (i in 0 until p.n) {
             val j = p.hitJ[i]
-            if (!p.alive[i] || j < 0.9f) continue
+            if (!p.alive[i] || j < 0.9f || role[i] == R_PROP) continue
             val m = if (role[i] == R_BLOCK) mat[i] else -1
             val by = p.hitBy[i]
-            if (m == Mat.BALLOON && ((by >= blocks && by != p.ground) || j > 7f)) { pop(i); continue }
+            if (m == Mat.BALLOON && ((by >= p.base && by != p.ground) || j > 7f)) { pop(i); continue }
             if (m == Mat.ICE && j > 8.5f) { shatter(i); continue }
             if (role[i] == R_SHARD) continue
             // un choc entre deux cubes n'est annoncé qu'une fois (par celui de plus petit numéro)
@@ -389,7 +410,7 @@ internal class SlingSim {
         }
     }
 
-    private fun shards() { for (i in blocks until p.n) if (p.alive[i] && role[i] == R_SHARD && --life[i] <= 0) p.remove(i) }
+    private fun shards() { for (i in p.base until p.n) if (p.alive[i] && role[i] == R_SHARD && --life[i] <= 0) p.remove(i) }
 
     /** Un ballon libre s'envole doucement. */
     private fun balloons() {
@@ -400,7 +421,7 @@ internal class SlingSim {
     }
 
     private fun bounds() {
-        for (i in 0 until p.n) if (p.alive[i] && (p.py[i] < -16f || p.py[i] > 26f || abs(p.px[i]) > 42f || abs(p.pz[i]) > 42f)) {
+        for (i in 0 until p.n) if (p.alive[i] && role[i] != R_PROP && (p.py[i] < -16f || p.py[i] > 26f || abs(p.px[i]) > 42f || abs(p.pz[i]) > 42f)) {
             if (i < blocks) { fall(i); if (mat[i] == Mat.BALLOON) ev(E_POP, i, p.px[i], p.py[i], p.pz[i], 0.3f, color[i]) }
             ev(E_GONE, i, p.px[i], p.py[i], p.pz[i])
             p.remove(i)

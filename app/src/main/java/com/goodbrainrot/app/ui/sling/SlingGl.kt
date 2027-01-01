@@ -204,7 +204,10 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         for (m in SlingMeshes.fruits + listOf(SlingMeshes.grape, SlingMeshes.half, SlingMeshes.sling)) loader.add { upload(m) }
         loader.add { based = true }
     }
-    private fun decor(w: Int) { val g = SlingMeshes.world(w); for (m in g.near + g.far) loader.add { if (m !in meshVao) upload(m) } }
+    private fun decor(w: Int) {
+        val g = SlingMeshes.world(w); val rides = Towers.of(w).flatMap { it.rides }.map { SlingMeshes.ride(it) }
+        for (m in g.near + g.far + SlingMeshes.wheel + rides.flatMap { listOfNotNull(it.body, it.fixed) }) loader.add { if (m !in meshVao) upload(m) }
+    }
 
     private fun vbo(d: FloatArray): Int { val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, id[0]); GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, d.size * 4, buf(d.size).apply { put(d); position(0) }, GLES30.GL_STATIC_DRAW); return id[0] }
     private fun ibo(d: ShortArray) { val id = IntArray(1); GLES30.glGenBuffers(1, id, 0); GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, id[0]); val sb = ByteBuffer.allocateDirect(d.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer(); sb.put(d).position(0); GLES30.glBufferData(GLES30.GL_ELEMENT_ARRAY_BUFFER, d.size * 2, sb, GLES30.GL_STATIC_DRAW) }
@@ -315,7 +318,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
             GLES30.glDisable(GLES30.GL_CULL_FACE)
             fruits(pFruit, false)
             light(pMesh); GLES30.glUniform1f(pMesh.u("uTime2"), g.time)
-            GLES30.glUniform1f(pMesh.u("uNear"), g.clearNear); mesh(pMesh, SlingMeshes.sling, slingModel())
+            GLES30.glUniform1f(pMesh.u("uNear"), g.clearNear); mesh(pMesh, SlingMeshes.sling, slingModel()); rides(pMesh)
             GLES30.glUniformMatrix4fv(pMesh.u("uModel"), 1, false, ident, 0)
             for (m in geo.near) raw(m); for (m in geo.far) raw(m)
             ropes()
@@ -435,7 +438,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         bWood.draw(); bJelly.draw(); bIce.draw(); GLES30.glUniform1f(pBlockD.u("uSoft"), 1f); bBall.draw()
         pMeshD.p.use(); GLES30.glUniformMatrix4fv(pMeshD.u("uVP"), 1, false, lm, 0); GLES30.glUniform1f(pMeshD.u("uTime2"), g.time)
         GLES30.glUniform3f(pMeshD.u("uEye"), eye[0], eye[1], eye[2]); GLES30.glUniform1f(pMeshD.u("uNear"), 0f); fruits(pMeshD, true)
-        GLES30.glUniform1f(pMeshD.u("uNear"), g.clearNear); mesh(pMeshD, SlingMeshes.sling, slingModel())
+        GLES30.glUniform1f(pMeshD.u("uNear"), g.clearNear); mesh(pMeshD, SlingMeshes.sling, slingModel()); rides(pMeshD)
         GLES30.glUniformMatrix4fv(pMeshD.u("uModel"), 1, false, ident, 0); if (g.world != Worlds.SKY) for (m in SlingMeshes.world(g.world).near) raw(m)
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
     }
@@ -463,7 +466,7 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
             Matrix.scaleM(model, 0, r, r, r); if (!depth) GLES30.glUniform1i(kindU, g.held); mesh(q, SlingMeshes.fruits[g.held], model)
         }
         for (i in g.sim.blocks until p.n) if (p.alive[i]) {
-            val ro = g.sim.role[i]; if (ro == SlingSim.R_SHARD) continue
+            val ro = g.sim.role[i]; if (ro == SlingSim.R_SHARD || ro == SlingSim.R_PROP) continue
             pose(i, p.hx[i])
             when (ro) {
                 SlingSim.R_GRAPE -> { if (!depth) GLES30.glUniform1i(kindU, Fruit.GRAPES); mesh(q, SlingMeshes.grape, model) }
@@ -482,9 +485,38 @@ internal class SlingRenderer(private val game: SlingGame) : GLSurfaceView.Render
         m[12] = g.rx[i]; m[13] = g.ry[i]; m[14] = g.rz[i]; m[15] = 1f
     }
 
+    // ------------------------------------------------------------------ supports mobiles
+    /** Ils se montent avant les cubes : tout petits, puis à leur taille ([SlingGame.stage]). */
+    private fun rides(q: Prg) {
+        val g = game; val s = g.stage; if (s <= 0.01f) return
+        for ((k, r) in g.tower.rides.withIndex()) {
+            val b = g.sim.rides.body[k]; val geo = SlingMeshes.ride(r); val x = g.rx[b]; val y = g.ry[b] + r.thick / 2; val z = g.rz[b]
+            Matrix.setIdentityM(model, 0); Matrix.translateM(model, 0, x, y * s, z); Matrix.scaleM(model, 0, s, s, s); mesh(q, geo.body, model)
+            val w = geo.wheels
+            for (i in w.indices step 4) {
+                // la roue tourne d'exactement ce que le chariot avance
+                Matrix.setIdentityM(model, 0); Matrix.translateM(model, 0, x + w[i] * s, (y + w[i + 1]) * s, z + w[i + 2] * s); Matrix.rotateM(model, 0, -x / w[i + 3] * 57.29578f, 0f, 0f, 1f)
+                val e = w[i + 3] * s; Matrix.scaleM(model, 0, e, e, e); mesh(q, SlingMeshes.wheel, model)
+            }
+            geo.fixed?.let { Matrix.setIdentityM(model, 0); Matrix.scaleM(model, 0, 1f, s, 1f); mesh(q, it, model) }
+        }
+    }
+    /** Les cordes des balançoires : de la poutre aux quatre coins de la planche, toujours tendues. */
+    private fun hangers() {
+        val g = game; if (g.stage < 0.99f) return
+        for ((k, r) in g.tower.rides.withIndex()) if (r.kind == Ride.SWING) {
+            val b = g.sim.rides.body[k]; val y = g.ry[b] + r.thick / 2
+            for (s in -1..1 step 2) for (q in -1..1 step 2) {
+                val ox = s * (r.w / 2 - 0.12f); val oz = q * (r.d / 2 - 0.16f); val ax = r.x + ox; val ay = r.beamY + 0.05f; val az = r.z + q * Ride.BEAM * 0.9f
+                val cx = g.rx[b] + ox; val cz = g.rz[b] + oz; rope(ax, ay, az, (ax + cx) / 2, (ay + y) / 2, (az + cz) / 2, cx, y - r.thick, cz)
+            }
+        }
+    }
+
     private fun ropes() {
         val g = game; light(pRope); GLES30.glUniform1f(pRope.u("uRad"), 0.052f)
         GLES30.glBindVertexArray(ropeVao)
+        hangers()
         val r = if (g.held >= 0) Fruit.RADIUS[g.held] * g.heldS else 0f
         // la corde passe derrière le fruit : du bout de chaque branche au dos du fruit
         val ca = kotlin.math.cos(g.heldYaw); val sa = sin(g.heldYaw)

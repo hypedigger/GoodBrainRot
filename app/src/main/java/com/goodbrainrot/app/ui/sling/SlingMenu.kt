@@ -67,7 +67,7 @@ import com.goodbrainrot.app.ui.quizStar
 import kotlinx.coroutines.delay
 
 // ===========================================================================
-// Le lance-pastèque — choix de la tour (quatre décors, neuf cartes de papier, la 3D du décor derrière) et écran de fin.
+// Le lance-pastèque — choix de la tour (quatre décors, onze cartes de papier, la 3D du décor derrière) et écran de fin.
 // ===========================================================================
 
 private val WorldPaper = listOf(Color(0xFFE3F6C9), Color(0xFFFFEBC2), Color(0xFFDCEBFF), Color(0xFFFFDCE6))
@@ -79,7 +79,7 @@ internal fun SlingMenu(world: Int, onWorld: (Int) -> Unit, onRoom: (Float, Float
     val stars = SlingRecords.all()
     val towers = Towers.of(world)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val wide = maxWidth
+        val land = maxWidth > maxHeight; val tall = maxHeight >= 520.dp      // tablette couchée : trois rangées, sinon les cartes sont trop étroites
         val big = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.85f, 1.6f)
         SideEffect { if (land) onRoom(-0.55f, -0.14f, 0.38f, 0.60f) else onRoom(0f, 0.43f, 0.9f, 0.30f) }
         val title: @Composable (Modifier) -> Unit = { m -> Box(m.menuGlass(16.dp).padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(R.string.activity_sling), 24f * big, maxLines = if (land) 2 else 1, minSp = 9f) } }
@@ -92,13 +92,13 @@ internal fun SlingMenu(world: Int, onWorld: (Int) -> Unit, onRoom: (Float, Float
             Box(Modifier.weight(0.40f).fillMaxHeight().padding(start = 62.dp, top = 9.dp, end = 8.dp)) { title(Modifier) }
             Column(Modifier.weight(0.60f).fillMaxHeight().padding(top = 8.dp, bottom = 10.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { WorldTabs(world, Modifier.weight(1f), 58.dp * big, onWorld); total() }
-                Cards(towers, stars, 5, Modifier.weight(1f).fillMaxWidth(), onPick)
+                Cards(towers, stars, if (tall) 4 else 6, Modifier.weight(1f).fillMaxWidth(), onPick)
             }
         } else Column(Modifier.fillMaxSize().padding(bottom = 14.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 60.dp, end = 10.dp, top = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Box(Modifier.weight(1f)) { title(Modifier) }; total() }
             Box(Modifier.weight(0.40f))
             WorldTabs(world, Modifier.padding(horizontal = 14.dp).widthIn(max = 640.dp).fillMaxWidth().align(Alignment.CenterHorizontally), 64.dp * big, onWorld)
-            Cards(towers, stars, if (wide >= 600.dp) 5 else 3, Modifier.weight(0.52f).padding(horizontal = 14.dp).padding(top = 10.dp).widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally), onPick)
+            Cards(towers, stars, 4, Modifier.weight(0.52f).padding(horizontal = 14.dp).padding(top = 10.dp).widthIn(max = 720.dp).fillMaxWidth().align(Alignment.CenterHorizontally), onPick)
         }
     }
 }
@@ -148,7 +148,7 @@ private fun TowerCard(t: Tower, i: Int, stars: Int, modifier: Modifier, onClick:
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Canvas(Modifier.fillMaxWidth().weight(0.83f)) { towerIcon(t) }
-        Canvas(Modifier.padding(top = 2.dp).fillMaxWidth().weight(0.17f)) { for (k in 0 until 3) quizStar(Offset(center.x + (k - 1) * size.height * 1.12f, center.y), size.height * 0.42f, k < stars) }
+        Canvas(Modifier.padding(top = 2.dp).fillMaxWidth().weight(0.17f)) { val u = minOf(size.height, size.width / 3.3f); for (k in 0 until 3) quizStar(Offset(center.x + (k - 1) * u * 1.12f, center.y), u * 0.42f, k < stars) }
     }
 }
 

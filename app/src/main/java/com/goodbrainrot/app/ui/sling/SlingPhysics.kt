@@ -47,6 +47,11 @@ internal class Phys(val maxB: Int = 128) {
     /** Les cases d'avant [base] ne resservent pas : un cube garde son numéro toute la partie. */
     var base = 0
     val awake = BooleanArray(cap)
+    /**
+     * Supports mobiles ([invM] nulle, vitesse imposée par [move]) : numéro du support qui emporte ce corps, -1 pour les autres.
+     * Un support en marche porte son propre numéro. Ce qui dort dessus avance avec lui d'un bloc : la tour ne peut pas glisser.
+     */
+    val carrier = IntArray(cap) { -1 }
     val kind = IntArray(cap)
     val px = FloatArray(cap); val py = FloatArray(cap); val pz = FloatArray(cap)
     val qx = FloatArray(cap); val qy = FloatArray(cap); val qz = FloatArray(cap); val qw = FloatArray(cap)
@@ -117,14 +122,14 @@ internal class Phys(val maxB: Int = 128) {
 
     init { rot[ground * 9] = 1f; rot[ground * 9 + 4] = 1f; rot[ground * 9 + 8] = 1f; qw[ground] = 1f; hertz[ground] = 30f }
 
-    fun clear() { n = 0; base = 0; cur.n = 0; old.n = 0; actN = 0; alive.fill(false); awake.fill(false) }
+    fun clear() { n = 0; base = 0; cur.n = 0; old.n = 0; actN = 0; alive.fill(false); awake.fill(false); carrier.fill(-1) }
 
     fun copyFrom(o: Phys) {
         n = o.n
         val c = n
         o.alive.copyInto(alive, 0, 0, c); if (c < maxB) alive.fill(false, c, maxB)
         base = o.base
-        o.awake.copyInto(awake, 0, 0, c); o.ghost.copyInto(ghost, 0, 0, c); o.kind.copyInto(kind, 0, 0, c)
+        o.awake.copyInto(awake, 0, 0, c); o.ghost.copyInto(ghost, 0, 0, c); o.kind.copyInto(kind, 0, 0, c); o.carrier.copyInto(carrier, 0, 0, c)
         fun f(s: FloatArray, d: FloatArray) { s.copyInto(d, 0, 0, c) }
         f(o.px, px); f(o.py, py); f(o.pz, pz); f(o.qx, qx); f(o.qy, qy); f(o.qz, qz); f(o.qw, qw)
         f(o.vx, vx); f(o.vy, vy); f(o.vz, vz); f(o.wx, wx); f(o.wy, wy); f(o.wz, wz)
@@ -144,7 +149,7 @@ internal class Phys(val maxB: Int = 128) {
         while (i < n && alive[i]) i++
         if (i >= maxB) return -1
         if (i == n) n++ else forget(i)
-        alive[i] = true; awake[i] = mass > 0f; kind[i] = k; ghost[i] = false
+        alive[i] = true; awake[i] = mass > 0f; kind[i] = k; ghost[i] = false; carrier[i] = -1
         px[i] = x; py[i] = y; pz[i] = z; qx[i] = 0f; qy[i] = 0f; qz[i] = 0f; qw[i] = 1f
         vx[i] = 0f; vy[i] = 0f; vz[i] = 0f; wx[i] = 0f; wy[i] = 0f; wz[i] = 0f
         invM[i] = if (mass > 0f) 1f / mass else 0f
@@ -201,7 +206,7 @@ internal class Phys(val maxB: Int = 128) {
         sleepT[i] = 0f
         if (awake[i]) return
         val g = island[i]
-        for (j in 0 until n) if (alive[j] && !awake[j] && invM[j] > 0f && island[j] == g) { awake[j] = true; sleepT[j] = 0f }
+        for (j in 0 until n) if (alive[j] && !awake[j] && invM[j] > 0f && island[j] == g) { awake[j] = true; sleepT[j] = 0f; carrier[j] = -1 }
     }
 
     /**
@@ -211,6 +216,35 @@ internal class Phys(val maxB: Int = 128) {
     fun sleepAll() {
         collide()
         islands(force = true)
+    }
+
+    // ------------------------------------------------------------------ supports mobiles
+    private val hold = IntArray(cap)
+    /** Impose la vitesse du support [b] pour le prochain pas, et retrouve ce qui dort dessus (et sur lui seul). */
+    fun move(b: Int, x: Float, y: Float, z: Float) {
+        for (i in 0 until n) { hold[i] = 0; if (carrier[i] == b) carrier[i] = -1 }
+        val go = x != 0f || y != 0f || z != 0f
+        vx[b] = x; vy[b] = y; vz[b] = z
+        if (!go) { for (i in 0 until n) if (alive[i] && !awake[i] && carrier[i] < 0) { vx[i] = 0f; vy[i] = 0f; vz[i] = 0f }; return }
+        rests(b)
+        for (i in 0 until n) if (alive[i] && !awake[i] && invM[i] > 0f && hold[island[i]] == 1) carrier[i] = b
+        carrier[b] = b
+    }
+
+    /** Regarde ce qui est posé sur [b] ; [stuck] dit ensuite si un corps endormi l'est à la fois là et ailleurs (sol, poteau) : [b] ne doit pas partir. */
+    fun survey(b: Int) { for (i in 0 until n) hold[i] = 0; rests(b) }
+    fun stuck(i: Int): Boolean = !awake[i] && (hold[island[i]] and 2) != 0
+
+    /** Par îlot endormi : 1 = posé sur [b], 2 = tenu par autre chose d'immobile. */
+    private fun rests(b: Int) {
+        for (c in 0 until cur.n) if (cur.cnt[c] > 0) {
+            val a = cur.a[c]; val d = cur.b[c]
+            val fa = a == ground || invM[a] == 0f; if (fa == (invM[d] == 0f)) continue
+            val s = if (fa) a else d; val m = if (fa) d else a
+            if (awake[m]) continue
+            val up = if (fa) cur.ny[c] else -cur.ny[c]
+            hold[island[m]] = hold[island[m]] or (if (s == b && up > 0.5f) 1 else 2)
+        }
     }
 
     fun push(i: Int, jx: Float, jy: Float, jz: Float) { wake(i); vx[i] += jx * invM[i]; vy[i] += jy * invM[i]; vz[i] += jz * invM[i] }
@@ -240,7 +274,7 @@ internal class Phys(val maxB: Int = 128) {
                 val nw = w - ox * x - oy * y - oz * z
                 val l = 1f / sqrt(nx * nx + ny * ny + nz * nz + nw * nw)
                 qx[i] = nx * l; qy[i] = ny * l; qz[i] = nz * l; qw[i] = nw * l
-            }
+            } else if (carrier[i] == i) { dx[i] += vx[i] * H; dy[i] += vy[i] * H; dz[i] += vz[i] * H }
             solve(false)
         }
         restitution()
@@ -277,6 +311,9 @@ internal class Phys(val maxB: Int = 128) {
             s = wx[i] * wx[i] + wy[i] * wy[i] + wz[i] * wz[i]
             if (s > SPIN_MAX * SPIN_MAX) { val k = SPIN_MAX / sqrt(s); wx[i] *= k; wy[i] *= k; wz[i] *= k }
             frame(i)
+        } else if (carrier[i] >= 0) {
+            val b = carrier[i]
+            px[i] += dx[b]; py[i] += dy[b]; pz[i] += dz[b]; vx[i] = vx[b]; vy[i] = vy[b]; vz[i] = vz[b]
         }
     }
 
@@ -299,7 +336,7 @@ internal class Phys(val maxB: Int = 128) {
             if ((invM[i] == 0f && invM[j] == 0f) || ghost[i] || ghost[j]) continue
             while (p < old.n && (old.a[p] < i || (old.a[p] == i && old.b[p] < j))) p++
             val prev = if (p < old.n && old.a[p] == i && old.b[p] == j) p else -1
-            if (!awake[i] && !awake[j]) { if (prev >= 0 && old.cnt[prev] > 0) keep(prev); continue }
+            if (!awake[i] && !awake[j] && carrier[i] == carrier[j]) { if (prev >= 0 && old.cnt[prev] > 0) keep(prev); continue }
             var mg = MARGIN
             if (kind[i] == BALL || kind[j] == BALL) {
                 // boule rapide : on regarde aussi loin qu'elle ira pendant ce pas

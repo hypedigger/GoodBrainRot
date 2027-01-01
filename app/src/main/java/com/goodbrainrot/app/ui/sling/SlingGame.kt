@@ -70,6 +70,8 @@ internal class SlingGame {
     private val pvx = FloatArray(N); private val pvy = FloatArray(N); private val pvz = FloatArray(N)
     /** Échelle d'un corps (apparition, glace qui fond) et décalage vertical pendant la construction. */
     val size = FloatArray(N); val lift = FloatArray(N)
+    /** Les supports mobiles se montent les premiers (0..1). */
+    val stage: Float get() = if (state == BUILD) smooth(st / 0.28f) else 1f
     var time = 0f; private set
 
     // la fronde
@@ -120,7 +122,7 @@ internal class SlingGame {
     }
 
     @Synchronized fun play(t: Tower) {
-        world = t.world; load(t); state = BUILD; st = 0f; held = -1
+        world = t.world; load(t); sim.go = false; state = BUILD; st = 0f; held = -1
         throws = 0; bestThrow = 0; counted = 0
         buildLen = 0.9f + 0.02f * t.blocks.size
         for (i in 0 until sim.blocks) size[i] = 0f
@@ -248,7 +250,7 @@ internal class SlingGame {
     private fun listen() {
         val c = scene; val p = sim.p
         c.pulling = pulling; c.pull = sPullY; c.world = world; c.quiet = paused || state == MENU
-        c.speed = 0f; c.spin = 0f; c.stir.fill(0f); c.crowd = 0f; c.lean = 0
+        c.speed = 0f; c.spin = 0f; c.stir.fill(0f); c.crowd = 0f; c.lean = 0; c.roll = 0f; for (k in 0 until sim.rides.n) c.roll = max(c.roll, sim.rides.rolling(k, p))
         val f = sim.fruit
         if (state == FLY || (state == CRASH && sim.kind == Fruit.BANANA && sim.used)) if (f >= 0 && p.alive[f]) {
             c.fruit = sim.kind; c.speed = len3(p.vx[f], p.vy[f], p.vz[f]); c.way = ((SlingSim.SLING_Z - p.pz[f]) / SlingSim.SLING_Z).coerceIn(0f, 1f); c.spin = abs(p.wy[f])
@@ -284,7 +286,7 @@ internal class SlingGame {
         val p = sim.p
         for (i in 0 until p.n) {
             if (!p.alive[i]) continue
-            if (!had[i] || !p.awake[i] || abs(p.px[i] - ox[i]) + abs(p.py[i] - oy[i]) + abs(p.pz[i] - oz[i]) > 3f) {
+            if (!had[i] || (!p.awake[i] && p.carrier[i] < 0) || abs(p.px[i] - ox[i]) + abs(p.py[i] - oy[i]) + abs(p.pz[i] - oz[i]) > 3f) {
                 rx[i] = p.px[i]; ry[i] = p.py[i]; rz[i] = p.pz[i]; rqx[i] = p.qx[i]; rqy[i] = p.qy[i]; rqz[i] = p.qz[i]; rqw[i] = p.qw[i]
             } else {
                 rx[i] = ox[i] + (p.px[i] - ox[i]) * a; ry[i] = oy[i] + (p.py[i] - oy[i]) * a; rz[i] = oz[i] + (p.pz[i] - oz[i]) * a
@@ -415,7 +417,7 @@ internal class SlingGame {
         }
     }
 
-    private fun toAim() { state = AIM; st = 0f; idle = 0f; held = basket; heldS = 0f; orbitV = 0f }
+    private fun toAim() { sim.go = !partied; state = AIM; st = 0f; idle = 0f; held = basket; heldS = 0f; orbitV = 0f }
 
     /** Le calme est revenu : on compte ce qui vient de tomber, on fait la fête si la tour est vaincue, sinon on recommence. */
     private fun settle() {
@@ -424,7 +426,7 @@ internal class SlingGame {
         powerReady = false
         if (sim.fallenN >= sim.need && !partied) {
             partied = true; state = PARTY; st = 0f
-            sim.party(); SlingSound.party(); Haptics.medium()
+            sim.go = false; sim.party(); SlingSound.party(); Haptics.medium()
             for (q in 0 until 5) fx.confetti((q - 2) * 1.8f, 1f + sim.top * 0.5f, 1f, 22, 9f)
             startCount()
         } else { startCount(); toAim() }
@@ -537,7 +539,7 @@ internal class SlingGame {
         val wantFov = 36f + 20f * tall
         val hw = tan(wantFov * PI.toFloat() / 360f) * aspect              // demi-largeur vue à une unité de distance
         val wide = if (state == WON) max(tower.width / 2f, spread * 0.8f) + 1.2f else max(tower.width, 4f) / 2f + 1.6f
-        val top = max(sim.top, 4f)
+        val top = max(if (sim.rides.n > 0) max(sim.top, tower.height) else sim.top, 4f)
         val hh = tan(wantFov * PI.toFloat() / 360f)
         /** Recul pour voir la tour entière, en largeur et en hauteur. */
         val fit = max(wide / (hw * roomW), (top * (if (roomH < 0.8f) 0.5f else 0.62f) + (if (roomH < 0.8f) 0.7f else 1.4f)) / (hh * roomH)).coerceIn(9f, if (roomH < 0.8f) 38f else 27f)
