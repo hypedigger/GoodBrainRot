@@ -225,16 +225,19 @@ internal class MarbleSim(val board: Board) {
         val dx = m.x - g.x; val dy = m.y - g.y - BR; if (abs(dx) > 0.6f || abs(dy) > 0.6f) return false; val p = pieces[g.piece]
         if (g.dir == 0) { if (abs(dx) > 0.5f || dy > 0.05f - BR || dy < -0.5f || m.vy > 0f) return false; m.way = flap[g.piece]; flap[g.piece] = 1 - flap[g.piece]; emit(Ev.SPLIT, g.piece, m.way, 1f, m.x, m.y, ball = m.id); start(m, g.piece, 0f, max(1f, -m.vy)); return true }
         val a = dx * g.dir; val v = m.vx * g.dir; val r = p.plan.guides[0]
-        if (!g.end) { if (a < -0.03f || a > 0.32f || dy < -0.22f || dy > 0.45f || v < -0.4f || (v < 0.05f && m.air < 0.05f)) return false; m.way = 0; start(m, g.piece, max(0f, a), max(0.5f, m.vx * r.t[0] * p.m + m.vy * r.t[1])); return true }
+        if (!g.end) { if (a < -0.03f || a > 0.32f || dy < -0.22f || dy > 0.45f || v < -0.4f || (v < 0.05f && m.air < 0.05f)) return false; m.way = 0; if (m.rain && full(m, g.piece, max(0f, a))) { bounceOut(m, g.piece); return true }; start(m, g.piece, max(0f, a), max(0.5f, m.vx * r.t[0] * p.m + m.vy * r.t[1])); return true }
         // à contresens, par la sortie : la bille remonte autant que son élan le permet
         if (p.part == Part.LIFT || a > 0.03f || a < -0.32f || dy < -0.22f || dy > 0.45f || v > -0.3f) return false
         m.way = 0; val k = r.n * 3 - 3; start(m, g.piece, r.length, min(-0.3f, m.vx * r.t[k] * p.m + m.vy * r.t[k + 1])); return true
     }
+    /** La place est prise : pendant la pluie, la bille de trop rebondit hors de la machine au lieu de se poser dans une autre. */
+    private fun bounceOut(m: Marble, piece: Int) { emit(Ev.ROLL_HIT, piece, 1, m.speed, m.x, m.y, Stuff.GLASS, m.id); strew(m, 2.1f + 0.7f * rnd(), 3.2f) }
+    private fun full(m: Marble, piece: Int, s: Float): Boolean { for (o in balls) if (o !== m && o.mode == Marble.Mode.GUIDE && o.piece == piece && o.way == m.way && abs(o.s - s) < 1.7f * BR) return true; return false }
     /** Une bille qui tombe du ciel sur un virage ou un looping se pose dans la gouttière, au lieu de passer au travers. */
     private fun alight(m: Marble, i: Int): Boolean {
         val p = pieces[i]; val b = p.plan; if (m.x < p.x - 5f || m.x > p.x + 5f || m.y < p.y - 5f || m.y > p.y + 5f) return false; val r = b.guides[0]; var best = -1; var bd = 0.20f * 0.20f
         for (k in 1 until r.n - 1) { val j = k * 3; if (r.up[j + 1] < 0.6f || abs(r.c[j + 2] - m.z) > 0.38f) continue; val dx = m.x - p.wx(r.c[j]); val dy = m.y - p.wy(r.c[j + 1]); val d = dx * dx + dy * dy; if (d < bd) { bd = d; best = k } }
-        if (best < 2 || best > r.n - 3) return false; val j = best * 3; val ux = r.up[j] * p.m; val uy = r.up[j + 1]; val h = (m.x - p.wx(r.c[j])) * ux + (m.y - p.wy(r.c[j + 1])) * uy; val vn = m.vx * ux + m.vy * uy; if (vn >= -0.05f || h > 0.03f) return false
+        if (best < 2 || best > r.n - 3) return false; val j = best * 3; val ux = r.up[j] * p.m; val uy = r.up[j + 1]; val h = (m.x - p.wx(r.c[j])) * ux + (m.y - p.wy(r.c[j + 1])) * uy; val vn = m.vx * ux + m.vy * uy; if (vn >= -0.05f || h > 0.03f) return false; m.way = 0; if (m.rain && full(m, i, best * r.step)) { bounceOut(m, i); return true }
         val v = m.vx * r.t[j] * p.m + m.vy * r.t[j + 1]; if (-vn > 0.7f) emit(Ev.ROLL_HIT, i, 0, -vn, m.x, m.y, Stuff.WOOD, m.id); m.way = 0; start(m, i, best * r.step, v); if (b.ring != null && m.s > (b.ring[0] + b.ring[1]) / 2f) m.passed = true; return true
     }
     private fun start(m: Marble, piece: Int, s: Float, v: Float) { m.mode = Marble.Mode.GUIDE; m.piece = piece; m.s = s; m.sv = v; m.loose = false; m.passed = false; m.blend = 1f; val r = pieces[piece].plan.guides[m.way]; m.rho = m.x - pieces[piece].wx(r.at(r.c, s, 0)); m.phi = m.y - pieces[piece].wy(r.at(r.c, s, 1)); m.spin = m.z - r.at(r.c, s, 2); emit(Ev.GUIDE_IN, piece, 0, abs(v), m.x, m.y, if (pieces[piece].part == Part.TUBE) Stuff.GLASS else Stuff.WOOD, m.id); follow(m) }

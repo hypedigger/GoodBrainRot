@@ -32,8 +32,8 @@ class MarbleRainTest {
             val m = crossed(b); val home = m.home; val rung = m.rung; val n0 = m.balls.size; val s = rain(m); val drops = m.balls.filter { it.rain }
             println("$name end %.1f drops ${drops.size} bucket ${drops.count { it.mode == Marble.Mode.BUCKET }} table ${drops.count { it.hop && !it.out }} out ${drops.count { it.out }} deep %.2f bad ${s.bad}/${s.pairs} still %.2f ${s.said}".format(s.end, s.deep, s.longest))
             assertEquals("$name home", home, m.home); assertEquals("$name rung", rung, m.rung)
-            // celles qui roulent encore sur l’établi s’arrêtent toutes seules
-            repeat(960) { m.tick() }; m.events.clear()
+            // celles qui roulent encore sur l’établi s’arrêtent toutes seules : la plus rapide met un peu plus de quatre secondes
+            repeat(1440) { m.tick() }; m.events.clear()
             for (q in drops) assertTrue("$name: a marble hangs ${q.mode}", !q.moving || q.out)
             assertEquals(n0 + drops.size, m.balls.size); assertTrue("$name: ${drops.size} drops", drops.size >= 25); assertTrue("$name: hung ${s.longest} s", s.longest < 1.5f); assertTrue("$name: ${s.bad} overlaps", s.bad < 0.02f * drops.size * s.end * 30f)
         }
