@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 10.6 — 2027-01-01
+- **L'île aux jeux, Les Gommimaux :** les trois boules de gelée laissent la place aux vrais animaux du jeu, l'éléphant, le lion et la grenouille, avec leur matière de bonbon. Ils respirent, clignent des yeux, et sautent quand on les touche.
+- **L'île aux jeux, tout à l'écran :** leur îlot n'est plus coupé par le bord, téléphone debout ou couché, et le bateau est de nouveau visible, amarré au ponton.
+
 ## 10.5 — 2027-01-01
 - **Le trou gourmand, un menu clair :** deux images du jeu côte à côte, « Tout seul » ou « Avec adversaires ». On touche son choix, puis un lieu, et la partie commence. Le choix est retenu et chaque version a ses propres records ; les anciens sont gardés avec les adversaires.
 - **Le trou gourmand, les adversaires comptés :** le nombre de trous adverses restants est toujours affiché, avec leurs couleurs.
