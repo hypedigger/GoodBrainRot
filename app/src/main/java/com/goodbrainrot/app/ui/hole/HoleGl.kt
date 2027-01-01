@@ -37,6 +37,9 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         /** Prépare les modèles pendant que l'écran s'ouvre. */
         fun prewarm() { Thread({ HoleKinds.build(); noise.capacity(); warm = true; HoleKinds.refine() }, "hole-prewarm").apply { priority = Thread.NORM_PRIORITY - 1 }.start() }
         private const val STONES = 24
+        /** Triangles des pierres du bord, rangés avant ceux de la paroi. */
+        private const val RIM = STONES * 10 * 8 * 6
+        private val RIV = Array(3) { "uRiv[$it]" }
         private val CLOSE = floatArrayOf(9f, 0.30f, 0.19f, 0.15f)
     }
     private lateinit var pObj: Prog; private lateinit var pSee: Prog; private lateinit var pSh: Prog; private lateinit var pPit: Prog; private lateinit var pGround: Prog; private lateinit var pSpot: Prog; private lateinit var pFx: Prog; private lateinit var pSky: Prog
@@ -105,6 +108,9 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     private val c0 = FloatArray(3); private val cSun = FloatArray(3); private val cSky = FloatArray(3); private val cGnd = FloatArray(3); private val cZen = FloatArray(3); private val cHor = FloatArray(3)
     private val rx = FloatArray(3)
     private val hole = floatArrayOf(1e4f, 1e4f, 0f, 1f)
+    /** Les rivaux ouverts : x, z, rayon, 1 / rayon. */
+    private val foes = FloatArray(12)
+    private fun foes(p: Prog, on: Boolean) { for (i in 0..2) if (on) p.f4(RIV[i], foes[i * 4], foes[i * 4 + 1], foes[i * 4 + 2], foes[i * 4 + 3]) else p.f4(RIV[i], 1e4f, 1e4f, 0f, 1f) }
 
     private fun lights(p: Prog, m: BallMood) {
         p.use()
@@ -113,18 +119,19 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         // peu de flou quand le trou est petit : on voit ce qu'on peut avaler
         val s = (1f - (stage.rad - 0.3f) / 2.2f).coerceIn(0f, 1f)
         p.f4("uFocus", stage.focus, 1.28f + 0.35f * s, 0.62f - 0.22f * s, 0.62f - 0.12f * s); p.f2("uLook", 1f, m.expo); p.f1("uSpace", 0f)
-        p.f4("uShP", 1f / shSize, 0f, 0f, 0f); p.i1("uShT", 3); p.m4("uSh", sh); p.f1("uBias", shBias); p.m4("uVP", vp); p.f1("uNight", m.night); p.i1("uTex", 1); p.f4("uHole", hole[0], hole[1], hole[2], hole[3])
+        p.f4("uShP", 1f / shSize, 0f, 0f, 0f); p.i1("uShT", 3); p.m4("uSh", sh); p.f1("uBias", shBias); p.m4("uVP", vp); p.f1("uNight", m.night); p.i1("uTex", 1); p.f4("uHole", hole[0], hole[1], hole[2], hole[3]); foes(p, true)
     }
 
     override fun frame(dt: Float) {
         stage.w = viewW.toFloat(); stage.h = viewH.toFloat(); stage.adopt(); stage.step(dt); step = dt
         GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texNoise); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        pObj.use(); pObj.i1("uTex", 1); pObj.f4("uHole", 1e4f, 1e4f, 0f, 1f); photos(HoleKinds, pObj)
+        pObj.use(); pObj.i1("uTex", 1); pObj.f4("uHole", 1e4f, 1e4f, 0f, 1f); foes(pObj, false); photos(HoleKinds, pObj)
         val s = stage.scene; if (s == null) { blank(); return }
         if (groundOf !== s) uploadGround(s)
         else if (HoleKinds.refined) repeat(3) { if (fine < close.size) { close[fine] = HoleKinds.close[fine]?.let { mesh(it) }; fine++ } }      // (trois par image, sans à-coup)
         val m = s.town.mood; val r = stage.rad
         if (r > 1e-3f) { hole[0] = stage.x; hole[1] = stage.z; hole[2] = r; hole[3] = 1f / r } else { hole[0] = 1e4f; hole[1] = 1e4f; hole[2] = 0f; hole[3] = 1f }
+        for (i in 0..2) { val v = s.sim.rivals?.all?.getOrNull(i); val a = i * 4; val q = (v?.open ?: 0f) * stage.foes; if (v != null && q > 1e-3f) { foes[a] = v.x; foes[a + 1] = v.z; foes[a + 2] = q; foes[a + 3] = 1f / q } else { foes[a] = 1e4f; foes[a + 1] = 1e4f; foes[a + 2] = 0f; foes[a + 3] = 1f } }
         hex(m.sun, cSun, m.sunK); hex(m.sky, cSky, m.skyK); hex(m.gnd, cGnd, 0.62f); hex(m.zenith, cZen); hex(m.horizon, cHor)
         // ---- caméra
         val e = stage.eye; val l = stage.look; val dist = sqrt((l[0] - e[0]) * (l[0] - e[0]) + (l[1] - e[1]) * (l[1] - e[1]) + (l[2] - e[2]) * (l[2] - e[2])).coerceAtLeast(1e-3f)
@@ -152,12 +159,12 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, if (fboMs != 0) fboMs else fboScene); GLES30.glViewport(0, 0, fbW, fbH); GLES30.glClearColor(cHor[0], cHor[1], cHor[2], 0f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glActiveTexture(GLES30.GL_TEXTURE3); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texShadow); GLES30.glActiveTexture(GLES30.GL_TEXTURE1); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texNoise); GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
         lights(pObj, m); objects(false)
-        GLES30.glDisable(GLES30.GL_CULL_FACE); if (hole[2] > 0f) drawPit(m); drawGround(s, m); drawSky(m)
+        GLES30.glDisable(GLES30.GL_CULL_FACE); drawPits(s, m); drawGround(s, m); drawSky(m)
         // taches au sol, particules : le canal de netteté n'est pas touché
         GLES30.glColorMask(true, true, true, false); GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA); GLES30.glDepthMask(false)
         for (i in 4..6) GLES30.glEnableVertexAttribArray(i); for (i in 1..3) GLES30.glDisableVertexAttribArray(i); GLES30.glDisableVertexAttribArray(7)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
-        pSpot.use(); pSpot.m4("uVP", vp); pSpot.f4("uHole", hole[0], hole[1], hole[2], hole[3]); quads(spots, 0, nDark)
+        pSpot.use(); pSpot.m4("uVP", vp); pSpot.f4("uHole", hole[0], hole[1], hole[2], hole[3]); foes(pSpot, true); quads(spots, 0, nDark)
         pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx); GLES30.glDepthMask(true); if (nVeil > 0) { lights(pSee, m); pSee.f1("uSeeK", seeK); veils(pSee) }
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND)
         for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
@@ -185,6 +192,8 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
             val vx = e[0] - x; val vy = e[1] - y; val vz = e[2] - z; val d = sqrt(vx * vx + vy * vy + vz * vz); val scr = size / d * px
             if (scr < tiny) continue
             val fade = if (deco && size > 1f) 1f else ((scr - tiny) / tiny).coerceIn(0f, 1f); if (fade <= 0f) continue; sc *= fade
+            // (une touffe d'herbe ne flotte pas au-dessus d'un rival)
+            if (deco && size < 1f) { var bare = 1f; for (j in 0..2) { val a = j * 4; if (foes[a + 2] > 0f) { val ex = x - foes[a]; val ez = z - foes[a + 1]; bare = min(bare, (sqrt(ex * ex + ez * ez) * foes[a + 3] - 1.05f) / 0.25f) } }; if (bare <= 0f) continue; sc *= min(1f, bare) }
             val rr = k.reach * sc; val vis = seen(x, y + k.h * sc * 0.5f, z, rr)
             if (!vis && (deco || mode == HoleSim.EATEN || (x - stage.spanX) * (x - stage.spanX) + (z - stage.spanZ) * (z - stage.spanZ) > (span + rr) * (span + rr) || k.h * sc < rr0 * 0.5f)) continue      // (hors champ, mais son ombre peut se voir)
             var flash = 0f; var wob = o.wob[i]; val q4 = i * 4; val flat = abs(sim.q[q4]) + abs(sim.q[q4 + 2]) > 0.01f
@@ -237,11 +246,28 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     }
 
     // ------------------------------------------------------------------ le trou, le sol, le ciel
-    private fun drawPit(m: BallMood) {
-        val g = pit ?: return; val p = pPit; lights(p, m); p.f3("uStone", hex(m.ball0, c0)); p.f3("uTurf", hex(m.grass1, c0))
+    /** Le trou de l'enfant, puis les rivaux qui se voient ; l'anneau d'un rival avalé saute et tombe dans le trou de l'enfant. */
+    private fun drawPits(s: HoleScene, m: BallMood) {
+        val g = pit ?: return; val p = pPit; lights(p, m); foes(p, false); p.f3("uTurf", hex(m.grass1, c0)); p.f4("uTurn", 0f, 0f, 0f, 1f); p.f2("uJig", 0f, 0f); p.f1("uLit", 0f)
         for (i in 3..7) GLES30.glDisableVertexAttribArray(i); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 32, 0); GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 32, 12); GLES30.glVertexAttribPointer(2, 2, GLES30.GL_FLOAT, false, 32, 24)
-        GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0)
+        GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo)
+        if (hole[2] > 0f) { p.f3("uStone", hex(m.ball0, c0)); p.f4("uAt", hole[0], 0f, hole[1], hole[2]); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0) }
+        val all = s.sim.rivals?.all ?: return
+        for (v in all) {
+            val a = v.slot * 4; val q = foes[a + 2]; hex(HoleStage.RIMS[v.slot], c0)
+            if (v.out && v.since < Rival.HOOP && hole[2] > 0f) {
+                val u = v.since / Rival.HOOP; val k = min(1f, u * 1.5f); val h = hole[2]; val size = v.rv + (min(v.rv, 0.66f * h) - v.rv) * k; val y = 5.2f * h * u * (1f - u) * (1f - 0.4f * u) - 2.2f * h * u * u * u; val an = 2.6f * u; val dx = hole[0] - v.x; val dz = hole[1] - v.z; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f)
+                p.f3("uStone", c0); p.f4("uHole", hole[0], hole[1], h, hole[3]); p.f4("uAt", v.x + dx * k, y, v.z + dz * k, size); p.f4("uTurn", dz / d * sin(an), 0f, -dx / d * sin(an), cos(an)); p.f2("uJig", 0f, 0f); p.f1("uLit", 0.25f * (1f - u))
+                GLES30.glDrawElements(GLES30.GL_TRIANGLES, RIM, GLES30.GL_UNSIGNED_SHORT, 0); p.f4("uTurn", 0f, 0f, 0f, 1f)
+            }
+            if (q <= 0f || !seen(v.x, 0f, v.z, 1.3f * q)) continue
+            // à avaler : ses pierres sautillent et virent à l'or, puis reviennent à leur couleur
+            val lure = v.prey && !v.out && stage.mode == HoleStage.Mode.PLAY; val b = if (lure) 0.5f + 0.5f * sin(stage.clock * 8f) else 0f; hex(0xFFD98A, cRim); for (i in 0..2) c0[i] += (cRim[i] - c0[i]) * 0.95f * b
+            p.f3("uStone", c0); p.f4("uHole", v.x, v.z, q, foes[a + 3]); p.f4("uAt", v.x, 0f, v.z, q); p.f2("uJig", if (lure) 0.17f else 0f, stage.clock * 13f); p.f1("uLit", 0.34f * b)
+            if (v.out) GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count - RIM, GLES30.GL_UNSIGNED_SHORT, RIM * 2) else GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0)
+        }
     }
+    private val cRim = FloatArray(3)
     private fun drawGround(s: HoleScene, m: BallMood) {
         val g = ground ?: return; val p = pGround; lights(p, m); val playing = stage.mode == HoleStage.Mode.PLAY && !s.sim.beacon
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texMap); p.i1("uMap", 0); p.f1("uSpan", s.span); p.f1("uTime", stage.clock); p.f4("uRing", s.sim.fill.coerceIn(0f, 1f), if (playing) min(1f, stage.t * 2f) else 0f, 0f, 0f)

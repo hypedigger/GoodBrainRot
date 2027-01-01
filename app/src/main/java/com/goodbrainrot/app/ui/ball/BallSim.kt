@@ -45,7 +45,9 @@ internal class BallObjects(cap: Int) {
 internal class BallEvent(val type: Int, val kind: Int = -1, val n: Int = 0, val v: Float = 0f) {
     companion object { const val PICK = 0; const val BUMP = 1; const val STEP = 2; const val QUEST = 3; const val QUEST_PICK = 4; const val QUEST_DONE = 5; const val BEACON = 6; const val FINISH = 7
         /** Une trouvaille ([n] : son rang, [v] : les points gagnés) ; un cran de plus à la chaîne ([n]) ; les dix dernières secondes ; une seconde de moins ([n] : ce qu'il reste) ; le monument, en course. */
-        const val RARE = 8; const val COMBO = 9; const val LAST = 10; const val TICK = 11; const val CROWN = 12 }
+        const val RARE = 8; const val COMBO = 9; const val LAST = 10; const val TICK = 11; const val CROWN = 12
+        /** « Le trou gourmand » : un rival avalé ([n] : son rang). */
+        const val RIVAL = 13 }
 }
 
 internal class BallSim(val town: BallTown, private val questMax: Int = 5, seed: Int = 7, val race: Boolean = false) {

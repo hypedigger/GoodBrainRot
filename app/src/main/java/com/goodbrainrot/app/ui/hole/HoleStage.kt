@@ -1,6 +1,7 @@
 package com.goodbrainrot.app.ui.hole
 
 import android.util.Log
+import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.ui.ball.BallFx
 import com.goodbrainrot.app.ui.ball.BallObjects
 import com.goodbrainrot.app.ui.ball.PI_F
@@ -53,6 +54,11 @@ internal class HoleStage {
     var grown = 9f; private set
     @Volatile private var growing = false
     fun grow() { growing = true }
+    /** Un rival vient d'être avalé : son rang. */
+    @Volatile private var feast = -1
+    fun gobble(slot: Int) { feast = slot }
+    /** Ouverture des rivaux : ils s'ouvrent au départ et se referment à la fin, comme le trou de l'enfant. */
+    var foes = 1f; private set
 
     // ---- la fin : le retour de chaque objet
     private var goT = FloatArray(0); private var fromX = FloatArray(0); private var fromY = FloatArray(0); private var fromZ = FloatArray(0); private var flight = FloatArray(0); private var home = BooleanArray(0)
@@ -66,11 +72,11 @@ internal class HoleStage {
     val fresh: Boolean get() = scene?.ticket == ticket
 
     /** Prépare le lieu [town] sur un fil à part, puis le montre : un lieu neuf à chaque fois. */
-    fun open(town: Int, show: Boolean, questMax: Int = 5, race: Boolean = false) {
+    fun open(town: Int, show: Boolean, questMax: Int = 5, race: Boolean = false, rivals: AgeRules.Rivals? = null) {
         val token = ++ticket
         Thread({
             try {
-                val t0 = System.nanoTime(); val seed = (t0 / 1000 and 0xFFFFFF).toInt(); val tw = HoleTown.of(town, seed); val sim = HoleSim(tw, questMax, seed, race)
+                val t0 = System.nanoTime(); val seed = (t0 / 1000 and 0xFFFFFF).toInt(); val tw = HoleTown.of(town, seed); val sim = HoleSim(tw, questMax, seed, race, rivals)
                 if (show) { sim.level = 4; sim.r = tw.radii[4]; sim.rv = sim.r; sim.x = tw.showX; sim.z = tw.showZ }
                 val s = HoleScene(sim, show, token); if (token == ticket) pending = s
                 Log.i("Hole", "place $town seed $seed ready in ${(System.nanoTime() - t0) / 1_000_000} ms, ${sim.o.n} objects")
@@ -79,7 +85,7 @@ internal class HoleStage {
     }
 
     fun adopt(): Boolean {
-        val s = pending ?: return false; pending = null; scene = s; mode = if (s.show) Mode.SHOW else Mode.INTRO; t = 0f; fx.clear(); hurry = false; px = -1f; white = 0f; goal = -1; grown = 9f; growing = false; reopen = false; shake = 0f
+        val s = pending ?: return false; pending = null; scene = s; mode = if (s.show) Mode.SHOW else Mode.INTRO; t = 0f; fx.clear(); hurry = false; px = -1f; white = 0f; goal = -1; grown = 9f; growing = false; feast = -1; foes = 1f; reopen = false; shake = 0f
         camR = s.sim.rv; back = FloatArray(0); x = s.sim.x; z = s.sim.z
         return true
     }
@@ -88,6 +94,7 @@ internal class HoleStage {
         val s = scene ?: return; val sim = s.sim; val dt = if (paused) 0f else dt0
         clock += dt; t += dt; grown += dt; shake *= exp(-dt * 5f)
         if (growing) { growing = false; grown = 0f; white = 0.22f; shake = 0.5f; burst(sim) }
+        val won = feast; if (won >= 0) { feast = -1; grown = 0f; white = 0.16f; shake = 0.9f; burst(sim); sim.rivals?.all?.getOrNull(won)?.let { spray(sim, it) } }
         if (mode != Mode.FINALE) white = max(0f, white - dt * 0.8f)
         when (mode) {
             Mode.SHOW -> { pilot(sim, dt); run(sim, dt); if ((sim.done || sim.level > 6 || t > 60f) && pending == null && !reopen) { reopen = true; open(s.town.index, true) } }
@@ -97,7 +104,7 @@ internal class HoleStage {
         }
         if (mode != Mode.FINALE) {
             x = sim.x; z = sim.z; rad = sim.rv * (1f + 0.05f * sim.gulp.coerceIn(-1f, 1f))
-            if (mode == Mode.INTRO) rad *= pop((t - INTRO_T + 0.75f) / 0.6f)
+            foes = if (mode == Mode.INTRO) pop((t - INTRO_T + 0.75f) / 0.6f) else 1f; if (mode == Mode.INTRO) rad *= foes
             camera(sim, dt)
         }
         if (shake > 0.01f) { val a = shake * rad * 0.12f; look[0] += a * sin(clock * 61f); look[2] += a * sin(clock * 47f + 1f) }
@@ -109,6 +116,13 @@ internal class HoleStage {
         val r = sim.r; for (i in 0 until 26) { val a = i * TWO_PI / 26f; val c = cos(a); val s = sin(a); val v = r * (1.6f + 1.4f * fx.rnd.nextFloat())
             fx.add(BallFx.PUFF, sim.x + c * r, r * 0.08f, sim.z + s * r, c * v, r * 0.5f, s * v, 0.8f, r * 0.20f, r * 0.75f, 0xE9D6B4, 0.55f, 0f, 2.4f)
             fx.add(BallFx.SPARK, sim.x + c * r, r * 0.1f, sim.z + s * r, c * v * 1.2f, r * (2.2f + 2f * fx.rnd.nextFloat()), s * v * 1.2f, 0.9f, r * 0.16f, r * 0.03f, if (i % 2 == 0) 0xFFD66B else 0xFFF4D0, 1f, r * 5f, 0.6f) }
+    }
+
+    /** Un rival avalé : une gerbe à sa couleur part de l'endroit où il était, et des confettis au-dessus du trou. */
+    private fun spray(sim: HoleSim, v: Rival) {
+        val r = max(v.rv, 0.35f * sim.rv); val c = RIMS[v.slot % RIMS.size]
+        for (i in 0 until 30) { val a = i * TWO_PI / 30f; val p = r * (1.2f + 1.8f * fx.rnd.nextFloat()); fx.add(if (i % 3 == 0) BallFx.PUFF else BallFx.SPARK, v.x + cos(a) * r * 0.7f, r * 0.1f, v.z + sin(a) * r * 0.7f, cos(a) * p, r * (2f + 2.6f * fx.rnd.nextFloat()), sin(a) * p, 0.9f, r * 0.18f, r * (if (i % 3 == 0) 0.6f else 0.03f), c, if (i % 3 == 0) 0.45f else 1f, r * 5f, 0.6f) }
+        for (i in 0 until 34) { val a = fx.rnd.nextFloat() * TWO_PI; val p = sim.rv * (0.4f + 1.1f * fx.rnd.nextFloat()); fx.add(BallFx.CONFETTI, sim.x, sim.rv * 0.1f, sim.z, cos(a) * p, sim.rv * (3f + 2f * fx.rnd.nextFloat()), sin(a) * p, 1.6f, sim.rv * 0.06f, sim.rv * 0.06f, if (i % 2 == 0) c else BallFx.PARTY[i % BallFx.PARTY.size], 1f, sim.rv * 4.5f, 0.7f) }
     }
 
     private fun run(sim: HoleSim, dt: Float) {
@@ -172,9 +186,11 @@ internal class HoleStage {
         mode = Mode.FINALE; t = 0f; closed = false; fell = false; landings = 0; homecoming = false; geyser = 0f; for (i in 0..2) { l0[i] = look[i]; e0[i] = eye[i] }
         val n = sim.o.n; goT = FloatArray(n) { -1f }; fromX = FloatArray(n); fromY = FloatArray(n); fromZ = FloatArray(n); flight = FloatArray(n); home = BooleanArray(n); back = FloatArray(n) { 1f }
         val o = sim.o; val away = (0 until n).filter { o.state[it] != BallObjects.DECO && (sim.mode[it] == HoleSim.EATEN || abs(o.x[it] - sim.homeX[it]) + abs(o.z[it] - sim.homeZ[it]) > 0.01f || abs(sim.q[it * 4]) + abs(sim.q[it * 4 + 2]) > 0.01f) }.sortedBy { sim.fit(it) }
+        // (ce qu'un rival a encore dans le ventre ressort de son trou à lui)
+        val owner = arrayOfNulls<Rival>(n); sim.rivals?.all?.forEach { v -> if (!v.out) for (i in v.belly) owner[i] = v }
         // du plus petit au plus grand ; le monument, tout à la fin
         for ((k, i) in away.withIndex()) {
-            val inside = sim.mode[i] == HoleSim.EATEN; val last = i == sim.finalIndex; goT[i] = if (last) 4.5f else 1.3f + 2.7f * k / away.size + 0.25f * fx.rnd.nextFloat(); fromX[i] = if (inside) sim.x else o.x[i]; fromY[i] = if (inside) -sim.r * 0.9f else o.y[i]; fromZ[i] = if (inside) sim.z else o.z[i]
+            val inside = sim.mode[i] == HoleSim.EATEN; val last = i == sim.finalIndex; goT[i] = if (last) 4.5f else 1.3f + 2.7f * k / away.size + 0.25f * fx.rnd.nextFloat(); val v = owner[i]; fromX[i] = v?.x ?: if (inside) sim.x else o.x[i]; fromY[i] = if (inside) -(v?.r ?: sim.r) * 0.9f else o.y[i]; fromZ[i] = v?.z ?: if (inside) sim.z else o.z[i]
             val dx = sim.homeX[i] - fromX[i]; val dz = sim.homeZ[i] - fromZ[i]; flight[i] = if (last) 1.35f else 0.85f + 0.012f * sqrt(dx * dx + dz * dz) + 0.25f * fx.rnd.nextFloat(); if (inside) back[i] = 0f
         }
         closeT = 5.0f
@@ -182,7 +198,7 @@ internal class HoleStage {
 
     private fun finale(sc: HoleScene, dt: Float) {
         val sim = sc.sim; val o = sim.o; val tall = h > w; x = sim.x; z = sim.z; fov = if (tall) 48f else 40f
-        rad = sim.r * (1f + 0.05f * sin(t * 21f) * s(0.5f, 1.2f) * (1f - s(4.4f, 5f))) * (1f - s(closeT, closeT + 0.55f) * 1.001f); if (rad < 0.02f * sim.r) rad = 0f
+        rad = sim.r * (1f + 0.05f * sin(t * 21f) * s(0.5f, 1.2f) * (1f - s(4.4f, 5f))) * (1f - s(closeT, closeT + 0.55f) * 1.001f); if (rad < 0.02f * sim.r) rad = 0f; foes = 1f - s(closeT, closeT + 0.55f)
         if (t < 1.4f) shake = max(shake, 0.7f * s(0.2f, 1.1f))
         val i1 = sim.finalIndex; geyser -= dt
         if (t > 1.2f && t < closeT && geyser <= 0f) { geyser = 0.05f; val r = sim.r; for (k in 0..3) { val a = fx.rnd.nextFloat() * TWO_PI; val v = r * (0.4f + 0.9f * fx.rnd.nextFloat()); fx.add(if (k == 0) BallFx.PUFF else if (k == 1) BallFx.SPARK else BallFx.CONFETTI, sim.x + cos(a) * r * 0.5f, 0f, sim.z + sin(a) * r * 0.5f, cos(a) * v, r * (3f + 2.4f * fx.rnd.nextFloat()), sin(a) * v, if (k > 1) 3f else 1f, r * (if (k > 1) 0.05f else 0.12f), r * (if (k > 1) 0.05f else if (k == 0) 0.5f else 0.02f), if (k == 0) 0xEBDCC0 else BallFx.PARTY[fx.rnd.nextInt(BallFx.PARTY.size)], if (k == 0) 0.35f else 1f, r * (if (k > 1) 2.6f else 4f), 0.7f) } }
@@ -214,5 +230,7 @@ internal class HoleStage {
         white = max(0f, white - dt * 1.2f)
     }
 
-    companion object { const val INTRO_T = 3.1f }
+    companion object { const val INTRO_T = 3.1f
+        /** Couleur mate du bord de chaque rival : brique, bleu, prune. */
+        val RIMS = intArrayOf(0xB8442F, 0x2F62A8, 0x7C3F92) }
 }

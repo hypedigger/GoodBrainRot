@@ -70,6 +70,7 @@ object AgeRules {
      * [matters] : richesse de la boîte à matières (1 : six matières douces, 2 : dix, 3 : toutes, voir ui.matter.Matter).
      * [toss] : Le grand lancer, voir [Toss].
      * [broom] : Balai volant, le niveau proposé au premier vol : 0 doux (passages larges, le balai se redresse, on n'est jamais arrêté), 1 normal, 2 corsé.
+     * [rivals] : Le trou gourmand, voir [Rivals].
      * [stars] : part de bonnes réponses du premier coup pour deux, puis trois étoiles (voir [QuizRules.starTargets]).
      */
     class Rules(
@@ -88,8 +89,16 @@ object AgeRules {
         val matters: Int = 3,
         val jump: Jump = Jump(),
         val toss: Toss = Toss(),
-        val broom: Int = 1
+        val broom: Int = 1,
+        val rivals: Rivals = Rivals()
     )
+
+    /**
+     * Le trou gourmand : les petits trous rivaux. [levels] : pour chacun, le palier où l'enfant est plus gros que lui quoi qu'il
+     * ait volé. [start] : taille au départ, et [lead] taille permise, par rapport au palier suivant de l'enfant ; [grow] : à quelle allure il la rejoint (par seconde) ; [pace] vitesse et
+     * [flee] vitesse de fuite, par rapport à celle de l'enfant.
+     */
+    class Rivals(val levels: List<Int> = listOf(2, 4, 5), val start: Float = 1.30f, val lead: Float = 0.94f, val grow: Float = 0.45f, val pace: Float = 0.55f, val flee: Float = 0.50f)
 
     /**
      * Le grand lancer. [window] : secondes d'écart permises autour du bon moment ; [patient] : touché trop tôt, le yéti
@@ -154,7 +163,8 @@ object AgeRules {
             matters = 1,                              // sable, eau, graines, neige, cuillère : ni feu ni lave
             jump = Jump(saves = -1, goal = 20, magnet = 1f, half = 1.35f, gap = 2.0f, forks = false),
             toss = Toss(window = 0.55f, floor = 0.6f, patient = true, period = 2.6f, metre = 5.5f, posts = 1, puffs = 2, tricks = false),
-            broom = 0
+            broom = 0,
+            rivals = Rivals(levels = listOf(1, 3), start = 0.90f, lead = 0.62f, grow = 0.12f, pace = 0.32f, flee = 0.25f)      // deux, plus petits que l'enfant et plus lents
         ),
         AgeBand.AGE_5_6 to Rules(
             answers = LEGACY.answers,

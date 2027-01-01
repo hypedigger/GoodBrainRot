@@ -40,6 +40,7 @@ import com.goodbrainrot.app.audio.GameMusic
 import com.goodbrainrot.app.audio.SoundEngine
 import com.goodbrainrot.app.audio.Tts
 import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.data.AnimalSoundPlayer
 import com.goodbrainrot.app.data.ChildData
 import com.goodbrainrot.app.data.HighScores
@@ -112,7 +113,7 @@ fun HoleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 
     fun play(i: Int) {
         place = i; ChildData.put("hole_place" to i); hud.reset(race); result = null; phase = HolePhase.PLAY; round++
-        stage.open(i, false, when (Profiles.current().age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 }, race)
+        stage.open(i, false, when (Profiles.current().age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 }, race, AgeRules.of(Profiles.current().age).rivals)
         GameMusic.playRes(context, MUSIC[i])
     }
     fun menu() { stage.release(); Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); result = null; phase = HolePhase.MENU; round++; stage.open(place, true) }
@@ -196,6 +197,8 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playBeacon(hole = true) }
                 BallEvent.RARE, BallEvent.CROWN, BallEvent.COMBO, BallEvent.LAST, BallEvent.TICK -> runNews(context, e, ::show)
+                // un rival avalé : les mêmes sons qu'une collecte finie
+                BallEvent.RIVAL -> { HoleSounds.grow(); SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.gobble(e.n) }
                 BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); Haptics.success(context) }
             }
         }

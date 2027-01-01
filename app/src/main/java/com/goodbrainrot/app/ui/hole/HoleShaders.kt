@@ -11,11 +11,13 @@ internal object HoleShaders {
     private fun top(soft: Boolean) = BallShaders.HEAD + (if (soft) "#define SOFT\n" else "") + BallShaders.LIGHT + PIT
     /** uHole : centre (x, z), rayon, 1 / rayon. Rend la part de soleil et la part de ciel qui arrivent sous le sol. */
     private const val PIT = """
-uniform vec4 uHole;
+uniform vec4 uHole; uniform vec4 uRiv[3];
+// le trou où est tombé ce point : celui de l'enfant, ou un rival
+vec4 well(vec3 p) { vec4 h = uHole; for (int i = 0; i < 3; i++) { vec2 e = p.xz - uRiv[i].xy; if (dot(e, e) < uRiv[i].z * uRiv[i].z * 1.2) h = uRiv[i]; } return h; }
 vec2 pit(vec3 p) {
   if (p.y >= 0.0) return vec2(1.0);
-  float d = -p.y * uHole.w; vec2 e = p.xz - uSun.xz / uSun.y * p.y - uHole.xy;
-  return vec2(1.0 - smoothstep(0.84, 1.04, length(e) * uHole.w), exp(-d * 1.15));
+  vec4 h = well(p); float d = -p.y * h.w; vec2 e = p.xz - uSun.xz / uSun.y * p.y - h.xy;
+  return vec2(1.0 - smoothstep(0.84, 1.04, length(e) * h.w), exp(-d * 1.15));
 }
 """
     fun objVs() = BallShaders.HEAD + """
@@ -53,7 +55,7 @@ ${if (see) """
   // le grain : une nappe douce, un grain fin, un peu de relief
   vec3 alb = vC.rgb * (0.90 + 0.14 * g0.r + (g1.g - 0.5) * 0.16);
   vec3 n = normalize(vN); n = normalize(n + (vec3(g1.b, g0.b, g1.a) - 0.5) * 0.16);
-  vec2 q = pit(vP); float deep = vP.y < 0.0 ? -vP.y * uHole.w : 0.0;
+  vec2 q = pit(vP); float deep = vP.y < 0.0 ? -vP.y * well(vP).w : 0.0;
   vec3 c = light(alb, n, vP, vC.a * q.y, vM.x * 0.42, vM.y * 0.22, shade(vS) * q.x, 0.0, vM.z * mix(0.45, 1.0, uNight));
   c *= mix(1.0, 0.55 + 0.45 * q.x, step(0.0001, deep)) * exp(-deep * 0.62);
   c += (alb * 0.6 + 0.10) * (vM.w > 1.5 ? vM.w - 2.0 : vM.w) * uSunC;
@@ -63,12 +65,14 @@ ${if (see) """
     // ------------------------------------------------------------------ le bord et la paroi du trou (maillage de rayon 1)
     fun pitVs() = BallShaders.HEAD + """
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUv;
-uniform mat4 uVP; uniform mat4 uSh; uniform vec4 uHole; uniform float uBias; out vec3 vP; out vec3 vN; out vec4 vS; out vec2 vT;
-void main() { vP = vec3(uHole.x, 0.0, uHole.y) + aPos * uHole.z; vN = aNrm; vT = aUv; vS = uSh * vec4(vP + aNrm * uBias, 1.0); gl_Position = uVP * vec4(vP, 1.0); }
+""" + BallShaders.TURN + """
+// uAt : place et rayon ; uTurn : orientation (l'anneau d'un rival avalé tournoie) ; uJig : les pierres sautillent (hauteur, heure)
+uniform mat4 uVP; uniform mat4 uSh; uniform vec4 uAt; uniform vec4 uTurn; uniform vec2 uJig; uniform float uBias; out vec3 vP; out vec3 vN; out vec4 vS; out vec2 vT;
+void main() { vec3 l = aPos; if (aUv.x > 0.5) l.y += uJig.x * abs(sin(uJig.y + aUv.x * 2.4)); vP = uAt.xyz + turn(uTurn, l) * uAt.w; vN = turn(uTurn, aNrm); vT = aUv; vS = uSh * vec4(vP + vN * uBias, 1.0); gl_Position = uVP * vec4(vP, 1.0); }
 """
     /** vT.x : 0 pour la paroi, sinon le numéro de la pierre du bord (à partir de 1) ; vT.y : creux entre deux pierres. */
     fun pitFs(soft: Boolean) = top(soft) + """
-in vec3 vP; in vec3 vN; in vec4 vS; in vec2 vT; out vec4 o; uniform sampler2D uTex; uniform vec3 uStone; uniform vec3 uTurf;
+in vec3 vP; in vec3 vN; in vec4 vS; in vec2 vT; out vec4 o; uniform sampler2D uTex; uniform vec3 uStone; uniform vec3 uTurf; uniform float uLit;
 float cell(vec2 q, float seed, out vec2 dir) { vec2 id = floor(q); vec2 f = fract(q); float best = 1.0; dir = vec2(0.0);
   for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 g = vec2(float(i), float(j)) - step(f, vec2(0.5)); vec2 h = fract(sin(vec2(dot(id + g, vec2(127.1, 311.7)), dot(id + g, vec2(269.5, 183.3))) + seed) * 43758.5); vec2 d = g + 0.25 + 0.5 * h - f; d.y *= 1.35; float l = length(d) / (0.16 + 0.24 * h.x * h.y); if (l < best) { best = l; dir = d; } }
   return best; }
@@ -78,7 +82,7 @@ void main() {
     vec2 uv = (vP.xz - uHole.xy) * uHole.w; vec4 a = texture(uTex, uv * 1.1 + vT.x * 0.13); vec4 b = texture(uTex, uv * 3.7);
     float h = fract(sin(floor(vT.x + 0.5) * 91.7) * 437.5); vec3 c = uStone * (0.80 + 0.26 * h) * (0.88 + 0.20 * a.r + (b.g - 0.5) * 0.26); c = mix(c, c * vec3(1.06, 0.98, 0.88), step(0.6, fract(h * 7.0)));
     n = normalize(n + vec3(b.b - 0.5, 0.0, b.a - 0.5) * 0.5); vec2 q = pit(vP);
-    o = finish(light(c, n, vP, (1.0 - 0.62 * vT.y) * mix(1.0, q.y, 0.7), 0.16, 0.05, shade(vS) * mix(1.0, q.x, 0.8), 0.0, 0.0), vP); return;
+    o = finish(light(c, n, vP, (1.0 - 0.62 * vT.y) * mix(1.0, q.y, 0.7), 0.16, 0.05, shade(vS) * mix(1.0, q.x, 0.8), 0.0, uLit), vP); return;
   }
   float d = -vP.y * uHole.w; float s = uHole.w * 0.62;
   // les couches restent dans la terre pendant que le trou avance : leurs dessins viennent de la place dans le lieu
@@ -104,6 +108,7 @@ uniform sampler2D uMap; uniform sampler2D uTex; uniform float uSpan; uniform flo
 uniform vec3 uG0; uniform vec3 uG1; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uRd; uniform vec3 uMk; uniform vec3 uCb; uniform vec3 uS0; uniform vec3 uS1; uniform vec3 uHill; uniform vec3 uFour; uniform vec2 uKind;
 void main() {
   vec2 w = vP.xz; vec2 hd = w - uHole.xy; float hr = length(hd) * uHole.w; if (hr < 1.0 && uHole.z > 0.0) discard;
+  float fr = 9.0; for (int i = 0; i < 3; i++) { vec2 e = (w - uRiv[i].xy) * uRiv[i].w; fr = min(fr, dot(e, e)); } if (fr < 1.0) discard;
   vec3 n = normalize(vN); vec4 m = texture(uMap, w / uSpan + 0.5); vec4 sd = (m - 0.5) * 8.0;
   float px = max(length(fwidth(w)) * 0.7, 1e-4);
   vec4 t0 = texture(uTex, w * 0.031); vec4 t1 = texture(uTex, w * 0.37); vec4 t2 = texture(uTex, w * 3.1);
@@ -160,7 +165,7 @@ void main() {
   c = mix(c, uCb * (0.92 + (t2.g - 0.5) * 0.2 * fine), cb); bn = mix(bn, dir * -(0.15 - road) * -3.2, cb * 0.8);
   float gut = smoothstep(0.30, 0.0, -road) * kr * (1.0 - dirt);
   // autour du trou : une ombre douce, et l'anneau qui se remplit jusqu'au prochain palier
-  float by = 1.0 - 0.42 * (1.0 - smoothstep(1.08, 1.42, hr));
+  float by = 1.0 - 0.42 * (1.0 - smoothstep(1.08, 1.42, min(hr, sqrt(fr))));
   if (uRing.y > 0.0 && hr < 1.5) {
     float aa = fwidth(hr) * 0.8; float band = smoothstep(1.235 - aa, 1.235 + aa, hr) * (1.0 - smoothstep(1.325 - aa, 1.325 + aa, hr)); float an = atan(hd.x, -hd.y) / 6.2832; an = an < 0.0 ? an + 1.0 : an; float on = 1.0 - smoothstep(uRing.x - 0.004, uRing.x + 0.004, an);
     c = mix(c, c * 0.55, band * 0.55 * uRing.y); c = mix(c, vec3(1.0, 0.86, 0.46), band * on * 0.95 * uRing.y); glow += band * on * 0.30 * uRing.y; bn = mix(bn, vec3(0.0), band * on); by = mix(by, 1.0, band * on);
@@ -177,7 +182,7 @@ uniform mat4 uVP; out vec2 vQ; out vec4 vC; out vec2 vW;
 void main() { vQ = aQ; vC = iCol; vec2 s = aQ * iPar.xy; float c = iPar.z; float d = iPar.w; vec3 p = iPos.xyz + vec3(s.x * c + s.y * d, 0.0, -s.x * d + s.y * c); vW = p.xz; gl_Position = uVP * vec4(p, 1.0); gl_Position.z -= 0.00015 * gl_Position.w; }
 """
     fun spotFs() = BallShaders.HEAD + """
-in vec2 vQ; in vec4 vC; in vec2 vW; out vec4 o; uniform vec4 uHole;
-void main() { float d = length(vQ); float hr = length(vW - uHole.xy) * uHole.w; if (d > 1.0 || (hr < 1.10 && uHole.z > 0.0)) discard; float k = 1.0 - d; k = k * k * (3.0 - 2.0 * k); o = vec4(vC.rgb * 0.0, vC.a * k); }
+in vec2 vQ; in vec4 vC; in vec2 vW; out vec4 o; uniform vec4 uHole; uniform vec4 uRiv[3];
+void main() { float d = length(vQ); for (int i = 0; i < 3; i++) { vec2 e = (vW - uRiv[i].xy) * uRiv[i].w; if (dot(e, e) < 1.21) discard; } float hr = length(vW - uHole.xy) * uHole.w; if (d > 1.0 || (hr < 1.10 && uHole.z > 0.0)) discard; float k = 1.0 - d; k = k * k * (3.0 - 2.0 * k); o = vec4(vC.rgb * 0.0, vC.a * k); }
 """
 }

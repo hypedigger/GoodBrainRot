@@ -1,5 +1,7 @@
 package com.goodbrainrot.app.ui.hole
 
+import com.goodbrainrot.app.data.AgeBand
+import com.goodbrainrot.app.data.AgeRules
 import com.goodbrainrot.app.ui.ball.BallEvent
 import com.goodbrainrot.app.ui.ball.BallObjects
 import org.junit.Assert.assertEquals
@@ -115,6 +117,40 @@ class HoleSimTest {
     @Test fun countingFollowsTheAge() { for (m in intArrayOf(3, 5, 10)) { val sim = play(0, 1f, 9, questMax = m).sim; assertTrue(sim.questN in 1..m) } }
 
     @Test fun everyThingHasItsOwnNoise() = org.junit.Assert.assertEquals(emptyList<String>(), HoleKinds.ALL.filter { !it.deco && !com.goodbrainrot.app.ui.ball.BallSounds.known(it.id) }.map { it.id })
+
+    // ------------------------------------------------------------------ les petits trous rivaux
+    /** Avec les rivaux, un enfant-robot qui ne s'occupe pas d'eux ([hunt] : il court après ceux qu'il peut avaler) finit toujours. */
+    private fun duel(town: Int, band: AgeBand, skill: Float, seed: Int, race: Boolean = false, hunt: Boolean = false) {
+        val sim = HoleSim(HoleTown.of(town, seed * 131), 5, seed, race, AgeRules.of(band).rivals); val all = sim.rivals!!.all; val rnd = Random(seed); var goal = -1; var goalT = 0f; var mood = 0
+        val name = "rivals $town $band skill $skill hunt $hunt race $race seed $seed"; val markX = FloatArray(all.size) { all[it].x }; val markZ = FloatArray(all.size) { all[it].z }; val still = FloatArray(all.size); val at = ArrayList<String>(); var worst = 0f; var slowest = 0f; val was = FloatArray(all.size) { all[it].r }; val t0 = System.nanoTime()
+        while (!sim.done && sim.time < 420f) {
+            goalT -= DT; if (goalT <= 0f || goal < 0 || !sim.world(goal)) { goal = sim.nearest(); goalT = 1.2f; mood = if (rnd.nextFloat() < skill) 0 else 1; if (mood == 1) { sim.inX = rnd.nextFloat() * 2f - 1f; sim.inY = rnd.nextFloat() * 2f - 1f } }
+            val prey = if (hunt) all.filter { it.prey && !it.out }.minByOrNull { (it.x - sim.x) * (it.x - sim.x) + (it.z - sim.z) * (it.z - sim.z) } else null
+            if (prey != null || mood == 0 && goal >= 0) { val dx = (prey?.x ?: sim.midX(goal)) - sim.x; val dz = (prey?.z ?: sim.midZ(goal)) - sim.z; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f); val k = minOf(1f, d / (0.5f * sim.r)) * 0.9f; sim.inX = dx / d * k; sim.inY = -dz / d * k }
+            val gone = sim.eaten; val r0 = sim.r; val level = sim.level; val belly = all.sumOf { if (it.out) 0 else it.belly.size }; sim.step(DT)
+            assertTrue("$name: the child shrinks", sim.level >= level && sim.r > 0.6f * r0); assertTrue(sim.eaten >= gone)
+            while (true) { val e = sim.poll() ?: break; if (e.type == BallEvent.RIVAL) { at.add("${e.n}@${sim.time.toInt()}s(+${all[e.n].belly.size})"); assertTrue("$name: nothing given back", sim.eaten - gone >= all[e.n].belly.size); assertTrue("$name: more than was stolen", belly + 6 >= all[e.n].belly.size) } }
+            for ((k, v) in all.withIndex()) {
+                if (v.out) continue
+                assertTrue("$name: position", v.x.isFinite() && v.z.isFinite()); val p = sim.town.keep(v.x, v.z, v.rv); assertTrue("$name: out of town", abs(p[0] - v.x) + abs(p[1] - v.z) < 0.02f * v.rv + 0.01f)
+                assertTrue("$name: size", v.r >= was[k] - 1e-5f && v.r <= v.cap + 1e-3f); was[k] = v.r
+                // (deux bords ne se chevauchent pas quand il est trop gros pour être avalé)
+                if (!v.prey) { val d = sqrt((v.x - sim.x) * (v.x - sim.x) + (v.z - sim.z) * (v.z - sim.z)); if (sim.time > 1f) worst = maxOf(worst, (v.rv + sim.rv) - d) }
+                val mx = v.x - markX[k]; val mz = v.z - markZ[k]; if (mx * mx + mz * mz > 0.25f * v.r * v.r) { markX[k] = v.x; markZ[k] = v.z; still[k] = 0f } else { still[k] += DT; slowest = maxOf(slowest, still[k]) }
+                for (i in v.belly) assertTrue("$name: took what it must not", i != sim.finalIndex && !sim.town.rares.contains(i))
+            }
+        }
+        val left = all.filter { !it.out }; println("$name: ${sim.time.toInt()} s, ${sim.eaten} eaten, score ${sim.score.points}, swallowed $at, kept ${left.map { "${it.slot}:${"%.2f".format(it.r)}(${it.belly.size})" }}, overlap ${"%.2f".format(worst)}, still ${"%.1f".format(slowest)} s, ${"%.2f".format((System.nanoTime() - t0) / 1e6 / (sim.time / DT))} ms/step")
+        assertTrue("$name not finished", sim.done); if (!race) assertTrue("$name: ${sim.time} s", sim.time in 40f..260f) else assertTrue(sim.time in 119f..125f)
+        if (!race) assertTrue(!sim.world(sim.finalIndex)); assertTrue("$name: overlap $worst", worst < 0.25f); assertTrue("$name: stuck $slowest s", slowest < 20f); assertTrue("$name: nobody swallowed", !hunt || at.isNotEmpty())
+        // tout est compté une fois et une seule
+        assertEquals(sim.order.size, sim.order.toSet().size); assertEquals(sim.eaten, sim.order.size); for (v in left) for (i in v.belly) assertTrue(!sim.order.contains(i))
+    }
+    @Test fun withRivalsEveryPlaceIsStillFinished() { for (t in 0 until HoleTown.COUNT) for (band in listOf(AgeBand.AGE_3_4, AgeBand.AGE_5_6)) for (seed in 1..2) for (skill in floatArrayOf(1f, 0.3f)) duel(t, band, skill, seed) }
+    @Test fun rivalsCanBeHunted() { for (t in 0 until HoleTown.COUNT) for (band in listOf(AgeBand.AGE_3_4, AgeBand.AGE_7_PLUS)) for (seed in 1..2) duel(t, band, 0.8f, seed, hunt = true) }
+    @Test fun theRaceStillLastsTwoMinutesWithRivals() { for (t in 0 until HoleTown.COUNT) { duel(t, AgeBand.AGE_7_PLUS, 0.9f, 3, race = true); duel(t, AgeBand.AGE_7_PLUS, 0.9f, 3, race = true, hunt = true) } }
+    @Test fun noRivalsUnlessAsked() = org.junit.Assert.assertNull(HoleSim(HoleTown.of(0)).rivals)
+    @Test fun theYoungestMeetFewerSmallerSlowerRivals() { val a = AgeRules.of(AgeBand.AGE_3_4).rivals; val b = AgeRules.of(AgeBand.AGE_5_6).rivals; assertTrue(a.levels.size == 2 && b.levels.size == 3 && a.pace < b.pace && a.flee < b.flee && a.start < 1f && a.levels.max() < b.levels.max()) }
 
     private companion object { const val DT = 1f / 60f }
 }
