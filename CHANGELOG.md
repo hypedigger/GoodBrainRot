@@ -2,7 +2,7 @@
 
 ## 10.3 — 2027-01-01
 - **Le trou gourmand :** trois petits trous rivaux se promènent dans la ville, volent des objets et grossissent. Quand l'un d'eux brille en doré, on est plus gros que lui : on peut l'avaler et récupérer tout son butin. Ils ne font jamais de mal. Deux rivaux plus lents pour les 3-4 ans.
-- **Badaboum Pastèque :** huit nouveaux niveaux, deux dans chaque lieu, avec des tours sur chariot, des balançoires, des canards qui défilent et des animaux qui surgissent.
+- **Badaboum Pastèque :** huit nouveaux niveaux, deux dans chaque lieu, avec des tours sur chariot qui roulent et s’entendent, des balançoires, des canards qui défilent et des animaux qui surgissent.
 - **La machine à billes :** quand la bille arrive au bout, une pluie de billes tombe sur toute la machine et la fait sonner. Un toucher passe la pluie.
 - **Les adultes :** au premier lancement, le profil d'une personne de 13 ans et plus s'appelle « Moi » au lieu de « Enfant ».
 

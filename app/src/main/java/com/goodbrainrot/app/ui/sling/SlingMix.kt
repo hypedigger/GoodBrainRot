@@ -49,7 +49,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         /** De vraies roues de bois qui roulent : prises à la machine à billes, un ton plus bas. */
         const val WHEELS = "ma_roll_wood"
         /** Le roulement des chariots attend d'être écouté et choisi. */
-        const val WHEELS_ON = false
+        const val WHEELS_ON = true
         /** Priorités du SoundPool (20 flux) : une boucle volée laisserait un trou, un gros coup ne doit jamais manquer. */
         const val P_DUST = 0; const val P_LOW = 1; const val P_MID = 2; const val P_BIG = 3; const val P_LOOP = 4
         /** Creux autour d'un très gros coup : profondeur, tenue, retour. */
