@@ -78,6 +78,10 @@ import kotlin.math.max
 internal class TitleLook(val art: Int, val glow: Int, val font: FontFamily, val hot: Color, val cool: Color, val ink: Color, val heavy: Boolean, val knock: Boolean = false, val beat: (Float) -> Float)
 
 internal object Titles {
+    /** L'or du grimoire : les étincelles scintillent sans cesse. */
+    val BROOM = TitleLook(R.drawable.logo_broom, R.drawable.logo_broom_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF3C4), Color(0xFFF0B542), Color(0xFF140B22), false) { t -> 0.62f + 0.22f * sn(t * 2.3f) + 0.16f * sn(t * 5.1f + 1f) }
+    /** Le tournoi : des flammèches qui crépitent. */
+    val ARENA = TitleLook(R.drawable.logo_arena, R.drawable.logo_arena_glow, FontFamily(Font(R.font.title_metal)), Color(0xFFFFFFFF), Color(0xFFFFE2A8), Color(0xFF1D0B14), true) { t -> 0.55f + 0.25f * sn(t * 3.1f) + 0.20f * sn(t * 7.7f) }
     /** La glace du yéti : le givre scintille, le coeur du bloc respire. Au départ, un coup de gourdin l'envoie au loin. */
     val YETI = TitleLook(R.drawable.logo_yeti, R.drawable.logo_yeti_glow, FontFamily(Font(R.font.title_ice)), Color(0xFFFFFFFF), Color(0xFFBFE9FF), Color(0xFF0A2A5E), true, knock = true) { t -> 0.52f + 0.20f * sn(t * 1.6f) + 0.16f * sn(t * 4.3f + 1f) }
 }

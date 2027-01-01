@@ -180,10 +180,11 @@ internal class ArenaScene(first: Buddy, growth: Int, picture: (String) -> com.go
         if (idle > 5.5f) { idle = 0f; trick = 1 + rnd.nextInt(4); trickT = 0f }
         val t = trickT; val was = t - dt
         if (trick == 1) { val k = kind(-1); if (was < 0.12f && t >= 0.12f) ArenaSound.say { hop(it, -1, 0.7f) }; if (was < 0.74f && t >= 0.74f) ArenaSound.say { land(it, -1, k, 0.7f) } }
+        val up = if (viewH > viewW && petY < 0.3f) 0.40f else 1f      // debout, sur l'accueil, le titre est juste au-dessus : il saute moins haut
         when (trick) {
-            1 -> if (t < 0.9f) { hopOn(r, t, 0.12f, 0.62f, 0.42f); r.mood = Mood.LAUGH }                                             // saut de joie
+            1 -> if (t < 0.9f) { hopOn(r, t, 0.12f, 0.62f, 0.42f * up); r.mood = Mood.LAUGH }                                             // saut de joie
             2 -> if (t < 1.5f) { r.mood = Mood.LAUGH; r.leanTo = -8f; r.squashTo = 1f + 0.06f * sin(t * 34f); r.headNod = -10f; r.ox = 0.16f; r.oy = 0.42f; r.oz = 0.34f; r.stepL = max(0f, sin(t * 17f)) * 0.5f }   // il se tord de rire
-            3 -> if (t < 1.0f) { val k = sstep(0.1f, 0.8f, t); r.spin = 360f * k; r.y = 0.25f * sin(PI.toFloat() * k); r.hout = 80f; r.ha = 80f; r.hx = 0.62f; r.ox = 0.62f; r.oy = 0.6f; r.mood = Mood.GLAD; r.squashTo = 1f + 0.12f * sin(PI.toFloat() * k); r.quick = 24f }
+            3 -> if (t < 1.0f) { val k = sstep(0.1f, 0.8f, t); r.spin = 360f * k; r.y = 0.25f * up * sin(PI.toFloat() * k); r.hout = 80f; r.ha = 80f; r.hx = 0.62f; r.ox = 0.62f; r.oy = 0.6f; r.mood = Mood.GLAD; r.squashTo = 1f + 0.12f * sin(PI.toFloat() * k); r.quick = 24f }
             4 -> if (t < 1.4f) { r.ox = 0.50f; r.oy = 1.02f + 0.05f * sin(t * 16f); r.oz = 0.18f; r.rollTo = 5f * sin(t * 16f); r.headTilt = 8f; r.mood = Mood.GLAD }         // coucou
         }
     }

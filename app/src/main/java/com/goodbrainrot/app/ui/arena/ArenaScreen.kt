@@ -97,6 +97,10 @@ import com.goodbrainrot.app.ui.menuGlass
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.shopGoals
+import com.goodbrainrot.app.ui.title.ForgedButton
+import com.goodbrainrot.app.ui.title.forgedPanel
+import com.goodbrainrot.app.ui.title.GameLogo
+import com.goodbrainrot.app.ui.title.Titles
 import com.goodbrainrot.app.ui.toy.ToyView
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -185,7 +189,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         LaunchedEffect(page, wide) {
             // la place du compagnon : à gauche si l'écran est couché, au-dessus du panneau sinon
             scene.petX = if (wide) (if (page == Page.BOOK) -0.62f else if (page == Page.END && w < 700.dp) -0.56f else -0.46f) else 0f
-            scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> if (h < 700.dp) 0.46f else 0.62f; else -> 0.22f }
+            scene.petY = if (wide) -0.07f else when (page) { Page.DRESS -> 0.42f; Page.BOOK -> if (h < 700.dp) 0.46f else 0.62f; else -> if (h < 700.dp) 0.05f else 0.04f }
             scene.petZoom = if (wide) 1.26f else when (page) { Page.DRESS -> 1.42f; Page.BOOK -> if (h < 700.dp) 2.0f else 2.6f; else -> 1.12f }
             scene.fightY = if (wide) -0.14f else -0.02f; if (page != Page.END) scene.sill = 0f
         }
@@ -213,7 +217,7 @@ fun ArenaScreen(onBack: () -> Unit, onOpenActivity: (String) -> Unit, onOpenRewa
         Row(Modifier.fillMaxWidth().onGloballyPositioned { val all = view.height; if (all > 0) scene.bar = (it.boundsInWindow().bottom / all).coerceIn(0f, 0.4f) }.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BackButton(onBack = { if (playing) pause.show() else if (page == Page.HOME) onBack() else if (page == Page.MATCH || page == Page.END) home() else page = Page.HOME })
             if (page != Page.MATCH && page != Page.END) {
-                Box(Modifier.weight(1f)) { Box(Modifier.menuGlass(14.dp).height(42.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(when (page) { Page.DRESS -> R.string.arena_dress; Page.BOOK -> R.string.arena_powers; else -> R.string.activity_arena }), maxSp = 21f, color = ArenaInk) } }
+                Box(Modifier.weight(1f)) { if (page != Page.HOME) Box(Modifier.menuGlass(14.dp).height(42.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { QuizText(stringResource(when (page) { Page.DRESS -> R.string.arena_dress; Page.BOOK -> R.string.arena_powers; else -> R.string.activity_arena }), maxSp = 21f, color = ArenaInk) } }
                 PurseChip(height = 42.dp) { onOpenActivity(Routes.album()) }
             }
         }
@@ -240,30 +244,34 @@ private fun Stats(): Int = com.goodbrainrot.app.data.Stats.version.intValue
 // ---------------------------------------------------------------------------
 @Composable
 private fun Home(wide: Boolean, h: Dp, l: Learning, boss: Boolean, onFight: () -> Unit, onDress: () -> Unit, onBook: () -> Unit, onQuiz: (String) -> Unit) {
-    val next = remember(l) { l.nearest { ArenaProgress.shown(it) } }
-    val low = h < 420.dp
-    Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = if (wide) Alignment.CenterEnd else Alignment.BottomCenter) {
-        Column(if (wide) Modifier.fillMaxWidth(0.50f).widthIn(max = 460.dp).padding(top = 40.dp) else Modifier.fillMaxWidth().widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(if (low) 8.dp else 12.dp)) {
-            if (next != null) NextPower(l, next, Modifier.fillMaxWidth()) { onQuiz(next.route) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Tile(stringResource(R.string.arena_dress), 61, Color(0xFFF3E2C4), Modifier.weight(1f), onDress) { hanger() }
-                Tile(stringResource(R.string.arena_powers), 67, Color(0xFFE1E8CC), Modifier.weight(1f), onBook) { spark() }
+    val next = remember(l) { l.nearest { ArenaProgress.shown(it) } }; val look = Titles.ARENA
+    val low = h < 420.dp || !wide && h < 700.dp; var leaving by remember { mutableStateOf(false) }
+    LaunchedEffect(leaving) { if (leaving) { delay(520); onFight() } }
+    BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp)) { val w = maxWidth; val h = maxHeight
+        val logo: @Composable (Modifier) -> Unit = { GameLogo(look, stringResource(R.string.activity_arena), leaving, it) }
+        if (!wide) logo(Modifier.align(Alignment.TopCenter).padding(top = if (low) 30.dp else 40.dp).width(minOf(w, 600.dp, h * (if (low) 0.42f else 0.50f))))
+        Column((if (wide) Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.50f).widthIn(max = 460.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth().widthIn(max = 560.dp)).padding(bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (low) 7.dp else 12.dp)) {
+            if (wide) logo(Modifier.width(minOf(w * 0.40f, h * (if (low) 0.74f else 0.80f))))
+            if (next != null) NextPower(l, next, low, Modifier.fillMaxWidth()) { onQuiz(next.route) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ForgedButton(look, stringResource(R.string.arena_dress), Color(0xFF2F8C86), Color(0xFF174B52), if (low) 42.dp else 56.dp, Modifier.weight(1f), icon = { hanger() }, onClick = onDress)
+                ForgedButton(look, stringResource(R.string.arena_powers), Color(0xFF2F8C86), Color(0xFF174B52), if (low) 42.dp else 56.dp, Modifier.weight(1f), icon = { spark() }, onClick = onBook)
             }
-            Big(stringResource(if (boss) R.string.arena_big_match else R.string.arena_fight), if (boss) Hat.CROWN else null, Modifier.fillMaxWidth().height(if (low) 58.dp else 70.dp), onFight)
+            ForgedButton(look, stringResource(if (boss) R.string.arena_big_match else R.string.arena_fight), Color(0xFFFFB41C), Color(0xFFE23A0A), if (low) 60.dp else 78.dp, Modifier.fillMaxWidth(), big = true, icon = if (boss) ({ crown() }) else null) { if (!leaving) leaving = true }
         }
     }
 }
 
 /** Le lien avec les quiz, en images : ce quiz → ce pouvoir, et combien de mots il manque (un point par mot). */
 @Composable
-private fun NextPower(l: Learning, p: Power, modifier: Modifier, onClick: () -> Unit) {
+private fun NextPower(l: Learning, p: Power, low: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val name = stringResource(p.label); val quiz = stringResource(p.lesson)
-    Row(modifier.quizPaper(71, 22.dp, color = Color(0xFFFAEFD2), lift = 5.dp).clickable(remember { TAPS }, null, role = Role.Button, onClickLabel = quiz, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Image(painterResource(p.icon), null, Modifier.size(50.dp))
-        Column(Modifier.weight(1f)) {
-            QuizText(stringResource(if (l.level(p) > 0) R.string.arena_stronger else R.string.arena_next_power), maxSp = 13f, color = ArenaInk.copy(alpha = 0.7f)); QuizText(name, maxSp = 19f, color = Color(0xFFA94E22)); Spacer(Modifier.height(3.dp)); Dots(l, p, 11.dp)
+    Row(modifier.forgedPanel(Titles.ARENA).clickable(remember { TAPS }, null, role = Role.Button, onClickLabel = quiz, onClick = onClick).padding(horizontal = 14.dp, vertical = if (low) 3.dp else 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Image(painterResource(p.icon), null, Modifier.size(if (low) 34.dp else 48.dp))
+        if (low) { QuizText(name, maxSp = 17f, modifier = Modifier.weight(1f), color = Color.White, align = androidx.compose.ui.text.style.TextAlign.Start); Dots(l, p, 10.dp) } else Column(Modifier.weight(1f)) {
+            QuizText(stringResource(if (l.level(p) > 0) R.string.arena_stronger else R.string.arena_next_power), maxSp = 13f, color = Color(0xFFFFE2A8).copy(alpha = 0.85f)); QuizText(name, maxSp = 19f, color = Color.White); Spacer(Modifier.height(3.dp)); Dots(l, p, 11.dp)
         }
-        Box(Modifier.size(44.dp).shadow(3.dp, CircleShape).background(GREEN, CircleShape).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { Canvas(Modifier.size(17.dp)) { play() } }
+        Canvas(Modifier.size(20.dp)) { val w = size.width; drawPath(Path().apply { moveTo(w * 0.28f, w * 0.10f); lineTo(w * 0.74f, w * 0.5f); lineTo(w * 0.28f, w * 0.90f) }, Color(0xFFFFC21F), style = Stroke(w * 0.17f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)) }
     }
 }
 
@@ -271,21 +279,7 @@ private fun NextPower(l: Learning, p: Power, modifier: Modifier, onClick: () -> 
 @Composable
 private fun Dots(l: Learning, p: Power, s: Dp) {
     val n = l.words(p); val goal = p.steps.firstOrNull { it > n } ?: p.steps.last(); val have = n.coerceAtMost(goal)
-    Canvas(Modifier.size(width = s * 1.35f * goal, height = s).semantics { contentDescription = "$have / $goal" }) { val r = size.height / 2f; for (i in 0 until goal) { val c = Offset(r + i * size.height * 1.35f, r); if (i < have) { drawCircle(Color(0xFF55853A), r, c); drawCircle(Color(0x99FFFFFF), r * 0.28f, c + Offset(-r * 0.3f, -r * 0.3f)) } else drawCircle(Color(0x663B2C20), r * 0.84f, c, style = Stroke(r * 0.3f)) } }
-}
-
-@Composable
-private fun Tile(label: String, seed: Int, color: Color, modifier: Modifier, onClick: () -> Unit, art: DrawScope.() -> Unit) {
-    Row(modifier.heightIn(min = 60.dp).quizPaper(seed, 20.dp, color = color, lift = 5.dp).clickable(remember { TAPS }, null, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)) {
-        Canvas(Modifier.size(36.dp)) { art() }; QuizText(label, maxSp = 18f, color = ArenaInk, modifier = Modifier.weight(1f, fill = false))
-    }
-}
-@Composable
-private fun Big(label: String, hat: Hat?, modifier: Modifier, onClick: () -> Unit) {
-    val beat = remember { Animatable(1f) }; LaunchedEffect(Unit) { while (true) { delay(1500); beat.animateTo(1.04f, spring(stiffness = 700f)); beat.animateTo(1f, spring(dampingRatio = 0.3f, stiffness = 300f)) } }
-    Row(modifier.graphicsLayer { scaleX = beat.value; scaleY = beat.value }.shadow(7.dp, RoundedCornerShape(50)).background(GREEN, RoundedCornerShape(50)).border(3.dp, Color.White, RoundedCornerShape(50)).clickable(remember { TAPS }, null, role = Role.Button, onClick = onClick).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-        Canvas(Modifier.size(26.dp)) { if (hat == Hat.CROWN) crown() else play() }; QuizText(label, maxSp = 27f, color = Color.White, modifier = Modifier.weight(1f, fill = false))
-    }
+    Canvas(Modifier.size(width = s * 1.35f * goal, height = s).semantics { contentDescription = "$have / $goal" }) { val r = size.height / 2f; for (i in 0 until goal) { val c = Offset(r + i * size.height * 1.35f, r); if (i < have) { drawCircle(Color(0xFFFFB41C), r, c); drawCircle(Color(0x99FFFFFF), r * 0.28f, c + Offset(-r * 0.3f, -r * 0.3f)) } else drawCircle(Color(0x80FFE2A8), r * 0.84f, c, style = Stroke(r * 0.3f)) } }
 }
 
 // ---------------------------------------------------------------------------
@@ -375,7 +369,7 @@ private fun End(d: Done, l: Learning, wide: Boolean, onTop: (Float) -> Unit, onA
                 if (d.best) Canvas(Modifier.size(28.dp)) { quizStar(center, size.width * 0.46f, true) }
             }
             if (d.gift) Row(Modifier.quizPaper(103, 18.dp, color = Color(0xFFF3E2C4), lift = 4.dp).clickable(remember { TAPS }, null, onClick = onHome).padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) { Canvas(Modifier.size(28.dp)) { gift() }; QuizText(stringResource(R.string.arena_new_gift), maxSp = 17f, color = ArenaInk) }
-            else if (next != null && !low) NextPower(l, next, Modifier.fillMaxWidth()) { onQuiz(next.route) }
+            else if (next != null && !low) NextPower(l, next, false, Modifier.fillMaxWidth()) { onQuiz(next.route) }
             RewardStrip(prize, Modifier.fillMaxWidth(), if (low) 50.dp else 58.dp, onGoal = { onOpenReward(it.route) }, onAlbum = { onOpenReward(Routes.album()) })
             Row(Modifier.fillMaxWidth().height(if (low) 52.dp else 62.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { EndButton(stringResource(R.string.back), false, 500, Modifier.weight(0.8f).fillMaxHeight(), onClick = onHome); EndButton(stringResource(R.string.arena_next_match), true, 300, Modifier.weight(1.3f).fillMaxHeight(), com.goodbrainrot.app.ui.EndIcon.NEXT, onAgain) }
         }

@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -85,9 +87,15 @@ import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.toybox.GlassChip
-import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyEnd
-import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.title.GameLogo
+import com.goodbrainrot.app.ui.title.TitleRecord
+import com.goodbrainrot.app.ui.title.TitleShade
+import com.goodbrainrot.app.ui.title.TitleText
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.TouchAnywhere
+import com.goodbrainrot.app.ui.title.TouchCall
+import com.goodbrainrot.app.ui.title.rememberClock
 import kotlinx.coroutines.delay
 
 private val Night = Color(0xFF0B1026); private val Plum = Color(0xFF2B2A5C)
@@ -123,8 +131,11 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var picked by remember { mutableIntStateOf(0) }
     fun score() = if (mode.gentle) stars else picked
     fun bank() { if (playing && !ending && metres >= 30) finish(false, metres, score()) }
-    fun begin() { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; lives = mode.lives; renderer.start(fresh(if (mode.gentle) 0 else HighScores.best(board)), demo = false); playing = true; SoundEngine.playChime() }
+    fun begin(chime: Boolean = true) { bank(); result = null; ending = false; picked = 0; metres = 0; spell = null; stars = mode.stars; lives = mode.lives; renderer.start(fresh(if (mode.gentle) 0 else HighScores.best(board)), demo = false); playing = true; if (chime) SoundEngine.playChime() }
     fun menu() { bank(); playing = false; result = null; ending = false; renderer.start(fresh(), demo = true) }
+    // on touche l'écran : l'or s'illumine, et le balai s'envole
+    var leaving by remember { mutableStateOf(false) }
+    LaunchedEffect(leaving) { if (leaving) { SoundEngine.playChime(); delay(640); begin(false); leaving = false } }
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.hold = false }; KeepFullFrameRate(playing)
     val flying = playing && !pause.open
@@ -160,7 +171,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val h = 46.dp * unit
-        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, level, HighScores.best(board), { level = it; ChildData.put("broom_level" to it) }) { begin() } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
+        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, level, HighScores.best(board), leaving, { level = it; ChildData.put("broom_level" to it) }) { leaving = true } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
         else if (playing) {
             if (!ending) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             val said = stringResource(R.string.broom_status, metres, stars)
@@ -196,23 +207,31 @@ private fun Hearts(left: Int, all: Int, side: Dp, modifier: Modifier) {
 @Composable
 private fun Count(t: String, sp: Float) = Text(t, fontSize = sp.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
 
+/** L'accueil : le titre d'or, trois lanternes pour la difficulté, et tout le reste de l'écran pour s'envoler. */
 @Composable
-private fun Menu(land: Boolean, unit: Float, level: Int, best: Int, onLevel: (Int) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
-    val controls: @Composable () -> Unit = { if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(28.dp * unit)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(stringResource(if (level == 0) R.string.broom_best_tour else R.string.broom_best, best), maxSp = 18f * unit) }; PlayButton(96.dp * unit, onClick = onPlay) }
-    if (land) { ToyTitle(stringResource(R.string.activity_broom), Plum, 40f * unit, Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxWidth(0.6f)); Column(Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }; LevelSwitch(level, unit, onLevel, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(330.dp * unit)) }
-    else { ToyTitle(stringResource(R.string.activity_broom), Plum, 42f * unit, Modifier.align(Alignment.TopCenter).padding(top = 66.dp, start = 20.dp, end = 20.dp).fillMaxWidth()); Column(Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls(); LevelSwitch(level, unit, onLevel, Modifier.width(360.dp * unit)) } }
+private fun Menu(land: Boolean, unit: Float, level: Int, best: Int, leaving: Boolean, onLevel: (Int) -> Unit, onPlay: () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val look = Titles.BROOM; val room = maxWidth; val low = land && maxHeight < 480.dp; val call = stringResource(R.string.title_touch); TouchAnywhere(call, !leaving, onPlay)
+    TitleShade(look, land, leaving); val logo = if (low) minOf(maxWidth * 0.36f, maxHeight * 0.66f) else if (land) minOf(maxWidth * 0.40f, maxHeight * 0.86f) else minOf(maxWidth - 24.dp, 600.dp, maxHeight * 0.50f)
+    Column(Modifier.align(if (low) Alignment.TopEnd else if (land) Alignment.TopStart else Alignment.TopCenter).padding(top = if (land) 8.dp else 70.dp, start = if (land && !low) 74.dp else 0.dp, end = if (low) 62.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        GameLogo(look, stringResource(R.string.activity_broom), leaving, Modifier.width(logo)); if (best > 0) TitleRecord(look, stringResource(if (level == 0) R.string.broom_best_tour else R.string.broom_best, best), unit, Modifier.alpha(if (leaving) 0f else 1f)) { quizStar(center, size.minDimension * 0.48f, true) }
+    }
+    Column(Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(end = if (land) 40.dp else 0.dp, bottom = if (land) 12.dp else 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((if (land) 4.dp else 12.dp) * unit)) {
+        TouchCall(look, call, unit, leaving, if (land) room * 0.44f else room - 36.dp, flat = land); Lanterns(level, unit * (if (land) 0.86f else 1f), onLevel)
+    }
 }
 
-/** Trois touches côte à côte : une, deux ou trois étoiles de difficulté. */
+/** Une, deux ou trois lanternes : celle qu'on touche s'allume, avec toutes celles d'avant. */
 @Composable
-private fun LevelSwitch(level: Int, unit: Float, onLevel: (Int) -> Unit, modifier: Modifier) {
-    val context = LocalContext.current; val names = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard)
-    Row(modifier.height(66.dp * unit).menuGlass(24.dp * unit).padding(5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+private fun Lanterns(level: Int, unit: Float, onLevel: (Int) -> Unit) {
+    val context = LocalContext.current; val names = listOf(R.string.vroum_diff_easy, R.string.vroum_diff_medium, R.string.vroum_diff_hard); val clock = rememberClock()
+    val body = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.title_lantern); val fire = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.title_lantern_glow)
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp * unit)) {
         for (i in 0..2) {
-            val on = i == level; val k by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "level")
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(19.dp * unit)).background(Color(0xFFFFFBEC).copy(alpha = k)).selectable(on, role = Role.RadioButton) { if (!on) { Haptics.tap(context); SoundEngine.playVvUiToggle(); onLevel(i) } }.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Canvas(Modifier.size(62.dp * unit, 22.dp * unit)) { for (j in 0..i) quizStar(Offset(size.width / 2f + (j - i / 2f) * size.height * 0.92f, size.height / 2f), size.height * 0.44f, true) }
-                QuizText(stringResource(names[i]), maxSp = 17f * unit, minSp = 9f)
+            val lit by animateFloatAsState(if (i <= level) 1f else 0f, tween(420), label = "lantern"); val on = i == level
+            Column(Modifier.width(112.dp * unit).selectable(on, remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, role = Role.RadioButton) { if (!on) { Haptics.tap(context); SoundEngine.playVvUiToggle(); onLevel(i) } }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Canvas(Modifier.size(84.dp * unit, 94.dp * unit)) { val t = clock(); val to = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt())
+                    rotate(2.2f * sn(t * 1.3f + i * 1.9f), Offset(size.width / 2f, size.height * 0.12f)) { drawImage(body, dstSize = to, alpha = 0.72f + 0.28f * lit); if (lit > 0.01f) drawImage(fire, dstSize = to, alpha = lit * (0.84f + 0.10f * sn(t * 9f + i * 2f) + 0.06f * sn(t * 23f + i)), blendMode = androidx.compose.ui.graphics.BlendMode.Plus) } }
+                TitleText(Titles.BROOM, stringResource(names[i]), 15f * unit, Modifier.alpha(if (on) 1f else 0.62f), track = 0.02f)
             }
         }
     }

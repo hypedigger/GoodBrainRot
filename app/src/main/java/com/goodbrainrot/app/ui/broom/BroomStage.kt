@@ -11,10 +11,10 @@ import kotlin.math.sqrt
 // vol ([BroomFlight]) et remplit la prise de vue ([Shot]). Le décor est tiré du numéro de sa travée : rien à garder en mémoire.
 // ===========================================================================
 internal class BroomStage(var flight: BroomFlight) {
-    val rider = Rider(); private var eyeY = 5.4f; private var lookY = 4.6f; private var shake = 0f; private var time = 0f; private var fresh = true; private var tail = 0f; private var turn = 0f
+    val rider = Rider(); private var eyeY = 5.4f; private var lookY = 4.6f; private var near = 4.9f; private var shake = 0f; private var time = 0f; private var fresh = true; private var tail = 0f; private var turn = 0f
     /** Largeur sur hauteur de l'écran. */
     var asp = 0.46f
-    /** L'accueil (1) : la caméra vise plus bas en portrait, et la sorcière vole au-dessus des boutons. */
+    /** L'accueil (1) : en portrait, la caméra suit la sorcière, qui reste entre le titre et les boutons. */
     var idle = 1f
 
     // ------------------------------------------------------------------ étincelles
@@ -41,7 +41,7 @@ internal class BroomStage(var flight: BroomFlight) {
         // il suit des yeux la prochaine étoile
         val st = f.course.stars.firstOrNull { !it.got && it.x > f.x + 0.8f && it.x < f.x + 7f }; rider.starPull = if (st == null) 0f else 1f; if (st != null) rider.starUp = kotlin.math.atan2(st.y - f.mid - 0.4f, st.x - f.x + 0.6f).coerceIn(-0.7f, 0.8f)
         rider.step(dt, f.x, f.y + 0.06f * sn(time * 2.2f), 0f, f.vy, f.pitch, v, f.size)
-        val ty = lerp(4.9f, f.mid, 0.42f); if (fresh) { fresh = false; eyeY = ty; lookY = ty }; eyeY += (ty - eyeY) * min(1f, dt * 2.2f); lookY += (lerp(4.7f, f.mid, 0.55f) - lookY) * min(1f, dt * 3.2f); shake = max(0f, shake - dt * 2.4f)
+        val ty = lerp(4.9f, f.mid, 0.42f); if (fresh) { fresh = false; eyeY = ty; lookY = ty; near = f.y }; near += (f.y - near) * min(1f, dt * 1.6f); eyeY += (ty - eyeY) * min(1f, dt * 2.2f); lookY += (lerp(4.7f, f.mid, 0.55f) - lookY) * min(1f, dt * 3.2f); shake = max(0f, shake - dt * 2.4f)
         // la caméra se tourne vers l'avant quand on va vite, et plus encore quand des arches arrivent : on les voit de loin
         val soon = f.course.arches.any { it.chosen == -2 && it.x > f.x && it.x - f.x < v * 4.6f }; val want = if (soon) 1f else ((v - 5f) / 12f).coerceIn(0f, 0.5f); turn += (want - turn) * min(1f, dt * (if (soon) 1.5f else 0.8f))
         for (i in 0 until PARTS) { val o = i * 11; if (p[o + 7] <= 0f) continue; p[o + 7] -= dt; val g = (p[o + 10] % 1f) * 100f; p[o + 4] -= g * dt; for (k in 0..2) p[o + k] += p[o + 3 + k] * dt }
@@ -53,7 +53,7 @@ internal class BroomStage(var flight: BroomFlight) {
     fun fill(s: Shot) {
         val f = flight; val x = f.x; s.clear(); s.time = time
         val wide = wide(asp); val k = shake * shake * 0.16f; val jx = sn(time * 47f) * k; val jy = sn(time * 39f + 1f) * k
-        val tu = turn * (1f - wide); s.eye[0] = x + lerp(-8.6f, -2.2f, wide) - 4.1f * tu + jx; s.eye[1] = eyeY + lerp(0.75f, 0.9f, wide) + jy; s.eye[2] = lerp(8.6f, 11.8f, wide) - 2.0f * tu; s.look[0] = x + lerp(2.35f, 4.4f, wide) + 0.1f * tu + jx; s.look[1] = lookY + lerp(0.95f, 0.1f, wide) - 2.2f * idle * (1f - wide) + jy; s.look[2] = 0f; s.fov = if (asp < 0.52f) 2f * kotlin.math.atan(0.4986f * 0.52f / asp) * 180f / PIF else lerp(53f, 42f, wide); s.roll = 0.012f * sn(time * 0.8f) - 0.03f * f.pitch
+        val tu = turn * (1f - wide); s.eye[0] = x + lerp(-8.6f, -2.2f, wide) - 4.1f * tu + jx; val up = idle * (1f - wide); s.eye[1] = lerp(eyeY + lerp(0.75f, 0.9f, wide), near + 1.85f, up) + jy; s.eye[2] = lerp(8.6f, 11.8f, wide) - 2.0f * tu; s.look[0] = x + lerp(2.35f, 4.4f, wide) + 0.1f * tu + jx; s.look[1] = lerp(lookY + lerp(0.95f, 0.1f, wide), near + 1.3f, up) + jy; s.look[2] = 0f; s.fov = if (asp < 0.52f) 2f * kotlin.math.atan(0.4986f * 0.52f / asp) * 180f / PIF else lerp(53f, 42f, wide); s.roll = 0.012f * sn(time * 0.8f) - 0.03f * f.pitch
         val dx = x - s.eye[0]; val dy = f.mid - s.eye[1]; s.focus = sqrt(dx * dx + dy * dy + s.eye[2] * s.eye[2]) + 1.5f; s.free = 5f + 9f * turn; s.far = 0.035f; s.near = 0.12f; s.shAt[0] = x + 3.2f; s.shAt[1] = 4.2f; s.shAt[2] = -0.5f; s.shR = 9.5f
         Moods.at(f.course, x + 2f, s); run { val az = lerp(0.98f, 0.62f, wide); val el = lerp(0.27f, 0.23f, wide); val m = s.mood.a; m[Mood.MOON] = sn(az) * cs(el); m[Mood.MOON + 1] = sn(el); m[Mood.MOON + 2] = -cs(az) * cs(el) }
         rider.emit(s); val flick = 1f + 0.07f * sn(time * 11f) + 0.05f * sn(time * 17.3f); val fast = ((f.boost - 1f) / (BroomFlight.TURBO - 1f)).coerceIn(0f, 1f); s.fov *= 1f + 0.10f * fast; val lit = 1f + 0.5f * fast; s.glowAt[3] = 4.8f * lit; s.glowC[0] = 1.75f * flick * lit; s.glowC[1] = 1.08f * flick * lit; s.glowC[2] = 0.50f * flick * lit; s.spark(Shot.HALO, rider.lamp[0], rider.lamp[1], rider.lamp[2], 0.95f * lit, 0xFFB050, 0.50f * flick)
@@ -70,7 +70,8 @@ internal class BroomStage(var flight: BroomFlight) {
     private val q = FloatArray(4); private val lean = FloatArray(4)
     private fun course(s: Shot, x: Float) {
         val f = flight; val c = f.course
-        for (o in c.obst) { if (o.x < x - 11f || o.x > x + 46f) continue; val k = Sets.obstacle(c.place(o.x), o.low, o.seed); val ph = rnd(o.seed, 3); val yaw = Sets.turnOf(c.place(o.x), o.low) * (rnd(o.seed, 5) - 0.5f); val y = o.tipAt(f.time)
+        // à l'accueil, rien ne passe derrière le titre ni les lanternes
+        if (idle < 0.5f) for (o in c.obst) { if (o.x < x - 11f || o.x > x + 46f) continue; val k = Sets.obstacle(c.place(o.x), o.low, o.seed); val ph = rnd(o.seed, 3); val yaw = Sets.turnOf(c.place(o.x), o.low) * (rnd(o.seed, 5) - 0.5f); val y = o.tipAt(f.time)
             if (o.hitAt >= 0f) { val t = f.time - o.hitAt; if (t > 1.6f) continue; Frame3.euler(yaw + t * 1.5f, -t * 2.6f, t * 1.2f, q); s.put(k, o.x + t * 11f, y + t * 5f - t * t * 5f, -t * 5f, 1f, q[0], q[1], q[2], q[3], 0xFFFFFF, 1f, ph, -1f, fade = 1f - t / 1.6f); continue }
             if (o.leanAt >= 0f) { val t = f.time - o.leanAt; val w = step01(0f, 0.22f, t) * (1f - step01(1.6f, 3.2f, t)) * (1f + 0.10f * sn(t * 9f) * max(0f, 1f - t)); val a = 0.36f * w; val h = 9f; Frame3.euler(yaw, 0f, 0f, q); val l = floatArrayOf(sn((if (o.low) -a else a) / 2f), 0f, 0f, cs(a / 2f)); Frame3.mulQ(l, q, lean); s.put(k, o.x, if (o.low) y - h * (1f - cs(a)) else y + h * (1f - cs(a)), -h * sn(a), 1f, lean[0], lean[1], lean[2], lean[3], 0xFFFFFF, 1f, ph, -1f); continue }
             s.put(k, o.x, y, 0f, 1f, yaw, 0xFFFFFF, 1f, ph, -1f); Sets.obstacleLights(this, s, k, o.x, y, yaw, time, o.seed) }

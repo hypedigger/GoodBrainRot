@@ -662,7 +662,7 @@ The treasure chest, the coin and the star of the reward celebration: modelled wi
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `fx_*.webp` | Original rendering (`scripts/make_celebration_art.py`) | — | repository licence |
-| `logo_*.webp` (titles of the games, in each language) | Original rendering (`scripts/make_title_logos.py`) | — | repository licence |
+| `logo_*.webp`, `title_lantern*.webp` (titles of the games, in each language) | Original rendering (`scripts/make_title_logos.py`) | — | repository licence |
 
 ## Fonts
 
@@ -673,6 +673,8 @@ the Latin and Cyrillic alphabets, as static instances.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
+| `title_metal.ttf` | [Russo One](https://fonts.google.com/specimen/Russo+One), reduced to the characters used | Copyright (c) 2011-2012, Jovanny Lemonad, with Reserved Font Name "Russo" | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `title_gold.ttf` | [Cinzel](https://fonts.google.com/specimen/Cinzel), and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) in Russian (`font-ru`), one weight each, reduced to the characters used | Copyright 2020 The Cinzel Project Authors; Copyright 2015 The Cormorant Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `title_ice.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: every curve hewn into flat cuts (`scripts/make_ice_font.py`); also the shape of the ice numbers of the yeti game | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `rubik_black.ttf`, `rubik_black_italic.ttf`, `rubik_bold.ttf`, `rubik_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `ecole_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: school letter shapes for *a* and *l* (`scripts/make_school_font.py`) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |

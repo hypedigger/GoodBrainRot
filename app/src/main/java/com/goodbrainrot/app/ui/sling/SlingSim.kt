@@ -48,14 +48,21 @@ internal class SlingSim {
         /**
          * Vitesse d'un fruit lâché après avoir tiré de [pullX] (-1..1, à droite) et [pull] (0..1, en arrière). Tirer plus fort :
          * plus vite et plus haut, mais toujours sur la tour, du pied au sommet de ce qui tient encore ([height]). Un enfant
-         * qui tire de toutes ses forces ne passe donc jamais par-dessus.
+         * qui tire de toutes ses forces ne passe donc jamais par-dessus. Quand un cube attend plus près ([nearD], visé à la
+         * hauteur [nearY]), tirer peu abaisse le tir jusqu'à lui : sans cela le fruit passait au-dessus du premier domino.
          */
-        fun aim(pullX: Float, pull: Float, height: Float, out: FloatArray) {
+        fun aim(pullX: Float, pull: Float, height: Float, out: FloatArray, nearD: Float = SLING_Z - 1f, nearY: Float = 0.35f) {
             val v = 17f + 10f * pull; val y = yaw(pullX)
             val d = SLING_Z - 1f; val to = 0.35f + (max(height, 2.2f) * 0.94f - 0.35f) * pull - SLING_Y
-            val k = -GRAVITY * d * d / (2f * v * v)
-            val th = atan((d - sqrt(max(d * d - 4f * k * (to + k), 0f))) / (2f * k)); val c = cos(th)
+            val low = min(0f, angle(v, nearD, nearY) - angle(v, d, 0.35f)); val ease = ((1f - pull) / 0.85f).coerceIn(0f, 1f)
+            val th = angle(v, d, to + SLING_Y) + low * ease; val c = cos(th)
             out[0] = sin(y) * c * v; out[1] = sin(th) * v; out[2] = -cos(y) * c * v
+        }
+
+        /** Angle de départ pour passer à la hauteur [y], à la distance [d], à la vitesse [v]. */
+        private fun angle(v: Float, d: Float, y: Float): Float {
+            val k = -GRAVITY * d * d / (2f * v * v)
+            return atan((d - sqrt(max(d * d - 4f * k * (y - SLING_Y + k), 0f))) / (2f * k))
         }
 
         // rôles des corps
@@ -252,6 +259,17 @@ internal class SlingSim {
         var h = 0f
         for (i in 0 until blocks) if (p.alive[i] && !fallen[i]) h = max(h, p.py[i] + p.hy[i])
         return h
+    }
+
+    /** Le cube debout qui demande le tir le plus bas : sa distance, et la hauteur où le viser (voir [aim]). */
+    var nearD = SLING_Z - 1f; private set
+    var nearY = 0.35f; private set
+    fun near() {
+        nearD = SLING_Z - 1f; nearY = 0.35f; var low = angle(18f, nearD, nearY)
+        for (i in 0 until blocks) if (p.alive[i] && !fallen[i]) {
+            val d = SLING_Z - p.pz[i] - p.hz[i]; val y = max(p.py[i], 0.6f); if (d < 3f) continue
+            val a = angle(18f, d, y); if (a < low) { low = a; nearD = d; nearY = y }
+        }
     }
 
     private fun after(f: Int) {

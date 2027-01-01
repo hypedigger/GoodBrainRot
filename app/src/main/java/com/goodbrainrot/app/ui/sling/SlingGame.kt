@@ -174,7 +174,7 @@ internal class SlingGame {
     private fun yaw() = SlingSim.yaw(sPullX)
 
     /** Position du fruit tiré en arrière, et vitesse qu'il aurait en lâchant maintenant. */
-    private fun aim(p: Float) = SlingSim.aim(sPullX, p, sim.height(), vel)
+    private fun aim(p: Float) { sim.near(); SlingSim.aim(sPullX, p, sim.height(), vel, sim.nearD, sim.nearY) }
 
     private fun fire(p: Float) {
         sPullX = pullX; sPullY = p; aim(p)
