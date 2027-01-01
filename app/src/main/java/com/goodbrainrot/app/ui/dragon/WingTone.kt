@@ -19,6 +19,8 @@ internal class WingTone(private val sr: Int = SR) {
     var fireOn = FIRE_HEARD
     @Volatile var speed = 0f; @Volatile var fire = 0f; @Volatile var rain = 0f; @Volatile var water = 0f; @Volatile var level = 1f
     @Volatile private var hits = 0; private var seen = 0
+    /** Quelqu'un parle : le feu se fait tout petit. Et un souffle qui dure baisse d'un ton, pour laisser entendre le reste. */
+    @Volatile var hush = false; private var duck = 1f
     /** Un coup d'ailes. */
     fun stroke() { hits++ }
     private var seed = 12345; private fun nz(): Float { seed = seed * 1664525 + 1013904223; return (seed shr 8) / 8388608f }
@@ -35,7 +37,7 @@ internal class WingTone(private val sr: Int = SR) {
             if (j % 64 == 0) {
                 val e = 1f - exp(-64f * dt * 5f); s += (speed - s) * e; val want = if (fireOn) fire else 0f; if (want > 0.5f && fi < 0.05f) jt = 0f; fi += (want - fi) * (e * (if (want > fi) 7f else 2.2f)).coerceAtMost(1f); rn += (rain - rn) * e * 0.4f; wt += (water - wt) * e * 0.4f;
                 if (fi > 0.003f) { if (nz() > 0.55f) tg1 = nz(); if (nz() > 0.90f) tg2 = nz(); fl1 += (tg1 - fl1) * 0.30f; fl2 += (tg2 - fl2) * 0.10f; val p = 1f + 0.9f * exp(-jt * 9f); kj1 = k((150f + 45f * fl2) * p); kj2 = k((620f + 260f * fl1 + 160f * fl2) * p); kj3 = k(2900f + 900f * fl1) }
-                lv += (level - lv) * e
+                lv += (level - lv) * e; val calm = if (hush) 0.20f else if (jt > 0.7f) 0.48f else 1f; duck += (calm - duck) * (e * (if (calm > duck) 3f else 0.7f)).coerceAtMost(1f)
                 gust = (0.72 + 0.20 * sin(t * 1.13) + 0.16 * sin(t * 2.71 + 1.0) + 0.08 * sin(t * 6.3 + 2.0)).toFloat(); val g2 = (0.72 + 0.22 * sin(t * 0.97 + 2.2) + 0.14 * sin(t * 2.2)).toFloat()
                 kw1 = k(210f + 420f * s * gust); kw2 = k(230f + 460f * s * g2); kwr = k(90f + 50f * gust); if (hits != seen) { seen = hits; ft = 0f }; kf = k((520f * exp(-ft * 7f) + 95f))
             }
@@ -49,7 +51,7 @@ internal class WingTone(private val sr: Int = SR) {
                 jt += dt; br = br * 0.996f + a * 0.063f; if (nz() > 0.9982f) { pop = 1f; popV = 0.35f + 0.65f * abs(nz()) }; pop *= 0.972f
                 val beat = 1f + 0.42f * fl1 + 0.30f * fl2; val start = exp(-jt * 6f)
                 val low = f1.run(a, kj1, 0.55f) * 1.05f + br * 0.34f; val mid = f2.run(b, kj2, 0.75f) * 0.62f; val high = f3.run(a, kj3, 1.1f) * 0.17f; val snap = f4.run(b * pop * popV, 0.42f, 0.5f) * 0.95f
-                var f = (low * (1f + 1.3f * start) + mid * beat + high * beat + snap) * fi * 1.55f; f = f / (1f + abs(f) * 0.55f) * 1.25f; x += f; y += f * 0.95f + high * 0.12f * fi
+                var f = (low * (1f + 1.3f * start) + mid * beat + high * beat + snap) * fi * 1.55f; f = f / (1f + abs(f) * 0.55f) * 1.25f * duck; x += f; y += f * 0.95f + high * 0.12f * fi
             }
             if (rn > 0.003f) { val r = ra.run(b, 0.62f, 1.2f) * 0.10f * rn; x += r + a * 0.018f * rn; y += r * 0.9f + b * 0.018f * rn }
             if (wt > 0.003f) { val r = wa.run(a, 0.16f, 1.0f) * 0.20f * wt; x += r; y += r }

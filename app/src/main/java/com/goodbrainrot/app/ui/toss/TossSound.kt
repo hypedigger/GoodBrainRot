@@ -45,7 +45,7 @@ internal interface TossOut {
 internal class TossEar(private val out: TossOut, private val rnd: Random = Random.Default) {
     private class Later(val at: Float, val key: String, val volume: Float, val rate: Float, val priority: Int)
     /** Un son tenu, dont le volume rejoint [want] sans à-coup. */
-    private inner class Held(val key: String, val pace: Float) {
+    private inner class Held(var key: String, val pace: Float) {
         var id = 0; var volume = 0f; var want = 0f; private var told = 0f; private var tone = 1f; private var toned = 1f; private var tried = -9f; private var sent = -9f
         fun follow(now: Float, dt: Float) {
             volume += (want - volume) * min(1f, dt * pace)
@@ -71,6 +71,10 @@ internal class TossEar(private val out: TossOut, private val rnd: Random = Rando
     /** Une prise parmi [n], jamais deux fois de suite la même. */
     private fun take(family: String, n: Int): String { var k = 1 + rnd.nextInt(n); if (k == last[family]) k = k % n + 1; last[family] = k; return "${family}_$k" }
 
+    /** Le lieu : le sable et la poussière de Lune ont leurs propres bruits (scripts/make_yeti_place_sounds.py). Sur la Lune il n'y a pas d'air : rien ne siffle. */
+    var place = TossPlace.SNOW
+    private val sand get() = place == TossPlace.BEACH; private val moon get() = place == TossPlace.MOON
+
     fun start(now: Float) { hush(); clock = now; pops = 0; waits = 0; star = false; down = false; phase = TossPhase.READY; play("start", 0.85f, 1f, 2) }
 
     /** [step] : le rang du panneau dépassé, 0 pour le premier. */
@@ -84,9 +88,9 @@ internal class TossEar(private val out: TossOut, private val rnd: Random = Rando
             }
             TossEvent.Whiff -> { play(take("swing", 3), 0.85f, 0.94f, 2); soon(0.42f, take("oops", 2), 0.75f, near(), 2) }
             // plus la boule a grossi, plus elle est grave et lourde ; les rebonds serrés de la fin se font petits
-            is TossEvent.Bounce -> { val f = e.force; val close = if (now - landed < 0.28f) 0.7f else 1f; landed = now; play(take("bounce", 5), (0.34f + 0.66f * sqrt(f)) * close, (1.16f - 0.18f * grown - 0.06f * f) * near(0.02f), 2) }
-            is TossEvent.Drum -> { drums = min(3, drums + 1); play("drum_$drums", 0.95f, 1f, 3) }
-            is TossEvent.Drift -> play(take("drift", 2), 0.90f, near(), 2)
+            is TossEvent.Bounce -> { val f = e.force; val close = if (now - landed < 0.28f) 0.7f else 1f; landed = now; play(take(if (sand) "yb_bounce" else if (moon) "ym_bounce" else "bounce", 5), (0.34f + 0.66f * sqrt(f)) * close, (1.16f - 0.18f * grown - 0.06f * f) * near(0.02f), 2) }
+            is TossEvent.Drum -> { drums = min(3, drums + 1); if (moon) play(take("ym_crater", 2), 1f, near(), 3) else play("drum_$drums", 0.95f, 1f, 3) }
+            is TossEvent.Drift -> play(take(if (sand) "yb_castle" else if (moon) "ym_crater" else "drift", 2), if (moon) 0.70f else 0.95f, near(), 2)
             TossEvent.Puff -> play(take("puff", 2), 0.90f, near(), 2)
             is TossEvent.Post -> { val half = climb(step); val k = ROOTS.indices.minByOrNull { abs(ROOTS[it] - half) }!!; play("post_${k + 1}", 0.62f, 2f.pow((half - ROOTS[k]) / 12f)) }
             is TossEvent.Stop -> { roll.want = 0f; glide.want = 0f; play(if (e.farthest) "stop_2" else if (first) "stop_1" else "stop_3", 0.90f, 1f, 3); first = false }
@@ -110,12 +114,13 @@ internal class TossEar(private val out: TossOut, private val rnd: Random = Rando
         if (phase == TossPhase.SWING && was != TossPhase.SWING) { play(take("swing", 3), 0.80f, near(0.02f), 2); play(take("heave", 3), 0.62f, near(), 2) }
         if (a.star && !star) play("star", 0.85f, 1f, 3)
         star = a.star
+        roll.key = if (sand) "yb_roll" else if (moon) "ym_roll" else "roll"
         val flying = phase == TossPhase.FLY; val v = (a.speed / TossWorld.SPEED).coerceIn(0f, 1.2f)
-        air.want = if (phase == TossPhase.DONE) 0f else 0.30f
-        rush.want = if (flying && a.roll == 0) 0.62f * v * v else 0f; if (flying) rush.tone(0.80f + 0.40f * v)
+        air.want = if (phase == TossPhase.DONE || moon) 0f else 0.30f
+        rush.want = if (flying && a.roll == 0 && !moon) 0.62f * v * v else 0f; if (flying) rush.tone(0.80f + 0.40f * v)
         val rub = min(1f, a.speed / 8f)
-        roll.want = if (flying && a.roll == 1) 0.20f + 0.62f * rub else 0f; roll.tone((0.92f + 0.24f * rub) * (1.10f - 0.24f * grown))
-        glide.want = if (flying && a.roll == 2) 0.25f + 0.60f * rub else 0f; glide.tone(0.88f + 0.26f * rub)
+        roll.want = if (flying && (a.roll == 1 || (a.roll == 2 && (sand || moon)))) 0.20f + 0.62f * rub else 0f; roll.tone((0.92f + 0.24f * rub) * (1.10f - 0.24f * grown))
+        glide.want = if (flying && a.roll == 2 && !sand && !moon) 0.25f + 0.60f * rub else 0f; glide.tone(0.88f + 0.26f * rub)
         for (h in held) h.follow(now, dt)
     }
 
@@ -148,7 +153,10 @@ internal object TossSound {
         "yt_drum_3" to R.raw.sfx_yt_drum_3, "yt_post_1" to R.raw.sfx_yt_post_1, "yt_post_2" to R.raw.sfx_yt_post_2, "yt_post_3" to R.raw.sfx_yt_post_3, "yt_post_4" to R.raw.sfx_yt_post_4, "yt_roll" to R.raw.sfx_yt_roll,
         "yt_glide" to R.raw.sfx_yt_glide, "yt_puff_1" to R.raw.sfx_yt_puff_1, "yt_puff_2" to R.raw.sfx_yt_puff_2, "yt_drift_1" to R.raw.sfx_yt_drift_1, "yt_drift_2" to R.raw.sfx_yt_drift_2, "yt_plop_1" to R.raw.sfx_yt_plop_1,
         "yt_plop_2" to R.raw.sfx_yt_plop_2, "yt_oops_1" to R.raw.sfx_yt_oops_1, "yt_oops_2" to R.raw.sfx_yt_oops_2, "yt_perfect_2" to R.raw.sfx_yt_perfect_2, "yt_joy_1" to R.raw.sfx_yt_joy_1, "yt_joy_2" to R.raw.sfx_yt_joy_2,
-        "yt_stop_1" to R.raw.sfx_yt_stop_1, "yt_stop_2" to R.raw.sfx_yt_stop_2, "yt_stop_3" to R.raw.sfx_yt_stop_3, "yt_star" to R.raw.sfx_yt_star, "yt_end" to R.raw.sfx_yt_end, "yt_record" to R.raw.sfx_yt_record
+        "yt_stop_1" to R.raw.sfx_yt_stop_1, "yt_stop_2" to R.raw.sfx_yt_stop_2, "yt_stop_3" to R.raw.sfx_yt_stop_3, "yt_star" to R.raw.sfx_yt_star, "yt_end" to R.raw.sfx_yt_end, "yt_record" to R.raw.sfx_yt_record,
+        "yb_bounce_1" to R.raw.sfx_yb_bounce_1, "yb_bounce_2" to R.raw.sfx_yb_bounce_2, "yb_bounce_3" to R.raw.sfx_yb_bounce_3, "yb_bounce_4" to R.raw.sfx_yb_bounce_4, "yb_bounce_5" to R.raw.sfx_yb_bounce_5, "yb_castle_1" to R.raw.sfx_yb_castle_1,
+        "yb_castle_2" to R.raw.sfx_yb_castle_2, "yb_roll" to R.raw.sfx_yb_roll, "ym_bounce_1" to R.raw.sfx_ym_bounce_1, "ym_bounce_2" to R.raw.sfx_ym_bounce_2, "ym_bounce_3" to R.raw.sfx_ym_bounce_3, "ym_bounce_4" to R.raw.sfx_ym_bounce_4,
+        "ym_bounce_5" to R.raw.sfx_ym_bounce_5, "ym_crater_1" to R.raw.sfx_ym_crater_1, "ym_crater_2" to R.raw.sfx_ym_crater_2, "ym_roll" to R.raw.sfx_ym_roll
     )
     /** Ce que [Sfx] doit charger : rien tant que les nouveaux sons ne servent pas. */
     fun entries(): Array<Pair<String, Int>> = if (YETI_SOUNDS_NEW) KEYS.toList().toTypedArray() else emptyArray()
@@ -156,7 +164,7 @@ internal object TossSound {
     /** Une partie entière, musique comprise, tient à −16 LUFS et ne sature jamais. */
     private const val LEVEL = 0.86f
     private val ear = TossEar(object : TossOut {
-        override fun play(key: String, volume: Float, rate: Float, priority: Int, loop: Boolean) = Sfx.playEx(PREFIX + key, volume * LEVEL, rate, priority, loop)
+        override fun play(key: String, volume: Float, rate: Float, priority: Int, loop: Boolean) = Sfx.playEx(if (key.startsWith("yb_") || key.startsWith("ym_")) key else PREFIX + key, volume * LEVEL, rate, priority, loop)
         override fun volume(id: Int, volume: Float) = Sfx.setStreamVolume(id, volume * LEVEL)
         override fun rate(id: Int, rate: Float) = Sfx.setStreamRate(id, rate)
         override fun stop(id: Int) = Sfx.stopStream(id)
@@ -164,8 +172,8 @@ internal object TossSound {
     private var t0 = 0L
     private fun now() = System.nanoTime().let { if (t0 == 0L) t0 = it; (it - t0) / 1e9f }
 
-    fun load() = Sfx.prefer(PREFIX)
-    fun start() = ear.start(now())
+    fun load() = Sfx.prefer(PREFIX, "yb_", "ym_")
+    fun start(place: TossPlace) { ear.start(now()); ear.place = place }
     fun hear(e: TossEvent, step: Int) = ear.hear(e, step, now())
     fun frame(a: TossAir, on: Boolean) = ear.frame(now(), a, on && !SoundEngine.muted && !SoundEngine.appPaused)
     fun result(record: Boolean) = ear.result(record)

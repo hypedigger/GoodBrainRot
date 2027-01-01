@@ -124,6 +124,7 @@ object Sfx {
         "gt_nuke_cut" to R.raw.sfx_gt_nuke_cut, "gt_nuke_cut_2" to R.raw.sfx_gt_nuke_cut_2, "gt_nuke_cut_3" to R.raw.sfx_gt_nuke_cut_3,
         // Épée de feu : synthèse originale (« torche magique »), un fichier par son, hauteur variée à la lecture
         "dra_puff_1" to R.raw.sfx_fr_dra_puff_1, "dra_puff_2" to R.raw.sfx_fr_dra_puff_2, "dra_puff_3" to R.raw.sfx_fr_dra_puff_3, // le petit dragon de la maison ; aussi le rival du vol à dos de dragon
+        "dr_orb_1" to R.raw.sfx_dr_orb_1, "dr_orb_2" to R.raw.sfx_dr_orb_2, "dr_orb_3" to R.raw.sfx_dr_orb_3, "dr_orb_4" to R.raw.sfx_dr_orb_4, "dr_orb_5" to R.raw.sfx_dr_orb_5,
         "gt_flame_ignite" to R.raw.sfx_gt_flame_ignite, "gt_flame_swing" to R.raw.sfx_gt_flame_swing, "gt_flame_cut" to R.raw.sfx_gt_flame_cut,
         // ---- Jardinier Zen — OUTILS de l'atelier (fin)
         // Jardinier Zen : sons synthétisés pour le jeu (scripts/make_garden_sfx.py), en plusieurs variantes

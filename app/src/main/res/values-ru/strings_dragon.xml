@@ -24,4 +24,10 @@
     <string name="wing_medals">Медали</string>
     <string name="wing_lamps">Нажми на пламя, чтобы снова зажечь фонари огромного существа.</string>
     <string name="wing_lamps_easy">Лети рядом с фонарями: твой дракон зажжёт их снова.</string>
+    <string name="wing_easy">Легко</string>
+    <string name="wing_easy_note">огонь без конца</string>
+    <string name="wing_normal">Обычно</string>
+    <string name="wing_normal_note">огонь с запасом</string>
+    <string name="wing_gauge">Огонь кончается. Собирай жемчужины, чтобы пополнить запас.</string>
+    <string name="wing_super">Суперпламя!</string>
 </resources>

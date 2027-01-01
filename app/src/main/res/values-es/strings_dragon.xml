@@ -24,4 +24,10 @@
     <string name="wing_medals">Medallas</string>
     <string name="wing_lamps">Toca la llama para volver a encender los faroles de la gran criatura.</string>
     <string name="wing_lamps_easy">Vuela cerca de los faroles: tu dragón los vuelve a encender.</string>
+    <string name="wing_easy">Fácil</string>
+    <string name="wing_easy_note">fuego sin límite</string>
+    <string name="wing_normal">Normal</string>
+    <string name="wing_normal_note">fuego que se recarga</string>
+    <string name="wing_gauge">Tu fuego se agota. Recoge perlas para recargarlo.</string>
+    <string name="wing_super">¡Superllama!</string>
 </resources>

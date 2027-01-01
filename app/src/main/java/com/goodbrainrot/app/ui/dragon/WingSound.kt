@@ -12,10 +12,11 @@ internal class WingSound {
     val tone = WingTone(); @Volatile private var alive = false; private var thread: Thread? = null
     private val pool = Executors.newSingleThreadExecutor { r -> Thread(r, "wing-notes").apply { isDaemon = true } }
     private val last = HashMap<String, Long>(); private var rung = 0; private var orbAt = 0L
-    private val scale = doubleArrayOf(392.0, 440.0, 523.25, 587.33, 659.26, 783.99, 880.0, 1046.5, 1174.66, 1318.51)
+    /** L'éclat de cristal, du plus sourd au plus vif ([i] : 0 à 4). */
+    private fun crystal(i: Int, volume: Float, rate: Float = 1f) { Sfx.play("dr_orb_${1 + i.coerceIn(0, 4)}", volume, rate) }
 
     fun start() {
-        if (alive) return; alive = true; Sfx.ready("dra_puff_1", "dra_puff_2", "dra_puff_3", "gt_flame_ignite")
+        if (alive) return; alive = true; Sfx.ready("dra_puff_1", "dra_puff_2", "dra_puff_3", "gt_flame_ignite", "dr_orb_1", "dr_orb_2", "dr_orb_3", "dr_orb_4", "dr_orb_5")
         thread = Thread({
             var a: AudioTrack? = null
             try {
@@ -30,17 +31,17 @@ internal class WingSound {
 
     private fun run(f: () -> Unit) { try { pool.execute { try { f() } catch (_: Exception) { } } } catch (_: Exception) { } }
     private fun gap(k: String, ms: Long): Boolean { val n = System.currentTimeMillis(); if (n - (last[k] ?: 0L) < ms) return false; last[k] = n; return true }
-    /** Chaque perle monte d'une note tant qu'on n'en manque pas trop. */
-    fun orb() = run { val n = System.currentTimeMillis(); rung = if (n - orbAt < 1500) rung + 1 else 0; orbAt = n; if (gap("orb", 45)) { val i = if (rung < 10) rung else 5 + (rung - 5) % 5; SoundEngine.playXylo(scale[i], 300, 0.26f) } }
-    fun ring(hard: Boolean) = run { SoundEngine.playWhoosh(); if (hard) SoundEngine.playSuperStar() else SoundEngine.playXylo(1046.5, 420, 0.30f) }
+    /** Une perle : un éclat de cristal, un peu plus vif à chaque fois qu'elles se suivent. */
+    fun orb() = run { val n = System.currentTimeMillis(); rung = if (n - orbAt < 1500) rung + 1 else 0; orbAt = n; if (gap("orb", 45)) crystal(rung / 3, 0.52f + 0.10f * Math.random().toFloat(), 0.98f + 0.04f * Math.random().toFloat()) }
+    fun ring(hard: Boolean) = run { SoundEngine.playWhoosh(); if (hard) SoundEngine.playSuperStar() else crystal(4, 0.85f, 0.84f) }
     fun bump() = run { if (gap("bump", 300)) SoundEngine.playBump() }
     fun light() = run { SoundEngine.playChime() }
     fun lift() = run { SoundEngine.playWhoosh() }
     /** Un cerf-volant embrasé : il pétille, et chaque suivant sonne plus haut. */
-    fun kite(chain: Int) = run { SoundEngine.playXylo(scale[(3 + chain).coerceAtMost(9)], 420, 0.38f); if (gap("kite", 250)) SoundEngine.playExplosion(big = false) }
+    fun kite(chain: Int) = run { crystal(chain, 0.80f, 1.06f); if (gap("kite", 250)) SoundEngine.playExplosion(big = false) }
     fun flock() = run { SoundEngine.playPowerUp() }
     fun friend() = run { SoundEngine.playMagic() }
-    fun melt() = run { SoundEngine.playXylo(2100.0, 160, 0.35f); SoundEngine.playXylo(3100.0, 120, 0.22f); SoundEngine.playBreak() }
+    fun melt() = run { crystal(4, 0.9f, 1.35f); SoundEngine.playBreak() }
     fun thunder(near: Float) = run { SoundEngine.playExplosion(big = near > 0.6f) }
     fun rumble() = run { SoundEngine.playBoom() }
     fun beacon() = run { SoundEngine.playVictory() }
@@ -51,6 +52,6 @@ internal class WingSound {
     fun ignite(volume: Float) = run { Sfx.play("gt_flame_ignite", volume, 0.92f); SoundEngine.playWhoosh() }
     fun gave() = run { SoundEngine.playExplosion(big = false); SoundEngine.playPowerUp() }
     fun fizz() = run { Sfx.play("dra_puff_2", 0.9f, 0.70f) }
-    fun hoop(n: Int) = run { SoundEngine.playWhoosh(); SoundEngine.playXylo(scale[(2 + n).coerceAtMost(9)], 420, 0.32f) }
-    fun star(i: Int) = run { SoundEngine.playXylo(scale[4 + i * 2], 520, 0.45f) }
+    fun hoop(n: Int) = run { SoundEngine.playWhoosh(); crystal(n, 0.85f, 0.94f) }
+    fun star(i: Int) = run { crystal(1 + i, 1f, 0.80f + 0.10f * i) }
 }

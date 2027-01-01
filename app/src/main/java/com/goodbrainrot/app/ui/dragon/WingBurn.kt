@@ -68,7 +68,7 @@ internal class Burn(private val s: WingSim, private val rival: Rival) {
         if (black && soot > 0.9f) { cough -= dt; if (cough < 0f && rival.gap > -13f) { cough = 0.8f; coughs++; s.tell(WingEvent.COUGH) } }
         when (kind) {
             SOOT -> if (rival.mood != Rival.Mood.AHEAD || time > 8f) over(6f)
-            CLASH -> if (won) { if (rival.mood != Rival.Mood.AHEAD || time > 6f) over(6f) } else { val go = (s.fireHeld || s.blaze > 0f) && s.fire > 0.4f
+            CLASH -> if (won) { if (rival.mood != Rival.Mood.AHEAD || time > 6f) over(6f) } else { val go = s.fireHeld && s.fire > 0.4f
                 if (time > TURN) meet += dt * (if (go) (if (s.band == 2) 0.21f else 0.27f) * (1f + 0.7f * sin(time * 6f)) else if (s.band == 2) -0.40f else -0.30f)
                 if (meet >= 1f) { meet = 1f; won = true; time = 0f; give(gifts[2], 62f, 0f, 0.5f); shower(6, 34f); s.earn(10); s.surge(1.6f); s.tell(WingEvent.GAVE) } else if (meet <= 0f) { meet = 0f; fizzles++; over(6f); s.tell(WingEvent.FIZZ) } }
             TRAIL -> { val last = flares.last().t; if (s.r > last + 4f || time > 16f) { if (taken == flares.size) { s.earn(15); s.tell(WingEvent.TRAIL) }; over(6f) } }

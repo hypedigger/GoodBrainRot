@@ -24,4 +24,10 @@
     <string name="wing_medals">Medaglie</string>
     <string name="wing_lamps">Tocca la fiamma per riaccendere le lanterne della grande creatura.</string>
     <string name="wing_lamps_easy">Vola vicino alle lanterne: il tuo drago le riaccende.</string>
+    <string name="wing_easy">Facile</string>
+    <string name="wing_easy_note">fuoco a volontà</string>
+    <string name="wing_normal">Normale</string>
+    <string name="wing_normal_note">fuoco da ricaricare</string>
+    <string name="wing_gauge">Il fuoco si esaurisce. Raccogli le perle per ricaricarlo.</string>
+    <string name="wing_super">Super fiamma!</string>
 </resources>

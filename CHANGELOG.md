@@ -1,5 +1,14 @@
 # Nouveautés — GoodBrainRot
 
+## 10.8 — 2027-01-01
+- **Le vol du dragon, le feu se mérite :** en mode Normal, la flamme puise dans une réserve, un anneau autour du bouton. Elle se vide quand on souffle, remonte doucement quand on s'arrête, et plus vite avec les perles prises à la suite, les anneaux et les trésors. En mode Facile, et pour les plus petits, le feu reste à volonté. On choisit sous la carte des pays.
+- **Le vol du dragon, la super flamme :** violette au cœur blanc, plus longue et plus large. On la gagne avec le trésor de feu ou quarante perles de suite, et elle attend dans le bouton jusqu'à ce qu'on souffle.
+- **Le vol du dragon, on entend de nouveau le reste :** le feu se fait plus discret quand il dure, et s'efface quand quelqu'un parle.
+- **Le lancer du yéti, une nouvelle musique :** une promenade au ukulélé, à la clarinette et à la contrebasse, jouée par de vrais instruments, sans aucun grésillement.
+- **Le lancer du yéti, des bruits pour chaque lieu :** le sable et le château qui s'écroule sur la plage ; sur la Lune, où il n'y a pas d'air, tout devient sourd et lointain.
+- **Le vol du dragon, des perles de cristal :** un éclat sourd et magique à la place des notes de xylophone, pour les perles, les anneaux et les cerfs-volants.
+- **Balai volant, le troisième niveau est vraiment difficile :** un seul cœur, des passages serrés qui s'enchaînent dès le départ, et moins de temps morts.
+
 ## 10.7 — 2027-01-01
 - **Le lancer du yéti, un nouvel écran de départ :** un titre taillé dans la glace, qui vole en éclats d'un coup de gourdin au moment de jouer. Les quatre lieux se choisissent d'un toucher, et le décor change tout de suite derrière.
 - **Le lancer du yéti, des chiffres de glace :** la distance est maintenant gravée dans des blocs de glace taillés net, à la place des chiffres en ballons.

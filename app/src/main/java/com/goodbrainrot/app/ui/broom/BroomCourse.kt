@@ -14,10 +14,11 @@ import kotlin.math.min
 // ===========================================================================
 
 /** Une façon de jouer. [beat] : secondes entre deux passages ; [gap] : demi-hauteur du passage ; [help] : le balai se redresse vers le bon chemin ;
+ * [shut] : part des passages fermés en haut et en bas ; [calm] : part d'un lieu laissée à sa surprise, sans obstacle ;
  * [lives] : les cœurs du départ, un de moins à chaque choc (0 : pas de cœurs, jamais arrêté) ; [stars] : les étoiles du départ. */
 internal class BroomMode(
     val id: Int, val gentle: Boolean, val v0: Float, val v1: Float, val growth: Float, val lift: Float, val fall: Float, val drag: Float,
-    val gap0: Float, val gap1: Float, val beat0: Float, val beat1: Float, val seg: Float, val lanes: Int, val help: Float, val moving: Float, val stars: Int, val lives: Int
+    val gap0: Float, val gap1: Float, val beat0: Float, val beat1: Float, val seg: Float, val lanes: Int, val help: Float, val moving: Float, val stars: Int, val lives: Int, val shut: Float = 0.35f, val calm: Float = 0.22f
 ) {
     /** Vitesse d'avance à la distance [x] : elle monte vite au début, puis de moins en moins. */
     fun speed(x: Float) = v1 - (v1 - v0) * exp(-max(0f, x) / growth)
@@ -31,7 +32,7 @@ internal class BroomMode(
         val ALL = listOf(
             BroomMode(0, true, 4.0f, 4.6f, 400f, 9.5f, 6.0f, 2.6f, 2.55f, 2.35f, 3.0f, 2.8f, 101.2f, 2, 1f, 0f, 0, 0),
             BroomMode(1, false, 5.0f, 8.2f, 520f, 14f, 10.5f, 2.2f, 2.10f, 1.55f, 2.3f, 1.65f, 138f, 2, 0.25f, 0.5f, 0, 3),
-            BroomMode(2, false, 6.8f, 11.2f, 560f, 18f, 14f, 2.2f, 1.80f, 1.25f, 1.95f, 1.20f, 184f, 3, 0f, 1f, 0, 3)
+            BroomMode(2, false, 8.1f, 11.4f, 480f, 21f, 17f, 2.2f, 1.42f, 1.20f, 1.06f, 0.90f, 230f, 3, 0f, 0.35f, 0, 1, 1f, 0.12f)
         )
     }
 }
@@ -80,7 +81,7 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     fun part(x: Float) = (x / mode.seg) - kotlin.math.floor(x / mode.seg)
     /** Où commence la surprise du lieu qui contient [x], et sa longueur. */
     fun surpriseAt(x: Float) = kotlin.math.floor(x / mode.seg) * mode.seg + mode.seg * 0.70f
-    val surpriseLong = mode.seg * 0.22f
+    val surpriseLong = mode.seg * mode.calm
 
     /** Hauteur du chemin sûr : plate devant chaque passage, douce entre deux. */
     fun path(x: Float): Float { var i = kx.size - 1; while (i > 0 && kx[i] > x) i--; if (i >= kx.size - 1) return ky[i]; val a = kx[i] + FLAT; val b = kx[i + 1] - FLAT; return if (b <= a) lerp(ky[i], ky[i + 1], ((x - kx[i]) / (kx[i + 1] - kx[i])).coerceIn(0f, 1f)) else lerp(ky[i], ky[i + 1], step01(a, b, x)) }
@@ -95,10 +96,10 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
         if (t in a0..aN) { val x1 = s0 + aN; val ax = x1 - v * 0.9f; arches += Arches(ax, gates(laid), laid++); knot(cx + v * 0.8f, 4.6f); knot(x1, 4.6f); cx = x1; return }
         if (t in f0..f1) { val x1 = s0 + f1; val k = 5; for (i in 0..k) knot(cx + v * 0.8f + (x1 - 0.8f - cx - v * 0.8f) * i / k, 4.6f + (if (i == 0 || i == k) 0f else if (i % 2 == 0) 1.1f else -1.1f)); trail(cx + v * 0.8f, x1 - 1.5f, 14); cx = x1; return }
         // le passage : sa hauteur ne s'éloigne de la précédente que de ce que le balai sait faire
-        val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.45f * max(0f, time - 0.20f); val lo = h + 0.75f; val hi = TOP - h - 0.75f
+        val last = ky.last(); val x0 = kx.last(); val h = mode.gap(x); val time = max(0.1f, (x - x0 - 2f * FLAT) / v); val reach = min(mode.up, mode.down) * 0.45f * max(0f, time - (if (mode.id == 2) 0.28f else 0.20f)); val lo = h + 0.75f; val hi = TOP - h - 0.75f
         var c = lo + (hi - lo) * r(1); if (abs(c - last) < 0.9f) c = if (c < 4.6f) last + 1.6f else last - 1.6f; c = c.coerceIn(last - reach, last + reach).coerceIn(lo, hi); knot(x, c)
         // un peu d'air au début, puis de plus en plus souvent un passage fermé des deux côtés
-        val both = r(2) < 0.35f + 0.45f * mode.hard(x); val fromLow = if (both) true else c > 4.6f == (r(3) < 0.85f); row++
+        val both = r(2) < mode.shut + 0.45f * mode.hard(x); val fromLow = if (both) true else c > 4.6f == (r(3) < 0.85f); row++
         fun add(low: Boolean, s: Int) { val sway = if (r(s) < 0.45f * mode.moving) 0.5f + 0.9f * r(s + 1) else 0f; obst += Obst(x, low, if (low) c - h else c + h, (r(s + 2) * 2f).toInt(), sway, 1.0f + 0.9f * r(s + 3), 6.28f * r(s + 4), n * 2 + (if (low) 1 else 0), Shapes.of(place(x), low, n * 2 + (if (low) 1 else 0))) }
         if (both || fromLow) add(true, 10); if (both || !fromLow) add(false, 20)
         if (mode.gentle || r(5) < 0.72f) trail(x0 + FLAT, x + 0.4f, if (mode.gentle) 5 else 4); cx = x

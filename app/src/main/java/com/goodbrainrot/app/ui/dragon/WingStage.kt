@@ -37,12 +37,14 @@ internal class WingStage {
     @Volatile private var token = 0; @Volatile private var ready: WingSim? = null; @Volatile var opened = 0; private set
     private val kept = LinkedHashMap<Int, Land>(); private val building = Any()
     /** Prépare un pays sur un autre fil ; l'ancien continue de vivre jusque-là. */
+    /** Feu à volonté, ou à recharger (se règle avant [open]). */
+    @Volatile var easy = false
     fun open(level: Int, show: Boolean, band: Int, seed: Int, rival: Int = -1): Int {
         val w = Want(level, show, band, seed, ++token, rival)
         Thread({ try {
             // (un enfant qui fait défiler les pays n'en fait construire qu'un : le dernier)
             if (show && sim != null && synchronized(kept) { kept[level] } == null) Thread.sleep(140)
-            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.rival).also { it.index = level }; if (!w.show) { l.plan.foe?.let { Herd.get(Giants.FILES[it.kind]) }; if (w.rival >= 0) Herd.get(Herd.RIVALS[w.rival]) }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
+            val l = synchronized(building) { if (w.token != token) return@Thread; synchronized(kept) { kept[level] } ?: Land(WingPlans.of(level)).also { synchronized(kept) { if (kept.size >= 2) kept.remove(kept.keys.first()); kept[level] = it } } }; val s = WingSim(l.plan, l, w.band, w.show, w.seed, w.rival, easy).also { it.index = level }; if (!w.show) { l.plan.foe?.let { Herd.get(Giants.FILES[it.kind]) }; if (w.rival >= 0) Herd.get(Herd.RIVALS[w.rival]) }; if (w.token == token) { ready = s; opened = w.token } } catch (e: Throwable) { if (w.token == token) broken = true; android.util.Log.e("WingStage", "open", e) } }, "wing-open").apply { priority = Thread.NORM_PRIORITY - 1; start() }
         return token
     }
     /** Vrai quand la photo du pays choisi cache entièrement la scène : on peut changer de pays d'un coup. */
@@ -157,9 +159,12 @@ internal class WingStage {
         d.bones.world(B.HEAD, 0f, 0.98f, -4.05f, mouth); val aim = s.aim
         if (d.fire > 0.5f && s.burn?.clashing != true) { // (au duel, les deux jets se dessinent ensemble)
             if (s.state == WingSim.State.FEAST) dir.set(s.x - mouth.x, s.perchY + 5.0f - mouth.y, -s.perchT - 9f - mouth.z).unit() else if (aim != null) dir.set(aim.x - mouth.x, aim.y - mouth.y, -aim.t - mouth.z).unit() else { val yw = d.yaw; dir.set(-sin(yw), sin(d.pitch) - 0.05f, -cos(yw)).unit() }
-            val huge = if (s.blaze > 0f) 1.5f else 1f; val v = if (s.state == WingSim.State.FEAST) 26f else if (s.dueling) 84f else if (s.blaze > 0f) 88f else 62f; val h = head(s); val fw = sin(h) * s.speed * 0.6f; val fz = cos(h) * s.speed * 0.6f; for (i in 0 until (if (s.blaze > 0f) 4 else 3)) { val j = fx.rnd(); fx.add(mouth.x + dir.x * j, mouth.y + dir.y * j, mouth.z + dir.z * j, dir.x * v + (fx.rnd() - 0.5f) * 5f + fw, dir.y * v + (fx.rnd() - 0.5f) * 5f, dir.z * v + (fx.rnd() - 0.5f) * 5f - fz, 0.62f + 0.25f * fx.rnd(), 0.45f * huge, 2.6f * huge, WingFx.FIRE) }
-            fx.add(mouth.x, mouth.y, mouth.z, dir.x * v * 0.7f + (fx.rnd() - 0.5f) * 9f + fw, dir.y * v * 0.7f + fx.rnd() * 6f, dir.z * v * 0.7f - fz, 0.9f, 0.10f, 0.05f, WingFx.EMBER)
-            sprites.add(mouth.x + dir.x, mouth.y + dir.y, mouth.z + dir.z, 2.6f, 1f, 0.62f, 0.25f, 0.8f, 0f, Sprites.GLOW)
+            val sup = s.strong; val huge = if (sup) 1.6f else 1f; val v = if (s.state == WingSim.State.FEAST) 26f else if (sup) 96f else if (s.dueling) 84f else 62f; val h = head(s); val fw = sin(h) * s.speed * 0.6f; val fz = cos(h) * s.speed * 0.6f; for (i in 0 until (if (sup) 5 else 3)) { val j = fx.rnd(); fx.add(mouth.x + dir.x * j, mouth.y + dir.y * j, mouth.z + dir.z * j, dir.x * v + (fx.rnd() - 0.5f) * 5f + fw, dir.y * v + (fx.rnd() - 0.5f) * 5f, dir.z * v + (fx.rnd() - 0.5f) * 5f - fz, 0.62f + 0.25f * fx.rnd(), 0.45f * huge, 2.6f * huge, if (sup) WingFx.SUPER else WingFx.FIRE) }
+            fx.add(mouth.x, mouth.y, mouth.z, dir.x * v * 0.7f + (fx.rnd() - 0.5f) * 9f + fw, dir.y * v * 0.7f + fx.rnd() * 6f, dir.z * v * 0.7f - fz, 0.9f, 0.10f, 0.05f, if (sup) WingFx.VIOLET else WingFx.EMBER)
+            if (sup) { // le cœur blanc, le halo violet et des éclairs qui courent le long du jet
+                sprites.add(mouth.x + dir.x, mouth.y + dir.y, mouth.z + dir.z, 4.4f, 0.42f, 0.08f, 1f, 0.42f, 0f, Sprites.GLOW); sprites.add(mouth.x + dir.x * 0.6f, mouth.y + dir.y * 0.6f, mouth.z + dir.z * 0.6f, 1.3f, 1f, 0.90f, 1f, 0.75f, 0f, Sprites.GLOW)
+                for (i in 0..2) { val a = 3f + 9f * i + 5f * chance((clock * 20f).toInt() + i * 7, 11); sprites.add(mouth.x + dir.x * a, mouth.y + dir.y * a + 0.5f * sin(clock * 31f + i), mouth.z + dir.z * a, 2.6f + 1.1f * i, 0.86f, 0.62f, 1f, 0.70f, 0f, Sprites.BOLT, clock * 9f + i * 2.1f, chance((clock * 16f).toInt() + i, 4)) }
+            } else sprites.add(mouth.x + dir.x, mouth.y + dir.y, mouth.z + dir.z, 2.6f, 1f, 0.62f, 0.25f, 0.8f, 0f, Sprites.GLOW)
         }
     }
     /** Les quatre foyers les plus utiles éclairent la scène ; leurs flammes, elles, brûlent toutes. */
@@ -174,7 +179,7 @@ internal class WingStage {
         }
         for (j in 0..3) { val o = j * 8; if (pickV[j] <= 0f) { fires[o + 3] = 0f; continue }; val h = hs[pick[j]]; val f = (0.9f + 0.1f * sin(clock * 13f + j * 1.7f)) * h.glow * 7.5f * h.size.coerceIn(0.6f, 2f); fires[o] = h.x; fires[o + 1] = h.y + h.size; fires[o + 2] = h.z; fires[o + 3] = h.reach; val c = h.color; fires[o + 4] = c[0] * f; fires[o + 5] = c[1] * c[1] * f; fires[o + 6] = c[2] * c[2] * f }
         // le souffle du dragon éclaire aussi
-        val d = dragon; if (d != null && d.fire > 0.5f) { fires[24] = mouth.x + dir.x * 5f; fires[25] = mouth.y + dir.y * 5f; fires[26] = mouth.z + dir.z * 5f; fires[27] = 26f; val f = if (s.state == WingSim.State.FEAST) 0.35f else 1f; fires[28] = 9f * f; fires[29] = 3.6f * f; fires[30] = 0.8f * f }
+        val d = dragon; if (d != null && d.fire > 0.5f) { fires[24] = mouth.x + dir.x * 5f; fires[25] = mouth.y + dir.y * 5f; fires[26] = mouth.z + dir.z * 5f; fires[27] = 26f; val f = if (s.state == WingSim.State.FEAST) 0.35f else 1f; if (s.strong) { fires[27] = 38f; fires[28] = 3.4f * f; fires[29] = 0.5f * f; fires[30] = 8.5f * f } else { fires[28] = 9f * f; fires[29] = 3.6f * f; fires[30] = 0.8f * f } }
     }
     private fun front(x: Float, y: Float, z: Float, r: Float): Boolean { val fx = look.x - eye.x; val fy = look.y - eye.y; val fz = look.z - eye.z; return (x - eye.x) * fx + (y - eye.y) * fy + (z - eye.z) * fz > -r * 26f }
 

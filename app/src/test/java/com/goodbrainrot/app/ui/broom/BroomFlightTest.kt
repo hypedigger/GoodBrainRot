@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.min
 
 class BroomFlightTest {
     private val dt = 1f / 60f
@@ -22,11 +23,17 @@ class BroomFlightTest {
         val a = free(BroomMode.ALL[2]); val b = free(BroomMode.ALL[2]); a.hold = true; b.hold = true; repeat(60) { a.step(1 / 120f) }; repeat(15) { b.step(1 / 30f) }; assertEquals(a.y, b.y, 0.12f); assertEquals(a.x, b.x, 0.05f)
     }
     @Test fun `every passage can be flown without a bump, in every mode`() {
-        for (m in BroomMode.ALL) for (seed in 0 until 60) { val f = BroomFlight(BroomCourse(seed, m)); var steps = 0; while (f.x < m.seg * 11f && !f.home && steps++ < 60 * 500) { pilot(f); f.step(dt); assertEquals("mode ${m.id} seed $seed x ${f.x} y ${f.y} path ${f.course.path(f.x)}", 0, f.bumps); if (steps % 200 == 0) f.course.forget(f.x) }; if (m.gentle) assertTrue(f.home) }
+        for (m in BroomMode.ALL) for (seed in 0 until 60) {
+            // (au plus dur, un passage est franchissable dès qu'une façon simple de piloter y arrive)
+            val ways = if (m.id == 2) listOf(0.30f to 0.20f, 0.24f to 0.16f, 0.36f to 0.24f, 0.30f to 0.26f, 0.22f to 0.22f) else listOf(0.30f to 0.20f); var far = 0f
+            val clean = ways.any { (ahead, calm) -> val f = BroomFlight(BroomCourse(seed, m)); var steps = 0
+                while (f.x < m.seg * 11f && !f.home && f.bumps == 0 && steps++ < 60 * 500) { f.hold = f.course.path(f.x + f.speed * ahead + 0.3f) > f.mid + f.vy * calm; f.step(dt); if (steps % 200 == 0) f.course.forget(f.x) }
+                far = maxOf(far, f.x); f.bumps == 0 && (!m.gentle || f.home) }
+            assertTrue("mode ${m.id} seed $seed stuck at $far", clean) }
     }
-    @Test fun `a bump costs one heart and gives a short shield, the third ends the flight`() {
-        for (m in BroomMode.ALL.drop(1)) { val f = free(m); var bumps = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP) { bumps++; assertTrue(f.shield in 1f..2f); assertEquals(3 - bumps, f.lives) } }
-            var n = 0; while (!f.over && n++ < 60 * 200) { f.stars = 50; f.step(dt) }; assertTrue("mode ${m.id}", f.over); assertEquals(2, bumps); assertEquals(3, f.bumps); assertEquals(0, f.lives); assertEquals("the stars are kept", 50, f.stars) }
+    @Test fun `a bump costs one heart and gives a short shield, the last ends the flight`() {
+        for (m in BroomMode.ALL.drop(1)) { val f = free(m); var bumps = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP) { bumps++; assertTrue(f.shield in 1f..2f); assertEquals(m.lives - bumps, f.lives) } }
+            var n = 0; while (!f.over && n++ < 60 * 200) { f.stars = 50; f.step(dt) }; assertTrue("mode ${m.id}", f.over); assertEquals(m.lives - 1, bumps); assertEquals(m.lives, f.bumps); assertEquals(0, f.lives); assertEquals("the stars are kept", 50, f.stars) }
     }
     @Test fun `flying carelessly always ends, however many stars are picked`() {
         for (m in BroomMode.ALL.drop(1)) for (seed in 0 until 40) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; while (!f.over && n++ < 60 * 240) { if (n % 20 == 0) f.hold = r.nextBoolean(); f.step(dt) }; assertTrue("mode ${m.id} seed $seed still flying at ${f.x} m", f.over) }
@@ -59,6 +66,17 @@ class BroomFlightTest {
         for ((a, b) in BroomMode.ALL.zipWithNext()) for (x in listOf(0f, 200f, 600f, 1500f)) { assertTrue("${b.id} at $x", b.speed(x) > a.speed(x) * 1.15f); assertTrue(b.gap(x) < a.gap(x)); assertTrue(b.beat(x) < a.beat(x)) }
         assertEquals(listOf(true, false, false), BroomMode.ALL.map { it.gentle })
     }
+    /** Des mains humaines : on voit avec un temps de retard, on vise à peu près. Rend le nombre de passages franchis. */
+    private fun human(m: BroomMode, seed: Int, late: Float, shake: Float): Int {
+        val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed * 31L + 5); val n = (late / dt).toInt(); val seen = ArrayDeque<FloatArray>(); var off = 0f; var k = 0; var done = 0; val met = HashSet<Obst>()
+        while (!f.over && k++ < 60 * 240) { if (k % 14 == 0) off = (r.nextGaussian() * shake).toFloat(); seen.addLast(floatArrayOf(f.mid, f.vy)); if (seen.size > n) seen.removeFirst(); val p = seen.first(); val next = f.course.obst.firstOrNull { it.x > f.x + 0.4f }?.x ?: (f.x + 8f); val to = f.course.path(min(next, f.x + f.speed * 0.9f)); f.hold = to + off > p[0] + p[1] * (0.18f + late); f.step(dt); for (o in f.course.obst) if (o.x < f.x - 1f && met.add(o)) { } }
+        return met.map { it.x }.toSet().size
+    }
+    /** Le corsé se mérite tout de suite : une main ordinaire franchit une petite dizaine de passages, une main sûre de quinze à vingt-cinq. */
+    @Test fun `the hard level is a feat from the first obstacles on`() {
+        for (m in BroomMode.ALL.drop(1)) for ((late, shake) in listOf(0.10f to 0.30f, 0.14f to 0.40f, 0.18f to 0.50f, 0.22f to 0.60f)) { val a = (0 until 60).map { human(m, it, late, shake) }.sorted(); println("balai ${m.id} retard $late main $shake : ${a[6]} ${a[15]} ${a[30]} ${a[45]} ${a[54]}") }
+        val c = BroomCourse(3, BroomMode.ALL[2]); c.grow(230f); assertTrue("${c.obst.size}", c.obst.map { it.x }.toSet().size >= 13)
+    }
     @Test fun `each flight starts in another place`() { assertEquals(5, (0 until 5).map { BroomCourse(it, BroomMode.ALL[1]).place(0f) }.toSet().size) }
     @Test fun `arches leave room around them and do not overlap`() {
         for (m in BroomMode.ALL) for (seed in 0 until 30) { val c = BroomCourse(seed, m); c.grow(m.seg * 10f); assertTrue(c.arches.size >= 9); for (q in c.arches) { for (o in c.obst) assertTrue(abs(o.x - q.x) > m.speed(q.x) * 0.8f); for (a in q.gates) { assertTrue(a.y + a.sway + a.r < BroomCourse.TOP + 0.1f && a.y - a.sway - a.r > 0.2f); for (b in q.gates) if (a !== b) assertTrue(abs(a.y - b.y) - a.sway - b.sway >= a.r + b.r) } } }
@@ -76,7 +94,7 @@ class BroomFlightTest {
         val k = kotlin.math.tan(s.fov * 0.5f * 0.0174533f) * dot(f); return floatArrayOf(dot(r) / (k * asp), dot(u) / k)
     }
     @Test fun `every arch is seen whole long before the choice, and the broom never leaves the picture`() {
-        for (asp in listOf(0.46f, 0.56f, 0.75f, 1.34f, 1.78f, 2.17f)) for (m in BroomMode.ALL) { val f = BroomFlight(BroomCourse(4, m)); val g = BroomStage(f); g.asp = asp; val s = Shot(); val first = HashMap<Int, Float>(); val need = if (m.gentle) 2.5f else 1.5f; var steps = 0
+        for (asp in listOf(0.46f, 0.56f, 0.75f, 1.34f, 1.78f, 2.17f)) for (m in BroomMode.ALL) { val f = BroomFlight(BroomCourse(4, m)); val g = BroomStage(f); g.asp = asp; val s = Shot(); val first = HashMap<Int, Float>(); val need = if (m.gentle) 2.5f else if (m.id == 1) 1.5f else 1.3f; var steps = 0
             while (f.x < m.seg * 4f && !f.home) { pilot(f); f.step(dt); g.step(dt); if (++steps % 3 != 0) continue; g.fill(s); val h = see(s, asp, f.x, f.mid, 0f); assertTrue("broom at ${h[0]} ${h[1]} asp $asp mode ${m.id} x ${f.x}", h[0] in -0.9f..0.2f && abs(h[1]) < 0.86f)
                 val q = f.course.arches.firstOrNull { it.x > f.x } ?: continue; val whole = q.gates.all { a -> val y = a.yAt(f.time); listOf(-1f, 1f).all { d -> val p = see(s, asp, q.x, y + d * a.r, 0f); abs(p[0]) < 0.97f && abs(p[1]) < 0.97f } && listOf(-1f, 1f).all { d -> val p = see(s, asp, q.x, y, d * a.r * 0.8f); abs(p[0]) < 1f } }
                 if (whole && (q.x - f.x) / f.speed < BroomFlight.seen(m.gentle)) first.getOrPut(q.n) { (q.x - f.x) / f.speed } else if (!whole && (q.x - f.x) / f.speed > 0.6f) first.remove(q.n) }

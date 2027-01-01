@@ -3,6 +3,7 @@ package com.goodbrainrot.app.ui.dragon
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -10,7 +11,7 @@ import kotlin.math.sqrt
 // Ce qui vole, tombe et brille : étincelles, braises, flocons, pétales, brume des cascades, oiseaux, éclairs.
 // ===========================================================================
 internal class WingFx(private val cap: Int = 900) {
-    companion object { const val FIRE = 0; const val EMBER = 1; const val GOLD = 2; const val CYAN = 3; const val ROSE = 4; const val LIME = 5; const val PETAL = 6; const val SNOW = 7; const val PUFF = 8; const val LEAF = 9; const val RAIN = 10; const val ASH = 11; const val SHARD = 12; /** Fumée noire, étincelle violette. */ const val SOOT = 13; const val VIOLET = 14
+    companion object { const val FIRE = 0; const val EMBER = 1; const val GOLD = 2; const val CYAN = 3; const val ROSE = 4; const val LIME = 5; const val PETAL = 6; const val SNOW = 7; const val PUFF = 8; const val LEAF = 9; const val RAIN = 10; const val ASH = 11; const val SHARD = 12; /** Fumée noire, étincelle violette. */ const val SOOT = 13; const val VIOLET = 14; /** La super flamme. */ const val SUPER = 15
         private val COL = arrayOf(floatArrayOf(1f, 0.50f, 0.16f), floatArrayOf(1f, 0.55f, 0.20f), floatArrayOf(1f, 0.82f, 0.42f), floatArrayOf(0.40f, 0.86f, 1f), floatArrayOf(1f, 0.50f, 0.62f), floatArrayOf(0.62f, 1f, 0.55f), floatArrayOf(1f, 0.80f, 0.84f), floatArrayOf(1f, 1f, 1f), floatArrayOf(0.92f, 0.95f, 1f), floatArrayOf(0.95f, 0.66f, 0.25f), floatArrayOf(0.75f, 0.84f, 0.95f), floatArrayOf(0.36f, 0.33f, 0.34f), floatArrayOf(0.70f, 0.92f, 1f), floatArrayOf(0.13f, 0.12f, 0.13f), floatArrayOf(0.72f, 0.45f, 1f)) }
     private val p = FloatArray(cap * 6); private val life = FloatArray(cap); private val span = FloatArray(cap); private val s0 = FloatArray(cap); private val s1 = FloatArray(cap); private val kind = IntArray(cap); private val id = IntArray(cap); private var next = 0; private var seed = 7; private var clock = 0f
     fun rnd(): Float { seed = seed * 1103515245 + 12345; return ((seed ushr 8) and 0xFFFF) / 65535f }
@@ -18,14 +19,15 @@ internal class WingFx(private val cap: Int = 900) {
     fun add(x: Float, y: Float, z: Float, vx: Float, vy: Float, vz: Float, t: Float, a: Float, b: Float, k: Int) { val i = next; next = (next + 1) % cap; val o = i * 6; p[o] = x; p[o + 1] = y; p[o + 2] = z; p[o + 3] = vx; p[o + 4] = vy; p[o + 5] = vz; life[i] = t; span[i] = t; s0[i] = a; s1[i] = b; kind[i] = k; id[i] = seed ushr 8 and 0xFFFF }
     fun step(dt: Float, l: Land) {
         clock += dt
-        for (i in 0 until cap) { if (life[i] <= 0f) continue; life[i] -= dt; val o = i * 6; val k = kind[i]; val drag = when (k) { FIRE -> 2.2f; GOLD, CYAN, ROSE, LIME, VIOLET -> 1.5f; PUFF, SOOT -> 0.8f; EMBER, SHARD -> 0.9f; else -> 0f }; val g = when (k) { FIRE -> 7f; EMBER -> 1.5f; GOLD, CYAN, ROSE, LIME, VIOLET -> -4.5f; SHARD -> -16f; else -> 0f }; val q = 1f / (1f + drag * dt)
+        for (i in 0 until cap) { if (life[i] <= 0f) continue; life[i] -= dt; val o = i * 6; val k = kind[i]; val drag = when (k) { FIRE, SUPER -> 2.2f; GOLD, CYAN, ROSE, LIME, VIOLET -> 1.5f; PUFF, SOOT -> 0.8f; EMBER, SHARD -> 0.9f; else -> 0f }; val g = when (k) { FIRE, SUPER -> 7f; EMBER -> 1.5f; GOLD, CYAN, ROSE, LIME, VIOLET -> -4.5f; SHARD -> -16f; else -> 0f }; val q = 1f / (1f + drag * dt)
             p[o + 3] *= q; p[o + 4] = p[o + 4] * q + g * dt; p[o + 5] *= q; p[o] += p[o + 3] * dt; p[o + 1] += p[o + 4] * dt; p[o + 2] += p[o + 5] * dt
             if (k == PETAL || k == LEAF || k == SNOW || k == ASH) { p[o] += sin(clock * 1.7f + id[i]) * dt * 0.9f; p[o + 1] += cos(clock * 1.3f + id[i] * 0.7f) * dt * 0.35f } }
     }
     fun draw(s: Sprites) {
-        for (i in 0 until cap) { if (life[i] <= 0f) continue; val o = i * 6; val u = 1f - life[i] / span[i]; val k = kind[i]; val c = COL[k]; val z = mix(s0[i], s1[i], u); val ph = id[i] * 0.013f
+        for (i in 0 until cap) { if (life[i] <= 0f) continue; val o = i * 6; val u = 1f - life[i] / span[i]; val k = kind[i]; val c = COL[k.coerceAtMost(COL.lastIndex)]; val z = mix(s0[i], s1[i], u); val ph = id[i] * 0.013f
             when (k) {
                 FIRE -> { val a = 1f - u; s.add(p[o], p[o + 1], p[o + 2], z, 1f, mix(0.80f, 0.22f, u), mix(0.45f, 0.05f, u), a * 0.85f, 0.25f, Sprites.SMOKE, ph + u * 2f, (id[i] % 97) / 97f) }
+                SUPER -> { val a = min(1f, (1f - u) * 1.9f); s.add(p[o], p[o + 1], p[o + 2], z * 1.12f, 1f - u, 1f, 1f, a * 0.92f, 0.80f, Sprites.BLAZE, ph + u * 2.6f, (id[i] % 97) / 97f) }
                 PUFF, SOOT -> s.add(p[o], p[o + 1], p[o + 2], z, c[0], c[1], c[2], (if (k == SOOT) 0.62f else 0.42f) * sin(u * PI_F), 1f, Sprites.SMOKE, ph + u, (id[i] % 97) / 97f)
                 ASH -> s.add(p[o], p[o + 1], p[o + 2], z, c[0], c[1], c[2], 0.8f * step01(0f, 0.15f, u) * step01(1f, 0.85f, u), 1f, Sprites.LEAF, ph + clock * 1.6f)
                 PETAL, LEAF -> { s.add(p[o], p[o + 1], p[o + 2], z, c[0], c[1], c[2], step01(0f, 0.12f, u) * step01(1f, 0.85f, u), 1f, Sprites.LEAF, ph + clock * (1f + (id[i] % 7) * 0.25f)); s.stretch(1.25f * (0.35f + 0.65f * abs(sin(clock * 2.1f + ph)))) }

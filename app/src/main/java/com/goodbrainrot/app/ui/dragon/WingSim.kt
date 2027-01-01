@@ -17,11 +17,13 @@ import kotlin.math.sqrt
 internal class WingEvent(val type: Int, val n: Int = 0, val v: Float = 0f) {
     companion object { const val ORB = 0; const val RING = 1; const val HARD = 2; const val BUMP = 3; const val LIGHT = 4; const val LIFT = 5; const val KITE = 6; const val FLOCK = 7; const val FRIEND = 9; const val MELT = 10; const val NEAR_PERCH = 11; const val LANDED = 12; const val BEACON = 13; const val DONE = 14; const val FIRE = 15; const val STROKE = 16; const val THUNDER = 17; const val RUMBLE = 18; const val MOMENT = 19; const val CAGE = 20; const val OVERTAKE = 21; const val PASSED = 22; const val RACE = 23; const val GIANT = 24; const val STOMP = 25; const val LAMP = 26; const val DODGE = 27; const val SOOTHED = 28; const val PRIZE = 29
         /** Le rival et le feu : couvert de suie, il tousse ; les deux flammes se rencontrent, il cède, ou une petite fumée ; sa queue brûle, un cerceau traversé, tous traversés. */
-        const val SOOTY = 30; const val COUGH = 31; const val CLASH = 32; const val GAVE = 33; const val FIZZ = 34; const val SINGED = 35; const val HOOP = 36; const val TRAIL = 37 }
+        const val SOOTY = 30; const val COUGH = 31; const val CLASH = 32; const val GAVE = 33; const val FIZZ = 34; const val SINGED = 35; const val HOOP = 36; const val TRAIL = 37
+        /** La réserve de feu est vide ; une longue série de perles vient de donner la super flamme. */
+        const val EMPTY = 38; const val SUPER = 39 }
 }
 
 /** Une perle de lumière ; [got] : 0 libre, sinon le temps depuis qu'elle file vers le dragon ([span] : combien elle met) ; [side] : elle mène à un trésor du bord. */
-internal class Orb(val t: Float, val x: Float, val y: Float, val side: Boolean = false) { var got = 0f; var span = 0.26f; var taken = false; var ax = x; var ay = y; var at = t; /** Lâchée par le rival : temps qu'il lui reste à tomber, et d'où elle part. */ var drop = 0f; var fall = 1f; var sx = 0f; var sy = 0f; var st = 0f }
+internal class Orb(val t: Float, val x: Float, val y: Float, val side: Boolean = false) { var got = 0f; var span = 0.26f; var taken = false; /** Laissée derrière. */ var told = false; var ax = x; var ay = y; var at = t; /** Lâchée par le rival : temps qu'il lui reste à tomber, et d'où elle part. */ var drop = 0f; var fall = 1f; var sx = 0f; var sy = 0f; var st = 0f }
 internal class Hoop(val t: Float, val x: Float, val y: Float, val r: Float, val hard: Boolean) { var state = 0; var age = 0f }
 internal class Draft(val t: Float, val x: Float, val y: Float, val r: Float) { var used = false }
 /** À allumer, à faire fondre ou à libérer d'un souffle. */
@@ -85,7 +87,7 @@ internal class Course(val plan: WingPlan, val land: Land, val seed: Int = plan.s
     fun free(t: Float, x: Float, y: Float, more: Float = 0f): Boolean = blocks.none { b -> abs(b.t - t) < b.rt + 2f + more && abs(b.x - plan.px(t) - x) < b.rx + 2.6f + more && plan.py(t) + y > b.y0 - 2.4f - more && plan.py(t) + y < b.y1 + 2.4f + more }
 }
 
-internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val show: Boolean, seed: Int, rivalLook: Int = -1) {
+internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val show: Boolean, seed: Int, rivalLook: Int = -1, easy: Boolean = true) {
     val seedOf = seed % 9973
     enum class State { FLY, LAND, WAIT, FEAST }
     val course = if (show) land.course else land.course.vary(seed); var state = State.FLY; private set
@@ -134,6 +136,16 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     var magnet = 0f; private set
     var blaze = 0f; private set
     var rush = 0f; private set
+    /** Le feu à volonté (facile, ou chez les petits), sinon une réserve ([fuel], 1 : pleine) qui remonte doucement quand on ne souffle pas ; [dry] : vidée, il faut la laisser remonter un peu. */
+    val endless = easy || band == 0 || show
+    var fuel = 1f; private set
+    var dry = false; private set
+    private var rested = 9f; /** Perles prises de suite, sans en laisser passer. */ var row = 0; private set
+    private val tank = if (band == 2) 3.0f else 3.6f
+    /** La super flamme ([blaze] : secondes de souffle gagnées) est en train de sortir ; le bras de fer avec le rival se fait au feu ordinaire. */
+    val strong: Boolean get() = blaze > 0f && fire > 0.3f && burn?.clashing != true
+    private fun refuel(k: Float) { fuel = min(1f, fuel + k) }
+    private fun supply(n: Int) { row += n; refuel(if (row >= 6) 0.045f else 0.015f); if (row >= SUPER_ROW) { row = 0; blaze = min(SUPER_MAX, blaze + SUPER_T); refuel(1f); say(WingEvent.SUPER) } }
     /** Le trésor vers lequel l'enfant se dirige : l'aide va avec lui, jamais contre lui. */
     var pick: Prize? = null; private set
     /** Le prochain anneau du tour de la créature, et le côté où l'enfant pousse en ce moment. */
@@ -161,7 +173,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     private fun place() { route(r, ox, oy, spot); x = spot[0]; y = spot[1]; t = spot[2] }
 
     fun step(dt: Float) {
-        time += dt; since += dt; shake = max(0f, shake - dt * 1.5f); boost = max(0f, boost - dt); magnet = max(0f, magnet - dt); rush = max(0f, rush - dt); blaze = if (r > stopAt) 0f else max(0f, blaze - dt)
+        time += dt; since += dt; shake = max(0f, shake - dt * 1.5f); boost = max(0f, boost - dt); magnet = max(0f, magnet - dt); rush = max(0f, rush - dt); if (burn?.clashing != true && (band == 0 || (fireHeld && fire > 0.4f))) blaze = max(0f, blaze - dt)
         when (state) { State.FLY -> fly(dt); State.LAND -> land(dt); else -> { vx = 0f; vy = 0f; if (state == State.WAIT) { if (fireHeld || taps > 0 || since > (if (band == 0) 4.5f else 9f)) { feast() } } else { fire = if (since < 1.5f) 1f else max(0f, fire - dt * 2f); if (since > 0.55f && since - dt <= 0.55f) say(WingEvent.BEACON); if (since > 6.2f && since - dt <= 6.2f) say(WingEvent.DONE) } } }
         taps = 0
     }
@@ -216,7 +228,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
     private fun wish(gx: Float): Prize? { val far = if (band == 0) 2.4f else 3.4f; for (q in prizes) { if (q.state != 0 || q.t < r + 1f) continue; if (q.t > r + 80f) break; val g = if (q.x > course.lx(q.t)) 1f else -1f; if (leaned * g > far || (wantX - gx) * g > far + 1f || (wantX - q.x) * g > -3f) return q }; return null }
     private fun take(q: Prize) {
         q.state = 1; prizeN++; score += if (q.kind == Prize.CHEST) Prize.GOLD else Prize.POINTS; say(WingEvent.PRIZE, q.kind); boost = max(boost, 1.2f)
-        when (q.kind) { Prize.MAGNET -> { magnet = Prize.MAGNET_T; swarm() }; Prize.BLAZE -> blaze = Prize.BLAZE_T; Prize.RUSH -> { rush = Prize.RUSH_T; boost = max(boost, Prize.RUSH_T) }; else -> { } }
+        when (q.kind) { Prize.MAGNET -> { magnet = Prize.MAGNET_T; swarm() }; Prize.BLAZE -> { blaze = min(SUPER_MAX, blaze + Prize.BLAZE_T); refuel(1f) }; Prize.RUSH -> { rush = Prize.RUSH_T; boost = max(boost, Prize.RUSH_T) }; else -> { } }; refuel(0.35f)
     }
     /** L'aimant fait lever des perles dans tout le couloir : elles viennent toutes seules. */
     private fun swarm() {
@@ -227,16 +239,21 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         burn?.let { for (q in it.gifts) { if (q.state == 1) { q.age += dt; continue }; val d = q.t - r; if (q.state != 0 || q.drop > 0f || d > 6f || d < -3f) continue; val dx = q.x - ox; val dy = (q.y - oy) * 0.72f; if (dx * dx + dy * dy < wide * wide && turned < 6f) take(q) } }
         while (iOrb < orbs.size && orbs[iOrb].t < r - 40f) iOrb++
         for (i in iOrb until orbs.size) { val o = orbs[i]; if (o.t > max(r + 26f, if (magnet > 0f) r + 34f else 0f)) break; if (o.taken || o.drop > 0f || (o.side && o.got == 0f && turned > 6f && magnet <= 0f)) continue
-            if (o.got > 0f) { o.got += dt; val k = sat(o.got / o.span); o.ax = mix(o.x, ox, k * k); o.ay = mix(o.y, oy, k * k); o.at = mix(o.t, r + 1.5f, k * k); if (k >= 1f) { o.taken = true; orbN++; score++; say(WingEvent.ORB, orbN) }; continue }
+            if (o.got > 0f) { o.got += dt; val k = sat(o.got / o.span); o.ax = mix(o.x, ox, k * k); o.ay = mix(o.y, oy, k * k); o.at = mix(o.t, r + 1.5f, k * k); if (k >= 1f) { o.taken = true; orbN++; score++; say(WingEvent.ORB, orbN); supply(1) }; continue }; if (!o.side && !o.told && o.t < r - 5f) { o.told = true; row = 0 }
             val dt2 = o.t - r; val dx = o.x - ox; val dy = o.y - oy; if (dt2 < 7f && dt2 > -4f && dx * dx + dy * dy < reach * reach) o.got = 0.001f else if (magnet > 0f && dt2 < 34f && dt2 > -6f) { o.got = 0.001f; o.span = 0.40f } }
-        for (o in hoops) { if (o.state > 0) { o.age += dt; continue }; if (o.t in t0..r) { val dx = o.x - ox; val dy = o.y - oy; if (dx * dx + dy * dy < o.r * o.r * 1.1f) { o.state = 1; boost = max(boost, 1.7f); if (o.hard) { hardN++; score += 10; say(WingEvent.HARD) } else { ringN++; score += 3; say(WingEvent.RING) } } } }
+        for (o in hoops) { if (o.state > 0) { o.age += dt; continue }; if (o.t in t0..r) { val dx = o.x - ox; val dy = o.y - oy; if (dx * dx + dy * dy < o.r * o.r * 1.1f) { o.state = 1; boost = max(boost, 1.7f); if (o.hard) { hardN++; score += 10; refuel(0.30f); say(WingEvent.HARD) } else { ringN++; score += 3; refuel(0.12f); say(WingEvent.RING) } } } }
     }
     /** Il y a quelque chose à allumer devant : le bouton de feu s'illumine. */
     var aim: Target? = null; private set
     private fun breath(dt: Float) {
         val far = if (blaze > 0f) 98f else 70f; var near: Target? = null; if (!show) for (q in targets) { if (q.way != null && q.t - t in -40f..460f) drift(q, dt); if (!q.done && q.t - t in 4f..far && faces(q) && (near == null || q.t < near.t)) near = q }; burn?.let { if (it.clashing || it.open) near = it.mark }; if (r > stopAt - 60f) near = duel?.aim() ?: near; aim = near
         for (q in targets) if (q.done) q.age += dt
-        val a = aim; val auto = (band == 0 || show) && a != null && (a.kind == Target.LAMP || a.t - t < 48f); val go = fireHeld || auto || blaze > 0f
+        val a = aim; val auto = (band == 0 || show) && a != null && (a.kind == Target.LAMP || a.t - t < 48f); val clash = burn?.clashing == true
+        if (!endless) {
+            if (clash) dry = false else if (dry && (if (fireHeld) fuel >= 0.35f else fuel >= 0.20f)) dry = false
+            if (fireHeld && !dry && !clash && blaze <= 0f) { rested = 0f; fuel -= dt / tank; if (fuel <= 0f) { fuel = 0f; dry = true; say(WingEvent.EMPTY) } } else { rested += dt; if (rested > 0.45f) refuel(dt / (if (r > stopAt) 5f else 9f)) }
+        }
+        val go = (fireHeld && !dry) || auto || (blaze > 0f && band == 0)
         if (go) { if (fire <= 0.05f && time - fireAt > 0.35f) { fireAt = time; say(WingEvent.FIRE) }; fire = 1f } else fire = max(0f, fire - dt * 2.4f)
         if (fire > 0.4f && a != null && a.kind == Target.LAMP) duel?.warm(a, dt)
         if (fire > 0.4f) burn?.warm(dt)
@@ -268,7 +285,7 @@ internal class WingSim(val plan: WingPlan, val land: Land, val band: Int, val sh
         ox = x - plan.px(t); oy = y - plan.py(t); r = t; vx = (x - ox0) / dt; vy = (y - oy0) / dt; speed = max(0.1f, (t - a) / dt); landing = step01(0.62f, 1f, u); beat = if (u > 0.55f && u < 0.98f) 1f else 0.15f; fold = 0f
         if (u >= 1f) { state = State.WAIT; since = 0f; vx = 0f; vy = 0f; speed = 0f; beat = 0f; say(WingEvent.LANDED) }
     }
-    companion object { const val PERCH_H = 1.02f; const val GLIDE = 7f }
+    companion object { const val PERCH_H = 1.02f; const val GLIDE = 7f; /** Une super flamme toutes les tant de perles de suite ; ce qu'elle dure, et ce qu'on peut garder. */ const val SUPER_ROW = 40; const val SUPER_T = 4f; const val SUPER_MAX = 10f }
     /** Cap et assiette, d'après la vitesse. */
     fun yaw(): Float = if (state == State.WAIT || state == State.FEAST) 0f else if (dueling) -(heading(r + 3f) + atan2(vx * 0.8f, max(speed, 8f))) else -atan2(plan.px(t + 6f) - plan.px(t) + vx * 6f / max(speed, 8f) * 0.8f, 6f) * (1f - landing)
     private fun slope(): Float = if (dueling) duel!!.ring.let { (it.y(r - stopAt + 6f) - it.y(r - stopAt)) / 6f } else (plan.py(t + 6f) - plan.py(t)) / 6f

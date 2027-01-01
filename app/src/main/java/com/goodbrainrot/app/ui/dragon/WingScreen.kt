@@ -99,8 +99,10 @@ internal class WingHud {
     var free by mutableStateOf(false)
     var aim by mutableStateOf(false); var over by mutableStateOf(false); var perched by mutableStateOf(false); var hand by mutableIntStateOf(0); var how by mutableIntStateOf(0)
     /** Les lanternes de la grande créature : combien, combien d'allumées (0 : pas de rencontre). */
+    /** La réserve de feu (faux [gauge] : à volonté), vide ou non, et la super flamme gagnée (0 : aucune). */
+    var gauge by mutableStateOf(false); var fuel by mutableFloatStateOf(1f); var dry by mutableStateOf(false); var sup by mutableFloatStateOf(0f)
     var lamps by mutableIntStateOf(0); var lit by mutableIntStateOf(0)
-    fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0; lamps = 0; lit = 0 }
+    fun reset() { orbs = 0; all = 1; progress = 0f; free = false; aim = false; over = false; perched = false; hand = 0; how = 0; lamps = 0; lit = 0; fuel = 1f; dry = false; sup = 0f }
 }
 internal class WingResult(val level: Int, val stars: Int, val before: Int, val score: Int, val best: Int, val record: Boolean, val rings: Boolean, val lights: Boolean, val hasRings: Boolean, val hasLights: Boolean, val earned: Int, val newLook: Int, val newLevel: Boolean, val calm: Boolean, val hasCalm: Boolean, val foe: Int)
 
@@ -116,7 +118,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
     var round by remember { mutableIntStateOf(0) }; var token by remember { mutableIntStateOf(0) }; var result by remember { mutableStateOf<WingResult?>(null) }; var failed by remember { mutableStateOf(false) }; var look by remember { mutableIntStateOf(WingBook.look) }
     val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
-    stage.look1 = look
+    stage.look1 = look; var easy by remember { mutableStateOf(ChildData.int("wing_easy", 0) == 1) }; stage.easy = easy
 
     fun load(show: Boolean) { val turn = ChildData.int("wing_rival", 0); if (!show) ChildData.put("wing_rival" to (turn + 1) % 2); token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), if (show) -1 else turn) }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -155,7 +157,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.wing_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == WingPhase.MAP -> WingMap(level, look, photos, onChoose = ::choose, onLook = { look = it; ChildData.put("wing_look" to it) }, onPlay = { play(level) })
+                phase == WingPhase.MAP -> WingMap(level, look, photos, if (band == 0) null else easy, { easy = it; ChildData.put("wing_easy" to (if (it) 1 else 0)) }, onChoose = ::choose, onLook = { look = it; ChildData.put("wing_look" to it) }, onPlay = { play(level) })
                 phase == WingPhase.PLAY -> WingHudLayer(hud, band) { stage.sim?.fireHeld = it }
                 else -> result?.let { r -> WingEnd(r, photos, sound, onReplay = { play(r.level) }, onNext = { val n = r.level + 1; if (n < WingBook.LEVELS) play(n) else map() }, onMap = { map() }, onOpenReward = onOpenReward) }
             }
@@ -200,7 +202,7 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
         withFrameNanos { }
         if (stage.sim !== sim) return@coroutineScope
         val now = ms(); val fly = sim.state == WingSim.State.FLY || sim.state == WingSim.State.LAND
-        sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f || sim.burn?.clashing == true) 1f else 0f; sound.tone.rain = stage.wet; sound.tone.water = stage.near
+        sound.tone.speed = if (fly) (sim.speed / 46f).coerceIn(0.1f, 1f) else 0.12f; sound.tone.fire = if (sim.fire > 0.3f || sim.burn?.clashing == true) 1f else 0f; sound.tone.hush = Tts.isSpeaking; sound.tone.rain = stage.wet; sound.tone.water = stage.near
         if (stage.strokes != strokes) { strokes = stage.strokes; sound.tone.stroke() }
         hud.free = sim.hands // les conseils attendent que l'enfant tienne les rênes : ils cacheraient son visage au départ
         while (true) {
@@ -235,6 +237,8 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
                 WingEvent.HOOP -> { sound.hoop(e.n); Haptics.tap(context) }
                 WingEvent.TRAIL -> { sound.flock(); Haptics.success(context) }
                 WingEvent.PRIZE -> { when (e.n) { Prize.MAGNET -> sound.friend(); Prize.BLAZE -> { sound.kite(6); sound.flock() }; Prize.RUSH -> { sound.lift(); sound.flock() }; else -> { sound.ring(true); sound.light() } }; Haptics.success(context) }
+                WingEvent.EMPTY -> { sound.fizz(); Haptics.tap(context); if (ChildData.int("wing_gauge", 0) < 2 && hud.how == 0) { ChildData.put("wing_gauge" to ChildData.int("wing_gauge", 0) + 1); hud.how = 5; launch { delay(5500); if (hud.how == 5) hud.how = 0 } } }
+                WingEvent.SUPER -> { sound.ignite(0.6f); sound.flock(); Haptics.success(context); if (hud.how == 0 && band > 0) { hud.how = 6; launch { delay(2600); if (hud.how == 6) hud.how = 0 } } }
                 WingEvent.SOOTHED -> { sound.friend(); sound.beacon(); Haptics.success(context) }
                 WingEvent.NEAR_PERCH -> { hud.over = true; hud.how = 0 }
                 WingEvent.LANDED -> { hud.perched = true; speak(s.getString(R.string.wing_beacon)) }
@@ -248,9 +252,10 @@ private suspend fun follow(context: Context, stage: WingStage, hud: WingHud, sou
             }
         }
         if (hud.orbs != sim.score) hud.orbs = sim.score
+        if (hud.gauge == sim.endless) hud.gauge = !sim.endless; if (abs(sim.fuel - hud.fuel) > 0.008f || (sim.fuel == 1f && hud.fuel != 1f)) hud.fuel = sim.fuel; if (hud.dry != sim.dry) hud.dry = sim.dry; val sup = (sim.blaze / 6f).coerceAtMost(1f); if (abs(sup - hud.sup) > 0.01f || (sup == 0f && hud.sup != 0f)) hud.sup = sup
         val duel = sim.duel; if (duel != null) { val n = if (sim.dueling && duel.rise > 0.6f) duel.lamps.size else 0; if (hud.lamps != n) hud.lamps = n; if (hud.lit != duel.lit) hud.lit = duel.lit }
         // la première fois autour d'une grande créature, une phrase dit quoi faire ; elle s'en va dès la première lanterne
-        if (hud.lamps > 0 && hud.lit == 0 && !called) { called = true; if (ChildData.int("wing_lamp", 0) == 0) { ChildData.put("wing_lamp" to 1); hud.how = if (band == 0) 4 else 3; launch { delay(9000); if (hud.how >= 3) hud.how = 0 } } }; if (hud.how >= 3 && hud.lit > 0) hud.how = 0
+        if (hud.lamps > 0 && hud.lit == 0 && !called) { called = true; if (ChildData.int("wing_lamp", 0) == 0) { ChildData.put("wing_lamp" to 1); hud.how = if (band == 0) 4 else 3; launch { delay(9000); if (hud.how in 3..4) hud.how = 0 } } }; if (hud.how in 3..4 && hud.lit > 0) hud.how = 0
         val p = (sim.t / sim.plan.length).coerceIn(0f, 1f); if (abs(p - hud.progress) > 0.004f) hud.progress = p
         val aim = sim.aim != null && sim.fire < 0.3f; if (aim != hud.aim) hud.aim = aim
         if (aim && !rung && band > 0 && sim.aim!!.kind.let { it == Target.TORCH || it == Target.KITE } && ChildData.int("wing_fire", 0) < 2) { rung = true; ChildData.put("wing_fire" to ChildData.int("wing_fire", 0) + 1); hud.how = 2; speak(s.getString(R.string.wing_fire)); launch { delay(6000); if (hud.how == 2) hud.how = 0 } }

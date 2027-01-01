@@ -72,6 +72,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,7 +112,7 @@ private val Gray = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation
 
 // ------------------------------------------------------------------ choix du pays
 @Composable
-internal fun WingMap(level: Int, look: Int, photos: WingPhotos, onChoose: (Int) -> Unit, onLook: (Int) -> Unit, onPlay: () -> Unit) {
+internal fun WingMap(level: Int, look: Int, photos: WingPhotos, easy: Boolean?, onEasy: (Boolean) -> Unit, onChoose: (Int) -> Unit, onLook: (Int) -> Unit, onPlay: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val short = minOf(maxWidth, maxHeight); val big = short >= 560.dp; val title = stringResource(R.string.activity_dragon); val total = remember { WingBook.total() }
         val disc = if (land) (maxHeight * 0.225f).coerceIn(64.dp, 132.dp) else (maxHeight * 0.112f).coerceIn(66.dp, 128.dp)
@@ -126,12 +127,31 @@ internal fun WingMap(level: Int, look: Int, photos: WingPhotos, onChoose: (Int) 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x8C0E1A26)), 0f, size.height), Offset(-size.width, 0f), Size(size.width * 3f, size.height * 2f)) }.padding(top = 18.dp, bottom = if (land) 8.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (land) 5.dp else 11.dp)) {
             if (land) Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) { NamePlate(level, big, Modifier.padding(start = 16.dp)); Path(level, disc, photos, onChoose, true) }
-                PlayButton(Modifier.padding(bottom = disc * 0.26f).width(if (big) 230.dp else 158.dp).height(if (big) 88.dp else 62.dp), onPlay)
+                Column(Modifier.padding(bottom = disc * 0.20f).width(if (big) 340.dp else 272.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (easy != null) FireMode(easy, big, Modifier.fillMaxWidth().height(if (big) 74.dp else 54.dp), onEasy)
+                    PlayButton(Modifier.fillMaxWidth().height(if (big) 88.dp else 60.dp), onPlay)
+                }
             } else {
                 Looks(look, total, photos, side, onLook)
                 NamePlate(level, big, Modifier.padding(horizontal = 18.dp).fillMaxWidth())
                 Path(level, disc, photos, onChoose)
+                if (easy != null) FireMode(easy, big, Modifier.padding(horizontal = 18.dp).widthIn(max = 560.dp).fillMaxWidth().height(if (big) 74.dp else 54.dp), onEasy)
                 PlayButton(Modifier.fillMaxWidth(if (big) 0.5f else 0.7f).height(if (big) 96.dp else 70.dp), onPlay)
+            }
+        }
+    }
+}
+
+/** Le feu à volonté, ou à recharger : deux touches côte à côte. */
+@Composable
+private fun FireMode(easy: Boolean, big: Boolean, modifier: Modifier, onEasy: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    Row(modifier.menuGlass(if (big) 28.dp else 22.dp).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (m in listOf(true, false)) {
+            val on = m == easy; val k by animateFloatAsState(if (on) 1f else 0f, tween(180), label = "mode"); val name = stringResource(if (m) R.string.wing_easy else R.string.wing_normal); val note = stringResource(if (m) R.string.wing_easy_note else R.string.wing_normal_note)
+            Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(if (big) 24.dp else 18.dp)).background(Color(0xFFFFFBEC).copy(alpha = k)).clickable(remember { MutableInteractionSource() }, null, role = Role.RadioButton) { if (!on) { Haptics.tap(context); SoundEngine.playVvUiToggle(); onEasy(m) } }.semantics { this[androidx.compose.ui.semantics.SemanticsProperties.Selected] = on }.padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Canvas(Modifier.size(if (big) 40.dp else 28.dp)) { val r = size.minDimension / 2f; if (!m) { drawCircle(Color(0x33304050), r * 0.88f, style = Stroke(r * 0.20f)); drawArc(Ember, -90f, 250f, false, Offset(center.x - r * 0.88f, center.y - r * 0.88f), Size(r * 1.76f, r * 1.76f), style = Stroke(r * 0.20f, cap = StrokeCap.Round)) }; flame(Offset(center.x, center.y + r * (if (m) 0.90f else 0.52f)), r * (if (m) 1.80f else 1.10f), 0f) }
+                Column(Modifier.weight(1f)) { QuizText(name, maxSp = if (big) 22f else 15f, minSp = 10f, align = TextAlign.Start); QuizText(note, maxSp = if (big) 14f else 10.5f, maxLines = 2, minSp = 8f, weight = FontWeight.Bold, align = TextAlign.Start) }
             }
         }
     }
@@ -209,7 +229,7 @@ internal fun WingHudLayer(hud: WingHud, band: Int, onFire: (Boolean) -> Unit) {
             Meter(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 62.dp, end = 12.dp, top = 9.dp).widthIn(max = 380.dp * u).fillMaxWidth().height(40.dp * u))
             Lanterns(hud, u, Modifier.align(Alignment.TopCenter).padding(start = 50.dp, top = 9.dp + 46.dp * u))
             // autour de la créature, sous la rangée de lanternes ; couché, dans le coin libre en bas à gauche : elle reste entière
-            HowTo(hud, u, if (hud.how < 3) Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u) else if (land) Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp).widthIn(max = minOf(300.dp * u, this@BoxWithConstraints.maxWidth * 0.30f)) else Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 86.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 380.dp * u))
+            HowTo(hud, u, if (hud.how !in 3..4) Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 54.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 420.dp * u) else if (land) Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 16.dp).widthIn(max = minOf(300.dp * u, this@BoxWithConstraints.maxWidth * 0.30f)) else Modifier.align(Alignment.TopCenter).padding(top = 9.dp + 86.dp * u, start = 20.dp, end = 20.dp).widthIn(max = 380.dp * u))
         }
         if (band > 0 && (!hud.over || hud.perched)) FireButton(hud, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = if (land) 16.dp else 34.dp).size((if (land) 82.dp else 92.dp) * u), onFire)
         else if (hud.perched) FireButton(hud, Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp).size(118.dp * u), onFire)
@@ -264,22 +284,25 @@ private fun DrawScope.pearl(c: Offset, r: Float) { drawCircle(Color(0xFFE2912E),
 
 @Composable
 private fun HowTo(hud: WingHud, u: Float, modifier: Modifier) {
-    if (hud.how == 0 || !hud.free) return; val text = stringResource(when (hud.how) { 1 -> R.string.wing_how; 2 -> R.string.wing_fire; 3 -> R.string.wing_lamps; else -> R.string.wing_lamps_easy }); val spoken = hud.how < 3
+    if (hud.how == 0 || !hud.free) return; val text = stringResource(when (hud.how) { 1 -> R.string.wing_how; 2 -> R.string.wing_fire; 3 -> R.string.wing_lamps; 4 -> R.string.wing_lamps_easy; 5 -> R.string.wing_gauge; else -> R.string.wing_super }); val spoken = hud.how < 3
     Box(modifier.quizPaper(13, 18.dp, color = Color(0xF5FFFDF6), lift = 4.dp).then(if (spoken) Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { Tts.speak(text) } else Modifier).padding(horizontal = 14.dp, vertical = 7.dp)) { QuizText(text, maxSp = 17f * u, minSp = 11f, maxLines = 3, weight = FontWeight.Bold) }
 }
 
 @Composable
 private fun FireButton(hud: WingHud, modifier: Modifier, onFire: (Boolean) -> Unit) {
-    val t = clock(); val fire by rememberUpdatedState(onFire); var down by remember { mutableStateOf(false) }; val press by animateFloatAsState(if (down) 0.90f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "fire"); val label = stringResource(R.string.wing_flame); val call = hud.aim || hud.perched; val lit by animateFloatAsState(if (call) 1f else 0f, tween(220), label = "lit")
+    val t = clock(); val fire by rememberUpdatedState(onFire); var down by remember { mutableStateOf(false) }; val press by animateFloatAsState(if (down) 0.90f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "fire"); val label = stringResource(R.string.wing_flame); val dry = hud.gauge && hud.dry && hud.sup <= 0f; val sup by animateFloatAsState(if (hud.sup > 0f) 1f else 0f, tween(260), label = "sup"); val call = (hud.aim && !dry) || hud.perched; val lit by animateFloatAsState(if (call) 1f else 0f, tween(220), label = "lit")
     Box(modifier.graphicsLayer { val s = press * (1f + lit * 0.06f * sin(t.floatValue * 8f)); scaleX = s; scaleY = s }.semantics { contentDescription = label }.pointerInput(Unit) { awaitEachGesture { val c = awaitFirstDown(); c.consume(); down = true; fire(true); do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed }); down = false; fire(false) } }) {
         Canvas(Modifier.fillMaxSize()) {
-            val r = size.minDimension / 2f; if (lit > 0.01f) drawCircle(Brush.radialGradient(listOf(Color(0xB3FFB04A), Color(0x00FFB04A)), center, r * 1.35f), r * 1.35f, alpha = lit)
+            val r = size.minDimension / 2f; if (lit > 0.01f) drawCircle(Brush.radialGradient(listOf(Color(0xB3FFB04A), Color(0x00FFB04A)), center, r * 1.35f), r * 1.35f, alpha = lit * (1f - sup)); if (sup > 0.01f) drawCircle(Brush.radialGradient(listOf(Color(0xCC8A2BFF), Color(0x008A2BFF)), center, r * 1.5f), r * 1.5f, alpha = sup * (0.80f + 0.20f * sin(t.floatValue * 9f)))
             drawCircle(Color(0x40101C28), r * 0.94f, Offset(center.x, center.y + r * 0.05f)); drawCircle(Brush.verticalGradient(listOf(Color(0xE6FFFFFF), Color(0xC4FFFFFF))), r * 0.90f); drawCircle(if (lit > 0.5f) Ember else Color(0xF2FFFFFF), r * 0.90f, style = Stroke(r * 0.07f))
-            flame(Offset(center.x, center.y + r * 0.52f), r * 1.16f, t.floatValue)
+            // la réserve : un anneau qui se vide et remonte ; violet, c'est la super flamme
+            val left = if (hud.sup > 0f) hud.sup else hud.fuel; if (hud.gauge || hud.sup > 0f) { val w = r * 0.17f; val q = r * 0.88f; val box = Offset(center.x - q, center.y - q); val sz = Size(q * 2f, q * 2f); drawCircle(Color(0xFF4A5562), q, style = Stroke(w + r * 0.05f)); if (left > 0.01f) drawArc(if (hud.sup > 0f) Color(0xFF9A3BFF) else if (dry || left < 0.25f) Color(0xFFD8402A) else Color(0xFFFFA332), -90f, 360f * left, false, box, sz, style = Stroke(w, cap = StrokeCap.Round)) }
+            if (dry) flame(Offset(center.x, center.y + r * 0.40f), r * 0.80f, 0f, GREY) else flame(Offset(center.x, center.y + r * 0.50f), r * (if (hud.gauge || hud.sup > 0f) 1.02f else 1.16f) * (1f + 0.12f * sup), t.floatValue, if (hud.sup > 0f) VIOLET else FLAME)
         }
     }
 }
-private fun DrawScope.flame(b: Offset, h: Float, t: Float) { fun tongue(k: Float, c: Color, s: Float) { val w = h * 0.36f * k; val hh = h * k; val sway = sin(t * 5f + s) * h * 0.035f; val p = Path().apply { moveTo(b.x, b.y); cubicTo(b.x - w * 1.35f, b.y - hh * 0.05f, b.x - w * 1.10f, b.y - hh * 0.52f, b.x - w * 0.30f + sway, b.y - hh * 0.70f); quadraticBezierTo(b.x - w * 0.10f, b.y - hh * 0.56f, b.x - w * 0.08f, b.y - hh * 0.52f); quadraticBezierTo(b.x + w * 0.10f, b.y - hh * 0.80f, b.x + w * 0.02f + sway * 1.5f, b.y - hh); cubicTo(b.x + w * 0.95f, b.y - hh * 0.72f, b.x + w * 1.45f, b.y - hh * 0.08f, b.x, b.y); close() }; drawPath(p, c) }; tongue(1f, Color(0xFFE2571E), 0f); tongue(0.70f, Color(0xFFF79A2E), 1f); tongue(0.40f, Color(0xFFFFE08A), 2f) }
+private val FLAME = longArrayOf(0xFFE2571E, 0xFFF79A2E, 0xFFFFE08A); private val VIOLET = longArrayOf(0xFF6A14D8, 0xFFB645FF, 0xFFFBE6FF); private val GREY = longArrayOf(0xFF8A929C, 0xFFA9B0B9, 0xFFCBD0D6)
+private fun DrawScope.flame(b: Offset, h: Float, t: Float, c: LongArray = FLAME) { fun tongue(k: Float, c: Color, s: Float) { val w = h * 0.36f * k; val hh = h * k; val sway = sin(t * 5f + s) * h * 0.035f; val p = Path().apply { moveTo(b.x, b.y); cubicTo(b.x - w * 1.35f, b.y - hh * 0.05f, b.x - w * 1.10f, b.y - hh * 0.52f, b.x - w * 0.30f + sway, b.y - hh * 0.70f); quadraticBezierTo(b.x - w * 0.10f, b.y - hh * 0.56f, b.x - w * 0.08f, b.y - hh * 0.52f); quadraticBezierTo(b.x + w * 0.10f, b.y - hh * 0.80f, b.x + w * 0.02f + sway * 1.5f, b.y - hh); cubicTo(b.x + w * 0.95f, b.y - hh * 0.72f, b.x + w * 1.45f, b.y - hh * 0.08f, b.x, b.y); close() }; drawPath(p, c) }; tongue(1f, Color(c[0]), 0f); tongue(0.70f, Color(c[1]), 1f); tongue(0.40f, Color(c[2]), 2f) }
 
 /** Une main montre les deux gestes : rester posé, puis glisser. */
 @Composable

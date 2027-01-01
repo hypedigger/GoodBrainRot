@@ -24,4 +24,10 @@
     <string name="wing_medals">Médailles</string>
     <string name="wing_lamps">Touche la flamme pour rallumer les lanternes de la grande créature.</string>
     <string name="wing_lamps_easy">Vole près des lanternes : ton dragon les rallume.</string>
+    <string name="wing_easy">Facile</string>
+    <string name="wing_easy_note">feu à volonté</string>
+    <string name="wing_normal">Normal</string>
+    <string name="wing_normal_note">feu à recharger</string>
+    <string name="wing_gauge">Ton feu s’épuise. Ramasse des perles pour le recharger.</string>
+    <string name="wing_super">Super flamme !</string>
 </resources>

@@ -139,7 +139,7 @@ private fun Lancer(place: TossPlace, door: Door, onBack: () -> Unit, onOpenRewar
     }
     // on s'en va (ou on recommence) juste après le dernier lancer : les pièces et le record sont gagnés quand même
     fun bank() { if (throws.size >= rules.throws) finish(throws) }
-    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); if (YETI_SOUNDS_NEW) TossSound.start() else if (again) SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
+    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); if (YETI_SOUNDS_NEW) TossSound.start(place) else if (again) SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun menu() {
         bank()
         playing = false; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false)

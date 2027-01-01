@@ -103,7 +103,7 @@ internal class WingSet {
 /** Les petites images toujours tournées vers la caméra : lueurs, fumées, étincelles, flammes, perles de lumière. */
 internal class Sprites(val cap: Int) {
     val a = FloatArray(cap * N); var n = 0; private var kept = false // (une image trop pâle n'est pas gardée : il ne faut pas étirer la précédente)
-    companion object { const val N = 12; const val GLOW = 0f; const val SMOKE = 1f; const val SPARK = 2f; const val LEAF = 3f; const val DOT = 4f; const val FLAME = 5f; const val PEARL = 6f; const val HALO = 8f; const val STAR = 9f; const val BOLT = 10f; const val FAN = 11f }
+    companion object { const val N = 12; const val GLOW = 0f; const val SMOKE = 1f; const val SPARK = 2f; const val LEAF = 3f; const val DOT = 4f; const val FLAME = 5f; const val PEARL = 6f; const val HALO = 8f; const val STAR = 9f; const val BOLT = 10f; const val FAN = 11f; /** Une langue de la super flamme : [r] = jeunesse. */ const val BLAZE = 12f }
     fun clear() { n = 0 }
     /** Couleur déjà développée ; [alpha] 0 : pure lumière, 1 : couvre ce qui est derrière. */
     fun add(x: Float, y: Float, z: Float, size: Float, r: Float, g: Float, b: Float, k: Float, alpha: Float, kind: Float, rot: Float = 0f, extra: Float = 0f) {
