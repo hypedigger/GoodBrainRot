@@ -155,12 +155,12 @@ internal object PlaceArt {
         TossPlace.BEACH -> mapOf(
             TMesh.FIR to { ToyMesh.sculpt(palm(2), 0.05f, 0.25f) }, TMesh.FIR + 1 to { ToyMesh.sculpt(parasol(), 0.035f, 0.25f, ::stripes) }, TMesh.FAR_FIR to { ToyMesh.sculpt(palm(7), 0.07f, 0.25f) }, TMesh.FAR_FIR + 1 to { ToyMesh.sculpt(palm(4), 0.07f, 0.25f) },
             TMesh.PEAK to { ToyMesh.sculpt(island(4), 0.13f, 0.5f) }, TMesh.STUMP to { ToyMesh.sculpt(shell(), 0.02f, 0.08f) }, TMesh.HEAP to { ToyMesh.sculpt(dune(), 0.06f, 0.3f) }, TMesh.MOUND to { ToyMesh.sculpt(castle(), 0.026f, 0.14f) },
-            TMesh.BALL to { ToyMesh.sculpt(beachBall(), 0.045f, 0.1f, ::segments) }, TMesh.SIGN to { ToyMesh.sculpt(TossArt.sign(0xEBC588), 0.035f, 0.14f) },
+            TMesh.BALL to { ToyMesh.sculpt(beachBall(), 0.045f, 0.1f, ::segments) }, TMesh.SIGN to { ToyMesh.sculpt(TossArt.sign(0xEBC588), 0.026f, 0.10f, TossArt::planks) },
             TMesh.GROUND to { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 128, 168, 0xF3D9AA, ::beach, ::sand) })
         TossPlace.MOON -> mapOf(
             TMesh.FIR to { ToyMesh.sculpt(rock(2), 0.05f, 0.2f) }, TMesh.FIR + 1 to { ToyMesh.sculpt(rock(9), 0.05f, 0.2f) }, TMesh.FAR_FIR to { ToyMesh.sculpt(rock(4), 0.08f, 0.2f) }, TMesh.FAR_FIR + 1 to { ToyMesh.sculpt(rock(6), 0.08f, 0.2f) },
             TMesh.PEAK to { ToyMesh.sculpt(hills(4), 0.22f, 0.6f) }, TMesh.STUMP to { ToyMesh.sculpt(lander(), 0.032f, 0.14f) }, TMesh.HEAP to { ToyMesh.sculpt(rock(12), 0.05f, 0.2f) }, TMesh.MOUND to { ToyMesh.sculpt(rock(15), 0.045f, 0.2f) },
-            TMesh.DRUM to { ToyMesh.sculpt(crater(), 0.04f, 0.3f) }, TMesh.SIGN to { ToyMesh.sculpt(TossArt.sign(0x87868F), 0.035f, 0.14f) }, TMesh.EXTRA to { ToyMesh.sculpt(earth(), 0.030f, 0.1f, ::lands) },
+            TMesh.DRUM to { ToyMesh.sculpt(crater(), 0.04f, 0.3f) }, TMesh.SIGN to { ToyMesh.sculpt(TossArt.sign(0x87868F), 0.026f, 0.10f, TossArt::planks) }, TMesh.EXTRA to { ToyMesh.sculpt(earth(), 0.030f, 0.1f, ::lands) },
             TMesh.GROUND to { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 192, 196, 0x8D8C97, ::moon) })
     }
     fun plain(): ToyMesh = ToyMesh.sculpt(ToyParts.star(0xFFFFFF, 0.3f), 0.2f, 0.2f)

@@ -4,4 +4,6 @@
     <string name="toss_floe">Ice floe</string>
     <string name="toss_beach">Beach</string>
     <string name="toss_moon">Moon</string>
+    <string name="toss_next">Next place</string>
+    <string name="toss_previous">Previous place</string>
 </resources>

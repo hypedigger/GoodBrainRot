@@ -4,4 +4,6 @@
     <string name="toss_floe">Льдина</string>
     <string name="toss_beach">Пляж</string>
     <string name="toss_moon">Луна</string>
+    <string name="toss_next">Следующее место</string>
+    <string name="toss_previous">Предыдущее место</string>
 </resources>

@@ -36,6 +36,9 @@ internal class TossScene(first: TossWorld) : ToyScene {
     fun load(w: TossWorld, now: Boolean) { taps.set(0); desk.load(w, now) }
     fun play() = desk.play()
     fun tap() { taps.incrementAndGet() }
+    /** À l'écran de départ : un grand coup de gourdin dans le titre. */
+    fun smash() { swing = 0f }
+    @Volatile private var swing = -1f; private var broke = false
 
     private var w = first
     private lateinit var m: List<ToyMesh>
@@ -58,6 +61,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
         desk.take()?.let { w = it; fresh = true; joy = 0f }
         if (desk.go && w.phase == TossPhase.READY) { w.start(); taps.set(0) }
         while (taps.get() > 0) { taps.decrementAndGet(); w.tap() }
+        if (w.phase != TossPhase.READY) swing = -1f
+        if (swing >= 0f) { swing += dt; if (!broke && swing > STRIKE) { broke = true; shatter(g) } } else broke = false
         w.step(dt)
         phase = w.phase; puffs = w.puffs; closing = if (w.phase == TossPhase.WIND && w.whiff < 0f) w.closing else 1f
         distance = if (w.phase == TossPhase.FLY || w.phase == TossPhase.STOP) w.distance() else 0
@@ -73,7 +78,9 @@ internal class TossScene(first: TossWorld) : ToyScene {
         fun fit(wide: Float, tall: Float) = max(wide / (2f * t * aspect), tall / (2f * t))
         val tx: Float; val ty: Float; val td: Float
         when {
-            ready -> { tx = -0.62f; ty = if (aspect < 1f) 1.35f else 1.45f; td = fit(3.8f, 4.4f) }
+            // le titre a le ciel pour lui : au-dessus du yéti debout, à sa droite couché
+            ready && aspect < 1f -> { td = fit(3.9f, 8.45f); tx = -0.50f; ty = 1.50f + 0.062f * td * t * 2f }
+            ready -> { td = fit(3.8f, 4.3f); tx = YETI_X + 0.215f * td * 2f * t * aspect; ty = 1.62f }
             !fly -> { tx = -0.15f; ty = 1.95f; td = fit(4.3f, 5.2f) }
             w.phase == TossPhase.FLY -> { val up = w.y - gy; tx = w.x + if (aspect < 1f) 0.9f else 2.2f; ty = gy + max(1.5f, up * 0.62f + 0.6f); td = fit(6.4f + up * 0.35f, 5.6f + up * 1.15f) }
             else -> { tx = w.x + 0.1f; ty = gy + 2.3f; td = fit(5.2f, 6.2f) }
@@ -142,6 +149,11 @@ internal class TossScene(first: TossWorld) : ToyScene {
         }
     }
 
+    /** Le titre vole en éclats : givre et neige partent vers le haut. */
+    private fun shatter(g: ToyGfx) { val fx = g.fx; val x = cx; val y = cy + 0.9f
+        repeat(46) { fx.emit(3, x + fx.rnd(-1.4f, 1.2f), y + fx.rnd(-0.5f, 0.9f), fx.rnd(0.4f, 1.4f), fx.rnd(-1.5f, 5f), fx.rnd(-0.5f, 5f), fx.rnd(0f, 2f), fx.rnd(0.5f, 1.1f), fx.rnd(0.10f, 0.34f), 0.94f, 0.98f, 1f, 0f, 6f, 0.5f) }
+        fx.burst(26, x, y, 1.2f, 7f, 0.20f, 0.75f, 0.94f, 1f) }
+
     private fun trail(dt: Float, g: ToyGfx) {
         if (w.phase != TossPhase.FLY) return
         crumb += dt * (6f + 1.6f * abs(w.vx)); val fx = g.fx
@@ -158,10 +170,10 @@ internal class TossScene(first: TossWorld) : ToyScene {
 
     // ------------------------------------------------------------------ le yéti
     private fun pose(dt: Float, g: ToyGfx) {
-        val r = rig; r.reset(); val t = time; val ready = w.phase == TossPhase.READY
+        val r = rig; r.reset(); val t = time; val hit = swing; val ready = w.phase == TossPhase.READY && hit < 0f
         // 0 armé, 1 frappe, 1,7 fin de geste
-        val s = when { w.phase == TossPhase.SWING -> { val k = w.t / TossWorld.SWING; k * k }; w.phase == TossPhase.FLY -> 1f + 0.7f * (w.t / 0.24f).coerceAtMost(1f); w.whiff >= 0f -> 1.7f * (w.whiff / 0.3f).coerceAtMost(1f); else -> 0f }
-        val gather = if (w.phase == TossPhase.WIND) 1f - w.closing else 0f
+        val s = when { hit >= 0f -> if (hit < STRIKE - 0.09f) 0f else if (hit < STRIKE) { val k = (hit - STRIKE + 0.09f) / 0.09f; k * k } else 1f + 0.7f * ((hit - STRIKE) / 0.24f).coerceAtMost(1f); w.phase == TossPhase.SWING -> { val k = w.t / TossWorld.SWING; k * k }; w.phase == TossPhase.FLY -> 1f + 0.7f * (w.t / 0.24f).coerceAtMost(1f); w.whiff >= 0f -> 1.7f * (w.whiff / 0.3f).coerceAtMost(1f); else -> 0f }
+        val gather = if (hit >= 0f) (hit / 0.18f).coerceAtMost(1f) else if (w.phase == TossPhase.WIND) 1f - w.closing else 0f
         val chest = if (ready) -0.10f + 0.08f * sin(t * 0.8f) else if (s <= 0f) mix(-0.75f, -1.25f, gather) else if (s < 1f) mix(-1.25f, 0.95f, s) else mix(0.95f, 1.85f, (s - 1f) / 0.7f)
         val lift = if (ready) -0.32f + 0.03f * sin(t * 1.4f) else if (s <= 0f) mix(-0.15f, -0.35f, gather) else if (s < 1f) mix(-0.35f, -0.01f, s) else mix(-0.01f, -0.75f, (s - 1f) / 0.7f)
         val wrist = if (ready) -0.10f else if (s <= 0f) mix(-0.55f, -0.25f, gather) else if (s < 1f) mix(-0.25f, 1.50f, s) else mix(1.50f, 0.35f, (s - 1f) / 0.7f)
@@ -228,10 +240,10 @@ internal class TossScene(first: TossWorld) : ToyScene {
         val first = max(1, floor((cx - max(13f, span) - TossWorld.START_X) / w.rules.metre / w.rules.posts).toInt()); val last = ((cx + max(13f, span) - TossWorld.START_X) / w.rules.metre / w.rules.posts).toInt()
         for (i in first..last) {
             val n = i * w.rules.posts; val x = TossWorld.START_X + n * w.rules.metre; if (shadow && !near(x, 9f)) continue; val y = TossArt.height(x, POST_Z); val pass = w.phase == TossPhase.FLY && w.x > x && w.x < x + 4f
-            at(x, y, POST_Z); Matrix.rotateM(a, 0, if (pass) 9f * sin((w.x - x) * 5f) else 0f, 0f, 0f, 1f); g.draw(m[TMesh.SIGN], a)
-            if (!shadow) digits(g, n, a, 0f, 1.55f, 0.15f, 0.36f, 0x3B4A78)
+            at(x, y, POST_Z); Matrix.rotateM(a, 0, if (pass) 9f * sin((w.x - x) * 5f) else 0f, 0f, 0f, 1f); if (play < 0.03f) continue; sc(a, min(1f, play * 1.1f)); g.draw(m[TMesh.SIGN], a)
+            if (!shadow) digits(g, n, a, 0f, 1.555f, 0.085f, 0.62f, true)
         }
-        for ((i, x) in w.marks.withIndex()) if (near(x, 13f) && (i < w.marks.size - 1 || w.phase != TossPhase.FLY)) { at(x + 0.1f, TossArt.height(x, 1.3f), 1.3f); Matrix.rotateM(a, 0, 9f * sin(time * 2.4f + i), 0f, 1f, 0f); g.tint(FLAGS[i % 3]); g.draw(m[TMesh.PENNANT], a) }
+        for ((i, x) in w.marks.withIndex()) if (near(x, 13f) && (i < w.marks.size - 1 || w.phase != TossPhase.FLY)) { at(x + 0.1f, TossArt.height(x, 1.3f), 1.3f); Matrix.rotateM(a, 0, 9f * sin(time * 2.4f + i), 0f, 1f, 0f); g.draw(m[TMesh.PENNANT], a); Matrix.scaleM(a, 0, 1f + 0.03f * sin(time * 5f + i), 1f, 1f + 0.35f * sin(time * 6.3f + i)); g.tint(FLAGS[i % 3]); g.draw(m[TMesh.CLOTH], a) }
         if (record > 0) { val x = TossWorld.START_X + record * w.rules.metre; if (near(x, 13f)) { at(x, TossWorld.ground(x) + 3.6f + 0.12f * sin(time * 2f), -1.2f); Matrix.rotateM(a, 0, time * 60f % 360f, 0f, 1f, 0f); sc(a, 0.55f); g.draw(m[TMesh.STAR], a); if (!shadow) g.sprite(x, TossWorld.ground(x) + 3.6f, -1.4f, 1.5f, 0, 1f, 0.85f, 0.4f, 0.4f) } }
     }
     /** Le château de sable : debout, puis en morceaux, puis un tas. */
@@ -241,10 +253,14 @@ internal class TossScene(first: TossWorld) : ToyScene {
         for (i in 0 until 12) { val p = frac(i * 0.618f); val q = frac(i * 0.37f + 0.2f); val vy = 2.6f + 3.6f * q; val size = 0.10f + 0.13f * p; val land = (vy + kotlin.math.sqrt(vy * vy + 2f * 9f * 0.7f)) / 9f; val t = min(u, land); val x = mid - 0.5f + 1.1f * p + (0.8f + 3.4f * q) * t; val z = -0.5f + 1.3f * frac(i * 0.71f) * (1f + t)
             at(x, max(TossWorld.ground(x) + size * 0.6f, gy + 0.7f + vy * t - 4.5f * t * t), z); Matrix.rotateM(a, 0, 400f * t * (p - 0.5f) + i * 40f, 0.4f, 1f, 0.6f); Matrix.scaleM(a, 0, size, size * 0.85f, size * 0.95f); g.tint(0xEBC588); g.draw(m[TMesh.GLOBE], a) }
     }
-    /** Nombre en chiffres gonflés, centré en (x, y, z) du repère [base]. */
-    private fun digits(g: ToyGfx, number: Int, base: FloatArray, x: Float, y: Float, z: Float, size: Float, rgb: Int, glow: Float = 0f) {
+    /** Nombre en chiffres de glace sous la neige, centré en (x, y, z) du repère [base], haut de [size] ; [burnt] : plats et sombres, brûlés dans le bois. */
+    private fun digits(g: ToyGfx, number: Int, base: FloatArray, x: Float, y: Float, z: Float, size: Float, burnt: Boolean = false) {
         var n = number; var len = 1; var q = n; while (q >= 10) { q /= 10; len++ }
-        for (i in len - 1 downTo 0) { val d = n % 10; n /= 10; Matrix.translateM(c, 0, base, 0, x + (i - (len - 1) / 2f) * 1.02f * size, y, z); sc(c, size); g.tint(rgb); if (glow > 0f) g.glow(glow, 0.3f); g.draw(m[TMesh.DIGIT + d], c) }
+        val seen = IntArray(len); for (i in len - 1 downTo 0) { seen[i] = n % 10; n /= 10 }
+        val gap = 0.065f; var all = -gap; for (d in seen) all += IceDigits.WIDE[d] + gap
+        val cam = g.cam; val k = min(size, (if (burnt) 1.36f else 0.80f * 2f * cam.tanV * cam.aspect * (cam.eye[2] - z)) / all); var at = -all / 2f
+        for ((i, d) in seen.withIndex()) { val wide = IceDigits.WIDE[d]; Matrix.translateM(c, 0, base, 0, x + (at + wide / 2f) * k, y + (if (burnt) 0f else 0.03f * k * sin(i * 2.1f + 1f)), z); at += wide + gap
+            Matrix.scaleM(c, 0, k, k, if (burnt) 0.10f else k); if (burnt) g.tint(0x5A3018, 0.55f); g.draw(m[TMesh.DIGIT + d], c); if (!burnt) g.draw(m[TMesh.DIGIT_SNOW + d], c) }
     }
 
     override fun casters(g: ToyGfx) { shade = true; yeti(g, true); ball(g); track(g, true); trees(g, true); shade = false }
@@ -255,15 +271,26 @@ internal class TossScene(first: TossWorld) : ToyScene {
         for (i in n0..n1) {
             val h = frac(i * 0.618034f); val q = frac(i * 0.3819f + 0.2f); val z = -5.2f - 15f * h; val x = i * 3.1f + 2.2f * q; if (if (shadow) z < -7f || !near(x, 9f) else !g.seesX(x, z, 2.2f)) continue
             if (i % 7 == 3) { at(x, TossArt.height(x, -3.6f), -3.6f); Matrix.rotateM(a, 0, i * 77f, 0f, 1f, 0f); g.draw(m[if (i % 2 == 0) TMesh.STUMP else TMesh.MOUND], a); continue }
-            at(x, TossArt.height(x, z) - 0.1f, z); Matrix.rotateM(a, 0, i * 71f, 0f, 1f, 0f); Matrix.rotateM(a, 0, 0.8f * sin(time * 0.9f + i), 0f, 0f, 1f); sc(a, 0.8f + 0.55f * q); g.draw(m[(if (z < -10f || shadow) TMesh.FAR_FIR else TMesh.FIR) + (i and 1)], a)
-            if (!shadow && z < -7f) g.decal(x + 0.7f, TossArt.height(x, z) + 0.12f, z - 0.2f, 2.0f, 1.2f, 5, 0.25f, 0.42f, 0.72f, 0.28f)
+            at(x, TossArt.height(x, z) - 0.1f, z); Matrix.rotateM(a, 0, i * 71f, 0f, 1f, 0f); Matrix.rotateM(a, 0, 0.8f * sin(time * 0.9f + i), 0f, 0f, 1f); val low = under(g, x, z, 5.1f * (0.8f + 0.55f * q)); if (low < 0.2f) continue; sc(a, (0.8f + 0.55f * q) * low); g.draw(m[(if (z < -10f || shadow) TMesh.FAR_FIR else TMesh.FIR) + (i and 1)], a)
+            if (!shadow && z < -7f) lay(g, x + 0.7f * low, z - 0.2f, 2.0f * low, 1.2f * low, 0.10f, 0.25f, 0.42f, 0.72f, 0.28f)
         }
     }
 
     /** Hauteur du sol d'un lieu, loin de la piste. */
     private fun land(x: Float, z: Float) = when (place) { TossPlace.BEACH -> PlaceArt.beach(x, z); TossPlace.MOON -> PlaceArt.moon(x, z); else -> TossArt.height(x, z) }
-    private fun put(g: ToyGfx, mesh: Int, x: Float, z: Float, turn: Float, size: Float, down: Float, lean: Float = 0f) { at(x, land(x, z) - down, z); Matrix.rotateM(a, 0, turn, 0f, 1f, 0f); if (lean != 0f) Matrix.rotateM(a, 0, lean, 0f, 0f, 1f); sc(a, size); g.draw(m[mesh], a) }
-    private fun dim(g: ToyGfx, x: Float, z: Float, w: Float) { if (place == TossPlace.BEACH) g.decal(x + 0.5f * w, land(x, z) + 0.06f, z - 0.1f, w, w * 0.55f, 5, 0.52f, 0.36f, 0.20f, 0.30f) else if (place == TossPlace.FLOE) g.decal(x + 0.6f * w, land(x, z) + 0.06f, z - 0.1f, w * 1.3f, w * 0.55f, 5, 0.46f, 0.42f, 0.70f, 0.30f) else g.decal(x + 0.5f * w, land(x, z) + 0.05f, z - 0.1f, w * 1.1f, w * 0.5f, 5, 0.06f, 0.06f, 0.12f, 0.45f) }
+    private fun put(g: ToyGfx, mesh: Int, x: Float, z: Float, turn: Float, size: Float, down: Float, lean: Float = 0f) { val low = if (place == TossPlace.MOON || mesh == TMesh.STUMP || mesh == TMesh.MOUND) 1f else under(g, x, z, 5f * size); if (low < 0.25f) return; at(x, land(x, z) - down, z); Matrix.rotateM(a, 0, turn, 0f, 1f, 0f); if (lean != 0f) Matrix.rotateM(a, 0, lean, 0f, 0f, 1f); sc(a, size * low); g.draw(m[mesh], a) }
+    /** Sur l'écran de départ, le décor haut de [size] reste sous le titre ; il reprend sa taille quand la partie commence. */
+    private fun under(g: ToyGfx, x: Float, z: Float, size: Float): Float {
+        if (play > 0.995f) return 1f; val c = g.cam; val t = tan(FOV * PI.toFloat() / 360f); val d = c.eye[2] - z; val sx = (x - c.eye[0] - (c.at[0] - c.eye[0]) * d / c.eye[2]) / (d * t * c.aspect.coerceAtLeast(0.1f))
+        val y = c.eye[1] + d * ((c.at[1] - c.eye[1]) / c.eye[2] + (if (tall) 0.20f else if (sx < -0.25f) 0.58f else -0.04f) * t); return mix(((y - land(x, z)) / size).coerceIn(0f, 1f), 1f, play)
+    }
+    private fun dim(g: ToyGfx, x: Float, z: Float, w: Float) {
+        if (play < 0.995f && place != TossPlace.MOON && under(g, x, z, 5f) < 0.45f) return
+        when (place) { TossPlace.BEACH -> lay(g, x + 0.5f * w, z - 0.1f, w, w * 0.55f, 0.06f, 0.52f, 0.36f, 0.20f, 0.30f); TossPlace.FLOE -> lay(g, x + 0.6f * w, z - 0.1f, w * 1.3f, w * 0.55f, 0.06f, 0.46f, 0.42f, 0.70f, 0.30f); else -> lay(g, x + 0.5f * w, z - 0.1f, w * 1.1f, w * 0.5f, 0.05f, 0.06f, 0.06f, 0.12f, 0.45f) }
+    }
+    /** Une ombre couchée sur la pente : posée à plat, elle se verrait par la tranche, comme un trait. */
+    private fun lay(g: ToyGfx, x: Float, z: Float, sx: Float, sz: Float, up: Float, r: Float, v: Float, b: Float, a: Float) { val e = 0.6f
+        g.decal(x, land(x, z) + up, z, sx, sz, 5, r, v, b, a, 0f, (land(x + e, z) - land(x - e, z)) / (2f * e), (land(x, z + e) - land(x, z - e)) / (2f * e)) }
     /** Ce qui borde la piste ailleurs que dans la neige. */
     private fun around(g: ToyGfx, shadow: Boolean) {
         val step = 4.6f
@@ -285,7 +312,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
                 else -> {
                     if (abs(x) < 5.5f) continue // rien derrière sa tête : un rocher lui ferait des oreilles
                     if (i.mod(9) == 4) { val z = -6.2f; if (hid(z, 2f)) continue; if (!shadow) dim(g, x, z, 2.0f); put(g, TMesh.STUMP, x, z, 20f + 30f * h, 1.25f, 0f) }
-                    else { val z = -4.4f - 15f * h; if (hid(z, 1.6f)) continue; if (!shadow) dim(g, x, z, 1.1f); put(g, (if (z < -9f) TMesh.FAR_FIR else TMesh.FIR) + (i and 1), x, z, i * 71f, 0.45f + 0.8f * q * q, 0.1f) }
+                    else { val z = -4.4f - 15f * h; if (hid(z, 1.6f) || abs(land(x, z - 0.7f) - land(x, z + 0.7f)) > 0.45f) continue /* pas sur une pente raide : il aurait l'air de flotter */; if (!shadow) dim(g, x, z, 1.1f); put(g, (if (z < -9f) TMesh.FAR_FIR else TMesh.FIR) + (i and 1), x, z, i * 71f, 0.45f + 0.8f * q * q, 0.1f) }
                 }
             }
         }
@@ -321,7 +348,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
         // le nombre surgit au-dessus de la boule
         if (w.phase == TossPhase.STOP || w.phase == TossPhase.DONE) {
             val p = if (w.phase == TossPhase.DONE) 1f else { val e = (w.t / 0.7f).coerceAtMost(1f); 1f + 2.2f * (e - 1f) * (e - 1f) * (e - 1f) + 1.2f * (e - 1f) * (e - 1f) }
-            at(w.x, w.y + w.radius + 1.95f + 0.07f * sin(time * 2.4f), 0.5f); Matrix.rotateM(a, 0, -9f + 6f * sin(time * 1.6f), 0f, 1f, 0f); sc(a, max(0.01f, p)); digits(g, w.throws.lastOrNull() ?: 0, a, 0f, 0f, 0f, 1.05f, FLAGS[(w.throws.size - 1).coerceAtLeast(0) % 3])
+            at(w.x, w.y + w.radius + 2.35f + 0.07f * sin(time * 2.4f), 0.5f); Matrix.rotateM(a, 0, -9f + 6f * sin(time * 1.6f), 0f, 1f, 0f); sc(a, max(0.01f, p)); digits(g, w.throws.lastOrNull() ?: 0, a, 0f, 0f, 0f, 1.75f)
         }
         // flocons
         val cam = g.cam; if (place == TossPlace.BEACH || place == TossPlace.MOON) return
@@ -345,5 +372,5 @@ internal class TossScene(first: TossWorld) : ToyScene {
         for (i in 0 until 7) { val x = cx + (frac(i * 0.618f - cx * 0.004f + time * 0.0016f) - 0.5f) * 90f; val y = 13f + 9f * frac(i * 0.37f); for (k in -1..1) g.sprite(x + k * 2.6f, y - abs(k) * 0.5f, -52f, 3.2f - abs(k) * 0.8f, 3, if (dawn) 1.9f else 1f, if (dawn) 1.5f else 1f, if (dawn) 1.42f else 1f, if (dawn) 0.55f else 0.75f, 0f) }
     }
 
-    private companion object { const val FOV = 34f; const val YETI_X = -0.95f; const val POST_Z = -2.1f; /** Au menu, le tremplin attend plus près du yéti, dans l'image. */ const val ASIDE = 0.80f; val FLAGS = intArrayOf(0xFF5C86, 0x2F8DF5, 0xFF9A2E) }
+    private companion object { const val FOV = 34f; /** L'instant où le gourdin touche le titre. */ const val STRIKE = 0.30f; const val YETI_X = -0.95f; const val POST_Z = -2.1f; /** Au menu, le tremplin attend plus près du yéti, dans l'image. */ const val ASIDE = 0.80f; val FLAGS = intArrayOf(0xFF5C86, 0x2F8DF5, 0xFF9A2E) }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Écrans de lancement des jeux -->
+    <string name="title_touch">Нажмите, чтобы начать</string>
+</resources>

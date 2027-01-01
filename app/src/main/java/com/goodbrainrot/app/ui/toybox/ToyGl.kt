@@ -176,8 +176,8 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
     }
     /** Moins d'une seconde trop lente suffit pour alléger ; il faut plusieurs secondes très à l'aise pour affiner, et une seule fois. */
     private fun adapt(ms: Float) {
-        if (ms > 12.5f) { slow += if (ms > 24f) 2 else 1; quick = 0 } else if (ms < 5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
-        val to = if (slow >= 3 && level < ToyLevel.LAST) level + 1 else if (quick >= 12 && level > 0 && ups < 1) { ups++; level - 1 } else return
+        if (ms > 14f) { slow += if (ms > 24f) 2 else 1; quick = 0 } else if (ms < 6.5f) { quick++; slow = 0 } else { slow = max(0, slow - 1); quick = 0 }
+        val to = if (slow >= 3 && level < ToyLevel.worst) level + 1 else if (quick >= 12 && level > 0 && ups < 1) { ups++; level - 1 } else return
         if (Quality.level(to, ToyLevel.LAST) != to) return
         Log.i(TAG, "level $level -> $to ($ms ms)"); slow = 0; quick = 0; level = to; sharpen = true; gfx.sized = false
     }
@@ -186,16 +186,19 @@ internal class ToyRenderer(private val scene: ToyScene, private val cache: ToyCa
     companion object { const val TAG = "Toy" }
 }
 
-/** Les niveaux de finesse, du plus beau au plus léger ; le dernier qui convenait à cet appareil est gardé d'une visite à l'autre. */
+/** Les niveaux de finesse, du plus beau au plus léger ; celui qui convenait à cet appareil est gardé d'une visite à l'autre, et l'on retente un cran de mieux à chaque visite. */
 internal object ToyLevel {
-    val SCALE = floatArrayOf(1f, 0.82f, 0.70f, 0.60f, 0.50f)
-    val SAMPLES = intArrayOf(4, 4, 2, 2, 0)
+    val SCALE = floatArrayOf(1f, 0.86f, 0.76f, 0.68f, 0.60f, 0.50f)
+    /** Le lissage des bords coûte peu sur un téléphone : seul le dernier recours s'en passe. */
+    val SAMPLES = intArrayOf(4, 4, 4, 4, 4, 0)
     /** Part des coques de fourrure dessinées. */
-    val FUR = floatArrayOf(1f, 0.85f, 0.70f, 0.55f, 0.45f)
-    const val LAST = 4
+    val FUR = floatArrayOf(1f, 0.88f, 0.76f, 0.64f, 0.55f, 0.45f)
+    const val LAST = 5
     private fun modest(c: Context): Boolean { val a = c.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return false; val i = android.app.ActivityManager.MemoryInfo(); a.getMemoryInfo(i); return a.isLowRamDevice || i.totalMem < 4_300_000_000L }
     private fun prefs(c: Context) = c.getSharedPreferences("toybox", Context.MODE_PRIVATE)
-    fun recall(c: Context): Int = prefs(c).getInt("level", -1).let { Quality.level(if (it in 0..LAST) it else if (modest(c)) 2 else 0, LAST) }
+    /** Le plus bas permis ici : un appareil correct garde toujours des bords lisses. */
+    @Volatile var worst = LAST; private set
+    fun recall(c: Context): Int { worst = if (modest(c)) LAST else LAST - 1; return prefs(c).getInt("level", -1).let { Quality.level(if (it in 0..LAST) (it - 1).coerceIn(0, worst) else if (modest(c)) 2 else 0, LAST) } }
     fun keep(c: Context, level: Int) { if (Quality.auto) prefs(c).edit().putInt("level", level).apply() }
 }
 
@@ -464,9 +467,9 @@ internal class ToyGfx {
         val c = cos(rot) * s; val n = sin(rot) * s; val u = cam.u; val q = cam.r
         sprites.quad(x, y, z, (q[0] * c + u[0] * n) * sx, (q[1] * c + u[1] * n) * sx, (q[2] * c + u[2] * n) * sx, -q[0] * n + u[0] * c, -q[1] * n + u[1] * c, -q[2] * n + u[2] * c, kind, r * a, g * a, b * a, a * (1f - add))
     }
-    /** Lutin posé à plat. */
-    fun decal(x: Float, y: Float, z: Float, sx: Float, sz: Float, kind: Int, r: Float, g: Float, b: Float, a: Float, add: Float = 0f) =
-        sprites.quad(x, y, z, sx, 0f, 0f, 0f, 0f, -sz, kind, r * a, g * a, b * a, a * (1f - add))
+    /** Lutin posé à plat, ou couché sur une pente : [dx] et [dz], ce que le sol monte par mètre vers la droite et vers l'oeil. */
+    fun decal(x: Float, y: Float, z: Float, sx: Float, sz: Float, kind: Int, r: Float, g: Float, b: Float, a: Float, add: Float = 0f, dx: Float = 0f, dz: Float = 0f) =
+        sprites.quad(x, y, z, sx, sx * dx, 0f, 0f, -sz * dz, -sz, kind, r * a, g * a, b * a, a * (1f - add))
     fun flush() {
         if (sprites.n == 0) return
         val p = progs[P_SPRITE]!!; p.use(); bound = null; GLES30.glUniformMatrix4fv(p.u("uVP"), 1, false, vp, 0)

@@ -1,5 +1,19 @@
 package com.goodbrainrot.app.ui.toss
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
+import com.goodbrainrot.app.ui.title.GameLogo
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.TitleRecord
+import com.goodbrainrot.app.ui.title.TitleShade
+import com.goodbrainrot.app.ui.title.TouchAnywhere
+import com.goodbrainrot.app.ui.title.TouchCall
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.selection.selectable
@@ -66,17 +80,14 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.jump.hand
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.toybox.GlassChip
-import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyCache
 import com.goodbrainrot.app.ui.toybox.ToyEnd
 import com.goodbrainrot.app.ui.toybox.ToyRenderer
 import com.goodbrainrot.app.ui.toybox.ToyStage
-import com.goodbrainrot.app.ui.toybox.ToyTitle
 
 private val SKIES = mapOf(
     TossPlace.SNOW to listOf(Color(0xFF3B8DEB), Color(0xFFA9DCFF), Color(0xFFF2F9FF)), TossPlace.FLOE to listOf(Color(0xFF8FA0D8), Color(0xFFF7C6BC), Color(0xFFFFEFE8)),
     TossPlace.BEACH to listOf(Color(0xFF2F93D6), Color(0xFFA6E0EE), Color(0xFFF6E2BC)), TossPlace.MOON to listOf(Color(0xFF05060F), Color(0xFF12162E), Color(0xFF34384C)))
-private val PICS = mapOf(TossPlace.SNOW to R.drawable.toss_place_snow, TossPlace.FLOE to R.drawable.toss_place_floe, TossPlace.BEACH to R.drawable.toss_place_beach, TossPlace.MOON to R.drawable.toss_place_moon)
 /** Couleur de chaque lancer, la même que son fanion sur la piste. */
 private val THROW = listOf(Color(0xFFFF5C86), Color(0xFF2F8DF5), Color(0xFFFF9A2E))
 
@@ -88,12 +99,21 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_yeti)
         onDispose { GameMusic.stop(); if (YETI_SOUNDS_NEW) TossSound.hush() }
     }
-    // un lieu, une scène : en changer la reconstruit
-    androidx.compose.runtime.key(place) { Lancer(place, { if (it != place) { place = it; com.goodbrainrot.app.data.ChildData.put("toss_place" to it.key); SoundEngine.playVvUiToggle() } }, onBack, onOpenReward) }
+    val door = remember { Door() }
+    // un lieu, une scène : en changer la reconstruit ; le titre et le choix du lieu, eux, ne bougent pas
+    androidx.compose.runtime.key(place) { Lancer(place, door, onBack, onOpenReward) }
+    AnimatedVisibility(door.open && door.seen, enter = fadeIn(), exit = fadeOut(androidx.compose.animation.core.tween(160))) {
+        Menu(place, door) { to -> if (!door.leaving) { place = to; door.ready = false; com.goodbrainrot.app.data.ChildData.put("toss_place" to to.key); SoundEngine.playVvUiToggle() } }
+        BackButton(onBack = onBack, modifier = Modifier.padding(start = 4.dp))
+    }
 }
 
+/** Ce que l'écran de départ et le jeu se disent : l'écran est-il ouvert, le lieu est-il prêt, et le coup d'envoi. */
+@androidx.compose.runtime.Stable
+private class Door { var open by mutableStateOf(true); var ready by mutableStateOf(false); var seen by mutableStateOf(false); var leaving by mutableStateOf(false); var start: () -> Unit = {} }
+
 @Composable
-private fun Lancer(place: TossPlace, onPlace: (TossPlace) -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+private fun Lancer(place: TossPlace, door: Door, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val rules = remember { AgeRules.of(Profiles.current().age).toss }
     // les petits comptent des panneaux, les grands des mètres : deux tableaux qui ne se mélangent pas
@@ -119,12 +139,15 @@ private fun Lancer(place: TossPlace, onPlace: (TossPlace) -> Unit, onBack: () ->
     }
     // on s'en va (ou on recommence) juste après le dernier lancer : les pièces et le record sont gagnés quand même
     fun bank() { if (throws.size >= rules.throws) finish(throws) }
-    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); if (YETI_SOUNDS_NEW) TossSound.start() else SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
+    fun begin(again: Boolean) { bank(); throws = emptyList(); result = null; playing = true; scene.record = HighScores.best(board); if (YETI_SOUNDS_NEW) TossSound.start() else if (again) SoundEngine.playChime(); if (again) scene.load(fresh(), now = true) else scene.play() }
     fun menu() {
         bank()
         playing = false; result = null; throws = emptyList(); scene.record = HighScores.best(board); scene.load(fresh(), now = false)
     }
     BackHandler(enabled = !playing && result != null) { menu() }
+    val go = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.SideEffect { door.open = !playing && result == null; door.start = { if (!door.leaving && door.ready) { door.leaving = true; scene.smash(); Sfx.play("gt_axe_swing", 0.7f, 1f)
+        go.launch { com.goodbrainrot.app.ui.title.hold(0.30f); Sfx.play("vv_thud", 1f, 0.95f); Sfx.play("gz_splat", 0.6f, 1.25f); Haptics.success(context); com.goodbrainrot.app.ui.title.hold(0.44f); begin(false); door.leaving = false } } } }
     val pause = rememberGamePause(playing)
     LaunchedEffect(pause.open) { touching = false }
 
@@ -159,14 +182,12 @@ private fun Lancer(place: TossPlace, onPlace: (TossPlace) -> Unit, onBack: () ->
     }
 
     val ready = ToyStage(renderer, SKIES.getValue(place), onFail = onBack) { _, _, on -> val down = on && !touching; touching = on; if (down && playing) scene.tap() }
+    LaunchedEffect(ready) { if (ready) { door.ready = true; door.seen = true } }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val h = 46.dp * unit
-        if (result == null && !playing) {
-            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, board, place, onPlace) { begin(false) } }
-            BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
-        } else if (result == null) {
-            BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
+        if (result == null && playing) {
+            BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
             // les trois lancers, chacun à sa couleur
             Row(Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (i in 0 until rules.throws) {
@@ -185,35 +206,55 @@ private fun Lancer(place: TossPlace, onPlace: (TossPlace) -> Unit, onBack: () ->
 
 /** Nombre qui défile : une taille fixe (QuizText se remesure, donc s'éteint, à chaque changement). */
 @Composable
-private fun Count(n: Int, sp: Float) = Text("$n", fontSize = sp.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
+private fun Count(n: Int, sp: Float) = Text("$n", fontSize = sp.sp, fontFamily = Titles.YETI.font, color = Titles.YETI.ink, maxLines = 1, softWrap = false)
 
+/** L'écran de départ : le titre de glace dans le ciel, le yéti en entier, et dessous le lieu, qu'on change d'une flèche ou en glissant. Toucher ailleurs lance la partie. */
 @Composable
-private fun Menu(land: Boolean, unit: Float, board: String, place: TossPlace, onPlace: (TossPlace) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
-    val best = remember { HighScores.best(board) }
-    val title: @Composable (Modifier) -> Unit = { ToyTitle(stringResource(R.string.activity_toss), Color(0xFF1F4F9C), 40f * unit, it) }
-    val controls: @Composable () -> Unit = {
-        if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(28.dp * unit)) { quizStar(center, size.minDimension * 0.46f, true) }; QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
-        PlayButton(96.dp * unit, onClick = onPlay)
-    }
-    if (land) {
-        // à gauche, le titre puis les lieux en carré : rien ne passe devant le yéti
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 14.dp).fillMaxWidth(0.26f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * unit)) {
-            title(Modifier.fillMaxWidth())
-            for (two in TossPlace.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(7.dp * unit)) { for (p in two) PlaceCard(p, p == place, unit * 0.92f) { onPlace(p) } }
+private fun Menu(place: TossPlace, door: Door, onPlace: (TossPlace) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val look = Titles.YETI; val land = maxWidth > maxHeight; val low = land && maxHeight < 480.dp; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val call = stringResource(R.string.title_touch); val all = TossPlace.entries; val out = door.leaving
+    fun turn(d: Int) = onPlace(all[(place.ordinal + d + all.size) % all.size])
+    val small = remember { AgeRules.of(Profiles.current().age).toss.posts == 1 }; val best = remember(place, door.open) { HighScores.best(place.board(small)) }
+    var pull by remember { mutableStateOf(0f) }; val far = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }; val turnNow by androidx.compose.runtime.rememberUpdatedState(::turn)
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectHorizontalDragGestures(onDragStart = { pull = 0f }, onDragEnd = { if (pull > far) turnNow(-1) else if (pull < -far) turnNow(1) }) { c, d -> c.consume(); pull += d } }) { TouchAnywhere(call, !out) { door.start() } }
+    TitleShade(look, land, out)
+    val side = if (land) minOf(maxWidth * 0.44f, 560.dp) else maxWidth; val logo = if (low) minOf(side, maxHeight * 0.95f) else if (land) side else minOf(maxWidth - 20.dp, 600.dp, maxHeight * 0.46f)
+    val choice: @Composable () -> Unit = {
+        Column(Modifier.graphicsLayer { alpha = if (out) 0f else 1f }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.width(minOf(side - 16.dp, 380.dp * unit)), verticalAlignment = Alignment.CenterVertically) {
+                Turn(false, unit) { turn(-1) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Fit(look, stringResource(place.label), (if (low) 23f else 27f) * unit)
+                    Box(Modifier.height(26.dp * unit), contentAlignment = Alignment.Center) { if (best > 0) TitleRecord(look, stringResource(R.string.best, best) + if (small) "" else " m", unit * 0.92f) { quizStar(center, size.minDimension * 0.48f, true) } }
+                }
+                Turn(true, unit) { turn(1) }
+            }
+            Canvas(Modifier.padding(top = 2.dp * unit).size(74.dp * unit, 10.dp * unit)) { for (i in all.indices) { val on = i == place.ordinal; val at = Offset(size.width * (i + 0.5f) / all.size, size.height / 2f); drawCircle(look.ink.copy(alpha = 0.55f), size.height * (if (on) 0.5f else 0.36f), at); drawCircle(if (on) Color.White else look.cool.copy(alpha = 0.75f), size.height * (if (on) 0.38f else 0.22f), at) } }
         }
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
+    }
+    if (land) Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = if (low) 34.dp else 40.dp, top = 8.dp, bottom = 10.dp).width(side), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+        GameLogo(look, stringResource(R.string.activity_toss), out, Modifier.width(logo))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((if (low) 2.dp else 18.dp) * unit)) { choice(); TouchCall(look, call, unit, out, side, flat = true) }
     } else {
-        title(Modifier.align(Alignment.TopCenter).padding(top = 62.dp, start = 20.dp, end = 20.dp).fillMaxWidth())
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { Row(horizontalArrangement = Arrangement.spacedBy(9.dp * unit)) { for (p in TossPlace.entries) PlaceCard(p, p == place, unit) { onPlace(p) } }; controls() }
+        GameLogo(look, stringResource(R.string.activity_toss), out, Modifier.align(Alignment.TopCenter).padding(top = 62.dp).width(logo))
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * unit)) { choice(); TouchCall(look, call, unit, out, side - 36.dp, flat = true) }
     }
 }
 
-/** Un lieu, en image : un toucher, et le yéti y est. */
+/** Le nom du lieu, qui rétrécit jusqu'à tenir entre les deux flèches. */
 @Composable
-private fun PlaceCard(p: TossPlace, on: Boolean, unit: Float, onClick: () -> Unit) {
-    val name = stringResource(p.label); val grow by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0.90f, label = "place"); val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp * unit)
-    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(PICS.getValue(p)), name, Modifier.size(82.dp * unit).graphicsLayer { scaleX = grow; scaleY = grow }.clip(shape).border(if (on) 3.5.dp * unit else 1.5.dp, Color.White.copy(alpha = if (on) 1f else 0.55f), shape)
-        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick), contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = if (on) 1f else 0.80f)
+private fun Fit(look: com.goodbrainrot.app.ui.title.TitleLook, text: String, sp: Float) { var k by remember(text, sp) { mutableStateOf(1f) }
+    Text(text, maxLines = 1, softWrap = false, onTextLayout = { if (it.hasVisualOverflow && k > 0.5f) k *= 0.93f }, style = androidx.compose.ui.text.TextStyle(color = Color.White, fontFamily = look.font, fontSize = (sp * k).sp, shadow = androidx.compose.ui.graphics.Shadow(look.ink, Offset(0f, sp * 0.14f), sp * 0.6f))) }
+
+/** Une flèche taillée dans la glace, pour passer au lieu d'à côté. */
+@Composable
+private fun Turn(right: Boolean, unit: Float, onClick: () -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }; val down by src.collectIsPressedAsState(); val press by androidx.compose.animation.core.animateFloatAsState(if (down) 0.86f else 1f, label = "turn"); val name = stringResource(if (right) R.string.toss_next else R.string.toss_previous)
+    Canvas(Modifier.size(56.dp * unit).clickable(src, null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = name }.graphicsLayer { scaleX = press * (if (right) 1f else -1f); scaleY = press }) {
+        val w = size.width; fun shape(vararg p: Float) = androidx.compose.ui.graphics.Path().apply { moveTo(w * p[0], w * p[1]); for (i in 1 until p.size / 2) lineTo(w * p[i * 2], w * p[i * 2 + 1]); close() }
+        val all = shape(0.30f, 0.17f, 0.45f, 0.13f, 0.78f, 0.47f, 0.77f, 0.54f, 0.46f, 0.87f, 0.31f, 0.84f, 0.27f, 0.72f, 0.46f, 0.51f, 0.27f, 0.29f); val ink = Titles.YETI.ink
+        drawPath(all, ink, style = Stroke(w * 0.13f, join = androidx.compose.ui.graphics.StrokeJoin.Round)); drawPath(all, Brush.verticalGradient(listOf(Color(0xFFDDF6FF), Color(0xFF5DB8F2), Color(0xFF1E6FD0))))
+        drawPath(shape(0.30f, 0.17f, 0.45f, 0.13f, 0.78f, 0.47f, 0.62f, 0.49f, 0.40f, 0.25f), Color.White.copy(alpha = 0.72f)); drawPath(shape(0.46f, 0.51f, 0.62f, 0.49f, 0.44f, 0.72f, 0.31f, 0.84f, 0.27f, 0.72f), Color(0xFF0E4FA8).copy(alpha = 0.30f))
+    }
 }
 
 /** Une main qui tape au bon moment. */

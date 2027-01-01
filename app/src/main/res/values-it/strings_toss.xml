@@ -4,4 +4,6 @@
     <string name="toss_floe">Banchisa</string>
     <string name="toss_beach">Spiaggia</string>
     <string name="toss_moon">Luna</string>
+    <string name="toss_next">Luogo successivo</string>
+    <string name="toss_previous">Luogo precedente</string>
 </resources>

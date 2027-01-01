@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 10.7 — 2027-01-01
+- **Le lancer du yéti, un nouvel écran de départ :** un titre taillé dans la glace, qui vole en éclats d'un coup de gourdin au moment de jouer. Les quatre lieux se choisissent d'un toucher, et le décor change tout de suite derrière.
+- **Le lancer du yéti, des chiffres de glace :** la distance est maintenant gravée dans des blocs de glace taillés net, à la place des chiffres en ballons.
+- **Le lancer du yéti, des images plus nettes :** les bords en escalier disparaissent sur les téléphones qui le permettent, les panneaux sont en planches et les fanions en tissu déchiré.
+
 ## 10.6 — 2027-01-01
 - **L'île aux jeux, Les Gommimaux :** les trois boules de gelée laissent la place aux vrais animaux du jeu, l'éléphant, le lion et la grenouille, avec leur matière de bonbon. Ils respirent, clignent des yeux, et sautent quand on les touche.
 - **L'île aux jeux, tout à l'écran :** leur îlot n'est plus coupé par le bord, téléphone debout ou couché, et le bateau est de nouveau visible, amarré au ponton.

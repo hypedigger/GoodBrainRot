@@ -92,16 +92,47 @@ internal object TossArt {
         return s
     }
     fun snowcap(x: Float, y: Float, z: Float, o: FloatArray) { val e = 1.7f + 0.55f * sin(atan2(z, x) * 7f) + 0.25f * sin(x * 5f + z * 3f); val k = ((y - e) / 0.5f).coerceIn(0f, 1f); for (i in 0..2) o[i] += (floatArrayOf(0.97f, 0.98f, 1f)[i] - o[i]) * k }
-    /** Panneau de bois à numéro ; le devant est à z = 0,1, centré à y = 1,55. */
+    /** Panneau de planches à numéro ; le devant est à z = 0,09, centré à y = 1,55. */
     fun sign(cap: Int = 0xFAFCFF): Sculpt {
-        val s = Sculpt(); val w = Look.of(0xB9794A, 0.5f, sss = 0.2f)
-        s.limb(0f, -0.4f, 0f, 0f, 1.2f, 0f, 0.10f, 0.09f, Look.of(0x8E5735, 0.4f), 0.02f); s.box(0f, 1.55f, 0f, 0.82f, 0.50f, 0.09f, 0.08f, w, 0.03f); s.box(0f, 1.55f, 0.05f, 0.70f, 0.38f, 0.06f, 0.05f, Look.of(0xFFF1D8, 0.35f, sss = 0.3f), 0.01f)
-        val c = Look.of(cap, 0.15f, sss = 0.9f); if (cap == 0xFAFCFF) s.limb(-0.68f, 2.08f, 0f, 0.62f, 2.10f, 0f, 0.115f, 0.10f, c, 0.03f); if (cap == 0xFAFCFF) s.ball(-0.2f, 2.12f, 0.01f, 0.15f, c, 0.08f); s.egg(0f, 0.0f, 0.02f, 0.40f, 0.16f, 0.32f, c, 0.05f)
+        val s = Sculpt(sharp = 0.008f); val w = Look.of(0xDDB27E, 0.22f, sss = 0.2f); val dark = Look.of(0x7A4A2C, 0.2f)
+        s.box(0f, 0.72f, -0.06f, 0.085f, 1.20f, 0.075f, 0.02f, dark, 0.01f, az = 1.5f)
+        s.box(0.02f, 1.775f, 0f, 0.86f, 0.205f, 0.075f, 0.022f, w, 0.008f, az = 1.4f); s.box(-0.03f, 1.335f, 0.005f, 0.80f, 0.205f, 0.075f, 0.022f, w, 0.008f, az = -1.8f)
+        for (x in floatArrayOf(-0.68f, 0.68f)) { s.ball(x, 1.78f, 0.07f, 0.036f, Look.of(0x4B4F5C, 0.7f), 0.005f); s.ball(x * 0.94f, 1.33f, 0.075f, 0.036f, Look.of(0x4B4F5C, 0.7f), 0.005f) }
+        val c = Look.of(cap, 0.15f, sss = 0.9f); if (cap == 0xFAFCFF) { s.limb(-0.74f, 1.985f, 0f, 0.50f, 2.02f, 0f, 0.085f, 0.075f, c, 0.03f); s.ball(-0.34f, 2.03f, 0.01f, 0.115f, c, 0.09f); s.ball(0.20f, 2.03f, 0.01f, 0.10f, c, 0.09f); s.ball(-0.60f, 1.95f, 0.06f, 0.07f, c, 0.06f) }; s.egg(0f, 0.0f, 0.02f, 0.40f, 0.16f, 0.32f, c, 0.05f)
         return s
     }
+    /** Le fil du bois, couché le long des planches ; la neige, le sol et les clous n'en ont pas. */
+    fun planks(x: Float, y: Float, z: Float, o: FloatArray) {
+        if (o[3] > 0.45f || o[0] - o[2] < 0.15f) return
+        val up = y < 1.1f; val u = if (up) y else x; val v = if (up) x * 3f else y; val r = v * 46f + 1.6f * sin(u * 3.1f + (if (y > 1.55f) 1.3f else 0f)) + 0.7f * sin(u * 9f + v * 11f); val k = 0.80f + 0.26f * (0.5f + 0.5f * sin(r)) - 0.10f * (0.5f + 0.5f * sin(r * 2.7f + u * 5f))
+        for (i in 0..2) o[i] = (o[i] * k * (if (i == 2) 0.94f else 1f)).coerceIn(0f, 1f)
+    }
+    /** La hampe du fanion : une branche écorcée, une pointe ; l'étoffe est à part, elle a la couleur du lancer. */
     fun pennant(): Sculpt {
-        val s = Sculpt(); s.limb(0f, -0.3f, 0f, 0f, 1.65f, 0f, 0.045f, 0.04f, Look.of(0xF7F4FF, 0.7f), 0.01f); s.ball(0f, 1.72f, 0f, 0.09f, Look.of(0xFFD15C, 0.95f, 0.2f), 0.01f)
-        s.egg(0.34f, 1.38f, 0f, 0.36f, 0.22f, 0.045f, Look.of(0xFFFFFF, 0.5f, sss = 0.6f), 0.02f); return s
+        val s = Sculpt(sharp = 0.01f); val w = Look.of(0x6E4630, 0.25f); s.limb(0f, -0.3f, 0f, 0.015f, 0.9f, 0f, 0.048f, 0.042f, w, 0.01f); s.limb(0.015f, 0.9f, 0f, -0.01f, 1.86f, 0f, 0.042f, 0.030f, w, 0.01f)
+        s.limb(-0.01f, 1.84f, 0f, -0.01f, 2.02f, 0f, 0.055f, 0.006f, Look.of(0xC9D3E4, 0.8f), 0.01f); for (y in floatArrayOf(1.74f, 1.26f)) s.ring(0f, y, 0f, 0.045f, 0.018f, Look.of(0xE8DCC2, 0.2f), 1f, 0.01f); return s
+    }
+    /** L'étoffe : une longue langue fendue au bout, déchiquetée, gonflée par le vent. */
+    fun cloth(): ToyMesh {
+        val nx = 18; val ny = 8; val p = ArrayList<Float>(); val q = ArrayList<Float>()
+        fun end(v: Float): Float { val w = abs(v - 0.5f) * 2f; return 0.74f + 0.34f * w + 0.055f * sin(v * 31f) + 0.035f * sin(v * 57f + 1f) }     // queue d'aronde, effilochée
+        fun at(i: Int, j: Int, e: Float = 0f): FloatArray { val v = j / ny.toFloat(); val x = end(v) * i / nx + e; val h = 0.50f - 0.13f * x; return floatArrayOf(0.02f + x, 1.50f + (v - 0.5f) * h - 0.05f * x * x + 0.03f * sin(x * 7f), 0.085f * x.coerceAtMost(0.6f) / 0.6f * sin(x * 9.5f - v * 1.6f)) }
+        fun nrm(i: Int, j: Int): FloatArray { val a = at(i, j); val b = at(i, j, 0.01f); val s = (b[2] - a[2]) / 0.01f; val l = 1f / sqrt(s * s + 1f); return floatArrayOf(-s * l, 0f, l) }
+        for (i in 0 until nx) for (j in 0 until ny) for ((a, b) in listOf(i to j, i + 1 to j, i + 1 to j + 1, i to j, i + 1 to j + 1, i to j + 1)) { at(a, b).forEach { p.add(it) }; nrm(a, b).forEach { q.add(it) } }
+        return ToyMesh.facets(p.toFloatArray(), q.toFloatArray()) { _, x, y, _, o -> val k = 0.86f + 0.10f * sin(x * 9.5f) + 0.04f * sin(x * 160f) * sin(y * 160f); o[0] = k; o[1] = k; o[2] = k; o[3] = 0.10f; o[4] = 0f; o[5] = 0.7f }
+    }
+    /** Un chiffre taillé dans la glace : clair en haut, bleu profond en bas, chaque éclat a son ton. */
+    fun ice(d: Int): ToyMesh = ToyMesh.facets(IceDigits.faces(d)) { t, _, y, _, o ->
+        val k = ((0.5f - y) * 1.05f).coerceIn(0f, 1f); val e = 0.5f + 0.5f * sin(t * 12.9898f) * cos(t * 4.1414f); val tone = 0.86f + 0.24f * e; val vein = if (e > 0.86f) 0.35f else 0f
+        fun c(a: Float, b: Float, z: Float): Float { val v = if (k < 0.5f) a + (b - a) * k * 2f else b + (z - b) * (k * 2f - 1f); return ((v * tone) + (0.95f - v * tone) * vein).coerceIn(0f, 1f) }
+        o[0] = c(0.60f, 0.17f, 0.03f); o[1] = c(0.87f, 0.56f, 0.25f); o[2] = c(0.98f, 0.93f, 0.68f); o[3] = 0.90f; o[4] = 0f; o[5] = 0.85f }
+    /** La neige posée sur les marches du chiffre [d]. */
+    fun iceSnow(d: Int): Sculpt {
+        val s = Sculpt(); val l = Look.of(0xFAFCFF, 0.12f, sss = 1f); val e = IceDigits.STEPS[d]
+        for (i in 0 until e.size / 4) { val ax = e[i * 4]; val ay = e[i * 4 + 1]; val bx = e[i * 4 + 2]; val by = e[i * 4 + 3]; val len = sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); val n = (len / 0.085f).toInt().coerceAtLeast(2)
+            s.box((ax + bx) / 2f, (ay + by) / 2f + 0.012f, 0f, len / 2f, 0.042f, 0.155f, 0.036f, l, 0.03f, az = atan2(by - ay, bx - ax) * 57.3f)
+            for (k in 0..n) { val u = k / n.toFloat(); val h = 0.5f + 0.5f * sin(k * 2.4f + d + i * 1.7f); s.egg(ax + (bx - ax) * u, ay + (by - ay) * u + 0.018f, 0.07f * sin(k * 1.9f + d), 0.062f, 0.036f + 0.030f * h, 0.125f, l, 0.05f) } }
+        return s
     }
     /** Tambour-trampoline, posé, large de 2,2. */
     fun drum(): Sculpt {
@@ -132,14 +163,16 @@ internal object TossArt {
     private fun common(): List<() -> ToyMesh> = listOf(
         { ToyMesh.sculpt(yeti(), 0.052f, 0.22f) }, { ToyMesh.sculpt(smile(), 0.008f, 0.02f) }, { ToyMesh.sculpt(com.goodbrainrot.app.ui.jump.JumpArt.mouth(), 0.03f, 0.05f) }, { ToyMesh.globe(0xFFFFFF, 1f) },
         { ToyMesh.sculpt(club(), 0.022f, 0.1f, ::grain) }, { ToyMesh.sculpt(snowball(), 0.05f, 0.16f) }, { ToyMesh.sculpt(fir(2), 0.085f, 0.35f) }, { ToyMesh.sculpt(fir(9), 0.085f, 0.35f) },
-        { ToyMesh.sculpt(peak(4), 0.30f, 0.8f, ::snowcap) }, { ToyMesh.sculpt(sign(), 0.035f, 0.14f) }, { ToyMesh.sculpt(pennant(), 0.028f, 0.1f) }, { ToyMesh.sculpt(drum(), 0.032f, 0.14f) },
+        { ToyMesh.sculpt(peak(4), 0.30f, 0.8f, ::snowcap) }, { ToyMesh.sculpt(sign(), 0.026f, 0.10f, ::planks) }, { ToyMesh.sculpt(pennant(), 0.018f, 0.06f) }, { ToyMesh.sculpt(drum(), 0.032f, 0.14f) },
         { ToyMesh.sculpt(popper(), 0.022f, 0.08f) }, { ToyMesh.sculpt(plate(), 0.025f, 0.06f) }, { ToyMesh.sculpt(mound(), 0.06f, 0.3f) }, { ToyMesh.sculpt(stump(), 0.035f, 0.15f) },
         { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 96, 78, 0xE4EDFF, ::height) }, { ToyMesh.sculpt(ToyParts.star(0xFFD34E, 0.30f), 0.045f, 0.2f) }
-    ) + (0..9).map { d -> { ToyMesh.sculpt(ToyParts.digit(d), 0.035f, 0.12f) } } + { ToyMesh.sculpt(fir(2), 0.125f, 0.35f) } + { ToyMesh.sculpt(fir(9), 0.125f, 0.35f) } + { ToyMesh.sculpt(mound(), 0.08f, 0.3f) } + { PlaceArt.plain() }
+    ) + (0..9).map { d -> { ice(d) } } + { ToyMesh.sculpt(fir(2), 0.125f, 0.35f) } + { ToyMesh.sculpt(fir(9), 0.125f, 0.35f) } + { ToyMesh.sculpt(mound(), 0.08f, 0.3f) } + { PlaceArt.plain() } + (0..9).map { d -> { ToyMesh.sculpt(iceSnow(d), 0.022f, 0.07f) } } + { cloth() }
 }
 internal object TMesh {
     const val YETI = 0; const val SMILE = 1; const val MOUTH = 2; const val GLOBE = 3; const val CLUB = 4; const val BALL = 5; const val FIR = 6; const val PEAK = 8; const val SIGN = 9; const val PENNANT = 10; const val DRUM = 11
     const val POPPER = 12; const val PLATE = 13; const val MOUND = 14; const val STUMP = 15; const val GROUND = 16; const val STAR = 17; const val DIGIT = 18; const val FAR_FIR = 28
     /** La bosse du premier plan, et ce que le lieu a de plus (la Terre, vue de la Lune). */
     const val HEAP = 30; const val EXTRA = 31
+    /** La neige de chaque chiffre de glace, et l'étoffe du fanion. */
+    const val DIGIT_SNOW = 32; const val CLOTH = 42
 }

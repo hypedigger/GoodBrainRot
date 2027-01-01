@@ -294,10 +294,10 @@ internal object IslandWorld {
         Place(floatArrayOf(HILL_X, 2.55f, HILL_Z - 0.25f), floatArrayOf(HILL_X, 2.55f, HILL_Z - 0.25f), floatArrayOf(HILL_X, 1.0f, HILL_Z, 1.35f), floatArrayOf(HILL_X, GRASS + HILL_H, HILL_Z)),
         Place(floatArrayOf(ZEN_X, 1.15f, ZEN_Z - 1.55f), floatArrayOf(ZEN_X - 0.55f, GRASS, ZEN_Z), floatArrayOf(ZEN_X, GRASS, ZEN_Z, 1.65f), floatArrayOf(ZEN_X, GRASS, ZEN_Z)),
         Place(floatArrayOf(LAG_X, 0.75f, LAG_Z - 1.95f), floatArrayOf(LAG_X + 0.7f, LAGOON_Y, LAG_Z), floatArrayOf(LAG_X, LAGOON_Y, LAG_Z, 1.95f), floatArrayOf(LAG_X, LAGOON_Y, LAG_Z)),
-        Place(floatArrayOf(-0.85f, 0.85f, 4.75f), floatArrayOf(0.5f, 0.5f, 6.15f), floatArrayOf(-1.3f, 0.2f, 5.75f, 1.45f), floatArrayOf(-1.2f, 0.2f, 5.6f)),
+        Place(floatArrayOf(-0.85f, 0.85f, 4.75f), floatArrayOf(-1.9f, 0.45f, 5.85f), floatArrayOf(-1.3f, 0.2f, 5.75f, 1.45f), floatArrayOf(-1.2f, 0.2f, 5.6f)),
         Place(floatArrayOf(LH_X - 0.1f, 3.3f, LH_Z - 0.1f), floatArrayOf(LH_X, 1.6f, LH_Z), floatArrayOf(LH_X, 1.2f, LH_Z, 1.3f), floatArrayOf(LH_X, 0.3f, LH_Z)),
         // îlot des gelées (sud-ouest) : ses trois bosses tremblent d'elles-mêmes au toucher
-        Place(floatArrayOf(JELLY_X, 1.80f, JELLY_Z - 0.42f), floatArrayOf(JELLY_X - 0.80f, 0.75f, JELLY_Z - 0.10f), floatArrayOf(JELLY_X, GRASS, JELLY_Z, 1.4f), floatArrayOf(JELLY_X, 0.3f, JELLY_Z))
+        Place(floatArrayOf(JELLY_X, 1.80f, JELLY_Z - 0.42f), floatArrayOf(JELLY_X - 1.0f, 0.25f, JELLY_Z + 0.45f), floatArrayOf(JELLY_X, GRASS, JELLY_Z, 1.4f), floatArrayOf(JELLY_X, 0.3f, JELLY_Z))
     )
 
     /** Boîtes à faire tenir à l'écran (x0, x1, z0, z1) : portrait (étiquettes sur l'île), paysage (légende). */

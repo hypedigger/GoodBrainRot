@@ -95,6 +95,20 @@ internal class ToyMesh(internal val vb: ByteBuffer, internal val ib: ByteBuffer,
             return ToyMesh(vb, ib, nx * nz * 6)
         }
 
+        /** Des facettes franches : neuf nombres par triangle dans [p], normale d'un seul tenant, sauf si [n] la donne point par point. [paint] remplit couleur, brillance, lumière et translucidité de chaque point. */
+        fun facets(p: FloatArray, n: FloatArray? = null, paint: (Int, Float, Float, Float, FloatArray) -> Unit): ToyMesh {
+            val k = p.size / 3; val vb = ByteBuffer.allocateDirect(k * STRIDE).order(ByteOrder.nativeOrder()); val ib = ByteBuffer.allocateDirect(k * 4).order(ByteOrder.nativeOrder()); val q = ib.asIntBuffer(); val o = FloatArray(6); val f = FloatArray(3)
+            for (i in 0 until k) {
+                if (n != null) System.arraycopy(n, i * 3, f, 0, 3) else if (i % 3 == 0) {
+                    val ux = p[i * 3 + 3] - p[i * 3]; val uy = p[i * 3 + 4] - p[i * 3 + 1]; val uz = p[i * 3 + 5] - p[i * 3 + 2]; val vx = p[i * 3 + 6] - p[i * 3]; val vy = p[i * 3 + 7] - p[i * 3 + 1]; val vz = p[i * 3 + 8] - p[i * 3 + 2]
+                    f[0] = uy * vz - uz * vy; f[1] = uz * vx - ux * vz; f[2] = ux * vy - uy * vx; val l = kotlin.math.sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]).coerceAtLeast(1e-9f); for (j in 0..2) f[j] /= l
+                }
+                for (j in 0..2) vb.putFloat(p[i * 3 + j]); for (j in 0..2) vb.putFloat(f[j])
+                paint(i / 3, p[i * 3], p[i * 3 + 1], p[i * 3 + 2], o); for (j in 0..2) vb.put(ub(o[j])); vb.put(-1); vb.put(ub(o[3])); vb.put(ub(o[4])); vb.put(0); vb.put(ub(o[5])); vb.putInt(0); vb.put(-1); vb.put(0); vb.put(0); vb.put(0); q.put(i)
+            }
+            return ToyMesh(vb, ib, k)
+        }
+
         private fun ub(v: Float) = (v.coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()
     }
 }
