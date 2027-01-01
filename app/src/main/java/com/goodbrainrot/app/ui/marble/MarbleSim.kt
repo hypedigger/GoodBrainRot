@@ -60,7 +60,8 @@ internal class MarbleSim(val board: Board) {
     private class Pit(val piece: Int, val x: Float, val y: Float)
 
     val pieces: List<Piece> = board.pieces.toList()
-    val balls = ArrayList<Marble>(); val rotors = ArrayList<Rotor>(); val rows = ArrayList<Row>()
+    /** La pluie en ajoute pendant que le son, sur un autre fil, parcourt la liste : elle se copie à chaque ajout. */
+    val balls = java.util.concurrent.CopyOnWriteArrayList<Marble>(); val rotors = ArrayList<Rotor>(); val rows = ArrayList<Row>()
     val flap = IntArray(pieces.size); val swing = FloatArray(pieces.size); val swingV = FloatArray(pieces.size)
     /** Billes arrivées dans chaque seau, et en tout. */
     val inBucket = IntArray(pieces.size); var home = 0; private set; var rung = 0; private set

@@ -21,6 +21,12 @@ class MarbleRainTest {
     }
     private fun all(): List<Pair<String, Board>> = Puzzles.ALL.map { "puzzle ${it.index + 1}" to it.solved() } + Machines.ALL.filter { it.id != "endless" }.map { it.id to it.board() }
 
+    /** Le son parcourt la liste des billes sur un autre fil pendant que la pluie en ajoute. */
+    @Test fun theSoundListensWhileItRains() {
+        val m = crossed(Puzzles.ALL[0].solved()); m.sky = m.board.h + 4f; val stop = java.util.concurrent.atomic.AtomicBoolean(false); val err = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
+        val ear = Thread { val e = MarbleEar(); try { while (!stop.get()) e.read(m) } catch (x: Throwable) { err.set(x) } }; ear.start(); Thread.sleep(50)
+        m.pour(60); while (!m.rained) { m.tick(); m.events.clear() }; stop.set(true); ear.join(5000); err.get()?.let { throw AssertionError("the sound crashed", it) }
+    }
     @Test fun onEveryPlan() {
         for ((name, b) in all()) {
             val m = crossed(b); val home = m.home; val rung = m.rung; val n0 = m.balls.size; val s = rain(m); val drops = m.balls.filter { it.rain }
