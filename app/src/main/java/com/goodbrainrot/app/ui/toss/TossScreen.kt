@@ -1,5 +1,9 @@
 package com.goodbrainrot.app.ui.toss
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.border
 import com.goodbrainrot.app.ui.toybox.ToyScores
 import com.goodbrainrot.app.ui.toybox.ToyBoard
 import androidx.activity.compose.BackHandler
@@ -69,20 +73,35 @@ import com.goodbrainrot.app.ui.toybox.ToyRenderer
 import com.goodbrainrot.app.ui.toybox.ToyStage
 import com.goodbrainrot.app.ui.toybox.ToyTitle
 
-private val Winter = listOf(Color(0xFF3B8DEB), Color(0xFFA9DCFF), Color(0xFFF2F9FF))
+private val SKIES = mapOf(
+    TossPlace.SNOW to listOf(Color(0xFF3B8DEB), Color(0xFFA9DCFF), Color(0xFFF2F9FF)), TossPlace.FLOE to listOf(Color(0xFF8FA0D8), Color(0xFFF7C6BC), Color(0xFFFFEFE8)),
+    TossPlace.BEACH to listOf(Color(0xFF2F93D6), Color(0xFFA6E0EE), Color(0xFFF6E2BC)), TossPlace.MOON to listOf(Color(0xFF05060F), Color(0xFF12162E), Color(0xFF34384C)))
+private val PICS = mapOf(TossPlace.SNOW to R.drawable.toss_place_snow, TossPlace.FLOE to R.drawable.toss_place_floe, TossPlace.BEACH to R.drawable.toss_place_beach, TossPlace.MOON to R.drawable.toss_place_moon)
 /** Couleur de chaque lancer, la même que son fanion sur la piste. */
 private val THROW = listOf(Color(0xFFFF5C86), Color(0xFF2F8DF5), Color(0xFFFF9A2E))
 
 /** « Le grand lancer » : l'accueil, trois lancers, le tableau des records. */
 @Composable
 fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
+    val context = LocalContext.current; var place by remember { mutableStateOf(TossPlace.of(com.goodbrainrot.app.data.ChildData.text("toss_place"))) }
+    DisposableEffect(Unit) {
+        if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_yeti)
+        onDispose { GameMusic.stop(); if (YETI_SOUNDS_NEW) TossSound.hush() }
+    }
+    // un lieu, une scène : en changer la reconstruit
+    androidx.compose.runtime.key(place) { Lancer(place, { if (it != place) { place = it; com.goodbrainrot.app.data.ChildData.put("toss_place" to it.key); SoundEngine.playVvUiToggle() } }, onBack, onOpenReward) }
+}
+
+@Composable
+private fun Lancer(place: TossPlace, onPlace: (TossPlace) -> Unit, onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current
     val rules = remember { AgeRules.of(Profiles.current().age).toss }
     // les petits comptent des panneaux, les grands des mètres : deux tableaux qui ne se mélangent pas
-    val board = if (rules.posts == 1) HighScores.Games.TOSS_SMALL else HighScores.Games.TOSS
-    fun fresh() = TossWorld(rules, System.nanoTime())
+    val board = place.board(rules.posts == 1)
+    com.goodbrainrot.app.ui.DarkEdges(place == TossPlace.MOON)
+    fun fresh() = TossWorld(rules, System.nanoTime(), place)
     val scene = remember { TossScene(fresh()).also { it.record = HighScores.best(board) } }
-    val renderer = remember { ToyRenderer(scene, ToyCache.of(context, "throw")) }
+    val renderer = remember { ToyRenderer(scene, ToyCache.of(context, if (place == TossPlace.SNOW) "throw" else "throw_" + place.key)) }
     var playing by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<ToyScores?>(null) }; var earned by remember { mutableIntStateOf(0) }
     var throws by remember { mutableStateOf(listOf<Int>()) }
@@ -93,10 +112,6 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var touching by remember { mutableStateOf(false) }
 
     KeepFullFrameRate(playing)
-    DisposableEffect(Unit) {
-        if (YETI_SOUNDS_NEW) TossSound.load() else { Sfx.prefer("gt_axe_swing", "vv_thud", "gz_launch", "gz_splat", "bt_hop", "vv_applause"); SoundEngine.warmJingles() }; GameMusic.playRes(context, R.raw.vv_m_yeti)
-        onDispose { GameMusic.stop(); if (YETI_SOUNDS_NEW) TossSound.hush() }
-    }
     fun finish(list: List<Int>) {
         if (list.isEmpty() || result != null) return
         val b = ToyScores.of(board, list.max()); val coins = Rewards.toss(list.size, b.record); Settings.addCoins(coins)
@@ -143,12 +158,12 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         }
     }
 
-    val ready = ToyStage(renderer, Winter, onFail = onBack) { _, _, on -> val down = on && !touching; touching = on; if (down && playing) scene.tap() }
+    val ready = ToyStage(renderer, SKIES.getValue(place), onFail = onBack) { _, _, on -> val down = on && !touching; touching = on; if (down && playing) scene.tap() }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f); val h = 46.dp * unit
         if (result == null && !playing) {
-            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, board) { begin(false) } }
+            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, board, place, onPlace) { begin(false) } }
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
             BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
@@ -173,7 +188,7 @@ fun TossScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
 private fun Count(n: Int, sp: Float) = Text("$n", fontSize = sp.sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
 
 @Composable
-private fun Menu(land: Boolean, unit: Float, board: String, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Menu(land: Boolean, unit: Float, board: String, place: TossPlace, onPlace: (TossPlace) -> Unit, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
     val best = remember { HighScores.best(board) }
     val title: @Composable (Modifier) -> Unit = { ToyTitle(stringResource(R.string.activity_toss), Color(0xFF1F4F9C), 40f * unit, it) }
     val controls: @Composable () -> Unit = {
@@ -181,12 +196,24 @@ private fun Menu(land: Boolean, unit: Float, board: String, onPlay: () -> Unit) 
         PlayButton(96.dp * unit, onClick = onPlay)
     }
     if (land) {
-        title(Modifier.align(Alignment.CenterStart).padding(start = 24.dp).fillMaxWidth(0.32f))
+        // à gauche, le titre puis les lieux en carré : rien ne passe devant le yéti
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 14.dp).fillMaxWidth(0.26f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * unit)) {
+            title(Modifier.fillMaxWidth())
+            for (two in TossPlace.entries.chunked(2)) Row(horizontalArrangement = Arrangement.spacedBy(7.dp * unit)) { for (p in two) PlaceCard(p, p == place, unit * 0.92f) { onPlace(p) } }
+        }
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
     } else {
         title(Modifier.align(Alignment.TopCenter).padding(top = 62.dp, start = 20.dp, end = 20.dp).fillMaxWidth())
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls() }
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { Row(horizontalArrangement = Arrangement.spacedBy(9.dp * unit)) { for (p in TossPlace.entries) PlaceCard(p, p == place, unit) { onPlace(p) } }; controls() }
     }
+}
+
+/** Un lieu, en image : un toucher, et le yéti y est. */
+@Composable
+private fun PlaceCard(p: TossPlace, on: Boolean, unit: Float, onClick: () -> Unit) {
+    val name = stringResource(p.label); val grow by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0.90f, label = "place"); val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp * unit)
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(PICS.getValue(p)), name, Modifier.size(82.dp * unit).graphicsLayer { scaleX = grow; scaleY = grow }.clip(shape).border(if (on) 3.5.dp * unit else 1.5.dp, Color.White.copy(alpha = if (on) 1f else 0.55f), shape)
+        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onClick), contentScale = androidx.compose.ui.layout.ContentScale.Crop, alpha = if (on) 1f else 0.80f)
 }
 
 /** Une main qui tape au bon moment. */

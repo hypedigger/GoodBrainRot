@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="toss_snow">Snowy forest</string>
+    <string name="toss_floe">Ice floe</string>
+    <string name="toss_beach">Beach</string>
+    <string name="toss_moon">Moon</string>
+</resources>

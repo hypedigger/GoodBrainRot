@@ -79,15 +79,16 @@ internal class ToyMesh(internal val vb: ByteBuffer, internal val ib: ByteBuffer,
         }
 
         /** Terrain : une nappe [nx] x [nz] sur [x0], [x1] et [z0], [z1], de hauteur [f]. Les creux sont un peu plus sombres. */
-        fun field(x0: Float, x1: Float, z0: Float, z1: Float, nx: Int, nz: Int, rgb: Int, f: (Float, Float) -> Float): ToyMesh {
+        fun field(x0: Float, x1: Float, z0: Float, z1: Float, nx: Int, nz: Int, rgb: Int, f: (Float, Float) -> Float, paint: ((Float, Float, FloatArray) -> Unit)? = null): ToyMesh {
+            val o = floatArrayOf(((rgb shr 16) and 255) / 255f, ((rgb shr 8) and 255) / 255f, (rgb and 255) / 255f, 0.12f)   // couleur et brillance ; [paint] les change point par point
             val vb = ByteBuffer.allocateDirect((nx + 1) * (nz + 1) * STRIDE).order(ByteOrder.nativeOrder())
             for (j in 0..nz) for (i in 0..nx) {
                 val x = x0 + (x1 - x0) * i / nx; val z = z0 + (z1 - z0) * j / nz; val y = f(x, z); val e = 0.05f
                 val gx = (f(x - e, z) - f(x + e, z)) / (2 * e); val gz = (f(x, z - e) - f(x, z + e)) / (2 * e); val l = 1f / kotlin.math.sqrt(gx * gx + gz * gz + 1f)
                 val q = 1.1f; val dip = (f(x - q, z) + f(x + q, z) + f(x, z - q) + f(x, z + q)) / 4f - y
                 vb.putFloat(x); vb.putFloat(y); vb.putFloat(z); vb.putFloat(gx * l); vb.putFloat(l); vb.putFloat(gz * l)
-                vb.put((rgb shr 16).toByte()); vb.put((rgb shr 8).toByte()); vb.put(rgb.toByte()); vb.put(ub(1f - dip * 1.6f))
-                vb.put(ub(0.12f)); vb.put(0); vb.put(0); vb.put(ub(0.9f)); vb.putInt(0); vb.put(-1); vb.put(0); vb.put(0); vb.put(0)
+                paint?.invoke(x, z, o); vb.put(ub(o[0])); vb.put(ub(o[1])); vb.put(ub(o[2])); vb.put(ub(1f - dip * 1.6f))
+                vb.put(ub(o[3])); vb.put(0); vb.put(0); vb.put(ub(0.9f)); vb.putInt(0); vb.put(-1); vb.put(0); vb.put(0); vb.put(0)
             }
             val ib = ByteBuffer.allocateDirect(nx * nz * 24).order(ByteOrder.nativeOrder()); val b = ib.asIntBuffer()
             for (j in 0 until nz) for (i in 0 until nx) { val o = j * (nx + 1) + i; val c = o + nx + 1; b.put(o); b.put(c); b.put(o + 1); b.put(o + 1); b.put(c); b.put(c + 1) }

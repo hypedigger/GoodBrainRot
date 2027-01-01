@@ -85,6 +85,7 @@ object HighScores {
         const val BUBBLES_HANDS = "bubbles_hands"
         const val STARS = "stars"
         const val JUMP = "jump"
+        /** Le lancer du yéti ; les autres lieux ont leur tableau (« toss_floe », « toss_small_moon »…). */
         const val TOSS = "toss"
         /** Le grand lancer des petits : compté en panneaux, pas en mètres. */
         const val TOSS_SMALL = "toss_small"
@@ -123,7 +124,7 @@ object HighScores {
         const val JELLY_CALM = "jelly_calm"
         /** Drôles d'enquêtes : le plus de phrases lues sans aide dans une affaire. */
         const val SLEUTH = "sleuth"
-        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS, WORDS, WORDS_HUNGRY)
+        val ALL = listOf(BUBBLES, STARS, JUMP, TOSS, TOSS_SMALL, SHMUP, SHMUP_HARD, SHMUP_TIMED, SHMUP_BOSSRUSH, VROUM, VROUM_ENDLESS, GARDEN_ZEN, GARDEN_RUSH, GARDEN_SLICE, JELLY_CALM, ARENA, MINE, SLEUTH, ALIVE, BUBBLES_HANDS, WORDS, WORDS_HUNGRY) + listOf("floe", "beach", "moon").flatMap { listOf(TOSS + "_" + it, TOSS_SMALL + "_" + it) }
         const val WORDS = "words_calm"
         const val WORDS_HUNGRY = "words_hungry"
     }

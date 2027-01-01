@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="toss_snow">Bosque nevado</string>
+    <string name="toss_floe">Banquisa</string>
+    <string name="toss_beach">Playa</string>
+    <string name="toss_moon">Luna</string>
+</resources>

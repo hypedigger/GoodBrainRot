@@ -58,7 +58,8 @@ internal class TossDesk {
     val go: Boolean get() = started == playing
 }
 
-internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
+internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L, val place: TossPlace = TossPlace.SNOW) {
+    private val g = place.g
     val events = ArrayDeque<TossEvent>()
     val throws = ArrayList<Int>()
     /** Où chaque boule s'est arrêtée (un fanion y reste planté). */
@@ -91,7 +92,7 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     init {
         val r = java.util.Random(seed); var at = 13f + r.nextFloat() * 3f
         // des trampolines partout : au moins un obstacle sur deux, et toujours le premier
-        while (at < 190f) {
+        while (at < place.long) {
             val k = if (!rules.tricks || spots.lastOrNull()?.kind != SpotKind.DRUM || r.nextFloat() < 0.4f) SpotKind.DRUM else if (r.nextBoolean()) SpotKind.ICE else SpotKind.DRIFT
             val len = when (k) { SpotKind.DRUM -> 2.2f; SpotKind.ICE -> 6f; SpotKind.DRIFT -> 2.4f }
             spots.add(Spot(k, at, len)); at += len + 2.6f + r.nextFloat() * 3.4f
@@ -153,8 +154,8 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     }
 
     private fun fly(h: Float) {
-        flight += h; rolling = 0; x += vx * h; vy -= G * h; y += vy * h; spin += vx * h / radius
-        val g = ground(x); val slope = (ground(x + 0.1f) - ground(x - 0.1f)) / 0.2f; val floor = g + radius * 0.86f
+        flight += h; rolling = 0; x += vx * h; vy -= g * h; y += vy * h; spin += vx * h / radius
+        val base = ground(x); val slope = (ground(x + 0.1f) - ground(x - 0.1f)) / 0.2f; val floor = base + radius * 0.86f
         val on = spots.firstOrNull { val m = if (it.kind == SpotKind.DRUM) GRACE else 0f; x >= it.x - m && x <= it.x + it.len + m }
         if (y <= floor) {
             y = floor; val into = slope * vx - vy                         // vitesse d'enfoncement
@@ -162,12 +163,12 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
                 // trois grands rebonds au plus : sinon la boule irait de trampoline en trampoline jusqu'au bout du monde
                 on.hit = 0f; vy = when (drums) { 0 -> max(9.4f, into * 0.85f); 1 -> max(7.6f, into * 0.65f); else -> max(6.2f, into * 0.5f) }; if (drums == 0) vx += 1.2f; drums++; events.addLast(TossEvent.Drum(on)); return }
             if (on?.kind == SpotKind.DRIFT && on.hit < 0f) { on.hit = 0f; vx *= 0.55f; events.addLast(TossEvent.Drift(on)) }
-            if (into > 2.2f) { vy = slope * vx + into * 0.50f; vx *= 0.86f; radius = min(R1, radius + 0.07f); events.addLast(TossEvent.Bounce(x, g, min(1f, into / 11f))) }
+            if (into > 2.2f) { vy = slope * vx + into * 0.50f; vx *= 0.86f; radius = min(R1, radius + 0.07f); events.addLast(TossEvent.Bounce(x, base, min(1f, into / 11f))) }
             else {
                 // elle roule, grossit, et finit toujours par s'arrêter
                 rolling = if (on?.kind == SpotKind.ICE) 2 else 1
                 vy = slope * vx; val drag = if (on?.kind == SpotKind.ICE) 0.5f else 2.6f + 0.6f * max(0f, flight - 8f)
-                vx -= (drag + G * 0.35f * slope) * h; radius = min(R1, radius + vx * h * 0.014f)
+                vx -= (drag + g * 0.35f * slope) * h; radius = min(R1, radius + vx * h * 0.014f)
                 if (vx < 0.25f) { vx = 0f; vy = 0f; rolling = 0; stop(); return }
             }
         }
@@ -179,7 +180,7 @@ internal class TossWorld(val rules: AgeRules.Toss, seed: Long = 1L) {
     }
 
     companion object {
-        const val G = 12f; const val SPEED = 17.5f; const val START_X = 1.35f; const val HIT_Y = 1.25f; const val APEX = 2.4f; const val BASE_Y = 0.55f
+        const val SPEED = 17.5f; const val START_X = 1.35f; const val HIT_Y = 1.25f; const val APEX = 2.4f; const val BASE_Y = 0.55f
         const val R0 = 0.42f; const val R1 = 1.25f; const val SWING = 0.13f; const val PAUSE = 2.2f
         /** Retour de l'image au yéti, puis un temps de repos avant que la boule ne saute. */
         const val TRAVEL = 1.25f; const val SETTLE = 0.55f

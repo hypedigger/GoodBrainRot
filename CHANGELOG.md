@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 10.4 — 2027-01-01
+- **Le lancer du yéti :** trois nouveaux lieux en plus de la forêt. La banquise au lever du jour, avec ses igloos roses et ses manchots qui sautent au passage de la boule. La plage, où l'on lance un ballon qui peut démolir un château de sable. La Lune, où tout vole plus haut et plus longtemps, et où l'on rebondit dans les cratères. On touche une image pour changer de lieu, et chaque lieu garde son record.
+
 ## 10.3 — 2027-01-01
 - **Le trou gourmand :** trois petits trous rivaux se promènent dans la ville, volent des objets et grossissent. Quand l'un d'eux brille en doré, on est plus gros que lui : on peut l'avaler et récupérer tout son butin. Ils ne font jamais de mal. Deux rivaux plus lents pour les 3-4 ans.
 - **Badaboum Pastèque :** huit nouveaux niveaux, deux dans chaque lieu, avec des tours sur chariot qui roulent et s’entendent, des balançoires, des canards qui défilent et des animaux qui surgissent.

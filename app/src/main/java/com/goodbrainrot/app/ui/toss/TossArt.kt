@@ -93,10 +93,10 @@ internal object TossArt {
     }
     fun snowcap(x: Float, y: Float, z: Float, o: FloatArray) { val e = 1.7f + 0.55f * sin(atan2(z, x) * 7f) + 0.25f * sin(x * 5f + z * 3f); val k = ((y - e) / 0.5f).coerceIn(0f, 1f); for (i in 0..2) o[i] += (floatArrayOf(0.97f, 0.98f, 1f)[i] - o[i]) * k }
     /** Panneau de bois à numéro ; le devant est à z = 0,1, centré à y = 1,55. */
-    fun sign(): Sculpt {
+    fun sign(cap: Int = 0xFAFCFF): Sculpt {
         val s = Sculpt(); val w = Look.of(0xB9794A, 0.5f, sss = 0.2f)
         s.limb(0f, -0.4f, 0f, 0f, 1.2f, 0f, 0.10f, 0.09f, Look.of(0x8E5735, 0.4f), 0.02f); s.box(0f, 1.55f, 0f, 0.82f, 0.50f, 0.09f, 0.08f, w, 0.03f); s.box(0f, 1.55f, 0.05f, 0.70f, 0.38f, 0.06f, 0.05f, Look.of(0xFFF1D8, 0.35f, sss = 0.3f), 0.01f)
-        val c = Look.of(0xFAFCFF, 0.15f, sss = 0.9f); s.limb(-0.68f, 2.08f, 0f, 0.62f, 2.10f, 0f, 0.115f, 0.10f, c, 0.03f); s.ball(-0.2f, 2.12f, 0.01f, 0.15f, c, 0.08f); s.egg(0f, 0.0f, 0.02f, 0.40f, 0.16f, 0.32f, c, 0.05f)
+        val c = Look.of(cap, 0.15f, sss = 0.9f); if (cap == 0xFAFCFF) s.limb(-0.68f, 2.08f, 0f, 0.62f, 2.10f, 0f, 0.115f, 0.10f, c, 0.03f); if (cap == 0xFAFCFF) s.ball(-0.2f, 2.12f, 0.01f, 0.15f, c, 0.08f); s.egg(0f, 0.0f, 0.02f, 0.40f, 0.16f, 0.32f, c, 0.05f)
         return s
     }
     fun pennant(): Sculpt {
@@ -128,15 +128,18 @@ internal object TossArt {
         return TossWorld.ground(x) + (0.9f * d * d * (0.7f + 0.3f * sin(a * 3f + z * 0.4f)) + 0.5f * sin(a * 4f + z * 0.7f) * d.coerceAtMost(1f)) * back
     }
 
-    fun jobs(): List<() -> ToyMesh> = listOf(
+    fun jobs(place: TossPlace = TossPlace.SNOW): List<() -> ToyMesh> { val swap = PlaceArt.swaps(place); return common().mapIndexed { i, job -> swap[i] ?: job } }
+    private fun common(): List<() -> ToyMesh> = listOf(
         { ToyMesh.sculpt(yeti(), 0.052f, 0.22f) }, { ToyMesh.sculpt(smile(), 0.008f, 0.02f) }, { ToyMesh.sculpt(com.goodbrainrot.app.ui.jump.JumpArt.mouth(), 0.03f, 0.05f) }, { ToyMesh.globe(0xFFFFFF, 1f) },
         { ToyMesh.sculpt(club(), 0.022f, 0.1f, ::grain) }, { ToyMesh.sculpt(snowball(), 0.05f, 0.16f) }, { ToyMesh.sculpt(fir(2), 0.085f, 0.35f) }, { ToyMesh.sculpt(fir(9), 0.085f, 0.35f) },
         { ToyMesh.sculpt(peak(4), 0.30f, 0.8f, ::snowcap) }, { ToyMesh.sculpt(sign(), 0.035f, 0.14f) }, { ToyMesh.sculpt(pennant(), 0.028f, 0.1f) }, { ToyMesh.sculpt(drum(), 0.032f, 0.14f) },
         { ToyMesh.sculpt(popper(), 0.022f, 0.08f) }, { ToyMesh.sculpt(plate(), 0.025f, 0.06f) }, { ToyMesh.sculpt(mound(), 0.06f, 0.3f) }, { ToyMesh.sculpt(stump(), 0.035f, 0.15f) },
         { ToyMesh.field(0f, TossWorld.PERIOD_X, -26f, 23f, 96, 78, 0xE4EDFF, ::height) }, { ToyMesh.sculpt(ToyParts.star(0xFFD34E, 0.30f), 0.045f, 0.2f) }
-    ) + (0..9).map { d -> { ToyMesh.sculpt(ToyParts.digit(d), 0.035f, 0.12f) } } + { ToyMesh.sculpt(fir(2), 0.125f, 0.35f) } + { ToyMesh.sculpt(fir(9), 0.125f, 0.35f) }
+    ) + (0..9).map { d -> { ToyMesh.sculpt(ToyParts.digit(d), 0.035f, 0.12f) } } + { ToyMesh.sculpt(fir(2), 0.125f, 0.35f) } + { ToyMesh.sculpt(fir(9), 0.125f, 0.35f) } + { ToyMesh.sculpt(mound(), 0.08f, 0.3f) } + { PlaceArt.plain() }
 }
 internal object TMesh {
     const val YETI = 0; const val SMILE = 1; const val MOUTH = 2; const val GLOBE = 3; const val CLUB = 4; const val BALL = 5; const val FIR = 6; const val PEAK = 8; const val SIGN = 9; const val PENNANT = 10; const val DRUM = 11
     const val POPPER = 12; const val PLATE = 13; const val MOUND = 14; const val STUMP = 15; const val GROUND = 16; const val STAR = 17; const val DIGIT = 18; const val FAR_FIR = 28
+    /** La bosse du premier plan, et ce que le lieu a de plus (la Terre, vue de la Lune). */
+    const val HEAP = 30; const val EXTRA = 31
 }

@@ -7,6 +7,7 @@ import com.goodbrainrot.app.ui.toybox.ToyScene
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
@@ -16,6 +17,7 @@ import kotlin.math.tan
 
 /** Le grand lancer — la mise en scène 3D : yéti en fourrure, boule qui vole, piste enneigée. Même contrat que [ToyScene]. */
 internal class TossScene(first: TossWorld) : ToyScene {
+    private val place = first.place; private val snowy = place == TossPlace.SNOW; private val dust = place.dust
     private val desk = TossDesk()
     private val taps = java.util.concurrent.atomic.AtomicInteger()
     /** Record à battre, en nombre affiché ; une étoile l'attend sur la piste. */
@@ -45,7 +47,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
     /** D'où part l'image quand elle revient au yéti, et de quel côté elle regarde. */
     private var bx = 0f; private var by = 0f; private var bd = 0f; private var from = TossPhase.READY; private var side = 0.10f
 
-    override fun build() = TossArt.jobs()
+    override fun build() = TossArt.jobs(place)
     override fun ready(m: List<ToyMesh>) { this.m = m }
     private fun toward(i: Int, to: Float, k: Float, d: Float, dt: Float): Float { val n = if (dt > 0.02f) 3 else 1; val s = dt / n; repeat(n) { speed[i] += ((to - spring[i]) * k - speed[i] * d) * s; spring[i] += speed[i] * s }; return spring[i] }
     private fun ease(x: Float, to: Float, r: Float, dt: Float) = x + (to - x) * (1f - exp(-r * dt))
@@ -102,7 +104,26 @@ internal class TossScene(first: TossWorld) : ToyScene {
         set(l.top, 0.13f, 0.45f, 0.93f); set(l.mid, 0.66f, 0.87f, 1.0f); set(l.low, 0.90f, 0.96f, 1.0f); l.horizon = -0.04f
         set(l.halo, -0.7f, 0.55f, -0.7f); l.halo[3] = 14f; l.haloCol[0] = 1f; l.haloCol[1] = 0.95f; l.haloCol[2] = 0.8f; l.haloCol[3] = 0.35f; l.veil[3] = 0f
         val fly = w.phase == TossPhase.FLY || w.phase == TossPhase.STOP || w.phase == TossPhase.DONE
+        if (!snowy) dress(l)
         l.focus[0] = if (fly) w.x + 1f else 0.4f; l.focus[1] = 1f; l.focus[2] = 0f; l.reach = 6.5f; l.glow1 = 0.45f; l.glow2 = 0.5f; l.vignette = 0.10f
+    }
+
+    /** La lumière des autres lieux. */
+    private fun dress(l: com.goodbrainrot.app.ui.toybox.ToyLight) = when (place) {
+        TossPlace.SNOW -> {}
+        TossPlace.FLOE -> {   // le soleil vient de se lever, rasant et rose
+            set(l.key, -0.72f, 0.44f, 0.42f); set(l.keyCol, 2.45f, 1.72f, 1.30f); set(l.rim, 0.6f, 0.25f, -0.7f); set(l.rimCol, 1.10f, 0.80f, 0.85f); set(l.sky, 0.66f, 0.68f, 0.98f); set(l.gnd, 0.78f, 0.66f, 0.74f); l.shadowDark = 0.06f
+            l.fog[0] = 1.02f; l.fog[1] = 0.80f; l.fog[2] = 0.78f; l.fog[3] = 0.0075f; set(l.top, 0.44f, 0.55f, 0.84f); set(l.mid, 0.99f, 0.80f, 0.76f); set(l.low, 1.0f, 0.87f, 0.76f)
+            set(l.halo, -0.75f, 0.16f, -0.8f); l.halo[3] = 9f; l.haloCol[0] = 1f; l.haloCol[1] = 0.74f; l.haloCol[2] = 0.48f; l.haloCol[3] = 0.60f
+        }
+        TossPlace.BEACH -> {
+            set(l.key, -0.46f, 0.80f, 0.46f); set(l.keyCol, 2.35f, 2.08f, 1.66f); set(l.rimCol, 0.90f, 0.90f, 0.85f); set(l.sky, 0.58f, 0.74f, 0.94f); set(l.gnd, 0.82f, 0.68f, 0.48f); l.shadowDark = 0.10f
+            l.fog[0] = 0.74f; l.fog[1] = 0.90f; l.fog[2] = 0.97f; l.fog[3] = 0.0045f; set(l.top, 0.16f, 0.52f, 0.86f); set(l.mid, 0.62f, 0.86f, 0.96f); set(l.low, 0.92f, 0.96f, 0.95f); l.haloCol[2] = 0.68f; l.haloCol[3] = 0.42f
+        }
+        TossPlace.MOON -> {   // pas d'air : un soleil dur, un ciel presque noir, pas de brume
+            set(l.key, -0.66f, 0.58f, 0.48f); set(l.keyCol, 2.75f, 2.60f, 2.35f); set(l.rim, 0.7f, 0.4f, -0.5f); set(l.rimCol, 0.34f, 0.46f, 0.80f); set(l.sky, 0.20f, 0.24f, 0.42f); set(l.gnd, 0.26f, 0.26f, 0.32f); l.shadowDark = 0.02f
+            l.fog[0] = 0.10f; l.fog[1] = 0.11f; l.fog[2] = 0.20f; l.fog[3] = 0.0030f; set(l.top, 0.010f, 0.014f, 0.045f); set(l.mid, 0.028f, 0.038f, 0.105f); set(l.low, 0.055f, 0.070f, 0.170f); l.haloCol[3] = 0.16f; l.vignette = 0.16f
+        }
     }
 
     private fun show(e: TossEvent, g: ToyGfx) {
@@ -111,9 +132,10 @@ internal class TossScene(first: TossWorld) : ToyScene {
             is TossEvent.Hit -> { val x = TossWorld.START_X; val y = TossWorld.HIT_Y; joy = 1.6f
                 repeat(22) { fx.emit(3, x, y, 0.2f, fx.rnd(-1f, 6f), fx.rnd(-1.5f, 4.5f), fx.rnd(-1f, 2f), fx.rnd(0.4f, 0.8f), fx.rnd(0.12f, 0.34f), 1f, 1f, 1f, 0f, 4f, 0.5f) }
                 fx.burst((8 + 16 * e.quality).toInt(), x, y, 0.4f, 6f, 0.24f, 1f, 0.9f, 0.55f); fx.emit(2, x, y, 1.0f, 0f, 0f, 0f, 0.30f, 0.35f, 1f, 1f, 0.9f, 0.7f, 0f, 1.2f + 1.4f * e.quality) }
-            is TossEvent.Bounce -> { squash = 0.5f + 0.5f * e.force; repeat((7 + 14 * e.force).toInt()) { fx.emit(3, e.x + fx.rnd(-0.4f, 0.4f), e.y + 0.1f, fx.rnd(0f, 0.6f), fx.rnd(-2f, 3f), fx.rnd(0.6f, 3.6f) * (0.5f + e.force), fx.rnd(-0.5f, 1.4f), fx.rnd(0.4f, 0.8f), fx.rnd(0.14f, 0.34f), 1f, 1f, 1f, 0f, 6f, 0.5f) } }
-            is TossEvent.Drum -> { squash = 1f; fx.burst(16, e.spot.x + 1.1f, 0.8f + TossWorld.ground(e.spot.x), 0.5f, 5f, 0.22f, 1f, 0.8f, 0.4f) }
-            is TossEvent.Drift -> repeat(24) { fx.emit(3, w.x + fx.rnd(-0.6f, 1f), w.y, fx.rnd(0f, 0.7f), fx.rnd(-1f, 4f), fx.rnd(1f, 4.5f), fx.rnd(-0.6f, 1.6f), fx.rnd(0.5f, 1f), fx.rnd(0.2f, 0.45f), 1f, 1f, 1f, 0f, 6f, 0.5f) }
+            is TossEvent.Bounce -> { squash = 0.5f + 0.5f * e.force; repeat((7 + 14 * e.force).toInt()) { fx.emit(3, e.x + fx.rnd(-0.4f, 0.4f), e.y + 0.1f, fx.rnd(0f, 0.6f), fx.rnd(-2f, 3f), fx.rnd(0.6f, 3.6f) * (0.5f + e.force), fx.rnd(-0.5f, 1.4f), fx.rnd(0.4f, 0.8f), fx.rnd(0.14f, 0.34f), dust[0], dust[1], dust[2], 0f, 6f * place.g / 12f, 0.5f) } }
+            is TossEvent.Drum -> { squash = 1f; if (place == TossPlace.MOON) repeat(34) { val q = fx.rnd(0f, 6.28f); fx.emit(3, e.spot.x + 1.1f + cos(q) * 0.7f, 0.35f + TossWorld.ground(e.spot.x + 1.1f), 0.4f + sin(q) * 0.5f, cos(q) * fx.rnd(1f, 3.4f), fx.rnd(1.5f, 4.5f), sin(q) * 1.5f, fx.rnd(0.9f, 1.7f), fx.rnd(0.16f, 0.36f), dust[0], dust[1], dust[2], 0f, 2.6f, 0.4f) }
+                else fx.burst(16, e.spot.x + 1.1f, 0.8f + TossWorld.ground(e.spot.x), 0.5f, 5f, 0.22f, 1f, 0.8f, 0.4f) }
+            is TossEvent.Drift -> repeat(24) { fx.emit(3, w.x + fx.rnd(-0.6f, 1f), w.y, fx.rnd(0f, 0.7f), fx.rnd(-1f, 4f), fx.rnd(1f, 4.5f), fx.rnd(-0.6f, 1.6f), fx.rnd(0.5f, 1f), fx.rnd(0.2f, 0.45f), dust[0], dust[1], dust[2], 0f, 6f, 0.5f) }
             TossEvent.Puff -> repeat(14) { fx.emit(3, w.x - 0.3f, w.y - 0.2f, 0.2f, fx.rnd(-4f, -0.5f), fx.rnd(-3f, 0.5f), fx.rnd(-1f, 1f), 0.6f, fx.rnd(0.18f, 0.34f), 0.86f, 0.95f, 1f, 0f, 0f, 0.8f) }
             is TossEvent.Stop -> { joy = 3f; fx.confetti(if (e.farthest || w.throws.size == 1) 70 else 34, w.x, w.y + 1f, 0.6f, 8f, 0.12f) }
             else -> {}
@@ -124,7 +146,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
         if (w.phase != TossPhase.FLY) return
         crumb += dt * (6f + 1.6f * abs(w.vx)); val fx = g.fx
         while (crumb > 1f) { crumb -= 1f; val low = w.y - TossWorld.ground(w.x) < w.radius * 1.1f
-            if (low) fx.emit(3, w.x - 0.2f, w.y - w.radius * 0.7f, 0.4f, -w.vx * 0.12f, fx.rnd(0.4f, 1.8f), fx.rnd(0f, 0.8f), 0.5f, fx.rnd(0.10f, 0.22f), 1f, 1f, 1f, 0f, 4f, 0.5f)
+            if (low) fx.emit(3, w.x - 0.2f, w.y - w.radius * 0.7f, 0.4f, -w.vx * 0.12f, fx.rnd(0.4f, 1.8f), fx.rnd(0f, 0.8f), 0.5f, fx.rnd(0.10f, 0.22f), dust[0], dust[1], dust[2], 0f, 4f, 0.5f)
             else {
                 // un ruban de la couleur du lancer : la boule blanche se suit des yeux sur la neige blanche
                 val c = FLAGS[w.throws.size % 3]; fun q(s: Int) = 0.25f + 0.75f * ((c shr s) and 255) / 255f
@@ -199,8 +221,8 @@ internal class TossScene(first: TossWorld) : ToyScene {
             if (!near(s.x, 13f)) continue; val mid = s.x + s.len / 2f; val gy = TossWorld.ground(mid)
             when (s.kind) {
                 SpotKind.DRUM -> { at(mid, gy + 0.02f, 0f); val e = if (s.hit in 0f..1f) sin(s.hit * 26f) * exp(-s.hit * 6f) else 0f; Matrix.scaleM(a, 0, 1.12f, 1.05f - 0.4f * e, 1.12f); g.draw(m[TMesh.DRUM], a) }
-                SpotKind.ICE -> if (!shadow) { at(mid, gy - 0.02f, 0.1f); Matrix.scaleM(a, 0, s.len * 0.55f, 0.05f, 1.35f); g.tint(0x9FDBFF); g.draw(m[TMesh.GLOBE], a) }
-                SpotKind.DRIFT -> { at(mid, gy - 0.05f, 0f); val f = if (s.hit >= 0f) max(0.45f, 1f - s.hit * 2f) else 1f; Matrix.scaleM(a, 0, 1.15f, 1.35f * f, 1.05f); g.draw(m[TMesh.MOUND], a) }
+                SpotKind.ICE -> if (!shadow) { at(mid, gy - 0.02f, 0.1f); Matrix.scaleM(a, 0, s.len * 0.55f, 0.05f, 1.35f); g.tint(when (place) { TossPlace.BEACH -> 0x6CCFCB; TossPlace.MOON -> 0x86B4E4; else -> 0x9FDBFF }); g.draw(m[TMesh.GLOBE], a) }
+                SpotKind.DRIFT -> if (place == TossPlace.BEACH) castle(g, s, mid, gy) else { at(mid, gy - 0.05f, 0f); val f = if (s.hit >= 0f) max(0.45f, 1f - s.hit * 2f) else 1f; Matrix.scaleM(a, 0, 1.15f, 1.35f * f, 1.05f); g.draw(m[TMesh.MOUND], a) }
             }
         }
         val first = max(1, floor((cx - max(13f, span) - TossWorld.START_X) / w.rules.metre / w.rules.posts).toInt()); val last = ((cx + max(13f, span) - TossWorld.START_X) / w.rules.metre / w.rules.posts).toInt()
@@ -212,6 +234,13 @@ internal class TossScene(first: TossWorld) : ToyScene {
         for ((i, x) in w.marks.withIndex()) if (near(x, 13f) && (i < w.marks.size - 1 || w.phase != TossPhase.FLY)) { at(x + 0.1f, TossArt.height(x, 1.3f), 1.3f); Matrix.rotateM(a, 0, 9f * sin(time * 2.4f + i), 0f, 1f, 0f); g.tint(FLAGS[i % 3]); g.draw(m[TMesh.PENNANT], a) }
         if (record > 0) { val x = TossWorld.START_X + record * w.rules.metre; if (near(x, 13f)) { at(x, TossWorld.ground(x) + 3.6f + 0.12f * sin(time * 2f), -1.2f); Matrix.rotateM(a, 0, time * 60f % 360f, 0f, 1f, 0f); sc(a, 0.55f); g.draw(m[TMesh.STAR], a); if (!shadow) g.sprite(x, TossWorld.ground(x) + 3.6f, -1.4f, 1.5f, 0, 1f, 0.85f, 0.4f, 0.4f) } }
     }
+    /** Le château de sable : debout, puis en morceaux, puis un tas. */
+    private fun castle(g: ToyGfx, s: Spot, mid: Float, gy: Float) {
+        if (s.hit < 0f) { at(mid, gy - 0.02f, 0f); sc(a, 1.12f); g.draw(m[TMesh.MOUND], a); return }
+        val u = s.hit; at(mid, gy - 0.05f, 0f); Matrix.scaleM(a, 0, 1f + 0.25f * min(1f, u * 3f), max(0.24f, 1f - u * 4f), 1.05f); g.draw(m[if (u < 0.16f) TMesh.MOUND else TMesh.HEAP], a); if (u > 3f) return
+        for (i in 0 until 12) { val p = frac(i * 0.618f); val q = frac(i * 0.37f + 0.2f); val vy = 2.6f + 3.6f * q; val size = 0.10f + 0.13f * p; val land = (vy + kotlin.math.sqrt(vy * vy + 2f * 9f * 0.7f)) / 9f; val t = min(u, land); val x = mid - 0.5f + 1.1f * p + (0.8f + 3.4f * q) * t; val z = -0.5f + 1.3f * frac(i * 0.71f) * (1f + t)
+            at(x, max(TossWorld.ground(x) + size * 0.6f, gy + 0.7f + vy * t - 4.5f * t * t), z); Matrix.rotateM(a, 0, 400f * t * (p - 0.5f) + i * 40f, 0.4f, 1f, 0.6f); Matrix.scaleM(a, 0, size, size * 0.85f, size * 0.95f); g.tint(0xEBC588); g.draw(m[TMesh.GLOBE], a) }
+    }
     /** Nombre en chiffres gonflés, centré en (x, y, z) du repère [base]. */
     private fun digits(g: ToyGfx, number: Int, base: FloatArray, x: Float, y: Float, z: Float, size: Float, rgb: Int, glow: Float = 0f) {
         var n = number; var len = 1; var q = n; while (q >= 10) { q /= 10; len++ }
@@ -221,6 +250,7 @@ internal class TossScene(first: TossWorld) : ToyScene {
     override fun casters(g: ToyGfx) { shade = true; yeti(g, true); ball(g); track(g, true); trees(g, true); shade = false }
 
     private fun trees(g: ToyGfx, shadow: Boolean) {
+        if (!snowy) { around(g, shadow); return }
         val n0 = floor((cx - 30f) / 3.1f).toInt(); val n1 = floor((cx + 34f) / 3.1f).toInt()
         for (i in n0..n1) {
             val h = frac(i * 0.618034f); val q = frac(i * 0.3819f + 0.2f); val z = -5.2f - 15f * h; val x = i * 3.1f + 2.2f * q; if (if (shadow) z < -7f || !near(x, 9f) else !g.seesX(x, z, 2.2f)) continue
@@ -230,20 +260,51 @@ internal class TossScene(first: TossWorld) : ToyScene {
         }
     }
 
+    /** Hauteur du sol d'un lieu, loin de la piste. */
+    private fun land(x: Float, z: Float) = when (place) { TossPlace.BEACH -> PlaceArt.beach(x, z); TossPlace.MOON -> PlaceArt.moon(x, z); else -> TossArt.height(x, z) }
+    private fun put(g: ToyGfx, mesh: Int, x: Float, z: Float, turn: Float, size: Float, down: Float, lean: Float = 0f) { at(x, land(x, z) - down, z); Matrix.rotateM(a, 0, turn, 0f, 1f, 0f); if (lean != 0f) Matrix.rotateM(a, 0, lean, 0f, 0f, 1f); sc(a, size); g.draw(m[mesh], a) }
+    private fun dim(g: ToyGfx, x: Float, z: Float, w: Float) { if (place == TossPlace.BEACH) g.decal(x + 0.5f * w, land(x, z) + 0.06f, z - 0.1f, w, w * 0.55f, 5, 0.52f, 0.36f, 0.20f, 0.30f) else if (place == TossPlace.FLOE) g.decal(x + 0.6f * w, land(x, z) + 0.06f, z - 0.1f, w * 1.3f, w * 0.55f, 5, 0.46f, 0.42f, 0.70f, 0.30f) else g.decal(x + 0.5f * w, land(x, z) + 0.05f, z - 0.1f, w * 1.1f, w * 0.5f, 5, 0.06f, 0.06f, 0.12f, 0.45f) }
+    /** Ce qui borde la piste ailleurs que dans la neige. */
+    private fun around(g: ToyGfx, shadow: Boolean) {
+        val step = 4.6f
+        for (i in floor((cx - 34f) / step).toInt()..floor((cx + 38f) / step).toInt()) {
+            val h = frac(i * 0.618034f); val q = frac(i * 0.3819f + 0.2f); val x = i * step + 2.6f * q; fun hid(z: Float, r: Float) = if (shadow) z < -7f || !near(x, 9f) else !g.seesX(x, z, r)
+            when (place) {
+                TossPlace.FLOE -> {
+                    if (i.mod(6) == 2) { // des manchots en rang ; ils sautent quand la boule passe
+                        if (hid(-3.5f, 3f)) continue
+                        for (k in 0..4) { val px = x + (k - 2) * 0.82f; val pz = -3.5f - 0.10f * k; val d = w.x - px; val hop = if (w.phase == TossPhase.FLY && d in -0.5f..3.5f) abs(sin((d + 0.5f) * 2.6f)) * 0.55f else 0f; val look = ((w.x - px) * 8f).coerceIn(-55f, 55f); if (!shadow) dim(g, px, pz, 0.42f); at(px, land(px, pz) + hop, pz); Matrix.rotateM(a, 0, look, 0f, 1f, 0f); Matrix.rotateM(a, 0, 4f * sin(time * 2.1f + k * 1.3f + i), 0f, 0f, 1f); sc(a, 0.92f + 0.10f * frac(k * 0.37f + h)); g.draw(m[TMesh.STUMP], a) }
+                    } else if (i.mod(3) == 0) { val z = -8.5f - 6f * h; if (hid(z, 3f)) continue; if (!shadow) dim(g, x, z, 2.6f); put(g, if (z < -11f) TMesh.FAR_FIR else TMesh.FIR, x, z, -30f + 40f * q, 1.0f + 0.45f * h, 0.05f) }
+                    else { val z = -6.8f - 14f * h; if (hid(z, 3.4f)) continue; if (!shadow) dim(g, x, z, 2.6f); put(g, if (z < -10f) TMesh.FAR_FIR + 1 else TMesh.FIR + 1, x, z, i * 71f, 0.75f + 0.7f * q, 0.15f) }
+                }
+                TossPlace.BEACH -> {
+                    if (i.mod(4) == 1) { val z = -3.9f; if (hid(z, 2.4f)) continue; if (!shadow) dim(g, x + 0.3f, z, 1.5f); put(g, TMesh.FIR + 1, x, z, i * 47f, 1f, 0f, 2f * sin(time * 0.8f + i)) }
+                    else if (i.mod(4) == 3) { val z = -4.2f; if (hid(z, 1.4f)) continue; if (!shadow) dim(g, x, z, 1.2f); put(g, if (q < 0.5f) TMesh.MOUND else TMesh.STUMP, x, z, -20f + 40f * h, if (q < 0.5f) 0.9f else 1.3f, 0f) }
+                    else { val z = min(-4.6f, PlaceArt.shore(x) + 1.3f); if (hid(z, 3f)) continue; if (!shadow) dim(g, x, z, 1.8f); put(g, if (h < 0.5f) TMesh.FIR else TMesh.FAR_FIR, x, z, i * 71f, 0.85f + 0.3f * q, 0.05f, 1.2f * sin(time * 0.9f + i)) }
+                }
+                else -> {
+                    if (abs(x) < 5.5f) continue // rien derrière sa tête : un rocher lui ferait des oreilles
+                    if (i.mod(9) == 4) { val z = -6.2f; if (hid(z, 2f)) continue; if (!shadow) dim(g, x, z, 2.0f); put(g, TMesh.STUMP, x, z, 20f + 30f * h, 1.25f, 0f) }
+                    else { val z = -4.4f - 15f * h; if (hid(z, 1.6f)) continue; if (!shadow) dim(g, x, z, 1.1f); put(g, (if (z < -9f) TMesh.FAR_FIR else TMesh.FIR) + (i and 1), x, z, i * 71f, 0.45f + 0.8f * q * q, 0.1f) }
+                }
+            }
+        }
+    }
+
     /** Premier plan : quelques bosses de neige et de jeunes sapins, plus près que la piste. */
     private fun front(g: ToyGfx) {
         val k = if (tall) 1f else 0.42f
         for (i in floor((cx - 14f) / 4.3f).toInt()..floor((cx + 14f) / 4.3f).toInt()) {
-            val h = frac(i * 0.618034f + 0.4f); val z = (3.4f + 3.6f * h) * k; val x = i * 4.3f + 2f * frac(i * 0.37f); if (abs(x) < 2.8f || !g.seesX(x, z, 1.4f)) continue; val fir = i % 3 == 1; val wide = if (fir) 0.5f else 1f
-            val y = TossArt.height(x, z); g.decal(x + 0.25f, y + 0.06f, z - 0.05f, (1.3f * k + 0.3f) * wide, (0.7f * k + 0.2f) * wide, 5, 0.30f, 0.45f, 0.75f, 0.30f)
+            val h = frac(i * 0.618034f + 0.4f); val z = (3.4f + 3.6f * h) * k; val x = i * 4.3f + 2f * frac(i * 0.37f); if (abs(x) < 2.8f || !snowy && x < 0f || !g.seesX(x, z, 1.4f)) continue; val fir = snowy && i % 3 == 1; val wide = if (fir) 0.5f else 1f
+            val y = land(x, z); if (snowy) g.decal(x + 0.25f, y + 0.06f, z - 0.05f, (1.3f * k + 0.3f) * wide, (0.7f * k + 0.2f) * wide, 5, 0.30f, 0.45f, 0.75f, 0.30f) else dim(g, x, z, 1.1f * k + 0.3f)
             if (fir) { at(x, y - 0.05f, z); Matrix.rotateM(a, 0, i * 50f, 0f, 1f, 0f); Matrix.rotateM(a, 0, 1.4f * sin(time * 1.3f + i), 0f, 0f, 1f); sc(a, (0.20f + 0.08f * h) * (0.6f + 0.4f * k)); g.draw(m[TMesh.FAR_FIR + (i and 1)], a) }
-            else { at(x, y - 0.12f, z); Matrix.rotateM(a, 0, i * 77f, 0f, 1f, 0f); sc(a, (0.55f + 0.5f * h) * (0.5f + 0.5f * k)); g.draw(m[TMesh.MOUND], a) }
+            else { at(x, y - 0.12f, z); Matrix.rotateM(a, 0, i * 77f, 0f, 1f, 0f); sc(a, (0.55f + 0.5f * h) * (0.5f + 0.5f * k)); g.draw(m[if (snowy) TMesh.MOUND else TMesh.HEAP], a) }
         }
     }
 
     override fun main(g: ToyGfx) {
         yeti(g, false)
-        g.grain[0] = 0.05f; g.grain[1] = 0.9f; g.grain[2] = 5f; g.grain[3] = 0.55f; ball(g)
+        g.grain[0] = 0.05f; g.grain[1] = 0.9f; g.grain[2] = 5f; g.grain[3] = 0.55f; if (place == TossPlace.BEACH) java.util.Arrays.fill(g.grain, 0f); ball(g)
         g.grain[0] = 0.045f; g.grain[1] = 0.33f; g.grain[2] = 2.6f; g.grain[3] = 0.85f
         val k0 = floor((cx - 45f) / TossWorld.PERIOD_X).toInt(); val k1 = floor((cx + 50f) / TossWorld.PERIOD_X).toInt()
         for (k in k0..k1) { val mid = (k + 0.5f) * TossWorld.PERIOD_X; if (!g.seesX(mid, -26f, TossWorld.PERIOD_X / 2f) && !g.seesX(mid, 0f, TossWorld.PERIOD_X / 2f)) continue; at(k * TossWorld.PERIOD_X, 0f, 0f); g.draw(m[TMesh.GROUND], a) }
@@ -263,16 +324,25 @@ internal class TossScene(first: TossWorld) : ToyScene {
             at(w.x, w.y + w.radius + 1.95f + 0.07f * sin(time * 2.4f), 0.5f); Matrix.rotateM(a, 0, -9f + 6f * sin(time * 1.6f), 0f, 1f, 0f); sc(a, max(0.01f, p)); digits(g, w.throws.lastOrNull() ?: 0, a, 0f, 0f, 0f, 1.05f, FLAGS[(w.throws.size - 1).coerceAtLeast(0) % 3])
         }
         // flocons
-        val cam = g.cam
+        val cam = g.cam; if (place == TossPlace.BEACH || place == TossPlace.MOON) return
         for (i in 0 until 70) { val z = -6f + 11f * frac(i * 0.271f); val sp = 0.5f + 0.5f * frac(i * 0.77f); val vx = frac(i * 0.6180f - cam.at[0] * 0.055f + 0.02f * sin(time * 0.7f + i)); val vy = frac(i * 0.3527f - time * 0.055f * sp - cam.at[1] * 0.06f)
             g.sprite(cam.at[0] + (vx - 0.5f) * 18f, cam.at[1] + (vy - 0.5f) * 16f, z, 0.030f + 0.035f * frac(i * 0.43f), 6, 1f, 1f, 1f, 0.85f, 0f) }
     }
 
     override fun far(g: ToyGfx) {
+        if (place == TossPlace.MOON) {
+            for (i in 0 until 90) { val x = cx + (frac(i * 0.6180f - cx * 0.0015f) - 0.5f) * 150f; val y = -2f + 62f * frac(i * 0.3527f); g.sprite(x, y, -70f, (0.10f + 0.22f * frac(i * 0.77f) * frac(i * 0.43f)) * (1f + 0.25f * sin(time * 1.7f + i * 2f)), 0, 1f, 0.97f, 0.90f, 0.9f) }
+            val ex = cx + (if (tall) 4.1f else 15f) - ((cx * 0.05f) % 3f); val ey = if (tall) 14.4f else 10.4f; val er = if (tall) 5.2f else 6.4f
+            at(ex, ey, -50f); Matrix.rotateM(a, 0, 18f, 0f, 0f, 1f); Matrix.rotateM(a, 0, 200f + time * 1.1f, 0f, 1f, 0f); sc(a, er); g.draw(m[TMesh.EXTRA], a); g.sprite(ex, ey, -52f, er * 1.55f, 0, 0.35f, 0.62f, 1f, 0.55f)
+        }
+        if (place == TossPlace.BEACH) { at(cx, -0.75f, -150f); Matrix.scaleM(a, 0, 260f, 0.5f, 126f); g.tint(0x2FA9C2); g.draw(m[TMesh.GLOBE], a) }
         val n0 = floor((cx * 0.8f - 60f) / 13f).toInt(); val n1 = floor((cx * 0.8f + 60f) / 13f).toInt()
-        for (i in n0..n1) { val h = frac(i * 0.618f); val x = i * 13f + 5f * h + cx * 0.2f; at(x, -1.5f + 1f * h, -46f - 14f * frac(i * 0.37f)); Matrix.rotateM(a, 0, i * 53f, 0f, 1f, 0f); sc(a, 2.1f + 1.7f * h); g.draw(m[TMesh.PEAK], a) }
-        // nuages de coton
-        for (i in 0 until 7) { val x = cx + (frac(i * 0.618f - cx * 0.004f + time * 0.0016f) - 0.5f) * 90f; val y = 13f + 9f * frac(i * 0.37f); for (k in -1..1) g.sprite(x + k * 2.6f, y - abs(k) * 0.5f, -52f, 3.2f - abs(k) * 0.8f, 3, 1f, 1f, 1f, 0.75f, 0f) }
+        for (i in n0..n1) { val h = frac(i * 0.618f); val x = i * 13f + 5f * h + cx * 0.2f; if (place == TossPlace.BEACH && i.mod(3) != 0) continue
+            at(x, if (snowy) -1.5f + 1f * h else -0.9f, -46f - 14f * frac(i * 0.37f)); Matrix.rotateM(a, 0, if (snowy) i * 53f else -18f + 36f * h, 0f, 1f, 0f); sc(a, if (snowy) 2.1f + 1.7f * h else 1.3f + 0.9f * h); g.draw(m[TMesh.PEAK], a) }
+        if (place == TossPlace.MOON) return
+        // nuages de coton ; à l'aube, le soleil rasant les allume par-dessous
+        val dawn = place == TossPlace.FLOE
+        for (i in 0 until 7) { val x = cx + (frac(i * 0.618f - cx * 0.004f + time * 0.0016f) - 0.5f) * 90f; val y = 13f + 9f * frac(i * 0.37f); for (k in -1..1) g.sprite(x + k * 2.6f, y - abs(k) * 0.5f, -52f, 3.2f - abs(k) * 0.8f, 3, if (dawn) 1.9f else 1f, if (dawn) 1.5f else 1f, if (dawn) 1.42f else 1f, if (dawn) 0.55f else 0.75f, 0f) }
     }
 
     private companion object { const val FOV = 34f; const val YETI_X = -0.95f; const val POST_Z = -2.1f; /** Au menu, le tremplin attend plus près du yéti, dans l'image. */ const val ASIDE = 0.80f; val FLAGS = intArrayOf(0xFF5C86, 0x2F8DF5, 0xFF9A2E) }

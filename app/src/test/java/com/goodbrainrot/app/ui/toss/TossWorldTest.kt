@@ -110,4 +110,17 @@ class TossWorldTest {
     }
 
     @Test fun pay_is_like_a_race_and_a_right_answer_adds_a_little() { assertTrue(Rewards.toss(3, true) > Rewards.toss(3, false)); assertTrue(Rewards.toss(3, true) in 60..110); assertEquals(0, Rewards.toss(0, false)) }
+    /** Sur la Lune on va plus loin, sans sortir de la partie décorée ; les autres lieux ne changent rien au jeu. */
+    @Test fun the_moon_throws_farther_and_every_place_stays_on_its_track() {
+        for (b in AgeBand.entries) for (p in TossPlace.entries) {
+            val r = rules(b); var far = 0f; var sum = 0; var snow = 0
+            for (seed in 1L..30L) { val w = TossWorld(r, seed, p); sum += throwOnce(w, 0f); far = maxOf(far, w.x); snow += throwOnce(TossWorld(r, seed), 0f) }
+            println("$b $p moyenne ${sum / 30} loin $far"); assertTrue("$b $p $far", far < p.long)
+            if (p == TossPlace.MOON) assertTrue("$b $sum $snow", sum > snow) else assertEquals("$b $p", snow, sum)
+        }
+    }
+    @Test fun every_place_keeps_its_own_record() {
+        val all = TossPlace.entries.flatMap { listOf(it.board(true), it.board(false)) }; assertEquals(all.size, all.toSet().size)
+        assertEquals("toss", TossPlace.SNOW.board(false)); assertEquals(TossPlace.SNOW, TossPlace.of("nowhere")); for (p in TossPlace.entries) assertEquals(p, TossPlace.of(p.key))
+    }
 }

@@ -65,7 +65,7 @@ internal object PinArt {
     }
     /** Une simple nappe peinte, arrondie en haut comme la voûte : on ne voit jamais que le dessus du plateau. */
     private fun sheet(gloss: Float, paint: (Float, Float, FloatArray) -> Unit): ToyMesh {
-        val m = ToyMesh.field(-5.35f, 5.35f, -19.35f, 1.1f, 120, 230, 0) { _, _ -> 0f }; val o = FloatArray(3)
+        val m = ToyMesh.field(-5.35f, 5.35f, -19.35f, 1.1f, 120, 230, 0, { _, _ -> 0f }); val o = FloatArray(3)
         for (i in 0 until m.vb.capacity() / ToyMesh.STRIDE) { val at = i * ToyMesh.STRIDE; val z = m.vb.getFloat(at + 8); val u = ((-14f - z) / 5.35f).coerceIn(0f, 1f)
             val w = 5.35f * sqrt(1f - u * u); val x = m.vb.getFloat(at).coerceIn(-w, w); m.vb.putFloat(at, x); paint(x, z, o)
             for (k in 0..2) m.vb.put(at + 24 + k, (o[k].coerceIn(0f, 1f) * 255f + 0.5f).toInt().toByte()); m.vb.put(at + 28, (gloss * 255f).toInt().toByte()) }
@@ -121,7 +121,7 @@ internal object PinArt {
     private fun arc(q: ArrayList<FloatArray>, x: Float, y: Float, r: Float, from: Float, trim: Float) { for (k in 0..5) { val a = (from + 18f * k) * P / 180f; q.add(floatArrayOf(x + r * cos(a), y + r * sin(a), cos(a), sin(a), trim)) } }
     /** Un profil [q] (écart, hauteur, sa pente, 1 : couleur de la moulure) promené le long de [path] (x, z, et la direction du dehors). */
     private fun sweep(c: PinLook, q: List<FloatArray>, path: List<FloatArray>): ToyMesh {
-        val m = ToyMesh.field(0f, 1f, 0f, 1f, q.size - 1, path.size - 1, 0) { _, _ -> 0f }; val b = m.vb
+        val m = ToyMesh.field(0f, 1f, 0f, 1f, q.size - 1, path.size - 1, 0, { _, _ -> 0f }); val b = m.vb
         for ((j, t) in path.withIndex()) for ((i, v) in q.withIndex()) { val o = (j * q.size + i) * ToyMesh.STRIDE
             b.putFloat(o, t[0] + v[0] * t[2]); b.putFloat(o + 4, v[1]); b.putFloat(o + 8, t[1] + v[0] * t[3]); b.putFloat(o + 12, v[2] * t[2]); b.putFloat(o + 16, v[3]); b.putFloat(o + 20, v[2] * t[3])
             val rgb = if (v[4] > 0f) c.trim else c.frame; for (k in 0..2) b.put(o + 24 + k, (rgb shr (16 - 8 * k)).toByte())
@@ -174,7 +174,7 @@ internal object PinArt {
         val s = Sculpt()
         s.box(-13f, -3f, -18f, 2.6f, 5f, 2.4f, 0.6f, Look.of(0x3F7A78, 0.2f)); s.box(12.5f, -3.6f, -15f, 2.8f, 4f, 2.4f, 0.6f, Look.of(0xA8605A, 0.2f))
         s.box(-11.5f, -5f, 0f, 2.2f, 1.4f, 2.2f, 0.7f, Look.of(0xC98A4E, 0.2f)); s.box(12f, -5f, -2f, 2f, 1.4f, 2f, 0.9f, Look.of(0x8A4C66, 0.2f))
-        return join(ToyMesh.sculpt(s, 0.42f), ToyMesh.field(-34f, 34f, -40f, 20f, 12, 12, 0x3E2C30) { _, _ -> -6f })
+        return join(ToyMesh.sculpt(s, 0.42f), ToyMesh.field(-34f, 34f, -40f, 20f, 12, 12, 0x3E2C30, { _, _ -> -6f }))
     }
 }
 

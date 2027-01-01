@@ -662,6 +662,7 @@ The treasure chest, the coin and the star of the reward celebration: modelled wi
 | Local file | Source | Author | License |
 |---|---|---|---|
 | `fx_*.webp` | Original rendering (`scripts/make_celebration_art.py`) | — | repository licence |
+| `toss_place_*.webp` (the places of the yeti game) | Pictures of the game itself | — | repository licence |
 
 ## Fonts
 

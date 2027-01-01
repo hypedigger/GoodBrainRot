@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="toss_snow">Снежный лес</string>
+    <string name="toss_floe">Льдина</string>
+    <string name="toss_beach">Пляж</string>
+    <string name="toss_moon">Луна</string>
+</resources>
