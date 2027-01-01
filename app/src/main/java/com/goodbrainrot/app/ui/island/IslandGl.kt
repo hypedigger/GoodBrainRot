@@ -236,9 +236,9 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
 
     override fun onSurfaceCreated(unused: GL10?, config: EGLConfig?) {
         gen = ++genCounter
-        lit = null; water = null; bub = null; spr = null
+        lit = null; water = null; bub = null; spr = null; jel = null
         try {
-            lit = link(LIT_VS, PREC + LIT_FS); water = link(WATER_VS, PREC + WATER_FS); bub = link(LIT_VS, PREC + BUB_FS); spr = link(SPR_VS, PREC + SPR_FS)
+            lit = link(LIT_VS, PREC + LIT_FS); water = link(WATER_VS, PREC + WATER_FS); bub = link(LIT_VS, PREC + BUB_FS); spr = link(SPR_VS, PREC + SPR_FS); jel = link(JEL_VS, PREC + JEL_FS)
         } catch (t: Throwable) { Log.e(IslandModel.TAG, "shaders", t) }
         if (lit == null || water == null || bub == null || spr == null) { failed = true; sync.failed = true }
         texGen = -1
@@ -353,6 +353,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         seasoned(pl, false)
         drawMovers(pl, m, t, now)
         drawFun(pl, m, t, now, dt)
+        jel?.let { gummies(it, m, t, now); pl.use() }
         }
         for (d in docks) if (d.seen) d.scene?.draw(this, pl, t, now)
         seasonThings(pl, m, t)
@@ -1081,22 +1082,6 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
             }
         }
 
-        // ---- buttes de l'îlot : gelée ----
-        for (i in IslandFun.MOUNDS.indices) {
-            val d = age(IslandFun.FIRST_MOUND + i, now)
-            val q = IslandFun.MOUNDS[i]; val gy = IslandWorld.height(q[0], q[1])
-            Matrix.setIdentityM(m0, 0)
-            if (d < 1.4f) {
-                val sy = 1f - 0.3f * sin(d * 17f) * exp(-3.2f * d)
-                val sxz = 1f / sqrt(sy)
-                Matrix.translateM(m0, 0, q[0], gy, q[1])
-                Matrix.rotateM(m0, 0, 3f * sin(d * 13f) * exp(-4f * d), 0f, 0f, 1f)
-                Matrix.scaleM(m0, 0, sxz, sy, sxz)
-                Matrix.translateM(m0, 0, -q[0], -gy, -q[1])
-            }
-            drawLit(p, m.mounds[i], m0, 0f, t)
-        }
-
         // ---- galets : bond, pirouette, écrasement à l'atterrissage ----
         for (i in IslandFun.TAP_PEBBLES.indices) {
             val k = IslandFun.FIRST_PEBBLE + i
@@ -1195,6 +1180,7 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
 
     /** Ombres des pièces du décor et ronds dans l'eau. */
     private fun funShadows(t: Float) {
+        for (q in IslandFun.MOUNDS) blob(q[0], IslandWorld.height(q[0], q[1]) + 0.1f, q[1], 1f, 0f, q[2] * 1.02f, q[2] * 0.80f, 0.42f)
         for (i in 0 until NP) if (coAge[i] >= 0f && !coWet[i]) blob(coX[i], coY[i], coZ[i], 1f, 0f, 0.08f, 0.08f, 0.3f)
         blob(pgX, pgY, pgZ, 1f, 0f, 0.22f, 0.18f, 0.12f)
         blob(crX, IslandWorld.height(crX, crZ) + 0.12f, crZ, 1f, 0f, 0.3f, 0.24f, 0.26f)
@@ -1479,6 +1465,26 @@ internal class IslandRenderer(private val sync: IslandSync) : GLSurfaceView.Rend
         if (ok[0] == 0) { Log.e(IslandModel.TAG, "shader compile failed: " + GLES20.glGetShaderInfoLog(s)); GLES20.glDeleteShader(s); return 0 }
         return s
     }
+    // ------------------------------------------------------------------ les Gommimaux, tels que dans leur jeu
+    private var jel: GProg? = null
+    private fun gummies(p: GProg, m: IslandModel, t: Float, now: Long) {
+        p.use(); commonLit(p, t)
+        GLES20.glUniform3fv(p.u("uRt"), 1, cam.right, 0); GLES20.glUniform3fv(p.u("uUp"), 1, cam.up, 0)
+        for (i in IslandFun.MOUNDS.indices) {
+            val q = IslandFun.MOUNDS[i]; val gy = IslandWorld.height(q[0], q[1]); val d = age(IslandFun.FIRST_MOUND + i, now)
+            // ils respirent, et tremblent comme de la gelée quand on les touche
+            var sy = 1f + 0.016f * sin(t * 2.1f + i * 2.2f); var roll = 1.6f * sin(t * 1.15f + i * 1.9f); var hop = 0f
+            if (d < 1.4f) { sy -= 0.28f * sin(d * 17f) * exp(-3.2f * d); roll += 5f * sin(d * 13f) * exp(-4f * d); hop = 0.34f * max(0f, sin(3.1416f * (d / 0.42f).coerceIn(0f, 1f))) }
+            val k = q[2] * 2f; val sxz = k / sqrt(sy)
+            Matrix.setIdentityM(m0, 0); Matrix.translateM(m0, 0, q[0], gy + 0.02f + hop, q[1])
+            Matrix.rotateM(m0, 0, (if (i == 0) 0f else if (i == 1) 9f else -9f), 0f, 1f, 0f); Matrix.rotateM(m0, 0, -24f, 1f, 0f, 0f); Matrix.rotateM(m0, 0, roll, 0f, 0f, 1f)
+            Matrix.scaleM(m0, 0, sxz, k * sy, sxz); Matrix.translateM(m0, 0, 0f, 0.43f, 0f)
+            val w = (t + i * 1.37f) % 4.3f; val eye = if (w < 0.16f) abs(w / 0.08f - 1f) else 1f
+            GLES20.glUniform2f(p.u("uFace"), eye, if (d < 1.1f) 1f else 0.35f)
+            drawLit(p, m.mounds[i], m0, 0f, t)
+        }
+    }
+
     private fun link(vs: String, fs: String): GProg? {
         val v = compile(GLES20.GL_VERTEX_SHADER, vs); val f = compile(GLES20.GL_FRAGMENT_SHADER, fs)
         if (v == 0 || f == 0) return null
@@ -1607,6 +1613,55 @@ void main() {
         c = mix(c, vec3(1.0, 0.965, 0.92), smoothstep(0.36, 0.72, ms) * (1.0 - smoothstep(0.35, 1.5, vWp.y)) * 0.72 * uMist.z);
     }
     gl_FragColor = vec4(c, 1.0);
+}
+"""
+
+/** La gelée des Gommimaux : la matière du jeu (épaisseur, fenêtre de studio en reflet), sous la lumière de l'île. */
+private const val JEL_VS = """
+uniform mat4 uVP; uniform mat4 uModel; uniform vec2 uFace;
+uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform float uLampK;
+attribute vec3 aPos; attribute vec3 aNrm; attribute vec4 aCol; attribute vec4 aExt;
+varying vec3 vWp; varying vec3 vN; varying vec4 vCol; varying vec2 vQ; varying vec3 vLamp;
+void main() {
+    vec3 a = aPos;
+    if (aExt.z > 0.5) {
+        if (aExt.z < 1.5) a.y = mix(aExt.w, a.y, uFace.x);
+        else if (aExt.z < 2.5) a.y = mix(aExt.w, a.y, uFace.y);
+        else a.y -= uFace.y * 0.045 * (0.4 + a.z);
+    }
+    vec4 w = uModel * vec4(a, 1.0);
+    vWp = w.xyz; vN = mat3(uModel) * aNrm; vCol = aCol; vQ = aExt.xy; vLamp = vec3(0.0);
+    if (uLampK > 0.0) for (int i = 0; i < 8; i++) {
+        vec3 d = uLamp[i].xyz - w.xyz;
+        float k = max(1.0 - dot(d, d) / (uLamp[i].w * uLamp[i].w), 0.0);
+        vLamp += uLampC[i] * k * k * uLampK;
+    }
+    gl_Position = uVP * w;
+}
+"""
+private const val JEL_FS = """
+uniform vec3 uKey; uniform vec3 uKeyCol; uniform vec3 uSky; uniform vec3 uGnd; uniform vec3 uEye; uniform vec3 uRt; uniform vec3 uUp; uniform float uExpo;
+varying vec3 vWp; varying vec3 vN; varying vec4 vCol; varying vec2 vQ; varying vec3 vLamp;
+void main() {
+    vec3 n = normalize(vN); vec3 v = normalize(uEye - vWp);
+    vec3 N = vec3(dot(n, uRt), dot(n, uUp), max(dot(n, v), 0.0)); N = normalize(N + vec3(0.0, 0.0, 0.0001));
+    float jel = clamp(vCol.a, 0.0, 1.0); float ao = vQ.y; float rim = 1.0 - N.z; vec3 c = vCol.rgb;
+    float wrap = clamp(dot(N, vec3(-0.40, 0.70, 0.59)) * 0.5 + 0.5, 0.0, 1.0);
+    float outl = clamp(dot(N, vec3(0.42, -0.80, 0.42)) * 0.62 + 0.38, 0.0, 1.0); outl *= outl;
+    vec3 thin = c * 1.10 + 0.10; vec3 deep = c * mix(vec3(1.0), c, 0.85);
+    vec3 J = mix(thin, deep, clamp(vQ.x * (0.95 - 0.55 * outl) * (0.50 + 0.50 * N.z), 0.0, 1.0));
+    J = J * (0.62 + 0.50 * wrap) + (c * 0.80 + 0.03) * outl * 0.45;
+    vec3 S = c * (0.40 + 0.72 * wrap * wrap);
+    vec3 a = mix(S, J, jel) * (0.62 + 0.38 * ao); a *= a;
+    vec3 day = uKeyCol * 0.62 + mix(uGnd, uSky, 0.72) * 0.72;
+    vec3 col = a * (day + vLamp * 0.9);
+    vec3 R = vec3(2.0 * N.z * N.x, 2.0 * N.z * N.y, 2.0 * N.z * N.z - 1.0);
+    float fres = rim * rim; fres *= fres * 0.55 + 0.45 * rim;
+    vec2 q = vec2(R.x * 0.92 + R.y * 0.39, R.y * 0.92 - R.x * 0.39) - vec2(-0.16, 0.74);
+    float win = smoothstep(0.20, 0.13, abs(q.x)) * smoothstep(0.135, 0.075, abs(q.y)) * step(0.0, R.z + 0.6);
+    float open = smoothstep(0.62, 0.92, ao);
+    col += uSky * fres * 0.30 * (0.4 + 0.6 * jel) + day * win * 0.42 * (0.35 + 0.65 * open);
+    gl_FragColor = vec4(sqrt(1.0 - exp(-col * uExpo)), 1.0);
 }
 """
 

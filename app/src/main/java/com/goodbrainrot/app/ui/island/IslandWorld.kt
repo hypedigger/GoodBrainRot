@@ -127,7 +127,7 @@ internal object IslandWorld {
     val ISLETS = arrayOf(
         Islet(LH_X, LH_Z, 1.05f, 0.42f),            // îlot du phare
         Islet(wx(745f), wz(112f), 1.0f, 0.30f),      // îlot du nord-est
-        Islet(wx(137f), wz(1139f), 1.55f, 0.30f),     // îlot du sud-ouest (premier plan)
+        Islet(-2.0f, 8.10f, 1.50f, 0.30f),           // îlot du sud-ouest (premier plan) : entier à l'écran, debout comme couché
         Islet(wx(-60f), wz(80f), 1.2f, 0.25f)        // îlot du nord-ouest (bord du cadre)
     )
     fun isletHeight(x: Float, z: Float): Float {
@@ -285,7 +285,7 @@ internal object IslandWorld {
 
     // ---- les lieux : point d'ancrage de l'étiquette, point de la légende (paysage), zone de toucher au sol ----
     class Place(val tip: FloatArray, val dot: FloatArray, val pick: FloatArray /* x, y, z, rayon */, val bounce: FloatArray /* centre du rebond */)
-    val JELLY_X = wx(137f) + 0.4f; val JELLY_Z = wz(1139f)
+    val JELLY_X = ISLETS[2].x; val JELLY_Z = ISLETS[2].z
     /** Lieux qui règlent le cadrage de la caméra (l'îlot des gelées, au premier plan, ne fait pas reculer la vue). */
     const val FRAMED = 7
     val PLACES = arrayOf(
@@ -294,15 +294,15 @@ internal object IslandWorld {
         Place(floatArrayOf(HILL_X, 2.55f, HILL_Z - 0.25f), floatArrayOf(HILL_X, 2.55f, HILL_Z - 0.25f), floatArrayOf(HILL_X, 1.0f, HILL_Z, 1.35f), floatArrayOf(HILL_X, GRASS + HILL_H, HILL_Z)),
         Place(floatArrayOf(ZEN_X, 1.15f, ZEN_Z - 1.55f), floatArrayOf(ZEN_X - 0.55f, GRASS, ZEN_Z), floatArrayOf(ZEN_X, GRASS, ZEN_Z, 1.65f), floatArrayOf(ZEN_X, GRASS, ZEN_Z)),
         Place(floatArrayOf(LAG_X, 0.75f, LAG_Z - 1.95f), floatArrayOf(LAG_X + 0.7f, LAGOON_Y, LAG_Z), floatArrayOf(LAG_X, LAGOON_Y, LAG_Z, 1.95f), floatArrayOf(LAG_X, LAGOON_Y, LAG_Z)),
-        Place(floatArrayOf(-0.85f, 0.85f, 4.75f), floatArrayOf(-2.05f, 0.25f, 6.45f), floatArrayOf(-1.3f, 0.2f, 5.75f, 1.45f), floatArrayOf(-1.2f, 0.2f, 5.6f)),
+        Place(floatArrayOf(-0.85f, 0.85f, 4.75f), floatArrayOf(0.5f, 0.5f, 6.15f), floatArrayOf(-1.3f, 0.2f, 5.75f, 1.45f), floatArrayOf(-1.2f, 0.2f, 5.6f)),
         Place(floatArrayOf(LH_X - 0.1f, 3.3f, LH_Z - 0.1f), floatArrayOf(LH_X, 1.6f, LH_Z), floatArrayOf(LH_X, 1.2f, LH_Z, 1.3f), floatArrayOf(LH_X, 0.3f, LH_Z)),
         // îlot des gelées (sud-ouest) : ses trois bosses tremblent d'elles-mêmes au toucher
-        Place(floatArrayOf(JELLY_X, 1.75f, JELLY_Z - 0.35f), floatArrayOf(JELLY_X - 0.1f, 1.6f, JELLY_Z - 0.35f), floatArrayOf(JELLY_X, GRASS, JELLY_Z, 1.4f), floatArrayOf(JELLY_X, 0.3f, JELLY_Z))
+        Place(floatArrayOf(JELLY_X, 1.80f, JELLY_Z - 0.42f), floatArrayOf(JELLY_X - 0.80f, 0.75f, JELLY_Z - 0.10f), floatArrayOf(JELLY_X, GRASS, JELLY_Z, 1.4f), floatArrayOf(JELLY_X, 0.3f, JELLY_Z))
     )
 
     /** Boîtes à faire tenir à l'écran (x0, x1, z0, z1) : portrait (étiquettes sur l'île), paysage (légende). */
-    val FIT_PORTRAIT = floatArrayOf(-3.6f, 3.4f, -5.55f, 8.55f)
-    val FIT_LANDSCAPE = floatArrayOf(-3.9f, 3.9f, -4.7f, 7.3f)
+    val FIT_PORTRAIT = floatArrayOf(-3.6f, 3.4f, -5.55f, 9.2f)
+    val FIT_LANDSCAPE = floatArrayOf(-3.9f, 3.9f, -4.7f, 9.0f)
 }
 
 /**

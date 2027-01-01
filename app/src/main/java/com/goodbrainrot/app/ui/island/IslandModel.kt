@@ -7,6 +7,8 @@ import com.goodbrainrot.app.ui.garden.sstep
 import com.goodbrainrot.app.ui.island.IslandWorld.GRASS
 import com.goodbrainrot.app.ui.island.IslandWorld.wx
 import com.goodbrainrot.app.ui.island.IslandWorld.wz
+import com.goodbrainrot.app.ui.jelly.JKind
+import com.goodbrainrot.app.ui.jelly.JellyGeo
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -95,7 +97,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         /** Échelle des voitures et de l'avion (jouets bien lisibles). */
         const val CAR_S = 1.5f
         const val PLANE_S = 1.42f
-        val BOAT_X = -2.32f; val BOAT_Z = 6.78f
+        val BOAT_X = 1.1f; val BOAT_Z = 6.85f
         const val LH_TOP = 2.62f   // hauteur de la lanterne au-dessus de l'îlot
         const val COCO_R = IslandFun.COCO_R
 
@@ -173,7 +175,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         val gB = IB(); val lB = IB(); val zB = IB(); val iB = IB(); val dB = IB()
         val pB = Array(7) { IB() }
         val palmB = Array(IslandFun.PALMS.size) { IB() }; val treeB = Array(IslandFun.TREES.size) { IB() }
-        val moundB = Array(IslandFun.MOUNDS.size) { IB() }; val pebB = Array(IslandFun.TAP_PEBBLES.size) { IB() }
+        val pebB = Array(IslandFun.TAP_PEBBLES.size) { IB() }
         val spyB = IB(); val stumpB = IB()
         // tout le travail est réparti sur quelques fils : les textures, les lieux, puis la cuisson des ombres par tranches
         val crew = Crew()
@@ -181,16 +183,18 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
             val noiseH = FloatArray(NOISE_N * NOISE_N)
             val texH = crew.go { heights = heightTex() }; val texS = crew.go { sprites = spriteTex() }
             val movers = crew.go { buildMovers() }
+            // la grenouille, l'éléphant et le lion du jeu, sculptés comme là-bas (mêmes sommets : position, normale, couleur, gelée)
+            val jelly = crew.go { mounds = arrayOf(JKind.FROG, JKind.ELEPHANT, JKind.LION).map { k -> JellyGeo.animal(k, 0.036f).let { IMesh(it.v, it.ix) } }.toTypedArray() }
             val (groundFill, groundJoin) = buildGround(gB)
             crew.all(
-                *groundFill.toTypedArray(), { buildLagoon(lB); buildZen(zB); buildIslets(iB, moundB) },
+                *groundFill.toTypedArray(), { buildLagoon(lB); buildZen(zB); buildIslets(iB) },
                 { buildAirport(pB[0]); buildCircuit(pB[1]); buildObservatory(pB[2]) }, { buildGarden(pB[3]); buildLagoonProps(pB[4]) },
                 { buildPort(pB[5]); buildLighthouse(pB[6]) }, { buildDecor(dB, palmB, treeB, spyB, stumpB, pebB) },
                 { noiseRelief(noiseH, 0, NOISE_N / 2) }, { noiseRelief(noiseH, NOISE_N / 2, NOISE_N) }
             )
             groundJoin()
             tGeo = System.nanoTime()
-            val statics = listOf(gB, lB, zB, iB, dB, spyB, stumpB) + pB + palmB + treeB + moundB + pebB
+            val statics = listOf(gB, lB, zB, iB, dB, spyB, stumpB) + pB + palmB + treeB + pebB
             val jobs = ArrayList<() -> Unit>()
             for (b in statics) for (from in 0 until b.nv step BAKE_SLICE) jobs.add { bake(b, from, min(b.nv, from + BAKE_SLICE)) }
             val noisePx = ByteArray(NOISE_N * NOISE_N * 4)
@@ -198,12 +202,12 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
             crew.all(*jobs.toTypedArray())
             noise = ByteBuffer.allocateDirect(noisePx.size).order(ByteOrder.nativeOrder()).put(noisePx).apply { position(0) }
             tBake = System.nanoTime()
-            for (f in listOf(texH, texS, movers)) crew.wait(f)
+            for (f in listOf(texH, texS, movers, jelly)) crew.wait(f)
         } finally { crew.close() }
         ground = gB.build(); lagoonGround = lB.build(); zen = zB.build(); islets = iB.build(); decor = dB.build()
         for (i in 0 until 7) places[i] = if (pB[i].empty) null else pB[i].build()
         palms = Array(palmB.size) { palmB[it].build() }; trees = Array(treeB.size) { treeB[it].build() }
-        mounds = Array(moundB.size) { moundB[it].build() }; pebbles = Array(pebB.size) { pebB[it].build() }
+        pebbles = Array(pebB.size) { pebB[it].build() }
         spyTube = spyB.build(); stump = stumpB.build()
         var tris = ground.tris + lagoonGround.tris + zen.tris + islets.tris + decor.tris
         for (p in places) tris += p?.tris ?: 0
@@ -470,7 +474,7 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
         occ.sphere(x, cy, z, r * 0.92f, id)
     }
 
-    private fun buildIslets(b: IB, moundB: Array<IB>) {
+    private fun buildIslets(b: IB) {
         b.owner = 0; b.contact = false
         val isl = IslandWorld.ISLETS
         for (k in isl.indices) mound(b, isl[k], if (k == 0) rgb(0xF2C99A) else cSand)
@@ -481,33 +485,11 @@ internal class IslandModel(private val land: (Float, Float) -> Float = IslandWor
             val a = 1.9f + k * 0.75f
             rock(b, ne.x + cos(a) * 0.72f, ne.z + sin(a) * 0.62f, 0.2f + 0.04f * k, 0xF2C79A, 80 + k)
         }
-        // sud-ouest (premier plan) : l'îlot des Gommimaux, trois grosses gelées (chacune la sienne : elles tremblent au toucher)
-        val mc = intArrayOf(0xFFA928, 0x4CCB57, 0x3F9DF0)
-        for (k in IslandFun.MOUNDS.indices) {
-            val q = IslandFun.MOUNDS[k]
-            bush(moundB[k], q[0], q[1], q[2], mc[k], 73 + k, 0.95f, 0f, sway = 0f)
-            jellyFace(moundB[k], q[0], q[1], q[2])
-        }
+        // sud-ouest (premier plan) : l'îlot des Gommimaux. Les animaux sont ceux du jeu (voir [mounds]) ; ici, seulement leur ombre au sol
+        for (q in IslandFun.MOUNDS) occ.sphere(q[0], land(q[0], q[1]) + q[2] * 0.62f, q[1], q[2] * 0.66f, occ.newId())
         // nord-ouest
         val nw = isl[3]
         bush(b, nw.x + 0.2f, nw.z, 0.6f, 0x8ACB59, 76, 0.8f, 1.1f)
-    }
-
-    /** Yeux (et leur reflet) et joues roses d'une gelée, tournés vers la vue de départ (sud, d'en haut). */
-    private fun jellyFace(b: IB, x: Float, z: Float, r: Float) {
-        val cy = IslandWorld.height(x, z) + r * 0.95f * 0.86f
-        fun dot(dx: Float, dy: Float, dz: Float, s: Float, flat: Float, c: Int) {
-            val n = sqrt(dx * dx + dy * dy + dz * dz); val col = rgb(c)
-            b.blob(x + dx / n * r, cy + dy / n * r * 0.95f, z + dz / n * r, r * s, r * s, r * s * flat, 5, 0f, 8, 12) { _, _, _, _ ->
-                b.cr = col[0]; b.cg = col[1]; b.cb = col[2]; b.ao = 1f; b.sway = 0f
-            }
-        }
-        b.mat()
-        for (s in intArrayOf(-1, 1)) {
-            dot(0.33f * s, 0.62f, 0.75f, 0.15f, 0.7f, 0x2B1E33)
-            dot(0.33f * s - 0.06f, 0.80f, 0.80f, 0.05f, 0.9f, 0xFFFFFF)
-            dot(0.60f * s, 0.36f, 0.80f, 0.13f, 0.4f, 0xFF8FA6)
-        }
     }
 
     internal fun rock(b: IB, x: Float, z: Float, r: Float, color: Int, seed: Int, sy: Float = 0.7f, y: Float = Float.NaN) {

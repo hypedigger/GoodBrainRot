@@ -120,9 +120,9 @@ internal object IslandFun {
 
         val sw = IslandWorld.ISLETS[2]
         MOUNDS = arrayOf(
-            floatArrayOf(sw.x + 0.35f, sw.z - 0.2f, 0.95f),
-            floatArrayOf(sw.x + 1.35f, sw.z + 0.35f, 0.75f),
-            floatArrayOf(sw.x - 0.6f, sw.z + 0.45f, 0.7f)
+            floatArrayOf(sw.x + 0.02f, sw.z + 0.78f, 0.77f),      // la grenouille, devant
+            floatArrayOf(sw.x - 0.74f, sw.z - 0.22f, 0.75f),      // l'éléphant
+            floatArrayOf(sw.x + 0.76f, sw.z - 0.22f, 0.75f)       // le lion
         )
 
         // galets touchables : sur l'île, hors des zones de toucher des lieux de jeu et du jardin zen
