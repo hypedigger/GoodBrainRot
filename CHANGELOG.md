@@ -3,7 +3,7 @@
 ## 10.9 — 2027-01-01
 - **Badaboum Pastèque, les dominos géants enfin possibles :** on peut maintenant viser assez bas pour toucher le premier domino, et un seul tir couche toute la file. Toutes les tours ont été vérifiées avec le vrai geste du doigt.
 - **Balai volant, un nouvel écran de départ :** un titre en or de grimoire, trois lanternes qui s'allument pour choisir la difficulté, et on touche n'importe où pour s'envoler.
-- **L'arène des copains, un nouvel écran de départ :** un titre de tournoi en métal et en feu, et on touche n'importe où pour entrer dans l'arène.
+- **L'arène des copains, un nouvel écran de départ :** un titre de tournoi en métal et en feu, et des boutons taillés comme des enseignes.
 
 ## 10.8 — 2027-01-01
 - **Le vol du dragon, le feu se mérite :** en mode Normal, la flamme puise dans une réserve, un anneau autour du bouton. Elle se vide quand on souffle, remonte doucement quand on s'arrête, et plus vite avec les perles prises à la suite, les anneaux et les trésors. En mode Facile, et pour les plus petits, le feu reste à volonté. On choisit sous la carte des pays.
