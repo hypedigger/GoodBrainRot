@@ -118,7 +118,7 @@ internal fun SetupScreen(onDone: () -> Unit) {
                                 Modifier.widthIn(max = if (big) 720.dp else 460.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Paper).padding(horizontal = if (big) 40.dp else 20.dp, vertical = if (low) 8.dp else if (big) 40.dp else 22.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                val band = AgeBand.ofYears(age)
+                                val band = AgeBand.ofYears(age); val me = stringResource(R.string.setup_me)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     AgeCake(band, Modifier.size(if (low) 44.dp else if (big) 170.dp else 84.dp))
                                     Text(pluralStringResource(R.plurals.setup_years, age, age), fontSize = if (low) 24.sp else if (big) 54.sp else 30.sp, fontWeight = FontWeight.Bold, color = InkColor, modifier = Modifier.padding(start = 16.dp))
@@ -130,7 +130,7 @@ internal fun SetupScreen(onDone: () -> Unit) {
                                 Box(
                                     Modifier.fillMaxWidth().padding(top = if (low) 6.dp else if (big) 30.dp else 18.dp).clip(RoundedCornerShape(18.dp)).background(Go).clickable(role = Role.Button) {
                                         // la date d'abord : dès que l'âge est là, le profil existe pour de bon
-                                        Birthday.set(birth); Profiles.setAge(Profiles.current().id, band); onDone()
+                                        Birthday.set(birth); Profiles.setAge(Profiles.current().id, band); if (age > CHILD_AGES) Profiles.nameGrownUp(Profiles.current().id, me); onDone()
                                     }.heightIn(min = if (big) 84.dp else if (low) 48.dp else 56.dp).padding(if (low) 6.dp else 12.dp), contentAlignment = Alignment.Center
                                 ) { Text(stringResource(R.string.setup_start), fontSize = if (big) 32.sp else 21.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center) }
                             }

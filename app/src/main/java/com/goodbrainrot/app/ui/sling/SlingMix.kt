@@ -48,6 +48,8 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         const val PREFIX = "sl_"
         /** De vraies roues de bois qui roulent : prises à la machine à billes, un ton plus bas. */
         const val WHEELS = "ma_roll_wood"
+        /** Le roulement des chariots attend d'être écouté et choisi. */
+        const val WHEELS_ON = false
         /** Priorités du SoundPool (20 flux) : une boucle volée laisserait un trou, un gros coup ne doit jamais manquer. */
         const val P_DUST = 0; const val P_LOW = 1; const val P_MID = 2; const val P_BIG = 3; const val P_LOOP = 4
         /** Creux autour d'un très gros coup : profondeur, tenue, retour. */
@@ -149,7 +151,7 @@ internal class SlingMix(private val out: SlingVoices, private val rnd: Random = 
         whirl.to("whirl", if (fast > 0f && s.spin > 12f) 0.55f * far else 0f, 0.9f + 0.35f * fast, dt)
         falling(now, s, dt)
         // le chariot roule : à peine plus fort que l'air du décor, plus grave quand il ralentit
-        val roll = (s.roll / 1.3f).coerceIn(0f, 1f); wheels.to(WHEELS, if (roll > 0.06f) 0.30f * roll else 0f, 0.62f + 0.16f * roll, dt)
+        val roll = (s.roll / 1.3f).coerceIn(0f, 1f); wheels.to(WHEELS, if (WHEELS_ON && roll > 0.06f) 0.30f * roll else 0f, 0.62f + 0.16f * roll, dt)
         ambient.to("amb_${s.world}", AMBIENT[s.world], 1f, dt)
         // la victoire se prépare : timbale et cordes montent dès que la tour est vaincue
         if (s.beaten && !swelling && !over) { swelling = true; swellV = 0.62f; swell = shot(now, "swell", swellV, 1f, P_BIG, true) }

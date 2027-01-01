@@ -127,7 +127,7 @@ internal class HoleRivals(private val sim: HoleSim, private val rules: AgeRules.
     }
 
     /** La taille qui lui est permise : jamais beaucoup plus grand que l'enfant, jamais plus que [Rival.cap]. */
-    private fun top(v: Rival) = min(min(v.cap, 1.5f * town.radii[sim.level]), rules.lead * town.radii[min(sim.level + 1, town.radii.size - 1)])
+    private fun top(v: Rival) = min(min(v.cap, 1.15f * town.radii[sim.level]), rules.lead * town.radii[min(sim.level + 1, town.radii.size - 1)])
 
     // ------------------------------------------------------------------ ce qui y tombe
     private fun eat(v: Rival) = sim.sweep(v.x, v.z, v.rv) { look(v, it) }

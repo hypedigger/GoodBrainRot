@@ -213,6 +213,12 @@ object Profiles {
     /** Change la tranche d'âge d'un profil (geste de parent). Ne touche ni à l'XP, ni aux statistiques, ni aux records. */
     fun setAge(id: String, age: AgeBand) = edit(id, META_AGE, age.code) { it.copy(age = age) }
 
+    /** Le profil créé d'office porte le nom « Enfant » : un adulte qui s'en sert reçoit [name] à la place. Un nom choisi reste. */
+    fun nameGrownUp(id: String, name: String) {
+        val idx = list.indexOfFirst { it.id == id && it.name == defaultChildName }; if (idx < 0) return
+        list[idx] = list[idx].copy(name = cleanName(name)); save(); version.value++
+    }
+
     /** Réaffiche ([shown]) ou masque de nouveau une activité cachée à l'âge du profil. */
     fun setAllowed(id: String, activity: String, shown: Boolean) {
         val p = list.firstOrNull { it.id == id } ?: return

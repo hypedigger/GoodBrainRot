@@ -98,7 +98,7 @@ object AgeRules {
      * ait volé. [start] : taille au départ, et [lead] taille permise, par rapport au palier suivant de l'enfant ; [grow] : à quelle allure il la rejoint (par seconde) ; [pace] vitesse et
      * [flee] vitesse de fuite, par rapport à celle de l'enfant.
      */
-    class Rivals(val levels: List<Int> = listOf(2, 4, 5), val start: Float = 1.30f, val lead: Float = 0.94f, val grow: Float = 0.45f, val pace: Float = 0.55f, val flee: Float = 0.50f)
+    class Rivals(val levels: List<Int> = listOf(2, 4, 5), val start: Float = 1.10f, val lead: Float = 0.94f, val grow: Float = 0.45f, val pace: Float = 0.55f, val flee: Float = 0.50f)
 
     /**
      * Le grand lancer. [window] : secondes d'écart permises autour du bon moment ; [patient] : touché trop tôt, le yéti

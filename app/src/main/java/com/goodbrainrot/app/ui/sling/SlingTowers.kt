@@ -209,10 +209,10 @@ internal object Towers {
             make("b_wobble", Worlds.BEACH, stands = true) { art("rr", "GG", "yy", "BB", "oo", "KK", "bb", cw = 1.5f, ch = 0.95f, d = 2.2f) },
             make("b_ducks", Worlds.BEACH, stands = true) {
                 // le stand de la fête : des canards glissent derrière les vagues, l'étage du fond dans l'autre sens
-                art("B.b.B", cw = 1.7f, ch = 1.2f, d = 1.1f, z = 2f, maxRun = 1)
+                art("B...B", cw = 1.7f, ch = 1.2f, d = 1.1f, z = 2f, maxRun = 1)
                 fun duck(x: Float, y: Float, z: Float) { brick(x, y, z, 1.7f, 0.9f, 1.2f, 'y'); brick(x + 0.30f, y + 0.9f, z, 1.05f, 1f, 1.1f, 'y'); look(0.46f, 0.12f, 0.22f); brick(x - 0.54f, y + 0.9f, z, 0.56f, 0.42f, 0.7f, 'o') }
-                ride(Ride.SLIDE, 0f, 1.3f, 0f, 6f, 1.5f, 1.4f, 8.5f) { for (i in -1..1) duck(i * 1.88f, 1.3f, 0f) }
-                ride(Ride.SLIDE, 0f, 3.4f, -2.4f, 4f, 1.5f, 1.5f, 8.5f, dir = -1f) { for (s in -1..1 step 2) duck(s * 0.95f, 3.4f, -2.4f) }
+                ride(Ride.SLIDE, 0f, 1.3f, 0f, 6f, 1.5f, 1.0f, 8.5f) { for (i in -1..1) duck(i * 1.88f, 1.3f, 0f) }
+                ride(Ride.SLIDE, 0f, 3.4f, -2.4f, 4f, 1.5f, 1.1f, 8.5f, dir = -1f) { for (s in -1..1 step 2) duck(s * 0.95f, 3.4f, -2.4f) }
             },
             make("b_icecream", Worlds.BEACH, R.string.sling_t_icecream) {
                 art("...R...",

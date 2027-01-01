@@ -2,6 +2,7 @@
 <!-- Premier lancement : l'âge et l'anniversaire de l'enfant (ui/SetupScreen) -->
 <resources>
     <string name="setup_older">13 ans et plus</string>
+    <string name="setup_me">Moi</string>
     <string name="setup_month">Quand est son anniversaire ?</string>
     <string name="setup_day">Quel jour ?</string>
     <string name="setup_check">C\'est bien ça ?</string>

@@ -25,8 +25,8 @@ Instruments, picture quizzes, mini-games and drawing, wrapped in a colorful hub 
 - 🖍️ **The drawing that comes to life** — the child's own drawing is cut out, peels off its sheet, walks, jumps and races between the crayons
 - 🙌 **Bubbles in the air** — stand the phone up, step back and pop bubbles with bare hands; the camera only follows movement and no picture is kept
 - 🌗 **Sun and Moon** — two players face to face over one phone or tablet, each side with questions of its own level, so a small child can play against a big one
-- 🔮 **Marble machine** — place rails, drums and other parts, drop the marble and watch it roll all the way down
-- 🕳️ **The hungry hole** — a hole that swallows a toy town, from crumbs to the castle, and grows as it eats; everything comes back at the end, and a tap on what was swallowed says its name
+- 🔮 **Marble machine** — place rails, drums and other parts, drop the marble and watch it roll all the way down, then a rain of marbles makes the whole machine ring
+- 🕳️ **The hungry hole** — a hole that swallows a toy town, from crumbs to the castle, and grows as it eats; three small rival holes steal things on the way, and can be swallowed with all their loot once the player is bigger; everything comes back at the end, and a tap on what was swallowed says its name
 - 🐘 **The living museum** — 14 animals in 3D, two dinosaurs among them, to turn around, touch and listen to: each part of the body moves and tells what it is for, and a true-to-scale view sets them beside a child and a car
 - 🌈 **Colour hunter** — "find me something red!": the child points the camera at real things around the house, the app names the colour, cuts the object out and sticks it in an album; pictures never leave the phone, and a drawn house replaces the camera for those who prefer
 - 🧪 **The little laboratory** — a foam volcano, magnets and iron filings, a prism that splits light, a tank where things float or sink: experiments to touch, get wrong and start again, with a card to try some of them for real with a grown-up

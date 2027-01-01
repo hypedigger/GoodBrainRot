@@ -242,7 +242,7 @@ internal class MarbleStage {
 
     companion object {
         /** Billes de la pluie selon la qualité de l'image. */
-        val DROPS = intArrayOf(25, 29, 34, 40)
+        val DROPS = intArrayOf(30, 40, 50, 60)
         private val SLOPE_A = atan(SLOPE); private val DOMS = intArrayOf(0xD8573B, 0xE27A2F, 0xE7A72E, 0x8DAE46, 0x3C9A6B, 0x23858A, 0x3868B4, 0x6E57B0, 0xA84C82)
         /** Image d'une pièce seule, pour la boîte. */
         fun portrait(p: Part, dial: Int): Frame { val st = MarbleStage(); val q = Piece(p, 0, 0, 0, dial); st.piece(q, -1, null, 0f, 0f, 0f, 0f, 0, 1f, 1f); val b = q.plan; val f = st.frame; val x = (b.x0 + b.x1) / 2f; val top = b.y1 - (if (p == Part.BUCKET) 0f else if (p == Part.RAIL || p == Part.LONG || p == Part.RAMP || p == Part.JUMP) 0.28f else 0f); val y = (b.y0 + top) / 2f; val r = max(if (p == Part.BELL) 1.0f else if (p == Part.MILL) 1.7f else b.x1 - b.x0, top - b.y0) / 2f + 0.16f; f.fov = 24f; val d = r / tan(12f * PIF / 180f) * 1.04f + 0.6f; f.look[0] = x; f.look[1] = y; f.look[2] = -0.1f; f.eye[0] = x - d * 0.16f; f.eye[1] = y + d * 0.34f; f.eye[2] = d * 0.93f; f.room = false; f.shAt[0] = x; f.shAt[1] = y; f.shAt[2] = 0f; f.shR = r * 1.6f + 1f; f.focus = d

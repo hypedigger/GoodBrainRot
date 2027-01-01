@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 class MarbleRainTest {
     private class Seen(val sim: MarbleSim) { var deep = 0f; var bad = 0; var pairs = 0; var longest = 0f; var end = 0f; val said = HashMap<Ev, Int>() }
     private fun crossed(b: Board): MarbleSim { val m = MarbleSim(b); while (m.t < 60f && !m.over) { m.tick(); m.events.clear() }; return m }
-    private fun rain(m: MarbleSim, n: Int = 40, sky: Float = m.board.h + 4f, stay: Boolean = false): Seen {
+    private fun rain(m: MarbleSim, n: Int = 60, sky: Float = m.board.h + 4f, stay: Boolean = false): Seen {
         val s = Seen(m); val still = HashMap<Int, Float>(); m.sky = sky; m.pour(n, stay); var k = 0
         while (!m.rained) {
             m.tick(); for (e in m.events) s.said[e.ev] = (s.said[e.ev] ?: 0) + 1; m.events.clear(); assertTrue("never ends", m.rainT < 10f)

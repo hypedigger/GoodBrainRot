@@ -142,7 +142,7 @@ class HoleSimTest {
         }
         val left = all.filter { !it.out }; println("$name: ${sim.time.toInt()} s, ${sim.eaten} eaten, score ${sim.score.points}, swallowed $at, kept ${left.map { "${it.slot}:${"%.2f".format(it.r)}(${it.belly.size})" }}, overlap ${"%.2f".format(worst)}, still ${"%.1f".format(slowest)} s, ${"%.2f".format((System.nanoTime() - t0) / 1e6 / (sim.time / DT))} ms/step")
         assertTrue("$name not finished", sim.done); if (!race) assertTrue("$name: ${sim.time} s", sim.time in 40f..260f) else assertTrue(sim.time in 119f..125f)
-        if (!race) assertTrue(!sim.world(sim.finalIndex)); assertTrue("$name: overlap $worst", worst < 0.25f); assertTrue("$name: stuck $slowest s", slowest < 20f); assertTrue("$name: nobody swallowed", !hunt || at.isNotEmpty())
+        if (!race) assertTrue(!sim.world(sim.finalIndex)); assertTrue("$name: overlap $worst", worst < 0.25f); assertTrue("$name: stuck $slowest s", slowest < 12f); assertTrue("$name: nobody swallowed", !hunt || at.isNotEmpty())
         // tout est compté une fois et une seule
         assertEquals(sim.order.size, sim.order.toSet().size); assertEquals(sim.eaten, sim.order.size); for (v in left) for (i in v.belly) assertTrue(!sim.order.contains(i))
     }
