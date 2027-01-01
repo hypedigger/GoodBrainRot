@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 10.5 — 2027-01-01
+- **Le trou gourmand, un menu clair :** deux images du jeu côte à côte, « Tout seul » ou « Avec adversaires ». On touche son choix, puis un lieu, et la partie commence. Le choix est retenu et chaque version a ses propres records ; les anciens sont gardés avec les adversaires.
+- **Le trou gourmand, les adversaires comptés :** le nombre de trous adverses restants est toujours affiché, avec leurs couleurs.
+- **Le trou gourmand, avaler un adversaire :** ses pierres s'arrachent une à une et tourbillonnent dans le trou, des anneaux de lumière s'étendent au sol et ton trou prend sa couleur un instant, avec des sons rien que pour ça. Le dernier a droit à une fête.
+- **Le trou gourmand, un départ au loin :** les adversaires commencent chacun dans son quartier, avec de quoi grandir, puis se rapprochent.
+
 ## 10.4 — 2027-01-01
 - **Le lancer du yéti :** trois nouveaux lieux en plus de la forêt. La banquise au lever du jour, avec ses igloos roses et ses manchots qui sautent au passage de la boule. La plage, où l'on lance un ballon qui peut démolir un château de sable. La Lune, où tout vole plus haut et plus longtemps, et où l'on rebondit dans les cratères. On touche une image pour changer de lieu, et chaque lieu garde son record.
 
