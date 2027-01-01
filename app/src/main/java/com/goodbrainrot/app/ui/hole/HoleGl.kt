@@ -46,7 +46,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     private var pit: GpuMesh? = null
     /** Le modèle extra-fin de chaque sorte, et la taille à l'écran du plus gros exemplaire de l'image. */
     private var close = arrayOfNulls<GpuMesh>(0); private var top = FloatArray(0); private var fine = 0
-    private val spots = FloatArray(1000 * INST); private var nDark = 0; private val fxArr = FloatArray((BallFx.N + 20) * INST); private var nFx = 0
+    private val spots = FloatArray(1000 * INST); private var nDark = 0; private val fxArr = FloatArray((BallFx.N + 60) * INST); private var nFx = 0; private var nWave = 0
     private val sh = FloatArray(16); private val tq = FloatArray(4); private var shBias = 0.01f
     private var seeK = 1f
     /** À la fin : opacité de chaque objet (ce qui se dresse devant la scène s'efface). */
@@ -165,7 +165,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         for (i in 4..6) GLES30.glEnableVertexAttribArray(i); for (i in 1..3) GLES30.glDisableVertexAttribArray(i); GLES30.glDisableVertexAttribArray(7)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, quad); GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
         pSpot.use(); pSpot.m4("uVP", vp); pSpot.f4("uHole", hole[0], hole[1], hole[2], hole[3]); foes(pSpot, true); quads(spots, 0, nDark)
-        pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx); GLES30.glDepthMask(true); if (nVeil > 0) { lights(pSee, m); pSee.f1("uSeeK", seeK); veils(pSee) }
+        pFx.use(); pFx.m4("uVP", vp); pFx.f3("uRight", view[0], view[4], view[8]); pFx.f3("uUp", view[1], view[5], view[9]); quads(fxArr, 0, nFx); if (nWave > nFx) { pFx.f3("uRight", 1f, 0f, 0f); pFx.f3("uUp", 0f, 0f, -1f); quads(fxArr, nFx, nWave - nFx) }; GLES30.glDepthMask(true); if (nVeil > 0) { lights(pSee, m); pSee.f1("uSeeK", seeK); veils(pSee) }
         GLES30.glColorMask(true, true, true, true); GLES30.glDisable(GLES30.GL_BLEND)
         for (i in 4..7) { GLES30.glVertexAttribDivisor(i, 0); GLES30.glDisableVertexAttribArray(i) }
         if (fboMs != 0) {
@@ -230,7 +230,7 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
         }
         // le monument appelle : une colonne de lumière
         if (playing && sim.beacon && sim.finalIndex >= 0 && sim.world(sim.finalIndex)) { val i = sim.finalIndex; for (j in 0..1) { val f = nFx * INST; fxArr[f] = sim.midX(i); fxArr[f + 1] = 18f; fxArr[f + 2] = sim.midZ(i); fxArr[f + 3] = 34f; fxArr[f + 4] = 5f; fxArr[f + 5] = 0f; fxArr[f + 6] = 0.10f + 0.10f * j; fxArr[f + 7] = 0f; stage.fx.color(fxArr, f + 8, 0xFFD65A, 0.36f + 0.12f * sin(clock * 4f)); nFx++ } }
-        nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 10)
+        nFx = stage.fx.fill(fxArr, nFx, BallFx.N + 10); nWave = stage.waves.fill(fxArr, nFx, BallFx.N + 50)
         pack()
     }
 
@@ -246,19 +246,18 @@ internal class HoleRenderer(private val stage: HoleStage) : ToyRenderer("HoleGl"
     }
 
     // ------------------------------------------------------------------ le trou, le sol, le ciel
-    /** Le trou de l'enfant, puis les rivaux qui se voient ; l'anneau d'un rival avalé saute et tombe dans le trou de l'enfant. */
+    /** Le trou de l'enfant, puis les rivaux qui se voient ; les pierres d'un rival avalé s'arrachent et tournent jusque dans le trou de l'enfant, dont le bord prend un moment sa couleur. */
     private fun drawPits(s: HoleScene, m: BallMood) {
-        val g = pit ?: return; val p = pPit; lights(p, m); foes(p, false); p.f3("uTurf", hex(m.grass1, c0)); p.f4("uTurn", 0f, 0f, 0f, 1f); p.f2("uJig", 0f, 0f); p.f1("uLit", 0f)
+        val g = pit ?: return; val p = pPit; lights(p, m); foes(p, false); p.f3("uTurf", hex(m.grass1, c0)); p.f4("uTear", 0f, 0f, 1f, -1f); p.f2("uJig", 0f, 0f); p.f1("uLit", 0f)
         for (i in 3..7) GLES30.glDisableVertexAttribArray(i); GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, g.vbo); GLES30.glVertexAttribPointer(0, 3, GLES30.GL_FLOAT, false, 32, 0); GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, 32, 12); GLES30.glVertexAttribPointer(2, 2, GLES30.GL_FLOAT, false, 32, 24)
         GLES30.glBindBuffer(GLES30.GL_ELEMENT_ARRAY_BUFFER, g.ibo)
-        if (hole[2] > 0f) { p.f3("uStone", hex(m.ball0, c0)); p.f4("uAt", hole[0], 0f, hole[1], hole[2]); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0) }
+        if (hole[2] > 0f) { hex(m.ball0, c0); val dye = stage.dye; if (dye > 0.01f) { hex(HoleStage.RIMS[stage.dyeSlot % 3], cRim); for (i in 0..2) c0[i] += (cRim[i] - c0[i]) * dye }; p.f3("uStone", c0); p.f1("uLit", 0.30f * dye * dye); p.f4("uAt", hole[0], 0f, hole[1], hole[2]); GLES30.glDrawElements(GLES30.GL_TRIANGLES, g.count, GLES30.GL_UNSIGNED_SHORT, 0) }
         val all = s.sim.rivals?.all ?: return
         for (v in all) {
             val a = v.slot * 4; val q = foes[a + 2]; hex(HoleStage.RIMS[v.slot], c0)
-            if (v.out && v.since < Rival.HOOP && hole[2] > 0f) {
-                val u = v.since / Rival.HOOP; val k = min(1f, u * 1.5f); val h = hole[2]; val size = v.rv + (min(v.rv, 0.66f * h) - v.rv) * k; val y = 5.2f * h * u * (1f - u) * (1f - 0.4f * u) - 2.2f * h * u * u * u; val an = 2.6f * u; val dx = hole[0] - v.x; val dz = hole[1] - v.z; val d = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f)
-                p.f3("uStone", c0); p.f4("uHole", hole[0], hole[1], h, hole[3]); p.f4("uAt", v.x + dx * k, y, v.z + dz * k, size); p.f4("uTurn", dz / d * sin(an), 0f, -dx / d * sin(an), cos(an)); p.f2("uJig", 0f, 0f); p.f1("uLit", 0.25f * (1f - u))
-                GLES30.glDrawElements(GLES30.GL_TRIANGLES, RIM, GLES30.GL_UNSIGNED_SHORT, 0); p.f4("uTurn", 0f, 0f, 0f, 1f)
+            if (v.out && v.since < Rival.TEAR && hole[2] > 0f) {
+                p.f3("uStone", c0); p.f4("uHole", hole[0], hole[1], hole[2], hole[3]); p.f4("uAt", v.x, 0f, v.z, v.rv); p.f4("uTear", hole[0], hole[1], hole[2], v.since / Rival.TEAR); p.f2("uJig", 0f, 0f); p.f1("uLit", 0.22f)
+                GLES30.glDrawElements(GLES30.GL_TRIANGLES, RIM, GLES30.GL_UNSIGNED_SHORT, 0); p.f4("uTear", 0f, 0f, 1f, -1f)
             }
             if (q <= 0f || !seen(v.x, 0f, v.z, 1.3f * q)) continue
             // à avaler : ses pierres sautillent et virent à l'or, puis reviennent à leur couleur

@@ -19,4 +19,7 @@
     <string name="hole_w_corn">Maíz</string>
     <string name="hole_w_barn">Granero</string>
     <string name="hole_w_fence">Valla</string>
+    <string name="hole_solo">En solitario</string>
+    <string name="hole_duel">Con rivales</string>
+    <string name="hole_foes_left">Agujeros rivales que quedan: %1$d</string>
 </resources>

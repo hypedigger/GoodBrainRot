@@ -19,4 +19,7 @@
     <string name="hole_w_corn">Кукуруза</string>
     <string name="hole_w_barn">Амбар</string>
     <string name="hole_w_fence">Забор</string>
+    <string name="hole_solo">Один</string>
+    <string name="hole_duel">С соперниками</string>
+    <string name="hole_foes_left">Осталось дыр-соперниц: %1$d</string>
 </resources>

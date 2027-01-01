@@ -19,4 +19,7 @@
     <string name="hole_w_corn">Corn</string>
     <string name="hole_w_barn">Barn</string>
     <string name="hole_w_fence">Fence</string>
+    <string name="hole_solo">On my own</string>
+    <string name="hole_duel">With rivals</string>
+    <string name="hole_foes_left">Rival holes left: %1$d</string>
 </resources>

@@ -534,7 +534,8 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         val title = stringResource(if (route == Routes.BALL) R.string.activity_ball else R.string.activity_hole); val icon = if (route == Routes.BALL) R.drawable.ic_ball else R.drawable.ic_hole
         places.first.indices.flatMap { i ->
             val name = "$title · " + stringResource(places.second[i]); val key = game + places.first[i]
-            listOf(ToyScore.key(key, false) to R.string.ball_mode_calm, ToyScore.key(key, true) to R.string.ball_mode_race, key to R.string.ball_old_record).map { (k, mode) -> Board(k, route, name + " · " + stringResource(mode), icon) }
+            listOf(ToyScore.key(key, false) to R.string.ball_mode_calm, ToyScore.key(key, true) to R.string.ball_mode_race, key to R.string.ball_old_record).map { (k, mode) -> Board(k, route, name + " · " + stringResource(mode), icon) } +
+                (if (route == Routes.HOLE) com.goodbrainrot.app.ui.hole.placeKey(places.first[i], true).let { solo -> val who = stringResource(R.string.hole_solo); listOf(ToyScore.key(solo, false) to R.string.ball_mode_calm, ToyScore.key(solo, true) to R.string.ball_mode_race).map { (k, mode) -> Board(k, route, "$name · $who · " + stringResource(mode), icon) } } else emptyList())
         }
     }
     return boards.filter { (all || child.shows(it.route)) && (it.route != Routes.SLEUTH || sleuthOpen()) }

@@ -26,7 +26,7 @@ import kotlin.random.Random
 // tombe en tournant (deux boîtes, le pied et le reste, contre le sol, le bord et la paroi). Un objet trop grand tangue et
 // reste là. Le trou grandit d'un coup, par paliers : on ne perd jamais rien, il n'y a pas de temps limite.
 // ===========================================================================
-internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: Int = 7, val race: Boolean = false, foes: AgeRules.Rivals? = null) {
+internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: Int = 7, val race: Boolean = false, foes: AgeRules.Rivals? = null, demo: Boolean = false) {
     companion object {
         /** Durée visée d'une partie (s) : l'élastique y ramène celui qui traîne et celui qui fonce. */
         const val PACE_T = 100f
@@ -97,7 +97,8 @@ internal class HoleSim(val town: HoleTown, private val questMax: Int = 5, seed: 
             if (o.kind[i] == town.steps.last() && (finalIndex < 0 || o.scale[i] > o.scale[finalIndex])) finalIndex = i
             if (o.lapR[i] > 0f) movers.add(i) else link(i)
         }
-        rivals = foes?.let { HoleRivals(this, it, seed * 31 + 5) }
+        if (demo) { level = 4; r = town.radii[4]; rv = r; x = town.showX; z = town.showZ }
+        rivals = foes?.let { HoleRivals(this, it, seed * 31 + 5, demo) }
     }
     private fun cx(v: Float) = ((v / CELL) + GRID / 2f).toInt().coerceIn(0, GRID - 1)
     private fun link(i: Int) { val c = cx(o.z[i]) * GRID + cx(o.x[i]); o.next[i] = head[c]; head[c] = i }

@@ -66,9 +66,17 @@ ${if (see) """
     fun pitVs() = BallShaders.HEAD + """
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUv;
 """ + BallShaders.TURN + """
-// uAt : place et rayon ; uTurn : orientation (l'anneau d'un rival avalé tournoie) ; uJig : les pierres sautillent (hauteur, heure)
-uniform mat4 uVP; uniform mat4 uSh; uniform vec4 uAt; uniform vec4 uTurn; uniform vec2 uJig; uniform float uBias; out vec3 vP; out vec3 vN; out vec4 vS; out vec2 vT;
-void main() { vec3 l = aPos; if (aUv.x > 0.5) l.y += uJig.x * abs(sin(uJig.y + aUv.x * 2.4)); vP = uAt.xyz + turn(uTurn, l) * uAt.w; vN = turn(uTurn, aNrm); vT = aUv; vS = uSh * vec4(vP + vN * uBias, 1.0); gl_Position = uVP * vec4(vP, 1.0); }
+// uAt : place et rayon ; uJig : les pierres sautillent (hauteur, heure) ; uTear : le trou qui avale ce bord (x, z, rayon) et l'avancée (moins de 0 : rien),
+// chaque pierre s'arrache à son tour, tourne autour de lui en s'élevant, et y plonge
+uniform mat4 uVP; uniform mat4 uSh; uniform vec4 uAt; uniform vec4 uTear; uniform vec2 uJig; uniform float uBias; out vec3 vP; out vec3 vN; out vec4 vS; out vec2 vT;
+void main() { vec3 l = aPos; if (aUv.x > 0.5) l.y += uJig.x * abs(sin(uJig.y + aUv.x * 2.4)); vP = uAt.xyz + l * uAt.w; vN = aNrm; vT = aUv;
+  if (uTear.w >= 0.0) {
+    float id = floor(aUv.x + 0.5) - 1.0; float a = (id + 0.5) * 0.2617994; vec3 c = vec3(cos(a), 0.0, sin(a)) * 1.08; vec3 q = aPos - c;
+    vec2 p = uAt.xz + c.xz * uAt.w - uTear.xy; float d = length(p); float at = atan(p.y, p.x) / 6.2831853; float late = fract(at + 0.5); float k = clamp(uTear.w * 1.75 - late * 0.75, 0.0, 1.0); float e = k * k * (3.0 - 2.0 * k);
+    float an = at * 6.2831853 + 5.6 * e; float r = mix(d, 0.30 * uTear.z, e) * (1.0 + 0.55 * sin(3.14159 * k)); float s = mix(uAt.w, min(uAt.w, 0.62 * uTear.z), e) * (1.0 + 0.8 * sin(3.14159 * k));
+    float y = 2.0 * uTear.z * sin(3.14159 * min(1.0, k * 1.12)) - 2.3 * uTear.z * k * k * k * k * k; float h = (3.0 + mod(id, 5.0)) * e; vec4 t = vec4(vec3(sin(id * 2.1), 0.3, cos(id * 2.1)) * sin(h * 0.5) / 1.044, cos(h * 0.5));
+    vP = vec3(uTear.x + cos(an) * r, y, uTear.y + sin(an) * r) + turn(t, q) * s; vN = turn(t, aNrm);
+  } vS = uSh * vec4(vP + vN * uBias, 1.0); gl_Position = uVP * vec4(vP, 1.0); }
 """
     /** vT.x : 0 pour la paroi, sinon le numéro de la pierre du bord (à partir de 1) ; vT.y : creux entre deux pierres. */
     fun pitFs(soft: Boolean) = top(soft) + """

@@ -19,4 +19,7 @@
     <string name="hole_w_corn">Maïs</string>
     <string name="hole_w_barn">Grange</string>
     <string name="hole_w_fence">Barrière</string>
+    <string name="hole_solo">Tout seul</string>
+    <string name="hole_duel">Avec adversaires</string>
+    <string name="hole_foes_left">Trous adverses restants : %1$d</string>
 </resources>

@@ -30,6 +30,22 @@ import kotlin.math.sqrt
  * [ground] : cette matière (0 : massif de terre, 1 : mer, 2 : labour).
  */
 internal abstract class HoleTown(val id: String, val index: Int, radius: Float, mood: BallMood, val ground: Int, val radii: FloatArray, stepIds: List<String>, seed: Int) : ToyPlan(radius, mood, seed, HoleKinds) {
+    /** Les petits jardins des rivaux (x, z) : loin du départ et les uns des autres, avec de quoi grandir comme l'enfant chez lui. */
+    val nests = ArrayList<FloatArray>()
+    protected fun Placer.nests(tiny: String, small: String, medium: String, ok: Ground) {
+        nests.clear(); val probe = book["apple"]
+        for (n in 0 until 3) {
+            var best = 0; var bx = 0f; var bz = 0f
+            for (t in 0 until 320) {
+                val a = f() * TWO_PI; val d = (radius - 5f) * sqrt(f()); val x = cos(a) * d; val z = sin(a) * d; val off = sqrt((x - startX) * (x - startX) + (z - startZ) * (z - startZ))
+                if (off < HoleRivals.AWAY + 2f || off > HoleRivals.FAR - 2f || nests.any { (it[0] - x) * (it[0] - x) + (it[1] - z) * (it[1] - z) < (HoleRivals.SPREAD + 3f) * (HoleRivals.SPREAD + 3f) } || !ok(x, z) || !free(probe, x, z, 0f, 1f, 0.5f)) continue
+                var room = 0; for (r in 1..3) for (k in 0 until 10) { val b = k * TWO_PI / 10f; val px = x + cos(b) * r * 1.1f; val pz = z + sin(b) * r * 1.1f; if (ok(px, pz) && free(probe, px, pz, 0f, 1f, 0.15f)) room++ }
+                if (room > best) { best = room; bx = x; bz = z }
+            }
+            if (best == 0) continue
+            nests.add(floatArrayOf(bx, bz)); sow(16, some(tiny, 2), bx, bz, 0.55f, 2.2f, 0.05f, ok = ok); sow(12, some(small, 3), bx, bz, 0.9f, 3.4f, 0.06f, ok = ok); sow(6, some(medium, 2), bx, bz, 1.8f, 4.4f, 0.08f, ok = ok)
+        }
+    }
     val steps: IntArray = stepIds.map { HoleKinds[it].index }.toIntArray()
     private val at = FloatArray(2)
     /** Garde le trou de rayon [r] dans le lieu ; le résultat sert jusqu'au prochain appel. */
@@ -96,7 +112,7 @@ internal class CastleTown(seed: Int) : HoleTown(
         val order = always.shuffled(rnd).zip(some).flatMap { listOf(it.first, it.second) } + some.drop(5); for ((i, q) in z.withIndex()) order[i % order.size](q)
         ring("bench", startX, startZ, 4.3f, 5, 1); sow(8, "roundtree", startX, startZ, 6.4f, 13f, 0.1f, 0.6f, 0.8f, lawn)
         garden("marble button candy ladybug die star", 72, "apple block duckling cup strawberry mushroom snail butterfly cherry mouse pencil heart", 60, "football gift drum flowerpot hedgehog teddy lantern book xylophone watermelon", 46, "cat hen dog rabbit barrel lantern drum cone teddy", 9, 0.78f)
-        rare(0, "piano balloons penguin", 7f, 13f, ok = land)
+        rare(0, "piano balloons penguin", 7f, 13f, ok = land); nests("marble button candy ladybug star", "apple block duckling cup strawberry mushroom snail cherry", "football gift drum flowerpot hedgehog teddy", land)
         along("lamp", 18, 0.8f, 6f, 0.8f); sow(28, "roundtree tree roundtree fir", 0f, 0f, 12f, 44f, 0.05f, 0.8f, 1.1f, lawn); sow(12, "car motorbike car police", 0f, 0f, 9f, 43f, 0.2f)
         sow(66, "barrel crate bench bush barrel crate mailbox hydrant bicycle clown firefighter bush", 0f, 0f, 8f, 43f, 0.15f); sow(100, "football hen cat flowerpot dog lantern cone gift", 0f, 0f, 8f, 43f, 0.15f, 1f, 1.35f)
         atLeast("fountain", 4, 0.85f, lawn); atLeast("cat", 8); atLeast("sheep", 10); atLeast("horse", 8); atLeast("barrel", 12); atLeast("apple", 8); atLeast("roundtree", 14, 0.9f, lawn); houses(4, "shop", 0.9f, 0.92f, 2); sow(40, "apple flowerpot duckling lantern hen cup", 0f, 0f, 8f, 43f, 0.08f, 1f, 1.3f)
@@ -164,7 +180,7 @@ internal class BeachTown(seed: Int) : HoleTown(
         val some = listOf<(Zone) -> Unit>({ parking(it, "car motorbike car", "bus truck") }, { market(it, "watermelon icecream flowerpot") }, { playground(it) }, { flowers(it, "tulip daisy sunflower") }, { wood(it, "roundtree palm tree", "mushroom hedgehog") }, { depot(it, "truck") }, { concert(it, "clown") }, { party(it) }, { camp(it, 0.75f) }).shuffled(rnd); for ((i, q) in z.withIndex()) some[i % some.size](q)
         sow(9, "palm", 0f, 0f, 8f, 40f, 0.3f, 0.7f, 0.95f, dry); sow(18, "parasol", startX, startZ, 5f, 34f, 0.1f, 0.85f, 1f, sand); sow(26, "deckchair", startX, startZ, 4f, 32f, 0.1f, 0.9f, 1.05f, sand); sow(18, "sandcastle", startX, startZ, 3f, 26f, 0.1f, 0.86f, 1.15f, sand)
         garden("shell star marble candy button star", 72, "shell duckling icecream cup block butterfly cherry strawberry snail", 62, "bucket football watermelon gift guitar cone lantern drum", 44, "bucket football duckling dog teddy penguin drum watermelon sandcastle", 9, 0.78f, sand)
-        rare(0, "piano balloons", 7f, 14f, ok = sand)
+        rare(0, "piano balloons", 7f, 14f, ok = sand); nests("shell star marble candy button", "shell duckling icecream cup block cherry snail", "bucket football watermelon gift drum", land)
         sow(16, "motorbike bicycle barrel crate bicycle", startX, startZ, 8f, 38f, 0.2f, ok = sand); sow(16, "roundtree tree palm", 0f, 26f, 5f, 24f, 0.1f, 0.8f, 1.05f, lawn); sow(60, "barrel crate mailbox hydrant bush bicycle motorbike flowerpot clown dog", 0f, 24f, 4f, 24f, 0.2f)
         sow(70, "bucket football watermelon penguin teddy dog cone", 0f, -4f, 8f, 40f, 0.12f, 1f, 1.35f, sand); sow(40, "shell duckling shell icecream star shell cup", 0f, -4f, 8f, 41f, 0.1f, 1.1f, 1.8f, sand); sow(50, "flowerpot football dog cat cone gift", 0f, 24f, 4f, 24f, 0.15f, 1f, 1.35f)
         for ((id, c) in listOf("bucket" to 16, "sandcastle" to 22, "parasol" to 22, "deckchair" to 22)) atLeast(id, c, 1f, sand); atLeast("bicycle", 12, 1f, open)
@@ -224,7 +240,7 @@ internal class FarmTown(seed: Int) : HoleTown(
         for (i in 0 until 5) { val x = f(-38f, 38f); val k = if (x < -12f) (x + 60f) / 48f else if (x < 12f) (x + 12f) / 24f else (x - 12f) / 48f; val j = if (x < -12f) 0 else if (x < 12f) 1 else 2; put(if (i % 2 == 0) "tractor" else "truck", x, way[j] + (way[j + 1] - way[j]) * k, (if (i % 2 == 0) 1 else -1) * PI_F / 2f, 1f, 0.2f, ok = { _, _ -> true }) }
         sow(6, "bush roundtree", startX, startZ, 6.4f, 10f, 0.1f, 0.6f, 0.75f, lawn)
         garden("ladybug marble button candy star", 72, "apple mushroom duckling snail strawberry mouse butterfly daisy cherry tulip", 60, "pumpkin hen flowerpot watermelon hedgehog lantern football rabbit", 40, "hen rabbit cat dog watermelon sunflower pumpkin lantern", 9, 0.78f)
-        rare(0, "piano balloons clown", 7f, 13f, ok = land)
+        rare(0, "piano balloons clown", 7f, 13f, ok = land); nests("ladybug marble button candy star", "apple mushroom duckling snail strawberry mouse cherry", "pumpkin hen flowerpot hedgehog lantern football", land)
         sow(22, "tree roundtree tree", 0f, 0f, 9f, 44f, 0.1f, 0.8f, 1.12f, lawn); sow(28, "barrel crate bush barrel bicycle bench crate", 0f, 2f, 7f, 42f, 0.15f); sow(30, "hen pumpkin dog cat watermelon rabbit flowerpot", 0f, 0f, 9f, 42f, 0.15f, 1f, 1.35f)
         atLeast("pig", 10); atLeast("cow", 12); atLeast("tractor", 6); atLeast("tree", 14, 0.95f, lawn); atLeast("pumpkin", 14); atLeast("hay", 8, 1.05f, lawn)
     }

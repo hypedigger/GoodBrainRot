@@ -149,6 +149,27 @@ class HoleSimTest {
     @Test fun withRivalsEveryPlaceIsStillFinished() { for (t in 0 until HoleTown.COUNT) for (band in listOf(AgeBand.AGE_3_4, AgeBand.AGE_5_6)) for (seed in 1..2) for (skill in floatArrayOf(1f, 0.3f)) duel(t, band, skill, seed) }
     @Test fun rivalsCanBeHunted() { for (t in 0 until HoleTown.COUNT) for (band in listOf(AgeBand.AGE_3_4, AgeBand.AGE_7_PLUS)) for (seed in 1..2) duel(t, band, 0.8f, seed, hunt = true) }
     @Test fun theRaceStillLastsTwoMinutesWithRivals() { for (t in 0 until HoleTown.COUNT) { duel(t, AgeBand.AGE_7_PLUS, 0.9f, 3, race = true); duel(t, AgeBand.AGE_7_PLUS, 0.9f, 3, race = true, hunt = true) } }
+    /** Chaque rival commence loin de l'enfant et des autres, et trouve chez lui de quoi grandir autant que l'enfant chez le sien. */
+    @Test fun rivalsStartFarAwayWithEnoughToEat() {
+        val poor = ArrayList<String>()
+        for (t in 0 until HoleTown.COUNT) for (band in listOf(AgeBand.AGE_3_4, AgeBand.AGE_5_6)) for (seed in 1..12) {
+            val sim = HoleSim(HoleTown.of(t, seed * 97), 5, seed, false, AgeRules.of(band).rivals); val foes = sim.rivals!!; val town = sim.town; val r0 = foes.all[0].r; val own = foes.food(town.startX, town.startZ, r0)
+            val away = foes.all.map { sqrt((it.x - town.startX) * (it.x - town.startX) + (it.z - town.startZ) * (it.z - town.startZ)) }; val food = foes.all.map { foes.food(it.x, it.z, r0) }
+            val apart = foes.all.flatMap { v -> foes.all.filter { it.slot > v.slot }.map { w -> sqrt((v.x - w.x) * (v.x - w.x) + (v.z - w.z) * (v.z - w.z)) } }.min()
+            val name = "starts $t $band seed $seed: away ${away.map { it.toInt() }}, apart ${apart.toInt()}, food $food, child $own"; println(name); if (food.min() < 15f) poor.add(name)
+            assertTrue(name, away.min() >= HoleRivals.AWAY && away.max() <= HoleRivals.FAR && apart >= HoleRivals.SPREAD)
+        }
+        assertTrue(poor.joinToString("\n"), poor.isEmpty())
+    }
+    /** Tant que l'enfant n'a pas grandi, chacun vit dans son quartier : il y mange, y grandit, et ne vient pas chercher l'enfant. */
+    @Test fun rivalsGrowInTheirOwnQuarterFirst() {
+        for (t in 0 until HoleTown.COUNT) for (seed in 1..4) {
+            val sim = HoleSim(HoleTown.of(t, seed * 97), 5, seed, false, AgeRules.of(AgeBand.AGE_5_6).rivals); val all = sim.rivals!!.all; val r0 = all.map { it.r }; var near = 99f
+            repeat((40f / DT).toInt()) { sim.step(DT); near = minOf(near, all.minOf { sqrt((it.x - sim.x) * (it.x - sim.x) + (it.z - sim.z) * (it.z - sim.z)) }) }
+            val name = "quarters $t seed $seed: ate ${all.map { it.belly.size }}, grew ${all.indices.map { "%.2f".format(all[it].r / r0[it]) }}, nearest ${near.toInt()}"; println(name)
+            assertEquals(name, 0, sim.level); assertTrue(name, all.all { it.belly.size >= 10 } && all.indices.all { all[it].r > 1.03f * r0[it] } && near > 6f)
+        }
+    }
     @Test fun noRivalsUnlessAsked() = org.junit.Assert.assertNull(HoleSim(HoleTown.of(0)).rivals)
     @Test fun theYoungestMeetFewerSmallerSlowerRivals() { val a = AgeRules.of(AgeBand.AGE_3_4).rivals; val b = AgeRules.of(AgeBand.AGE_5_6).rivals; assertTrue(a.levels.size == 2 && b.levels.size == 3 && a.pace < b.pace && a.flee < b.flee && a.start < 1f && a.levels.max() < b.levels.max()) }
 

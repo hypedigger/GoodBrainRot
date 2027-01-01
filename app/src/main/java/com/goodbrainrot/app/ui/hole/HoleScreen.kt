@@ -3,8 +3,11 @@ package com.goodbrainrot.app.ui.hole
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -26,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,7 +63,6 @@ import com.goodbrainrot.app.ui.ball.BallWords
 import com.goodbrainrot.app.ui.ball.TownChoice
 import com.goodbrainrot.app.ui.ball.TownEnd
 import com.goodbrainrot.app.ui.ball.TownHudLayer
-import com.goodbrainrot.app.ui.ball.TownMenu
 import com.goodbrainrot.app.ui.ball.TownTally
 import com.goodbrainrot.app.ui.ball.runNews
 import com.goodbrainrot.app.ui.ball.tally
@@ -97,6 +100,8 @@ fun HoleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var phase by remember { mutableStateOf(HolePhase.MENU) }
     var place by remember { mutableIntStateOf(ChildData.int("hole_place", 0).coerceIn(0, HoleTown.COUNT - 1)) }
     var race by remember { mutableStateOf(ChildData.int("hole_race", 0) == 1) }
+    var solo by remember { mutableStateOf(ChildData.int("hole_solo", 0) == 1) }
+    val gone = remember { androidx.compose.runtime.mutableStateListOf<Boolean>() }
     var round by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<HoleResult?>(null) }
     var failed by remember { mutableStateOf(false) }
@@ -109,20 +114,21 @@ fun HoleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         lifecycle.lifecycle.addObserver(obs)
         onDispose { lifecycle.lifecycle.removeObserver(obs); view.onPause(); renderer.onIcon = null; GameMusic.stop(); Tts.stop(); AnimalSoundPlayer.stop() }
     }
-    LaunchedEffect(Unit) { HoleSounds.load(); stage.open(place, true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
+    LaunchedEffect(Unit) { HoleSounds.load(); stage.company = !solo; stage.open(place, true, rivals = AgeRules.of(Profiles.current().age).rivals); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
 
     fun play(i: Int) {
         place = i; ChildData.put("hole_place" to i); hud.reset(race); result = null; phase = HolePhase.PLAY; round++
-        stage.open(i, false, when (Profiles.current().age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 }, race, AgeRules.of(Profiles.current().age).rivals)
+        val foes = if (solo) null else AgeRules.of(Profiles.current().age).rivals; gone.clear(); foes?.let { f -> repeat(f.levels.size) { gone.add(false) } }
+        stage.open(i, false, when (Profiles.current().age) { AgeBand.AGE_3_4 -> 3; AgeBand.AGE_7_PLUS -> 10; else -> 5 }, race, foes)
         GameMusic.playRes(context, MUSIC[i])
     }
-    fun menu() { stage.release(); Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); result = null; phase = HolePhase.MENU; round++; stage.open(place, true) }
+    fun menu() { stage.release(); Tts.stop(); AnimalSoundPlayer.stop(); GameMusic.stop(); result = null; phase = HolePhase.MENU; round++; stage.open(place, true, rivals = AgeRules.of(Profiles.current().age).rivals) }
     BackHandler(enabled = phase == HolePhase.END) { menu() }
     val pause = rememberGamePause(phase == HolePhase.PLAY && !failed)
     LaunchedEffect(pause.open) { stage.release() }
     // une démonstration, une plongée, une fin se regardent sans toucher l'écran
     KeepFullFrameRate(phase == HolePhase.END)
-    LaunchedEffect(phase, round) { if (phase == HolePhase.PLAY) follow(context, stage, hud, renderer) { r -> result = r; phase = HolePhase.END } }
+    LaunchedEffect(phase, round) { if (phase == HolePhase.PLAY) follow(context, stage, hud, renderer, solo, { k -> if (k in gone.indices) gone[k] = true }) { r -> result = r; phase = HolePhase.END } }
 
     DarkEdges(false)
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFFB9D3E6))) {
@@ -136,14 +142,18 @@ fun HoleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 }
             }
         })
+        if (phase == HolePhase.MENU && !failed) {
+            val art = remember { MONUMENTS.map { HoleKinds[it].index } }
+            HoleMenu(List(3) { TownChoice(stringResource(PLACE_NAMES[it]), PLACE_KEYS[it], art[it], TINTS[it]) }, solo, { solo = it; stage.company = !it; ChildData.put("hole_solo" to (if (it) 1 else 0)) }, race, { race = it; ChildData.put("hole_race" to (if (it) 1 else 0)) }, icons, renderer::wantIcon, ::play)
+        }
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == HolePhase.MENU -> {
-                    val art = remember { MONUMENTS.map { HoleKinds[it].index } }
-                    TownMenu(stringResource(R.string.activity_hole), List(3) { TownChoice(stringResource(PLACE_NAMES[it]), HighScores.Games.HOLE + PLACE_KEYS[it], art[it], TINTS[it]) }, race, { race = it; ChildData.put("hole_race" to (if (it) 1 else 0)) }, { miniHole() }, icons, renderer::wantIcon, ::play)
+                phase == HolePhase.MENU -> Unit
+                phase == HolePhase.PLAY -> { val steps = remember(round) { stepsOf(place) }; TownHudLayer(hud, steps, HoleKinds, icons, renderer::wantIcon, { miniHole() }) { Offset(stage.holeSX, stage.holeSY) }
+                    val shown by animateFloatAsState(if (hud.over) 0f else 1f, tween(350), label = "foes")
+                    if (gone.isNotEmpty() && shown > 0.01f) BoxWithConstraints(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) { FoeCount(gone, (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.86f, 1.6f), Modifier.align(Alignment.BottomEnd).padding(14.dp)) }
                 }
-                phase == HolePhase.PLAY -> { val steps = remember(round) { stepsOf(place) }; TownHudLayer(hud, steps, HoleKinds, icons, renderer::wantIcon, { miniHole() }) { Offset(stage.holeSX, stage.holeSY) } }
                 else -> result?.let { r -> TownEnd(stringResource(R.string.hole_end), stringResource(R.string.hole_places), r.tally, icons, renderer::wantIcon, onReplay = { play(r.town) }, onTowns = { menu() }, onOpenReward = onOpenReward) }
             }
             BackButton(onBack = { if (phase == HolePhase.MENU) onBack() else if (phase == HolePhase.PLAY && !failed) pause.show() else menu() })
@@ -167,12 +177,12 @@ private fun DrawScope.miniHole() {
 private fun playMs() = FramePacer.playTime() / 1_000_000L
 
 /** Une partie, vue de l'écran : sons, voix, vibrations, repères, puis le bilan. */
-private suspend fun follow(context: android.content.Context, stage: HoleStage, hud: BallHud, renderer: HoleRenderer, done: (HoleResult) -> Unit) {
+private suspend fun follow(context: android.content.Context, stage: HoleStage, hud: BallHud, renderer: HoleRenderer, solo: Boolean, out: (Int) -> Unit, done: (HoleResult) -> Unit) {
     while (stage.scene.let { it == null || it.show } || !stage.fresh) withFrameNanos { }
     val scene = stage.scene!!; val sim = scene.sim; val steps = scene.town.steps
     for (k in steps) renderer.wantIcon(k)
     GameMusic.setSpeed(1f)
-    var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs(); var burst = false
+    var lastCry = 0L; var wonAt = 0L; var over = false; var lastTouch = playMs(); var burst = false; val feasts = ArrayList<Pair<Long, Int>>(); HoleSounds.hush()
     fun show(kind: Int, gain: Int = 0) { renderer.wantIcon(kind); hud.badge = kind; hud.gain = gain; hud.badgeToken++ }
     while (true) {
         withFrameNanos { }
@@ -197,11 +207,13 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
                 BallEvent.QUEST_DONE -> { hud.questWon++; wonAt = now; SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.grow() }
                 BallEvent.BEACON -> { hud.beacon = true; SoundEngine.playBeacon(hole = true) }
                 BallEvent.RARE, BallEvent.CROWN, BallEvent.COMBO, BallEvent.LAST, BallEvent.TICK -> runNews(context, e, ::show)
-                // un rival avalé : les mêmes sons qu'une collecte finie
-                BallEvent.RIVAL -> { HoleSounds.grow(); SoundEngine.playVvYahoo(); SoundEngine.playSweep(260.0, 1040.0, 520, 0.30f); Haptics.success(context); stage.gobble(e.n) }
+                // un rival avalé : ses pierres s'arrachent et tournent, puis plongent, et tout éclate
+                BallEvent.RIVAL -> { val left = sim.rivals?.left ?: 0; Haptics.tap(context); stage.gobble(e.n, left == 0); HoleSounds.feast(now, left == 0); feasts.add(now + HoleSounds.DIVE_MS to e.n) }
                 BallEvent.FINISH -> { over = true; GameMusic.setSpeed(1f); Haptics.success(context) }
             }
         }
+        HoleSounds.tell(now)
+        while (feasts.isNotEmpty() && now >= feasts.first().first) { out(feasts.removeAt(0).second); Haptics.success(context) }
         // repères
         hud.follow(sim.score)
         if (hud.quest >= 0 && sim.quest != hud.quest && (wonAt == 0L || now - wonAt > 1500)) hud.quest = -1
@@ -218,5 +230,5 @@ private suspend fun follow(context: android.content.Context, stage: HoleStage, h
     }
     SoundEngine.playVictory()
     val earned = Rewards.hole(sim.eaten, if (sim.race) sim.score.rare.count { it } * 2 else sim.questsDone); Settings.addCoins(earned)
-    done(HoleResult(scene.town.index, tally(HighScores.Games.HOLE + scene.town.id, sim.score, sim.o, scene.town, earned, renderer::wantIcon)))
+    done(HoleResult(scene.town.index, tally(placeKey(scene.town.id, solo), sim.score, sim.o, scene.town, earned, renderer::wantIcon)))
 }

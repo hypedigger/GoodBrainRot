@@ -19,4 +19,7 @@
     <string name="hole_w_corn">Mais</string>
     <string name="hole_w_barn">Granaio</string>
     <string name="hole_w_fence">Staccionata</string>
+    <string name="hole_solo">Da solo</string>
+    <string name="hole_duel">Con rivali</string>
+    <string name="hole_foes_left">Buchi rivali rimasti: %1$d</string>
 </resources>
