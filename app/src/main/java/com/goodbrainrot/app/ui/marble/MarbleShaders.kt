@@ -129,7 +129,7 @@ void main() {
 
     fun ballVs() = HEAD + "layout(location = 0) in vec3 aP; uniform mat4 uVp; uniform vec4 uC; out vec3 vP; void main() { vec3 p = uC.xyz + aP * uC.w; vP = p; gl_Position = uVp * vec4(p, 1.0); }"
     fun ballFs(steps: Int, soft: Boolean) = HEAD + (if (soft) "#define SOFT\n" else "") + "#define STEPS $steps\n" + LIGHT + TONE + """
-in vec3 vP; uniform vec4 uC; uniform vec4 uQ; uniform vec3 uA; uniform vec3 uB; uniform vec3 uK; uniform vec4 uType; uniform vec3 uUnder; uniform vec4 uGlow;
+in vec3 vP; uniform vec4 uC; uniform vec4 uQ; uniform vec3 uA; uniform vec3 uB; uniform vec3 uK; uniform vec4 uType; uniform vec3 uUnder; uniform vec4 uGlow; uniform float uClay;
 out vec4 o;
 vec3 rot(vec3 p) { return p + 2.0 * cross(-uQ.xyz, cross(-uQ.xyz, p) + uQ.w * p); }
 /** Les rubans pris dans le verre : (couleur, opacité) en un point de la bille. */
@@ -143,6 +143,11 @@ vec4 swirl(vec3 p) {
 void main() {
   vec3 rd = normalize(vP - uEye); vec3 oc = uEye - uC.xyz; float b = dot(oc, rd); float h = b * b - dot(oc, oc) + uC.w * uC.w; float t = -b - sqrt(max(h, 0.0)); vec3 p = (oc + rd * t) / uC.w; vec3 n = normalize(p); vec3 wp = uC.xyz + n * uC.w;
   float nv = max(-dot(rd, n), 0.0); float f = 0.045 + 0.955 * pow(1.0 - nv, 5.0); float sh = shade(wp, n); float win = window(wp); vec3 sun = SUNC * win * mix(0.25, 1.0, sh);
+  if (uClay > 0.5) {
+    // terre cuite peinte : une couleur, une bande, un grain fin ; aucun éclat, à peine un reflet au bord
+    vec3 m = rot(n); vec3 g = floor(m * 34.0); float gr = fract(sin(dot(g, vec3(12.9, 78.2, 37.7))) * 4375.5); vec3 base = mix(uB, uA, smoothstep(0.17, 0.21, abs(m.z))) * (0.90 + 0.14 * gr);
+    vec3 amb = mix(vec3(0.36, 0.28, 0.21), vec3(0.60, 0.62, 0.68), n.y * 0.5 + 0.5); vec3 k = base * (amb * 0.80 + SUNC * win * mix(0.10, 1.0, sh) * max(dot(n, uSun), 0.0) * 0.80) + env(reflect(rd, n), 0.6) * pow(1.0 - nv, 4.0) * 0.16; k = mix(k, uGlow.rgb, uGlow.a * pow(1.0 - nv, 2.0)); o = vec4(tone(k), focus(wp)); return;
+  }
   vec3 q = refract(rd, n, 0.66); float len = -2.0 * dot(q, n); vec3 e = n + q * len; vec3 li = rot(uSun);
   vec3 a = rot(n); vec3 d = rot(q); float st = len / float(STEPS); vec3 acc = vec3(0.0); float tr = 1.0;
   for (int i = 0; i < STEPS; i++) { vec3 x = a + d * st * (float(i) + 0.5); vec4 s = swirl(x); float al = 1.0 - pow(1.0 - s.a * 0.93, st * 9.0); vec3 g = normalize(vec3(x.xy, 0.001)); float l = 0.62 + 0.38 * dot(g, li) * sign(dot(g, -d)) ; float deep = 0.75 + 0.25 * dot(x, li); acc += tr * al * s.rgb * (sun * 0.72 * l * deep + vec3(0.42, 0.42, 0.44)); tr *= 1.0 - al; if (tr < 0.03) break; }

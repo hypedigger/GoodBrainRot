@@ -48,7 +48,7 @@ internal class MarbleStage {
     private val bits = ArrayList<Bit>(); private var seed = 7
 
     // ------------------------------------------------------------------ demandes de l'écran
-    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList(), key: String = "") { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = b.stamp; saved = null; name = key; holding = false; canUndo = false; canRedo = false; fitIt = m == Mode.BUILD && closer <= 1f; if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
+    fun open(b: Board, m: Mode, ghosts: List<Piece> = emptyList(), key: String = "") { board = b; board.forget(); hints = ghosts; hintK = 0f; sim = null; mode = m; dry(); held = null; chosen = null; chosenPart = null; from = null; bits.clear(); kick.clear(); flapA.clear(); follow = -1; wide = false; cut = true; fadeIn = 1f; cx = b.w / 2f; cy = b.h / 2f; span = 1f; if (m == Mode.BUILD && closer > 1f) { span = closer; val s = b.pieces.firstOrNull { it.part == Part.START }; cx = (s?.x ?: 3f) + 2f; cy = (s?.y ?: 12f) - 1f }; stampSaved = b.stamp; saved = null; name = key; holding = false; canUndo = false; canRedo = false; fitIt = m == Mode.BUILD && closer <= 1f; if (m == Mode.SHOW) { sim = MarbleSim(b); runT = 0f } }
 
     /** Point du panneau sous un pixel (dans le plan des billes). */
     fun aim(px: Float, py: Float): FloatArray {
@@ -92,6 +92,7 @@ internal class MarbleStage {
     private fun see(p: Piece) { val b = p.plan; val x = p.wx((b.x0 + b.x1) / 2f); val y = p.wy((b.y0 + b.y1) / 2f); val q = project(x, y); if (q[0] < w * (padL + 0.12f) || q[0] > w * (0.88f - padR) || q[1] < h * (padT + 0.1f) || q[1] > h * (0.9f - padB)) { cx = x; cy = y } }
 
     fun tap(px: Float, py: Float) {
+        if (raining) { if ((sim?.rainT ?: 0f) > 0.2f) skip = true; return }
         if (mode == Mode.RUN) { val a = sim ?: return; var best = -1; var d = 70f * h / 1000f; for (m in a.balls) { val q = project(m.x, m.y, m.z); val e = hypot(q[0] - px, q[1] - py); if (e < d && m.mode != Marble.Mode.HELD) { d = e; best = m.id } }; if (best >= 0) { follow = best; wide = false; lost = 0f }; return }
         if (mode != Mode.BUILD) return; val p = under(px, py); if (p == null) { unselect(); return }
         if (p.fixed) { unselect(); news.add(Told(News.SELECT, 0, p.part)); return }
@@ -114,8 +115,12 @@ internal class MarbleStage {
     fun zoom(k: Float) { if (mode == Mode.BUILD) { span = (span * k).coerceIn(1f, 3.2f); clampView() } }
     private fun clampView() { val mx = board.w / 2f * (1f - 1f / span) + 0.8f; val my = board.h / 2f * (1f - 1f / span) + 0.8f; cx = cx.coerceIn(board.w / 2f - mx, board.w / 2f + mx); cy = cy.coerceIn(board.h / 2f - my, board.h / 2f + my) }
 
-    fun start() { if (mode != Mode.BUILD) return; cancel(); unselect(); sim = MarbleSim(board); mode = Mode.RUN; runT = 0f; follow = -1; lost = 0f; wide = false; kick.clear(); told = false; news.add(Told(News.STARTED)) }
-    fun stop() { if (mode != Mode.RUN) return; sim = null; mode = Mode.BUILD; kick.clear(); bits.clear(); clampView() }
+    fun start() { if (mode != Mode.BUILD) return; cancel(); unselect(); sim = MarbleSim(board); mode = Mode.RUN; runT = 0f; follow = -1; lost = 0f; wide = false; kick.clear(); told = false; dry(); news.add(Told(News.STARTED)) }
+    fun stop() { if (mode != Mode.RUN) return; sim = null; mode = Mode.BUILD; kick.clear(); bits.clear(); dry(); clampView() }
+    /** La pluie de billes : elle tombe, elle est finie, un doigt veut passer à la suite. [tier] : la qualité de l'image (0..3). */
+    @Volatile var raining = false; private set; @Volatile var rained = false; private set; @Volatile var skip = false; private set; @Volatile var tier = 2
+    private fun dry() { raining = false; rained = false; skip = false }
+    fun rain(stay: Boolean) { val s = sim ?: return; if (mode != Mode.RUN || raining) return; s.pour(DROPS[tier.coerceIn(0, 3)], stay); raining = true; wide = true; lost = 0f }
     private var told = false
     fun view(all: Boolean) { wide = all; lost = 0f }
     fun next() { val s = sim ?: return; val l = s.balls.filter { it.moving }.ifEmpty { s.balls.filter { it.mode != Marble.Mode.HELD } }; if (l.isEmpty()) return; val i = l.indexOfFirst { it.id > follow }; follow = l[if (i < 0) 0 else i].id; wide = false; lost = 0f }
@@ -123,7 +128,7 @@ internal class MarbleStage {
     // ------------------------------------------------------------------ une image
     fun update(dt: Float) {
         while (true) (asks.poll() ?: break)(); t += dt; fadeIn = max(0f, fadeIn - dt * 2.2f); hintK = min(1f, hintK + dt)
-        val s = sim; if (s != null) { runT += dt; frac = s.advance(dt); for (e in s.events) { react(e); if (mode == Mode.RUN) news.add(Told(News.SIM, e = e)) }; s.events.clear(); if (s.over && !told && mode == Mode.RUN && runT > 0.5f) { told = true; news.add(Told(News.OVER, s.home)) }; if (mode == Mode.SHOW && s.over && s.t > 4f) { sim = MarbleSim(board); follow = -1 } }
+        val s = sim; if (s != null) { runT += dt; if (raining) { s.sky = max(board.h * 0.5f, aim(w / 2f, 0f)[1]) + 0.6f; rained = s.rained }; frac = s.advance(dt); for (e in s.events) { react(e); if (mode == Mode.RUN) news.add(Told(News.SIM, e = e)) }; s.events.clear(); if (s.over && !told && mode == Mode.RUN && runT > 0.5f) { told = true; news.add(Told(News.OVER, s.home)) }; if (mode == Mode.SHOW && s.over && s.t > 4f) { sim = MarbleSim(board); follow = -1 } }
         for ((k, v) in kick) { v[1] += (-260f * v[0] - 13f * v[1]) * dt; v[0] += v[1] * dt; if (k < 0) continue }
         var i = 0; while (i < bits.size) { val b = bits[i]; b.age += dt; if (b.age < 0f) { i++; continue }; if (b.age > b.life) { bits[i] = bits[bits.size - 1]; bits.removeAt(bits.size - 1); continue }; if (b.kind == 2f) { b.vy -= 5.5f * dt; b.vx *= 1f - 1.6f * dt; b.vy *= 1f - 1.4f * dt; b.a += dt * 5f } else if (b.kind != 1f) { b.vx *= 1f - 2.5f * dt; b.vy *= 1f - 2.5f * dt }; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; i++ }
         if (held != null) { if (pushX != 0f || pushY != 0f) { cx += pushX * dt * 3f; cy += pushY * dt * 3f; clampView() }; val g = spot?.piece; val tx = g?.x ?: hx; val ty = g?.y ?: hy; val f = 1f - exp(-dt * 22f); sx += (tx - sx) * f; sy += (ty - sy) * f }
@@ -176,7 +181,7 @@ internal class MarbleStage {
         } else {
             f0 = 32f; val show = mode == Mode.SHOW; val q = extent(); fov = f0; val all = fit(board.w + 1.5f, board.h + 1.4f); val tight = fit(max(6f, q[2] - q[0] + 0.9f), max(5f, q[3] - q[1] + 1.9f))
             if (fitIt) { fitIt = false; span = (all / min(all, fit(max(8f, q[2] - q[0] + 2.6f), max(7f, q[3] - q[1] + 2.4f)))).coerceIn(1f, 2.4f); cx = (q[0] + q[2]) / 2f; cy = (q[1] + q[3]) / 2f; clampView() }
-            val d = if (mode == Mode.BUILD) all / span else tight; val sway = if (show) sn(t * 0.13f) * 0.16f else 0f; val x = if (mode == Mode.BUILD) cx else (q[0] + q[2]) / 2f; val y = if (mode == Mode.BUILD) cy else (q[1] + q[3]) / 2f + 0.15f
+            val d = if (mode == Mode.BUILD) all / span else if (raining) tight * 1.07f else tight; val sway = if (show) sn(t * 0.13f) * 0.16f else if (raining && s != null) sn(max(0f, s.rainT) * 0.5f) * 0.10f else 0f; val x = if (mode == Mode.BUILD) cx else (q[0] + q[2]) / 2f; val y = if (mode == Mode.BUILD) cy else (q[1] + q[3]) / 2f + 0.15f
             val d2 = d; frame.shiftX = (padL - padR) / 2f; frame.shiftY = (padB - padT) / 2f; ex = x + d2 * (sway - 0.045f); ey = y + d2 * 0.17f; ezz = d2 * 0.97f; lx = x; ly = y; lz = 0f; if (mode == Mode.RUN) { kE = 2.6f; kL = 3.2f }
         }
         val a = if (cut) 1f else 1f - exp(-dt * kE); val c = if (cut) 1f else 1f - exp(-dt * kL); cut = false
@@ -191,7 +196,7 @@ internal class MarbleStage {
     // ------------------------------------------------------------------ ce qu'on voit
     private fun mat(m: FloatArray, x: Float, y: Float, z: Float, ang: Float, mir: Float, k: Float = 1f) { val c = cs(ang) * k; val s = sn(ang) * k; m.fill(0f); m[0] = mir * c; m[1] = s; m[4] = -mir * s; m[5] = c; m[10] = k; m[12] = x; m[13] = y; m[14] = z; m[15] = 1f }
     private fun fill(s: MarbleSim?) {
-        val f = frame; f.ni = 0; f.nb = 0; f.nf = 0; f.bw = board.w; f.bh = board.h; f.fade = ez(fadeIn); for (k in 0..2) { f.eye[k] = eye[k]; f.look[k] = at[k] }; f.fov = fov; val run = mode == Mode.RUN && !wide && follow >= 0
+        val f = frame; f.ni = 0; f.nb = 0; f.nf = 0; f.many = raining; f.bw = board.w; f.bh = board.h; f.fade = ez(fadeIn); for (k in 0..2) { f.eye[k] = eye[k]; f.look[k] = at[k] }; f.fov = fov; val run = mode == Mode.RUN && !wide && follow >= 0
         val d = sqrt((eye[0] - at[0]).let { it * it } + (eye[1] - at[1]).let { it * it } + (eye[2] - at[2]).let { it * it }); f.focus = d
         // de loin, tout le panneau est net et le mur s'adoucit à peine ; de près, seule la bille et ce qui l'entoure le sont
         val close = 1f - ez((d - 5f) / 9f); f.free = mixf(3.0f, 0.75f, close); f.blur = mixf(0.05f, 0.26f, close); val ht = d * half(); f.shR = max(6.5f, max(ht, ht * min(1.3f, w / h)) * 1.25f + 1.5f).coerceAtMost(13.5f); f.shAt[0] = at[0]; f.shAt[1] = at[1]; f.shAt[2] = 0f
@@ -199,7 +204,7 @@ internal class MarbleStage {
         for ((i, p) in list.withIndex()) { val g = if (p === chosen) 0.55f + 0.25f * pulse else 0f; piece(p, i, s, p.x, p.y, 0f, g, 0xFFE2A0, 1f, 1f) }
         held?.let { p -> val q = spot?.piece ?: p; val joined = spot?.joined == true; val k = if (out) 0.7f else 1f; piece(q, -1, null, sx, sy, if (spot == null) 0.5f else 0.12f, if (joined) 0.75f else 0.35f, if (joined) 0xFFE08A else 0xFFF4DC, 1f, k); magnets(p, pulse) }
         if (mode == Mode.BUILD) for (h0 in hints) if (board.pieces.none { it.same(h0) }) piece(h0, -1, null, h0.x, h0.y, 0f, 0.35f + 0.25f * pulse, 0xFFF0C8, 0.30f * ez(hintK) + 0.12f * pulse, 1f)
-        if (s != null) for (m in s.balls) { val b = f.ball(); b.x = mixf(m.px, m.x, frac); b.y = mixf(m.py, m.y, frac); b.z = mixf(m.pz, m.z, frac); m.q.copyInto(b.q); b.look = m.look }
+        if (s != null) for (m in s.balls) { if (m.out) continue; val b = f.ball(); b.r = BR * (1f - ez(m.fade)); b.x = mixf(m.px, m.x, frac); b.y = mixf(m.py, m.y, frac); b.z = mixf(m.pz, m.z, frac); m.q.copyInto(b.q); b.look = m.look }
         else { var n = 0; for (p in board.pieces) if (p.part == Part.GATE) { still(f, p.wx(MarbleSim.GATE_X), p.wy(-MarbleSim.GATE_X * SLOPE) + BR, n++) }; for (p in board.pieces) if (p.part == Part.START) repeat(Blueprints.COUNTS[p.dial]) { k -> still(f, p.wx(MarbleSim.START_X), p.wy(-MarbleSim.START_X * SLOPE) + BR + 0.02f + k * (2f * BR + 0.005f), n++) } }
         // la poussière dans le soleil
         for (k in 0 until 26) { val u = k * 0.618034f % 1f; val v = k * 0.754877f % 1f; val x = u * board.w + sn(t * 0.21f + k) * 0.5f; val y = ((v * board.h + t * 0.10f + k) % board.h); val z = 0.6f + 1.8f * ((k * 0.37f) % 1f)
@@ -236,6 +241,8 @@ internal class MarbleStage {
     private fun flash(k: Int): Float { val a = kick[k] ?: return 0f; return min(0.8f, hypot(a[0] * 14f, a[1] * 0.7f)) }
 
     companion object {
+        /** Billes de la pluie selon la qualité de l'image. */
+        val DROPS = intArrayOf(25, 29, 34, 40)
         private val SLOPE_A = atan(SLOPE); private val DOMS = intArrayOf(0xD8573B, 0xE27A2F, 0xE7A72E, 0x8DAE46, 0x3C9A6B, 0x23858A, 0x3868B4, 0x6E57B0, 0xA84C82)
         /** Image d'une pièce seule, pour la boîte. */
         fun portrait(p: Part, dial: Int): Frame { val st = MarbleStage(); val q = Piece(p, 0, 0, 0, dial); st.piece(q, -1, null, 0f, 0f, 0f, 0f, 0, 1f, 1f); val b = q.plan; val f = st.frame; val x = (b.x0 + b.x1) / 2f; val top = b.y1 - (if (p == Part.BUCKET) 0f else if (p == Part.RAIL || p == Part.LONG || p == Part.RAMP || p == Part.JUMP) 0.28f else 0f); val y = (b.y0 + top) / 2f; val r = max(if (p == Part.BELL) 1.0f else if (p == Part.MILL) 1.7f else b.x1 - b.x0, top - b.y0) / 2f + 0.16f; f.fov = 24f; val d = r / tan(12f * PIF / 180f) * 1.04f + 0.6f; f.look[0] = x; f.look[1] = y; f.look[2] = -0.1f; f.eye[0] = x - d * 0.16f; f.eye[1] = y + d * 0.34f; f.eye[2] = d * 0.93f; f.room = false; f.shAt[0] = x; f.shAt[1] = y; f.shAt[2] = 0f; f.shR = r * 1.6f + 1f; f.focus = d

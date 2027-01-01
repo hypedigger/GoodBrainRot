@@ -32,7 +32,7 @@ internal class MarbleEar {
     }
     fun copyFrom(o: MarbleEar) { clear(); for (i in 0 until o.count) add(o.id[i], o.track[i], o.speed[i], o.turn[i], o.piece[i]) }
     companion object {
-        const val MAX = 24
+        const val MAX = 64
         /** Ce que l'œil voit : l'entonnoir et le seau sont de verre soufflé, le looping de bois peint, même si le jeu les compte comme du métal. */
         fun matter(s: Stuff, p: Part?) = if (s != Stuff.METAL) s else when (p) { Part.FUNNEL, Part.BUCKET -> Stuff.GLASS; Part.LOOP -> Stuff.WOOD; else -> s }
     }
@@ -59,6 +59,14 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
     }
     private val loops = MarbleEar.Track.entries.associateWith { Follow(0.045f, 0.09f) }
     private val sum = FloatArray(MarbleEar.Track.entries.size); private val pitch = FloatArray(sum.size)
+    /** La pluie de billes : un crépitement, pas un vacarme. Peu de sons à la fois, plus légers, de hauteurs plus variées. */
+    var rain = false; private var drops = 0f; private var dropAt = 0L
+    private fun thin(now: Long, e: Event): Boolean {
+        drops = min(2f, drops + (now - dropAt).coerceIn(0L, 1000L) * 0.0095f); dropAt = now
+        val key = when (e.ev) { Ev.NOTE -> "note"; Ev.DOMINO, Ev.DOMINO_END -> return true; Ev.BUCKET -> "bucket"; Ev.ROLL_HIT -> if (e.a == 2) "clink" else if (e.a == 1) "pile" else "hit"; Ev.GUIDE_IN, Ev.SPLIT, Ev.CLICK -> "in"; else -> "big" }
+        val ms = when (key) { "note" -> 85L; "bucket" -> 260L; "clink" -> 150L; "pile" -> 200L; "hit" -> 95L; "in" -> 170L; else -> 220L }
+        if (drops < 1f || !gap("rain$key", now, ms + rnd.nextInt(40))) return false; drops -= 1f; return true
+    }
     private val under = HashMap<Int, Int>(); private var busy = 0f; private var side = false
 
     fun frame(now: Long, s: MarbleEar) {
@@ -67,7 +75,7 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
             val t = s.track[i]
             if (t != null) { val k = if (t == MarbleEar.Track.LIFT) 0.55f else rolling(s.speed[i]); val e = k * k; sum[t.ordinal] += e; pitch[t.ordinal] += e * rate(t, s.speed[i], s.turn[i]); if (k > most) { most = k; lead = t.ordinal } }
             // d'une planche à l'autre : le petit joint
-            val was = under[s.id[i]]; val on = s.piece[i]; if (on >= 0) { if (was != null && was != on && s.speed[i] > 0.9f && gap("joint", now, 55)) shot(now, pick("joint", 4), 0.30f + 0.45f * rolling(s.speed[i]), (0.92f + 0.03f * min(8f, s.speed[i])) * near(), P_DUST); under[s.id[i]] = on }
+            val was = under[s.id[i]]; val on = s.piece[i]; if (on >= 0) { if (was != null && was != on && s.speed[i] > 0.9f && gap("joint", now, if (rain) 280 else 55)) shot(now, pick("joint", 4), 0.30f + 0.45f * rolling(s.speed[i]), (0.92f + 0.03f * min(8f, s.speed[i])) * near(), P_DUST); under[s.id[i]] = on }
         }
         // l'énergie s'ajoute (racine de la somme des carrés) puis se borne ; la matière la plus présente reste devant
         var all = 0f; for (i in sum.indices) { if (sum[i] > 0f) pitch[i] /= sum[i]; sum[i] = min(1f, sqrt(sum[i])) * (if (i == lead) 1f else 0.72f); all += sum[i] * sum[i] }
@@ -82,9 +90,10 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
     }
 
     /** Un choc : plus il y en a déjà, plus il est léger. */
-    private fun knock(now: Long, key: String, v: Float, r: Float = 1f, p: Int = P_LOW) { shot(now, key, v / (1f + 0.16f * busy), r * near(), p); busy += 1f }
+    private fun knock(now: Long, key: String, v: Float, r: Float = 1f, p: Int = P_LOW) { shot(now, key, v * (if (rain) 0.72f else 1f) / (1f + 0.16f * busy), r * near(if (rain) 0.11f else 0.04f), p); busy += 1f }
 
     fun event(now: Long, e: Event, p: Part?) {
+        if (rain && !thin(now, e)) return
         val f = force(e.force); val r = 1.07f - 0.13f * f                                 // une frappe légère sonne plus petit, donc un peu plus haut
         when (e.ev) {
             Ev.NOTE -> if (e.a in 0..7) note(now, p == Part.BELL, e.a, if (p == Part.CHIMES) 0.74f + 0.24f * f else 0.80f + 0.20f * f)
@@ -110,12 +119,12 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
             Ev.WAKE -> shot(now, "wake", 0.70f, 1f, P_MID)
             Ev.LOOP_OK -> shot(now, "loop", 0.70f, near(0.02f), P_MID)
             // le seau : la tôle pour la première, les billes entassées ensuite, et une petite note qui monte
-            Ev.BUCKET -> { val first = e.a == 0; knock(now, pick("bucket", 4), (if (first) 0.62f else 0.40f) + 0.28f * f, 1f + 0.02f * min(4, e.a), P_BIG); if (!first) shot(now, pick("pile", 4), 0.50f, near(), P_MID); val (z, q) = zone(intArrayOf(0, 2, 4, 7)[e.a % 4]); after(now, 90, "bell_${z + 1}a", 0.30f, q, P_MID) }
+            Ev.BUCKET -> { val first = e.a == 0; knock(now, pick("bucket", 4), (if (first) 0.62f else 0.40f) + 0.28f * f, 1f + 0.02f * min(4, e.a), P_BIG); if (!first && !rain) shot(now, pick("pile", 4), 0.50f, near(), P_MID); val (z, q) = zone(intArrayOf(0, 2, 4, 7)[e.a % 4]); after(now, 90, "bell_${z + 1}a", 0.30f, q, P_MID) }
             Ev.HOP -> shot(now, pick("hop", 2), 0.60f, near(), P_LOW)
             else -> {}
         }
     }
-    private fun note(now: Long, bell: Boolean, a: Int, v: Float) { val (z, r) = zone(a); side = !side; shot(now, "${if (bell) "bell" else "bar"}_${z + 1}${if (side) 'a' else 'b'}", v / (1f + 0.10f * busy), r, P_BIG); busy += 0.7f }
+    private fun note(now: Long, bell: Boolean, a: Int, v: Float) { val (z, r) = zone(a); side = !side; shot(now, "${if (bell) "bell" else "bar"}_${z + 1}${if (side) 'a' else 'b'}", v * (if (rain) 0.55f + 0.25f * rnd.nextFloat() else 1f) / (1f + 0.10f * busy), r, P_BIG); busy += 0.7f }
 
     // ------------------------------------------------------------------ construire
     fun pick(now: Long) { shot(now, pick("pick", 3), 0.62f, near()) }
@@ -131,5 +140,5 @@ internal class MarbleMix(out: Voices, rnd: Random = Random.Default) : Mixer(PREF
     fun win(now: Long) { shot(now, "win", 0.92f, 1f, P_BIG, true) }
 
     /** Plus rien ne roule (fin de course, pause, sortie). */
-    fun quiet() { for (l in loops.values) l.hush(); under.clear(); busy = 0f; forget() }
+    fun quiet() { for (l in loops.values) l.hush(); under.clear(); busy = 0f; rain = false; forget() }
 }

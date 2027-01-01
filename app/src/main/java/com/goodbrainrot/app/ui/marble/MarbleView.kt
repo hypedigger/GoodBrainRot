@@ -44,7 +44,7 @@ internal class MarbleRenderer(ctx: Context, val stage: MarbleStage) : GLSurfaceV
         if (failed) { GLES30.glClearColor(0.80f, 0.77f, 0.70f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
         try {
             if (engine.load()) { GLES30.glClearColor(0.957f, 0.914f, 0.839f, 1f); GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT); return }
-            val busy = ++pace % 2 == 0 && picture(); val sample = shown && !busy && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
+            val busy = ++pace % 2 == 0 && picture(); stage.tier = engine.tier; val sample = shown && !busy && !stage.raining && ++frame % 20 == 0; var t0 = 0L; if (sample) { GLES30.glFinish(); t0 = System.nanoTime() }
             stage.update(dt); engine.draw(stage.frame); shown = true
             if (sample) { GLES30.glFinish(); adapt((System.nanoTime() - t0) / 1e6f) }
         } catch (e: Throwable) { Log.e(TAG, "frame", e); failed = true }

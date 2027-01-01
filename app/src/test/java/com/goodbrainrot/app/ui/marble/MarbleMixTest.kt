@@ -79,4 +79,15 @@ class MarbleMixTest {
             x.quiet(); assertTrue(t.live.isEmpty())
         }
     }
+
+    /** La vraie pluie, de bout en bout : un crépitement clair, jamais plus de seize coups par seconde. */
+    @Test fun theRainPattersAndNeverRoars() {
+        for (id in listOf("chimes", "fountain", "dominoes")) {
+            val t = Tape(); val x = MarbleMix(t, Random(5)); val m = MarbleSim(Machines.ALL.first { it.id == id }.board()); while (!m.over) { m.tick(); m.events.clear() }
+            m.pour(40); x.rain = true; var ms = 0L; while (!m.rained) { repeat(4) { m.tick() }; ms += 17; t.now = ms; for (e in m.events) x.event(ms, e, m.pieces.getOrNull(e.piece)?.part); m.events.clear(); ear.read(m); x.frame(ms, ear) }
+            val hits = t.all.filter { !it.loop && !it.key.contains("domino") }; var most = 0; for (h in hits) most = maxOf(most, hits.count { it.at in h.at until h.at + 1000 })
+            assertTrue("$id: $most in one second", most in 5..16); assertTrue("$id: ${hits.size} in all", hits.size > 25)
+            x.quiet(); assertTrue(!x.rain && t.live.isEmpty())
+        }
+    }
 }

@@ -29,6 +29,8 @@ internal class Marble(val id: Int, val look: Int) {
     var nx = 0f; var ny = 1f; var air = 1f; var on = Stuff.WOOD; var onPiece = -1
     var still = 0f; var born = 0f; var hop = false; var slot = 0; var mx0 = 0f; var mx1 = 0f; var my0 = 0f; var my1 = 0f; var span = 0f; var tour = 0f; var tx0 = 0f; var tx1 = 0f; var ty0 = 0f; var ty1 = 0f
     var px = 0f; var py = 0f; var pz = 0f; var far = 0f
+    /** Bille de la pluie : pas encore posée ([fresh]), en train de disparaître ([fade], 0..1), partie ([out]). */
+    var rain = false; var fresh = false; var fade = 0f; var out = false
     val speed get() = sqrt(vx * vx + vy * vy + vz * vz)
     val moving get() = mode == Mode.FREE || mode == Mode.GUIDE || mode == Mode.FUNNEL
     fun turn(ax: Float, ay: Float, az: Float) {
@@ -46,6 +48,8 @@ internal class Rotor(val piece: Int, val cx: Float, val cy: Float, val inertia: 
 /** Une rangée de dominos. */
 internal class Row(val piece: Int, val m: Float, val x: Float, val y: Float) {
     val a = FloatArray(Blueprints.DOMINOS); val w = FloatArray(Blueprints.DOMINOS); val struck = BooleanArray(Blueprints.DOMINOS); var on = false; var ended = false
+    /** Se redresse (1 → 0), depuis la position [low]. */
+    var rise = 0f; val low = FloatArray(Blueprints.DOMINOS)
     fun bx(i: Int) = x + m * (Blueprints.DOM_X + i * Blueprints.DOM_GAP)
     fun by(i: Int) = y - (Blueprints.DOM_X + i * Blueprints.DOM_GAP) * SLOPE
 }
@@ -107,13 +111,14 @@ internal class MarbleSim(val board: Board) {
         t += DT
         for (p in pipes) release(p)
         for (r in rotors) spin(r)
-        for (r in rows) fall(r)
+        if (raining) shower()
+        for (r in rows) if (r.rise > 0f) stand(r) else fall(r)
         for (i in pieces.indices) if (pieces[i].part == Part.BELL) { swingV[i] += (-90f * swing[i] - 1.6f * swingV[i]) * DT; swing[i] += swingV[i] * DT }
         for (m in balls) { m.px = m.x; m.py = m.y; m.pz = m.z; m.air += DT; when (m.mode) { Marble.Mode.FREE -> free(m); Marble.Mode.GUIDE -> guide(m); Marble.Mode.FUNNEL -> swirl(m); Marble.Mode.BUCKET -> pile(m); else -> {} } }
         pairs()
         for (m in balls) if (m.moving) { bells(m); watch(m); m.far += hypot(m.x - m.px, m.y - m.py) }
         val alive = pipes.any { it.left.isNotEmpty() } || balls.any { it.moving } || rows.any { it.on && !it.ended }
-        if (alive) quiet = 0f else quiet += DT; if (!over && quiet > 0.5f) { over = true; emit(Ev.DONE, -1, home, 0f, 0f, 0f) }
+        if (alive) quiet = 0f else quiet += DT; if (!over && !raining && quiet > 0.5f) { over = true; emit(Ev.DONE, -1, home, 0f, 0f, 0f) }
     }
 
     // ------------------------------------------------------------------ départ
@@ -130,21 +135,26 @@ internal class MarbleSim(val board: Board) {
     private fun free(m: Marble) {
         val v0x = m.vx; val v0y = m.vy; val was = m.air < 0.02f
         m.vy -= G * DT; val sp = hypot(m.vx, m.vy); val k = 1f - 0.006f * sp * DT; m.vx *= k; m.vy *= k; m.x += m.vx * DT; m.y += m.vy * DT
-        if (m.hop) { hopping(m); return }
+        if (m.hop) { if (m.rain) strewn(m) else hopping(m); return }
+        if (m.fresh) m.vy = max(m.vy, -FALL)
         val gx = (m.x + 1f).toInt(); val gy = (m.y + 1f).toInt()
         if (gx in 0 until gw && gy in 0 until gh) for (k2 in grid[gy * gw + gx]) { val s = segs[k2]; if (m.x < s.x0 || m.x > s.x1 || m.y < s.y0 || m.y > s.y1) continue; touch(m, s, v0x, v0y, was) }
+        if (m.rain && m.air == 0f && m.on == Stuff.TABLE && m.y < BR + 0.05f) { strew(m, 0.9f + 1.8f * rnd(), 0f); return }
         if (was && m.air > 0f && m.onPiece >= 0 && pieces[m.onPiece].let { it.part.rail || it.plan.guides.isNotEmpty() }) cling(m)
         for (r in rotors) if (abs(m.x - r.cx) < 1.9f && abs(m.y - r.cy) < 1.9f) paddle(m, r)
         if (m.y < BR - 0.05f) { m.y = BR; if (m.vy < 0f) m.vy = 0f }
         m.z *= 1f - 6f * DT; m.turn(0f, 0f, -m.roll / BR * DT)
         for (g in gates) if (enter(m, g)) return
         for (i in onto) if (alight(m, i)) return
-        for (f in funnels) if (m.y < f.y + BR * 0.9f && m.y > f.y - 0.5f && abs(m.x - f.x) < 1.02f && m.vy < 1f) { drop(m, f); return }
+        for (f in funnels) if (m.y < f.y + BR * 0.9f && m.y > f.y - 0.5f && abs(m.x - f.x) < 1.02f && m.vy < 1f && !(m.rain && crowded(m, f))) { drop(m, f); return }
         for (b in buckets) {
             val dx = m.x - b.x; val dy = m.y - b.y
-            if (abs(dx) < Blueprints.BUCKET_W && dy < 0.8f && dy > -Blueprints.BUCKET_H && m.vy < 2f) { m.vx -= m.vx * 11f * DT; if (dy < -0.62f) { land(m, b); return } }
+            if (abs(dx) < Blueprints.BUCKET_W && dy < 0.8f && dy > -Blueprints.BUCKET_H && m.vy < 2f) { 
+                if (m.rain && inBucket[b.piece] >= HEAP) { if (dy < 0.36f) { emit(Ev.ROLL_HIT, b.piece, 1, m.speed, m.x, m.y, Stuff.GLASS, m.id); strew(m, 2.1f + 0.7f * rnd(), 3.6f); return } }
+                else { m.vx -= m.vx * 11f * DT; if (dy < (if (raining) max(-0.62f, heap(inBucket[b.piece]) + 0.28f) else -0.62f)) { land(m, b); return } }
+            }
         }
-        if (m.x < -1.5f || m.x > board.w + 1.5f || !(m.y > -2f)) { m.mode = Marble.Mode.REST; m.x = m.x.coerceIn(0f, board.w.toFloat()); m.y = BR; m.vx = 0f; m.vy = 0f }
+        if (m.x < -1.5f || m.x > board.w + 1.5f || !(m.y > -2f)) { if (m.rain) m.out = true;  m.mode = Marble.Mode.REST; m.x = m.x.coerceIn(0f, board.w.toFloat()); m.y = BR; m.vx = 0f; m.vy = 0f }
     }
     /** Les rails sont creusés : en haut d'une descente, la bille lancée suit le creux au lieu de s'envoler. */
     private fun cling(m: Marble) {
@@ -171,18 +181,18 @@ internal class MarbleSim(val board: Board) {
         val ladder = piece >= 0 && pieces[piece].part == Part.CHIMES; var out = 0f; val rolling = load == 0f && (if (was) into < 0.34f * sp + 0.05f else stuff != Stuff.METAL && into < 0.30f * sp)
         // le long d'une courbe, la bille change de direction sans perdre d'élan
         if (rolling) { if (into > 0f) vt = (if (vt < 0f) -1f else 1f) * sqrt(vt * vt + into * into) }
-        else if (-vn > 0.9f) out = -vn * (if (ladder) 0.10f else if (note >= 0) 0.55f else stuff.bounce)
+        else if (-vn > 0.9f) out = -vn * (if (m.fresh) 0.12f else if (ladder) 0.10f else if (note >= 0) 0.55f else stuff.bounce)
         val jn = (out - vn) * give
         val slip = vt - m.roll; val grip = min(1f, 0.55f * jn / max(1e-6f, abs(slip) * 2f / 7f)); vt -= slip * 2f / 7f * grip; m.roll += slip * 5f / 7f * grip
         val drag = ((if (stuff == Stuff.TABLE) 0.10f else 0.008f) * G + 0.010f * vt * vt) * DT; vt = if (abs(vt) < drag) 0f else vt - drag * (if (vt < 0f) -1f else 1f)
         if (ladder && abs(vt) > 1.7f) { vt -= (vt - (if (vt < 0f) -1.7f else 1.7f)) * 16f * DT; m.roll = vt }
         val nv = vn + jn; m.vx = wx + nv * nx + vt * tx; m.vy = wy + nv * ny + vt * ty
         if (-vn > 0.7f && !rolling) { if (note >= 0) { ring(piece, note, -vn, m) } else emit(Ev.ROLL_HIT, piece, 0, -vn, m.x, m.y, stuff, m.id) } else if (note >= 0 && (m.onPiece != piece || m.on != stuff || lastNote[m.id % 64] != note)) ring(piece, note, max(1.5f, abs(vt)), m)
-        m.air = 0f; m.nx = nx; m.ny = ny; m.on = stuff; m.onPiece = piece; lastNote[m.id % 64] = note
+        m.fresh = false; m.air = 0f; m.nx = nx; m.ny = ny; m.on = stuff; m.onPiece = piece; lastNote[m.id % 64] = note
         return jn
     }
     private val lastNote = IntArray(64) { -1 }
-    private fun ring(piece: Int, note: Int, force: Float, m: Marble) { val k = piece * 100000L + note * 1000L + m.id; if (t - (rung0[k] ?: -9f) < 0.16f) return; rung0[k] = t; if (note > 8) return; rung++; swing[piece] = 1f; emit(Ev.NOTE, piece, note, force, m.x, m.y, Stuff.METAL, m.id) }
+    private fun ring(piece: Int, note: Int, force: Float, m: Marble) { val k = piece * 100000L + note * 1000L + m.id; if (t - (rung0[k] ?: -9f) < 0.16f) return; rung0[k] = t; if (note > 8) return; if (!m.rain) rung++; swing[piece] = 1f; emit(Ev.NOTE, piece, note, force, m.x, m.y, Stuff.METAL, m.id) }
 
     /** Une bille qui a sauté devant la machine : elle retombe sur la table. */
     private fun hopping(m: Marble) {
@@ -278,17 +288,18 @@ internal class MarbleSim(val board: Board) {
         m.vx = (m.x - ox) / DT; m.vy = (m.y - oy) / DT; m.vz = (m.z - oz) / DT; m.nx = -cs(m.phi) * 0.7f; m.ny = 0.7f; m.turn(m.vz / BR * DT * 0.8f, 0f, -m.vx / BR * DT * 0.8f); m.air = 0f; m.on = Stuff.METAL; m.onPiece = m.piece
         if (m.rho < 0.10f) { m.mode = Marble.Mode.FREE; m.x = cx; m.y = f.y - 1.75f; m.z = 0f; m.vx = 0f; m.vz = 0f; m.vy = -2.4f; m.roll = 0f; m.air = 1f; emit(Ev.FUNNEL_OUT, m.piece, 0, 2.4f, m.x, m.y, Stuff.METAL, m.id); m.piece = -1; reset(m) }
     }
-    private fun land(m: Marble, b: Pit) { m.mode = Marble.Mode.BUCKET; m.piece = b.piece; m.slot = inBucket[b.piece]++; home++; m.vz = 0f; emit(Ev.BUCKET, b.piece, m.slot, m.speed, m.x, m.y, Stuff.METAL, m.id) }
+    private fun land(m: Marble, b: Pit) { m.mode = Marble.Mode.BUCKET; m.piece = b.piece; m.slot = inBucket[b.piece]++; if (!m.rain) home++; m.vz = 0f; emit(Ev.BUCKET, b.piece, m.slot, m.speed, m.x, m.y, Stuff.METAL, m.id) }
     /** Dans le seau : la bille rejoint sa place dans le tas. */
     private fun pile(m: Marble) {
         val b = pieces[m.piece]; val k = m.slot; val lay = k / 5; val a = (k % 5) * 2f * PIF / 5f + lay * 0.6f; val r = if (k % 5 == 4 && lay > 0) 0f else 0.36f - lay * 0.02f; val tx = b.x + r * cs(a); val tz = r * sn(a); val ty = b.y - Blueprints.BUCKET_H + 0.12f + BR + min(lay, 3) * 0.38f
+        if (raining) { heaped(m, b); return }
         val f = min(1f, 9f * DT); m.vy -= G * DT; m.y += m.vy * DT; if (m.y < ty) { m.y = ty; if (m.vy < -1.2f) { emit(Ev.ROLL_HIT, m.piece, 1, -m.vy, m.x, m.y, Stuff.GLASS, m.id); m.vy = -m.vy * 0.28f } else m.vy = 0f }
         val ox = m.x; m.x += (tx - m.x) * f; m.z += (tz - m.z) * f; m.turn(0f, 0f, -(m.x - ox) / BR); m.vx = 0f
     }
 
     // ------------------------------------------------------------------ dominos, cloches, billes entre elles
     private fun fall(r: Row) {
-        val n = Blueprints.DOMINOS; val h = Blueprints.DOM_H; if (!r.on) { for (m in balls) if (m.moving && !m.hop) { val d = (m.x - r.bx(0)) * r.m; if (d > -0.12f && d < 0.3f && m.vx * r.m > 0f && abs(m.y - r.by(0) - BR) < 0.35f) { tip(r); break } }; return }
+        val n = Blueprints.DOMINOS; val h = Blueprints.DOM_H; if (!r.on) { for (m in balls) if (m.moving && !m.hop && !m.fresh) { val d = (m.x - r.bx(0)) * r.m; if (d > -0.12f && d < 0.3f && m.vx * r.m > 0f && abs(m.y - r.by(0) - BR) < 0.35f) { tip(r); break } }; return }
         for (i in 0 until n) {
             if (r.w[i] == 0f && r.a[i] == 0f) continue
             r.w[i] += (1.5f * G / h * sn(r.a[i]) - 0.4f * r.w[i]) * DT; r.a[i] += r.w[i] * DT
@@ -312,16 +323,16 @@ internal class MarbleSim(val board: Board) {
     }
     private fun wake(m: Marble, v: Float) { m.mode = Marble.Mode.FREE; m.vx = v; m.vy = 0f; m.roll = v; m.air = 0f; m.born = t; val p = m.piece; m.piece = -1; reset(m); tour(m); emit(Ev.WAKE, p, 0, abs(v), m.x, m.y, ball = m.id) }
     private fun bells(m: Marble) { if (m.hop) return; for ((i, p) in pieces.withIndex()) if (p.part == Part.BELL && abs(m.x - p.x) < 0.5f && abs(m.y - p.y) < 0.9f && hypot(m.x - p.x, (m.y - p.y) * 0.62f) < 0.53f) strike(i, p, max(1f, m.speed), m.id, if (m.vx < 0f) -1f else 1f) }
-    private fun strike(i: Int, p: Piece, force: Float, ball: Int, way: Float = 1f) { val k = i * 1000L + ball + 7_000_000_000L; val fresh = t - (rung0[k] ?: -9f) > 0.6f; rung0[k] = t; if (!fresh) return; rung++; swingV[i] = way * min(7f, 2f + force); emit(Ev.NOTE, i, p.dial, force, p.x, p.y, Stuff.METAL, ball) }
+    private fun strike(i: Int, p: Piece, force: Float, ball: Int, way: Float = 1f) { val k = i * 1000L + ball + 7_000_000_000L; val fresh = t - (rung0[k] ?: -9f) > 0.6f; rung0[k] = t; if (!fresh) return; if (!raining) rung++; swingV[i] = way * min(7f, 2f + force); emit(Ev.NOTE, i, p.dial, force, p.x, p.y, Stuff.METAL, ball) }
 
     private fun pairs() {
-        for (i in balls.indices) { val a = balls[i]; if (a.hop || (!a.moving && a.mode != Marble.Mode.WAIT && a.mode != Marble.Mode.REST)) continue
-            for (j in i + 1 until balls.size) { val b = balls[j]; if (b.hop || (!b.moving && b.mode != Marble.Mode.WAIT && b.mode != Marble.Mode.REST) || (!a.moving && !b.moving)) continue
+        for (i in balls.indices) { val a = balls[i]; if (a.out || (a.hop && !raining) || (!a.moving && a.mode != Marble.Mode.WAIT && a.mode != Marble.Mode.REST && !(raining && a.mode == Marble.Mode.BUCKET))) continue
+            for (j in i + 1 until balls.size) { val b = balls[j]; if (b.out || (b.hop && !raining) || (!b.moving && b.mode != Marble.Mode.WAIT && b.mode != Marble.Mode.REST && !(raining && b.mode == Marble.Mode.BUCKET)) || (!a.moving && !b.moving)) continue
                 val dx = b.x - a.x; if (abs(dx) > 2f * BR) continue; val dy = b.y - a.y; if (abs(dy) > 2f * BR) continue; val dz = b.z - a.z; val d2 = dx * dx + dy * dy + dz * dz; if (d2 >= 4f * BR * BR || d2 < 1e-9f) continue
                 if (a.mode == Marble.Mode.WAIT) { wake(a, if (dx > 0) -0.2f else 0.2f) }; if (b.mode == Marble.Mode.WAIT) wake(b, if (dx > 0) 0.2f else -0.2f)
                 // une bille posée ne se réveille que si on la pousse vraiment
                 if (a.speed + b.speed > 0.15f) { if (a.mode == Marble.Mode.REST) { a.mode = Marble.Mode.FREE; reset(a) }; if (b.mode == Marble.Mode.REST) { b.mode = Marble.Mode.FREE; reset(b) } }
-                if (a.mode == Marble.Mode.FUNNEL || b.mode == Marble.Mode.FUNNEL) continue
+                if (a.mode == Marble.Mode.FUNNEL && b.mode == Marble.Mode.FUNNEL) { if (raining && a.piece == b.piece) jostle(a, b, 2f * BR - sqrt(d2)); continue }; if (!raining && (a.mode == Marble.Mode.FUNNEL || b.mode == Marble.Mode.FUNNEL)) continue
                 val d = sqrt(d2); val nx = dx / d; val ny = dy / d; val nz = dz / d; val deep = 2f * BR - d; val ka = ease(a, nx, ny, nz); val kb = ease(b, nx, ny, nz); val sum = ka + kb; if (sum < 1e-4f) continue
                 shift(a, nx, ny, nz, -deep * ka / sum); shift(b, nx, ny, nz, deep * kb / sum)
                 val v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz; if (v >= 0f) continue
@@ -330,13 +341,14 @@ internal class MarbleSim(val board: Board) {
         }
     }
     /** Combien une bille cède dans une direction : une bille guidée ne bouge que le long de son chemin. */
-    private fun ease(m: Marble, nx: Float, ny: Float, nz: Float): Float { if (m.mode != Marble.Mode.GUIDE) return 1f; if (m.loose) return 1f; val c = along(m, nx, ny, nz); return c * c }
+    private fun ease(m: Marble, nx: Float, ny: Float, nz: Float): Float { if (m.mode == Marble.Mode.FUNNEL || m.mode == Marble.Mode.BUCKET) return 0f; if (m.mode != Marble.Mode.GUIDE) return 1f; if (m.loose) return 1f; val c = along(m, nx, ny, nz); return c * c }
     private fun along(m: Marble, nx: Float, ny: Float, nz: Float): Float { val p = pieces[m.piece]; val r = p.plan.guides[m.way]; return r.at(r.t, m.s, 0) * p.m * nx + r.at(r.t, m.s, 1) * ny + r.at(r.t, m.s, 2) * nz }
-    private fun shift(m: Marble, nx: Float, ny: Float, nz: Float, d: Float) { if (m.mode == Marble.Mode.GUIDE && !m.loose) { val c = along(m, nx, ny, nz); if (abs(c) > 0.05f) m.s = (m.s + d / c * c * c).coerceIn(0f, pieces[m.piece].plan.guides[m.way].length) } else { m.x += nx * d; m.y += ny * d } }
-    private fun kick(m: Marble, nx: Float, ny: Float, nz: Float, j: Float) { if (m.mode == Marble.Mode.GUIDE && !m.loose) { val c = along(m, nx, ny, nz); m.sv += j * c; if (pieces[m.piece].part == Part.LIFT && m.sv < 0f) m.sv = 0f } else { m.vx += nx * j; m.vy += ny * j } }
+    private fun shift(m: Marble, nx: Float, ny: Float, nz: Float, d: Float) { if (m.mode == Marble.Mode.GUIDE && !m.loose) { val c = along(m, nx, ny, nz); if (abs(c) > 0.05f) m.s = (m.s + d / c * c * c).coerceIn(0f, pieces[m.piece].plan.guides[m.way].length) } else if (m.mode != Marble.Mode.FUNNEL && m.mode != Marble.Mode.BUCKET) { m.x += nx * d; m.y += ny * d; if (m.hop && m.rain) m.z += nz * d } }
+    private fun kick(m: Marble, nx: Float, ny: Float, nz: Float, j: Float) { if (m.mode == Marble.Mode.GUIDE && !m.loose) { val c = along(m, nx, ny, nz); m.sv += j * c; if (pieces[m.piece].part == Part.LIFT && m.sv < 0f) m.sv = 0f } else if (m.mode != Marble.Mode.FUNNEL && m.mode != Marble.Mode.BUCKET) { m.fresh = false; m.vx += nx * j; m.vy += ny * j; if (m.hop && m.rain) m.vz += nz * j } }
 
     // ------------------------------------------------------------------ jamais coincée
     private fun watch(m: Marble) {
+        if (m.rain && (m.hop || m.fresh)) return
         if (m.mode == Marble.Mode.FUNNEL || (m.mode == Marble.Mode.GUIDE && pieces[m.piece].part == Part.LIFT)) { reset(m); if (m.mode == Marble.Mode.GUIDE) tour(m); return }
         val slow = hypot(m.vx, m.vy) < 0.10f; if (slow) m.still += DT else m.still = max(0f, m.still - 2f * DT)
         val floor = m.y < BR + 0.03f && (m.hop || m.mode == Marble.Mode.FREE)
@@ -350,7 +362,78 @@ internal class MarbleSim(val board: Board) {
         if (stuck && !floor && !m.hop) { emit(Ev.HOP, m.onPiece, 0, 1f, m.x, m.y, ball = m.id); m.mode = Marble.Mode.FREE; m.piece = -1; m.loose = false; m.hop = true; m.vx *= 0.2f; m.vy = 2.6f; m.vz = 3.2f; reset(m); tour(m) } else if (stuck && floor) { m.vx *= 0.98f }
     }
 
+    // ------------------------------------------------------------------ la pluie de billes, une fois la course gagnée
+    /**
+     * Des billes tombent du ciel sur tout ce qui est à découvert, surtout en haut, et courent dans la machine. Elles ne comptent
+     * pas : ni [home] ni [rung] ne changent. Les dominos se relèvent d'abord ; au bout de [RAIN_MAX] secondes, tout est fini.
+     */
+    var raining = false; private set; var rained = false; private set
+    /** Temps depuis la première goutte (négatif : on se prépare). */
+    var rainT = 0f; private set
+    /** Hauteur d'où elles tombent : au-dessus de ce qu'on voit. */
+    var sky = board.h + 2.5f
+    private class Spot(val x: Float, val y: Float, val w: Float) { var last = -9f }
+    private var spots = emptyList<Spot>(); private var fadeAt = 0f; private var left = 0; private var every = 0.1f; private var due = 0f; private var seed = 20261
+    private fun rnd(): Float { seed = seed * 1103515245 + 12345; return ((seed ushr 16) and 0x7FFF) / 32768f }
+
+    /** [stay] : à la fin, celles qui courent encore finissent leur chemin (l'écran de fin est devant) au lieu de disparaître. */
+    fun pour(n: Int, stay: Boolean = false) {
+        if (raining) return; raining = true; fadeAt = if (stay) 20f else RAIN_MAX - 0.5f; rainT = -LEAD; left = n; every = POUR / n; due = 0f; spots = open()
+        for (r in rows) if (r.on) { r.a.copyInto(r.low); r.rise = 1f }
+    }
+    /** Les endroits où une bille peut tomber droit sur un rail ou dans un entonnoir, sans rien traverser. */
+    private fun open(): List<Spot> {
+        val o = ArrayList<FloatArray>()
+        for ((i, p) in pieces.withIndex()) {
+            if (p.part == Part.FUNNEL) { for (k in -1..1) { val x = p.x + Blueprints.FUNNEL_R + k * 0.6f; if (clear(x, p.y, i)) o += floatArrayOf(x, p.y) }; continue }
+            if (!p.part.rail) continue; val r = p.plan.line ?: continue; val x0 = min(p.wx(r.p[0]), p.wx(r.p[r.n * 3 - 3])) + 0.3f; val x1 = max(p.wx(r.p[0]), p.wx(r.p[r.n * 3 - 3])) - 0.3f; var was = -9f
+            for (k in 0 until r.n) { val x = p.wx(r.p[k * 3]); val y = p.wy(r.p[k * 3 + 1]); if (x < x0 || x > x1 || abs(x - was) < 0.2f || !clear(x, y, i)) continue; was = x; o += floatArrayOf(x, y) }
+        }
+        if (o.isEmpty()) for ((i, p) in pieces.withIndex()) if (p.part == Part.BUCKET && clear(p.x, p.y, i)) o += floatArrayOf(p.x, p.y)
+        val lo = o.minOfOrNull { it[1] } ?: 0f; val hi = o.maxOfOrNull { it[1] } ?: 1f
+        return o.map { val k = (it[1] - lo) / max(0.5f, hi - lo); Spot(it[0], it[1], 0.12f + k * k) }
+    }
+    private fun clear(x: Float, y: Float, own: Int): Boolean {
+        for ((i, p) in pieces.withIndex()) { if (i == own && p.part != Part.START) continue; val b = p.plan.body; for (k in b.indices step 3) if (p.wy(b[k + 1]) > y + 0.2f && abs(p.wx(b[k]) - x) < b[k + 2] + BR + 0.06f) return false }
+        return true
+    }
+    private fun shower() {
+        rainT += DT
+        if (!rained && rainT >= 0f && left > 0) { due -= DT; if (due <= 0f && drip()) { left--; due = every * (0.6f + 0.8f * rnd()) }; if (rainT > POUR + 1f) left = 0 }
+        val late = rainT > fadeAt; var busy = false
+        for (m in balls) { if (!m.rain || m.out) continue; val gone = m.hop && m.on == Stuff.TABLE; if (m.moving && !gone) busy = true; if (late && m.moving && !gone) m.fade = max(m.fade, 0.001f); if (m.fade > 0f) { m.fade += DT / 0.4f; if (m.fade >= 1f) { m.fade = 1f; m.out = true; m.mode = Marble.Mode.REST } } }
+        if (!rained && (rainT > 0.5f && left == 0 && !busy || rainT >= RAIN_MAX)) { left = 0; rained = true; for (m in balls) if (m.fade > 0f) { m.out = true; m.mode = Marble.Mode.REST } }
+    }
+    /** Une goutte, si une place est libre dans la colonne. */
+    private fun drip(): Boolean {
+        var sum = 0f; for (s in spots) if (rainT - s.last > 0.24f) sum += s.w; if (sum <= 0f) { if (spots.isEmpty()) left = 1; return spots.isEmpty() }
+        var k = rnd() * sum; val s = spots.firstOrNull { if (rainT - it.last > 0.24f) { k -= it.w; k <= 0f } else false } ?: return false
+        for (o in spots) if (abs(o.x - s.x) < 0.56f) o.last = rainT
+        val m = Marble(balls.size, (balls.size * 5 + (rnd() * 3f).toInt()) % ALL_LOOKS); m.rain = true; m.fresh = true; m.mode = Marble.Mode.FREE; m.x = s.x; m.y = max(sky, s.y + 1.5f); m.vy = -5f; m.air = 1f; m.born = t; m.px = m.x; m.py = m.y; m.turn(rnd() * 3f, rnd() * 3f, rnd() * 3f); reset(m); tour(m); balls += m; return true
+    }
+    private fun stand(r: Row) { r.rise -= DT / 0.6f; if (r.rise > 0f) { val k = ez(r.rise); for (i in r.a.indices) r.a[i] = r.low[i] * k; return }; r.rise = 0f; r.a.fill(0f); r.w.fill(0f); r.struck.fill(false); r.on = false; r.ended = false }
+    /** Elle quitte la machine par devant, et roule sur l'établi. */
+    private fun strew(m: Marble, out: Float, up: Float) { m.mode = Marble.Mode.FREE; m.piece = -1; m.loose = false; m.fresh = false; m.hop = true; m.vx = m.vx * 0.5f + (rnd() - 0.5f) * 1.6f; if (up > 0f) m.vy = up; m.vz = out }
+    private fun strewn(m: Marble) {
+        m.z += m.vz * DT; if (m.z < 1.15f && m.vz < 0.9f) m.vz = 0.9f
+        if (m.y < BR) { m.y = BR; if (m.vy < -0.8f) { emit(Ev.ROLL_HIT, -1, 0, -m.vy, m.x, m.y, Stuff.TABLE, m.id); m.vy = -m.vy * 0.3f } else m.vy = 0f; m.air = 0f; m.on = Stuff.TABLE; m.onPiece = -1 }
+        if (m.air < 0.02f) { val v = hypot(m.vx, m.vz); val k = max(0f, 1f - 2.4f * DT / max(v, 1e-4f)); m.vx *= k; m.vz *= k; if (v < 0.03f && m.vy == 0f && m.z >= 1.15f) { m.mode = Marble.Mode.REST; m.vx = 0f; m.vz = 0f } }
+        m.turn(m.vz / BR * DT, 0f, -m.vx / BR * DT); if (m.z > 6.8f) m.fade = max(m.fade, 0.001f)
+    }
+    /** Hauteur (depuis le bord) de la place [k] d'un seau bien rempli : trois étages de cinq, en quinconce. */
+    private fun heap(k: Int) = -Blueprints.BUCKET_H + 0.12f + BR + (k / 5) * 0.41f
+    private fun heaped(m: Marble, b: Piece) {
+        val a = (m.slot % 5) * 2f * PIF / 5f + (m.slot / 5) * PIF / 5f; val r = 0.42f; val tx = b.x + r * cs(a); val tz = r * sn(a); val ty = b.y + heap(min(m.slot, HEAP - 1)); val f = min(1f, 14f * DT)
+        m.vy -= G * DT; m.y += m.vy * DT; if (m.y < ty) { m.y = ty; if (m.vy < -1.2f) { emit(Ev.ROLL_HIT, m.piece, 1, -m.vy, m.x, m.y, Stuff.GLASS, m.id); m.vy = -m.vy * 0.28f } else m.vy = 0f }
+        val ox = m.x; m.x += (tx - m.x) * f; m.z += (tz - m.z) * f; m.turn(0f, 0f, -(m.x - ox) / BR); m.vx = 0f
+    }
+    private fun crowded(m: Marble, f: Pit) = balls.any { it.mode == Marble.Mode.FUNNEL && it.piece == f.piece && (it.x - m.x) * (it.x - m.x) + (it.y - m.y) * (it.y - m.y) + it.z * it.z < 4f * BR * BR }
+    /** Deux billes qui se gênent dans l'entonnoir : celle du dehors attend, et tourne dans le même sens que l'autre. */
+    private fun jostle(a: Marble, b: Marble, deep: Float) { val o = if (a.rho >= b.rho) a else b; val i = if (o === a) b else a; if (o.spin * i.spin < 0f) o.spin = -o.spin; o.rho = min(FUN_IN, o.rho + deep * 0.6f); o.phi -= (if (o.spin < 0f) -1f else 1f) * deep * 0.5f / max(0.3f, o.rho) }
+
     companion object {
+        /** La pluie : temps pour se préparer, temps où il pleut, temps en tout ; places d'un seau ; vitesse de chute ; sortes de billes. */
+        const val LEAD = 0.8f; const val POUR = 4.6f; const val RAIN_MAX = 9.2f; const val HEAP = 15; const val FALL = 9f; const val ALL_LOOKS = 14
         const val DT = 1f / 240f; const val G = 15f; const val LOOKS = 8; const val GATE_X = 0.5f; const val START_X = -1.15f; const val CLIMB = 1.8f; const val PITCH = 0.9f
         /** Pied de la vis, dans le repère de la pièce. */
         const val SCREW_Y = -0.30f; private const val FUN_IN = 0.92f

@@ -267,7 +267,7 @@ internal fun MarblePlayLayer(hud: MarbleHud, stage: MarbleStage, open: Opened, k
                 }
             }
         }
-        if (hud.running) Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (hud.running && !hud.raining) Row(Modifier.align(Alignment.BottomStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RoundKey(stringResource(if (hud.wide) R.string.marble_close else R.string.marble_wide), key * 1.12f, { MarbleSound.ui(); stage.post { stage.view(!stage.wide) } }) { if (hud.wide) eyeIcon(QuizInk) else wideIcon(QuizInk) }
             if (hud.many) RoundKey(stringResource(R.string.marble_next_ball), key * 1.12f, { MarbleSound.ui(); stage.post { stage.next() } }) { nextBall() }
         }

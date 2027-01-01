@@ -27,9 +27,11 @@ internal class Frame {
     class Item { lateinit var look: Look; var what = 0; val m = FloatArray(16); var tint = 0; val glow = FloatArray(4); var alpha = 1f; var cx = 0f; var cy = 0f; var r = 1f }
     val items = ArrayList<Item>(); var ni = 0
     fun item(l: Look, what: Int): Item { if (ni == items.size) items += Item(); val i = items[ni++]; i.look = l; i.what = what; i.tint = 0; i.alpha = 1f; i.glow.fill(0f); Matrix.setIdentityM(i.m, 0); return i }
-    class Ball { var x = 0f; var y = 0f; var z = 0f; val q = floatArrayOf(0f, 0f, 0f, 1f); var look = 0; var glow = 0f }
+    class Ball { var x = 0f; var y = 0f; var z = 0f; val q = floatArrayOf(0f, 0f, 0f, 1f); var look = 0; var glow = 0f; var r = BR }
+    /** Beaucoup de billes : leurs ombres passent par la carte d'ombre, comme celles des pièces. */
+    var many = false
     val balls = ArrayList<Ball>(); var nb = 0
-    fun ball(): Ball { if (nb == balls.size) balls += Ball(); return balls[nb++].also { it.glow = 0f } }
+    fun ball(): Ball { if (nb == balls.size) balls += Ball(); return balls[nb++].also { it.glow = 0f; it.r = BR } }
     /** Vignettes : x, y, z, taille, r, g, b, a, sorte, angle, aplatissement. */
     val fx = FloatArray(400 * 12); var nf = 0
     fun spark(x: Float, y: Float, z: Float, s: Float, rgb: Int, a: Float, kind: Float, angle: Float = 0f, flat: Float = 1f) { if (nf >= 400 || a <= 0.003f) return; val o = nf++ * 12; fx[o] = x; fx[o + 1] = y; fx[o + 2] = z; fx[o + 3] = s; fx[o + 4] = (rgb shr 16 and 255) / 255f; fx[o + 5] = (rgb shr 8 and 255) / 255f; fx[o + 6] = (rgb and 255) / 255f; fx[o + 7] = a; fx[o + 8] = kind; fx[o + 9] = angle; fx[o + 10] = flat; fx[o + 11] = 0f }
@@ -38,10 +40,12 @@ internal class Frame {
 
 /** Les verres : deux couleurs de ruban, teinte du verre, et leur dessin (torsion, nombre, finesse, filets blancs). */
 internal object Glass {
-    class G(val a: Int, val b: Int, val k: Int, val twist: Float, val vanes: Float, val thin: Float, val lace: Float)
+    class G(val a: Int, val b: Int, val k: Int, val twist: Float, val vanes: Float, val thin: Float, val lace: Float, val clay: Boolean = false)
     val ALL = arrayOf(
         G(0xE2402E, 0xF6B52C, 0xFFF4EA, 2.6f, 3f, 0.25f, 0.8f), G(0x1E66C8, 0x49C7D8, 0xE6F4FF, 2.2f, 2f, 0.05f, 0.7f), G(0x2C9A4B, 0xE9D43A, 0xEAFFEE, 3.0f, 3f, 0.30f, 0.0f), G(0x8A35B0, 0xF06FA6, 0xF8ECFF, 2.4f, 2f, 0.10f, 0.8f),
-        G(0xF07A1E, 0xFFF0D2, 0xFFF3E2, 1.6f, 4f, 0.35f, 0.0f), G(0x12867E, 0xF2F0E2, 0xDCF7F0, 3.4f, 3f, 0.20f, 0.6f), G(0xC92A57, 0x34407E, 0xFFEBF0, 2.0f, 2f, 0.0f, 0.5f), G(0x2B3F9A, 0xF2A93B, 0xEAF0FF, 2.8f, 4f, 0.40f, 0.6f))
+        G(0xF07A1E, 0xFFF0D2, 0xFFF3E2, 1.6f, 4f, 0.35f, 0.0f), G(0x12867E, 0xF2F0E2, 0xDCF7F0, 3.4f, 3f, 0.20f, 0.6f), G(0xC92A57, 0x34407E, 0xFFEBF0, 2.0f, 2f, 0.0f, 0.5f), G(0x2B3F9A, 0xF2A93B, 0xEAF0FF, 2.8f, 4f, 0.40f, 0.6f),
+        // les mates (terre cuite peinte) : la couleur, et celle de la bande
+        G(0xC4513A, 0xEFE3CB, 0xC4513A, 0f, 0f, 0f, 0f, true), G(0x2F6F8F, 0xEBD9B4, 0x2F6F8F, 0f, 0f, 0f, 0f, true), G(0xE0A23A, 0x7A3B2A, 0xE0A23A, 0f, 0f, 0f, 0f, true), G(0x5E8C5A, 0xF0E6D0, 0x5E8C5A, 0f, 0f, 0f, 0f, true), G(0xEADFC8, 0xB5483A, 0xEADFC8, 0f, 0f, 0f, 0f, true), G(0x7C5A94, 0xE9C46A, 0x7C5A94, 0f, 0f, 0f, 0f, true))
 }
 
 internal class MarbleEngine(private val say: (String) -> Unit = {}) {
@@ -145,6 +149,7 @@ internal class MarbleEngine(private val say: (String) -> Unit = {}) {
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fboSh); GLES30.glViewport(0, 0, shSize, shSize); GLES30.glEnable(GLES30.GL_DEPTH_TEST); GLES30.glDepthMask(true); GLES30.glDisable(GLES30.GL_BLEND); GLES30.glDisable(GLES30.GL_CULL_FACE); GLES30.glClear(GLES30.GL_DEPTH_BUFFER_BIT); GLES30.glEnable(GLES30.GL_POLYGON_OFFSET_FILL); GLES30.glPolygonOffset(1.6f, 3f)
         pShadow.use(); pShadow.m4("uVp", sh)
         for (i in 0 until f.ni) { val it = f.items[i]; if (it.alpha < 0.95f) continue; val m = (if (it.what == 0) it.look.solid else it.look.part) ?: continue; if (kotlin.math.hypot(it.cx - f.shAt[0], it.cy - f.shAt[1]) > r * 1.5f + it.r) continue; pShadow.m4("uM", it.m); mesh(m) }
+        if (f.many) for (i in 0 until f.nb) { val b = f.balls[i]; one.fill(0f); one[0] = b.r; one[5] = b.r; one[10] = b.r; one[12] = b.x; one[13] = b.y; one[14] = b.z; one[15] = 1f; pShadow.m4("uM", one); mesh(ballLo) }
         if (f.room) { room(f)?.let { pShadow.m4("uM", idm); mesh(it) } }
         GLES30.glDisable(GLES30.GL_POLYGON_OFFSET_FILL)
     }
@@ -155,10 +160,10 @@ internal class MarbleEngine(private val say: (String) -> Unit = {}) {
         p.use(); p.m4("uVp", vp); p.f3("uEye", f.eye[0], f.eye[1], f.eye[2]); p.f3("uSun", SUN[0], SUN[1], SUN[2]); p.f4("uFocus", fwd[0], fwd[1], fwd[2], f.focus); p.f2("uCoc", f.free, f.blur); p.m4("uSh", sh); p.f4("uShP", 1f / shSize, 2.2f * f.shR / shSize, 0.0006f, 0f); p.f2("uRoom", f.bw.toFloat(), f.bh.toFloat()); p.i1("uShT", 1); p.i1("uTex", 0)
         GLES30.glUniform4fv(p["uBall"], 8, ballV, 0); GLES30.glUniform4fv(p["uBallC"], 8, ballC, 0); p.i1("uBalls", near)
     }
-    private var near = 0
+    private var near = 0; private val one = FloatArray(16)
     /** Les billes les plus proches du regard : leur ombre est calculée exactement. */
     private fun nearest(f: Frame) {
-        near = 0; val most = intArrayOf(3, 4, 6, 8)[tier]; val used = BooleanArray(f.nb)
+        near = 0; if (f.many) return; val most = intArrayOf(3, 4, 6, 8)[tier]; val used = BooleanArray(f.nb)
         repeat(min(most, f.nb)) { var b = -1; var d = 9e9f; for (i in 0 until f.nb) if (!used[i]) { val m = f.balls[i]; val x = m.x - f.look[0]; val y = m.y - f.look[1]; val e = x * x + y * y; if (e < d) { d = e; b = i } }
             if (b >= 0) { used[b] = true; val m = f.balls[b]; val o = near * 4; ballV[o] = m.x; ballV[o + 1] = m.y; ballV[o + 2] = m.z; ballV[o + 3] = BR; val g = Glass.ALL[m.look % Glass.ALL.size]; for (k in 0..2) { val s = 16 - 8 * k; ballC[o + k] = lin(((g.a shr s and 255) * 0.35f + (g.b shr s and 255) * 0.35f + (g.k shr s and 255) * 0.3f) / 255f) }; near++ } }
     }
@@ -191,7 +196,7 @@ internal class MarbleEngine(private val say: (String) -> Unit = {}) {
     private fun balls(f: Frame) {
         val p = pBall; common(p, f)
         for (i in 0 until f.nb) {
-            val b = f.balls[i]; if (!vis(b.x, b.y, b.z, BR)) continue; val g = Glass.ALL[b.look % Glass.ALL.size]; p.f4("uC", b.x, b.y, b.z, BR); p.f4("uQ", b.q); p.f3("uA", ch(g.a, 16), ch(g.a, 8), ch(g.a, 0)); p.f3("uB", ch(g.b, 16), ch(g.b, 8), ch(g.b, 0)); p.f3("uK", ch(g.k, 16), ch(g.k, 8), ch(g.k, 0)); p.f4("uType", g.twist, g.vanes, g.thin, g.lace); p.f3("uUnder", 0.62f, 0.42f, 0.25f); p.f4("uGlow", 1f, 0.92f, 0.7f, b.glow)
+            val b = f.balls[i]; if (b.r < 0.01f || !vis(b.x, b.y, b.z, b.r)) continue; val g = Glass.ALL[b.look % Glass.ALL.size]; p.f4("uC", b.x, b.y, b.z, b.r); p.f1("uClay", if (g.clay) 1f else 0f); p.f4("uQ", b.q); p.f3("uA", ch(g.a, 16), ch(g.a, 8), ch(g.a, 0)); p.f3("uB", ch(g.b, 16), ch(g.b, 8), ch(g.b, 0)); p.f3("uK", ch(g.k, 16), ch(g.k, 8), ch(g.k, 0)); p.f4("uType", g.twist, g.vanes, g.thin, g.lace); p.f3("uUnder", 0.62f, 0.42f, 0.25f); p.f4("uGlow", 1f, 0.92f, 0.7f, b.glow)
             val d = sqrt((b.x - f.eye[0]).let { it * it } + (b.y - f.eye[1]).let { it * it } + (b.z - f.eye[2]).let { it * it }); mesh(if (d < 9f) ballHi else ballLo)
         }
     }

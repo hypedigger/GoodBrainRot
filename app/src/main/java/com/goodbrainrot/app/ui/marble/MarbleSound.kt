@@ -39,6 +39,9 @@ internal object MarbleSound {
     /** Plus rien ne roule : fin de course, pause, sortie. */
     fun quiet() { if (MARBLE_SOUNDS_NEW) run { mix.quiet() } else roll(null, 0f) }
 
+    /** La pluie de billes commence : on éclaircit. [quiet] y met fin. */
+    fun rain() { if (MARBLE_SOUNDS_NEW) run { mix.rain = true } }
+
     fun prepare() { if (MARBLE_SOUNDS_NEW) Sfx.prefer(MarbleMix.PREFIX) else Sfx.prefer("rl_wood", "rl_metal", "rl_glass", "rl_bounce", "gz_tick", "gz_bamboo", "gz_swish", ROLL); if (!MARBLE_SOUNDS_NEW) run { SoundEngine.warmJingles() } }
 
     fun event(e: Event, p: Part?) = either({ event(it, e, p) }) {

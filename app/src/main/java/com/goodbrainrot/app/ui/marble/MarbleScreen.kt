@@ -67,7 +67,7 @@ internal class Opened(val slot: Int = -1, val machine: Machine? = null, val puzz
 /** Ce que les boutons affichent. */
 @Stable
 internal class MarbleHud {
-    var canUndo by mutableStateOf(false); var canRedo by mutableStateOf(false); var running by mutableStateOf(false); var wide by mutableStateOf(false); var holding by mutableStateOf(false); var many by mutableStateOf(false)
+    var canUndo by mutableStateOf(false); var canRedo by mutableStateOf(false); var running by mutableStateOf(false); var wide by mutableStateOf(false); var holding by mutableStateOf(false); var many by mutableStateOf(false); var raining by mutableStateOf(false)
     var chosen by mutableStateOf<Part?>(null); var at by mutableStateOf(Offset.Zero); var above by mutableStateOf(false); var binHot by mutableStateOf(false)
     /** Pièces encore dans la boîte d'un défi. */
     val left = mutableStateMapOf<Part, Int>()
@@ -153,6 +153,8 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     // ce qui se passe sur le panneau : sons, voix, vibrations, boutons
     LaunchedEffect(phase, round) {
         val said = HashSet<Part>(); var idle = 0f; var tries = 0; var lastNs = 0L; var ending = 0f; var won = false; val z = open.puzzle
+        // après la réussite : la fête, puis la pluie de billes, puis la suite (ou tout de suite, d'un doigt)
+        var fest = 0f; var poured = false; var linger = 0f
         while (phase == MarblePhase.PLAY) {
             val now = withFrameNanos { it }; val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceAtMost(0.1f); lastNs = now; val run = stage.mode == MarbleStage.Mode.RUN
             if (hud.canUndo != stage.canUndo) hud.canUndo = stage.canUndo; if (hud.canRedo != stage.canRedo) hud.canRedo = stage.canRedo; if (hud.wide != stage.wide) hud.wide = stage.wide; if (hud.holding != stage.holding) hud.holding = stage.holding; if (hud.chosen != stage.chosenPart) hud.chosen = stage.chosenPart
@@ -160,7 +162,7 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
             if (hud.chosen != null) { val y = stage.chosenY; hud.above = y < 0f; val o = Offset(stage.chosenX, kotlin.math.abs(y)); if ((o - hud.at).getDistance() > 0.5f) hud.at = o }
             val sim = stage.sim; val b = if (run) sim?.balls?.getOrNull(stage.follow) else null; if (run && b != null && b.moving && b.air < 0.05f) MarbleSound.roll(b.on, b.speed) else if (run && b != null && b.mode == Marble.Mode.GUIDE) MarbleSound.roll(if (b.piece >= 0 && sim!!.pieces[b.piece].part == Part.TUBE) Stuff.GLASS else Stuff.WOOD, b.speed) else if (run) MarbleSound.roll(null, 0f)
             if (MARBLE_SOUNDS_NEW) MarbleSound.frame(if (run) sim else null)
-            if (run && sim != null) { val m = sim.balls.size > 1; if (hud.many != m) hud.many = m }
+            if (run && sim != null) { val m = sim.balls.size > 1; if (hud.many != m && !stage.raining) hud.many = m }; if (hud.raining != stage.raining) hud.raining = stage.raining
             if (!run && z != null && !won) { idle += dt; if (rules.hint > 0f && (idle > rules.hint || tries >= 2) && stage.hints.isEmpty()) stage.hints = z.script.missing }
             while (true) {
                 val e = stage.news.poll() ?: break
@@ -173,15 +175,19 @@ fun MarbleScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                     News.DIAL -> MarbleSound.dial(e.part, e.a)
                     News.SELECT -> { MarbleSound.pick(); if (e.part != null && said.add(e.part)) Tts.speak(context.getString(marbleName(e.part))) }
                     News.CHANGED -> if (z != null) { val on = stage.board.pieces.toList().filter { !it.fixed }.groupingBy { it.part }.eachCount(); for ((p, n) in z.box) hud.left[p] = n - (on[p] ?: 0) }
-                    News.STARTED -> { hud.running = true; hud.retry = false; GameMusic.stop(); Tts.stop(); ending = 0f; Haptics.success(context); ChildData.put("marble_built" to true) }
-                    News.SIM -> { val v = e.e!!; MarbleSound.event(v, stage.sim?.pieces?.getOrNull(v.piece)?.part); if (v.ev == Ev.TRAMP || v.ev == Ev.BUCKET) Haptics.tap(context) }
-                    News.OVER -> { ending = 0.0001f; if (z == null && e.a > 0) { stage.post { stage.view(true); stage.party() }; MarbleSound.good(); Haptics.success(context) } }
+                    News.STARTED -> { hud.running = true; hud.retry = false; GameMusic.stop(); Tts.stop(); ending = 0f; fest = 0f; poured = false; linger = 0f; Haptics.success(context); ChildData.put("marble_built" to true) }
+                    News.SIM -> { val v = e.e!!; MarbleSound.event(v, stage.sim?.pieces?.getOrNull(v.piece)?.part); if ((v.ev == Ev.TRAMP || v.ev == Ev.BUCKET) && !stage.raining) Haptics.tap(context) }
+                    News.OVER -> { if (z == null && e.a > 0) fest = 0.0001f else ending = 0.0001f; if (z == null && e.a > 0) { stage.post { stage.view(true); stage.party() }; MarbleSound.good(); Haptics.success(context) } }
                     News.UNSELECT -> {}
                 }
             }
             if (run && z != null && !won && sim != null && z.won(sim)) {
                 won = true; stage.post { stage.party() }; MarbleSound.win(); Haptics.success(context); val first = z.index !in MarbleStore.done; earned = Rewards.marblePuzzle(z.stage, first); Settings.addCoins(earned); if (first) MarbleStore.win(z.index)
-                delay(1700); MarbleSound.quiet(); phase = MarblePhase.END; return@LaunchedEffect
+                fest = 0.0001f
+            }
+            if (fest > 0f) {
+                fest += dt; if (fest > 1f && !poured && run) { poured = true; MarbleSound.rain(); stage.post { stage.rain(z != null) } }; if (poured && stage.rained) linger += dt
+                if (!run || poured && (stage.skip || linger > 0.8f)) { MarbleSound.quiet(); fest = 0f; poured = false; linger = 0f; if (z != null) { phase = MarblePhase.END; return@LaunchedEffect } else if (run) stage.post { stage.stop() } }
             }
             if (run && ending > 0f && !won) { ending += dt; if (ending > (if (z == null) 3.4f else 1.3f)) { ending = 0f; stage.post { stage.stop() }; if (z != null) { tries++; hud.retry = true; Tts.speak(context.getString(R.string.marble_retry)) } } }
         }
