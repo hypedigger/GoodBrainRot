@@ -29,6 +29,9 @@ internal class BroomStage(var flight: BroomFlight) {
             BroomFlight.Ev.BUMP -> { shake = 1f; burst(16, x + 0.5f, y, 0f, 4.5f, 0.16f, 0.6f, 0xFFE9B8); repeat(min(14, f.lastLost)) { part(STARLET, x, y, 0f, v * 0.55f + 3f * (r() - 0.5f), 3f + 3f * r(), 3.2f * (r() - 0.5f), 0.55f, 1.5f, 0xFFFFFF, 9f) } }
             BroomFlight.Ev.GRAZE -> { shake = max(shake, 0.3f); burst(9, x, y, 0f, 3.5f, 0.13f, 0.45f, 0xFFE9B8) }
             BroomFlight.Ev.OVER -> { shake = 1f; burst(26, x + 0.5f, y, 0f, 5f, 0.18f, 0.9f, 0xFF9A86) }
+            BroomFlight.Ev.POP -> { shake = 0.5f; burst(26, x - 0.4f, y, 0f, 5.5f, 0.15f, 0.55f, 0xBFEBFF) }
+            BroomFlight.Ev.CROSS -> burst(14, x, y, 0f, 2.2f, 0.20f, 0.8f, 0xCFC4FF)
+            BroomFlight.Ev.BOLT -> { shake = 0.5f; burst(30, x, y, 0f, 7f, 0.19f, 0.7f, 0xBFD2FF) }
             BroomFlight.Ev.SMASH -> { shake = 0.4f; burst(20, x, y, 0f, 6f, 0.2f, 0.7f, 0xFFC878); repeat(BroomFlight.LOOT) { part(STARLET, x, y, 0.4f, flight.speed * 0.8f + 2f * r(), 3f + 2f * r(), 0.5f - r(), 0.7f, 0.8f, 0xFFFFFF, 7f) } }
             BroomFlight.Ev.POWER -> burst(46, x + 0.6f, y, 0f, 6f, 0.17f, 1.1f, flight.spell?.rgb ?: 0xFFB53C, 1f)
             BroomFlight.Ev.RECORD, BroomFlight.Ev.HOME -> burst(60, x + 1f, y + 0.6f, 0f, 6.5f, 0.2f, 1.6f, 0xFFD070, 1.5f)
@@ -46,7 +49,7 @@ internal class BroomStage(var flight: BroomFlight) {
         val soon = f.course.arches.any { it.chosen == -2 && it.x > f.x && it.x - f.x < v * 4.6f }; val want = if (soon) 1f else ((v - 5f) / 12f).coerceIn(0f, 0.5f); turn += (want - turn) * min(1f, dt * (if (soon) 1.5f else 0.8f))
         for (i in 0 until PARTS) { val o = i * 11; if (p[o + 7] <= 0f) continue; p[o + 7] -= dt; val g = (p[o + 10] % 1f) * 100f; p[o + 4] -= g * dt; for (k in 0..2) p[o + k] += p[o + 3 + k] * dt }
         // la traîne du balai
-        tail += dt * (if (f.boost > 1.1f) 90f else if (f.spell != null) 46f else 22f); while (tail > 1f) { tail -= 1f; part(Shot.SPARK, f.x - 1.75f * f.size + 0.3f * r(), f.y + 0.05f + 0.25f * (r() - 0.5f), 0.25f * (r() - 0.5f), v * 0.45f, 0.5f * (r() - 0.6f), 0.4f * (r() - 0.5f), 0.075f, 0.9f, if (r() < 0.5f) f.spell?.rgb ?: 0xFFC46A else 0xBFD6FF, 0.6f) }
+        tail += dt * (if (f.spell != null) 46f else 22f); while (tail > 1f) { tail -= 1f; part(Shot.SPARK, f.x - 1.75f * f.size + 0.3f * r(), f.y + 0.05f + 0.25f * (r() - 0.5f), 0.25f * (r() - 0.5f), v * 0.45f, 0.5f * (r() - 0.6f), 0.4f * (r() - 0.5f), 0.075f, 0.9f, if (r() < 0.5f) f.spell?.rgb ?: 0xFFC46A else 0xBFD6FF, 0.6f) }
     }
 
     // ------------------------------------------------------------------ une prise de vue
@@ -56,8 +59,10 @@ internal class BroomStage(var flight: BroomFlight) {
         val tu = turn * (1f - wide); s.eye[0] = x + lerp(-8.6f, -2.2f, wide) - 4.1f * tu + jx; val up = idle * (1f - wide); s.eye[1] = lerp(eyeY + lerp(0.75f, 0.9f, wide), near + 1.85f, up) + jy; s.eye[2] = lerp(8.6f, 11.8f, wide) - 2.0f * tu; s.look[0] = x + lerp(2.35f, 4.4f, wide) + 0.1f * tu + jx; s.look[1] = lerp(lookY + lerp(0.95f, 0.1f, wide), near + 1.3f, up) + jy; s.look[2] = 0f; s.fov = if (asp < 0.52f) 2f * kotlin.math.atan(0.4986f * 0.52f / asp) * 180f / PIF else lerp(53f, 42f, wide); s.roll = 0.012f * sn(time * 0.8f) - 0.03f * f.pitch
         val dx = x - s.eye[0]; val dy = f.mid - s.eye[1]; s.focus = sqrt(dx * dx + dy * dy + s.eye[2] * s.eye[2]) + 1.5f; s.free = 5f + 9f * turn; s.far = 0.035f; s.near = 0.12f; s.shAt[0] = x + 3.2f; s.shAt[1] = 4.2f; s.shAt[2] = -0.5f; s.shR = 9.5f
         Moods.at(f.course, x + 2f, s); run { val az = lerp(0.98f, 0.62f, wide); val el = lerp(0.27f, 0.23f, wide); val m = s.mood.a; m[Mood.MOON] = sn(az) * cs(el); m[Mood.MOON + 1] = sn(el); m[Mood.MOON + 2] = -cs(az) * cs(el) }
-        rider.emit(s); val flick = 1f + 0.07f * sn(time * 11f) + 0.05f * sn(time * 17.3f); val fast = ((f.boost - 1f) / (BroomFlight.TURBO - 1f)).coerceIn(0f, 1f); s.fov *= 1f + 0.10f * fast; val lit = 1f + 0.5f * fast; s.glowAt[3] = 4.8f * lit; s.glowC[0] = 1.75f * flick * lit; s.glowC[1] = 1.08f * flick * lit; s.glowC[2] = 0.50f * flick * lit; s.spark(Shot.HALO, rider.lamp[0], rider.lamp[1], rider.lamp[2], 0.95f * lit, 0xFFB050, 0.50f * flick)
+        rider.emit(s); val flick = 1f + 0.07f * sn(time * 11f) + 0.05f * sn(time * 17.3f); val lit = 1f; s.glowAt[3] = 4.8f * lit; s.glowC[0] = 1.75f * flick * lit; s.glowC[1] = 1.08f * flick * lit; s.glowC[2] = 0.50f * flick * lit; s.spark(Shot.HALO, rider.lamp[0], rider.lamp[1], rider.lamp[2], 0.95f * lit, 0xFFB050, 0.50f * flick)
         s.flash[0] = 1f; s.flash[1] = 0.86f; s.flash[2] = 0.55f; s.flash[3] = if (f.shield > 0f) 0.35f * (0.5f + 0.5f * sn(time * 20f)) * min(1f, f.shield) else 0f
+        // la cape de fantôme : le balai devient une lueur qu'on voit au travers
+        if (f.ghost && (f.left > 1.8f || sn(time * 14f) > -0.2f)) { s.flash[0] = 0.66f; s.flash[1] = 0.74f; s.flash[2] = 1.25f; s.flash[3] = 2f }
         decor(s, x); course(s, x); magic(s, x); parts(s)
     }
 
@@ -88,11 +93,23 @@ internal class BroomStage(var flight: BroomFlight) {
         val f = flight; val z = f.size; val fade = if (f.left < 2.4f && f.spell != null) 0.55f + 0.45f * sn(time * 12f) else 1f
         if (f.shield > 0f) s.spark(Shot.BUBBLE, x, f.mid, 0f, 1.75f * z, 0xFFD080, 0.55f * min(1f, f.shield * 1.6f)); 
         if (f.carried > 0.02f) s.spark(Shot.BUBBLE, x, f.mid, 0f, 2.05f * (0.2f + 0.8f * f.carried) * (1f + 0.025f * sn(time * 5f)), 0x9FF0B0, 1.15f * f.carried)
-        // le turbo : une flamme derrière les crins, et l'air qui file en traits
-        if (f.boost > 1.05f) { val k = ((f.boost - 1f) / (BroomFlight.TURBO - 1f)).coerceIn(0f, 1f); val bx = x - 1.65f * z; for (i in 0 until 5) s.spark(Shot.HALO, bx - 0.42f * i, f.y + 0.05f + 0.05f * sn(time * 31f + i * 2f), 0f, (0.95f - 0.13f * i) * (0.9f + 0.1f * sn(time * 43f + i)), if (i < 2) 0xFFD890 else 0xFF7A2C, 0.75f * k * fade)
-            for (i in 0 until 14) { val u = (time * (1.5f + 0.6f * rnd(i, 45)) + rnd(i, 46)) % 1f; val a = 6.283f * rnd(i + 14 * floor(time * 1.5f).toInt().and(7), 47); val d = 1.5f + 1.7f * rnd(i, 48); val px = x + 9f - 20f * u; s.beam(px, f.mid + d * sn(a), d * cs(a) * 0.8f, 0.030f, px - 3.4f, f.mid + d * sn(a), d * cs(a) * 0.8f, 0.018f, 0xFFD9A8, 0.75f * k * sn(u * PIF)) } }
-        if (f.spell == Spell.MAGNET) for (i in 0 until 34) { val t = (time * (0.9f + 0.5f * rnd(i, 41)) + rnd(i, 42)) % 1f; val d = 0.5f + 3.6f * (1f - t) * (1f - t); val a = rnd(i, 43) * 6.283f + 1.1f * t; s.spark(Shot.SPARK, x + 0.2f + d * cs(a), f.mid + d * sn(a) * 0.8f, 1.6f * (rnd(i, 44) - 0.5f) * (1f - t), 0.12f * (0.5f + 0.5f * t), 0xFFB03A, 0.9f * step01(0f, 0.25f, t) * (1f - step01(0.85f, 1f, t)) * fade) }
-        if (f.spell == Spell.GIANT || z > 1.03f) s.spark(Shot.HALO, x, f.mid, -0.6f, 3.2f * z, 0xFFB860, 0.22f * fade)
+        when (f.spell) {
+            // des rubans d'étoiles : de la poussière d'or file avec elles
+            Spell.SHOWER -> for (i in 0 until 30) { val t = (time * (0.9f + 0.5f * rnd(i, 41)) + rnd(i, 42)) % 1f; val a = rnd(i, 43) * 6.283f; val d = 2.2f * (1f - t); s.spark(Shot.SPARK, x + 0.3f + 7f * (1f - t), f.mid + d * sn(a), 1.4f * cs(a) * (1f - t), 0.14f * (0.5f + 0.5f * t), 0xFFC860, 0.9f * step01(0f, 0.25f, t) * (1f - step01(0.85f, 1f, t)) * fade) }
+            Spell.BUBBLE -> { val k = 1f + 0.03f * sn(time * 4f); s.spark(Shot.BUBBLE, x + 0.1f, f.mid + 0.1f, 0f, 1.85f * k, 0x8FDCFF, 1.05f * fade); s.spark(Shot.SPARK, x - 0.75f, f.mid + 0.95f, 0.6f, 0.34f * k, 0xFFFFFF, 0.9f * fade) }
+            Spell.TINY -> for (i in 0 until 10) { val t = (time * 0.9f + rnd(i, 51)) % 1f; val a = rnd(i, 52) * 6.283f; s.spark(Shot.SPARK, x + cs(a) * 1.1f * t - t, f.mid + sn(a) * 1.1f * t, 0f, 0.13f * (1f - t), 0x9CF0AC, 0.9f * fade) }
+            Spell.GHOST -> { s.spark(Shot.HALO, x, f.mid, -0.3f, 2.6f * (1f + 0.05f * sn(time * 3f)), 0xB6A6FF, 0.42f * fade); for (i in 0 until 12) { val t = (time * 0.7f + rnd(i, 61)) % 1f; s.spark(Shot.SMOKE, x - 0.4f - 3.4f * t, f.mid + 0.5f * sn(i * 2.1f + time * 2f) * (0.4f + t), 0f, 0.35f + 0.7f * t, 0xCFC6FF, 0.30f * (1f - t) * fade) } }
+            // la baguette : une étoile au bout, et autant de lueurs que d'éclairs qui restent
+            Spell.WAND -> { s.spark(Shot.SPARK, x + 1.15f, f.mid + 0.35f, 0.2f, 0.55f + 0.08f * sn(time * 15f), 0xFFE0F0, 1f); s.spark(Shot.HALO, x + 1.15f, f.mid + 0.35f, 0.2f, 0.9f, 0x9FC2FF, 0.6f * fade); for (i in 0 until f.bolts) { val a = time * 2.4f + i * 6.283f / f.bolts; s.spark(Shot.SPARK, x + 1.25f * cs(a), f.mid + 0.1f + 1.25f * sn(a), 0.3f, 0.34f, 0xC9DAFF, 0.95f) } }
+            null -> Unit
+        }
+        bolt(s, x)
+    }
+    /** L'éclair : une ligne brisée qui change de chemin deux fois, et de petites branches. */
+    private fun bolt(s: Shot, x: Float) {
+        val f = flight; val t = f.time - f.boltAt; if (t !in 0f..0.26f) return; val k = 1f - t / 0.26f; val n = 9; val turn = (t * 24f).toInt(); var px = x + 1.15f; var py = f.mid + 0.35f; val x0 = px; val y0 = py
+        for (i in 1..n) { val u = i / n.toFloat(); val w = 0.75f * sn(u * PIF); val qx = x0 + (f.boltX - x0) * u; val qy = y0 + (f.boltY - y0) * u + w * (rnd(i + turn * 17, 71) - 0.5f) * 1.6f; s.beam(px, py, 0.3f, 0.085f * k, qx, qy, 0.3f, 0.070f * k, 0xEAF1FF, k); s.beam(px, py, 0.28f, 0.26f * k, qx, qy, 0.28f, 0.22f * k, 0x6F9CFF, 0.5f * k); if (i % 3 == 1) s.beam(qx, qy, 0.3f, 0.045f * k, qx + 0.9f, qy + 1.3f * (rnd(i + turn * 7, 72) - 0.5f), 0.3f, 0.012f, 0xBFD4FF, 0.9f * k); px = qx; py = qy }
+        s.spark(Shot.HALO, f.boltX, f.boltY, 0.4f, 2.6f * k, 0xA8C4FF, 0.9f * k)
     }
     private fun parts(s: Shot) { for (i in 0 until PARTS) { val o = i * 11; val l = p[o + 7]; if (l <= 0f) continue; val t = l / p[o + 8]; val k = p[o + 10].toInt(); if (k == STARLET) s.put(Props.star, p[o], p[o + 1], p[o + 2], p[o + 6] * min(1f, t * 3f), l * 7f) else s.spark(k, p[o], p[o + 1], p[o + 2], p[o + 6] * (0.4f + 0.6f * t), p[o + 9].toInt(), min(1f, t * 2f)) } }
     companion object { fun wide(asp: Float) = ((asp - 0.5f) / 0.9f).coerceIn(0f, 1f)

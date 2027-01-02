@@ -80,8 +80,9 @@ internal class JumpScene(first: JumpWorld) : ToyScene {
         val p = play * play * (3f - 2f * play); val d = dist(aspect, p)
         val c = g.cam; c.fov = FOV
         val focus = 0.55f + (camY - 0.55f) * p; val sway = sin(wind * 0.35f)
-        c.at[0] = camX; c.at[1] = focus + (if (aspect < 1f) -0.35f else 0f) * (1f - p); c.at[2] = 0f
-        c.eye[0] = camX + sway * 0.5f + camX * 0.4f; c.eye[1] = c.at[1] + 0.9f - 0.2f * p + sin(wind * 0.27f) * 0.2f; c.eye[2] = d
+        val aside = if (aspect > 1f) -0.75f * (1f - p) else 0f        // couché, elle laisse la place au titre
+        c.at[0] = camX + aside; c.at[1] = focus + (if (aspect < 1f) -0.08f else 0f) * (1f - p); c.at[2] = 0f
+        c.eye[0] = aside + camX + sway * 0.5f + camX * 0.4f; c.eye[1] = c.at[1] + 0.9f - 0.2f * p + sin(wind * 0.27f) * 0.2f; c.eye[2] = d
         c.solve(aspect)
         light(g, camY / w.rules.gap)
         for (c in w.clouds) {

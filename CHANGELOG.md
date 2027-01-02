@@ -1,5 +1,11 @@
 # Nouveautés — GoodBrainRot
 
+## 11.1 — 2027-01-02
+- **Balai volant, cinq nouveaux objets :** la pluie d'étoiles, la bulle qui encaisse un choc à ta place, la potion qui rend minuscule, la cape de fantôme qui fait traverser les obstacles, et la baguette dont l'éclair pulvérise les quatre prochains. Ils remplacent l'aimant, le chapeau et les flèches.
+- **Le village au cerbère, un cerbère vivant :** ses trois têtes bougent et ses flammes dansent pour de vrai.
+- **Le vol du dragon, la forêt a deux musiques :** l'une celtique, avec flûte, violon et tambours, l'autre rapide, pour la chasse. Elles alternent d'une partie à l'autre.
+- **Le vol du dragon et La grenouille sauteuse, de nouveaux écrans de départ :** chacun son titre dessiné pour lui ; on touche n'importe où pour partir.
+
 ## 11.0 — 2027-01-02
 - **Mille ricochets, un nouveau jeu :** on vise, on lâche la bille, et elle rebondit de perle en perle. Chaque perle touchée s'allume et joue une note de plus en plus haute. Il faut allumer toutes les perles de couleur avant de manquer de billes ; quand la dernière s'allume, toutes celles de la partie reviennent et s'envolent ensemble. Trois mondes : Le soir des lanternes, L'observatoire et Le récif de nuit, chacun avec ses instruments. Il a sa place sur l'île aux aventures.
 - **Le trou gourmand, un nouvel écran de départ :** un titre en immeubles vus d'en haut, dont le O est le trou. Au départ, il avale tout le titre.

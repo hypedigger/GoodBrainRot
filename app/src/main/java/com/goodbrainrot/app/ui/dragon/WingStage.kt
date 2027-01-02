@@ -16,6 +16,7 @@ import kotlin.math.sqrt
 internal class WingStage {
     @Volatile var land: Land? = null; @Volatile var sim: WingSim? = null; @Volatile var broken = false
     val eye = Vec(); val look = Vec(); val up = Vec().set(0f, 1f, 0f); var fov = 55f
+    @Volatile var title = false; private var titled = -1f        // l'écran-titre : le dragon laisse la place au logo, puis revient au milieu
     var clock = 0f; var fade = 0f; var fadeTone = 1f; var aspect = 1f
     /** Quatre foyers éclairent vraiment : x, y, z, portée, rouge, vert, bleu. */
     val fires = FloatArray(32); val flash = FloatArray(4); val sprites = Sprites(1600); val fx = WingFx()
@@ -97,7 +98,7 @@ internal class WingStage {
         val tall = aspect < 1f; val p = s.plan; val slim = if (tall) sat((0.62f - aspect) / 0.16f) else 0f; val back = if (tall) mix(17.5f, 24f, slim) else 12.6f; val high = if (tall) mix(5.2f, 6.6f, slim) else 3.5f; /* couché, il y a moins de hauteur : l'œil descend avec le dragon */ val dip = if (tall) 0.78f else 0.90f; val near = if (tall) mix(0.86f, 0.98f, slim) else 0.80f; thin = if (s.state == WingSim.State.FLY && !s.show) back - 1.5f else 0f; kick = approach(kick, if (s.rush > 0.3f) 1.6f else if (s.boost > 0.3f) 1f else 0f, 3f, dt)
         when {
             s.show -> { // le menu : la caméra se balance doucement autour du dragon, du côté où ce pays est le plus beau
-                orbit += dt; val m = p.post; val a0 = m[2] + m[3] * sin(orbit * 0.16f); val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.9f + 1.5f * sin(orbit * 0.13f), -s.t + sz); ce.set(a); val sh = if (tall) -3.4f else -0.9f; cl.set(s.x, s.y + sh, -s.t); fov = if (tall) 62f else 50f
+                orbit += dt; val m = p.post; val a0 = m[2] + m[3] * sin(orbit * 0.16f); val r = if (tall) 21f else 17f; val sx = sin(a0) * r; val sz = cos(a0) * r; a.set(s.x + sx, s.y + 2.9f + 1.5f * sin(orbit * 0.13f), -s.t + sz); ce.set(a); val to = if (title) 1f else 0f; titled = if (titled < 0f) to else approach(titled, to, 2.4f, dt); val sh = if (tall) mix(-3.4f, 2.8f, titled) else -0.9f; val off = if (tall) 0f else 5.2f * titled; cl.set(s.x - cos(a0) * off, s.y + sh, -s.t + sin(a0) * off); fov = if (tall) 62f else 50f
             }
             s.state == WingSim.State.FLY || s.state == WingSim.State.LAND -> {
                 val k = if (s.state == WingSim.State.LAND) step01(2.2f, 5.4f, s.since) else 0f; val c = s.t - back - 2.5f * kick; if (s.dueling) { circle(s, dt, back + 2.5f * kick, high, near, dip, tall, slim); fov = (if (tall) 68f else 58f) + 9f * kick; s.hands = true } else {

@@ -108,7 +108,7 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     /** Les arches du groupe [k] : la plus simple près du chemin, la meilleure au bout du monde, en haut ou en bas. */
     private fun gates(k: Int): List<Gate> {
         val side = if (rnd(seed * 31 + k, 91) < 0.5f) 1f else -1f
-        if (mode.lanes > 2) return listOf(Gate(Spell.MAGNET, 4.6f, 1.15f, 0f, 0f, false), Gate(Spell.GIANT, 4.6f - side * 2.7f, 1.0f, 0f, 0f, false), Gate(Spell.TURBO, 4.6f + side * 2.75f, 0.80f, 0.5f, 2.0f, true))
+        if (mode.lanes > 2) { val t = TRIOS[Math.floorMod(k + seed, TRIOS.size)]; return listOf(Gate(t[0], 4.6f, 1.15f, 0f, 0f, false), Gate(t[1], 4.6f - side * 2.7f, 1.0f, 0f, 0f, false), Gate(t[2], 4.6f + side * 2.75f, 0.80f, 0.5f, 2.0f, true)) }
         val pair = PAIRS[Math.floorMod(k + seed, PAIRS.size)]; val easy = pair.first; val top = pair.second
         return if (mode.gentle) listOf(Gate(easy, 4.6f - side * 1.5f, 1.65f, 0f, 0f, false), Gate(top, 4.6f + side * 2.4f, 1.25f, 0f, 0f, true)) else listOf(Gate(easy, 4.6f - side * 1.5f, 1.45f, 0f, 0f, false), Gate(top, 4.6f + side * 2.65f, 1.0f, 0.4f, 1.6f, true))
     }
@@ -116,5 +116,6 @@ internal class BroomCourse(val seed: Int, val mode: BroomMode) {
     /** Oublie ce qui est loin derrière. */
     fun forget(x: Float) { obst.removeAll { it.x < x - 24f }; stars.removeAll { it.x < x - 14f }; arches.removeAll { it.x < x - 24f }; while (kx.size > 3 && kx[2] < x - 24f) { kx.removeAt(0); ky.removeAt(0) } }
 
-    companion object { private val PAIRS = listOf(Spell.MAGNET to Spell.TURBO, Spell.GIANT to Spell.TURBO, Spell.MAGNET to Spell.GIANT); const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f }
+    companion object { private val PAIRS = listOf(Spell.SHOWER to Spell.GHOST, Spell.BUBBLE to Spell.WAND, Spell.SHOWER to Spell.TINY, Spell.BUBBLE to Spell.GHOST, Spell.TINY to Spell.WAND)
+        private val TRIOS = listOf(listOf(Spell.SHOWER, Spell.BUBBLE, Spell.GHOST), listOf(Spell.BUBBLE, Spell.TINY, Spell.WAND), listOf(Spell.SHOWER, Spell.TINY, Spell.GHOST), listOf(Spell.SHOWER, Spell.BUBBLE, Spell.WAND)); const val TOP = 9.2f; const val GATE = 13f; const val FLAT = 0.9f }
 }

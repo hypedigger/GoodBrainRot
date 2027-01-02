@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui.dragon
 
+import com.goodbrainrot.app.ui.quizStar
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.TouchStart
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -91,7 +94,9 @@ internal object WingBook {
 }
 
 internal val WING_NAMES = intArrayOf(R.string.wing_l0, R.string.wing_l1, R.string.wing_l2, R.string.wing_l3, R.string.wing_l4, R.string.wing_l5, R.string.wing_l6, R.string.wing_l7)
-private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.vv_m_woods, R.raw.vv_m_frost, R.raw.vv_m_works, R.raw.vv_m_gp, R.raw.vv_m_west, R.raw.cs_stage5, R.raw.vv_m_night)
+/** La forêt géante a deux musiques : flûte, violon et tambours, puis la chasse, une partie sur deux. */
+private const val WOODS = 1; private val WOODS_MUSIC = intArrayOf(R.raw.dg_m_celtic, R.raw.dg_m_hunt)
+private val MUSIC = intArrayOf(R.raw.vv_m_tropic, R.raw.dg_m_celtic, R.raw.vv_m_frost, R.raw.vv_m_works, R.raw.vv_m_gp, R.raw.vv_m_west, R.raw.cs_stage5, R.raw.vv_m_night)
 
 @Stable
 internal class WingHud {
@@ -115,10 +120,10 @@ internal class WingPhotos(private val ctx: Context) {
 @Composable
 fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val stage = remember { WingStage() }; val renderer = remember { WingRenderer(context, stage) }; val view = remember { WingGlView(context, renderer) }; val sound = remember { WingSound() }; val photos = remember { WingPhotos(context) }
-    val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
+    val hud = remember { WingHud() }; var phase by remember { mutableStateOf(WingPhase.MAP) }; var title by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }; var level by remember { mutableIntStateOf(ChildData.int("wing_level", 0).coerceIn(0, WingBook.LEVELS - 1).let { if (WingBook.open(it)) it else 0 }) }
     var round by remember { mutableIntStateOf(0) }; var token by remember { mutableIntStateOf(0) }; var result by remember { mutableStateOf<WingResult?>(null) }; var failed by remember { mutableStateOf(false) }; var look by remember { mutableIntStateOf(WingBook.look) }
     val band = remember { when (Profiles.current().age) { AgeBand.AGE_3_4 -> 0; AgeBand.AGE_7_PLUS -> 2; else -> 1 } }
-    stage.look1 = look; var easy by remember { mutableStateOf(ChildData.int("wing_easy", 0) == 1) }; stage.easy = easy
+    stage.look1 = look; stage.title = title; var easy by remember { mutableStateOf(ChildData.int("wing_easy", 0) == 1) }; stage.easy = easy
 
     fun load(show: Boolean) { val turn = ChildData.int("wing_rival", 0); if (!show) ChildData.put("wing_rival" to (turn + 1) % 2); token = stage.open(level, show, band, (System.nanoTime() / 1000 % 100000).toInt(), if (show) -1 else turn) }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -130,7 +135,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     LaunchedEffect(Unit) { stage.withPal = WingBook.pal; load(true); while (true) { delay(300); if (renderer.failed || stage.broken) failed = true } }
 
     fun choose(i: Int) { if (i == level) return; level = i; load(true) }
-    fun play(i: Int) { level = i; ChildData.put("wing_level" to i); Tts.stop(); hud.reset(); result = null; stage.withPal = WingBook.pal; load(false); phase = WingPhase.PLAY; round++; GameMusic.playRes(context, MUSIC[i]) }
+    fun play(i: Int) { level = i; ChildData.put("wing_level" to i); Tts.stop(); hud.reset(); result = null; stage.withPal = WingBook.pal; load(false); phase = WingPhase.PLAY; round++; GameMusic.playRes(context, if (i == WOODS) WOODS_MUSIC[round % WOODS_MUSIC.size] else MUSIC[i]) }
     fun map() { stage.sim?.release(); Tts.stop(); GameMusic.stop(); result = null; stage.withPal = WingBook.pal; phase = WingPhase.MAP; round++; load(true) }
     BackHandler(enabled = phase == WingPhase.END) { map() }
     val pause = rememberGamePause(phase == WingPhase.PLAY && !failed && !hud.over)
@@ -157,6 +162,7 @@ fun WingScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.wing_unsupported), maxSp = 20f, maxLines = 4) }
+                phase == WingPhase.MAP && title -> { val total = remember { WingBook.total() }; TouchStart(Titles.DRAGON, stringResource(R.string.activity_dragon), minOf(LocalConfiguration.current.screenWidthDp, LocalConfiguration.current.screenHeightDp).let { (it / 400f).coerceIn(0.84f, 1.5f) }, if (total > 0) "$total / ${WingBook.LEVELS * 3}" else null, 0.56f, { quizStar(center, size.minDimension * 0.46f, true) }) { title = false } }
                 phase == WingPhase.MAP -> WingMap(level, look, photos, if (band == 0) null else easy, { easy = it; ChildData.put("wing_easy" to (if (it) 1 else 0)) }, onChoose = ::choose, onLook = { look = it; ChildData.put("wing_look" to it) }, onPlay = { play(level) })
                 phase == WingPhase.PLAY -> WingHudLayer(hud, band) { stage.sim?.fireHeld = it }
                 else -> result?.let { r -> WingEnd(r, photos, sound, onReplay = { play(r.level) }, onNext = { val n = r.level + 1; if (n < WingBook.LEVELS) play(n) else map() }, onMap = { map() }, onOpenReward = onOpenReward) }

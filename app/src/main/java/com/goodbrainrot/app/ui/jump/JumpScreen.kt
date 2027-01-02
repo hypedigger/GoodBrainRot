@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -61,12 +62,12 @@ import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.quizStar
 import com.goodbrainrot.app.ui.toybox.GlassChip
-import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyCache
 import com.goodbrainrot.app.ui.toybox.ToyEnd
 import com.goodbrainrot.app.ui.toybox.ToyRenderer
 import com.goodbrainrot.app.ui.toybox.ToyStage
-import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.TouchStart
 import kotlinx.coroutines.delay
 
 private val Dusk = listOf(Color(0xFF1C1E52), Color(0xFF5A4590), Color(0xFFD98AAE))
@@ -154,7 +155,7 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)
         if (!playing && !over) {
-            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit) { begin(false) } }
+            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(unit) { begin(false) } }
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
         } else if (result == null) {
             BackButton(onBack = { if (playing) pause.show() else menu() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp))
@@ -179,21 +180,11 @@ fun JumpScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     GamePauseMenu(pause, Color(0xFF5A4590), onRestart = { begin(true) }, onQuit = { menu() })
 }
 
+/** L'écran de départ : l'écusson de la mission dans le ciel, la grenouille sur son nuage. Toucher n'importe où fait décoller le titre, puis elle saute. */
 @Composable
-private fun Menu(land: Boolean, unit: Float, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
+private fun Menu(unit: Float, onPlay: () -> Unit) {
     val best = remember { HighScores.best(HighScores.Games.JUMP) }
-    val title: @Composable (Modifier) -> Unit = { ToyTitle(stringResource(R.string.activity_jump), Color(0xFF3B2A78), 40f * unit, it) }
-    val controls: @Composable () -> Unit = {
-        if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(34.dp * unit, 24.dp * unit)) { cloudIcon(Color(0xFF8DB4F5)) }; QuizText(stringResource(R.string.best, best), maxSp = 18f * unit) }
-        PlayButton(96.dp * unit, onClick = onPlay)
-    }
-    if (land) {
-        title(Modifier.align(Alignment.CenterStart).padding(start = 24.dp).fillMaxWidth(0.32f))
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).fillMaxWidth(0.34f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
-    } else {
-        title(Modifier.align(Alignment.TopCenter).padding(top = 62.dp, start = 20.dp, end = 20.dp).fillMaxWidth())
-        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls() }
-    }
+    TouchStart(Titles.FROG, stringResource(R.string.activity_jump), unit, if (best > 0) stringResource(R.string.best, best) else null, 0.66f, { cloudIcon(Color(0xFF8DB4F5)) }, onPlay = onPlay)
 }
 
 /** Un doigt qui glisse de gauche à droite. */

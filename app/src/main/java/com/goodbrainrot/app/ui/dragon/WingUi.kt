@@ -114,11 +114,9 @@ private val Gray = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation
 @Composable
 internal fun WingMap(level: Int, look: Int, photos: WingPhotos, easy: Boolean?, onEasy: (Boolean) -> Unit, onChoose: (Int) -> Unit, onLook: (Int) -> Unit, onPlay: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val short = minOf(maxWidth, maxHeight); val big = short >= 560.dp; val title = stringResource(R.string.activity_dragon); val total = remember { WingBook.total() }
+        val land = maxWidth > maxHeight; val short = minOf(maxWidth, maxHeight); val big = short >= 560.dp; val total = remember { WingBook.total() }
         val disc = if (land) (maxHeight * 0.225f).coerceIn(64.dp, 132.dp) else (maxHeight * 0.112f).coerceIn(66.dp, 128.dp)
         val side = if (land) (disc * 0.60f).coerceIn(44.dp, 74.dp) else (disc * 0.62f).coerceAtLeast(46.dp); val chip = if (big) 100.dp else 78.dp
-        if (land) PaperTitle(title, Modifier.align(Alignment.TopStart).padding(start = 62.dp, top = 2.dp).width(minOf(maxWidth * 0.46f, maxWidth - 62.dp - side * 5 - 44.dp - chip - 14.dp)).height(if (big) 104.dp else 60.dp))
-        else PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 6.dp).fillMaxWidth().height(if (big) 116.dp else 76.dp))
         if (land) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = chip)) { Looks(look, total, photos, side, onLook) }
         // les étoiles gagnées
         Row(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 12.dp).menuGlass(18.dp).padding(horizontal = 10.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = "$total / ${WingBook.LEVELS * 3}" }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {

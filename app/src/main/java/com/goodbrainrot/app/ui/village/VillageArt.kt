@@ -105,6 +105,8 @@ internal class VillageArt(res: Resources, val place: Place) {
         for ((p, s) in place.shapes) { val b = image(res, s.res); sprites[p] = Sprite(b, shadowOf(b), s.wide, s.foot, s.sway, s.sit, GLOW[p]?.let { glowOf(b, it) }) }
         faces = Array(3) { h -> Array(Face.entries.size) { f -> if (f == 0) null else image(res, FACES[h][f - 1]) } }
     }
+    /** Le cerbère en feu, filmé : quatre secondes qui se referment sur elles-mêmes, en [FILM] images rangées sur une seule planche. */
+    private val film = image(res, R.drawable.vl_fire_film); private val cut = android.graphics.Rect()
     operator fun get(p: Piece): Sprite = sprites.getValue(p)
 
     private val sun = place.light; private val tint = if (sun.tint == 0xFFFFFF) null else LightingColorFilter(sun.tint, 0)
@@ -130,7 +132,11 @@ internal class VillageArt(res: Resources, val place: Place) {
 
     /** L'image, son bas en ([x], [y]). [id] : quel cerbère ; [rage] : combien chaque tête a la gueule ouverte, prête à prendre feu ; [lean] : de combien elle se penche (en largeurs). */
     fun draw(c: Canvas, p: Piece, x: Float, y: Float, cell: Float, t: Float, wide: Float = 1f, tall: Float = 1f, alpha: Float = 1f, id: Int = 0, rage: FloatArray? = null, lean: Float = 0f, dir: Int = 0) {
-        val s = this[p]; val w = s.wide * cell * wide; val breath = if (p == Piece.DOG) 0.012f * sin(t * 3.1f + id) else 0f; val flame = if (p == Piece.SLEEPER) 1f else if (p == Piece.GUARDIAN) CROWN else 0f; val h = s.wide * cell * tall * s.image.height / s.image.width * (1f + breath); paint.alpha = (255 * alpha.coerceIn(0f, 1f)).toInt(); paint.colorFilter = if (p in Place.SHARED) tint else null
+        val s = this[p]; val w = s.wide * cell * wide; val breath = if (p == Piece.DOG) 0.012f * sin(t * 3.1f + id) else 0f; val flame = if (p == Piece.GUARDIAN) CROWN else 0f; val h = s.wide * cell * tall * s.image.height / s.image.width * (1f + breath); paint.alpha = (255 * alpha.coerceIn(0f, 1f)).toInt(); paint.colorFilter = if (p in Place.SHARED) tint else null
+        if (p == Piece.SLEEPER) {   // chacun à son moment du film : deux voisins ne bougent jamais ensemble
+            val n = Math.floorMod((t * FPS).toInt() + id * 29, FILM); val fw = film.width / COLS; val fh = film.height / (FILM / COLS); cut.set(n % COLS * fw, n / COLS * fh, n % COLS * fw + fw, n / COLS * fh + fh)
+            val dw = w * ROOM; val dh = s.wide * cell * tall * ROOM * fh / fw; rect.set(x - dw / 2f, y - dh * (1f - UNDER), x + dw / 2f, y + dh * UNDER); c.drawBitmap(film, cut, rect, paint); return
+        }
         rect.set(x - w / 2f, y - h, x + w / 2f, y)
         if (p != Piece.DOG && s.sway == 0f && lean == 0f && flame == 0f) { c.drawBitmap(s.image, null, rect, paint); if (s.glow != null) flow(c, s.glow, p, h, t, alpha); return }
         val wind = s.sway * (sin(t * 1.25f + x * 0.013f) + 0.45f * sin(t * 2.9f + y * 0.02f)); var i = 0
@@ -157,6 +163,8 @@ internal class VillageArt(res: Resources, val place: Place) {
         private val HU = floatArrayOf(0.150f, 0.520f, 0.850f); private val HV = floatArrayOf(0.450f, 0.400f, 0.450f); private const val REACH = 0.26f; private const val TALL = 1.065f
         /** La part du volcan, en haut, qui est de la flamme. */
         private const val CROWN = 0.30f
+        /** Le film du cerbère : ses images, leur rythme, les colonnes de la planche, la marge autour de la bête et sous ses pieds. */
+        private const val FILM = 80; private const val FPS = 20f; private const val COLS = 10; private const val ROOM = 1.215f; private const val UNDER = 0.027f
         /** Sous quelle hauteur de l'image chercher ce qui brûle et coule : la gueule de la grotte, les coulées du volcan. */
         private val GLOW = mapOf(Piece.KENNEL to 0.55f, Piece.GUARDIAN to 0.48f)
         private fun glowOf(b: Bitmap, from: Float): Bitmap {

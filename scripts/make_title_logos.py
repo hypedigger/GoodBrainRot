@@ -633,35 +633,28 @@ def boat(fonts, lang):
     return img, al, ((spec * m * .8 + rim * dif ** 6 * .35)[..., None] * lin(0xFFEBD8) + (w1 * .08)[..., None] * lin(0xBFF4FF)).astype(F)
 
 
-# ------------------------------------------------------------------------------------------------- Le village aux cerbères : la pierre noire d'une forge, et la braise qui couve dans ses fentes
+# ------------------------------------------------------------------------------------------------- Le village aux cerbères : la pierre claire du château, taillée net, sans rien d'autre
 VILLAGE = {"fr": ("LE VILLAGE AUX", "CERBÈRES"), "en": ("CERBERUS", "VILLAGE"), "it": ("IL VILLAGGIO DEI", "CERBERI"), "es": ("LA ALDEA DE LOS", "CERBEROS"), "ru": ("ДЕРЕВНЯ", "ЦЕРБЕРОВ")}
 
 
-def embers(fonts, lang):
-    l1, l2 = VILLAGE[lang]; flip = lang == "en"; H, WW = 820 * SS, W * SS; yy, xx = np.mgrid[0:H, 0:WW].astype(F); ru = lang == "ru"; f = (lambda s: font(fonts / "CormorantGaramond[wght].ttf", s, 700)) if ru else (lambda s: font(fonts / "Cinzel[wght].ttf", s, 900)); E = lambda q, k: np.clip(blur(cv2.dilate(q, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k * SS + 1, 2 * k * SS + 1))), .8 * SS), 0, 1)
+def castle(fonts, lang):
+    l1, l2 = VILLAGE[lang]; even = lang in ("en", "ru"); H, WW = 760 * SS, W * SS; yy, xx = np.mgrid[0:H, 0:WW].astype(F); ru = lang == "ru"; f = (lambda s: font(fonts / "CormorantGaramond[wght].ttf", s, 700)) if ru else (lambda s: font(fonts / "Cinzel[wght].ttf", s, 900)); E = lambda q, k: np.clip(blur(cv2.dilate(q, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k * SS + 1, 2 * k * SS + 1))), .8 * SS), 0, 1)
     def put(t, size, base, wide, track):
         while True:
             g = f(int(size))
             if g.getlength(t) + track * len(t) <= wide: return line(H, WW, t, g, WW / 2, base, track, None, 1)
-            size *= .96
-    big = l1 if flip else l2; small = l2 if flip else l1; mb = put(big, 330 * SS, 520 * SS, 1060 * SS, 12 * SS); rows = np.where(mb.max(1) > .5)[0]; c = cv2.resize(mb[rows[0] - 4:rows[-1] + 4], (WW, int((np.ptp(rows) + 9) * 1.22)), interpolation=cv2.INTER_CUBIC); mb = np.zeros((H, WW), F); mb[280 * SS:280 * SS + len(c)] = np.clip(c, 0, 1); bot = (280 * SS + len(c)) / SS; ms = put(small, 120 * SS, (bot + 150 if flip else 228 if ru else 250) * SS, 800 * SS, 12 * SS)
-    mb, ms = E(mb, 5 if ru else 2), E(ms, 2); wob = lambda q, k: np.clip((cv2.remap(q, xx + fbm(H, WW, 30 * SS, 3, 4) * k * SS, yy + fbm(H, WW, 30 * SS, 4, 4) * k * SS, cv2.INTER_LINEAR) - .5) * 3 + .5, 0, 1); mb = wob(mb, 4); key = dirv(-.4, -.8, .6); v = np.clip((yy / SS - 280) / (bot - 280), 0, 1)
-    d = cv2.distanceTransform((mb > .5).astype(np.uint8), cv2.DIST_L2, 5) / SS
-    # les plaques : des cassures où l'on voit le feu, plus larges vers le bas
-    r = np.random.default_rng(23); pts = np.ones((H, WW), np.uint8); q = 420; pts[r.integers(0, H, q), r.integers(0, WW, q)] = 0; wx, wy = (xx + fbm(H, WW, 44 * SS, 11, 4) * 20 * SS).astype(F), (yy + fbm(H, WW, 44 * SS, 12, 4) * 20 * SS).astype(F); lb = cv2.distanceTransformWithLabels(pts, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]; lb = cv2.remap(lb.astype(F), wx, wy, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT).astype(int)
-    edge = np.zeros((H, WW), np.uint8); edge[:-1] |= lb[1:] != lb[:-1]; edge[:, :-1] |= lb[:, 1:] != lb[:, :-1]; gap = cv2.distanceTransform(1 - edge, cv2.DIST_L2, 5) / SS; wide = (.15 + 2.1 * step(.05, 1.0, v + .5 * fbm(H, WW, 150 * SS, 14, 2))); crack = step(wide + 1.3, wide - .5, gap); tone = r.normal(0, 1, lb.max() + 1).astype(F)[lb]; lev = r.uniform(0, 1, lb.max() + 1).astype(F)[lb]
-    h, _ = relief(mb, 12 * SS, "chamfer"); h = blur(h, 1.2 * SS) + np.minimum(gap, 7) * .85 * SS + lev * 3 * SS + fbm(H, WW, 16 * SS, 6, 4) * 2.4 * SS + fbm(H, WW, 90 * SS, 7, 3) * 3 * SS; n = normals(h, 1.3); dif = np.clip(n @ key, 0, 1); spec = np.clip(n @ dirv(-.4, -.8, 1.4), 0, 1) ** 22; ao = np.clip(.55 + gap / 9, 0, 1)
-    rock = mix(lin(0x5E5864), lin(0x2A252E), np.clip(.5 + tone * .25 + fbm(H, WW, 50 * SS, 8, 3) * .5, 0, 1)); rock = rock * (np.array([1.30, 1.22, 1.20], F) * dif[..., None] + np.array([.12, .11, .16], F)) * ao[..., None] + spec[..., None] * np.array([.9, .92, 1.], F) * .16
-    near = np.exp(-gap / (5 + 7 * v)) * step(-.15, .8, v); under = np.clip(n @ dirv(0, .9, .25), 0, 1); rock = rock + lin(0xFF5A14) * (near * .20 + under * v ** 2 * .30)[..., None]
-    heat = np.clip(1.15 - gap / np.maximum(wide, .6) * .75 + .35 * fbm(H, WW, 26 * SS, 19, 3), 0, 1); lava = mix(mix(lin(0x9C1404), lin(0xFF6A10), step(.15, .6, heat)), lin(0xFFE27A), step(.62, 1.0, heat)); face = mix(rock, lava, crack)
-    # la petite ligne : du fer forgé, chaud sur ses arêtes
-    hs, ds = relief(ms, 7 * SS, "chamfer"); ns = normals(blur(hs, .8 * SS) + fbm(H, WW, 14 * SS, 30, 3) * .5 * SS, 1.3); iron = gold_env(ns[..., 1], ns[..., 0]) * (.5 + .75 * np.clip(ns @ key, 0, 1))[..., None] + (np.clip(ns @ dirv(-.4, -.8, 1.5), 0, 1) ** 50 * .7)[..., None]
-    zb, _ = side(mb, 26 * SS, 0, .95, .0008 / SS); zs, _ = side(ms, 11 * SS, 0, .95, .0006 / SS); vb, vs = (zb > 0).astype(F), (zs > 0).astype(F); cb = mix(lin(0x3A2A2C), lin(0x0C0709), np.clip(zb * 1.2, 0, 1)) * (.8 + .5 * np.clip(n[..., 0] + .5, 0, 1))[..., None] + lin(0xFF4A0C) * (np.clip(zb, 0, 1) ** 3 * .16 + crack * (1 - np.clip(zb, 0, 1)) * .30)[..., None]; cs = mix(lin(0x5A2E0C), lin(0x150904), np.clip(zs * 1.2, 0, 1))
-    img = np.zeros((H, WW, 3), F); al = np.zeros((H, WW), F); all_ = np.maximum(np.maximum(mb, vb), np.maximum(ms, vs)); img, al = over(img, al, lin(0x0A0506), np.clip(blur(E(all_, 9), 13 * SS) * .80, 0, 1)); img, al = over(img, al, lin(0x0D0708), E(all_, 5)); img, al = over(img, al, np.clip(cb, 0, 1), blur(vb, .7 * SS)); img, al = over(img, al, np.clip(face, 0, 1), mb); img, al = over(img, al, cs, blur(vs, .7 * SS)); img, al = over(img, al, np.clip(iron, 0, 1), ms)
-    # la lueur : les fentes, la chaleur qui monte, quelques étincelles
-    fire = (crack * heat * mb)[..., None] * lava; g = fire * .55 + blur(fire, 6 * SS) * .75 + blur(fire, 20 * SS) * .45; sp = np.zeros((H, WW, 3), F)
-    for k in range(70): x, y = r.uniform(80, 1120), 280 + (bot - 250) * r.beta(1.3, 1.3); q = r.uniform(1.0, 2.8); cv2.line(sp, (int(x * SS), int(y * SS)), (int((x + r.normal(2, 3)) * SS), int((y - r.uniform(3, 12)) * SS)), tuple(float(c) for c in lin(0xFFB04A)), max(1, int(q * SS)), cv2.LINE_AA)
-    return img, al, (g + sp + blur(sp, 5 * SS) * 1.1).astype(F)
+            size *= .97
+    def rows(m): r = np.where(m.max(1) > .5)[0]; return r[0], r[-1]
+    big = put(l2, 300 * SS, 560 * SS, 1090 * SS, 5 * SS); top, _ = rows(big); small = put(l1, (250 if even else 150) * SS, 0 + 300 * SS, (1000 if even else 900) * SS, (5 if even else 9) * SS); _, low = rows(small); small = np.roll(small, int(top - 34 * SS - low), 0)
+    m = E(np.maximum(big, small), 5 if ru else 3); y0, y1 = rows(m); v = (yy - y0) / (y1 - y0); key = dirv(-.35, -.85, .55)
+    # une arête nette tout autour, la face bien plate : c'est la silhouette qui se lit
+    h, d = relief(m, 7 * SS, "chamfer"); n = normals(blur(h, .9 * SS), 1.15); dif = np.clip(n @ key, 0, 1); spec = np.clip(n @ dirv(-.35, -.85, 1.5), 0, 1) ** 40
+    stone = mix(lin(0xFFF8E6), lin(0xEBCF9C), np.clip(v, 0, 1) ** 1.3); stone = stone * (1 + .045 * fbm(H, WW, 26 * SS, 3, 4) + .03 * fbm(H, WW, 150 * SS, 5, 3))[..., None]
+    face = np.clip(stone * (.56 + .80 * dif)[..., None] + spec[..., None] * .22, 0, 1)
+    z, sn_ = side(m, 20 * SS, 0, .95, .0006 / SS); vis = (z > 0).astype(F); cut = mix(lin(0x9A6A3A), lin(0x3A2012), np.clip(z * 1.15, 0, 1)) * (.85 + .35 * np.clip(-sn_[..., 0] + .3, 0, 1))[..., None]; all_ = np.maximum(m, vis)
+    img = np.zeros((H, WW, 3), F); al = np.zeros((H, WW), F); img, al = over(img, al, lin(0x140C06), np.clip(blur(E(all_, 7), 12 * SS) * .62, 0, 1)); img, al = over(img, al, lin(0x1E120A), E(all_, 6)); img, al = over(img, al, np.clip(cut, 0, 1), blur(vis, .7 * SS)); img, al = over(img, al, face, m)
+    g = (m * np.clip(1 - d / (7 * SS), 0, 1))[..., None] * lin(0xFFD890) * .55
+    return img, al, (g + blur(g, 9 * SS) * .5).astype(F)
 
 
 # ------------------------------------------------------------------------------------------------- Le trou gourmand : la ville vue d'en haut, chaque lettre est un immeuble, et le O est le trou
@@ -907,7 +900,7 @@ def lantern(fonts, lang):
     gl = (core[..., None] * lin(0xFF9A2A) * 1.1 + inn[..., None] * lin(0xFFF2B8) + halo[..., None] * lin(0xFFAE45) * .75) * bars[..., None] + (np.clip(blur(glass, 40 * SS), 0, 1) * .22)[..., None] * lin(0xFF9A3A); return img, a, gl
 
 
-LOGOS = {"pegs": (ricochet, PEGS), "dino": (dino, DINO), "broom": (broom, BROOM), "arena": (arena, ARENA), "yeti": (yeti, YETI), "frog": (frog, FROG), "boa": (boa, BOA), "marble": (marble, MARBLE), "dragon": (dragon, DRAGON), "mine": (mine, MINE), "sling": (melon, SLING), "jelly": (gummy, JELLY), "cubes": (cubes, CUBES), "boat": (boat, BOAT), "village": (embers, VILLAGE), "hole": (hole, HOLE), "ball": (sticky, BALL), "words": (biscuit, WORDS), "duel": (duel, DUEL), "lantern": (lantern, {"all": 0})}
+LOGOS = {"pegs": (ricochet, PEGS), "dino": (dino, DINO), "broom": (broom, BROOM), "arena": (arena, ARENA), "yeti": (yeti, YETI), "frog": (frog, FROG), "boa": (boa, BOA), "marble": (marble, MARBLE), "dragon": (dragon, DRAGON), "mine": (mine, MINE), "sling": (melon, SLING), "jelly": (gummy, JELLY), "cubes": (cubes, CUBES), "boat": (boat, BOAT), "village": (castle, VILLAGE), "hole": (hole, HOLE), "ball": (sticky, BALL), "words": (biscuit, WORDS), "duel": (duel, DUEL), "lantern": (lantern, {"all": 0})}
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--fonts", required=True); p.add_argument("--out", required=True); p.add_argument("--only"); p.add_argument("--lang"); q = p.parse_args(); out = Path(q.out); out.mkdir(parents=True, exist_ok=True)
     for k, (f, names) in LOGOS.items():

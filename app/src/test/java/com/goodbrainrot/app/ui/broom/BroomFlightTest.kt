@@ -39,8 +39,8 @@ class BroomFlightTest {
         for (m in BroomMode.ALL.drop(1)) for (seed in 0 until 40) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; while (!f.over && n++ < 60 * 240) { if (n % 20 == 0) f.hold = r.nextBoolean(); f.step(dt) }; assertTrue("mode ${m.id} seed $seed still flying at ${f.x} m", f.over) }
     }
     @Test fun `no obstacle is ever crossed without a reaction`() {
-        for (m in BroomMode.ALL) for (seed in 0 until 30) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; var felt = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.BUMP || e == BroomFlight.Ev.GRAZE || e == BroomFlight.Ev.SMASH || e == BroomFlight.Ev.OVER) felt++ }
-            while (!f.over && !f.home && n++ < 60 * 120) { if (n % 24 == 0) f.hold = r.nextBoolean(); f.step(dt); for (o in f.course.obst) if (abs(o.x - f.x) < 0.3f && f.touches(o)) assertTrue("mode ${m.id} seed $seed x ${o.x}", o.hitAt >= 0f || o.leanAt >= 0f || f.over || f.home) }; assertEquals(f.course.obst.count { it.hitAt >= 0f || it.leanAt >= 0f }, felt) }
+        for (m in BroomMode.ALL) for (seed in 0 until 30) { val f = BroomFlight(BroomCourse(seed, m)); val r = java.util.Random(seed.toLong()); var n = 0; var felt = 0; val shot = HashSet<Float>(); val ghosted = HashSet<Float>(); f.heard = { e, ox, _ -> if (e == BroomFlight.Ev.BOLT) shot += ox; if (e == BroomFlight.Ev.CROSS) ghosted += ox; if (e == BroomFlight.Ev.POP || e == BroomFlight.Ev.BUMP || e == BroomFlight.Ev.GRAZE || e == BroomFlight.Ev.SMASH || e == BroomFlight.Ev.OVER) felt++ }
+            while (!f.over && !f.home && n++ < 60 * 120) { if (n % 24 == 0) f.hold = r.nextBoolean(); f.step(dt); for (o in f.course.obst) if (abs(o.x - f.x) < 0.3f && f.touches(o)) assertTrue("mode ${m.id} seed $seed x ${o.x}", o.hitAt >= 0f || o.leanAt >= 0f || o.x in ghosted || f.over || f.home) }; assertEquals("mode ${m.id} seed $seed", f.course.obst.count { (it.hitAt >= 0f || it.leanAt >= 0f) && it.x !in shot }, felt) }
     }
     @Test fun `the gentle flight has no hearts and never stops before home`() {
         val g = free(BroomMode.ALL[0]); assertEquals(0, g.lives); var n = 0; while (!g.home && n++ < 60 * 400) { g.stars = 0; g.step(dt); assertFalse(g.over) }; assertTrue("the gentle tour ends at home", g.home)
@@ -55,8 +55,25 @@ class BroomFlightTest {
     @Test fun `the best arch is the smallest and the farthest from the way, and the powers change`() {
         for (m in BroomMode.ALL) { val c = BroomCourse(5, m); c.grow(m.seg * 12f); for (q in c.arches) { val top = q.gates.single { it.best }; for (g in q.gates) if (g !== top) { assertTrue(top.r < g.r); assertTrue(top.spell > g.spell); assertTrue(abs(top.y - 4.6f) > abs(g.y - 4.6f)) } }; assertTrue(c.arches.map { it.gates.map { g -> g.spell to (g.y > 4.6f) } }.toSet().size >= 2) }
     }
-    @Test fun `turbo and giant sweep the obstacles away, and a shield follows`() {
-        for (s in listOf(Spell.TURBO, Spell.GIANT)) { val f = free(BroomMode.ALL[1]); f.course.grow(400f); val v = f.speed; f.spell = s; f.left = s.secs; var smashed = 0; f.heard = { e, _, _ -> if (e == BroomFlight.Ev.SMASH) smashed++ }; repeat(60) { f.step(dt) }; if (s == Spell.TURBO) assertTrue(f.speed > v * 1.6f); while (f.spell == s) f.step(dt); assertTrue("$s", smashed > 0); assertEquals(0, f.bumps); assertTrue(f.shield > 1f) }
+    /** Un vol où l'objet [s] vient d'être pris, et le compte de ce qui arrive. */
+    private fun with(s: Spell, m: BroomMode, seen: HashMap<BroomFlight.Ev, Int>): BroomFlight { val f = free(m); f.course.grow(900f); f.course.arches.clear(); f.take(s); f.heard = { e, _, _ -> seen.merge(e, 1, Int::plus) }; return f }
+    @Test fun `the bubble takes one knock, then bursts and leaves a short light`() {
+        for (m in BroomMode.ALL) { val n = HashMap<BroomFlight.Ev, Int>(); val f = with(Spell.BUBBLE, m, n); var k = 0; while (f.spell != null && k++ < 60 * 30) f.step(dt); assertEquals("mode ${m.id}", 1, n[BroomFlight.Ev.POP]); assertEquals(0, f.bumps); assertEquals(m.lives, f.lives); assertTrue(f.shield > 0.9f) }
+    }
+    @Test fun `the ghost goes through everything and loses nothing`() {
+        for (m in BroomMode.ALL) { val n = HashMap<BroomFlight.Ev, Int>(); val f = with(Spell.GHOST, m, n); while (f.spell != null) f.step(dt); assertTrue("mode ${m.id} $n", (n[BroomFlight.Ev.CROSS] ?: 0) > 0); assertEquals(0, f.bumps); assertTrue(f.shield > 1f); assertTrue(f.course.obst.none { it.hitAt >= 0f }) }
+    }
+    @Test fun `the wand clears the next passages, one bolt each, before the broom gets there`() {
+        for (m in BroomMode.ALL) { val n = HashMap<BroomFlight.Ev, Int>(); val f = with(Spell.WAND, m, n); while (f.spell != null) f.step(dt); assertEquals("mode ${m.id}", BroomFlight.BOLTS, n[BroomFlight.Ev.BOLT]); assertEquals(0, f.bumps) }
+    }
+    @Test fun `the potion makes the broom tiny, then gives its size back under a light`() {
+        val f = with(Spell.TINY, BroomMode.ALL[1], HashMap()); repeat(60) { f.step(dt) }; assertTrue(f.size < 0.5f); while (f.spell != null) f.step(dt); assertTrue(f.shield > 1f); repeat(90) { f.step(dt) }; assertTrue(f.size > 0.97f)
+    }
+    @Test fun `the shower brings many stars to the broom`() {
+        for (m in BroomMode.ALL) { val f = with(Spell.SHOWER, m, HashMap()); val g = f.got; while (f.spell != null) { pilot(f); f.step(dt) }; assertTrue("mode ${m.id}: ${f.got - g}", f.got - g >= 30) }
+    }
+    @Test fun `each object can be met in every mode`() {
+        for (m in BroomMode.ALL) { val met = HashSet<Spell>(); for (seed in 0 until 10) { val c = BroomCourse(seed, m); c.grow(m.seg * 8f); for (q in c.arches) for (g in q.gates) met += g.spell }; assertEquals("mode ${m.id}", Spell.entries.toSet(), met) }
     }
     @Test fun `every obstacle is a sound model, as wide as its hit shape says`() {
         for (place in 0..4) for (low in listOf(true, false)) { val seen = HashSet<Kind>(); for (sd in 0 until 80) { val k = Sets.obstacle(place, low, sd); if (!seen.add(k)) continue; k.build(); val m = k.near!!; for (i in 0..2) assertTrue("${k.id} has an invalid point", m.lo[i].isFinite() && m.hi[i].isFinite())

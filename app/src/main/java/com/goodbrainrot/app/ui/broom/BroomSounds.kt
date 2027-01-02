@@ -16,6 +16,9 @@ internal object BroomSounds {
             BroomFlight.Ev.BUMP -> { Sfx.play(HIT[place], 0.9f, 0.95f); Sfx.play("bv_bump", 0.9f, 1f); Haptics.tap(context) }
             BroomFlight.Ev.SMASH -> { Sfx.play(HIT[place], 1f, 0.85f); if (place == 0) Sfx.play("bv_pages", 1f, 1f) else Sfx.play("bt_hop", 0.7f, 0.8f); Haptics.tap(context) }
             BroomFlight.Ev.GRAZE -> { Sfx.play(HIT[place], 0.55f, 1.1f); Haptics.tap(context) }
+            BroomFlight.Ev.POP -> { Sfx.play(HIT[place], 0.8f, 1f); Sfx.play("bv_shield", 1f, 1.5f); Haptics.tap(context) }
+            BroomFlight.Ev.CROSS -> Sfx.play("bv_rise", 0.55f, 0.7f)
+            BroomFlight.Ev.BOLT -> { Sfx.play("bv_spell", 0.8f, 1.6f); Sfx.play(HIT[place], 1f, 0.85f); if (place == 0) Sfx.play("bv_pages", 1f, 1f); Haptics.tap(context) }
             BroomFlight.Ev.FADE -> Sfx.play("bv_fizzle", 0.7f, 1f)
             BroomFlight.Ev.ARCHES -> Sfx.play("bv_arches", 0.9f, 1f)
             BroomFlight.Ev.PLACE -> SoundEngine.playWhoosh()
@@ -25,13 +28,13 @@ internal object BroomSounds {
             else -> Unit
         }
     }
-    /** Un pouvoir : le même carillon, puis sa couleur à lui (l'élan du turbo, la grosse voix du géant, l'appel de l'aimant). */
-    fun power(context: Context, s: Spell) { Sfx.play("bv_spell", 1f, 1f); when (s) { Spell.TURBO -> { SoundEngine.playWhoosh(); Sfx.play("bv_rise", 1f, 1.2f) }; Spell.GIANT -> Sfx.play("bv_shield", 1f, 0.7f); Spell.MAGNET -> Sfx.play("bv_shield", 0.9f, 1.3f) }; Haptics.success(context) }
+    /** Un pouvoir : le même carillon, puis sa couleur à lui. */
+    fun power(context: Context, s: Spell) { Sfx.play("bv_spell", 1f, 1f); when (s) { Spell.SHOWER -> Sfx.play("bv_rise", 1f, 1.2f); Spell.BUBBLE -> Sfx.play("bv_shield", 1f, 1f); Spell.TINY -> Sfx.play("bv_shield", 0.9f, 1.5f); Spell.GHOST -> { SoundEngine.playWhoosh(); Sfx.play("bv_rise", 0.9f, 0.75f) }; Spell.WAND -> Sfx.play("bv_shield", 1f, 0.8f) }; Haptics.success(context) }
     /** Le vent du vol : à appeler dix fois par seconde environ ; [up] : le balai monte. */
     private var wind = 0; private var up = false; private var lastRise = 0L
-    fun wind(now: Long, up: Boolean, turbo: Boolean) {
+    fun wind(now: Long, up: Boolean) {
         if (wind == 0) wind = Sfx.playEx("bv_wind", 0.55f, 1f, priority = 2, loop = true) else Sfx.resumeStream(wind)
-        Sfx.setStreamRate(wind, if (turbo) 1.45f else if (up) 1.08f else 1f); Sfx.setStreamVolume(wind, if (SoundEngine.muted) 0f else if (turbo) 1f else if (up) 0.75f else 0.55f)
+        Sfx.setStreamRate(wind, if (up) 1.08f else 1f); Sfx.setStreamVolume(wind, if (SoundEngine.muted) 0f else if (up) 0.75f else 0.55f)
         if (up && !this.up && now - lastRise > 700L) { lastRise = now; Sfx.play("bv_rise", 0.6f, 0.94f + 0.12f * Math.random().toFloat()) }; this.up = up
     }
     fun calm() { Sfx.stopStream(wind); wind = 0; up = false }

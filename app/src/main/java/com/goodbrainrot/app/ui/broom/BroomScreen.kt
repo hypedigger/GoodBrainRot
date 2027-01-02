@@ -139,7 +139,7 @@ fun BroomScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.hold = false }; KeepFullFrameRate(playing)
     val flying = playing && !pause.open
-    LaunchedEffect(flying) { if (flying) try { while (true) { BroomSounds.wind(android.os.SystemClock.uptimeMillis(), renderer.hold, renderer.spell == Spell.TURBO); delay(90) } } finally { BroomSounds.calm() } }
+    LaunchedEffect(flying) { if (flying) try { while (true) { BroomSounds.wind(android.os.SystemClock.uptimeMillis(), renderer.hold); delay(90) } } finally { BroomSounds.calm() } }
 
     LaunchedEffect(renderer) {
         var over = 0L
@@ -262,4 +262,4 @@ private fun DrawScope.spellIcon(s: Spell, k: Float) {
     drawIntoCanvas { PowerSigns.draw(it.nativeCanvas, s, center.x, center.y, r * 0.62f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = TONES[s.ordinal].toInt() }) }
 }
 /** La couleur de chaque pouvoir, assez sombre pour le verre blanc. */
-private val TONES = longArrayOf(0xFF3F74D8, 0xFF2F9A56, 0xFFE8731A)
+private val TONES = longArrayOf(0xFFD98A12, 0xFF2480C4, 0xFF2F9A56, 0xFF6A58C8, 0xFFC8406E)

@@ -89,6 +89,10 @@ internal object Titles {
     val BROOM = TitleLook(R.drawable.logo_broom, R.drawable.logo_broom_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF3C4), Color(0xFFF0B542), Color(0xFF140B22), false) { t -> 0.62f + 0.22f * sn(t * 2.3f) + 0.16f * sn(t * 5.1f + 1f) }
     /** La glace du yéti : le givre scintille, le coeur du bloc respire. Au départ, un coup de gourdin l'envoie au loin. */
     val YETI = TitleLook(R.drawable.logo_yeti, R.drawable.logo_yeti_glow, FontFamily(Font(R.font.title_ice)), Color(0xFFFFFFFF), Color(0xFFBFE9FF), Color(0xFF0A2A5E), true, Exit.KNOCK) { t -> 0.52f + 0.20f * sn(t * 1.6f) + 0.16f * sn(t * 4.3f + 1f) }
+    /** L'écusson de mission : les étoiles scintillent dans l'émail. Au départ, il tremble, puis décolle. */
+    val FROG = TitleLook(R.drawable.logo_frog, R.drawable.logo_frog_glow, FontFamily(Font(R.font.title_metal)), Color(0xFFFFFFFF), Color(0xFFD9CCFF), Color(0xFF150B36), false, Exit.ROCKET) { t -> 0.62f + 0.20f * sn(t * 2.1f) + 0.18f * sn(t * 4.7f + 1f) }
+    /** L'acier, l'or et les deux ailes : la braise respire derrière les lettres. Au départ, tout s'embrase. */
+    val DRAGON = TitleLook(R.drawable.logo_dragon, R.drawable.logo_dragon_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF6E4), Color(0xFFFFB866), Color(0xFF081420), true) { t -> 0.60f + 0.24f * sn(t * 1.9f) + 0.16f * sn(t * 5.3f + 1f) }
     /** La ville vue d'en haut, et le trou : ses fenêtres et sa lueur palpitent. Au départ, tout est avalé. */
     val HOLE = TitleLook(R.drawable.logo_hole, R.drawable.logo_hole_glow, FontFamily(Font(R.font.title_stone)), Color(0xFFFFFFFF), Color(0xFFD9B8FF), Color(0xFF141824), false, Exit.SWALLOW) { t -> 0.55f + 0.35f * sn(t * 2.1f) }
     /** La lumière des billes : des lettres de laiton serties de perles allumées. Au départ, le titre rebondit. */
