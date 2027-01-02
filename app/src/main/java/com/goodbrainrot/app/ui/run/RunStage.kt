@@ -106,7 +106,7 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
     private val sets = ConcurrentHashMap<Int, RunSet>(); private val asked = HashSet<Int>(); private val path = sim.path; private val p = FloatArray(3); private val q = FloatArray(3); private var t = 0f
     private val rock = RunRock(path); private var envAt = -999f
     // la caméra
-    private var cx = 0f; private var cy = 3f; private var cs1 = 0f; private var shake = 0f; private var intro = 0f; private var landed = 0f
+    private var cx = 0f; private var cy = 3f; private var cs1 = 0f; private var shake = 0f; private var intro = 0f; private var landed = 0f; private var titled = if (sim.pilot) 1f else 0f
     // le dinosaure : où il est par rapport au héros
     private var dAhead = -4.6f; private var dSide = -4.4f; private var dSplash = 0f; var dinoThere = true; private set
     /** Poussières, éclaboussures, éclats : place, vitesse, âge, durée, sorte, taille, couleur. */
@@ -217,6 +217,8 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
         // toutes les quelques secondes, et chaque fois qu'il mord, il se retourne vers BrainRot : on croise son regard
         val u = t % 3.8f; dino.stare = max(snap, step01(0f, 0.35f, u) * step01(2.2f, 1.8f, u))
     }
+    /** Sur l'écran de lancement : il répond au doigt, d'un grand rugissement. */
+    fun roar() { jaws = 1.05f; shake = 1.1f; wait = 4f }
     private var wait = 2.2f; private var jaws = 0f; private var snap = 0f; private var maw = 0f
     /** Les cailloux que ses pas décrochent de la voûte : place, vitesse, taille, âge. */
     private val rubble = FloatArray(RUB * 8); private var nr = 0
@@ -281,6 +283,8 @@ internal class RunStage(val sim: RunSim, private val worker: Executor, private v
             f.eye[0] = cx0 + sn(a) * rad; f.eye[1] = lerp(f.eye[1], p[1], k); f.eye[2] = cz0 - cs(a) * rad; val w = step01(0f, 0.35f, fin); for (e in 0..2) f.look[e] = lerp(f.look[e], q[e], w); f.fov = lerp(f.fov, lerp(46f, 62f, tall), k); f.roll *= 1f - k; return }
         // au départ : face à eux deux, puis la caméra passe derrière
         val k = 1f - step01(1.3f, 3.1f, intro); if (k > 0f) { val turn = k * 2.75f; val rad = lerp(back, lerp(5.6f, 7.9f, tall), k); val a = yaw + turn * sign(sd); path.point(s, 0f, 0f, p); val ex = p[0] - sn(a) * rad; val ez = p[2] + cs(a) * rad; val h = lerp(high, 1.5f, k); f.eye[0] = lerp(f.eye[0], ex, step01(0f, 0.25f, k)); f.eye[1] = lerp(f.eye[1], h, k); f.eye[2] = lerp(f.eye[2], ez, step01(0f, 0.25f, k)); path.point(s - 2.6f * k, dSide * 0.40f * k * k, lerp(1.35f, 2.15f, k), q); path.point(s, 0f, 0f, p); val both = 0.47f * step01(0.10f, 0.40f, k); q[0] = lerp(q[0], lerp(p[0], dino.x, both), tall); q[2] = lerp(q[2], lerp(p[2], dino.z, both), tall); val w = step01(0f, lerp(0.5f, 0.26f, tall), k); for (i in 0..2) f.look[i] = lerp(f.look[i], q[i], w); f.fov = lerp(f.fov, lerp(48f, 66f, tall), k) }
+        // couché, le titre tient la droite : ils restent à gauche, pendant que la caméra tourne puis tant qu'il est là
+        titled += ((if (sim.pilot) 1f else 0f) - titled) * (1f - exp(-dt * 3f)); val m = (1f - tall) * max(0.20f * titled, 0.26f * step01(0f, 0.3f, k) * (1f - 0.45f * step01(0.75f, 1f, k))); if (m > 0.001f) { val fx = f.look[0] - f.eye[0]; val fz = f.look[2] - f.eye[2]; f.look[0] -= fz * m; f.look[2] += fx * m }
     }
     private fun lights(f: RunShot, s: Float, yaw: Float) {
         val op = step01(6f, 13f, path.form(max(0f, s), RunPath.H)); val a = path.angle(max(0f, s + 2f)); val rx = cs(a); val rz = sn(a); val bx = -sn(a); val bz = cs(a); val sd = -sideOf(sim.course.pieceAt(max(0f, s)))

@@ -1,5 +1,8 @@
 # Nouveautés — GoodBrainRot
 
+## 11.2 — 2027-01-02
+- **Dino aux trousses, un nouvel écran de départ :** un titre en acier que le dinosaure a griffé, avec de la braise dans les entailles. BrainRot court déjà derrière ; on touche n'importe où pour partir.
+
 ## 11.1 — 2027-01-02
 - **Balai volant, cinq nouveaux objets :** la pluie d'étoiles, la bulle qui encaisse un choc à ta place, la potion qui rend minuscule, la cape de fantôme qui fait traverser les obstacles, et la baguette dont l'éclair pulvérise les quatre prochains. Ils remplacent l'aimant, le chapeau et les flèches.
 - **Le village au cerbère, un cerbère vivant :** ses trois têtes bougent et ses flammes dansent pour de vrai.

@@ -85,6 +85,9 @@ internal class TitleLook(val art: Int, val glow: Int, val font: FontFamily, val 
 internal enum class Exit { FLASH, KNOCK, ROCKET, SLITHER, SLIDE, FALL, SHOT, HOP, DASH, ROLL, SWALLOW, CHOMP, SPLIT }
 
 internal object Titles {
+    /** L'acier griffé, et la braise dans les entailles. La lueur bat comme un pas lourd qui approche : deux coups, puis le silence. */
+    val DINO = TitleLook(R.drawable.logo_dino, R.drawable.logo_dino_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFF1EFEA), Color(0xFFFFA24A), Color(0xFF0D0B0A), true) { t ->
+        val u = t % 3.4f; 0.50f + 0.10f * sn(t * 1.7f) + 0.55f * exp(-5f * u) + 0.45f * (if (u > 0.55f) exp(-5f * (u - 0.55f)) else 0f) }
     /** L'or du grimoire : les étincelles scintillent sans cesse. */
     val BROOM = TitleLook(R.drawable.logo_broom, R.drawable.logo_broom_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF3C4), Color(0xFFF0B542), Color(0xFF140B22), false) { t -> 0.62f + 0.22f * sn(t * 2.3f) + 0.16f * sn(t * 5.1f + 1f) }
     /** La glace du yéti : le givre scintille, le coeur du bloc respire. Au départ, un coup de gourdin l'envoie au loin. */

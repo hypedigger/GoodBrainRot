@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -75,14 +76,17 @@ import com.goodbrainrot.app.ui.KeepFullFrameRate
 import com.goodbrainrot.app.ui.QuizFont
 import com.goodbrainrot.app.ui.QuizInk
 import com.goodbrainrot.app.ui.QuizText
-import com.goodbrainrot.app.ui.toybox.GlassChip
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.broom.sn
 import com.goodbrainrot.app.ui.rememberGamePause
-import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyEnd
-import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.title.GameLogo
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.TitleRecord
+import com.goodbrainrot.app.ui.title.TitleShade
+import com.goodbrainrot.app.ui.title.TouchAnywhere
+import com.goodbrainrot.app.ui.title.TouchCall
 import kotlinx.coroutines.delay
 
 private val Dark = Color(0xFF05090B); private val Deep = Color(0xFF123B40)
@@ -105,8 +109,11 @@ fun RunScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var result by remember { mutableStateOf<RunResult?>(null) }; var power by remember { mutableIntStateOf(-1) }; var hint by remember { mutableIntStateOf(0) }; var fresh by remember { mutableStateOf(best == 0) }
     /** Range la partie : le record daté et les pièces. */
     fun bank(show: Boolean = false) { if (!playing) return; val s = renderer.score; val m = renderer.metres; val n = renderer.coins; val old = HighScores.best(board); val record = m >= 30 && HighScores.record(board, s); val coins = Rewards.run(m, n); Settings.addCoins(coins); best = HighScores.best(board); if (show) result = RunResult(s, m, n, record && old > 0, best, coins) }
-    fun begin() { bank(); fresh = best == 0; result = null; score = 0; mult = 1; power = -1; hint = 0; renderer.start((System.nanoTime() and 0xFFFFF).toInt(), true); playing = true; SoundEngine.playChime() }
+    fun begin(chime: Boolean = true) { bank(); fresh = best == 0; result = null; score = 0; mult = 1; power = -1; hint = 0; renderer.start((System.nanoTime() and 0xFFFFF).toInt(), true); playing = true; if (chime) SoundEngine.playChime() }
     fun menu() { bank(); playing = false; renderer.start(5, false) }
+    // on touche l'écran : il rugit, les lettres s'embrasent, et la course part
+    var leaving by remember { mutableStateOf(false) }
+    LaunchedEffect(leaving) { if (leaving) { renderer.roar(); RunSounds.play(context, Cue.ROAR, FramePacer.playTime() / 1_000_000L); delay(950); begin(false); leaving = false } }
     BackHandler(enabled = !playing) { onBack() }
     val pause = rememberGamePause(playing); KeepFullFrameRate(playing)
     LaunchedEffect(renderer) { var over = 0L; while (true) { withFrameNanos { }; if (!playing) { over = 0L; continue }; if (score != renderer.score) score = renderer.score; if (mult != renderer.mult) mult = renderer.mult; if (power != renderer.power) power = renderer.power; val h = if (mode.auto || fresh && renderer.metres < 260) renderer.hint else 0; if (hint != h) hint = h; val now = FramePacer.playTime() / 1_000_000L
@@ -124,8 +131,14 @@ fun RunScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
                 if (!c.pressed) { fingers.remove(c.id); if (mode.auto && !w.used && c.uptimeMillis - w.born < 400L) renderer.act { it.jump() } } } } })
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)
-        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Box(Modifier.fillMaxSize()) { ToyTitle(stringResource(R.string.activity_run), Deep, 42f * unit, Modifier.align(Alignment.TopCenter).padding(top = if (land) 14.dp else 66.dp, start = 20.dp, end = 20.dp).fillMaxWidth(if (land) 0.6f else 1f)); Column(Modifier.align(if (land) Alignment.CenterEnd else Alignment.BottomCenter).padding(end = if (land) 26.dp else 0.dp, bottom = if (land) 0.dp else 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(13.dp)) { if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(24.dp * unit, 20.dp * unit)) { crown() }; QuizText(stringResource(R.string.run_best, spaced(best)), maxSp = 18f * unit) }; PlayButton(96.dp * unit) { begin() } } } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
+        val w = maxWidth; val h = maxHeight; val land = w > h; val unit = (minOf(w, h) / 400.dp).coerceIn(0.8f, 1.7f)
+        if (!playing && result == null) {
+            AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Box(Modifier.fillMaxSize()) { val call = stringResource(R.string.title_touch); val look = Titles.DINO
+                TouchAnywhere(call, !leaving) { leaving = true }
+                TitleShade(look, land, leaving); val logo = if (land) minOf(w * 0.44f, h * 0.95f) else minOf(w - 20.dp, 620.dp)
+                Column(Modifier.align(if (land) Alignment.TopEnd else Alignment.TopCenter).padding(top = if (land) 14.dp else 74.dp, end = if (land) 44.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) { GameLogo(look, stringResource(R.string.activity_run), leaving, Modifier.width(logo)); if (best > 0) TitleRecord(look, stringResource(R.string.run_best, spaced(best)), unit, Modifier.alpha(if (leaving) 0f else 1f)) { crown() } }
+                TouchCall(look, call, unit, leaving, if (land) w * 0.44f else w - 36.dp, flat = land, modifier = Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).padding(end = if (land) 44.dp else 0.dp, bottom = if (land) 22.dp else 44.dp)) } }
+            BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
         else if (playing) {
             if (hint != 0 && !pause.open) Gesture(hint, 118.dp * unit, Modifier.align(if (land) Alignment.CenterStart else Alignment.Center).padding(start = if (land) maxWidth * 0.12f else 0.dp))
             BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)); val top = maxOf(best, score); val said = stringResource(R.string.run_status, spaced(score), mult, spaced(top))
