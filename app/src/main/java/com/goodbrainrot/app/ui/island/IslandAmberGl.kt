@@ -38,7 +38,7 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
     private companion object {
         val WHITE = floatArrayOf(1f, 1f, 1f)
         val LEAVES = arrayOf(floatArrayOf(0.90f, 0.54f, 0.21f), floatArrayOf(0.85f, 0.38f, 0.23f), floatArrayOf(0.94f, 0.70f, 0.24f), floatArrayOf(0.79f, 0.31f, 0.20f))
-        const val DRIFT = 7; const val TRIP = 46f; const val MOTES = 12; const val DINO_K = 0.50f
+        const val DRIFT = 7; const val TRIP = 46f; const val MOTES = 12; const val DINO_K = 0.50f; const val HOP = 0.42f; const val ROUND = 5.2f
     }
 
     private fun step1(u: Float) = u.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
@@ -92,6 +92,7 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
         if (has(Slot.BOA)) boa(r, p, clock[Slot.BOA.ordinal])
         if (has(Slot.VILLAGE)) hound(r, p, clock[Slot.VILLAGE.ordinal])
         if (has(Slot.WORDS)) gobbler(r, p, clock[Slot.WORDS.ordinal])
+        if (has(Slot.PEGS)) pearls(r, p, clock[Slot.PEGS.ordinal])
         r.paint(p, WHITE)
     }
     private fun squash(x: Float, z: Float, k: Float, up: Float = 0f) {
@@ -172,6 +173,39 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
         Matrix.translateM(a, 0, b, 0, 0f, 0.150f + 0.03f * chew, 0.262f); Matrix.rotateM(a, 0, -20f, 1f, 0f, 0f); Matrix.rotateM(a, 0, 8f * sin(t * 1.7f), 0f, 0f, 1f); r.drawLit(p, model.cookie, a, 0f, nowT)
     }
 
+    // ------------------------------------------------------------------ Mille ricochets : la bille tombe du bec, rebondit de perle en perle et finit dans le panier qui va et vient
+    private val face = FloatArray(16); private var ballX = 0f; private var ballY = 0f; private var ballOn = false
+    /** Trois tirs qui se suivent : les perles touchées, puis l'endroit où la bille tombe. */
+    private val shots = arrayOf(intArrayOf(3, 8, 13, 19, 23, 28), intArrayOf(2, 7, 11, 17, 22, 30), intArrayOf(3, 9, 15, 20, 24, 31))
+    private fun hopX(q: IntArray, k: Int) = if (k < 0) 0f else if (k < q.size) AmberWorld.PEG_DOTS[q[k]][0] else AmberWorld.PEG_DOTS[q[k - 1]][0] * 0.4f
+    private fun hopY(q: IntArray, k: Int) = if (k < 0) 0.66f else if (k < q.size) AmberWorld.PEG_DOTS[q[k]][1] + 0.065f else -0.585f
+    private fun hopAt(k: Int) = 0.8f + k * HOP
+    private fun pearls(r: IslandRenderer, p: GProg, t: Float) {
+        val s = Slot.PEGS; Matrix.translateM(face, 0, spot[s.ordinal], 0, s.x, GRASS + AmberWorld.PEG_Y, s.z); Matrix.rotateM(face, 0, AmberWorld.PEG_TILT, 1f, 0f, 0f)
+        val q = shots[((t / ROUND).toInt()) % shots.size]; val u = t % ROUND; val land = hopAt(q.size)
+        // le bec vise la première perle et recule un peu au départ
+        val aim = Math.toDegrees(atan2(hopX(q, 0), 0.66f - hopY(q, 0)).toDouble()).toFloat(); val kick = 0.03f * exp(-abs(u - 0.45f) * 14f)
+        Matrix.translateM(b, 0, face, 0, 0f, 0.80f + kick, 0.13f); Matrix.rotateM(b, 0, aim * step1(u / 0.4f), 0f, 0f, 1f); r.drawLit(p, model.spout, b, 0f, nowT)
+        // le panier est au rendez-vous
+        val bx = hopX(q, q.size) + 0.34f * sin((u - land) * 1.5f) * step1(abs(u - land) / 0.5f); val dip = if (u > land) 0.05f * sin((u - land) * 16f) * exp(-(u - land) * 5f) else 0f
+        Matrix.translateM(b, 0, face, 0, bx, -0.60f - dip, 0.12f); r.drawLit(p, model.scoop, b, 0f, nowT)
+        ballOn = u in 0.45f..land
+        if (ballOn) {
+            val k = if (u < 0.8f) -1 else ((u - 0.8f) / HOP).toInt(); val v = if (k < 0) (u - 0.45f) / 0.35f else ((u - 0.8f) / HOP) % 1f
+            val x0 = hopX(q, k); val y0 = hopY(q, k); val x1 = hopX(q, k + 1); val y1 = hopY(q, k + 1); val up = if (k < 0) 0f else 0.10f
+            ballX = mixf(x0, x1, v); ballY = (if (k < 0) mixf(y0, y1, v * v) else mixf(y0, y1, v) + 4f * up * v * (1f - v)); Matrix.translateM(b, 0, face, 0, ballX, ballY, AmberWorld.PEG_FACE + 0.01f); r.drawLit(p, model.marble, b, 0f, nowT)
+        }
+    }
+    /** La lueur des perles touchées : elles restent allumées jusqu'à ce que la bille soit dans le panier. */
+    private fun sparks(r: IslandRenderer, t: Float) {
+        fun g(x: Float, y: Float, z: Float, s: Float, k: Float, cg: Float, cb: Float) = r.glow(face[0] * x + face[4] * y + face[8] * z + face[12], face[1] * x + face[5] * y + face[9] * z + face[13], face[2] * x + face[6] * y + face[10] * z + face[14], s, k, cg * k, cb * k)
+        val q = shots[((t / ROUND).toInt()) % shots.size]; val u = t % ROUND; val out = 1f - step1((u - hopAt(q.size) - 0.5f) / 0.5f)
+        for (i in q.indices) { val d = u - hopAt(i); if (d > 0f && out > 0.02f) { val o = AmberWorld.PEG_DOTS[q[i]]; val k = (0.75f + 0.9f * exp(-d * 7f)) * out; g(o[0], o[1], 0.11f, 0.17f + 0.16f * exp(-d * 6f), k, 0.66f, 0.26f); g(o[0], o[1], 0.11f, 0.07f, k, 0.92f, 0.70f) } }
+        if (ballOn) g(ballX, ballY, 0.12f, 0.13f, 0.40f, 0.95f, 0.85f)
+        // les huit lampes de la nuit sont prises : ce plateau-là s'éclaire par ses propres perles
+        if (day.lamp > 0.02f) for (i in AmberWorld.PEG_DOTS.indices step 2) { val o = AmberWorld.PEG_DOTS[i]; g(o[0], o[1], 0.11f, 0.10f, day.lamp * (0.30f + 0.10f * sin(t * 2f + i)), 0.66f, 0.28f) }
+    }
+
     // ------------------------------------------------------------------ ombres mobiles, lueurs de nuit
     /** Lampes qui éclairent l'île la nuit (huit au plus ; les trois premières font aussi une traînée sur la mer). */
     override fun lamps(r: IslandRenderer, t: Float) {
@@ -193,6 +227,7 @@ internal class AmberScene(override val model: AmberModel, private val sync: Isla
         for (k in 0..3) { val q = duckT * 0.22f - lag(k); r.shadowQuad(AmberWorld.X + duckX(q) + 0.04f, 0.012f, AmberWorld.Z + duckZ(q) + 0.03f, if (k == 0) 0.24f else 0.15f, 0.22f) }
         if (has(Slot.WORDS)) shade(r, Slot.WORDS.x + AmberWorld.GOB_X, GRASS + 0.05f, Slot.WORDS.z + AmberWorld.GOB_Z, 0.27f, 0.40f)
         if (has(Slot.RUN)) shade(r, Slot.RUN.x, GRASS + 0.25f, Slot.RUN.z + 0.55f + 0.42f * out, 0.34f, 0.45f)
+        if (has(Slot.PEGS)) sparks(r, clock[Slot.PEGS.ordinal])
         // ses yeux luisent : le soir, et le jour quand il est tapi dans le noir
         if (has(Slot.RUN)) {
             val hid = step1((0.42f - out) / 0.3f); val e = max(hid, 0.85f * day.lamp) * (if (sin(t * 0.9f) > 0.985f) 0.15f else 1f)

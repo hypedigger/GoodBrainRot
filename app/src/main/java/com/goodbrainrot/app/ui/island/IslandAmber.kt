@@ -41,12 +41,18 @@ internal object AmberWorld {
         /** La boulangerie du Goulu : des lettres en biscuit à l'étal. */
         WORDS("words", -2.4f, 1.0f, 1.2f, 2.35f, 0.75f, 1.1f),
         /** Le jardin de sable ratissé : le boa, enroulé autour de sa pierre. */
-        BOA("boa", 2.35f, 1.05f, 1.25f, 1.75f, 0.75f, 0.9f);
+        BOA("boa", 2.35f, 1.05f, 1.25f, 1.75f, 0.75f, 0.9f),
+        /** Le grand plateau de laiton : une bille y rebondit de perle en perle, et chacune s'allume à son passage. */
+        PEGS("pegs", -1.85f, 4.4f, 0.95f, 2.25f, 4.05f, 1.1f);
         val bit get() = 1 shl ordinal
     }
     fun slotOf(route: String): Slot? = Slot.entries.firstOrNull { it.route == route }
     /** Coins gardés pour les jeux à venir : x, z, rayon. Un jeu qui s'y installe devient un [Slot], et son décor de saison s'en va. */
-    val SPARES = arrayOf(floatArrayOf(-2.3f, 3.45f, 1.0f), floatArrayOf(-0.35f, 4.75f, 1.0f))
+    val SPARES = arrayOf(floatArrayOf(0.30f, 4.35f, 0.9f))
+
+    /** Le plateau de Mille ricochets, debout : le centre de sa face, et ses perles en quinconce (x, y depuis ce centre). */
+    const val PEG_Y = 0.80f; const val PEG_TILT = -24f; const val PEG_FACE = 0.075f
+    val PEG_DOTS: Array<FloatArray> = buildList { for (row in 0..5) { val n = if (row % 2 == 0) 6 else 5; for (k in 0 until n) add(floatArrayOf((k - (n - 1) / 2f) * 0.19f, 0.44f - row * 0.165f)) } }.toTypedArray()
 
     /** Étiquette, légende, zone de toucher et rebond de chaque emplacement (monde). */
     val PLACES = Array(Slot.entries.size) { i ->
@@ -128,7 +134,7 @@ internal object AmberWorld {
     // ---- décor qui réagit au doigt (repère de l'île ; [TAPS] : monde) ----
     const val K_OAK = 0; const val K_PUMPKIN = 1; const val K_SUNFLOWER = 2; const val K_DUCKS = 3
     /** Citrouilles et bouquets de tournesols : x, z, taille. */
-    val PUMPKINS = arrayOf(floatArrayOf(-2.3f, 3.2f, 1.1f), floatArrayOf(-3.0f, 3.5f, 0.78f), floatArrayOf(-1.85f, 4.0f, 0.72f))
+    val PUMPKINS = arrayOf(floatArrayOf(1.80f, 2.95f, 1.1f), floatArrayOf(2.45f, 2.80f, 0.78f), floatArrayOf(1.75f, 3.60f, 0.72f))
     val SUNFLOWERS = arrayOf(floatArrayOf(-0.6f, 4.45f, 1.0f), floatArrayOf(0.2f, 4.75f, 0.9f), floatArrayOf(-0.75f, 5.35f, 0.8f))
     /** La cane et ses petits nagent en rond dans la crique. */
     const val DU_X = 2.75f; const val DU_Z = 6.15f; const val DU_RX = 0.85f; const val DU_RZ = 0.42f
@@ -163,6 +169,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
     lateinit var boaHead: IMesh; lateinit var tongue: IMesh
     lateinit var dog: IMesh; lateinit var dogHead: IMesh; lateinit var dogAwake: IMesh
     lateinit var gobbler: IMesh; lateinit var cookie: IMesh
+    lateinit var spout: IMesh; lateinit var marble: IMesh; lateinit var scoop: IMesh
 
     private val kit = IslandModel(land = { x, z -> AmberWorld.height(x, z) })
     private val occ get() = kit.occ
@@ -200,6 +207,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         if (has(AmberWorld.Slot.VILLAGE)) village(s[AmberWorld.Slot.VILLAGE.ordinal])
         if (has(AmberWorld.Slot.WORDS)) bakery(s[AmberWorld.Slot.WORDS.ordinal], tr)
         if (has(AmberWorld.Slot.BOA)) sandGarden(s[AmberWorld.Slot.BOA.ordinal])
+        if (has(AmberWorld.Slot.PEGS)) pearlBoard(s[AmberWorld.Slot.PEGS.ordinal])
         kit.bakeAll(listOf(g, d, lk, o, tr) + s + pu + su)
         hm.get(); mv.get(); kit.dismiss()
         ground = g.build(); decor = d.build(); link = lk.build(); oak = o.build(); treats = if (tr.empty) null else tr.build()
@@ -230,6 +238,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         if (has(AmberWorld.Slot.VILLAGE)) p(0.75f, -1.5f, 1.55f, -2.5f)
         if (has(AmberWorld.Slot.WORDS)) p(-0.85f, 0.05f, -1.5f, 1.15f)
         if (has(AmberWorld.Slot.BOA)) p(0.85f, 0.0f, 1.5f, 0.6f)
+        if (has(AmberWorld.Slot.PEGS)) { p(0.20f, 1.55f, -0.45f, 2.9f); p(-0.45f, 2.9f, -1.0f, 4.3f) }
         val px = AmberWorld.pierX(0.1f); val pz = AmberWorld.pierZ(0.1f); p(0.05f, 0.2f, 0.32f, 1.9f); p(0.32f, 1.9f, 0.75f, 2.85f); p(0.75f, 2.85f, px, pz)
         o
     }
@@ -432,7 +441,7 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
             kit.roundTree(b, q[0], q[1], q[2], intArrayOf(FALL[0], FALL[2], FALL[3], FALL[2], FALL[1], FALL[2], FALL[0])[k], 330 + k)
         fir(b, 0.08f, -4.75f, 0.95f, 0x7E9A4C); fir(b, -0.72f, -4.55f, 0.7f, 0x8CA552); fir(b, 3.75f, -0.95f, 0.75f, 0x7E9A4C)
         kit.bush(b, -0.85f, 1.9f, 0.17f, 0xD9A03E, 340); kit.bush(b, -1.25f, 5.35f, 0.2f, 0xB4B850, 341); kit.bush(b, -0.15f, 3.35f, 0.19f, 0xD9803C, 342); kit.bush(b, 1.75f, 2.72f, 0.18f, 0xB4B850, 343)
-        hay(b, -2.35f, 4.55f, 25f, 1.05f)
+        hay(b, -2.85f, 3.15f, 25f, 1.05f)
         // champignons et cailloux au pied des arbres
         for (q in arrayOf(floatArrayOf(-0.62f, 0.55f, 0.09f), floatArrayOf(1.05f, 2.3f, 0.10f), floatArrayOf(-0.62f, 2.95f, 0.1f), floatArrayOf(3.3f, -2.05f, 0.12f), floatArrayOf(-3.35f, 2.3f, 0.1f))) kit.rock(b, q[0], q[1], q[2], 0xCDA982, 350 + (q[0] * 10f).toInt())
         for (k in 0 until 60) {
@@ -456,7 +465,9 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
             AmberWorld.Slot.VILLAGE -> { fir(b, s.x - 0.5f, s.z - 0.5f, 1.15f, 0x7E9A4C); fir(b, s.x + 0.45f, s.z - 0.3f, 0.95f, 0x8CA552); fir(b, s.x, s.z + 0.35f, 0.8f, 0x7E9A4C); kit.roundTree(b, s.x + 0.85f, s.z + 0.5f, 0.3f, FALL[1], 363) }
             AmberWorld.Slot.WORDS -> { hay(b, s.x - 0.3f, s.z, 20f, 1.7f); hay(b, s.x + 0.45f, s.z + 0.35f, -40f, 1.4f); kit.roundTree(b, s.x - 0.1f, s.z - 0.7f, 0.42f, FALL[2], 364) }
             AmberWorld.Slot.BOA -> { kit.roundTree(b, s.x, s.z - 0.1f, 0.55f, FALL[3], 365); kit.rock(b, s.x + 0.65f, s.z + 0.35f, 0.26f, 0xCDA982, 366); kit.bush(b, s.x - 0.6f, s.z + 0.45f, 0.2f, 0xD9A03E, 367) }
+            AmberWorld.Slot.PEGS -> Unit
         }
+        if (s == AmberWorld.Slot.PEGS) { hay(b, s.x - 0.2f, s.z, 15f, 1.5f); kit.rock(b, s.x + 0.5f, s.z + 0.3f, 0.24f, 0xCDA982, 368) }
         for (i in 0 until 14) { val a = i * 2.4f + s.ordinal; val d = s.r * sqrt((i + 1) / 14f); tuft(b, s.x + cos(a) * d, s.z + sin(a) * d * 0.95f, 0xD8B24C, 1.2f) }
     }
 
@@ -486,6 +497,34 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
         track(b, s.x, GRASS + 0.02f, w.END_Z, s.x, GRASS + 0.02f, w.END_Z - 0.22f, true)
         // un petit sapin accroché là-haut
         fir(b, s.x - 0.52f, s.z - 0.52f, 0.62f, 0x7E9A4C, GRASS + 1.38f); fir(b, s.x + 0.78f, s.z - 0.42f, 0.5f, 0x8CA552, GRASS + 1.02f); b.mat()
+    }
+
+    // ------------------------------------------------------------------ Mille ricochets : un grand plateau bleu nuit cerclé de laiton, sur ses deux pieds de bois
+    private fun pearlBoard(b: IB) {
+        val s = AmberWorld.Slot.PEGS; val id = occ.newId(); b.owner = id; b.contact = true; b.push(); b.translate(s.x, GRASS, s.z)
+        // l'estrade et ses deux marches
+        b.mat(fuzz = 0.16f); for (k in 0..6) { b.hex(if (k % 2 == 0) 0x9A683E else 0xA9724A); box(b, -0.78f + 0.26f * k, 0.045f, 0.06f, 0.126f, 0.05f, 0.44f, 0.015f) }
+        b.push(); b.translate(0f, AmberWorld.PEG_Y, 0f); b.rotate(AmberWorld.PEG_TILT, 1f, 0f, 0f)
+        val top = 0.30f; val w = 0.62f; val n = 22
+        // les pieds, derrière
+        b.hex(0x6E4A30); for (g in -1..1 step 2) { b.push(); b.translate(g * 0.46f, -0.40f, -0.44f); b.rotate(38f, 1f, 0f, 0f); b.rbox(0.05f, 0.48f, 0.045f, 0.015f, 2); b.pop() }
+        // le fond : un rectangle et son arche
+        b.contact = false; b.mat(fuzz = 0.06f); b.hex(0x27376E); box(b, 0f, top / 2f - 0.33f, 0f, w, top / 2f + 0.33f, 0.05f, 0.01f); b.push(); b.translate(0f, top, 0f); b.rotate(90f, 1f, 0f, 0f); b.lathe(floatArrayOf(-0.05f, -0.0499f, 0.0499f, 0.05f), floatArrayOf(0f, w, w, 0f), 44); b.pop()
+        // le cadre : un jonc de laiton, doublé d'un filet sombre
+        fun rim(r: Float, off: Float, z: Float, c: Int, k: Float) { b.hex(c, k); val x = w + off; b.tube(-x, -0.66f - off, z, -x, top, z, r, r, 10); b.tube(x, -0.66f - off, z, x, top, z, r, r, 10); b.tube(-x, -0.66f - off, z, x, -0.66f - off, z, r, r, 10)
+            for (i in 0 until n) { val a0 = PI.toFloat() * i / n; val a1 = PI.toFloat() * (i + 1) / n; b.tube(cos(a0) * x, top + sin(a0) * x, z, cos(a1) * x, top + sin(a1) * x, z, r, r, 10, false) } }
+        rim(0.055f, 0.03f, 0f, 0xD9A441, 1f); rim(0.018f, -0.045f, 0.055f, 0xF2CB72, 1f)
+        for (g in -1..1 step 2) { b.hex(0xE7B857); b.blob(g * (w + 0.03f), -0.69f, 0f, 0.085f, 0.085f, 0.085f, 0, 0f, 10, 14) }
+        // quelques étoiles peintes, puis les perles sur leurs petits socles
+        b.hex(0x4B62A6); for (k in 0 until 16) { val a = hash01(k, 391) * PI.toFloat(); val d = 0.30f + 0.26f * hash01(k, 392); b.blob(cos(a) * d, top + sin(a) * d * 0.95f, 0.052f, 0.010f, 0.010f, 0.004f, 0, 0f, 5, 8) }
+        for ((k, q) in AmberWorld.PEG_DOTS.withIndex()) {
+            b.hex(0xC08E37); b.tube(q[0], q[1], 0.045f, q[0], q[1], 0.064f, 0.040f, 0.036f, 12); b.hex(if (k % 7 == 3) 0xFF9A55 else 0xFFDFA2); b.paint = IslandModel.GLASS; b.blob(q[0], q[1], AmberWorld.PEG_FACE, 0.030f, 0.030f, 0.030f, 0, 0f, 8, 12); b.paint = 0f
+        }
+        b.pop()
+        // un panier de billes posé sur l'estrade
+        b.mat(fuzz = 0.2f); b.hex(0xB98A55); b.push(); b.translate(0.74f, 0.095f, 0.30f); b.lathe(floatArrayOf(0f, 0.01f, 0.10f, 0.14f, 0.13f, 0.09f), floatArrayOf(0.08f, 0.10f, 0.13f, 0.135f, 0.115f, 0f), 16); b.mat(fuzz = 0.05f)
+        for (k in 0 until 6) { val a = k * 1.26f; val c = if (k == 5) 0f else 0.07f; b.hex(if (k % 3 == 0) 0xF7F2E6 else if (k % 3 == 1) 0xE8EEF7 else 0xF6DFAE); b.blob(cos(a) * c, if (k == 5) 0.19f else 0.145f, sin(a) * c, 0.046f, 0.046f, 0.046f, 0, 0f, 8, 12) }; b.pop()
+        b.mat(); b.pop(); for (k in -1..1) occ.sphere(s.x + 0.42f * k, GRASS + 0.35f, s.z, 0.26f, id, 0.6f); for (k in -1..1) occ.sphere(s.x + 0.40f * k, GRASS + 0.95f, s.z - 0.1f, 0.24f, id, 0.5f)
     }
 
     // ------------------------------------------------------------------ Boa glouton : un carré de sable ratissé, sa pierre, le boa autour
@@ -648,6 +687,11 @@ internal class AmberModel private constructor(override val mask: Int) : IsleMode
             hex(body); tube(0f, 0.08f, 0.12f, 0f, 0.20f, 0.16f, 0.055f, 0.045f, 9, false); blob(0f, 0.24f, 0.18f, 0.075f, 0.072f, 0.082f, 0, 0f, 10, 14); mat(); hex(0xF0963A); blob(0f, 0.225f, 0.275f, 0.042f, 0.016f, 0.055f, 0, 0f, 6, 10); hex(0x23252E); for (g in -1..1 step 2) sphere(g * 0.055f, 0.265f, 0.225f, 0.014f, 5, 7); build() }
         duck = bird(0xFFF8EC, 0xF1E3CB, 1.05f); duckling = bird(0xFFD75A, 0xF6C23E, 0.62f)
         leaf = IB().run { paint = 1f; hex(0xFFFFFF); blob(0f, 0f, 0f, 0.05f, 0.008f, 0.075f, 0, 0f, 5, 9); paint = 0f; build() }
+        if (has(AmberWorld.Slot.PEGS)) {
+            spout = IB().run { mat(fuzz = 0.06f); hex(0xE0AC4A); blob(0f, 0f, 0f, 0.085f, 0.085f, 0.07f, 0, 0f, 12, 16); tube(0f, 0f, 0f, 0f, -0.15f, 0f, 0.052f, 0.060f, 14); hex(0xF2CB72); tube(0f, -0.13f, 0f, 0f, -0.17f, 0f, 0.072f, 0.072f, 14); hex(0x2A1C14); tube(0f, -0.165f, 0f, 0f, -0.173f, 0f, 0.046f, 0.046f, 14); build() }
+            marble = IB().run { mat(fuzz = 0.05f); hex(0xFFFDF6); sphere(0f, 0f, 0f, 0.040f, 10, 14); build() }
+            scoop = IB().run { mat(fuzz = 0.06f); hex(0xE0AC4A); push(); scale(1f, 1f, 0.5f); lathe(floatArrayOf(-0.05f, -0.045f, 0.01f, 0.05f, 0.045f, 0f), floatArrayOf(0.05f, 0.085f, 0.115f, 0.13f, 0.112f, 0.02f), 20); pop(); build() }
+        }
         if (has(AmberWorld.Slot.RUN)) { dino = IslandHeads.dino(false); dinoJaw = IslandHeads.dino(true) }
         if (has(AmberWorld.Slot.BOA)) {
             boaHead = IslandHeads.boa(SCALE)

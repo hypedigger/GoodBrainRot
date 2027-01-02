@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <!-- Le jeu de billes : trois perles, celle du milieu s'allume, et la bille qui rebondit -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineJoin="round"
+        android:pathData="M26,58 a20,20 0 1 0 0.1,0 Z M94,58 a20,20 0 1 0 0.1,0 Z M60,68 a22,22 0 1 0 0.1,0 Z M62,12 a12,12 0 1 0 0.1,0 Z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFC24B" android:strokeWidth="4" android:strokeLineCap="round"
+        android:pathData="M26,52 C32,26 44,18 52,19 M72,30 C80,38 84,46 87,54" />
+    <path android:fillColor="#4D63C9" android:strokeColor="#3A2F5B" android:strokeWidth="3.4" android:pathData="M26,59 a19,19 0 1 0 0.1,0 Z M94,59 a19,19 0 1 0 0.1,0 Z" />
+    <path android:fillColor="#FF8A2B" android:strokeColor="#3A2F5B" android:strokeWidth="3.4" android:pathData="M60,69 a21,21 0 1 0 0.1,0 Z" />
+    <path android:fillColor="#FFE08A" android:pathData="M57,75 a11,11 0 1 0 0.1,0 Z" />
+    <path android:fillColor="#FFF6E4" android:strokeColor="#3A2F5B" android:strokeWidth="3.4" android:pathData="M62,13 a11,11 0 1 0 0.1,0 Z" />
+    <path android:fillColor="#8FA2F2" android:pathData="M20,66 a6,5 0 1 0 0.1,0 Z M88,66 a6,5 0 1 0 0.1,0 Z" />
+</vector>

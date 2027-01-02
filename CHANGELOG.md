@@ -1,5 +1,9 @@
 # Nouveautés — GoodBrainRot
 
+## 11.0 — 2027-01-02
+- **Mille ricochets, un nouveau jeu :** on vise, on lâche la bille, et elle rebondit de perle en perle. Chaque perle touchée s'allume et joue une note de plus en plus haute. Il faut allumer toutes les perles de couleur avant de manquer de billes ; quand la dernière s'allume, toutes celles de la partie reviennent et s'envolent ensemble. Trois mondes : Le soir des lanternes, L'observatoire et Le récif de nuit, chacun avec ses instruments. Il a sa place sur l'île aux aventures.
+- **Le trou gourmand, un nouvel écran de départ :** un titre en immeubles vus d'en haut, dont le O est le trou. Au départ, il avale tout le titre.
+
 ## 10.9 — 2027-01-01
 - **Badaboum Pastèque, les dominos géants enfin possibles :** on peut maintenant viser assez bas pour toucher le premier domino, et un seul tir couche toute la file. Toutes les tours ont été vérifiées avec le vrai geste du doigt.
 - **Balai volant, un nouvel écran de départ :** un titre en or de grimoire, trois lanternes qui s'allument pour choisir la difficulté, et on touche n'importe où pour s'envoler.

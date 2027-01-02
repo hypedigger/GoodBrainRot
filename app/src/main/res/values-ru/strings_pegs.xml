@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_pegs">Тысяча отскоков</string>
+    <string name="pegs_lanterns">Ночь фонариков</string>
+    <string name="pegs_dome">Обсерватория</string>
+    <string name="pegs_reef">Сияющий риф</string>
+    <string name="pegs_status">Осталось зажечь: %1$d, шариков: %2$d, очков: %3$d</string>
+    <string name="pegs_next">Следующий мир</string>
+    <string name="pegs_previous">Предыдущий мир</string>
+</resources>

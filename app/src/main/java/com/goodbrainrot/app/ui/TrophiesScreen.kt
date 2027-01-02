@@ -114,6 +114,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
         Triple(Routes.HOLE, R.string.activity_hole, R.drawable.ic_hole) to (Routes.HOLE !in records),
         Triple(Routes.MINE, R.string.activity_mine, R.drawable.ic_mine) to (Routes.MINE !in records),
         Triple(Routes.WORDS, R.string.activity_goulu, R.drawable.ic_goulu) to (Routes.WORDS !in records),
+        Triple(Routes.PEGS, R.string.activity_pegs, R.drawable.ic_pegs) to (Routes.PEGS !in records),
         Triple(Routes.VILLAGE, R.string.activity_village, R.drawable.ic_village) to (Routes.VILLAGE !in records),
         Triple(Routes.JELLY, R.string.activity_jelly, R.drawable.ic_jelly) to (jelly == 0 && Routes.JELLY !in records),
         Triple(Routes.BOAT, R.string.activity_boat, R.drawable.ic_motorboat) to (boat.first == 0),
@@ -167,7 +168,7 @@ fun TrophiesScreen(onOpenActivity: (String) -> Unit, onBack: () -> Unit) {
                         for (r in records[Routes.GARDEN].orEmpty()) RecordRow(r)
                     }
                 }
-                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.RUN to R.string.activity_run, Routes.BOA to R.string.activity_boa, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.VILLAGE to R.string.activity_village, Routes.WORDS to R.string.activity_goulu, Routes.HOUSE to R.string.house_title, Routes.SHMUP to R.string.activity_shmup)) {
+                for ((route, name) in listOf(Routes.BUBBLES to R.string.activity_bubbles, Routes.STARS to R.string.activity_stars, Routes.JUMP to R.string.activity_jump, Routes.TOSS to R.string.activity_toss, Routes.BROOM to R.string.activity_broom, Routes.RUN to R.string.activity_run, Routes.BOA to R.string.activity_boa, Routes.BALL to R.string.activity_ball, Routes.HOLE to R.string.activity_hole, Routes.MINE to R.string.activity_mine, Routes.VILLAGE to R.string.activity_village, Routes.PEGS to R.string.activity_pegs, Routes.WORDS to R.string.activity_goulu, Routes.HOUSE to R.string.house_title, Routes.SHMUP to R.string.activity_shmup)) {
                     val list = records[route] ?: continue
                     item(key = route) {
                         Shelf(route.length * 3, stringResource(name), { GameIcon(route, 34) }, onPlay = { onOpenActivity(route) }) { for (r in list) RecordRow(r) }
@@ -443,7 +444,7 @@ private fun GameIcon(route: String, side: Int, icon: Int = R.drawable.ic_shmup) 
     Routes.BROOM -> Image(painterResource(R.drawable.ic_broom), null, Modifier.size(side.dp))
     Routes.RUN -> Image(painterResource(R.drawable.ic_run), null, Modifier.size(side.dp))
     Routes.BOA -> Image(painterResource(R.drawable.ic_boa), null, Modifier.size(side.dp))
-    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else if (route == Routes.WORDS) R.drawable.ic_goulu else if (route == Routes.HOUSE) R.drawable.ic_house else if (route == Routes.VILLAGE) R.drawable.ic_village else icon), null, Modifier.size(side.dp))
+    else -> Image(painterResource(if (route == Routes.BALL) R.drawable.ic_ball else if (route == Routes.HOLE) R.drawable.ic_hole else if (route == Routes.MINE) R.drawable.ic_mine else if (route == Routes.WORDS) R.drawable.ic_goulu else if (route == Routes.HOUSE) R.drawable.ic_house else if (route == Routes.VILLAGE) R.drawable.ic_village else if (route == Routes.PEGS) R.drawable.ic_pegs else icon), null, Modifier.size(side.dp))
 }
 
 /** Ce qui reste à essayer : des tuiles qui invitent, jamais une liste de cases vides. */
@@ -524,6 +525,10 @@ private fun gameRecords(all: Boolean): List<GameRecord> {
         Board(HighScores.Games.ALIVE, Routes.DRAWING, stringResource(R.string.alive_name), R.drawable.ic_hub_create),
         Board(HighScores.Games.VILLAGE + 5, Routes.VILLAGE, stringResource(R.string.activity_village) + " · " + stringResource(R.string.village_small), R.drawable.ic_village),
         Board(HighScores.Games.VILLAGE + 6, Routes.VILLAGE, stringResource(R.string.activity_village) + " · " + stringResource(R.string.village_large), R.drawable.ic_village),
+        Board(HighScores.Games.PEGS + 0, Routes.PEGS, stringResource(R.string.activity_pegs) + " · 1 2 3", R.drawable.ic_pegs),
+        Board(HighScores.Games.PEGS + 1, Routes.PEGS, stringResource(R.string.activity_pegs) + " · " + stringResource(R.string.vroum_diff_easy), R.drawable.ic_pegs),
+        Board(HighScores.Games.PEGS + 2, Routes.PEGS, stringResource(R.string.activity_pegs) + " · " + stringResource(R.string.vroum_diff_medium), R.drawable.ic_pegs),
+        Board(HighScores.Games.PEGS + 3, Routes.PEGS, stringResource(R.string.activity_pegs) + " · " + stringResource(R.string.vroum_diff_hard), R.drawable.ic_pegs),
         Board(HighScores.Games.JUMP, Routes.JUMP, stringResource(R.string.activity_jump), R.drawable.ic_jump),
     ) + com.goodbrainrot.app.ui.toss.TossPlace.entries.flatMap { p -> val name = stringResource(R.string.activity_toss) + " · " + stringResource(p.label); listOf(Board(p.board(false), Routes.TOSS, name, R.drawable.ic_toss), Board(p.board(true), Routes.TOSS, "$name · 1 2 3", R.drawable.ic_toss)) } + timed + listOf("tour" to R.string.vroum_diff_easy, "1" to R.string.vroum_diff_medium, "2" to R.string.vroum_diff_hard).map { (m, name) -> Board(HighScores.Games.BROOM + m, Routes.BROOM, stringResource(R.string.activity_broom) + " · " + stringResource(name), R.drawable.ic_broom) } + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.RUN + m, Routes.RUN, stringResource(R.string.activity_run) + suffix, R.drawable.ic_run) } + listOf(1 to "", 0 to " · 1 2 3", 2 to " · $hard").map { (m, suffix) -> Board(HighScores.Games.BOA + m, Routes.BOA, stringResource(R.string.activity_boa) + suffix, R.drawable.ic_boa) } + com.goodbrainrot.app.ui.dragon.WING_NAMES.mapIndexed { i, n ->
         Board(HighScores.Games.WINGS + i, Routes.DRAGON, stringResource(R.string.activity_dragon) + " · " + stringResource(n), R.drawable.ic_dragon)

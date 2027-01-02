@@ -836,6 +836,57 @@ def duel(fonts, lang):
     gl = (fire ** 1.4 * af * (1 - solid))[..., None] * lin(0xFF9A2A) * .8 + (rim * bolt)[..., None] * lin(0xFFF0C8) * .9 + (a * env ** 6)[..., None] * lin(0xFFC040) * .25; return img, al, (gl + blur(gl, 7 * SS) * .8).astype(F)
 
 
+# ------------------------------------------------------------------------------------------------- Mille ricochets : du laiton creusé, serti de perles de lumière
+PEGS = {"fr": ("MILLE", "RICOCHETS"), "en": ("A THOUSAND", "BOUNCES"), "it": ("MILLE", "RIMBALZI"), "es": ("MIL", "REBOTES"), "ru": ("ТЫСЯЧА", "ОТСКОКОВ")}
+
+
+def beads(m, gap, edge, seed):
+    """Des points à égale distance le long du milieu des lettres."""
+    d = cv2.distanceTransform((m > .5).astype(np.uint8), cv2.DIST_L2, 5); d = blur(d, 1.2 * SS); k = cv2.dilate(d, np.ones((3, 3), np.uint8)); gx = cv2.Sobel(d, cv2.CV_32F, 1, 0, ksize=3) / 8; gy = cv2.Sobel(d, cv2.CV_32F, 0, 1, ksize=3) / 8
+    ys, xs = np.where((np.hypot(gx, gy) < .42) & (d > edge)); pts = np.stack([xs, ys], 1).astype(F); out = []
+    if not len(pts): return out
+    # de proche en proche : le prochain point est toujours juste à la bonne distance de ceux déjà posés
+    _, lab = cv2.connectedComponents((m > .5).astype(np.uint8)); ids = lab[ys, xs]
+    for i in np.unique(ids):
+        q = pts[ids == i]; p = q[np.argmin(q[:, 0] + q[:, 1] * .6)]; near = np.full(len(q), 1e9, F)
+        while True:
+            out.append((float(p[0]), float(p[1]))); near = np.minimum(near, np.hypot(q[:, 0] - p[0], q[:, 1] - p[1])); ok = near >= gap
+            if not ok.any(): break
+            z = np.where(ok)[0]; p = q[z[np.argmin(near[z])]]
+    return out
+
+
+def ricochet(fonts, lang):
+    l1, l2 = PEGS[lang]; H, WW = 820 * SS, W * SS; fp = fonts / "SeymourOne.ttf"; yy, xx = np.mgrid[0:H, 0:WW].astype(F)
+    def row(t, size, wide, base):
+        while font(fp, size * SS).getlength(t) - 2 * SS * len(t) > wide * SS: size -= 4
+        return line(H, WW, t, font(fp, size * SS), WW / 2, base * SS, -2 * SS), size
+    m2, s2 = row(l2, 250, 1090, 640); m1, s1 = row(l1, 330 if len(l1) < 7 else 230, 860 if len(l1) < 7 else 1060, 640 - s2 * .74 - 62); m = np.clip((blur(np.maximum(m1, m2), 1.2 * SS) - .5) * 4 + .5, 0, 1)
+    h, d = relief(m, 7 * SS); trough = step(9 * SS, 13 * SS, d); h = blur(h - trough * 9 * SS, 1.0 * SS) + fbm(H, WW, 90 * SS, 3, 3) * 1.3 * SS; n = normals(h, 1.3); dif = np.clip(n @ dirv(-.4, -.8, .6), 0, 1); spec = np.clip(n @ dirv(-.4, -.8, 1.6), 0, 1) ** 50; ao = np.clip(1 + (h - blur(h, 7 * SS)) * .05 / SS, .3, 1.25)
+    brass = gold_env(n[..., 1], n[..., 0]) * ((.45 + .8 * dif) * ao)[..., None] + spec[..., None] * np.array([1., .92, .7], F) * .9
+    q = np.clip((yy / SS - 200) / 460, 0, 1); brush = cv2.resize(np.random.default_rng(2).standard_normal((H // 2, 60)).astype(F), (WW, H)); pit = mix(lin(0x2A3B66), lin(0x141230), q) * (1 + .10 * brush)[..., None] * (.55 + .45 * step(9 * SS, 24 * SS, d))[..., None]; lit = mix(brass, pit, trough)
+    z, sn = side(m, 30 * SS, 0, .95, .0011 / SS); vis = (z > 0).astype(F); cs = mix(lin(0x8A5A1E), lin(0x1C0F12), np.clip(z * 1.1, 0, 1)) * (1 + .6 * np.clip(-sn[..., 0], -1, 1))[..., None]
+    img = np.zeros((H, WW, 3), F); a = np.zeros((H, WW), F); solid = np.maximum(m, vis); img, a = over(img, a, lin(0x05070F), np.clip(blur(cv2.dilate(solid, np.ones((15 * SS, 15 * SS), np.uint8)), 15 * SS) * .9, 0, 1)); img, a = over(img, a, cs, blur(vis, .7 * SS)); img, a = over(img, a, np.clip(lit, 0, 1), m)
+    # les perles : du verre poli, chacune sa lumière
+    g = np.zeros((H, WW, 3), F); r = np.random.default_rng(5); tint = [lin(0xFFC46B)] * 7 + [lin(0xFFD9A0)] * 4 + [lin(0xFF8A3C)] * 2
+    def pearl(x, y, R, c, power):
+        k = int(R * 5); sl = (slice(max(0, int(y) - k), int(y) + k), slice(max(0, int(x) - k), int(x) + k)); u = (xx[sl] - x) / R; v = (yy[sl] - y) / R; rr = np.hypot(u, v); al = np.clip((1 - rr) * R / 1.2 + .5, 0, 1); nz = np.sqrt(np.clip(1 - rr ** 2, 0, 1)); core = np.exp(-(rr / .55) ** 2)
+        body = c * (.30 + .75 * nz)[..., None] + np.array([1, .96, .88], F) * (core * .55)[..., None] + (np.exp(-(((u + .36) / .17) ** 2 + ((v + .42) / .13) ** 2)) * .95)[..., None]
+        img[sl], a[sl] = over(img[sl], a[sl], np.zeros(3, F), np.clip(np.exp(-(np.maximum(rr - .9, 0) / .30) ** 2) * .55, 0, 1) * (a[sl] > .3)); img[sl], a[sl] = over(img[sl], a[sl], np.clip(body, 0, 1), al); g[sl] += (c * (np.exp(-(rr / 1.15) ** 2) * .55 + np.clip(np.exp(-(rr / 2.4) ** 2) - .03, 0, 1) * .30)[..., None] + (core * .35)[..., None]) * power
+    for mm, sz in ((m1, s1), (m2, s2)):
+        R = sz * .037 * SS
+        for x, y in beads(mm, R * 2.75, 9 * SS, 1): pearl(x, y, R, tint[int(r.integers(len(tint)))], r.uniform(.55, 1.1))
+    # la bille, et le chemin de lumière de ses rebonds par-dessus le titre
+    col = np.where(m1.max(0) > .5)[0]; lo, hi = col[0], col[-1]; roof = np.where(m1[:, lo:hi].max(1) > .5)[0][0]; wd = hi - lo; pts = [(lo - .13 * wd, roof + 70 * SS)] + [(lo + k * wd, roof) for k in (.10, .46, .82)] + [(min(hi + .15 * wd, WW * 1.035), roof + 40 * SS)]
+    for i in range(len(pts) - 1):
+        (xa, ya), (xb, yb) = pts[i], pts[i + 1]; up = (70, 108, 92, 62)[i] * SS; end = .72 if i == 3 else 1; cnt = max(5, int(np.hypot(xb - xa, up * 2) * end / (20 * SS)))
+        for j in range(cnt + 1):
+            t = end * j / cnt; x = xa + (xb - xa) * t; y = ya - 16 * SS + (yb - ya) * t - 4 * up * t * (1 - t); w = (i + t) / (len(pts) - 1)
+            if j == cnt and i == 3: pearl(x, y, 26 * SS, np.array([.42, .58, .86], F), .55)
+            elif j or not i: pearl(x, y, (1.8 + 3.6 * w) * SS, lin(0xFFF0C8), .35 + .5 * w)
+    return img, a, np.clip(g, 0, 1.4)
+
+
 def lantern(fonts, lang):
     """La lanterne des trois niveaux du balai : éteinte dans l'image, sa flamme dans la lueur."""
     H, WW = 1400 * SS, W * SS; P = lambda q: [np.array([(x * SS, y * SS) for x, y in q], np.int32)]; z8 = lambda: np.zeros((H, WW), F)
@@ -856,7 +907,7 @@ def lantern(fonts, lang):
     gl = (core[..., None] * lin(0xFF9A2A) * 1.1 + inn[..., None] * lin(0xFFF2B8) + halo[..., None] * lin(0xFFAE45) * .75) * bars[..., None] + (np.clip(blur(glass, 40 * SS), 0, 1) * .22)[..., None] * lin(0xFF9A3A); return img, a, gl
 
 
-LOGOS = {"dino": (dino, DINO), "broom": (broom, BROOM), "arena": (arena, ARENA), "yeti": (yeti, YETI), "frog": (frog, FROG), "boa": (boa, BOA), "marble": (marble, MARBLE), "dragon": (dragon, DRAGON), "mine": (mine, MINE), "sling": (melon, SLING), "jelly": (gummy, JELLY), "cubes": (cubes, CUBES), "boat": (boat, BOAT), "village": (embers, VILLAGE), "hole": (hole, HOLE), "ball": (sticky, BALL), "words": (biscuit, WORDS), "duel": (duel, DUEL), "lantern": (lantern, {"all": 0})}
+LOGOS = {"pegs": (ricochet, PEGS), "dino": (dino, DINO), "broom": (broom, BROOM), "arena": (arena, ARENA), "yeti": (yeti, YETI), "frog": (frog, FROG), "boa": (boa, BOA), "marble": (marble, MARBLE), "dragon": (dragon, DRAGON), "mine": (mine, MINE), "sling": (melon, SLING), "jelly": (gummy, JELLY), "cubes": (cubes, CUBES), "boat": (boat, BOAT), "village": (embers, VILLAGE), "hole": (hole, HOLE), "ball": (sticky, BALL), "words": (biscuit, WORDS), "duel": (duel, DUEL), "lantern": (lantern, {"all": 0})}
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--fonts", required=True); p.add_argument("--out", required=True); p.add_argument("--only"); p.add_argument("--lang"); q = p.parse_args(); out = Path(q.out); out.mkdir(parents=True, exist_ok=True)
     for k, (f, names) in LOGOS.items():

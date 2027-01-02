@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_pegs">Mille ricochets</string>
+    <string name="pegs_lanterns">Le soir des lanternes</string>
+    <string name="pegs_dome">L’observatoire</string>
+    <string name="pegs_reef">Le récif de nuit</string>
+    <string name="pegs_status">Encore %1$d à allumer, %2$d billes, %3$d points</string>
+    <string name="pegs_next">Monde suivant</string>
+    <string name="pegs_previous">Monde précédent</string>
+</resources>

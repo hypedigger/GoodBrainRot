@@ -185,6 +185,7 @@ fun hubChildren(hubRoute: String): List<MenuEntry> = when (hubRoute) {
         MenuEntry(Routes.CUBES, "", R.string.activity_cubes, iconRes = R.drawable.ic_cubes),
         MenuEntry(Routes.MARBLE, "", R.string.activity_marble, iconRes = R.drawable.ic_marble),
         MenuEntry(Routes.BOA, "", R.string.activity_boa, iconRes = R.drawable.ic_boa),
+        MenuEntry(Routes.PEGS, "", R.string.activity_pegs, iconRes = R.drawable.ic_pegs),
         MenuEntry(Routes.VILLAGE, "", R.string.activity_village, iconRes = R.drawable.ic_village),
         MenuEntry(Routes.JELLY, "", R.string.activity_jelly, iconRes = R.drawable.ic_jelly),
         MenuEntry(Routes.STARS, "⭐", R.string.activity_stars, iconRes = R.drawable.ic_star),

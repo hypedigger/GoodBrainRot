@@ -96,6 +96,9 @@ object Rewards {
     /** Le grand lancer : [throws] lancers, et un petit plus pour avoir trouvé le plus long du premier coup. */
     fun toss(throws: Int, right: Boolean): Int = throws * 22 + (if (right) 18 else 0)
 
+    /** Une partie de billes : [lit] perles allumées, un plus pour les avoir toutes eues. */
+    fun pegs(lit: Int, won: Boolean): Int = if (lit == 0) 0 else (6 + lit / 2 + (if (won) 20 else 0)).coerceAtMost(70)
+
     /** Un vol en balai : [metres] parcourus, [stars] étoiles (autant qu'une course de Vroum, au plus). */
     fun broom(metres: Int, stars: Int): Int = if (metres < 30) 0 else (12 + metres / 12 + stars / 3).coerceAtMost(110)
     /** Une course dans la mine : [metres] parcourus, [nuggets] pépites. */

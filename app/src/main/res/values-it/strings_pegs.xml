@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_pegs">Mille rimbalzi</string>
+    <string name="pegs_lanterns">Notte delle lanterne</string>
+    <string name="pegs_dome">Osservatorio</string>
+    <string name="pegs_reef">Barriera luminosa</string>
+    <string name="pegs_status">Ancora %1$d da accendere, %2$d biglie, %3$d punti</string>
+    <string name="pegs_next">Mondo successivo</string>
+    <string name="pegs_previous">Mondo precedente</string>
+</resources>

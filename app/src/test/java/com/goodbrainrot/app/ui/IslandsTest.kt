@@ -49,6 +49,7 @@ class IslandsTest {
             for (k in 0 until 8) { val t = k * 0.7853982f; assertTrue("$n $k", AmberWorld.height(a[0] + 0.8f * a[2] * kotlin.math.cos(t), a[1] + 0.8f * a[2] * kotlin.math.sin(t)) > 0.3f) }
         }
         for (q in AmberWorld.PUMPKINS + AmberWorld.SUNFLOWERS) for (a in AmberWorld.Slot.entries) assertTrue("$a ${q.toList()}", hypot(a.x - q[0], a.z - q[1]) > a.r + 0.2f)
+        for (q in AmberWorld.PUMPKINS + AmberWorld.SUNFLOWERS) assertTrue("${q.toList()} ${AmberWorld.height(q[0], q[1])}", AmberWorld.height(q[0], q[1]) > 0.3f)
         assertEquals(1 + AmberWorld.PUMPKINS.size + AmberWorld.SUNFLOWERS.size + 1, AmberWorld.TAPS.size)
     }
 

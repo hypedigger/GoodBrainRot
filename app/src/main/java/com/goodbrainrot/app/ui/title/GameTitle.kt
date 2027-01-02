@@ -1,5 +1,9 @@
 package com.goodbrainrot.app.ui.title
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -75,15 +79,22 @@ import kotlin.math.max
  * L'allure d'un jeu. [art] : le logo ; [glow] : ce qui brille tout seul, par-dessus. [hot], [cool] : le dégradé de ses
  * textes ; [ink] : leur ombre. [beat] : la vie de la lueur, selon le temps (0..1).
  */
-internal class TitleLook(val art: Int, val glow: Int, val font: FontFamily, val hot: Color, val cool: Color, val ink: Color, val heavy: Boolean, val knock: Boolean = false, val beat: (Float) -> Float)
+internal class TitleLook(val art: Int, val glow: Int, val font: FontFamily, val hot: Color, val cool: Color, val ink: Color, val heavy: Boolean, val exit: Exit = Exit.FLASH, val beat: (Float) -> Float)
+
+/** Comment le logo s'en va : embrasé vers l'oeil, d'un coup de gourdin, en décollant, en rampant, en glissant sur son rail, en s'écroulant, tiré au lance-pierre, d'un bond de gomme, plein gaz, en roulant, avalé par son propre trou, croqué, ou fendu en deux. */
+internal enum class Exit { FLASH, KNOCK, ROCKET, SLITHER, SLIDE, FALL, SHOT, HOP, DASH, ROLL, SWALLOW, CHOMP, SPLIT }
 
 internal object Titles {
     /** L'or du grimoire : les étincelles scintillent sans cesse. */
     val BROOM = TitleLook(R.drawable.logo_broom, R.drawable.logo_broom_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF3C4), Color(0xFFF0B542), Color(0xFF140B22), false) { t -> 0.62f + 0.22f * sn(t * 2.3f) + 0.16f * sn(t * 5.1f + 1f) }
+    /** La glace du yéti : le givre scintille, le coeur du bloc respire. Au départ, un coup de gourdin l'envoie au loin. */
+    val YETI = TitleLook(R.drawable.logo_yeti, R.drawable.logo_yeti_glow, FontFamily(Font(R.font.title_ice)), Color(0xFFFFFFFF), Color(0xFFBFE9FF), Color(0xFF0A2A5E), true, Exit.KNOCK) { t -> 0.52f + 0.20f * sn(t * 1.6f) + 0.16f * sn(t * 4.3f + 1f) }
+    /** La ville vue d'en haut, et le trou : ses fenêtres et sa lueur palpitent. Au départ, tout est avalé. */
+    val HOLE = TitleLook(R.drawable.logo_hole, R.drawable.logo_hole_glow, FontFamily(Font(R.font.title_stone)), Color(0xFFFFFFFF), Color(0xFFD9B8FF), Color(0xFF141824), false, Exit.SWALLOW) { t -> 0.55f + 0.35f * sn(t * 2.1f) }
+    /** La lumière des billes : des lettres de laiton serties de perles allumées. Au départ, le titre rebondit. */
+    val PEGS = TitleLook(R.drawable.logo_pegs, R.drawable.logo_pegs_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF6DC), Color(0xFFFFC46B), Color(0xFF05070F), false, Exit.HOP) { t -> 0.56f + 0.24f * sn(t * 2.0f) + 0.16f * sn(t * 5.3f + 1f) }
     /** Le tournoi : des flammèches qui crépitent. */
     val ARENA = TitleLook(R.drawable.logo_arena, R.drawable.logo_arena_glow, FontFamily(Font(R.font.title_metal)), Color(0xFFFFFFFF), Color(0xFFFFE2A8), Color(0xFF1D0B14), true) { t -> 0.55f + 0.25f * sn(t * 3.1f) + 0.20f * sn(t * 7.7f) }
-    /** La glace du yéti : le givre scintille, le coeur du bloc respire. Au départ, un coup de gourdin l'envoie au loin. */
-    val YETI = TitleLook(R.drawable.logo_yeti, R.drawable.logo_yeti_glow, FontFamily(Font(R.font.title_ice)), Color(0xFFFFFFFF), Color(0xFFBFE9FF), Color(0xFF0A2A5E), true, knock = true) { t -> 0.52f + 0.20f * sn(t * 1.6f) + 0.16f * sn(t * 4.3f + 1f) }
 }
 
 private val OUT = CubicBezierEasing(0.3f, 0f, 0.9f, 0.4f)
@@ -104,19 +115,44 @@ internal fun GameLogo(look: TitleLook, name: String, leaving: Boolean, modifier:
     val art = ImageBitmap.imageResource(look.art); val glow = ImageBitmap.imageResource(look.glow); val clock = rememberClock()
     val come = remember { Animatable(0f) }; val hit = remember { Animatable(0f) }; val go = remember { Animatable(0f) }
     LaunchedEffect(Unit) { come.animateTo(1f, if (look.heavy) tween(300, easing = OUT) else tween(900)); if (look.heavy) { hit.snapTo(1f); hit.animateTo(0f, tween(620)) } }
-    LaunchedEffect(leaving) { if (!leaving) go.snapTo(0f) else if (look.knock) go.animateTo(1f, tween(420, delayMillis = 300, easing = androidx.compose.animation.core.LinearEasing)) else go.animateTo(1f, tween(620, easing = OUT)) }
+    LaunchedEffect(leaving) { if (!leaving) go.snapTo(0f) else if (look.exit == Exit.KNOCK) go.animateTo(1f, tween(420, delayMillis = 300, easing = androidx.compose.animation.core.LinearEasing)) else if (look.exit != Exit.FLASH) go.animateTo(1f, tween(760, easing = androidx.compose.animation.core.LinearEasing)) else go.animateTo(1f, tween(620, easing = OUT)) }
     Box(modifier.aspectRatio(art.width / art.height.toFloat()).semantics { contentDescription = name; heading() }.graphicsLayer {
         val k = come.value; val t = clock(); val g = go.value; val s = (if (look.heavy) 1.9f - 0.9f * k else 0.94f + 0.06f * k) * (1f + 0.55f * g) * (1f - 0.035f * hit.value * sn(hit.value * 9f))
         scaleX = s; scaleY = s; alpha = (k * 1.6f).coerceAtMost(1f) * (1f - g * g); translationY = (if (look.heavy) hit.value * sn(t * 62f) * 7f else 3.5f * sn(t * 1.15f) - 26f * (1f - k)) * density; rotationZ = if (look.heavy) hit.value * sn(t * 47f) * 0.9f else 0.7f * sn(t * 0.8f)
-        if (look.knock && g > 0f) { val j = 1f + 0.12f * g; scaleX = j; scaleY = j; alpha = 1f - g * g * g; translationX = size.width * 1.25f * g; translationY = size.width * (-1.5f * g + 0.55f * g * g); rotationZ = 62f * g } }) {
+        if (look.exit == Exit.KNOCK && g > 0f) { val j = 1f + 0.12f * g; scaleX = j; scaleY = j; alpha = 1f - g * g * g; translationX = size.width * 1.25f * g; translationY = size.width * (-1.5f * g + 0.55f * g * g); rotationZ = 62f * g }
+        if (look.exit == Exit.ROCKET && g > 0f) { val up = ((g - 0.38f) / 0.62f).coerceAtLeast(0f); val shake = (g / 0.38f).coerceAtMost(1f) * (1f - up); scaleX = 1f - 0.05f * up; scaleY = 1f - 0.05f * shake + 0.16f * up; alpha = 1f; translationX = shake * sn(t * 71f) * 5f * density; translationY = (shake * (5f + 2f * sn(t * 83f))) * density - size.width * 1.5f * up * up; rotationZ = shake * sn(t * 53f) * 0.8f }
+        if (look.exit == Exit.SLITHER && g > 0f) { scaleX = 1f + 0.10f * sn(g * 15f); scaleY = 1f - 0.07f * sn(g * 15f); alpha = 1f; translationX = -0.06f * size.width * sn(g * 9f) * (1f - g) + size.width * 1.6f * g * g; translationY = size.height * 0.16f * sn(g * 13f); rotationZ = 6f * kotlin.math.cos(g * 13f) * g }
+        if (look.exit == Exit.SLIDE && g > 0f) { val go2 = ((g - 0.25f) / 0.75f).coerceAtLeast(0f); scaleX = 1f; scaleY = 1f; alpha = 1f; rotationZ = 7f * (g / 0.25f).coerceAtMost(1f); translationX = size.width * 1.7f * go2 * go2; translationY = size.width * 0.20f * go2 * go2 }
+        if (look.exit == Exit.FALL && g > 0f) { val down = ((g - 0.35f) / 0.65f).coerceAtLeast(0f); val shake = (g / 0.35f).coerceAtMost(1f) * (1f - down); scaleX = 1f; scaleY = 1f; alpha = (1f - (down - 0.75f).coerceAtLeast(0f) * 4f); translationX = shake * sn(t * 67f) * 6f * density; translationY = shake * sn(t * 79f) * 4f * density + size.width * 1.9f * down * down; rotationZ = shake * sn(t * 49f) + 9f * down }
+        if (look.exit == Exit.SHOT && g > 0f) { val pull = (g / 0.5f).coerceAtMost(1f); val fly = ((g - 0.5f) / 0.5f).coerceAtLeast(0f); val p = pull * (2f - pull) * (1f - fly); scaleX = 1f - 0.10f * p + 0.16f * fly; scaleY = 1f + 0.05f * p - 0.10f * fly; alpha = 1f; translationX = size.width * (-0.07f * p + 1.5f * fly * (0.4f + 0.6f * fly)); translationY = size.width * (0.10f * p - 1.1f * fly * (0.4f + 0.6f * fly)); rotationZ = -5f * p + 24f * fly }
+        if (look.exit == Exit.HOP && g > 0f) { val sit = (g / 0.36f).coerceAtMost(1f); val up = ((g - 0.36f) / 0.64f).coerceAtLeast(0f); val q = sn(sit * 1.5708f) * (1f - (up * 5f).coerceAtMost(1f)); scaleX = 1f + 0.10f * q - 0.10f * up; scaleY = 1f - 0.20f * q + 0.20f * up; alpha = 1f; translationY = size.height * 0.10f * q - size.width * 1.7f * up * (0.35f + 0.65f * up) }
+        if (look.exit == Exit.ROLL && g > 0f) { val back = sn((g / 0.3f).coerceAtMost(1f) * 3.1416f); val run = ((g - 0.22f) / 0.78f).coerceAtLeast(0f); val j = 1f - 0.45f * run; scaleX = j; scaleY = j; alpha = 1f; rotationZ = -7f * back + 430f * run * run; translationX = size.width * (-0.05f * back + 1.6f * run * run); translationY = size.height * 0.5f * run }
+        if (look.exit == Exit.SWALLOW && g > 0f) { val (px, py) = HOLE_AT[java.util.Locale.getDefault().language] ?: HOLE_AT.getValue("en"); transformOrigin = androidx.compose.ui.graphics.TransformOrigin(px, py); val j = (1f + 0.05f * sn((g / 0.3f).coerceAtMost(1f) * 3.1416f)) * (1f - g * g).coerceAtLeast(0f); scaleX = j; scaleY = j; alpha = 1f; rotationZ = 260f * g * g * g; translationY = 0f }
+        if (look.exit == Exit.CHOMP && g > 0f) { val jolt = 1f - ((g * 4f) % 1f); scaleX = 1f + 0.05f * jolt; scaleY = 1f - 0.05f * jolt; alpha = 1f; rotationZ = 1.6f * jolt * (if ((g * 4f).toInt() % 2 == 0) 1f else -1f); translationY = 0f }
+        if (look.exit == Exit.SPLIT && g > 0f) { val q = (1f - g / 0.3f).coerceAtLeast(0f); scaleX = 1f; scaleY = 1f; alpha = 1f; translationX = sn(t * 91f) * 7f * density * q; translationY = 0f; rotationZ = 0f }
+        if (look.exit == Exit.DASH && g > 0f) { val rev = (g / 0.42f).coerceAtMost(1f); val run = ((g - 0.42f) / 0.58f).coerceAtLeast(0f); scaleX = 1f - 0.04f * rev * (1f - run) + 0.22f * run; scaleY = 1f - 0.08f * run; alpha = 1f; translationX = size.width * (-0.05f * rev * (1f - run) + 1.8f * run * run) + (1f - run) * rev * sn(t * 88f) * 3f * density; translationY = -size.width * 0.16f * run * run; rotationZ = -4f * rev } }) {
         // la matière, et le reflet qui ne touche qu'elle
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-            whole(art); val u = ((clock() - 0.9f) % 5.2f) / 0.95f
+        if (look.exit == Exit.SPLIT && go.value > 0f) Canvas(Modifier.fillMaxSize()) { halves(art, go.value) } else Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+            whole(art); if (look.exit == Exit.CHOMP && go.value > 0f) bites(go.value); val u = ((clock() - 0.9f) % 5.2f) / 0.95f
             if (u in 0f..1f) { val x = size.width * (-0.25f + 1.5f * u); val w = size.width * 0.13f; drawRect(Brush.linearGradient(0f to Color.Transparent, 0.35f to Color.White.copy(alpha = 0.10f), 0.5f to Color.White.copy(alpha = 0.55f), 0.65f to Color.White.copy(alpha = 0.10f), 1f to Color.Transparent, start = Offset(x - w, size.height * 0.35f), end = Offset(x + w, size.height * 0.65f)), blendMode = BlendMode.SrcAtop) }
         }
-        Canvas(Modifier.fillMaxSize()) { whole(glow, (look.beat(clock()) + 0.9f * hit.value + 1.2f * go.value).coerceIn(0f, 1f), BlendMode.Plus) }
+        Canvas(Modifier.fillMaxSize()) { whole(glow, (if ((look.exit == Exit.CHOMP || look.exit == Exit.SPLIT) && go.value > 0f) 0f else look.beat(clock()) + 0.9f * hit.value + 1.2f * go.value).coerceIn(0f, 1f), BlendMode.Plus) }
     }
 }
+/** Fendu par le milieu : une moitié part en haut, l'autre en bas. */
+private fun DrawScope.halves(i: ImageBitmap, g: Float) {
+    val k = ((g - 0.18f) / 0.82f).coerceAtLeast(0f); val off = (size.width * (0.03f * (g / 0.18f).coerceAtMost(1f) + 1.5f * k * k)).toInt(); val w = size.width.toInt(); val h = size.height.toInt(); val cut = i.height / 2
+    drawImage(i, IntOffset.Zero, IntSize(i.width, cut), IntOffset(0, -off), IntSize(w, h / 2)); drawImage(i, IntOffset(0, cut), IntSize(i.width, i.height - cut), IntOffset(0, h / 2 + off), IntSize(w, h - h / 2))
+}
+/** Quatre bouchées, de droite à gauche : chacune enlève un morceau au bord dentelé. */
+private fun DrawScope.bites(g: Float) {
+    val r = maxOf(size.width * 0.15f, size.height * 0.56f)
+    for (i in 0..3) { if (g < i * 0.25f) break
+        val c = Offset(size.width * (0.89f - 0.26f * i), size.height * (if (i % 2 == 0) 0.44f else 0.58f)); drawCircle(Color.Black, r, c, blendMode = BlendMode.Clear)
+        for (k in 0..13) { val a = k * 0.4488f; drawCircle(Color.Black, r * 0.27f, Offset(c.x + r * kotlin.math.cos(a), c.y + r * sn(a)), blendMode = BlendMode.Clear) } }
+}
+/** Où se trouve le trou dans le logo du trou gourmand, selon la langue : tout s'y engouffre au départ. */
+private val HOLE_AT = mapOf("fr" to (0.694f to 0.271f), "en" to (0.430f to 0.563f), "it" to (0.834f to 0.256f), "es" to (0.868f to 0.219f), "ru" to (0.146f to 0.658f))
 private fun DrawScope.whole(i: ImageBitmap, alpha: Float = 1f, blend: BlendMode = BlendMode.SrcOver) = drawImage(i, IntOffset.Zero, IntSize(i.width, i.height), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), alpha = alpha, blendMode = blend)
 
 /** Un texte aux couleurs du jeu : dégradé, lettres espacées, ombre franche. */
@@ -140,7 +176,9 @@ internal fun TouchCall(look: TitleLook, label: String, unit: Float, leaving: Boo
         for (k in 0..1) { val v = (u - 0.30f - 0.13f * k) / 0.58f; if (v in 0f..1f) drawCircle(look.hot.copy(alpha = (1f - v) * 0.95f), w * (0.08f + 0.30f * v), tip, style = Stroke(w * 0.045f * (1f - 0.6f * v))) }
         finger(look, tip + Offset(w * 0.08f, w * 0.12f) * (1f - down), w * 0.66f)
     } }
-    val text: @Composable () -> Unit = { Text(label, Modifier.graphicsLayer { alpha = 0.84f + 0.16f * sn(clock() * 2.6f) }, maxLines = 1, softWrap = false, style = TextStyle(color = look.hot, fontFamily = look.font, fontSize = sp.sp, letterSpacing = 0.05f.em, shadow = Shadow(look.ink, Offset(0f, sp * 0.14f), sp * 0.75f))) }
+    val style = TextStyle(color = look.hot, fontFamily = look.font, fontSize = sp.sp, letterSpacing = 0.05f.em, shadow = Shadow(look.ink, Offset(0f, sp * 0.14f), sp * 0.75f))
+    // un liseré sombre sous les lettres épaisses : elles se lisent même devant un nuage blanc
+    val text: @Composable () -> Unit = { Box(Modifier.graphicsLayer { alpha = 0.90f + 0.10f * sn(clock() * 2.6f) }.padding(horizontal = (if (look.heavy) 5.dp else 0.dp) * unit, vertical = 3.dp * unit)) { if (look.heavy) Text(label, maxLines = 1, softWrap = false, style = style.copy(color = look.ink, shadow = null, drawStyle = Stroke(with(androidx.compose.ui.platform.LocalDensity.current) { (sp * 0.26f).sp.toPx() }, join = androidx.compose.ui.graphics.StrokeJoin.Round))); Text(label, maxLines = 1, softWrap = false, style = if (look.heavy) style.copy(shadow = null) else style) } }
     val shown = modifier.clearAndSetSemantics { }.graphicsLayer { alpha = out * ((clock() - 0.7f) * 2f).coerceIn(0f, 1f) }
     if (flat) Row(shown, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp * unit)) { finger(); text() }
     else Column(shown, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp * unit)) { finger(); text() }
@@ -193,4 +231,36 @@ internal fun FitText(look: TitleLook, text: String, sp: Float, modifier: Modifie
 internal fun Modifier.forgedPanel(look: TitleLook) = drawBehind {
     val r = androidx.compose.ui.geometry.CornerRadius(12.dp.toPx()); val e = 1.5.dp.toPx(); drawRoundRect(look.ink.copy(alpha = 0.72f), cornerRadius = r)
     drawRoundRect(Brush.verticalGradient(listOf(look.cool.copy(alpha = 0.75f), look.cool.copy(alpha = 0.18f))), Offset(e / 2f, e / 2f), Size(size.width - e, size.height - e), r, style = Stroke(e))
+}
+
+/**
+ * L'écran de départ des jeux qui n'ont rien à choisir : le logo, le record, et tout l'écran pour commencer. [after] : le
+ * temps, en secondes, que le logo met à s'en aller avant que la partie commence. [logo] : sa place quand l'écran est couché.
+ */
+@Composable
+internal fun TouchStart(look: TitleLook, name: String, unit: Float, best: String?, after: Float, icon: DrawScope.() -> Unit, logo: Alignment = Alignment.CenterStart, extra: (@Composable () -> Unit)? = null, onPlay: () -> Unit) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val land = maxWidth > maxHeight; val low = land && maxHeight < 480.dp; val wide = maxWidth; val call = stringResource(R.string.title_touch); var out by remember { mutableStateOf(false) }; val start by rememberUpdatedState(onPlay)
+    LaunchedEffect(out) { if (out) { hold(after); start() } }
+    TouchAnywhere(call, !out) { out = true }
+    TitleShade(look, land, out)
+    val record: @Composable () -> Unit = { if (best != null) TitleRecord(look, best, unit, icon = icon) }
+    if (land) {
+        val side = minOf(wide * 0.36f, 470.dp)
+        val span = if (logo == Alignment.CenterStart) minOf(wide * 0.42f, 580.dp) else minOf(wide * 0.36f, 520.dp)
+        GameLogo(look, name, out, Modifier.align(logo).padding(start = if (logo == Alignment.CenterStart) (if (low) 40.dp else 30.dp) else 0.dp, top = if (low) 34.dp else 10.dp).width(span))
+        Column(Modifier.align(Alignment.BottomEnd).padding(end = if (low) 30.dp else 36.dp, bottom = 16.dp).width(side), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp * unit)) { record(); extra?.invoke(); TouchCall(look, call, unit, out, side, flat = true) }
+    } else {
+        GameLogo(look, name, out, Modifier.align(Alignment.TopCenter).padding(top = 70.dp).width(minOf(wide - 20.dp, 600.dp, maxHeight * 0.52f)))
+        Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp * unit)) { record(); extra?.invoke(); TouchCall(look, call, unit, out, wide - 36.dp, flat = true) }
+    }
+}
+
+/** Le départ d'un face-à-face : le titre au milieu, un adversaire de chaque côté, et tout l'écran lance. */
+@Composable
+internal fun TouchVersus(look: TitleLook, name: String, unit: Float, after: Float, onPlay: () -> Unit) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val land = maxWidth > maxHeight; val art = ImageBitmap.imageResource(look.art); val ratio = art.width / art.height.toFloat(); val call = stringResource(R.string.title_touch); var out by remember { mutableStateOf(false) }; val start by rememberUpdatedState(onPlay); val room = maxWidth - 36.dp
+    LaunchedEffect(out) { if (out) { hold(after); start() } }
+    TouchAnywhere(call, !out) { out = true }
+    GameLogo(look, name, out, Modifier.align(Alignment.Center).width(if (land) minOf(maxWidth * 0.40f, maxHeight * 0.66f * ratio, 620.dp) else minOf(maxWidth - 20.dp, maxHeight * 0.30f * ratio, 640.dp)))
+    TouchCall(look, call, unit, out, if (land) room * 0.5f else room, flat = true, Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp))
 }

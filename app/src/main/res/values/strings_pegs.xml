@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_pegs">A Thousand Bounces</string>
+    <string name="pegs_lanterns">Night of Lanterns</string>
+    <string name="pegs_dome">Observatory</string>
+    <string name="pegs_reef">Glowing Reef</string>
+    <string name="pegs_status">%1$d to light, %2$d balls left, %3$d points</string>
+    <string name="pegs_next">Next world</string>
+    <string name="pegs_previous">Previous world</string>
+</resources>

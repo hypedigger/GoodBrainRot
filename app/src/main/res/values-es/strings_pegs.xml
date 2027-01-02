@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_pegs">Mil rebotes</string>
+    <string name="pegs_lanterns">Noche de farolillos</string>
+    <string name="pegs_dome">Observatorio</string>
+    <string name="pegs_reef">Arrecife luminoso</string>
+    <string name="pegs_status">Faltan %1$d por encender, %2$d canicas, %3$d puntos</string>
+    <string name="pegs_next">Mundo siguiente</string>
+    <string name="pegs_previous">Mundo anterior</string>
+</resources>

@@ -120,6 +120,7 @@ object Routes {
     const val BROOM = "broom"
     const val RUN = "run"
     const val BOA = "boa"
+    const val PEGS = "pegs"
     const val VILLAGE = "village"
     const val SLING = "sling"
     const val BALL = "ball"
@@ -388,6 +389,7 @@ fun AppNavHost() {
         composable(Routes.RUN) { com.goodbrainrot.app.ui.run.RunScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BROOM) { com.goodbrainrot.app.ui.broom.BroomScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BOA) { com.goodbrainrot.app.ui.boa.BoaScreen(onBack = back, onOpenReward = openReward) }
+        composable(Routes.PEGS) { com.goodbrainrot.app.ui.pegs.PegsScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.VILLAGE) { com.goodbrainrot.app.ui.village.VillageScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.BALL) { com.goodbrainrot.app.ui.ball.BallScreen(onBack = back, onOpenReward = openReward) }
         composable(Routes.HOLE) { com.goodbrainrot.app.ui.hole.HoleScreen(onBack = back, onOpenReward = openReward) }

@@ -650,6 +650,7 @@ description (Qwen3-TTS VoiceDesign), then used as the reference of the spoken cl
 | `hunt_play.webp`, `hunt_kitchen.webp`, `ic_*.webp`, `quiz_*.webp`, `let_*.webp`, `num_*.webp`, `menu_*.webp`, `games_island.webp`, `stars_bg_*.webp`, `gz_*.webp`, `vr_*.webp`, `vf_*.webp`, `vv_*.webp`, `cs_*.webp`, `ship_*.webp`, `boss_s*.webp`, `miniboss_s.webp` (icons, letters, menus, scenery, vehicles, ships and bosses of the games; `ic_jelly.webp` and `ic_house.webp` are not among them: they are pictures of the game itself, drawn by our own 3D code) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `vl_*.webp` (Cerberus Village: grounds, buildings, plants, the three-headed dog and what it becomes; cut out and retouched by scripts) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `school_*.webp` (menu icons of the letters and numbers activities, assembled by a script of this repository from the stickers above and shapes drawn by the script) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
+| `pg_*.webp` (ball game: the three places, standing and lying, and the lanterns, gems and pearls; the launchers and the baskets are drawn by a script of this repository) | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Tongyi-MAI | Model: Apache 2.0 |
 | `drawn_*.webp` (animals of the letters that come alive, drawn entirely by a script of this repository) | — | — | repository licence |
 
 ## Pictures computed for the app
@@ -673,12 +674,13 @@ the Latin and Cyrillic alphabets, as static instances.
 
 | Local file | Source | Author | License |
 |---|---|---|---|
-| `title_metal.ttf` | [Russo One](https://fonts.google.com/specimen/Russo+One), reduced to the characters used | Copyright (c) 2011-2012, Jovanny Lemonad, with Reserved Font Name "Russo" | [OFL 1.1](https://scripts.sil.org/OFL) |
-| `title_gold.ttf` | [Cinzel](https://fonts.google.com/specimen/Cinzel), and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) in Russian (`font-ru`), one weight each, reduced to the characters used | Copyright 2020 The Cinzel Project Authors; Copyright 2015 The Cormorant Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
-| `title_ice.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: every curve hewn into flat cuts (`scripts/make_ice_font.py`); also the shape of the ice numbers of the yeti game | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `rubik_black.ttf`, `rubik_black_italic.ttf`, `rubik_bold.ttf`, `rubik_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `ecole_medium.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: school letter shapes for *a* and *l* (`scripts/make_school_font.py`) | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 | `creepster.ttf` | [Creepster](https://fonts.google.com/specimen/Creepster) | Copyright (c) 2011, Font Diner, Inc, with Reserved Font Names "Creepster" | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `title_stone.ttf` | [Seymour One](https://fonts.google.com/specimen/Seymour+One), reduced to the characters used | Copyright 2011 The Seymour One Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `title_metal.ttf` | [Russo One](https://fonts.google.com/specimen/Russo+One), reduced to the characters used | Copyright (c) 2011-2012, Jovanny Lemonad, with Reserved Font Name "Russo" | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `title_ice.ttf` | [Rubik](https://github.com/googlefonts/rubik), modified: every curve hewn into flat cuts (`scripts/make_ice_font.py`); also the shape of the ice numbers of the yeti game | Copyright 2015 The Rubik Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
+| `title_gold.ttf` | [Cinzel](https://fonts.google.com/specimen/Cinzel), and [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) in Russian (`font-ru`), one weight each, reduced to the characters used | Copyright 2020 The Cinzel Project Authors; Copyright 2015 The Cormorant Project Authors | [OFL 1.1](https://scripts.sil.org/OFL) |
 
 ## Instrument samples ("realistic sound" option)
 
@@ -767,6 +769,13 @@ The Kenney and rubberduck files are byte-identical to the ones of the packs name
 | `sfx_end_run.ogg` (vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
 | `sfx_end_run.ogg` (drum) | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
 | `sfx_end_run.ogg` (claves) | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
+| `sfx_pg_*.ogg` (ball game: vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
+| `sfx_pg_lanterns_*.ogg` (ukulele) | [Ukulele](https://github.com/freepats/ukulele1) | Mateusz Dąbrowski, FreePats project | CC0 1.0 |
+| `sfx_pg_reef_*.ogg` (archtop guitar) | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer | CC0 1.0 |
+| `sfx_pg_*_end.ogg` (guitar) | [Spanish Classical Guitar](https://github.com/freepats/spanish-classical-guitar) | FreePats project | CC0 1.0 |
+| `sfx_pg_*_end.ogg` (double bass) | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) | D. Smolken | CC0 1.0 |
+| `sfx_pg_*_shot.ogg`, `sfx_pg_*_end.ogg` (drum) | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) (drums played with brushes) | Karoryfer | CC0 1.0 |
+| `sfx_pg_*_shot.ogg` (claves) | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (small percussion) | Versilian Studios, Karoryfer | CC0 1.0 |
 | `sfx_sig_ok.ogg`, `sfx_sig_magic.ogg` (success and magic: xylophone, vibraphone, glockenspiel) | [VCSL](https://github.com/sgossner/VCSL) | Versilian Studios | CC0 1.0 |
 | `sfx_sig_ok.ogg` (finger snap) | [Body Percussion](https://github.com/sfzinstruments/body_percussion) | sfzinstruments | CC0 1.0 |
 | `sfx_sig_ok.ogg` (double bass) | [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) | D. Smolken | CC0 1.0 |

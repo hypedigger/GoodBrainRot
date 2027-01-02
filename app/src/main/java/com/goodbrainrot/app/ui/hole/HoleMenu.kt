@@ -1,5 +1,12 @@
 package com.goodbrainrot.app.ui.hole
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import com.goodbrainrot.app.ui.title.GameLogo
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.hold
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -95,11 +102,16 @@ internal fun HoleMenu(places: List<TownChoice>, solo: Boolean, onSolo: (Boolean)
     val slide = remember { Animatable(0f) }; LaunchedEffect(Unit) { slide.animateTo(1f, tween(420)) }
     val sheet = if (land) RoundedCornerShape(topStart = 30.dp * u, bottomStart = 30.dp * u) else RoundedCornerShape(topStart = 30.dp * u, topEnd = 30.dp * u)
     val body = Modifier.graphicsLayer { val k = 1f - slide.value; if (land) translationX = k * size.width * 0.25f else translationY = k * size.height * 0.25f; alpha = slide.value }.shadow(18.dp, sheet, clip = false, ambientColor = Color(0x66302010), spotColor = Color(0x66302010)).background(Brush.verticalGradient(listOf(PAPER, Color(0xFFF7ECD2))), sheet)
+    var out by remember { mutableIntStateOf(-1) }; val start by rememberUpdatedState(onPlay); LaunchedEffect(out) { if (out >= 0) { hold(0.66f); start(out) } }
+    val tall = 428.dp * u + under
+    Box(if (land) Modifier.align(Alignment.TopStart).fillMaxHeight().width((maxWidth - right) * 0.40f).padding(start = 102.dp, end = 10.dp, top = above + 16.dp) else Modifier.align(Alignment.TopCenter).fillMaxWidth().height(maxHeight - tall).padding(top = above + 54.dp, start = 16.dp, end = 16.dp, bottom = 10.dp), contentAlignment = Alignment.TopCenter) {
+        BoxWithConstraints { GameLogo(Titles.HOLE, stringResource(R.string.activity_hole), out >= 0, Modifier.width(minOf(maxWidth, maxHeight * 1.9f, 620.dp))) }
+    }
     val gap = 12.dp * u; val edge = (if (land) 18.dp else 16.dp) * u
     val label = minOf(18f * u, ((if (land) (maxWidth - right) * 0.60f else maxWidth) - edge * 2 - gap).value / 2f / 9.4f)      // (les deux noms à la même taille)
     Column((if (land) Modifier.align(Alignment.CenterEnd).fillMaxHeight().width((maxWidth - right) * 0.60f + right) else Modifier.align(Alignment.BottomCenter).fillMaxWidth()).then(body).padding(start = edge, end = edge + (if (land) right else 0.dp), top = if (land) maxOf(above, 12.dp * u) else 14.dp * u, bottom = maxOf(under, 6.dp * u) + 10.dp * u), verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(Modifier.fillMaxWidth().height(40.dp * u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuizText(stringResource(R.string.activity_hole), modifier = Modifier.weight(1f).semantics { heading() }, maxSp = 27f * u, minSp = 13f, maxLines = 1, align = androidx.compose.ui.text.style.TextAlign.Start)
+            Spacer(Modifier.weight(1f))
             ClockSwitch(timed, u, onTimed)
         }
         Row(if (land) Modifier.fillMaxWidth().weight(1f) else Modifier.fillMaxWidth().height(158.dp * u), horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -107,7 +119,7 @@ internal fun HoleMenu(places: List<TownChoice>, solo: Boolean, onSolo: (Boolean)
             Version(R.drawable.hole_duel, stringResource(R.string.hole_duel), !solo, u, label, Modifier.weight(1f).fillMaxHeight()) { onSolo(false) }
         }
         Row(if (land) Modifier.fillMaxWidth().weight(1.25f) else Modifier.fillMaxWidth().height(176.dp * u), horizontalArrangement = Arrangement.spacedBy(gap * 0.8f)) {
-            for (i in places.indices) Place(i, places[i], solo, timed, u, icons, want, Modifier.weight(1f).fillMaxHeight()) { onPlay(i) }
+            for (i in places.indices) Place(i, places[i], solo, timed, u, icons, want, Modifier.weight(1f).fillMaxHeight()) { if (out < 0) out = i }
         }
     }
 }
