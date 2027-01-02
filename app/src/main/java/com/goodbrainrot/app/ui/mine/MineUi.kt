@@ -1,5 +1,8 @@
 package com.goodbrainrot.app.ui.mine
 
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.PosterCall
+import com.goodbrainrot.app.ui.title.PosterState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -116,19 +119,13 @@ internal fun DrawScope.crystal(c: Color, at: Offset, r: Float) {
 
 // ------------------------------------------------------------------ le départ
 @Composable
-internal fun MineMenu(deepest: Int, picked: Int, onPick: (Int) -> Unit, onPlay: () -> Unit) {
+internal fun MineMenu(deepest: Int, picked: Int, poster: PosterState, ready: Boolean, onPick: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val land = maxWidth > maxHeight; val big = minOf(maxWidth, maxHeight) >= 560.dp; val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.6f)
-        val title = stringResource(R.string.activity_mine)
-        if (land) PaperTitle(title, Modifier.align(Alignment.TopEnd).padding(end = 18.dp, top = 6.dp).width(minOf(maxWidth * 0.42f, 440.dp * u)).height(if (big) 112.dp else 72.dp))
-        else PaperTitle(title, Modifier.align(Alignment.TopCenter).padding(horizontal = 62.dp).padding(top = 6.dp).fillMaxWidth().height(if (big) 116.dp else 76.dp))
+        val u = (minOf(maxWidth, maxHeight) / 384.dp).coerceIn(0.84f, 1.6f); val best = remember(HighScores.version.value) { HighScores.best(HighScores.Games.MINE) }
         val stops = remember(deepest) { val n = MineLook.ALL.size; if (deepest < n) (0..deepest).toList() else (0 until n - 1).toList() + deepest }
-        Column((if (land) Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp).width(minOf(maxWidth * 0.42f, 440.dp * u)) else Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 18.dp).widthIn(max = 560.dp).fillMaxWidth()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(11.dp * u)) {
-            val best = remember(HighScores.version.value) { HighScores.best(HighScores.Games.MINE) }
-            if (best > 0) Row(Modifier.menuGlass(18.dp).padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Canvas(Modifier.size(19.dp * u)) { quizStar(center, size.minDimension * 0.44f, true) }; QuizText(stringResource(R.string.ball_best, best), maxSp = 18f * u, weight = FontWeight.Bold) }
-            if (stops.size > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp * u, Alignment.CenterHorizontally)) { for (d in stops) Stop(d, d == picked, Modifier.weight(1f, fill = false).widthIn(max = 66.dp * u).fillMaxWidth().height(70.dp * u)) { onPick(d) } }
-            EndButton(stringResource(R.string.island_play), primary = true, appearAt = 250L, modifier = Modifier.fillMaxWidth(if (land) 1f else 0.86f).height(74.dp * u), sign = EndIcon.NEXT, onClick = onPlay)
-        }
+        PosterCall(poster, Titles.MINE, stringResource(R.string.activity_mine), u, ready, if (best > 0) stringResource(R.string.ball_best, best) else null, { quizStar(center, size.minDimension * 0.46f, true) }, side = Alignment.BottomCenter, cues = MineSounds.DOWN, extra = if (stops.size < 2) null else {
+            { Row(Modifier.padding(horizontal = 18.dp).widthIn(max = 560.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp * u, Alignment.CenterHorizontally)) { for (d in stops) Stop(d, d == picked, Modifier.weight(1f, fill = false).widthIn(max = 66.dp * u).fillMaxWidth().height(70.dp * u)) { onPick(d) } } }
+        })
     }
 }
 /** Une galerie déjà ouverte : son cristal et son numéro. */

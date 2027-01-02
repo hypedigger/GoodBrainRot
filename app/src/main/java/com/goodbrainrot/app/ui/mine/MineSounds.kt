@@ -41,7 +41,10 @@ internal object MineSounds {
     /** La porte s'ouvre : la dalle de pierre glisse, se cale, et la guitare s'ouvre vers le haut (scripts/make_mine_door_sounds.py, choisi à l'oreille par le propriétaire). */
     private const val OPEN = "way"
 
-    fun load() { Sfx.prefer(PREFIX, "rl_wood", "rl_glass", "rl_metal", "rl_pearl", "vv_yahoo"); Sfx.ready("cu_stone_1", "cu_stone_2", "cu_stone_3", "cu_stone_4") }
+    /** L'affiche du départ : la pioche fend l'air, frappe, la paroi se fend puis s'écroule. */
+    val DOWN: List<Pair<Float, () -> Unit>> = listOf(0.20f to { swish() }, MinePoster.HIT to { Sfx.play("mi_hard_1", 1f, 0.78f); Sfx.play("cu_stone_2", 0.9f, 0.72f) }, 0.56f to { Sfx.play("cu_stone_1", 0.8f, 0.66f) }, 0.70f to { Sfx.play("debris", 0.9f, 0.82f); Sfx.play("cu_stone_3", 0.8f, 0.6f) }, 0.98f to { Sfx.play("cu_stone_4", 0.6f, 0.56f) })
+    private fun swish() { Sfx.play("sl_swoosh_2", 0.6f, 0.8f) }
+    fun load() { Sfx.ready("sl_swoosh_2", "debris"); Sfx.prefer(PREFIX, "rl_wood", "rl_glass", "rl_metal", "rl_pearl", "vv_yahoo"); Sfx.ready("cu_stone_1", "cu_stone_2", "cu_stone_3", "cu_stone_4") }
     private fun rate(half: Int) = 2f.pow(half / 12f)
     private fun near() = 0.96f + 0.08f * Random.nextFloat()
     private fun play(key: String, volume: Float, rate: Float = 1f, priority: Int = 1) = Sfx.playEx(PREFIX + key, volume, rate, priority)

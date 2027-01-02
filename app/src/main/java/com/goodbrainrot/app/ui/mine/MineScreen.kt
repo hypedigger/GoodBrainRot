@@ -44,6 +44,8 @@ import com.goodbrainrot.app.ui.QuizText
 import com.goodbrainrot.app.ui.ball.BallGlView
 import com.goodbrainrot.app.ui.bleed
 import com.goodbrainrot.app.ui.menuGlass
+import com.goodbrainrot.app.ui.title.PosterLayer
+import com.goodbrainrot.app.ui.title.PosterState
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.unbleed
 import kotlinx.coroutines.delay
@@ -93,14 +95,14 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     var run by remember { mutableStateOf(MineRun(deepest, book)) }
     var result by remember { mutableStateOf<MineResult?>(null) }
     var failed by remember { mutableStateOf(false) }
-    var seen by remember { mutableStateOf(false) }
+    var seen by remember { mutableStateOf(false) }; val poster = remember { PosterState() }
 
     /** La salle, telle que l'enfant l'a remplie ; [bones] et [fossils] viennent s'y poser. */
     fun showBook(bones: List<Int>, fossils: List<Int>) { stage.dino = if (bones.isEmpty()) book.shown else bones[0] / MineBones.PARTS; stage.bones = book.bones.copyOf(); stage.fossils = book.fossils; stage.arriving = bones.map { it % MineBones.PARTS }.toIntArray(); stage.arrivingFossils = fossils.toIntArray() }
     /** Fin de partie : score daté, pièces ; rien si on n'a encore rien cassé. */
     fun close(): MineResult? { val r = run; val score = r.score(stage.scene?.sim); if (score <= 0) return null; val had = HighScores.best(HighScores.Games.MINE); val record = HighScores.record(HighScores.Games.MINE, score) && had > 0; val earned = Rewards.mine(score, r.done); Settings.addCoins(earned); return MineResult(r.from, score, earned, record, maxOf(had, score)) }
     fun hall() { stage.release(); stage.menu = true; showBook(emptyList(), emptyList()); stage.open(::hallScene) }
-    fun menu() { GameMusic.stop(); result = null; phase = MinePhase.MENU; deepest = ChildData.int("mine_depth", 0); hall(); run = MineRun(deepest, book) }
+    fun menu() { poster.reset(); GameMusic.stop(); result = null; phase = MinePhase.MENU; deepest = ChildData.int("mine_depth", 0); hall(); run = MineRun(deepest, book) }
     fun play(from: Int) { val r = if (run.from == from && run.done == 0 && run.score(null) == 0 && phase == MinePhase.MENU) run else MineRun(from, book); run = r; hud.reset(); result = null; r.enter(stage); phase = MinePhase.PLAY; GameMusic.playRes(context, R.raw.vv_m_works) }
     fun quit() { val r = close(); if (r == null) { menu(); return }; GameMusic.stop(); result = r; phase = MinePhase.END; hall(); SoundEngine.playVictory(); if (r.record) SoundEngine.playFanfare() }
 
@@ -124,7 +126,8 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     Box(Modifier.bleed().fillMaxSize().background(Color(0xFF0B0806))) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
         // tant que rien n'est dessiné, la salle, floue et chaude, qui devient nette
-        val veil by animateFloatAsState(if (seen) 0f else 1f, tween(450), label = "mine"); if (veil > 0.004f) MineOpening(veil)
+        val veil by animateFloatAsState(if (seen) 0f else 1f, tween(450), label = "mine"); if (veil > 0.004f && poster.gone) MineOpening(veil)
+        if (!poster.gone && !failed) PosterLayer({ MinePoster() }, stringResource(R.string.activity_mine), poster, Color(0xFF0B0806), { play(run.from) })
         if (phase == MinePhase.PLAY) Box(Modifier.fillMaxSize().pointerInput(run) {
             awaitPointerEventScope {
                 while (true) {
@@ -137,7 +140,7 @@ fun MineScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
         Box(Modifier.fillMaxSize().unbleed()) {
             when {
                 failed -> Box(Modifier.align(Alignment.Center).padding(24.dp).menuGlass(20.dp).padding(18.dp)) { QuizText(stringResource(R.string.ball_unsupported), maxSp = 20f, maxLines = 4) }
-                phase == MinePhase.MENU -> MineMenu(deepest, run.from, onPick = { if (it != run.from) run = MineRun(it, book) }) { play(run.from) }
+                phase == MinePhase.MENU -> MineMenu(deepest, run.from, poster, seen) { if (it != run.from) run = MineRun(it, book) }
                 phase == MinePhase.PLAY -> MineHudLayer(hud)
                 else -> result?.let { r -> MineEnd(r, onReplay = { play(r.from) }, onMenu = { menu() }, onOpenReward = onOpenReward) }
             }

@@ -82,9 +82,11 @@ import com.goodbrainrot.app.ui.jump.hand
 import com.goodbrainrot.app.ui.quizPaper
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.toybox.GlassChip
-import com.goodbrainrot.app.ui.toybox.PlayButton
 import com.goodbrainrot.app.ui.toybox.ToyEnd
-import com.goodbrainrot.app.ui.toybox.ToyTitle
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.PosterCall
+import com.goodbrainrot.app.ui.title.PosterLayer
+import com.goodbrainrot.app.ui.title.PosterState
 import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -97,7 +99,7 @@ private class BoaResult(val score: Int, val record: Boolean, val best: Int, val 
 fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val context = LocalContext.current; val level = remember { AgeRules.of(Profiles.current().age).broom }; val board = HighScores.Games.BOA + level
     val renderer = remember { BoaRenderer.prewarm(); BoaRenderer(context, BoaMode.ALL[level]) }; val view = remember { BoaGlView(context, renderer) }
-    var playing by remember { mutableStateOf(false) }; var result by remember { mutableStateOf<BoaResult?>(null) }; var ready by remember { mutableStateOf(false) }; var ending by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }; var result by remember { mutableStateOf<BoaResult?>(null) }; var ready by remember { mutableStateOf(false) }; var ending by remember { mutableStateOf(false) }; val poster = remember { PosterState() }
     var score by remember { mutableIntStateOf(0) }; var mult by remember { mutableIntStateOf(1) }; var chain by remember { mutableIntStateOf(0) }; var best by remember { mutableIntStateOf(0) }; var learned by remember { mutableStateOf(ChildData.int("boa_learned", 0) > 0) }; val pop = remember { Animatable(1f) }; var bites by remember { mutableIntStateOf(0) }
 
     val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -111,8 +113,8 @@ fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     /** La partie est finie, ou l'enfant s'en va : ce qu'il a gagné est gagné. */
     fun finish(show: Boolean) { val old = HighScores.best(board); val record = score >= 30 && HighScores.record(board, score); val coins = Rewards.boa(score); Settings.addCoins(coins); if (show) result = BoaResult(score, record && old > 0, maxOf(old, score), coins) }
     fun bank() { if (playing && !ending && score >= 30) finish(false) }
-    fun begin() { bank(); result = null; ending = false; score = 0; mult = 1; chain = 0; best = HighScores.best(board); renderer.start(demo = false); playing = true; SoundEngine.playChime() }
-    fun menu() { bank(); playing = false; result = null; ending = false; renderer.start(demo = true) }
+    fun begin() { bank(); result = null; ending = false; score = 0; mult = 1; chain = 0; best = HighScores.best(board); renderer.start(demo = false); playing = true; if (poster.gone) SoundEngine.playChime() }
+    fun menu() { bank(); poster.reset(); playing = false; result = null; ending = false; renderer.start(demo = true) }
     BackHandler(enabled = !playing && result != null) { menu() }
     val pause = rememberGamePause(playing && !ending); LaunchedEffect(pause.open) { renderer.led = false }; KeepFullFrameRate(playing)
     LaunchedEffect(bites) { if (bites > 0) { pop.snapTo(1.22f); pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 420f)) } }
@@ -131,7 +133,8 @@ fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     val veil by animateFloatAsState(if (ready) 0f else 1f, tween(450), label = "veil"); DarkEdges(true)
     Box(Modifier.bleed().fillMaxSize().background(Dusk)) {
         AndroidView(factory = { view.also { it.onResume() } }, modifier = Modifier.fillMaxSize())
-        if (veil > 0f) Box(Modifier.fillMaxSize().alpha(veil).background(Dusk), contentAlignment = Alignment.Center) { Waiting() }
+        if (veil > 0f && poster.gone) Box(Modifier.fillMaxSize().alpha(veil).background(Dusk), contentAlignment = Alignment.Center) { Waiting() }
+        if (!poster.gone) PosterLayer({ BoaPoster() }, stringResource(R.string.activity_boa), poster, Color(0xFFE8DCCB), { begin() })
         // un doigt, n'importe où : la tête va vers où il glisse ; l'ancre le suit, on ne soulève jamais le doigt
         if (playing) Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitEachGesture {
             val d = awaitFirstDown(requireUnconsumed = false); var ax = d.position.x; var ay = d.position.y; val far = 54.dp.toPx(); val dead = 9.dp.toPx()
@@ -141,15 +144,15 @@ fun BoaScreen(onBack: () -> Unit, onOpenReward: (String) -> Unit) {
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val land = maxWidth > maxHeight; val unit = (minOf(maxWidth, maxHeight) / 400.dp).coerceIn(0.8f, 1.7f)
-        if (!playing && result == null) { AnimatedVisibility(ready, enter = fadeIn(), exit = fadeOut()) { Menu(land, unit, HighScores.best(board)) { begin() } }; BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
+        if (!playing && result == null) { Menu(poster, unit, ready, HighScores.best(board)); BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)) }
         else if (playing) {
             if (!ending) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp)); val said = stringResource(R.string.boa_status, score); val top = maxOf(best, score)
-            Column(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.align(Alignment.TopCenter).padding(top = 4.dp).alpha(if (poster.gone) 1f else 0f).clearAndSetSemantics { contentDescription = said }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp * unit)) { Canvas(Modifier.size(34.dp * unit)) { kaki() }; Big("$score", 42f * unit, Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value }); if (mult > 1) Times(mult, chain / 40f, 32.dp * unit) }
                 if (!land && best > 0) Best(top, unit)
             }
             if (land && best > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 14.dp, end = 16.dp)) { Best(top, unit) }
-            if (!learned) SlideHint(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), 150.dp * unit)
+            if (!learned && poster.gone) SlideHint(Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp), 150.dp * unit)
         }
     }
     result?.let { r -> ToyEnd(stringResource(if (r.record) R.string.champion else R.string.end_well_done), r.earned, r.record, onBack = onBack, onReplay = { begin() }, onOpenReward = onOpenReward) { m, u -> ResultCard(r, m, u) } }
@@ -167,12 +170,9 @@ private fun Times(n: Int, left: Float, h: Dp) = Box(Modifier.size(h * 1.62f, h),
     Text("×$n", fontSize = (h.value * 0.62f).sp, fontFamily = QuizFont, fontWeight = FontWeight.Black, color = QuizInk, maxLines = 1, softWrap = false)
 }
 
+/** L'écran de départ : le boa attend, la gueule ouverte. Toucher n'importe où, et il avale tout. */
 @Composable
-private fun Menu(land: Boolean, unit: Float, best: Int, onPlay: () -> Unit) = Box(Modifier.fillMaxSize()) {
-    val controls: @Composable () -> Unit = { if (best > 0) GlassChip(Modifier, 44.dp * unit) { Canvas(Modifier.size(26.dp * unit, 22.dp * unit)) { crown() }; QuizText("$best", maxSp = 20f * unit) }; PlayButton(96.dp * unit, onClick = onPlay) }
-    if (land) { ToyTitle(stringResource(R.string.activity_boa), Clay, 40f * unit, Modifier.align(Alignment.TopCenter).padding(top = 14.dp).fillMaxWidth(0.6f)); Column(Modifier.align(Alignment.CenterEnd).padding(end = 26.dp).fillMaxWidth(0.30f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() } }
-    else { ToyTitle(stringResource(R.string.activity_boa), Clay, 42f * unit, Modifier.align(Alignment.TopCenter).padding(top = 66.dp, start = 20.dp, end = 20.dp).fillMaxWidth()); Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) { controls() } }
-}
+private fun Menu(poster: PosterState, unit: Float, ready: Boolean, best: Int) = PosterCall(poster, Titles.BOA, stringResource(R.string.activity_boa), unit, ready, if (best > 0) stringResource(R.string.best, best) else null, { crown() }, cues = BoaSounds.SWALLOW)
 
 @Composable
 private fun ResultCard(r: BoaResult, modifier: Modifier, unit: Dp) {

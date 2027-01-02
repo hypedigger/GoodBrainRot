@@ -10,6 +10,8 @@ import com.goodbrainrot.app.ui.ZombieState
 /** Les sons du boa : les siens (sfx_bo_*, scripts/make_boa_sounds.py : le sable, la langue, le fruit avalé), choisis à l'oreille avec le propriétaire, et des sons que l'appli a déjà. */
 internal object BoaSounds {
     fun load() { Sfx.prefer("bo_", "gz_chew", "gz_splat", "br_fart", "rl_wood", "gz_bamboo", "vv_thud", "gt_leaf", "bt_hop", "rl_fruit"); Sfx.ready("sl_swoosh_1"); SoundEngine.warmJingles() }
+    /** L'affiche du départ : la langue lance le kaki, la mâchoire claque, il avale, et il nous gobe. */
+    val SWALLOW: List<Pair<Float, () -> Unit>> = listOf(0f to { Sfx.play("bo_tongue", 0.8f, 1f) }, 0.06f to { Sfx.play("bt_hop", 0.6f, 0.9f) }, 0.50f to { Sfx.play("gz_chew", 1f, 0.9f) }, 1.02f to { Sfx.play("bo_gulp", 1f, 0.95f) }, 1.30f to { Sfx.play("sl_swoosh_1", 0.55f, 0.7f) })
     private var glide = 0; private var level = 0f
     /** Le corps qui glisse sur le sable, tant qu'il avance ; [force] : 0 à l'arrêt, 1 en pleine course. À appeler à chaque image. */
     fun slide(force: Float) {

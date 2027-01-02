@@ -1,5 +1,10 @@
 package com.goodbrainrot.app.ui.boat
 
+import androidx.compose.ui.platform.LocalConfiguration
+import com.goodbrainrot.app.ui.title.Titles
+import com.goodbrainrot.app.ui.title.PosterCall
+import com.goodbrainrot.app.ui.title.PosterLayer
+import com.goodbrainrot.app.ui.title.PosterState
 import com.goodbrainrot.app.ui.GamePauseMenu
 import com.goodbrainrot.app.ui.rememberGamePause
 import com.goodbrainrot.app.ui.bleed
@@ -142,17 +147,26 @@ fun BoatScreen(onBack: () -> Unit) {
     }
     // le podium déjà passé d'une tape ne revient plus de la visite : on va droit à la fiche
     val seen = remember { mutableStateOf(false) }
+    val title = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }        // l'écran-titre, une fois par visite : changer de circuit ne le ramène pas
     val w = world
     if (w == null) {
         Box(Modifier.bleed().fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8ED6F5), Color(0xFF1B8FB0)))))
         Box(Modifier.fillMaxSize()) {
             BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart))
         }
-    } else androidx.compose.runtime.key(w) { BoatGame(w, course, { course = it; com.goodbrainrot.app.data.ChildData.put(COURSE_KEY to it) }, seen, onBack) }
+    } else androidx.compose.runtime.key(w) { BoatGame(w, course, { course = it; com.goodbrainrot.app.data.ChildData.put(COURSE_KEY to it) }, seen, title, onBack) }
+    if (title.value) { val poster = remember { PosterState() }; val name = stringResource(R.string.activity_boat)
+        Box(Modifier.bleed().fillMaxSize()) { PosterLayer({ BoatPoster() }, name, poster, Color(0xFF17688A), {}) { title.value = false } }
+        LaunchedEffect(Unit) { com.goodbrainrot.app.audio.Sfx.ready("bt_turbo", "bt_splash", "bt_bubble") }
+        PosterCall(poster, Titles.BOAT, name, LocalConfiguration.current.let { (minOf(it.screenWidthDp, it.screenHeightDp) / 400f).coerceIn(0.84f, 1.5f) }, w != null, null, {}, side = Alignment.CenterEnd, cues = LEAP)
+        Box(Modifier.fillMaxSize()) { BackButton(onBack = onBack, modifier = Modifier.align(Alignment.TopStart)) } }
 }
 
+/** L'affiche du départ : le moteur monte, le bateau bondit, l'eau recouvre tout. */
+private val LEAP: List<Pair<Float, () -> Unit>> = listOf(0f to { com.goodbrainrot.app.audio.Sfx.play("bt_turbo", 0.9f, 0.9f) }, 0.30f to { com.goodbrainrot.app.audio.Sfx.play("bt_splash", 1f, 0.85f) }, 0.72f to { com.goodbrainrot.app.audio.Sfx.play("bt_splash", 0.8f, 0.62f); com.goodbrainrot.app.audio.Sfx.play("bt_bubble", 0.6f, 0.8f) })
+
 @Composable
-private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, seen: androidx.compose.runtime.MutableState<Boolean>, onBack: () -> Unit) {
+private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, seen: androidx.compose.runtime.MutableState<Boolean>, title: androidx.compose.runtime.MutableState<Boolean>, onBack: () -> Unit) {
     val context = LocalContext.current
     val renderer = remember { BoatRenderer(world) }
     val glView = remember { BoatGlView(context, renderer) }
@@ -412,11 +426,11 @@ private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, see
                 val starDesc = stringResource(R.string.boat_starfish_count, starCount, starTotal)
                 if (racing && !picking) PlaceBadge(place, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = PLACE_TOP / big))
                 if (lampsShown && racing && !picking) StartLamps(lit, gone, Modifier.align(Alignment.TopCenter).padding(top = if (landscape) 66.dp else 92.dp).graphicsLayer { if (!landscape) { scaleX = 0.85f; scaleY = 0.85f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) } })
-                if (racing && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (racing && !picking && landscape) Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.width(8.dp))
                     StarPill(starText, starDesc)
-                } else if (racing) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                } else if (racing && !picking) Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     TimePill(timeText, lapNo, race.laps, Modifier)
                     Spacer(Modifier.height(6.dp))
                     StarPill(starText, starDesc)
@@ -442,10 +456,10 @@ private fun BoatGame(world: BoatWorld, course: Int, onCourse: (Int) -> Unit, see
                     awaitEachGesture { awaitFirstDown().consume(); if (podium && ready != null && world.podium.t > TAP_AFTER) { seen.value = true; veil = false; done = ready; ready = null } }
                 })
             }
-            if (done == null) BackButton(onBack = pause::show, modifier = Modifier.align(Alignment.TopStart))
-            if (picking) BoatPaces(pace, course, onCourse, landscape) { pace = it; again() }
+            if (done == null && !title.value) BackButton(onBack = { pause.show() }, modifier = Modifier.align(Alignment.TopStart))
+            if (picking && !title.value) BoatPaces(pace, course, onCourse, landscape) { pace = it; again() }
             done?.let { d -> BoatFinish(d, landscape, { lapText(it / 100f, true) }, pace, onPace = { pace = it }, onAgain = again, onQuit = onBack) }
-            if (!panel && racing) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
+            if (!panel && racing && !title.value) TuneButton(Modifier.align(Alignment.TopEnd)) { panel = true }
 
             if (panel) {
                 val shape = if (landscape) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp) else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)

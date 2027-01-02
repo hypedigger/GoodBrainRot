@@ -666,6 +666,8 @@ The treasure chest, the coin and the star of the reward celebration: modelled wi
 | `fx_*.webp` | Original rendering (`scripts/make_celebration_art.py`) | — | repository licence |
 | `logo_*.webp`, `title_lantern*.webp` (titles of the games, in each language) | Original rendering (`scripts/make_title_logos.py`) | — | repository licence |
 | `logo_dino.webp` and its glow (five languages) | Original, lettering drawn with Z-Image Turbo, cut out by `scripts/make_steel_title.py` | — | repository licence |
+| `po_mine*.webp`, `po_boat*.webp`, `po_boa*.webp` (launch screens of the mine, the boat and the boa) | Original, drawn with Z-Image Turbo, retouched and cut out for the animation | — | repository licence |
+| `logo_boa.webp` (five languages) | Original, lettering drawn with Z-Image Turbo | — | repository licence |
 
 ## Fonts
 

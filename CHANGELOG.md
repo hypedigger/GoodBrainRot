@@ -1,5 +1,10 @@
 # Nouveautés — GoodBrainRot
 
+## 11.3 — 2027-01-02
+- **Mine de rien, un nouvel écran de départ :** le titre est percé dans la roche et la lumière passe au travers. On touche : la pioche s'abat, le mur se fend et la galerie apparaît.
+- **Turbo Bateau, un nouvel écran de départ :** la caméra flotte au ras de l'eau. On touche : le remorqueur bondit par-dessus nous et l'écume ouvre sur la course.
+- **Boa glouton, un nouvel écran de départ :** il attend, la gueule grande ouverte. On touche : il gobe le kaki, avale le titre, mâche, puis c'est notre tour.
+
 ## 11.2 — 2027-01-02
 - **Dino aux trousses, un nouvel écran de départ :** un titre en acier que le dinosaure a griffé, avec de la braise dans les entailles. BrainRot court déjà derrière ; on touche n'importe où pour partir.
 

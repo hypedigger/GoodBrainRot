@@ -96,6 +96,12 @@ internal object Titles {
     val FROG = TitleLook(R.drawable.logo_frog, R.drawable.logo_frog_glow, FontFamily(Font(R.font.title_metal)), Color(0xFFFFFFFF), Color(0xFFD9CCFF), Color(0xFF150B36), false, Exit.ROCKET) { t -> 0.62f + 0.20f * sn(t * 2.1f) + 0.18f * sn(t * 4.7f + 1f) }
     /** L'acier, l'or et les deux ailes : la braise respire derrière les lettres. Au départ, tout s'embrase. */
     val DRAGON = TitleLook(R.drawable.logo_dragon, R.drawable.logo_dragon_glow, FontFamily(Font(R.font.title_gold)), Color(0xFFFFF6E4), Color(0xFFFFB866), Color(0xFF081420), true) { t -> 0.60f + 0.24f * sn(t * 1.9f) + 0.16f * sn(t * 5.3f + 1f) }
+    /** Le boa a son affiche (BoaPoster) : d'ici ne viennent que ses textes. */
+    val BOA = TitleLook(0, 0, FontFamily(Font(R.font.title_stone)), Color(0xFFFFF3DC), Color(0xFFFFB65A), Color(0xFF2A0F08), true, Exit.SLITHER) { t -> 0.40f + 0.34f * sn(t * 1.5f) + 0.12f * sn(t * 3.7f + 1f) }
+    /** La mine a son affiche (MinePoster) : d'ici ne viennent que ses textes. */
+    val MINE = TitleLook(0, 0, FontFamily(Font(R.font.title_stone)), Color(0xFFFFF3D0), Color(0xFFFFC765), Color(0xFF120B08), true, Exit.FALL) { t -> 0.58f + 0.22f * sn(t * 1.7f) + 0.20f * sn(t * 4.9f + 2f) }
+    /** Le bateau a son affiche (BoatPoster) : d'ici ne viennent que ses textes. */
+    val BOAT = TitleLook(0, 0, FontFamily(Font(R.font.title_metal)), Color(0xFFFFFFFF), Color(0xFFBDEBFA), Color(0xFF06243A), false, Exit.DASH) { t -> 0.50f + 0.28f * sn(t * 2.2f) + 0.14f * sn(t * 5.9f + 1f) }
     /** La ville vue d'en haut, et le trou : ses fenêtres et sa lueur palpitent. Au départ, tout est avalé. */
     val HOLE = TitleLook(R.drawable.logo_hole, R.drawable.logo_hole_glow, FontFamily(Font(R.font.title_stone)), Color(0xFFFFFFFF), Color(0xFFD9B8FF), Color(0xFF141824), false, Exit.SWALLOW) { t -> 0.55f + 0.35f * sn(t * 2.1f) }
     /** La lumière des billes : des lettres de laiton serties de perles allumées. Au départ, le titre rebondit. */

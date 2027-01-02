@@ -189,7 +189,7 @@ internal class MineStage {
             look[0] = cx; look[1] = 0.45f; look[2] = cz; eye[0] = cx; eye[1] = 0.45f + sin(pitch) * dist; eye[2] = cz + cos(pitch) * dist; focus = dist; span = max(hw, hh) * 1.08f
         } else {
             fov = if (tall) 40f else 32f; val th = tan(fov * PI_F / 360f); val yaw = 0.14f * sin(clock * 0.16f); val pitch = 0.36f; val wide = if (menu) (if (tall) 5.6f else 8.4f) else (if (tall) 5.5f else 6.6f); val dist = max(wide / (2f * th * asp), (if (menu) 5.8f else 4.6f) / (2f * th)) * (1f + 0.06f * (1f - ease(t / 1.6f)))
-            val hw = dist * th * asp; val sx = if (tall) s.boneX + 0.25f else if (menu) s.boneX + hw * 0.30f else s.boneX + 0.7f; val sy = if (tall) 1.35f - (if (menu) 0.17f else 0.11f) * dist * th * 2f else if (menu) 1.12f else 1.35f
+            val hw = dist * th * asp; val sx = if (tall) s.boneX + 0.25f else if (menu) s.boneX + hw * 0.30f else s.boneX + 0.7f; val sy = if (tall) 1.35f - (if (menu) -0.01f else 0.11f) * dist * th * 2f else if (menu) 1.12f else 1.35f
             look[0] = sx; look[1] = sy; look[2] = s.boneZ; eye[0] = sx + sin(yaw) * cos(pitch) * dist; eye[1] = sy + sin(pitch) * dist; eye[2] = s.boneZ + cos(yaw) * cos(pitch) * dist; focus = dist; span = 6.2f
         }
         if (shake > 0.01f) { val a = shake * 0.075f; look[0] += a * sin(clock * 67f); look[1] += a * 0.6f * sin(clock * 53f + 2f); look[2] += a * sin(clock * 59f + 1f) }
